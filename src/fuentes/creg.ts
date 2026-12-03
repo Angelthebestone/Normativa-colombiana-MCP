@@ -21,7 +21,8 @@
  * está resuelto.
  */
 import { CanarioError } from '../nucleo/parse/errores.ts'
-import { cargar, textoDe } from '../nucleo/parse/limpieza.ts'
+import { textoAvanceJuridico } from '../nucleo/parse/avance_juridico.ts'
+import { cargar } from '../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../nucleo/parse/texto.ts'
 import { pedir } from '../nucleo/http.ts'
 import { anioBogota } from '../nucleo/fecha.ts'
@@ -35,6 +36,9 @@ export const COMPILACIONES = {
   todas: 'resoluciones_por_orden_cronologico.html',
 } as const
 export type Compilacion = keyof typeof COMPILACIONES
+
+/** El año pedido no tiene página para esa compilación (404): no es un portal roto. */
+export class SinCompilacionError extends Error {}
 
 export type ResolucionCreg = {
   numero: string
@@ -77,7 +81,7 @@ export async function buscar(
   const pagina = paginaDe(compilacion, anio)
   const r = await pedir(`${BASE}${pagina}`, 60_000)
   if (r.status === 404) {
-    throw new Error(
+    throw new SinCompilacionError(
       `La CREG no publica la compilación "${compilacion}" para el año ${anio}. Cubre desde 1994 hasta hoy.`,
     )
   }
@@ -110,6 +114,8 @@ export async function buscar(
       epigrafe: cerca
         .replace(/^(?:menu_book|local_library|early_on|vertical_align_top)\s*/i, '')
         .replace(/^Resoluci[óo]n\s+[\d_-]+\s+de\s+\d{4}\s*(?:CREG)?\s*/i, '')
+        // El botón de la fila, que viaja dentro del mismo bloque que el epígrafe.
+        .replace(/\s*Consultar$/, '')
         .slice(0, 600),
       estadoSegunCompilacion: ROTULO[compilacion],
       ruta,
@@ -133,8 +139,5 @@ export async function obtenerTexto(ruta: string): Promise<{ texto: string; url: 
   const url = new URL(limpia, BASE).toString()
   const r = await pedir(url, 60_000)
   if (r.status !== 200) throw new Error(`La CREG respondió ${r.status} para ${limpia}.`)
-  const $ = cargar(r.cuerpo)
-  // `main` deja fuera la cabecera de Alejandría, que son 3.000 caracteres de
-  // menú y de textos alternativos de vídeos que no existen.
-  return { texto: textoDe($, 'main') || textoDe($, 'body'), url }
+  return { texto: textoAvanceJuridico(r.cuerpo, `la resolución CREG ${limpia}`), url }
 }

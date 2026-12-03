@@ -1,4 +1,7 @@
 import { codigoCitado } from '../codigos.ts'
+import { institucionDe, PATRON_INSTITUCION } from '../instituciones.ts'
+import { normalizarNumero } from '../identidad.ts'
+import { sinTildes } from '../parse/texto.ts'
 
 export type Cita = {
   tipo: string
@@ -9,6 +12,8 @@ export type Cita = {
   sentencia?: string | undefined
   /** Nombre del código cuando la cita llegó por su nombre: "Código de Comercio". */
   codigo?: string | undefined
+  /** Id de la institución que la cita nombra: "Resolución CREG 174 de 2021" → "creg". */
+  institucion?: string | undefined
 }
 
 /** Ids de `tipdoc` en el Gestor, para no depender del catálogo en la ruta rápida. */
@@ -35,15 +40,9 @@ const TIPOS: Record<string, number> = {
   sentencia: 30,
 }
 
-const NOMBRES_TIPO =
-  'acto legislativo|circular conjunta|circular externa|circular unificada|constituci[oó]n pol[ií]tica|concepto marco|criterio unificado|decreto ley|documento conpes|acuerdo|auto|circular|concepto|decreto|directiva|estatutos|ley|reglamento|resoluci[oó]n|sentencia'
+const NOMBRES_TIPO = Object.keys(TIPOS).sort((a, b) => b.length - a.length).join('|')
 
-const normaliza = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim()
+const normaliza = (s: string) => sinTildes(s).toLowerCase().trim()
 
 /** 92 → 1992, 24 → 2024. La Corte Constitucional existe desde 1991. */
 const expandirAnio = (yy: string): string => {
@@ -59,13 +58,22 @@ const RE_ARTICULO = /\bart(?:[íi]culo|\.)?\s*([\d]+(?:[.-][\d]+)*[A-Za-z]?)/i
 const RE_SENTENCIA = /\b(C|T|SU|A)[\s.-]*(\d{1,4})\s*(?:[/-]|\s+de\s+)\s*(\d{2,4})\b/i
 // El número se toma entero, sin tope de dígitos: con `\d{1,5}` una cita como
 // "Ley 99999999 de 1800" se partía en "Ley 99999" y el año quedaba fuera, así
-// que el error acababa pidiendo un año que sí se había indicado.
-const RE_TIPO_NUM = new RegExp(`\\b(${NOMBRES_TIPO})\\s*(?:n[ºo°.]?\\s*)?(\\d+)(?:\\s*(?:de|del|/)\\s*(\\d{4}|\\d{2}))?`, 'i')
+// que el error acababa pidiendo un año que sí se había indicado. La institución
+// va antes del número ("Resolución CREG 174") o tras el año ("… de 2021 CREG").
+const EMISOR = String.raw`(?:\s+(?:de\s+(?:la\s+|el\s+)?|del\s+)?(${PATRON_INSTITUCION})\b)`
+const RE_TIPO_NUM = new RegExp(
+  String.raw`\b(${NOMBRES_TIPO})${EMISOR}?\s*(?:n[º°o.]{0,2}\s*)?(\d+(?:-\d+)?)(?:\s*(?:de|del|/)\s*(\d{4}|\d{2}))?${EMISOR}?`,
+  'i',
+)
+// La CREG numera desde 2020 con dos bloques separados por un espacio: "101 072".
+const RE_NUMERO_CREG = /(\bCREG\s+)(\d{3})\s+(\d{2,3})\b/i
 // «Constitución», «… Política», «… de Colombia», «… de 1991». No casa con «Constitucional»
 // (Corte Constitucional) ni con «inconstitucional»: exige «ción», no «cional».
 const RE_CONSTITUCION = /\bconstituci[oó]n\b/i
 
-export function parsearCita(texto: string): Cita | null {
+export function parsearCita(original: string): Cita | null {
+  // `sinTildes` sustituye carácter a carácter: las posiciones siguen valiendo.
+  const texto = sinTildes(original.replace(RE_NUMERO_CREG, '$1$2-$3'))
   const art = texto.match(RE_ARTICULO)?.[1]
 
   // Sentencias: C-337/11, T-099 de 2024, SU-123/20.
@@ -113,10 +121,12 @@ export function parsearCita(texto: string): Cita | null {
   if (!m) return null
 
   const tipoTexto = normaliza(m[1]!)
-  const anioBruto = m[3]
+  const anioBruto = m[4]
+  const institucion = institucionDe(m[2] ?? m[5] ?? '')?.id
   return {
+    ...(institucion ? { institucion } : {}),
     tipo: tipoTexto,
-    numero: String(Number(m[2])),
+    numero: normalizarNumero(m[3]!),
     anio: anioBruto ? (anioBruto.length === 4 ? anioBruto : expandirAnio(anioBruto)) : undefined,
     articulo: art,
   }
