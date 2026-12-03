@@ -5,9 +5,10 @@
  * no lo controlamos (y el limitador de 1/s es deliberado).
  *
  * La sección `herramientas` mide de extremo a extremo cada herramienta que
- * consulta portales: una consulta representativa por tool, N=5, p50/p95, nº de
- * peticiones HTTP y bytes de cuerpo. Los contadores de red vienen de
- * `redResumen()` (src/nucleo/http.ts).
+ * consulta portales: una consulta representativa por tool, N veces (5 por
+ * defecto, `N=3 npm run medir` para una corrida corta), p50/p95, nº de
+ * peticiones HTTP y bytes de cuerpo, y la misma consulta en un proceso nuevo
+ * con la copia en disco. Los contadores de red vienen de `redResumen()`.
  */
 import { spawn } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -105,6 +106,22 @@ async function medirRecorridos(ids: number[], repeticiones: number): Promise<voi
 }
 
 const ARGS = process.argv.slice(2)
+
+/**
+ * `--tools nombre[,nombre]` limita la tabla de herramientas a esas filas. Una
+ * corrida completa son 13 consultas × N procesos contra portales públicos; para
+ * comparar un cambio en el transporte basta con las que lo tocan.
+ */
+const TOOLS = (() => {
+  const i = ARGS.indexOf('--tools')
+  if (i < 0) return null
+  const nombres = (ARGS[i + 1] ?? '')
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean)
+  return nombres.length ? nombres : null
+})()
+
 if (ARGS.includes('--recorridos')) {
   let repeticiones = Number(process.env['REP'] ?? 1)
   const ids: number[] = []
@@ -164,27 +181,7 @@ function arranque(peticionExtra: object | null): Promise<{ init: number; extra: 
   })
 }
 
-// --- 2. coste del índice temático y memoria -------------------------------
-
-type Medida = { bytes: number; tLeer: number; tParse: number; entradas: number }
-
-function indices(): Record<string, Medida> {
-  const r: Record<string, Medida> = {}
-  for (const f of ['indice-tematico.json', 'indice-suin.json']) {
-    const ruta = `${RAIZ}/datos/${f}`
-    const bytes = statSync(ruta).size
-    const t0 = performance.now()
-    const crudo = readFileSync(ruta, 'utf8')
-    const tLeer = performance.now() - t0
-    const t1 = performance.now()
-    const j = JSON.parse(crudo) as { filas?: unknown[]; normas?: Record<string, string> }
-    const tParse = performance.now() - t1
-    r[f] = { bytes, tLeer, tParse, entradas: j.filas?.length ?? Object.keys(j.normas ?? {}).length }
-  }
-  return r
-}
-
-// --- 3. funciones puras sobre un documento grande -------------------------
+// --- 2. funciones puras sobre un documento grande -------------------------
 
 async function puras() {
   const rutaParse = (m: string) => `file:///${RAIZ}/src/nucleo/parse/${m}.ts`
@@ -229,23 +226,9 @@ console.log(
   'KB',
 )
 
-const idx = indices()
-for (const [f, v] of Object.entries(idx)) {
-  console.log(
-    `${f.padEnd(24)} ${(v.bytes / 1024 / 1024).toFixed(2)} MB  leer ${ms(v.tLeer)}  JSON.parse ${ms(v.tParse)}  ${v.entradas} entradas`,
-  )
-}
-
 const fríos: number[] = []
 for (let i = 0; i < N; i++) fríos.push((await arranque(null)).init)
 console.log(`\narranque → initialize        mediana ${ms(mediana(fríos))}`)
-
-const conTema: number[] = []
-for (let i = 0; i < N; i++) {
-  const r = await arranque({ method: 'tools/call', params: { name: 'buscar_por_tema', arguments: { texto: 'teletrabajo' } } })
-  conTema.push(r.extra)
-}
-console.log(`primera buscar_por_tema     mediana ${ms(mediana(conTema))}   (incluye cargar el índice)`)
 
 const conLista: number[] = []
 for (let i = 0; i < N; i++) conLista.push((await arranque({ method: 'tools/list' })).extra)
@@ -254,32 +237,23 @@ console.log(`tools/list                  mediana ${ms(mediana(conLista))}`)
 console.log('\nfunciones puras sobre 925.000 caracteres:')
 for (const r of await puras()) console.log(`  ${r.nombre.padEnd(30)} ${ms(r.ms)}`)
 
-// --- 4. herramientas, de extremo a extremo --------------------------------
+// --- 3. herramientas, de extremo a extremo --------------------------------
 
-/** Consulta representativa por herramienta: la misma que usa test/e2e.ts. */
+/** Consulta representativa por herramienta registrada en `src/index.ts`. */
 const CONSULTAS: Record<string, Record<string, unknown>> = {
   resolver_cita: { cita: 'Ley 909 de 2004' },
   buscar_normas: { tipo_documento: 'Ley', numero: 909, anio: 2004 },
-  buscar_por_tema: { texto: 'teletrabajo', limite: 5 },
-  listar_catalogos: { catalogo: 'normas_fp', limite: 100 },
   buscar_jurisprudencia: { termino: 'prima de servicios', limite: 5 },
   buscar_normativa_tributaria: { texto: 'retención' },
   buscar_jurisprudencia_suprema: { texto: 'despido sin justa causa', sala: 'Laboral', limite: 3 },
   buscar_jurisprudencia_consejo_estado: { texto: 'nulidad electoral', limite: 3 },
   buscar_en_suin: { texto: 'Buenaventura', limite: 3 },
-  explicar_relacion_tema: { temsubid: 'ts-24928', normid: '31431' },
   buscar_normativa_anh: { texto: 'regalías' },
   buscar_normativa_upme: { texto: 'transmisión' },
   buscar_resoluciones_creg: { anio: '2024' },
   listar_normativa_ambiental_anla: { seccion: 'leyes', texto: 'licencia' },
   buscar_normativa_sectorial: { entidad: 'supertransporte', limite: 3 },
   obtener_documento: { fuente: 'gestor', id: '31431', articulo: '6' },
-  describir_fuentes: {},
-  expediente: { accion: 'crear' },
-  consultar_perfil: { perfil: 'tributario', texto: 'retención', limite: 3 },
-  cambios_desde: { desde: '2024-01-01' },
-  analizar_conflicto: { cita: 'Ley 909 de 2004' },
-  comparar_articulos: { cita_a: 'Ley 909 de 2004', cita_b: 'Ley 909 de 2004' },
 }
 
 /**
@@ -360,9 +334,50 @@ const filaTool = async (nombre: string, args: Record<string, unknown>) => {
   return { p50: mediana(tiempos), p95, peticiones, bytes }
 }
 
-console.log('\nherramientas (e2e, N=5, consulta representativa):')
+/**
+ * Misma consulta, un proceso nuevo por llamada: la primera baja el documento y
+ * las siguientes deberían servirlo de la copia en disco. La tabla de abajo las
+ * mezcla (con la caché por defecto, de la segunda en adelante ya es tibia), así
+ * que esta fila separa los dos casos. Antes de este cambio el espejo en disco
+ * solo se activaba con `CACHE_DIR`, de modo que cada reinicio del cliente
+ * repetía la primera fila; para que la comparación sea honesta, la primera
+ * llamada tiene que correr con el directorio del sistema vacío.
+ */
+async function medirCopiaDeDisco(): Promise<void> {
+  const nombre = 'obtener_documento'
+  const args = CONSULTAS[nombre]!
+  const primera = await llamadaTool(nombre, args)
+  const siguientes: { ms: number; peticiones: number; bytes: number }[] = []
+  for (let i = 0; i < N; i++) siguientes.push(await llamadaTool(nombre, args))
+
+  console.log(`\ncaché en disco (${nombre} ${JSON.stringify(args)}, un proceso nuevo por llamada):`)
+  console.log('  llamada                  p50   peticiones   bytes')
+  console.log(
+    `  1.ª (sin copia)    ${ms(primera.ms).padStart(8)}  ${String(primera.peticiones).padStart(10)}  ${(primera.bytes / 1024).toFixed(0).padStart(6)} KB`,
+  )
+  console.log(
+    `  2.ª y siguientes   ${ms(mediana(siguientes.map((r) => r.ms))).padStart(8)}  ` +
+      `${String(mediana(siguientes.map((r) => r.peticiones))).padStart(10)}  ` +
+      `${(mediana(siguientes.map((r) => r.bytes)) / 1024).toFixed(0).padStart(6)} KB`,
+  )
+}
+
+const seleccion = Object.entries(CONSULTAS).filter(([nombre]) => !TOOLS || TOOLS.includes(nombre))
+if (TOOLS) {
+  const desconocidas = TOOLS.filter((n) => !(n in CONSULTAS))
+  if (desconocidas.length) {
+    process.stderr.write(`--tools: no conozco ${desconocidas.join(', ')}. Están: ${Object.keys(CONSULTAS).join(', ')}\n`)
+    process.exit(1)
+  }
+}
+
+// La fila de la copia en disco va siempre: es la que mide el efecto del
+// directorio por defecto, y las llamadas tibias no gastan red.
+await medirCopiaDeDisco()
+
+console.log('\nherramientas (e2e, un proceso nuevo por llamada, consulta representativa):')
 console.log('  tool                          p50       p95   peticiones  bytes')
-for (const [nombre, args] of Object.entries(CONSULTAS)) {
+for (const [nombre, args] of seleccion) {
   const r = await filaTool(nombre, args)
   console.log(
     `  ${nombre.padEnd(28)} ${ms(r.p50).padStart(8)}  ${ms(r.p95).padStart(8)}  ${String(r.peticiones).padStart(6)}  ${(r.bytes / 1024).toFixed(0).padStart(6)} KB`,

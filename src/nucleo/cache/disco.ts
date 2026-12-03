@@ -1,32 +1,81 @@
 /**
- * Con `CACHE_DIR` puesta, las copias se escriben además en ese directorio y se
- * releen cuando la memoria no las tiene: es lo que evita volver a bajar entera
- * una providencia al reiniciar el cliente. Medido el 2026-09-28 contra la
- * relatoría con la C-355/06 (3.398.037 caracteres, 3,4 MB de texto): primera
- * descarga 627 ms y 1 petición; segunda en un proceso nuevo, 22 ms, servida de
- * la copia y sin salir a la red (0 peticiones). Sin la variable no se toca el
- * sistema de ficheros.
+ * Las copias se escriben además en disco y se releen cuando la memoria no las
+ * tiene: es lo que evita volver a bajar entera una providencia al reiniciar el
+ * cliente. Medido el 2026-09-28 contra la relatoría con la C-355/06 (3.398.037
+ * caracteres, 3,4 MB de texto): primera descarga 627 ms y 1 petición; segunda en
+ * un proceso nuevo, 22 ms, servida de la copia y sin salir a la red (0
+ * peticiones).
+ *
+ * El directorio lo elige `CACHE_DIR`; sin ella se usa el de caché del sistema
+ * del usuario, porque si el espejo se apaga al cerrar el cliente cada reinicio
+ * vuelve a bajar lo mismo. `CACHE_DIR=off` lo apaga.
  */
 
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { homedir } from 'node:os'
+import { isAbsolute, join } from 'node:path'
 import type { Copia } from './tipos.ts'
 
 /**
- * Con `CACHE_DIR` puesta, cada copia se escribe además como
- * `<sha256-de-la-URL>.json` en ese directorio y se relee cuando la memoria no
- * la tiene. Sin la variable no se toca el sistema de ficheros —ni una llamada a
- * `fs`—; con ella, cualquier fallo se traga en silencio, como en
- * `EXPEDIENTES_DIR` (`expediente.ts`): un disco lleno o un directorio ilegible
- * no pueden tumbar el servidor.
+ * Cada copia se escribe como `<sha256-de-la-URL>.json` en el directorio del
+ * espejo y se relee cuando la memoria no la tiene. Un fallo de disco no puede
+ * tumbar el servidor, pero sí se dice en stderr: una caché que dejó de escribir
+ * en silencio se lee como "esto siempre tarda", no como un disco lleno.
  *
  * El nombre del fichero sale del hash, nunca de la URL: nada de rutas armadas
  * con datos que vengan de la fuente.
  */
+const NOMBRE = 'normativa-colombia'
+const APAGADA = /^(?:off|0|false|no)$/i
+
+const errorDe = (e: unknown): string => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
+
+function avisar(accion: string, detalle: Record<string, string>): void {
+  process.stderr.write(`${JSON.stringify({ ts: new Date().toISOString(), evento: 'cache_disco', accion, ...detalle })}\n`)
+}
+
+/** `ENOENT` es una consulta nueva, no un fallo: no se registra. */
+const noEsta = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'ENOENT'
+
+/**
+ * Directorio del espejo: `CACHE_DIR` si viene con algo distinto de `off`, o el
+ * de caché del sistema. En Windows `%LOCALAPPDATA%`, en macOS
+ * `~/Library/Caches` y en Linux `$XDG_CACHE_HOME` o `~/.cache`.
+ */
 function directorio(): string | null {
-  const dir = process.env['CACHE_DIR']
-  return dir ? dir : null
+  const configurado = process.env['CACHE_DIR']?.trim()
+  if (configurado) return APAGADA.test(configurado) ? null : configurado
+  return delSistema()
+}
+
+let raizDelSistema: string | null | undefined
+
+function delSistema(): string | null {
+  if (raizDelSistema !== undefined) return raizDelSistema
+  let resuelto: string | null = null
+  let error = ''
+  try {
+    resuelto = rutaDelSistema()
+  } catch (e) {
+    error = errorDe(e)
+  }
+  if (!resuelto) {
+    avisar('directorio', { motivo: 'sin directorio de caché del sistema: la caché queda solo en memoria', ...(error ? { error } : {}) })
+  }
+  raizDelSistema = resuelto
+  return resuelto
+}
+
+function rutaDelSistema(): string | null {
+  if (process.platform === 'win32') {
+    const base = process.env['LOCALAPPDATA']?.trim()
+    return base ? join(base, NOMBRE) : null
+  }
+  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', NOMBRE)
+  // El estándar XDG solo admite rutas absolutas: una relativa se ignora.
+  const xdg = process.env['XDG_CACHE_HOME']?.trim()
+  return join(xdg && isAbsolute(xdg) ? xdg : join(homedir(), '.cache'), NOMBRE)
 }
 
 const archivoDe = (clave: string): string => createHash('sha256').update(clave).digest('hex') + '.json'
@@ -92,20 +141,21 @@ export function crearDisco() {
     let crudo: string
     try {
       crudo = readFileSync(ruta, 'utf8')
-    } catch {
-      return null // no está (lo normal) o no se puede leer
+    } catch (e) {
+      if (!noEsta(e)) avisar('leer', { ruta, error: errorDe(e) })
+      return null
     }
     let copia: Copia | null = null
     try {
       const x: unknown = JSON.parse(crudo)
       if (esCopia(x)) copia = x
+      else avisar('descartar', { ruta, motivo: 'no tiene forma de copia' })
     } catch {
-      // JSON cortado a mitad o basura.
+      avisar('descartar', { ruta, motivo: 'JSON ilegible' })
     }
     if (!copia) olvidar(ruta)
     return copia
   }
-
 
   /** Purga lo más antiguo por fecha de modificación hasta volver bajo el tope. */
   function podar(): void {
@@ -139,8 +189,8 @@ export function crearDisco() {
           bytes -= f.bytes
         }
       }
-    } catch {
-      // Directorio inexistente o ilegible: no hay nada que podar.
+    } catch (e) {
+      avisar('podar', { ruta: dir, error: errorDe(e) })
     }
   }
 
@@ -156,7 +206,8 @@ export function crearDisco() {
       // El rename es atómico en el mismo sistema de ficheros: un cierre a mitad
       // deja el temporal a medias, nunca el JSON bueno truncado.
       renameSync(temporal, ruta)
-    } catch {
+    } catch (e) {
+      avisar('escribir', { ruta, error: errorDe(e) })
       olvidar(temporal) // el temporal a medias no se queda
     }
     podar()

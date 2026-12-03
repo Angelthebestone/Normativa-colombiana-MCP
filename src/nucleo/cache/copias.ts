@@ -119,7 +119,7 @@ export function crearCopias(disco: Disco) {
     return c
   }
 
-  /** Solo para las pruebas: vacía el mapa en memoria, sin tocar el disco (CACHE_DIR). */
+  /** Solo para las pruebas: vacía el mapa en memoria, sin tocar el espejo en disco. */
   function limpiarCopias(): void {
     copias.clear()
   }

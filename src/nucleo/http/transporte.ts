@@ -1,6 +1,6 @@
-import { request as pedirHttps } from 'node:https'
+import { Agent as AgenteHttps, request as pedirHttps } from 'node:https'
 import { pipeline, type Readable } from 'node:stream'
-import { createGunzip, createInflate } from 'node:zlib'
+import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
 import { aprenderCadena, autoridades } from './autoridades.ts'
 
 /** esbuild la sustituye desde package.json; sin empaquetar no existe. */
@@ -48,6 +48,9 @@ export type Cruda = {
  * gzip de 100 KB puede expandirse a gigas. Al pasarlo se destruye el flujo (y
  * con él el socket) y se rechaza con `TopeExcedido`. Si el `content-length`
  * declarado ya lo supera, se corta sin leer nada.
+ *
+ * Brotli además de gzip y deflate: se anuncia `br`, así que si el servidor lo
+ * elige hay que descomprimirlo o el texto llega en binario al parser.
  */
 export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, tope: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -58,7 +61,14 @@ export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, t
       return
     }
     const enc = String(res.headers['content-encoding'] ?? '')
-    const descompresor = enc === 'gzip' ? createGunzip() : enc === 'deflate' ? createInflate() : null
+    const descompresor =
+      enc === 'gzip'
+        ? createGunzip()
+        : enc === 'deflate'
+          ? createInflate()
+          : enc === 'br'
+            ? createBrotliDecompress()
+            : null
     const flujo: Readable = descompresor ? pipeline(res, descompresor, (e) => e && reject(e)) : res
     const trozos: Buffer[] = []
     let leidos = 0
@@ -98,6 +108,37 @@ export class TopeExcedido extends Error {
     this.tope = tope
     this.bytes = bytes
   }
+}
+
+/**
+ * Una conexión por sitio, reutilizada entre peticiones.
+ *
+ * Node trae keepAlive por defecto en su agente global desde Node 19, pero le
+ * pone un corte de 5 s al socket ocioso. Este no lo pone: el socket vive
+ * mientras el portal no lo cierre, o hasta el `Keep-Alive: timeout` más corto
+ * que anuncie. Así el saludo TLS (0,5–1,9 s medidos el 2026-12-03 contra
+ * funcionpublica.gov.co) se paga una vez por sitio, no otra vez en cada
+ * petición que llegue después de esos 5 s. `maxSockets: 1` mantiene la regla
+ * de una sola conexión en vuelo por dominio; Node desref los sockets libres
+ * del agente y los vuelve a referenciar al reutilizarlos, así que una conexión
+ * ociosa no impide que el proceso termine.
+ */
+const agenteSeguro = new AgenteHttps({ keepAlive: true, maxSockets: 1 })
+
+/** El agente del HTTP plano (Senado). Se crea al primer uso para no cargar `node:http` al arrancar. */
+let agentePlano: InstanceType<typeof import('node:http').Agent> | null = null
+
+async function transporteDe(url: string): Promise<{
+  request: typeof pedirHttps | typeof import('node:http').request
+  agent: InstanceType<typeof import('node:http').Agent>
+}> {
+  if (!url.startsWith('http:')) return { request: pedirHttps, agent: agenteSeguro }
+  // `node:http` se importa aquí y no arriba: un import estático hace que Node lea todos sus
+  // exports al arrancar, y algunos (WebSocket, MessageEvent) cargan `undici` entero, que solo
+  // hace falta para el Senado.
+  const { Agent, request } = await import('node:http')
+  agentePlano ??= new Agent({ keepAlive: true, maxSockets: 1 })
+  return { request, agent: agentePlano }
 }
 
 const TOPE_INTERMEDIO = 16 * 1024
@@ -143,21 +184,21 @@ async function pedirUnaVez(
   }
   // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28): el mismo
   // transporte, con su ritmo por dominio, reintentos y decodificación, sirve para las dos.
-  // `node:http` se importa aquí y no arriba: un `import` estático hace que Node lea todos sus
-  // exports al arrancar, y algunos (WebSocket, MessageEvent) cargan `undici` entero, que solo
-  // hace falta para el Senado.
-  const request = url.startsWith('http:') ? (await import('node:http')).request : pedirHttps
+  const { request, agent } = await transporteDe(url)
   return new Promise((resolve, reject) => {
     const req = request(
       url,
       {
+        // Se lee en cada petición, no se captura: tras aprender un intermedio por AIA,
+        // el reintento tiene que salir con la lista nueva o la cadena sigue sin cerrar.
         ca: autoridades(),
+        agent,
         timeout,
         method: cuerpo === undefined ? 'GET' : 'POST',
         headers: {
           'User-Agent': UA,
           Accept: accept,
-          'Accept-Encoding': 'gzip, deflate',
+          'Accept-Encoding': 'br, gzip, deflate',
           // El tipo del cuerpo se puede sobrescribir desde `extra`: SAMAI exige
           // un formulario, no JSON.
           ...(cuerpo === undefined
