@@ -1,8 +1,4 @@
-/**
- * Los tres normogramas de Avance Jurídico: INVIMA, Ministerio de Educación y
- * Supersalud. Solo cambian la base de la API, la de los documentos, el catálogo
- * de tipos y si el motor acepta el clausulado de año.
- */
+/** Los tres normogramas de Avance Jurídico: INVIMA, MEN y Supersalud; solo cambian las bases de la API y de los documentos. */
 import { adaptadorNormograma } from '../normograma.ts'
 
 export const invima = adaptadorNormograma({
@@ -19,9 +15,7 @@ export const invima = adaptadorNormograma({
     'PDF o páginas HTML: el texto de las páginas HTML se lee con leer_norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes — para la fecha completa hay que abrir la ficha. ' +
     'No publica vigencia.',
-  // Medido el 2026-10-14 leyendo `compilacion/main_invima.js`: la app Angular
-  // llama aquí y recibe JSON sin sesión; `texto=vacunacion` da 671 y el cuerpo
-  // literal «No se encontraron resultados.» llega con 200 cuando no hay nada.
+  // Medido el 2026-10-14: JSON sin sesión; 671 con texto=vacunacion; «No se encontraron resultados.» llega con 200.
   apiBase: 'https://normograma.info/prueba-invima/buscador/',
   docsBase: 'https://normograma.invima.gov.co/compilacion/docs/',
   soportaAnio: true,
@@ -41,9 +35,7 @@ export const mineducacion = adaptadorNormograma({
     'buscador devuelve como mucho 10.000 resultados por consulta: afina el texto o el año si la consulta es ' +
     'amplia. Los documentos son páginas HTML: su texto se lee con leer_norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia como dato.',
-  // Medido el 2026-10-14 en `compilacion/compilacion/main_MEN.js`; los
-  // documentos viven en `.../men/compilacion/compilacion/docs/` (las otras
-  // rutas dan 404).
+  // Medido el 2026-10-14: los documentos viven en .../men/compilacion/compilacion/docs/ (las otras rutas dan 404).
   apiBase: 'https://normograma.info/prueba-men/buscador/',
   docsBase: 'https://normograma.info/men/compilacion/compilacion/docs/',
   soportaAnio: true,
@@ -62,8 +54,7 @@ export const supersalud = adaptadorNormograma({
     'campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Supersalud. Los documentos son ' +
     'PDF o páginas HTML: el texto de las páginas HTML se lee con leer_norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
-  // Medido el 2026-10-14 en `compilacion/main_sns.js`; este motor NO acepta el
-  // clausulado de año (el del INVIMA y el del MEN sí).
+  // Medido el 2026-10-14: este motor NO acepta el clausulado de año; el del INVIMA y el del MEN sí.
   apiBase: 'https://normograma.info/prueba-sns/buscador/',
   docsBase: 'https://normograma.supersalud.gov.co/compilacion/docs/',
   soportaAnio: false,

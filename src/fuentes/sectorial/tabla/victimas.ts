@@ -1,7 +1,4 @@
-/**
- * Víctimas: la biblioteca de documentos de la Unidad para las Víctimas es
- * WordPress + Elementor con las trece pestañas en una sola respuesta.
- */
+/** Víctimas: la biblioteca de la Unidad para las Víctimas es WordPress + Elementor, con las trece pestañas en una sola respuesta. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -15,7 +12,6 @@ import { deListado, porTexto, recorteDe, type Pagina } from '../listado.ts'
 const VICTIMAS = 'https://www.unidadvictimas.gov.co'
 const RUTA_VICTIMAS = '/documentos_bibliotec/'
 
-/** El slug de la taxonomía en la clase del item («categoria_biblioteca-informes»). */
 const slugDe = (nodo: cheerio.Cheerio<AnyNode>): string =>
   (nodo.attr('class') ?? '').match(/categoria_biblioteca-([\w-]+)/)?.[1] ?? ''
 
@@ -24,8 +20,7 @@ function leerItemVictimas($n: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   if (!href) return null
   const titulo = colapsarEspacios($n.find('h2.elementor-heading-title').first().text()) || colapsarEspacios($n.find('h1').first().text())
   if (!titulo) return null
-  // El texto del `p` puede venir vacío o compuesto («Informes, Resoluciones»);
-  // la clase de la taxonomía es la señal fiable y también el `tipo`.
+  // La clase de la taxonomía es la señal fiable y también el `tipo`.
   const categoria = colapsarEspacios($n.find('p.elementor-heading-title').first().text())
   const fecha = colapsarEspacios($n.find('time').first().text())
   return {
@@ -38,7 +33,6 @@ function leerItemVictimas($n: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   }
 }
 
-/** Categorías de los documentos que se pudieron leer en esta página, por el slug de su taxonomía. */
 function categoriasDe(p: Pagina | undefined): string[] {
   if (!p) return []
   const slugs = p
@@ -62,7 +56,6 @@ export const unidadvictimas = deListado({
     'búsqueda por texto filtra sobre el título y la categoría del documento.',
   paginas: (o) => {
     const { pagina } = recorteDe(o)
-    // WordPress pagina desde /page/2/; la página 1 no lleva sufijo.
     return [{ url: `${VICTIMAS}${RUTA_VICTIMAS}${pagina > 1 ? `page/${pagina}/` : ''}`, timeout: 60_000 }]
   },
   leer: (p, o) => {
@@ -84,8 +77,7 @@ export const unidadvictimas = deListado({
     const agujaCategoria = sinTildes(categoria).toLowerCase()
     return leidos
       .filter((x) => {
-        // La clase de la taxonomía es la señal canónica; el texto del `p` es
-        // el respaldo cuando el slug no coincide («Infografías»).
+        // El texto del `p` es el respaldo cuando el slug no coincide («Infografías»).
         const enClase = Boolean(x.slug) && (x.slug.includes(agujaCategoria) || agujaCategoria.includes(x.slug))
         return enClase || sinTildes(x.acto.tipo).toLowerCase().includes(agujaCategoria)
       })

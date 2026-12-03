@@ -1,11 +1,4 @@
-/**
- * Transporte: la Supertransporte publica las resoluciones por año en
- * WordPress, con paginación solo en cliente.
- *
- * Tiene motor propio porque su listado no es una lista: la URL depende del año
- * (el actual si no se pide otro) y un 404 no es un fallo de red sino «de ese año
- * no hay nada publicado», que es una respuesta distinta para quien pregunta.
- */
+/** Transporte: la Supertransporte publica las resoluciones por año en WordPress, con paginación solo en cliente. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -20,10 +13,8 @@ import { avisoDeRecorte, enPaginaServida, porTexto, recorteDe } from '../listado
 const SUPERTRANSPORTE = 'https://www.supertransporte.gov.co'
 const RUTA_RESOLUCIONES = '/index.php/resoluciones-generales/'
 
-/** Año más creíble de un texto (el de una fecha «31 de Diciembre 2024» o del título). */
 const anioDe = (s: string): string => s.match(/\b(19|20)\d{2}\b/)?.[0] ?? ''
 
-/** El epígrafe es el párrafo largo; el título corto va en el enlace. */
 function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   const $n = $(nodo)
   // El enlace del ícono (imagen) viene primero; el del título es a.boton-enlace-activo.
@@ -52,7 +43,6 @@ function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): 
   }
 }
 
-/** Los actos de la página del año pedido; el 404 es «ese año no existe», no un fallo. */
 async function buscar(opts: OpcionesSectorial) {
   const anio = opts.anio ?? String(anioBogota())
   const url = `${SUPERTRANSPORTE}${RUTA_RESOLUCIONES}${anio}/`

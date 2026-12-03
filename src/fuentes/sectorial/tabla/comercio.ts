@@ -1,7 +1,4 @@
-/**
- * Comercio: la SIC publica tarjetas de un View de Drupal con filtros por GET y
- * la Supersociedades pagina su buscador por categoría (Liferay).
- */
+/** Comercio: la SIC (Drupal, filtros por GET) y la Supersociedades (Liferay, por categoría). */
 import type * as cheerio from 'cheerio/slim'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -18,15 +15,10 @@ const TIPO_RESOLUCIONES = '177'
 
 const plano = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
-/** Lo que el portal ofrece pero no es normativa vigente. */
 const excluida = (tipo: string, epigrafe: string): boolean =>
   /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(plano(tipo)) || /^proyecto de\b/.test(plano(epigrafe))
 
-/**
- * Número y año desde el título: número pegado al año («Resolución No. 65014 de
- * 2026») o número suelto con la fecha completa después («Circular externa No.
- * 002 del 15 de enero de 2026»). Sin número, el año igual sirve.
- */
+/** Número y año del título; sin número, el año igual sirve. */
 function numeroYAnio(titulo: string): { numero: string; anio: string } {
   const adyacente = titulo.match(/(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i)
   if (adyacente) return { numero: (adyacente[1] ?? '').replace(/\./g, ''), anio: adyacente[2] ?? '' }
@@ -40,7 +32,6 @@ const MESES: Record<string, string> = {
   julio: '07', agosto: '08', septiembre: '09', setiembre: '09', octubre: '10', noviembre: '11', diciembre: '12',
 }
 
-/** Fecha «15 de enero de 2026» dentro de la descripción → ISO; '' si no hay. */
 function fechaDe(descripcion: string): string {
   const m = descripcion.match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de\s+)?((?:19|20)\d{2})/i)
   const mes = m ? MESES[plano(m[2] ?? '')] : undefined
@@ -93,10 +84,7 @@ export const sic = deListado({
     'estado de trámites de protección al consumidor o de investigaciones de competencia. Los documentos son PDF ' +
     'o XLSX: no hay texto para buscar dentro del articulado, solo la descripción que publica el portal. La fecha ' +
     'se extrae de la descripción cuando la trae ("15 de enero de 2026"); si la fila no la trae, queda vacía.',
-  /**
-   * Sin texto se restringe a Resoluciones desde la propia consulta; con texto se
-   * abre a todos los tipos, porque la palabra clave ya filtra el ruido.
-   */
+  /** Sin texto se pide solo Resoluciones; con texto, todos los tipos. */
   paginas: (o) => {
     const { pagina } = recorteDe(o)
     const p = new URLSearchParams()
@@ -130,10 +118,9 @@ const SOCIEDADES = 'https://www.supersociedades.gov.co/web/nuestra-entidad/norma
 const CATEGORIA_RESOLUCIONES = '1256464'
 const TAMANO_PAGINA = 20
 
-/** «Resolución 100-026149 de 24 de julio de 2026» → tipo + número (la fecha viene aparte). */
+/** «Resolución 100-026149 de 24 de julio de 2026» → tipo + número. */
 const TITULO = /^(.+?)\s+([\w.-]*\d[\w.-]*)\s+del?\s+.+$/i
 
-/** El total que declara el portal para la categoría, si lo declara. */
 const totalSociedades = (p: Pagina | undefined): number | undefined => {
   const txt = p?.$(`#cont_${CATEGORIA_RESOLUCIONES}`).attr('val')
   return txt ? Number(txt) : undefined
@@ -143,8 +130,7 @@ function extraerSociedades(p: Pagina): ActoSectorial[] {
   const items: ActoSectorial[] = []
   p.$('span.titulo-articulo').each((_, el) => {
     const $titulo = p.$(el)
-    // Los datos viven en la tabla interna `table.wd-100`; la exterior solo trae
-    // el ícono del PDF y el peso del archivo.
+    // La exterior solo trae el ícono del PDF; los datos están en `table.wd-100`.
     const $card = $titulo.closest('table.wd-100')
     if (!$card.length) return
     const tituloTxt = colapsarEspacios($titulo.attr('title') ?? $titulo.text())
@@ -153,10 +139,7 @@ function extraerSociedades(p: Pagina): ActoSectorial[] {
     const epigrafeTxt = colapsarEspacios($card.find('p').first().text())
     const vigencia = colapsarEspacios($card.find('.estado-vigencia').first().text())
 
-    // «Publicación: 24 Jul 2026 | Expedición 24 Jul 2026»: manda la expedición.
-    // El portal trae años imposibles en algunas filas («Expedición 27 Dic
-    // 0031», medido): se descarta la fecha sin año plausible y se cae a la
-    // publicación, luego al año del título.
+    // Manda la expedición; hay filas con años imposibles («Expedición 27 Dic 0031», medido el 2026-11-05).
     const plausible = (s: string): boolean => /\b(19|20)\d{2}\b/.test(s)
     const linea = colapsarEspacios($card.find('.text-info-data[title]').first().text())
     const expedicion = linea.match(/Expedici[oó]n\s+([^|]+)/i)?.[1]?.trim() ?? ''
@@ -203,9 +186,7 @@ export const supersociedades = deListado({
       throw new CanarioError('la página de normativa de la Supersociedades ya no trae su buscador interno')
     }
     const items = extraerSociedades(p)
-    // Dos vacíos legítimos: el filtro no tiene nada (total 0) o se pidió una
-    // página más allá del final (total > 0 pero `start` ya lo supera). Un vacío
-    // DENTRO del rango que el portal dice tener sí es un parseo roto.
+    // Un vacío dentro del rango que el portal dice tener sí es un parseo roto.
     const declarado = totalSociedades(p)
     const { pagina } = recorteDe(o)
     if (declarado && (pagina - 1) * TAMANO_PAGINA < declarado && items.length === 0) {

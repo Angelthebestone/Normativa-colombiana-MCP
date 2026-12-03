@@ -1,15 +1,6 @@
 /**
- * Extracción best-effort del texto de un PDF sectorial.
- *
- * Casi todos los reguladores sectoriales publican PDF y declaran
- * `soportaTexto=false`: el epígrafe es lo único que viaja. Pero ~40% de esos
- * PDF son textuales (no escaneos), y `unpdf` —ya en devDependencies y bundlado
- * solo si se importa— puede leerlos. Este helper hace ese intento respetando
- * el dominio permitido del adaptador y el ritmo/CA de `http.ts`.
- *
- * No cambia el contrato: el adaptador sigue declarando `soportaTexto=false`;
- * esto solo permite que la respuesta de lectura traiga texto extraído además
- * del epígrafe cuando el PDF lo permite.
+ * Texto de un PDF sectorial: casi todos estos reguladores publican PDF y
+ * declaran `soportaTexto=false`, pero ~40% de esos PDF son textuales.
  */
 import { avisoSinTexto, pdfEsEscaneo } from '../../nucleo/parse/pdf.ts'
 import { pedirBytes } from '../../nucleo/http.ts'
@@ -17,15 +8,7 @@ import { exigirOrigen, type Origen } from '../sectorial.ts'
 
 type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
 
-/**
- * Intenta extraer el texto de un PDF sectorial. Devuelve el texto crudo (sin
- * trocear: el handler aplica `trocear`/`fragmentos` como en el resto), o
- * `{ escaneo: true }` cuando el PDF es una imagen y no hay nada que extraer.
- * Lanza si el dominio no es el permitido por el adaptador o si la descarga
- * falla: el epígrafe y el aviso quedan en manos del handler.
- *
- * `pedirBytes` y `extraer` son inyectables para probar sin red ni TLS.
- */
+/** Lanza si el dominio no es el permitido o si la descarga falla; un PDF sin texto devuelve `escaneo`. */
 export async function textoDePdfSectorial(
   a: Origen,
   url: string,
@@ -43,12 +26,10 @@ export async function textoDePdfSectorial(
   if (r.status !== 200) throw new Error(`El PDF respondió ${r.status}.`)
   const bytes = r.datos
 
-  // Un PDF sin fuentes incrustadas y con páginas de imagen es un escaneo: no
-  // hay texto que extraer, y afirmar lo contrario sería inventar contenido.
+  // Un PDF con páginas de imagen no tiene texto: afirmar lo contrario sería inventar contenido.
   if (pdfEsEscaneo(bytes.toString('latin1'))) return { escaneo: true, url }
 
-  // `unpdf` es ~200 KB y solo lo necesita esta ruta: se carga en diferido para
-  // que ninguna otra consulta pague ese peso al arrancar.
+  // Diferido: unpdf pesa ~200 KB y solo lo necesita esta ruta.
   let texto: string
   if (extraerTexto) {
     texto = await extraerTexto(new Uint8Array(bytes))
@@ -63,7 +44,6 @@ export async function textoDePdfSectorial(
   return { texto, url }
 }
 
-/** El aviso de escaneo, con la URL del visor. */
 export function avisoEscaneo(url: string): string {
   return avisoSinTexto(0, url, true)
 }

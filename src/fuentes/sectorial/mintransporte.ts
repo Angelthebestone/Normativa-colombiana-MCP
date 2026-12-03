@@ -1,27 +1,7 @@
 /**
- * Ministerio de Transporte.
- *
- * Dos fuentes del mismo portal, según el año pedido (medido el 2026-10-14):
- *
- * 1. La tabla de actos de «Normatividad» (`/normatividad/actos/`,
- *    `#tableActos`), para `anio` ≥ 2025 o sin `anio`: 255 filas en una página,
- *    fecha ISO, tipo «Resolucion»/«Circular» y PDF directo.
- * 2. El catálogo antiguo (`/documentos/…`), para 2008–2024: una página por año
- *    con `paginateDocs=100` y `genPagDocs=N`. Medido: resoluciones 2020 (115),
- *    2021 (153), 2022 (363), 2023 (349), 2024 (6); Direcciones Territoriales
- *    2023 (306) y 2024 (110); decretos 2016–2024 (1, 3, 3, 2, 27, 0, 4, 3, 1)
- *    y la raíz de decretos 2008–2022 (80).
- *
- * El catálogo mezcla actos con avisos, notificaciones, certificados, tablas y
- * anexos: se omiten por el nombre del archivo y se dice cuántos en la nota.
- * «Tipo de documento» es «Tipo no definido» en casi todo, así que el tipo sale
- * del nombre del archivo o de la sección, y el número del epígrafe, del nombre
- * del archivo o del radicado.
- *
- * Descartados con la petición real delante: el buscador del catálogo (exige
- * reCAPTCHA v2 y su endpoint DataTables responde 404), su enlace de descarga
- * (302 a una validación) y el archivo DSpace congelado hasta 2018. Las
- * circulares del catálogo antiguo no se incluyen.
+ * Ministerio de Transporte: dos fuentes del mismo portal según el año (medido
+ * el 2026-10-14). La tabla de actos, con fecha ISO y PDF directo, desde 2025; el
+ * catálogo antiguo, una página por año, para 2008–2024.
  */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'

@@ -1,10 +1,5 @@
 /**
- * El catálogo antiguo del Mintransporte (`/documentos/…`), fuente para `anio`
- * 2008–2024. Las medidas de cada sección, lo que se descartó y por qué están en
- * `mintransporte.ts`, junto a la otra mitad del portal.
- *
- * Aquí vive también lo que comparten las dos mitades —el origen, el plazo y el
- * paginador— porque esta mitad es la que además los usa.
+ * El catálogo antiguo del Mintransporte (/documentos/…), para los años 2008–2024.
  */
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'

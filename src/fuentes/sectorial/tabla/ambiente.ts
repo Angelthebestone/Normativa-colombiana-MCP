@@ -1,7 +1,4 @@
-/**
- * Ambiente: la página estática /normativas/ de Parques Nacionales, construida
- * a mano con WPBakery, sin buscador ni paginación en el portal.
- */
+/** Ambiente: la página estática /normativas/ de Parques Nacionales, sin buscador ni paginación. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -30,10 +27,6 @@ const RE_FECHA_LARGA = /\b\d{1,2}\s+de\s+[A-Za-zÀ-ÿ]+\s+de\s+\d{4}\b/
 const fechaParques = (texto: string): string =>
   RE_FECHA_PUBLICADO.exec(texto)?.[1] ?? RE_FECHA_CORTA.exec(texto)?.[0] ?? RE_FECHA_LARGA.exec(texto)?.[0] ?? ''
 
-/**
- * Cada panel usa una de dos estructuras: una tabla de siempre (Leyes,
- * Circulares) o tarjetas del widget de documentos del tema gov.co (Decretos).
- */
 function contenedores($: cheerio.CheerioAPI, $panel: cheerio.Cheerio<AnyNode>) {
   const filas = $panel.find('table tr').filter((_, tr) => $(tr).find('a[href]:not([href^="#"])').length > 0)
   if (filas.length) return filas
@@ -41,8 +34,7 @@ function contenedores($: cheerio.CheerioAPI, $panel: cheerio.Cheerio<AnyNode>) {
 }
 
 function extraerParques($unidad: cheerio.Cheerio<AnyNode>, tipo: string): ActoSectorial | null {
-  // `a.documento-normativa` primero: el ícono `a.url-archivo` que lo precede
-  // trae un href relativo incompleto (le falta /wp-content/uploads/).
+  // Va primero: el ícono que lo precede trae un href relativo incompleto.
   const $a = $unidad.find('a.documento-normativa[href]').first().length
     ? $unidad.find('a.documento-normativa[href]').first()
     : $unidad.find('a[href]:not([href^="#"])').first()
@@ -52,8 +44,6 @@ function extraerParques($unidad: cheerio.Cheerio<AnyNode>, tipo: string): ActoSe
   const href = $a.attr('href') ?? ''
   const textoCompleto = colapsarEspacios($unidad.text())
   const anios = titulo.match(/\b(?:19|20)\d{2}\b/g) ?? textoCompleto.match(/\b(?:19|20)\d{2}\b/g)
-  // El resto del texto de la fila, sin el título, es lo más parecido a un
-  // epígrafe que ofrece esta página.
   const resto = colapsarEspacios(textoCompleto.replace(titulo, ''))
   const url = href ? new URL(href, PARQUES).toString() : URL_NORMATIVAS
   // Caso verificado: la fila «Resolución No. 056» enlaza un auto. La

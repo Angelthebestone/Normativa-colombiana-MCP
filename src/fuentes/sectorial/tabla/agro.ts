@@ -1,7 +1,4 @@
-/**
- * Agro y sanidad animal: MinAgricultura (TYPO3, listado completo en una
- * petición por categoría) e ICA (Kentico, listado paginado y buscador propio).
- */
+/** Agro y sanidad animal: MinAgricultura (TYPO3, listado completo por categoría) e ICA (Kentico, paginado). */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
@@ -17,12 +14,7 @@ const RUTAS_AGRO: ReadonlyArray<{ tipo: string; ruta: string }> = [
   { tipo: 'Resolución', ruta: '/normatividad/resoluciones' },
 ]
 
-/**
- * "LEY 2337 DE OCTUBRE DE 2023" → "OCTUBRE DE 2023"; "RESOLUCION 000247 DEL 27
- * JULIO DE 2026" → "27 JULIO DE 2026". El portal no estructura día ni mes: si
- * el título no empieza por "TIPO NÚMERO" (las entradas "ANEXOS RESOLUCION…"),
- * queda el año, que es lo único garantizado.
- */
+/** "LEY 2337 DE OCTUBRE DE 2023" → "OCTUBRE DE 2023": si el título no empieza por "TIPO NÚMERO", queda el año. */
 const TIPO_NUM = /^(LEY|DECRETO|RESOLUCI[ÓO]N|ACUERDO)\.?\s*(?:No\.?|N[ÚU]M(?:ERO)?\.?)?\s*[\d.]+\s*/i
 function fechaAgro(titulo: string, anio: string): string {
   const sinCabecera = colapsarEspacios(titulo.replace(TIPO_NUM, ''))
@@ -43,8 +35,6 @@ export const minagricultura = deListado({
     'porque esta herramienta no tiene un parámetro de tipo; dentro de cada categoría van en el orden del portal ' +
     '(más reciente primero), sin intercalar por fecha entre categorías. Algunas resoluciones enlazan a un ' +
     'SharePoint del Ministerio en vez de a un PDF propio del dominio.',
-  // Las tres categorías llegan completas en una sola petición cada una: el
-  // buscador visible del portal es JavaScript que oculta tarjetas ya cargadas.
   paginas: () => RUTAS_AGRO.map((c) => ({ url: `${AGRO}${c.ruta}`, tipo: c.tipo })),
   leer: (p) => {
     const arts = p.$('article.item_norm')
@@ -90,10 +80,6 @@ export const minagricultura = deListado({
 const ICA = 'https://www.ica.gov.co'
 const RUTA_ICA = '/normatividad/normas-ica/resoluciones-oficinas-nacionales'
 
-/**
- * Cada fila es un `.row.py-3` con `.tiponorma` y un `<h2><a>` «Tipo NÚMERO de
- * AÑO - "epígrafe"»; la fecha se lee de «Expedición:», no de «Publicación:».
- */
 function filasIca(p: Pagina): ActoSectorial[] {
   const items: ActoSectorial[] = []
   p.$('.row.py-3').each((_, el) => {
@@ -149,8 +135,6 @@ export const ica = deListado({
   },
   leer: (p, o) => {
     if (o.texto?.trim()) {
-      // La cabecera aparece incluso sin coincidencias: distingue «0 resultados
-      // reales» de «la página cambió y no se pudo leer nada».
       if (!/Resultados de la/i.test(p.cuerpo)) {
         throw new CanarioError('la página de resultados de búsqueda del ICA cambió de estructura')
       }
@@ -164,8 +148,6 @@ export const ica = deListado({
     return items
   },
   filtrar: (xs, o) => porAnio(xs, o.anio),
-  // El buscador solo devuelve lo que trae su página y no declara un total; el
-  // listado por año tampoco lo declara, y ahí no se informa.
   total: ({ mostrados }, o) => (o.texto?.trim() ? mostrados : undefined),
   nota: ({ paginas }, o) => {
     if (o.texto?.trim()) {

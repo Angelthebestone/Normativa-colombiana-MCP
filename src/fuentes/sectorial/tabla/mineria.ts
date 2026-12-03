@@ -1,7 +1,4 @@
-/**
- * Minería: la ANM publica cada tipo de acto en su propia vista de Drupal, de
- * esas solo son suyas las resoluciones y las circulares.
- */
+/** Minería: la ANM publica cada tipo de acto en su propia vista de Drupal. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
@@ -48,7 +45,6 @@ export const anm = deListado({
   },
   leer: (p) => {
     const $ = p.$
-    // El canario mira la tabla que el parser necesita, no el id de la vista.
     if (!$('table.views-view-table').length) {
       throw new CanarioError(`«${new URL(p.url).pathname}» de la ANM ya no trae su tabla de actos`)
     }
@@ -59,8 +55,7 @@ export const anm = deListado({
       if (!titulo) return // fila de cabecera u otra cosa que no es un acto
       const descripcion = colapsarEspacios($tr.find('[class*="views-field-field-descripcion"]').first().text())
       const vigencia = colapsarEspacios($tr.find('.views-field-field-vigencia-texto').text())
-      // La plantilla de la ANM deja el enlace al PDF en un último `<td>` sin
-      // clase distintiva, así que se toma el último de la fila.
+      // El PDF está en el último td, sin clase distintiva.
       const href = $tr.find('td').last().find('a[href]').first().attr('href') ?? ''
       items.push({
         tipo: p.tipo,
@@ -73,7 +68,6 @@ export const anm = deListado({
     })
     return items
   },
-  // El portal filtra por sus propios campos: repetir el filtro aquí sería otro criterio.
   filtrar: (xs) => xs,
   total: () => undefined,
   unir: ' | ',

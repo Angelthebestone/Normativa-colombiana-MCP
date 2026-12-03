@@ -1,20 +1,6 @@
 /**
- * Reguladores sectoriales con forma común.
- *
- * CREG, ANH, UPME y ANLA tienen herramienta propia porque cada una devuelve algo
- * distinto: la CREG entrega articulado, ANLA entrega una clasificación temática.
- * Los reguladores que llegan aquí, en cambio, publican todos lo mismo —un acto
- * administrativo con tipo, número, fecha, epígrafe y un enlace— y por eso
- * comparten UNA herramienta con un selector de entidad.
- *
- * Eso no contradice la regla de «una herramienta por fuente»: lo que esa regla
- * evita son los parámetros condicionales, los que solo aplican según el valor de
- * otro. Aquí no hay ninguno. `entidad` elige a quién se le pregunta; el resto de
- * parámetros significan lo mismo para todas, y la que no soporte alguno lo dice
- * en su nota en vez de fingir que lo aplicó.
- *
- * Lo que NINGUNA de estas fuentes da, y hay que repetir en cada respuesta:
- * el texto del acto (casi todas publican PDF) y su vigencia.
+ * Reguladores sectoriales con forma común: publican un acto con tipo, número,
+ * fecha, epígrafe y enlace; ninguna da el texto del acto ni su vigencia.
  */
 
 export type ActoSectorial = {
@@ -65,11 +51,7 @@ export type Adaptador = {
   soportaVigencia: boolean
   /** Nombre del test de test/smoke.ts que cubre esta fuente. */
   pruebasMinimas: string
-  /**
-   * Qué NO cubre esta fuente o qué induce a error en ella. Se emite SIEMPRE, no
-   * solo cuando hay resultados: es lo que evita que un vacío se lea como
-   * inexistencia.
-   */
+  /** Qué NO cubre esta fuente: se emite SIEMPRE para que un vacío no se lea como inexistencia. */
   advertencia: string
   buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial>
 }
@@ -77,12 +59,7 @@ export type Adaptador = {
 /** Lo que una fila de la tabla aporta de suyo: el resto lo pone `regulador()`. */
 export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'soportaTexto' | 'soportaVigencia' | 'pruebasMinimas' | 'buscar'>
 
-/**
- * Los quince reguladores sectoriales publican PDF y no declaran vigencia en un
- * campo comprobable: esa es la declaración por defecto, y la única que no
- * promete de más. Una fila que sí pueda leer el texto o decir la vigencia lo
- * declara y sobreescribe.
- */
+/** Los quince reguladores sectoriales publican PDF y no declaran vigencia: la fila que sí pueda lo sobreescribe. */
 export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => ({
   ...f,
   dominioPermitido: origenDe(f.id, f.portal),
@@ -91,18 +68,14 @@ export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] 
   pruebasMinimas: 'todo regulador sectorial declara qué NO cubre',
 })
 
-/**
- * El único dominio al que se le piden documentos es el origen del portal. Al
- * derivarlo del portal no pueden discrepar la ficha que se publica y el dominio
- * que `exigirOrigen()` comprueba antes de cada petición.
- */
+/** Derivado del portal para que la ficha publicada y el dominio que exige `exigirOrigen()` no puedan discrepar. */
 function origenDe(id: string, portal: string): string {
   const u = URL.parse(portal)
   if (u?.protocol !== 'https:') throw new Error(`El adaptador "${id}" declara un portal que no es una URL https: "${portal}".`)
   return u.origin
 }
 
-/** Se rellena en `registrar()`; el orden de este mapa es el que ve quien consulta. */
+/** El orden de este mapa es el que ve quien consulta. Se rellena en `registrar()`. */
 const REGISTRO = new Map<string, Adaptador>()
 
 /** El contrato se exige en runtime, no solo en tipos: un alta sin metadatos no puede entrar. */
@@ -133,10 +106,8 @@ export const adaptador = (id: string): Adaptador | undefined => REGISTRO.get(id)
 export type Origen = Pick<Adaptador, 'nombre' | 'dominioPermitido'>
 
 /**
- * Lanza salvo que `url` sea https, con el origen exacto de `a.dominioPermitido`
- * y sin credenciales. Va antes de cualquier petición con un enlace que trae
- * quien llama: sin ella, `entidad` válida + `url` a 127.0.0.1 o a una red
- * interna salía desde el proceso (SSRF).
+ * Lanza salvo que `url` sea https, del origen exacto de `a.dominioPermitido` y
+ * sin credenciales. Sin ella, `url` a 127.0.0.1 salía desde el proceso (SSRF).
  */
 export function exigirOrigen(a: Origen, url: string): URL {
   let u: URL

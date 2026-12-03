@@ -1,10 +1,6 @@
 /**
- * Superintendencia Financiera: un índice de años que lleva a tres tablas por año
- * (circulares externas, cartas circulares y resoluciones).
- *
- * Tiene motor propio porque el listado no está en la URL que se pide: hay que
- * encadenar redirecciones hasta el índice, leer de su tabla el año pedido y
- * juntar después las tres tablas de ese año.
+ * Superintendencia Financiera: hay que encadenar redirecciones hasta el índice,
+ * leer de su tabla el año pedido y juntar las tres tablas de ese año.
  */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
@@ -19,10 +15,7 @@ const INDICE_FINANCIERA = `${FINANCIERA}/publicaciones/20149/`
 type TipoActo = 'Circular Externa' | 'Carta Circular' | 'Resolución'
 const TIPOS_FINANCIERA: readonly TipoActo[] = ['Circular Externa', 'Carta Circular', 'Resolución']
 
-/**
- * El sitio encadena hasta tres redirecciones (301 y 302 mezclados) y `pedir` no
- * las sigue; se resuelven aquí leyendo `Location`.
- */
+/** `pedir` no sigue redirecciones y el sitio encadena hasta tres (301 y 302). */
 async function pedirSiguiendo(url: string, saltos = 6): ReturnType<typeof pedir> {
   let actual = url
   for (let i = 0; i < saltos; i++) {
@@ -63,11 +56,7 @@ async function indiceFinanciera(): Promise<Map<string, Record<TipoActo, string>>
   return mapa
 }
 
-/**
- * La tabla de cada año trae Número, Fecha y Descripción, pero la fecha es solo
- * día y mes («Mayo 11»): el año lo aporta la página, que se verificó al
- * construir el índice. El marcado cambia entre años, siempre con tres celdas.
- */
+/** La fecha de cada fila es solo día y mes («Mayo 11»): el año lo aporta la página. */
 async function filasFinanciera(url: string, tipo: TipoActo, anio: string): Promise<ActoSectorial[]> {
   const r = await pedirSiguiendo(url)
   if (r.status !== 200) {

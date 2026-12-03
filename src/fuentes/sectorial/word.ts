@@ -1,13 +1,4 @@
-/**
- * Extracción best-effort del texto de un documento Word sectorial.
- *
- * Un `.docx` es un ZIP con `word/document.xml`: se lee el directorio central con
- * un lector ZIP mínimo y se infla con `node:zlib` (built-in, cero dependencias).
- * El `.doc` binario (OLE2) no tiene decodificador aquí (deuda abierta): se
- * devuelve `sinTexto`. Como `pdf.ts`, no cambia el contrato —el adaptador sigue
- * declarando `soportaTexto=false`—, solo permite que la respuesta traiga texto
- * cuando el documento lo permite.
- */
+/** Texto de un .docx (ZIP con `word/document.xml`); el .doc binario (OLE2) queda en `sinTexto`. */
 import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../nucleo/http.ts'
 import { exigirOrigen, type Origen } from '../sectorial.ts'
@@ -25,10 +16,7 @@ const esOle2 = (b: Uint8Array): boolean =>
 const leerAscii = (bytes: Uint8Array, desde: number, largo: number): string =>
   new TextDecoder('latin1').decode(bytes.subarray(desde, desde + largo))
 
-/**
- * Fin de directorio central: se escanea hacia atrás porque el comentario del
- * ZIP puede medir hasta 64 KB y desplazar la firma del final del archivo.
- */
+/** Se escanea hacia atrás: el comentario del ZIP puede medir 64 KB y desplazar la firma del final. */
 function finZip(v: DataView, largo: number): { offCentral: number; tamCentral: number } {
   const tope = Math.max(0, largo - 65557)
   for (let i = largo - 22; i >= tope; i--) {
@@ -39,7 +27,6 @@ function finZip(v: DataView, largo: number): { offCentral: number; tamCentral: n
   throw new Error('el archivo no es un ZIP válido (sin fin de directorio central)')
 }
 
-/** Los bytes de la entrada `word/document.xml`, sin desinflar. */
 function entradaDocumento(bytes: Uint8Array): { datos: Uint8Array; metodo: number } {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const { offCentral, tamCentral } = finZip(v, bytes.length)
@@ -55,8 +42,7 @@ function entradaDocumento(bytes: Uint8Array): { datos: Uint8Array; metodo: numbe
       if (metodo !== 0 && metodo !== 8) throw new Error(`método de compresión ${metodo} no soportado`)
       const comprimido = v.getUint32(p + 20, true)
       const offLocal = v.getUint32(p + 42, true)
-      // El tamaño del directorio central manda aunque la cabecera local use
-      // data descriptors (bandera bit 3), donde los tamaños van en cero.
+      // Manda el tamaño del directorio central: con data descriptors (bit 3) la cabecera local los pone en cero.
       if (offLocal + 30 > bytes.length || v.getUint32(offLocal, true) !== 0x04034b50) {
         throw new Error('cabecera local de la entrada inválida')
       }
@@ -74,11 +60,7 @@ const inflar = (datos: Uint8Array): Promise<Uint8Array> =>
     inflateRaw(datos, (error, resultado) => (error ? rechazar(error) : resolver(resultado))),
   )
 
-/**
- * Devuelve el XML de `word/document.xml`. Un ZIP roto o sin esa entrada se
- * trata como documento sin texto extraíble, no como fallo del proceso: el
- * aviso manda al enlace.
- */
+/** Un ZIP roto o sin esa entrada es un documento sin texto, no un fallo del proceso. */
 async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
   try {
     const { datos, metodo } = entradaDocumento(bytes)
@@ -119,16 +101,7 @@ function xmlATexto(xml: string): string {
 
 // --- extracción -----------------------------------------------------------
 
-/**
- * Intenta extraer el texto de un documento Word sectorial. Detecta el formato
- * por contenido: ZIP es `.docx` (se lee `word/document.xml`), OLE2 es `.doc`
- * binario y se avisa sin texto. Devuelve el texto crudo sin trocear —el
- * handler aplica `trocear`/`fragmentos`— o `{ sinTexto: true }` cuando no hay
- * nada que extraer. Lanza si el dominio no es el permitido, si la descarga
- * falla o si el contenido no es un documento Word reconocible.
- *
- * `pedirBytes` y `descomprimirZip` son inyectables para probar sin red ni TLS.
- */
+/** El formato se decide por contenido: ZIP es .docx, OLE2 es .doc. Lanza si el dominio no es el permitido. */
 export async function extraerTextoWord(
   a: Origen,
   url: string,

@@ -1,16 +1,6 @@
 /**
- * Alta de los reguladores sectoriales.
- *
- * El orden es el que ve quien consulta: primero el sector primario, luego el
- * secundario y el terciario, y al final los transversales. Añadir un regulador
- * de los que comparten motor es añadir su fila a la tabla de su sector; los
- * cuatro portales cuyo listado no es una lista (Mintrabajo, Supertransporte,
- * Superfinanciera y Mintransporte) traen su propio fichero.
- *
- * `registrar()` valida antes de dar de alta: un adaptador sin tipos de documento,
- * sin prueba mínima o sin advertencia no entra. Lo que no se puede añadir en
- * silencio es una fuente sin `advertencia`: es lo que impide que un vacío se lea
- * como «esa norma no existe».
+ * Alta de los reguladores sectoriales, en el orden en que los ve quien consulta:
+ * primario, secundario y terciario, y al final los transversales.
  */
 import { registrar } from '../sectorial.ts'
 import mintrabajo from './mintrabajo.ts'

@@ -1,7 +1,4 @@
-/**
- * Tierras: la ANT publica toda su normativa en una vista de Drupal 10 con
- * filtros por tipo y título.
- */
+/** Tierras: la ANT publica toda su normativa en una vista de Drupal 10 con filtros por tipo y título. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -29,8 +26,6 @@ function articuloAnt($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): Act
   const titulo = colapsarEspacios($n.find('h2 span').first().text())
   if (!titulo) return null
   const { tipo, numero, fecha } = tituloAnt(titulo)
-  // El objeto («Por la cual…») es el div que sigue al h2; se descartan el título
-  // repetido y los bloques de archivo («Descargar (389.66 KB)»).
   const objeto = $n
     .find('div')
     .map((_, d) => colapsarEspacios($(d).text()))
@@ -71,8 +66,7 @@ export const ant = deListado({
   },
   leer: (p, o) => {
     const articulos = p.$('article.pxc-norma')
-    // Con filtro, la página sin filas es un vacío legítimo; sin filtro, es que
-    // el listado dejó de estar donde estaba.
+    // Con filtro, la página sin filas es un vacío legítimo; sin filtro, el listado dejó de estar.
     if (!articulos.length) {
       if (o.texto?.trim()) return []
       throw new CanarioError('no se encontró el listado de normativa (article.pxc-norma)')
@@ -84,7 +78,6 @@ export const ant = deListado({
     if (!items.length) throw new CanarioError('el listado de la ANT no trajo ninguna fila con enlace')
     return items
   },
-  // El portal filtra por título y no por año: repetir el filtro aquí sería otro criterio.
   filtrar: (xs) => xs,
   aviso: 'pagina',
 })
