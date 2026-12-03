@@ -69,7 +69,11 @@ export async function escribir(p: Params): Promise<string> {
   const r = schema.parse(p)
   const destino = await destinoDe(r)
   if (destino.clase === 'respuesta') return destino.texto
-  if (destino.clase === 'senado') return leerDelSenado(destino.codigo, destino.articulo)
+  if (destino.clase === 'senado') {
+    const sobran = [r.buscar ? 'buscar' : '', r.seccion ? 'seccion' : '', r.desde ? 'desde' : ''].filter(Boolean)
+    const aviso = sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
+    return `${aviso}${await leerDelSenado(destino.codigo, destino.articulo)}`
+  }
   const cargada = await cargarNorma(destino.ref, destino.hallazgo?.estado)
   const cab = cabecera(cargada, destino)
   if (cargada.lectura.sinTexto) return `${cab}\n\n${cargada.lectura.sinTexto}`

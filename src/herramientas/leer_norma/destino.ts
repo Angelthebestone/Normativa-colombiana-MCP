@@ -85,10 +85,16 @@ async function porCascada(consulta: ConsultaNorma, cita: Cita | null, articulo: 
   }
 }
 
+/** Con `ref` el documento ya está elegido; de la cita solo se usa el artículo. */
+function sobranteConRef(p: Pedido): string[] {
+  const sobran = (['tipo', 'numero', 'anio', 'institucion'] as const).filter((k) => p[k] !== undefined)
+  return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
+}
+
 export async function destinoDe(p: Pedido): Promise<Destino> {
   const cita = p.cita ? parsearCita(p.cita) : null
   const articulo = p.articulo ?? cita?.articulo
-  if (p.ref) return { clase: 'ref', ref: refDeTexto(p.ref), articulo, avisos: [] }
+  if (p.ref) return { clase: 'ref', ref: refDeTexto(p.ref), articulo, avisos: sobranteConRef(p) }
   if (p.cita && !cita) throw new ArgumentoInvalidoError(`No reconocí "${p.cita}" como una cita. ${FORMA}`)
   if (p.cita && cita?.sentencia) return providencia(p.cita, cita.sentencia)
 

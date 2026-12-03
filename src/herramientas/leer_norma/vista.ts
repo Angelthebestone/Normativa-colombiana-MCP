@@ -98,6 +98,13 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
   return `${cabecera}\n\n${pagina(c, hallados, v, `, buscar="${termino}"`)}`
 }
 
+/** Lo que se pidió y esta combinación no usa: callarlo sería contestar a otra pregunta. */
+function ignorados(v: Vista): string[] {
+  if (v.seccion === 'considerandos') return [v.articulo ? 'articulo' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
+  const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulo)
+  return sobraBuscar ? ['buscar'] : []
+}
+
 /** El contenido que corresponde a lo pedido; considerandos e historial van antes que artículo y búsqueda. */
 function contenido(c: Cargada, v: Vista): string {
   if (v.seccion === 'historial') return notasDeHistorial(c, v)
@@ -116,6 +123,7 @@ export function vista(c: Cargada, v: Vista): string {
     v.seccion !== 'considerandos' && considerandos.length >= CONSIDERANDOS_MINIMOS
       ? `\nConsiderandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`
       : ''
-  const ignorado = v.articulo && v.buscar ? '\nSe ignoró buscar: con articulo se devuelve ese artículo.' : ''
+  const sobran = ignorados(v)
+  const ignorado = sobran.length ? `\nSe ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.` : ''
   return `${recortar(epigrafe, EPIGRAFE_MAXIMO)}${aviso}${ignorado}\n\n${contenido(c, v)}`
 }

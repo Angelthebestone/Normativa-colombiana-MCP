@@ -26,7 +26,8 @@ async function vigencia(c: Codigo): Promise<string> {
 }
 
 export async function leerDelSenado(codigo: Codigo, numero: string | undefined): Promise<string> {
-  const archivo = codigo.senado!
+  const archivo = codigo.senado
+  if (!archivo) throw new Error(`El ${codigo.nombre} no se lee de la Secretaría del Senado.`)
   const indice = `${BASE_SENADO}/${archivo}.html`
   const cabecera = `${referencia(codigo)} — ${codigo.nombre}\n${equivalencia(codigo, referencia(codigo))}`
   if (!activa('senado')) return `${cabecera}\n${avisoApagada('senado')} Consúltalo en la edición oficial.`
