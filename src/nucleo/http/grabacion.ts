@@ -3,11 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Cruda } from './transporte.ts'
 
-/**
- * Las pruebas de salida corren sobre respuestas grabadas de los portales:
- * `MODO_RED=grabar` guarda cada respuesta en `GRABACIONES`, y
- * `MODO_RED=reproducir` las sirve sin salir a la red. Sin la variable, la red es la real.
- */
+// `MODO_RED=grabar` guarda cada respuesta en `GRABACIONES`; `reproducir` las sirve
+// sin salir a la red. Sin la variable, la red es la real.
 export type ModoRed = { readonly tipo: 'vivo' } | { readonly tipo: 'grabar' | 'reproducir'; readonly dir: string }
 
 export function leerModoRed(entorno: NodeJS.ProcessEnv = process.env): ModoRed {

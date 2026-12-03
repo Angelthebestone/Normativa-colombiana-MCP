@@ -14,12 +14,8 @@ import { completarCadena, leerCertificado, type DescargarIntermedio } from './ca
 const PLAZO_SONDEO_MS = 8_000
 const REINTENTO_POR_HOST_MS = 5 * 60_000
 
-/**
- * Respaldo para cuando el intermedio no se puede bajar (una red que bloquea HTTP
- * plano): lo normal es que `aprenderCadena` lo encuentre solo. Nunca usar
- * rejectUnauthorized:false en una petición — este MCP entrega información legal
- * y la autenticidad de la fuente es parte del producto.
- */
+// Respaldo para cuando el intermedio no se puede bajar (una red que bloquea HTTP
+// plano): lo normal es que `aprenderCadena` lo encuentre solo.
 let vigentes: string[] = [
   ...rootCertificates,
   SECTIGO_OV,
@@ -37,13 +33,7 @@ export const autoridades = (): string[] => vigentes
 let raicesDeNode: X509Certificate[] | undefined
 const raices = (): X509Certificate[] => (raicesDeNode ??= rootCertificates.map((pem) => new X509Certificate(pem)))
 
-/**
- * El certificado que el portal presenta, para saber dónde declara su emisor.
- * No envía ni recibe datos y se cierra al leerlo; lo único que se usa de él es
- * esa URL, y nada de lo que lleve se da por bueno hasta que lo firme una raíz
- * de Node (`completarCadena`). Por eso es el único sitio donde la verificación
- * se desactiva.
- */
+// Única conexión sin verificar: lee la hoja y se cierra, sin enviar ni recibir datos.
 function leerHoja(host: string, puerto: number): Promise<X509Certificate | null> {
   return new Promise((resolve) => {
     const socket = connect({ host, port: puerto, servername: host, rejectUnauthorized: false, timeout: PLAZO_SONDEO_MS })
@@ -73,12 +63,8 @@ async function aprender(host: string, puerto: number, descargar: DescargarInterm
 
 const intentos = new Map<string, { resultado: Promise<boolean>; cuando: number }>()
 
-/**
- * Completa la cadena de `host` con los intermedios que su certificado declara
- * (extensión AIA) y devuelve si añadió alguno. Un intento por host cada cinco
- * minutos: las peticiones simultáneas comparten el mismo, y un portal que no se
- * deja completar no se vuelve a sondear en cada llamada.
- */
+// Un intento por host cada 5 min: un portal que no se deja completar no se sondea
+// en cada llamada, y las simultáneas comparten el intento.
 export function aprenderCadena(host: string, puerto: number, descargar: DescargarIntermedio): Promise<boolean> {
   const previo = intentos.get(host)
   if (previo && Date.now() - previo.cuando < REINTENTO_POR_HOST_MS) return previo.resultado

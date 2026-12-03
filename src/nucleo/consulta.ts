@@ -1,6 +1,5 @@
 import { ArgumentoInvalidoError } from './parse/errores.ts'
 
-/** Lo que el agente pide: una norma por su identidad, por palabras, o ambas. */
 export type ConsultaNorma = {
   readonly tipo?: string
   readonly numero?: string
@@ -9,10 +8,7 @@ export type ConsultaNorma = {
   readonly palabras?: string
 }
 
-/**
- * Dónde vive el texto de una norma encontrada. Cada fuente exige lo suyo para
- * volver a leerla, y la unión impide pedir a la CREG con el id del Gestor.
- */
+/** La unión impide pedir a la CREG con el id del Gestor. */
 export type Ref =
   | { readonly fuente: 'gestor'; readonly id: string }
   | { readonly fuente: 'suin'; readonly id: string }
@@ -20,7 +16,6 @@ export type Ref =
   | { readonly fuente: 'dian'; readonly link: string }
   | { readonly fuente: 'sectorial'; readonly entidad: string; readonly url: string }
 
-/** Tipo, número y año de una norma, normalizados como los compara `identidad.ts`. */
 export type Identidad = { readonly tipo: string; readonly numero: string; readonly anio: string }
 
 export type Hallazgo = {
@@ -29,13 +24,12 @@ export type Hallazgo = {
   readonly resumen: string
   readonly url: string
   readonly estado?: string
-  /** Ausente cuando la fuente no da con qué saber qué norma es. */
   readonly identidad?: Identidad
   /** Texto donde la fuente nombra a quien expidió la norma. */
   readonly emisor?: string
 }
 
-/** La forma textual de una `Ref`, la que viaja al agente: `gestor:14861`, `creg:docs/x.htm`. */
+/** `gestor:14861`, `creg:docs/x.htm`: la forma que viaja al agente. */
 export function refATexto(ref: Ref): string {
   switch (ref.fuente) {
     case 'gestor':
@@ -54,7 +48,6 @@ export function refATexto(ref: Ref): string {
   }
 }
 
-/** Parsea una `ref` recibida del agente. Una que no encaja dice qué formas valen. */
 export function refDeTexto(texto: string): Ref {
   const [fuente, ...resto] = texto.trim().split(':')
   const valor = resto.join(':')

@@ -1,15 +1,7 @@
-/**
- * Intermedio "Sectigo RSA Organization Validation Secure Server CA".
- *
- * funcionpublica.gov.co presenta un certificado hoja emitido por esta CA pero
- * envia por error el intermedio de Domain Validation, dejando la cadena rota.
- * curl lo tolera porque su bundle ya trae este certificado; Node no. Se incluye
- * aqui para completar la cadena SIN desactivar la verificacion: el intermedio es
- * publico, lo firma USERTrust RSA (raiz que Node si trae) y vence en 2030.
- *
- * Origen: http://crt.sectigo.com/SectigoRSAOrganizationValidationSecureServerCA.crt
- * (declarado por el propio certificado del portal en su extension AIA).
- */
+// funcionpublica.gov.co envía el intermedio de Domain Validation en vez de este.
+// curl lo tolera porque su bundle lo trae; Node no. La raíz USERTrust RSA sí viene
+// con Node y vence en 2030. Origen (AIA de su hoja):
+// crt.sectigo.com/SectigoRSAOrganizationValidationSecureServerCA.crt
 export const SECTIGO_OV = `-----BEGIN CERTIFICATE-----
 MIIGGTCCBAGgAwIBAgIQE31TnKp8MamkM3AZaIR6jTANBgkqhkiG9w0BAQwFADCB
 iDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0pl
@@ -46,17 +38,9 @@ idWkvklsQLI+qGu41SWyxP7x09fn1txDAXYw+zuLXfdKiXyaNb78yvBXAfCNP6CH
 MntHWpdLgtJmwsQt6j8k9Kf5qLnjatkYYaA7jBU=
 -----END CERTIFICATE-----`
 
-/**
- * Intermedio "GlobalSign RSA OV SSL CA 2018".
- *
- * sic.gov.co presenta su hoja (*.sic.gov.co) sin enviar este intermedio, con lo
- * que Node responde "unable to verify the first certificate". La raíz que lo
- * firma —GlobalSign Root CA - R3— sí viene con Node, así que añadirlo completa
- * la cadena sin rebajar la verificación. Vence en 2028.
- *
- * Origen: http://secure.globalsign.com/cacert/gsrsaovsslca2018.crt
- * (declarado por el propio certificado del portal en su extensión AIA).
- */
+// sic.gov.co no envía este intermedio («unable to verify the first certificate»).
+// La raíz GlobalSign Root CA - R3 sí viene con Node; vence en 2028. Origen (AIA):
+// secure.globalsign.com/cacert/gsrsaovsslca2018.crt
 export const GLOBALSIGN_OV = `-----BEGIN CERTIFICATE-----
 MIIETjCCAzagAwIBAgINAe5fIh38YjvUMzqFVzANBgkqhkiG9w0BAQsFADBMMSAw
 HgYDVQQLExdHbG9iYWxTaWduIFJvb3QgQ0EgLSBSMzETMBEGA1UEChMKR2xvYmFs
@@ -84,22 +68,10 @@ hriSqHKvoflShx8xpfywgVcvzfTO3PYkz6fiNJBonf6q8amaEsybwMbDqKWwIX7e
 SPY=
 -----END CERTIFICATE-----`
 
-/**
- * Intermedio "Go Daddy Secure Certificate Authority - G2".
- *
- * www.corteconstitucional.gov.co presenta su hoja (*.corteconstitucional.gov.co)
- * sin enviar este intermedio, y Node responde "unable to verify the first
- * certificate" aunque los navegadores —que completan la cadena por su
- * cuenta— conectan sin problema. Se resuelve como ya hacía este MCP para
- * funcionpublica.gov.co, suin-juriscol.gov.co y sic.gov.co: se añade el
- * intermedio (bajado en DER de la extensión AIA del propio certificado y
- * convertido a PEM) a la lista de CA que usa `pedir()`. La verificación del
- * certificado del servidor sigue activa: la raíz que lo firma —Go Daddy Root
- * Certificate Authority - G2— sí viene con Node. Vence en 2031.
- *
- * Origen: http://certificates.godaddy.com/repository/gdig2.crt
- * (declarado por el propio certificado del portal en su extensión AIA).
- */
+// corteconstitucional.gov.co no envía este intermedio; los navegadores completan la
+// cadena por su cuenta y Node responde "unable to verify the first certificate". La
+// raíz Go Daddy Root CA - G2 sí viene con Node; vence en 2031. Origen (AIA):
+// certificates.godaddy.com/repository/gdig2.crt
 export const GODADDY_G2 = `-----BEGIN CERTIFICATE-----
 MIIE0DCCA7igAwIBAgIBBzANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMCVVMx
 EDAOBgNVBAgTB0FyaXpvbmExEzARBgNVBAcTClNjb3R0c2RhbGUxGjAYBgNVBAoT
@@ -129,17 +101,8 @@ GIo/ikGQI31bS/6kA1ibRrLDYGCD+H1QQc7CoZDDu+8CL9IVVO5EFdkKrqeKM+2x
 LXY2JtwE65/3YR8V3Idv7kaWKK2hJn0KCacuBKONvPi8BDAB
 -----END CERTIFICATE-----`
 
-/**
- * Intermedio "Sectigo Public Server Authentication CA EV R36".
- *
- * Mismo problema en otro portal: suin-juriscol.gov.co presenta su hoja sin
- * enviar este intermedio. La raiz que lo firma —Sectigo Public Server
- * Authentication Root R46— si viene con Node, asi que anadirlo completa la
- * cadena sin rebajar la verificacion. Vence en 2036.
- *
- * Origen: http://crt.sectigo.com/SectigoPublicServerAuthenticationCAEVR36.crt
- * (declarado por el propio certificado del portal en su extension AIA).
- */
+// suin-juriscol.gov.co no envía este intermedio; la raíz Sectigo R46 sí viene con
+// Node. Vence en 2036. Origen (AIA): crt.sectigo.com/SectigoPublicServerAuthenticationCAEVR36.crt
 export const SECTIGO_EV = `-----BEGIN CERTIFICATE-----
 MIIGSzCCBDOgAwIBAgIQbU98rTNTd8jG4AHd4uLIjjANBgkqhkiG9w0BAQwFADBf
 MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD
@@ -177,25 +140,10 @@ Zhp+tOeOvohq5XxIMCKuetnwcPeBsOzUBzmUPoxQNRVXEYbwV2rS3t2jJ0Zh/Dnn
 O96biaAsEnxbQyu4fvMx6D4J4Zbkc7Zp75T3GE/UjQ==
 -----END CERTIFICATE-----`
 
-/**
- * Intermedio "SSL.com TLS Issuing RSA CA R1".
- *
- * svrpubindc.imprenta.gov.co —el portal del Diario Oficial— presenta su hoja
- * *.imprenta.gov.co sin enviar este intermedio, y Node responde "unable to
- * verify the first certificate". La hoja se emitió el 2026-10-08, así que es
- * una rotación reciente que dejó la cadena rota; hasta entonces el Diario
- * Oficial funcionaba. La raíz que firma el intermedio —SSL.com TLS RSA Root CA
- * 2022— sí viene con Node, así que añadirlo completa la cadena sin rebajar la
- * verificación. Vence en 2032.
- *
- * Origen: https://repo-certs.ssl.com/repo/certs/SSL.com-TLS-I-RSA-R1.pem, el
- * repositorio público de SSL.com. No se puede bajar de la extensión AIA como
- * los otros tres: esta hoja no la declara.
- *
- * Se comprobó que es el mismo certificado que valida la conexión viva —el que
- * arma el almacén de Windows—, por serial y huella: 26B9FFE4596FA61E1AF21C63D672748A
- * y BF:BC:39:E9…:69 en los dos.
- */
+// svrpubindc.imprenta.gov.co (Diario Oficial) dejó la cadena rota con la hoja del
+// 2026-10-08; la raíz SSL.com TLS RSA Root CA 2022 sí viene con Node. Esta hoja no
+// declara AIA: sale de repo-certs.ssl.com/repo/certs/SSL.com-TLS-I-RSA-R1.pem y se
+// comprobó contra la conexión viva por serial 26B9FFE4… y SHA-256 BF:BC:39:E9…:69.
 export const SSLCOM_TLS_ISSUING_R1 = `-----BEGIN CERTIFICATE-----
 MIIGAjCCA+qgAwIBAgIQJrn/5Flvph4a8hxj1nJ0ijANBgkqhkiG9w0BAQsFADBO
 MQswCQYDVQQGEwJVUzEYMBYGA1UECgwPU1NMIENvcnBvcmF0aW9uMSUwIwYDVQQD
@@ -232,19 +180,10 @@ tqhV11c7AAYo1uqJflCVwoEjkUb1P2381YCDDdnq78XOQWPLYccZoumvkAD5BXj1
 iTZinEPk
 -----END CERTIFICATE-----`
 
-/**
- * Intermedio "Sectigo Public Server Authentication CA OV R36".
- *
- * lexis.minjusticia.gov.co —el buscador de SUIN-Juriscol— sirve su hoja sin
- * enviar este intermedio, y `buscar_en_suin` y `obtener_documento` con
- * fuente="suin" fallaban con «unable to verify the first certificate». Lo firma
- * la misma raíz R46 que ya viene con Node, así que añadirlo completa la cadena
- * sin rebajar la verificación. Vence en 2036.
- *
- * Origen: http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt
- * (declarado por la extensión AIA de la hoja del portal). Serial
- * 2C1A3C76E943DDDDFF191B31890AED71, SHA-256 65:42:D1:76…:85:30.
- */
+// lexis.minjusticia.gov.co (buscador de SUIN-Juriscol) no envía este intermedio; lo
+// firma la misma raíz R46 que ya viene con Node. Vence en 2036. Origen (AIA):
+// crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt, serial
+// 2C1A3C76E943DDDDFF191B31890AED71, SHA-256 65:42:D1:76…:85:30.
 export const SECTIGO_OV_R36 = `-----BEGIN CERTIFICATE-----
 MIIGTDCCBDSgAwIBAgIQLBo8dulD3d3/GRsxiQrtcTANBgkqhkiG9w0BAQwFADBf
 MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD

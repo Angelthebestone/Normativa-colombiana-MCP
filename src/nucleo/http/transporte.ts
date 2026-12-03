@@ -10,14 +10,9 @@ export const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'
 
 const UA = `normativa-colombia-mcp/${VERSION} (+https://github.com/Angelthebestone/Normativa-colombiana-MCP)`
 
-/**
- * Seams de diagnóstico, apagados por defecto (nadie los define en producción):
- * `FUENTE_CAIDA=host[,host]` hace fallar ese host como si el portal estuviera
- * caído —es la única forma de verificar que la respuesta degradada va rotulada,
- * porque los portales públicos no se caen cuando una prueba los necesita— y
- * `TTL_COPIA_MS=n` fuerza el TTL de las copias, para no esperar horas a que
- * venzan.
- */
+// Seams de diagnóstico, nadie los define en producción: `FUENTE_CAIDA=host` hace
+// fallar ese host (los portales públicos no se caen cuando una prueba los necesita)
+// y `TTL_COPIA_MS=n` fuerza el TTL de las copias para no esperar horas a que venzan.
 const caidaForzada = (host: string): boolean => (process.env['FUENTE_CAIDA'] ?? '').split(',').includes(host)
 
 export type Cruda = {
@@ -26,33 +21,13 @@ export type Cruda = {
   contentType: string
   retryAfter: string
   cookies: string
-  /** Cabeceras de respuesta: UPME publica el total de resultados en `x-wp-total`. */
   cabeceras: Record<string, string>
 }
 
-/**
- * Junta el cuerpo de una respuesta, descomprimiéndolo si viene comprimido.
- *
- * Va con `pipeline` y no con `pipe` porque `pipe` NO propaga el error del
- * origen. Medido con un servidor que corta la conexión a mitad del cuerpo gzip:
- * `res` emitía 'error' (ECONNRESET) sin nadie escuchando —en Node eso es una
- * excepción no capturada que se lleva por delante el servidor MCP entero— y el
- * descompresor no emitía ni 'end' ni 'error', así que la promesa quedaba
- * colgada para siempre y con ella la cola de ese dominio. El `timeout` de la
- * petición tampoco rescataba: ya no vuelve a dispararse una vez empezada la
- * respuesta.
- *
- * Está separada de `crudo` para poder probarla sin levantar un TLS con
- * certificado propio, que es lo único que impedía cubrir este caso.
- *
- * `tope` limita los bytes YA descomprimidos, que son los que ocupan memoria: un
- * gzip de 100 KB puede expandirse a gigas. Al pasarlo se destruye el flujo (y
- * con él el socket) y se rechaza con `TopeExcedido`. Si el `content-length`
- * declarado ya lo supera, se corta sin leer nada.
- *
- * Brotli además de gzip y deflate: se anuncia `br`, así que si el servidor lo
- * elige hay que descomprimirlo o el texto llega en binario al parser.
- */
+// `pipeline` y no `pipe`: `pipe` no propaga el error del origen (medido con un
+// servidor que corta a mitad del gzip: el 'error' sin escucha tumbaba el servidor
+// y dejaba la promesa colgada). Separada de `crudo` para probarla sin TLS propio.
+// `tope` cuenta los bytes YA descomprimidos: un gzip de 100 KB da gigas.
 export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, tope: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const declarado = Number(res.headers['content-length'])
@@ -88,15 +63,12 @@ export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, t
   })
 }
 
-/**
- * Topes de cuerpo por clase de recurso. Lo más grande medido: 10,7 MB de HTML
- * (`conceptosfp.php` del Gestor) y 15 MB de PDF (el Diario Oficial del 23/09);
- * los topes dejan el triple de margen y siguen lejos de tumbar el proceso.
- */
+// Lo más grande medido: 10,7 MB de HTML (`conceptosfp.php` del Gestor) y 15 MB de
+// PDF (el Diario Oficial del 23/09); el triple de margen.
 export const TOPE_TEXTO = 32 * 1024 * 1024
 export const TOPE_BINARIO = 64 * 1024 * 1024
 
-/** La fuente mandó más de lo que el transporte acepta guardar en memoria. No es un fallo del host. */
+/** No es un fallo del host: no cuenta para el breaker. */
 export class TopeExcedido extends Error {
   readonly tope: number
   readonly bytes: number
@@ -111,22 +83,13 @@ export class TopeExcedido extends Error {
   }
 }
 
-/**
- * Una conexión por sitio, reutilizada entre peticiones.
- *
- * Node trae keepAlive por defecto en su agente global desde Node 19, pero le
- * pone un corte de 5 s al socket ocioso. Este no lo pone: el socket vive
- * mientras el portal no lo cierre, o hasta el `Keep-Alive: timeout` más corto
- * que anuncie. Así el saludo TLS (0,5–1,9 s medidos el 2026-12-03 contra
- * funcionpublica.gov.co) se paga una vez por sitio, no otra vez en cada
- * petición que llegue después de esos 5 s. `maxSockets: 1` mantiene la regla
- * de una sola conexión en vuelo por dominio; Node desref los sockets libres
- * del agente y los vuelve a referenciar al reutilizarlos, así que una conexión
- * ociosa no impide que el proceso termine.
- */
+// Sin el corte de 5 s que Node le pone al socket ocioso: el saludo TLS (0,5–1,9 s
+// medidos el 2026-12-03 contra funcionpublica.gov.co) se paga una vez por sitio.
+// `maxSockets: 1` mantiene una conexión en vuelo por dominio; los sockets libres
+// van desref, así que una conexión ociosa no impide que el proceso termine.
 const agenteSeguro = new AgenteHttps({ keepAlive: true, maxSockets: 1 })
 
-/** El agente del HTTP plano (Senado). Se crea al primer uso para no cargar `node:http` al arrancar. */
+/** Se crea al primer uso para no cargar `node:http` al arrancar. */
 let agentePlano: InstanceType<typeof import('node:http').Agent> | null = null
 
 async function transporteDe(url: string): Promise<{
@@ -134,9 +97,8 @@ async function transporteDe(url: string): Promise<{
   agent: InstanceType<typeof import('node:http').Agent>
 }> {
   if (!url.startsWith('http:')) return { request: pedirHttps, agent: agenteSeguro }
-  // `node:http` se importa aquí y no arriba: un import estático hace que Node lea todos sus
-  // exports al arrancar, y algunos (WebSocket, MessageEvent) cargan `undici` entero, que solo
-  // hace falta para el Senado.
+  // Import dinámico: uno estático haría que Node cargue `undici` entero al arrancar,
+  // que solo hace falta para el Senado.
   const { Agent, request } = await import('node:http')
   agentePlano ??= new Agent({ keepAlive: true, maxSockets: 1 })
   return { request, agent: agentePlano }
@@ -194,15 +156,14 @@ async function pedirUnaVez(
   if (caidaForzada(new URL(url).host)) {
     return Promise.reject(new Error('FUENTE_CAIDA: host marcado como caído por el seam de diagnóstico'))
   }
-  // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28): el mismo
-  // transporte, con su ritmo por dominio, reintentos y decodificación, sirve para las dos.
+  // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28).
   const { request, agent } = await transporteDe(url)
   return new Promise((resolve, reject) => {
     const req = request(
       url,
       {
-        // Se lee en cada petición, no se captura: tras aprender un intermedio por AIA,
-        // el reintento tiene que salir con la lista nueva o la cadena sigue sin cerrar.
+        // Se lee en cada petición: tras aprender un intermedio por AIA, el reintento
+        // necesita la lista nueva o la cadena sigue sin cerrar.
         ca: autoridades(),
         agent,
         timeout,
@@ -211,8 +172,7 @@ async function pedirUnaVez(
           'User-Agent': UA,
           Accept: accept,
           'Accept-Encoding': 'br, gzip, deflate',
-          // El tipo del cuerpo se puede sobrescribir desde `extra`: SAMAI exige
-          // un formulario, no JSON.
+          // `extra` puede sobrescribirlo: SAMAI exige un formulario, no JSON.
           ...(cuerpo === undefined
             ? {}
             : { 'Content-Type': 'application/json', 'Content-Length': String(Buffer.byteLength(cuerpo)) }),

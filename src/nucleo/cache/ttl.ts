@@ -3,17 +3,14 @@ const DIA_MS = 24 * HORA_MS
 
 export type ClaseNorma = 'constitucion' | 'antigua' | 'media' | 'reciente' | 'actual' | 'desconocida'
 
-/**
- * Minúsculas sin tildes. No se importa `sinTildes` de `parse.ts` a propósito:
- * este módulo lo carga la capa de transporte y `parse.ts` arrastra cheerio.
- */
+// No se importa `sinTildes` de parse.ts: este módulo lo carga el transporte y
+// parse.ts arrastra cheerio.
 const plano = (s: string): string =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-/** Clase según tipo y año; `desconocida` cuando el año no es utilizable. */
 export function claseDeNorma(tipo: string, anio: number | string | undefined, ahora = Date.now()): ClaseNorma {
   if (/constitucion/.test(plano(tipo ?? ''))) return 'constitucion'
   const a = Number(String(anio ?? '').replace(/\D/g, '').slice(0, 4))
@@ -25,10 +22,7 @@ export function claseDeNorma(tipo: string, anio: number | string | undefined, ah
   return 'antigua'
 }
 
-/**
- * TTL en ms por clase. No mide "cuánto tarda en cambiar" —eso no se puede
- * medir— sino cuánto se tolera servir la copia sin volver a preguntar.
- */
+/** No mide cuánto tarda en cambiar (no se puede) sino cuánto se tolera la copia. */
 export function ttlDeNorma(tipo: string, anio: number | string | undefined, ahora = Date.now()): number {
   switch (claseDeNorma(tipo, anio, ahora)) {
     case 'constitucion':
@@ -48,20 +42,14 @@ export function ttlDeNorma(tipo: string, anio: number | string | undefined, ahor
 
 export type Identidad = { tipo: string; anio: string }
 
-/**
- * Tipo y año, del nombre del archivo si los lleva (`decreto_1235_2023.htm`) y,
- * si no, del encabezado del propio texto (`LEY 1437 DE 2011`). Se lee sobre una
- * muestra porque el cuerpo entero de una norma son cientos de miles de
- * caracteres y la identidad está en las primeras líneas.
- */
+/** Del nombre del archivo o de una muestra del encabezado, no del cuerpo entero. */
 export function identidadDeNorma(url: string, muestra = ''): Identidad {
   const nombre = plano(url.split(/[?#]/)[0]!.split('/').pop() ?? '')
   const enUrl = /(ley|decreto|resolucion|acuerdo|circular)[-_]?(\d{1,6})[-_]((?:19|20)\d{2})/.exec(nombre)
   if (enUrl) return { tipo: enUrl[1]!, anio: enUrl[3]! }
 
-  // El título manda sobre el cuerpo: el cuerpo de una norma CITA otras, y la
-  // primera que nombra suele ser anterior y ajena (en `norma.php?i=31431`, que
-  // es la Ley 1221 de 2008, la primera mención era otra ley).
+  // Manda el título: el cuerpo cita otras leyes y la primera que nombra es ajena
+  // (norma.php?i=31431 es la Ley 1221 de 2008 y su primera mención era otra).
   const titulo = /titulo-norma[^>]*>\s*([^<]{3,200})/i.exec(muestra)?.[1] ?? ''
   for (const texto of [titulo, muestra]) {
     if (!texto) continue

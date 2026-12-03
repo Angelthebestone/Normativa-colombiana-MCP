@@ -1,37 +1,10 @@
-/**
- * Copias de documento con revalidación condicional: el cuerpo de una URL con sus
- * validadoras HTTP, para que la capa de transporte la revalide y, si la fuente
- * calla, la sirva fechada y rotulada.
- *
- * Medido contra los portales el 2026-09-24, con la capa de transporte del
- * servidor, documento por documento:
- *
- * | Portal (documento cacheable) | ETag | Last-Modified | If-Modified-Since | If-None-Match |
- * |---|---|---|---|---|
- * | Gestor Normativo (`norma.php?i=`) | no | no | — | — |
- * | Corte Constitucional (`/relatoria/*.htm`) | sí, IIS | sí | 304 en 7/7 | 304 en 6/7 |
- * | DIAN (`/compilacion/docs/*.htm`) | sí, IIS | sí | 304 en 7/7 | 304 en 6/7 |
- * | CREG (`/gestor/entorno/docs/*.htm`) | sí, IIS | sí | 304 en 7/7 | 304 en 6/7 |
- * | Supersalud (`/compilacion/docs/*.htm`) | sí, IIS | sí | 304 en 7/7 | 304 en 0/7 |
- * | INVIMA (`/compilacion/docs/*.htm`) | sí, IIS | sí | 304 en 1/1 | 304 en 0/1 |
- *
- * El ETag de IIS no es estable: cambia según qué servidor de la granja conteste
- * (en la Corte, `"62318d036a9cc1:0"` y `"80aa1d036a9cc1:0"` para el mismo
- * archivo), así que un `If-None-Match` con el ETag de otro nodo devuelve el
- * documento entero. `Last-Modified` es la fecha del archivo y fue idéntico en
- * todas las respuestas. En el Gestor, que no publica ninguno de los dos, el TTL
- * es lo único que acota la antigüedad de la copia.
- */
+// Medido el 2026-09-24: el Gestor no publica ETag ni Last-Modified, y el ETag de
+// IIS cambia según el nodo de la granja que contesta (en la Corte, dos ETag para
+// el mismo archivo), así que If-None-Match falla contra otro nodo.
 
 import type { Disco } from './disco.ts'
 import type { Copia } from './tipos.ts'
 
-/**
- * Qué se puede reutilizar de una respuesta. Un documento vive lo que su clase de
- * norma (`ttl.ts`); una búsqueda o una API, una hora: lo publicado después tarda
- * a lo sumo eso en aparecer, y repetir la misma búsqueda deja de costar una
- * petición al portal. Los PDF van por `pedirBytes` y no pasan por aquí.
- */
 export type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
 
 export const TTL_BUSQUEDA_MS = 3600 * 1000
@@ -48,22 +21,12 @@ export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType
   return esDocumento ? 'documento' : 'busqueda'
 }
 
-/**
- * Tope de copias vivas. Un servidor MCP dura horas y una norma del Gestor pasa
- * de 900 KB, así que sin tope esto crece sin límite; se descarta la más antigua.
- */
+// Sin tope crece sin límite: una norma del Gestor pasa de 900 KB.
 const MAX_COPIAS = 64
 
-/**
- * Cabeceras condicionales de una copia: vacías si la fuente no dio validador.
- *
- * `If-Modified-Since` va PRIMERO aunque el ETag sea el validador más fuerte:
- * medido el 2026-09-24 (tabla de arriba), el ETag de IIS cambia con el nodo que
- * responde y el `If-None-Match` de la Supersalud no acertó ni una vez, mientras
- * `Last-Modified` dio 304 en todas. Y no se mandan los dos: con `If-None-Match`
- * presente, el servidor debe ignorar `If-Modified-Since` (RFC 9110 §13.1.3), y
- * volveríamos al ETag inestable. El ETag queda para quien no publique fecha.
- */
+// If-Modified-Since va primero: el If-None-Match de la Supersalud no acertó ni
+// una vez y Last-Modified dio 304 en todas (medido el 2026-09-24). No se mandan
+// los dos porque con If-None-Match el servidor ignora la fecha (RFC 9110 §13.1.3).
 export function cabecerasCondicionales(copia: Copia): Record<string, string> {
   const ultima = copia.cabeceras['last-modified']
   if (ultima) return { 'If-Modified-Since': ultima }
@@ -71,12 +34,10 @@ export function cabecerasCondicionales(copia: Copia): Record<string, string> {
   return etag ? { 'If-None-Match': etag } : {}
 }
 
-/** Copias en memoria de una instancia de caché, con su espejo en disco. */
 export function crearCopias(disco: Disco) {
   const { escribirEnDisco, leerDeDisco } = disco
   const copias = new Map<string, Copia>()
 
-  /** Mete la copia en el mapa; si pasa del tope, la más antigua sale. */
   function ponerEnMemoria(clave: string, copia: Copia): void {
     copias.delete(clave) // reinsertar mantiene el orden de inserción como orden de uso
     copias.set(clave, copia)
@@ -87,11 +48,7 @@ export function crearCopias(disco: Disco) {
     }
   }
 
-  /**
-   * Copia guardada para `clave`, aunque esté vencida: la degradación la usa. El
-   * mapa manda —el disco es solo para lo que la memoria perdió al reiniciar— y
-   * lo que se lee de disco se sube al mapa.
-   */
+  /** Devuelve la copia aunque esté vencida: la degradación la usa. */
   function obtenerCopia(clave: string): Copia | null {
     const enMemoria = copias.get(clave)
     if (enMemoria) return enMemoria
@@ -105,7 +62,6 @@ export function crearCopias(disco: Disco) {
     escribirEnDisco(clave, copia)
   }
 
-  /** Marca la copia como vista hoy (tras un 304), sin tocar su cuerpo. */
   function refrescarCopia(clave: string, fecha: number, vence: number): Copia | null {
     const c = copias.get(clave)
     if (!c) return null
@@ -115,12 +71,11 @@ export function crearCopias(disco: Disco) {
     return c
   }
 
-  /** Solo para las pruebas: vacía el mapa en memoria, sin tocar el espejo en disco. */
+  /** Solo para pruebas: sin tocar el disco. */
   function limpiarCopias(): void {
     copias.clear()
   }
 
-  /** Cuántas copias hay vivas (diagnóstico y pruebas del tope). */
   function copiasGuardadas(): number {
     return copias.size
   }

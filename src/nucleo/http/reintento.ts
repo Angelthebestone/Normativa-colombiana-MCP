@@ -13,21 +13,15 @@ function esperaSugerida(cabecera: string): number {
 
 const ESPERA_MAXIMA_MS = 30_000
 
-/** El portal pide calma: 429 (demasiadas peticiones) o 503 (no disponible). */
 export const pideCalma = (status: number): boolean => status === 429 || status === 503
 
-/** La política de reintento sobre el ritmo y el disyuntor de una instancia de red. */
 export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: Disyuntor }) {
   const { enCola, vaciarCubo } = ritmo
   const { anotarFallo } = disyuntor
 
-  /**
-   * La petición con la política de reintento común a `pedir` y `pedirBytes`: si el
-   * portal pide calma, se le hace caso en vez de insistir al mismo ritmo. Una
-   * espera (la de `Retry-After`, o 2 s si no la da, con techo de 30 s), el cubo del
-   * host vaciado y un segundo intento. Devuelve la última respuesta, que puede
-   * seguir siendo 429/503: qué hacer con ella lo decide el llamador.
-   */
+  // Se le hace caso al portal en vez de insistir al mismo ritmo: una espera
+  // (Retry-After, o 2 s si no la da, con techo de 30 s), el cubo vaciado y un
+  // segundo intento. La última respuesta puede seguir siendo 429/503.
   async function conReintento(url: string, hacer: () => Promise<Cruda>, conCopia = false): Promise<Cruda> {
     const host = new URL(url).host
     for (let intento = 0; ; intento++) {
@@ -40,15 +34,11 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
       }
       if (!pideCalma(r.status) || intento > 0) return r
       await pausa(Math.min(esperaSugerida(r.retryAfter) || 2000, ESPERA_MAXIMA_MS))
-      // Se vacía el cubo: veníamos yendo más rápido de lo que el sitio tolera.
       vaciarCubo(host)
     }
   }
 
-  /**
-   * El portal siguió pidiendo calma tras el reintento. Cuenta para el breaker: un
-   * host que limita no está sano, y tres seguidos lo pausan como un 5xx.
-   */
+  // Un host que limita no está sano: tres seguidos lo pausan como un 5xx.
   function errorDeCalma(host: string, status: number): Error {
     anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${status}` })
     return new Error(`El portal está limitando las consultas (${status}). Espera un momento y vuelve a intentarlo.`)

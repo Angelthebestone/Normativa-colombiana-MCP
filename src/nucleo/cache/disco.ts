@@ -1,15 +1,5 @@
-/**
- * Las copias se escriben además en disco y se releen cuando la memoria no las
- * tiene: es lo que evita volver a bajar entera una providencia al reiniciar el
- * cliente. Medido el 2026-09-28 contra la relatoría con la C-355/06 (3.398.037
- * caracteres, 3,4 MB de texto): primera descarga 627 ms y 1 petición; segunda en
- * un proceso nuevo, 22 ms, servida de la copia y sin salir a la red (0
- * peticiones).
- *
- * El directorio lo elige `CACHE_DIR`; sin ella se usa el de caché del sistema
- * del usuario, porque si el espejo se apaga al cerrar el cliente cada reinicio
- * vuelve a bajar lo mismo. `CACHE_DIR=off` lo apaga.
- */
+// Medido el 2026-09-28 con la C-355/06 (3,4 MB): 627 ms y 1 petición la primera
+// vez, 22 ms y 0 peticiones al reiniciar. `CACHE_DIR=off` apaga el espejo.
 
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -17,15 +7,6 @@ import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import type { Copia } from './tipos.ts'
 
-/**
- * Cada copia se escribe como `<sha256-de-la-URL>.json` en el directorio del
- * espejo y se relee cuando la memoria no la tiene. Un fallo de disco no puede
- * tumbar el servidor, pero sí se dice en stderr: una caché que dejó de escribir
- * en silencio se lee como "esto siempre tarda", no como un disco lleno.
- *
- * El nombre del fichero sale del hash, nunca de la URL: nada de rutas armadas
- * con datos que vengan de la fuente.
- */
 const NOMBRE = 'normativa-colombia'
 const APAGADA = /^(?:off|0|false|no)$/i
 
@@ -38,11 +19,6 @@ function avisar(accion: string, detalle: Record<string, string>): void {
 /** `ENOENT` es una consulta nueva, no un fallo: no se registra. */
 const noEsta = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'ENOENT'
 
-/**
- * Directorio del espejo: `CACHE_DIR` si viene con algo distinto de `off`, o el
- * de caché del sistema. En Windows `%LOCALAPPDATA%`, en macOS
- * `~/Library/Caches` y en Linux `$XDG_CACHE_HOME` o `~/.cache`.
- */
 function directorio(): string | null {
   const configurado = process.env['CACHE_DIR']?.trim()
   if (configurado) return APAGADA.test(configurado) ? null : configurado
@@ -80,7 +56,6 @@ function rutaDelSistema(): string | null {
 
 const archivoDe = (clave: string): string => createHash('sha256').update(clave).digest('hex') + '.json'
 
-/** ¿`x` tiene la forma de una `Copia`? Cualquier otra cosa es un fichero corrupto. */
 function esCopia(x: unknown): x is Copia {
   if (!x || typeof x !== 'object') return false
   const c = x as Record<string, unknown>
@@ -106,34 +81,16 @@ function olvidar(ruta: string): boolean {
   }
 }
 
-/**
- * Tope del directorio: 500 ficheros y 256 MB. Una providencia grande ronda
- * 1,8 MB y una norma corriente 200 KB, así que 256 MB dan para un centenar de
- * las grandes y el recuento de 500 corta antes con las corrientes: el caché no
- * puede crecer sin límite en el disco de quien lo use.
- *
- * ponytail: el recuento se revisa en cada escritura —un `readdir`, 1 ms medido
- * el 2026-09-28 con 500 ficheros— y el tamaño cada 32, que exige un `stat` por
- * fichero (36 ms con 500): entre revisión y revisión caben a lo sumo 32 copias
- * de más. El salto siguiente, si el tope se quedara corto, es un índice en
- * memoria de tamaños y fechas.
- */
+// 500 ficheros y 256 MB: una providencia grande ronda 1,8 MB y una norma 200 KB.
+// Medido el 2026-09-28 con 500 ficheros: readdir 1 ms (cada escritura), stat 36 ms
+// (cada 32), así que entre revisiones caben a lo sumo 32 copias de más.
 const MAX_FICHEROS_EN_DISCO = 500
 const MAX_BYTES_EN_DISCO = 256 * 1024 * 1024
 
-/**
- * El espejo en disco de las copias. El contador de escrituras es de cada
- * instancia: decide cuándo toca revisar el tamaño del directorio.
- */
 export function crearDisco() {
-  // Escrituras desde el arranque; cada 32 se revisa además el tamaño.
   let escrituras = 0
 
-  /**
-   * La copia que hay en disco para `clave`, o null. Un fichero ilegible, truncado
-   * (cierre a mitad) o con otra forma se ignora y se borra, para que la próxima
-   * descarga lo reemplace limpio.
-   */
+  // Un fichero ilegible o truncado se ignora y se borra: la próxima descarga lo repone.
   function leerDeDisco(clave: string): Copia | null {
     const dir = directorio()
     if (!dir) return null
@@ -157,16 +114,13 @@ export function crearDisco() {
     return copia
   }
 
-  /** Purga lo más antiguo por fecha de modificación hasta volver bajo el tope. */
   function podar(): void {
     const dir = directorio()
     if (!dir) return
     escrituras++
     try {
       const nombres = readdirSync(dir)
-      // Un `.tmp` solo queda de una escritura muerta a medias. Si otro proceso
-      // estuviera escribiendo justo ahora perdería ese guardado —no la copia que
-      // tiene en memoria—, mal menor frente a irlos acumulando para siempre.
+      // Un `.tmp` solo queda de una escritura muerta a medias; se borra.
       for (const n of nombres) if (n.endsWith('.tmp')) olvidar(join(dir, n))
 
       const ficheros = nombres.filter((n) => n.endsWith('.json'))
@@ -178,7 +132,7 @@ export function crearDisco() {
           const info = statSync(ruta)
           return { ruta, bytes: info.size, mtime: info.mtimeMs }
         })
-        .sort((a, b) => a.mtime - b.mtime) // el más antiguo, primero
+        .sort((a, b) => a.mtime - b.mtime)
 
       let quedan = conTamano.length
       let bytes = conTamano.reduce((suma, f) => suma + f.bytes, 0)
@@ -194,7 +148,6 @@ export function crearDisco() {
     }
   }
 
-  /** Escribe la copia en disco —temporal + rename, atómico— y poda si toca. */
   function escribirEnDisco(clave: string, copia: Copia): void {
     const dir = directorio()
     if (!dir) return
@@ -203,12 +156,11 @@ export function crearDisco() {
     try {
       mkdirSync(dir, { recursive: true })
       writeFileSync(temporal, JSON.stringify(copia), 'utf8')
-      // El rename es atómico en el mismo sistema de ficheros: un cierre a mitad
-      // deja el temporal a medias, nunca el JSON bueno truncado.
+      // El rename es atómico: un cierre a mitad deja el temporal, nunca el JSON bueno.
       renameSync(temporal, ruta)
     } catch (e) {
       avisar('escribir', { ruta, error: errorDe(e) })
-      olvidar(temporal) // el temporal a medias no se queda
+      olvidar(temporal)
     }
     podar()
   }

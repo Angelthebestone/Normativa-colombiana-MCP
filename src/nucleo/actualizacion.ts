@@ -1,19 +1,3 @@
-/**
- * Aviso de versión nueva.
- *
- * Quien lanza el servidor con `npx` sin `@latest` se queda con la copia que npx
- * dejó en su caché, y quien instaló el .mcpb no recibe nada solo. Este módulo
- * cierra esa brecha sin volverse una molestia: en un contexto jurídico un
- * recordatorio en cada respuesta compite con el texto de la norma.
- *
- * - La comprobación arranca en segundo plano al conectar, sin retrasar `initialize`.
- * - Se avisa UNA sola vez por proceso, en la primera respuesta que llegue con la
- *   comprobación ya resuelta.
- * - Si el registro no contesta en tres segundos, se calla. Un fallo de red no
- *   puede degradar una consulta legal.
- * - Se avisa de cualquier versión mayor, parche incluido: se publica seguido y
- *   cada parche corrige respuestas que un abogado podría estar citando.
- */
 import { VERSION, pedir } from './http.ts'
 
 const REGISTRO = 'https://registry.npmjs.org/normativa-colombia-mcp/latest'
@@ -24,7 +8,6 @@ type ConsultarUltima = () => Promise<string | null>
 
 const trozos = (v: string): number[] => v.split('.').map((n) => Number(n) || 0)
 
-/** ¿`nueva` es estrictamente mayor que `actual`? Compara mayor, menor y parche. */
 export function esVersionNueva(actual: string, nueva: string): boolean {
   const a = trozos(actual)
   const b = trozos(nueva)
@@ -35,7 +18,6 @@ export function esVersionNueva(actual: string, nueva: string): boolean {
   return false
 }
 
-/** Última versión publicada en npm, o null si el registro no contesta. */
 async function consultarRegistro(): Promise<string | null> {
   try {
     const r = await pedir(REGISTRO, ESPERA_REGISTRO_MS, 'application/json')
@@ -55,9 +37,8 @@ export function textoAviso(actual: string, nueva: string): string {
 }
 
 export interface AvisoVersion {
-  /** Dispara la comprobación en segundo plano. Idempotente. */
   iniciar(): void
-  /** El aviso la primera vez que hay versión nueva, y '' siempre después. */
+  /** '' a partir de la segunda llamada. */
   tomar(): string
 }
 

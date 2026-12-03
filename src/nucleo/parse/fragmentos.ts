@@ -1,7 +1,5 @@
 import { sinTildes } from './texto.ts'
 
-// --- troceado y búsqueda dentro del texto --------------------------------
-
 export type Trozo = { texto: string; total: number; desde: number; omitido: number }
 
 export function trocear(texto: string, desde = 0, limite = 8000): Trozo {
@@ -10,11 +8,7 @@ export function trocear(texto: string, desde = 0, limite = 8000): Trozo {
   return { texto: texto.slice(ini, fin), total: texto.length, desde: ini, omitido: texto.length - fin }
 }
 
-/**
- * Búsqueda de texto completo del lado del cliente: el buscador del portal solo
- * indexa los resúmenes temáticos, así que es aquí donde realmente se busca
- * dentro del articulado.
- */
+// El buscador del portal solo indexa resúmenes: aquí se busca dentro del articulado.
 export function fragmentos(
   texto: string,
   termino: string,
@@ -26,8 +20,8 @@ export function fragmentos(
   const aguja = sinTildes(termino).toLowerCase().trim()
   if (!aguja) return { total: 0, trozos: [] as string[], inicios: [] as number[], pasajes: 0, mostrados: 0 }
 
-  // Ventanas solapadas se fusionan: dos coincidencias cercanas producían seis
-  // extractos casi idénticos y hacían leer lo mismo varias veces.
+  // Ventanas solapadas se fusionan: dos coincidencias cercanas daban seis extractos
+  // casi idénticos.
   const ventanas: { ini: number; fin: number; hits: number; primera: number }[] = []
   let total = 0
   for (let i = plano.indexOf(aguja); i !== -1; i = plano.indexOf(aguja, i + aguja.length)) {
@@ -39,16 +33,14 @@ export function fragmentos(
       ultima.fin = Math.max(ultima.fin, fin)
       ultima.hits++
     } else {
-      // `primera` es la posición de la coincidencia, no la de la ventana: quien
-      // rotula el pasaje necesita saber dónde cae el término, no dónde empieza
-      // el contexto, que puede haber cruzado una frontera de sección.
+      // `primera` es la posición de la coincidencia, no la de la ventana: el
+      // contexto puede haber cruzado una frontera de sección.
       ventanas.push({ ini, fin, hits: 1, primera: i })
     }
   }
 
-  // El presupuesto de caracteres manda sobre el número de pasajes: sin él, diez
-  // pasajes fusionados pueden superar los 18.000 caracteres justo en las normas
-  // grandes, que son las que este troceado existe para poder manejar.
+  // El presupuesto de caracteres manda: diez pasajes fusionados pasan de 18.000
+  // caracteres justo en las normas grandes.
   const trozos: string[] = []
   const inicios: number[] = []
   let gastado = 0

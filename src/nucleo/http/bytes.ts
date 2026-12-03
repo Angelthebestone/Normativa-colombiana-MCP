@@ -3,7 +3,6 @@ import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import { crudo, TOPE_BINARIO, TopeExcedido, type Cruda } from './transporte.ts'
 
-/** `pedirBytes` sobre el estado de una instancia de red. */
 export function crearPedirBytes({
   disyuntor,
   metricas,
@@ -17,12 +16,8 @@ export function crearPedirBytes({
   const { anotarRed } = metricas
   const { conReintento, errorDeCalma } = reintento
 
-  /**
-   * Los mismos bytes, sin decodificar. Existe para los PDF: pasarlos por
-   * `decodificar` los destruye —es texto lo que espera— y bajarlos con un `fetch`
-   * suelto se salta el ritmo por dominio, los reintentos y la cadena de
-   * certificados que este módulo aporta.
-   */
+  // Para los PDF: `decodificar` los destruye y un `fetch` suelto se salta el ritmo,
+  // los reintentos y la cadena de certificados.
   async function pedirBytes(
     url: string,
     timeout = 90_000,
@@ -35,8 +30,7 @@ export function crearPedirBytes({
     try {
       r = await conReintento(url, () => crudo(url, timeout, accept, {}, TOPE_BINARIO))
     } catch (e) {
-      // Fallo de red (no una respuesta): cuenta para el breaker. Pasar el tope no:
-      // el host respondió, solo que mandó demasiado.
+      // El tope no cuenta: el host respondió, solo que mandó demasiado.
       if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
       throw e
     }

@@ -1,9 +1,5 @@
-/**
- * El MCP vive del HTML de un portal que puede cambiar sin aviso. Cuando el
- * parseo deja de encontrar lo que esperaba hay que gritarlo: una lista vacía
- * en silencio es indistinguible de "no existe", y en materia legal esa
- * confusión es el peor fallo posible.
- */
+// Una lista vacía en silencio es indistinguible de "no existe", y en materia
+// legal esa confusión es el peor fallo posible: un parseo roto grita.
 export class CanarioError extends Error {
   constructor(que: string) {
     super(
@@ -22,9 +18,7 @@ export class NoExisteError extends Error {
   }
 }
 
-// --- texto ---------------------------------------------------------------
-
-/** El agente mandó un argumento que no encaja: el mensaje dice qué forma vale. */
+/** El mensaje dice qué forma vale. */
 export class ArgumentoInvalidoError extends Error {
   constructor(motivo: string) {
     super(motivo)

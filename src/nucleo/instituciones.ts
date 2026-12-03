@@ -1,8 +1,5 @@
-/**
- * Las instituciones que se pueden pedir por nombre, con las formas en que se
- * citan (sin tildes, en minúsculas). El `id` es el que viaja en `institucion` y
- * el que elige el normograma al que se pregunta.
- */
+// Los alias van sin tildes y en minúsculas. El `id` es el que viaja en
+// `institucion` y elige el normograma al que se pregunta.
 import { sinTildes } from './parse/texto.ts'
 
 export type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }
@@ -32,16 +29,13 @@ export const INSTITUCIONES: ReadonlyArray<Institucion> = [
 
 const plano = (s: string): string => sinTildes(s).toLowerCase().replace(/\s+/g, ' ').trim()
 
-/** La alternativa de expresión regular con todos los alias, el más largo primero. */
 export const PATRON_INSTITUCION = INSTITUCIONES.flatMap((i) => i.alias)
   .sort((a, b) => b.length - a.length)
   .join('|')
 
-/** La institución que se llama exactamente así (id o alias). */
 export const institucionDe = (nombre: string): Institucion | undefined =>
   INSTITUCIONES.find((i) => i.id === plano(nombre) || i.alias.includes(plano(nombre)))
 
-/** ¿El texto nombra a la institución, como palabra completa? */
 export const nombraInstitucion = (texto: string, i: Institucion): boolean => {
   const heno = plano(texto)
   return i.alias.some((a) => new RegExp(String.raw`\b${a}\b`).test(heno))

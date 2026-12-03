@@ -5,18 +5,11 @@ import { sinTildes } from './texto.ts'
 
 export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
 
-// --- parsers del Gestor Normativo ----------------------------------------
-
 export type Resultado = { id: string; titulo: string; resumen: string; url: string }
 
-/**
- * Enlaces a normas de cualquier listado del portal (resultados, normas FP…).
- *
- * `termino` sirve para elegir el resumen: una norma puede traer varios
- * restrictores y el portal no ordena por pertinencia, así que al buscar
- * "teletrabajo" el Decreto 1083 salía resumido como "estándares para la
- * elección de personeros". Se prefiere el fragmento que menciona lo buscado.
- */
+// `termino` elige el resumen: una norma trae varios restrictores y el portal no
+// ordena por pertinencia (buscando "teletrabajo", el Decreto 1083 salía resumido
+// como "estándares para la elección de personeros").
 export function enlacesDeNormas(html: string, termino = ''): Resultado[] {
   const $ = cargar(html)
   const aguja = sinTildes(termino).toLowerCase().trim()
@@ -108,8 +101,8 @@ export function parseNorma(html: string, id: string): Norma {
     titulo,
     fechas,
     temas,
-    // `.descripcion-contenido` deja fuera el aviso legal del portal, que va en
-    // un `.alert` hermano; `col-lg-9` es el respaldo si el portal lo quita.
+    // `.descripcion-contenido` deja fuera el aviso legal, que va en un `.alert`
+    // hermano; `col-lg-9` es el respaldo si el portal lo quita.
     texto: textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9'),
     url: `${BASE_GESTOR}/norma.php?i=${id}`,
     urlPdf: `${BASE_GESTOR}/norma_pdf.php?i=${id}`,

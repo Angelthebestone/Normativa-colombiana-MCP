@@ -6,11 +6,7 @@ import { crearPedir } from './pedir.ts'
 import { crearReintento } from './reintento.ts'
 import { crearRitmo } from './ritmo.ts'
 
-/**
- * Una instancia de red: todo el estado del transporte junto —ritmo y colas por
- * dominio, interruptores, contadores, peticiones en vuelo— y las copias de
- * documento que se le pasan. Dos instancias no se ven entre sí.
- */
+// Ritmo, interruptores, contadores y peticiones en vuelo; dos instancias no se ven.
 export function crearRed({ copias }: { copias: Copias }) {
   const ritmo = crearRitmo()
   const disyuntor = crearDisyuntor()

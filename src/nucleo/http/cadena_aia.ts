@@ -18,13 +18,8 @@ function firmadoPor(c: X509Certificate, emisor: X509Certificate, ahora: Date): b
   return c.checkIssued(emisor) && c.verify(emisor.publicKey) && estaVigente(emisor, ahora)
 }
 
-/**
- * Dónde dice la hoja que está su emisor. Solo http hacia un nombre de dominio
- * público: el certificado lo presenta el servidor ANTES de que nadie lo haya
- * verificado, así que una IP, `localhost` o un nombre sin punto convertirían la
- * descarga en una petición a la red del usuario. La integridad no depende del
- * canal: lo bajado solo se acepta si lo firma una raíz de Node.
- */
+// Solo http a un nombre público: la hoja la presenta el servidor antes de que nadie
+// la verifique, así que una IP o `localhost` apuntarían a la red del usuario.
 export function urlDelEmisor(c: X509Certificate): URL | null {
   const declarada = EMISORES_AIA.exec(c.infoAccess ?? '')?.[1]
   if (!declarada) return null
@@ -43,16 +38,9 @@ export function leerCertificado(bytes: Buffer): X509Certificate | null {
   }
 }
 
-/**
- * Los intermedios que faltan entre `hoja` y una raíz de `raices`, del más
- * cercano a la hoja al más cercano a la raíz. Lista vacía: la hoja ya cierra
- * con una raíz y no falta nada. `null`: no se pudo cerrar la cadena con
- * eslabones que verifiquen, y no se añade nada de lo bajado.
- *
- * Los eslabones acaban como anclas de confianza en la lista `ca` de TLS, y Node
- * no mira de quién cuelgan: por eso cada uno se verifica aquí, firma incluida,
- * contra la raíz o el eslabón anterior. O(MAX_ESLABONES) descargas.
- */
+// Lista vacía: la hoja ya cierra con una raíz. `null`: no se cierra y no se añade
+// nada de lo bajado. Cada eslabón acaba como ancla de confianza en la lista `ca` de
+// TLS y Node no mira de quién cuelga, así que se verifica aquí, firma incluida.
 export async function completarCadena(hoja: X509Certificate, opciones: OpcionesCadena): Promise<X509Certificate[] | null> {
   const { raices, descargar, ahora } = opciones
   const eslabones: X509Certificate[] = []

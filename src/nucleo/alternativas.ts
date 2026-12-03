@@ -1,6 +1,5 @@
 import { sinTildes } from './parse/texto.ts'
 
-/** Sinónimos jurídicos curados, claves normalizadas (minúsculas y sin tildes). */
 export const TESAURO: Record<string, string[]> = {
   cesantias: ['auxilio de cesantía'],
   teletrabajo: ['trabajo remoto'],
@@ -19,11 +18,7 @@ export const TESAURO: Record<string, string[]> = {
   presupuesto: ['presupuesto general de la nación'],
 }
 
-/**
- * Abreviaturas jurídicas curadas → desarrollo. La clave va sin tildes y en
- * minúsculas; la expansión, tal como se escribe. Buscar "SMLMV" no debe ir a
- * ciegas: el desarrollo se prueba como término alternativo y se declara.
- */
+/** Clave sin tildes y en minúsculas; la expansión, como se escribe. */
 export const ABREVIATURAS: Record<string, string> = {
   smlmv: 'salario mínimo legal mensual vigente',
   dur: 'decreto único reglamentario',
@@ -43,11 +38,6 @@ export const ABREVIATURAS: Record<string, string> = {
   pnr: 'programa de las naciones unidas para el desarrollo',
 }
 
-/**
- * Expansión de una abreviatura en un término. Devuelve la abreviatura exacta
- * que se desarrolló (para declararla) o `undefined` si ninguna palabra del
- * término es una abreviatura conocida: no se inventan expansiones.
- */
 export function desarrollarAbreviaturas(termino: string): { abreviatura: string; desarrollo: string } | undefined {
   for (const p of termino.split(/\s+/)) {
     const limpia = p.replace(/[^\w]/g, '')
@@ -58,16 +48,10 @@ export function desarrollarAbreviaturas(termino: string): { abreviatura: string;
   return undefined
 }
 
-/**
- * Reintenta una búsqueda que rinde poco: primero sin tildes y luego con el
- * primer sinónimo del tesauro. Cada variante usada se declara en
- * variantesUsadas; nunca se ejecuta una búsqueda alternativa en silencio.
- */
 export async function conAlternativas<T, R = T[]>(
   buscar: (termino: string) => Promise<T[] | R>,
   termino: string,
   umbral: number,
-  /** Devuelve los "items" (para medir el umbral) desde un resultado compuesto. */
   itemsDe?: (r: R) => T[],
 ): Promise<{ items: T[]; variantesUsadas: string[]; resultado?: R }> {
   const variantes: string[] = [termino]
@@ -75,8 +59,7 @@ export async function conAlternativas<T, R = T[]>(
   if (sinTildesTermino !== termino) variantes.push(sinTildesTermino)
   const sinonimo = TESAURO[sinTildesTermino.toLowerCase()]?.[0]
   if (sinonimo && !variantes.includes(sinonimo)) variantes.push(sinonimo)
-  // Una abreviatura se desarrolla y la expansión se prueba también: buscar
-  // "SMLMV" a secas no rinde en los portales, que guardan el texto desarrollado.
+  // Los portales guardan el texto desarrollado: "SMLMV" a secas no rinde.
   const abreviatura = desarrollarAbreviaturas(termino)
   if (abreviatura && !variantes.includes(abreviatura.desarrollo)) variantes.push(abreviatura.desarrollo)
 
@@ -87,12 +70,9 @@ export async function conAlternativas<T, R = T[]>(
   for (const v of variantes) {
     const r = await buscar(v)
     const its = aItems(r)
-    // Se declara la variante que rindió y, cuando es una abreviatura, su
-    // desarrollo: "buscando también SMLMV = salario mínimo legal mensual vigente".
     const declaracion = v === termino ? [] : [abreviatura && v === abreviatura.desarrollo ? `${v} = ${abreviatura.abreviatura}` : v]
     if (its.length >= umbral) return { items: its, variantesUsadas: declaracion, resultado: r as R }
-    // La primera variante (la original) puede traer metadatos útiles —como el
-    // `nucleo` que la relatoría usó— incluso cuando rinde 0. Se conservan.
+    // La original se conserva aunque rinda 0: trae metadatos de la fuente.
     if (v === termino || its.length > mejores.length) {
       mejores = its
       conQue = v

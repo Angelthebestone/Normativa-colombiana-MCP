@@ -1,38 +1,20 @@
-/**
- * Los códigos por su nombre.
- *
- * Nadie cita "Decreto 410 de 1971": cita el Código de Comercio. El parser de
- * `citas.ts` solo entiende tipo+número+año, así que la mitad de las consultas
- * reales de un abogado —"art. 191 del Código de Comercio"— no resolvían.
- *
- * Aquí vive la tabla y, con ella, dónde está el TEXTO de cada código: casi todos
- * en el Gestor, y el Código Civil, que el Gestor no publica, en la Secretaría del
- * Senado (`senado`). Decir "no encontré la cita" ante "art. 946 del Código Civil"
- * se leería como que la norma no existe.
- */
+// El Gestor no publica el Código Civil: su texto sale de la Secretaría del Senado,
+// y decir "no encontré la cita" ante "art. 946 del Código Civil" sonaría a que la
+// norma no existe.
 import { sinTildes } from './parse/texto.ts'
 
 export type Codigo = {
-  /** Nombre canónico, como lo escribiría un abogado. */
   nombre: string
-  /** Tipo/número/año de la norma que lo contiene, en la forma que entiende el Gestor. */
   tipo: string
   numero: string
   anio: string
-  /** Formas con las que se cita. Se comparan sin tildes y en minúsculas. */
+  /** Se comparan sin tildes y en minúsculas. */
   alias: string[]
-  /**
-   * Nombre (sin extensión) del documento en la Secretaría del Senado, cuando la
-   * norma NO está en el Gestor y su texto sale de allí: `codigo_civil`.
-   */
+  /** Documento del Senado cuando el Gestor no lo publica: `codigo_civil`. */
   senado?: string
 }
 
-/**
- * Los diez códigos que concentran el litigio. Las siglas solo entran cuando no
- * chocan con otra cosa: "CP" quedó fuera porque es a la vez Código Penal y
- * Constitución Política, y "C.C." porque es también la cédula de ciudadanía.
- */
+// "CP" y "C.C." quedan fuera: son a la vez otra cosa (Constitución Política; cédula).
 export const CODIGOS: Codigo[] = [
   {
     nombre: 'Código Civil',
@@ -115,12 +97,8 @@ export const CODIGOS: Codigo[] = [
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/**
- * Un solo regex con todos los alias, de más largo a más corto para que
- * "código de procedimiento penal" gane a "código penal" si alguna vez se
- * solapan. `\b` al final falla con los alias que terminan en punto ("c. de
- * co."), así que el cierre es opcional.
- */
+// Ordenados de más largo a más corto para que "código de procedimiento penal" gane
+// a "código penal"; el cierre no es \b porque hay alias que acaban en punto.
 const RE_ALIAS = new RegExp(
   `\\b(${CODIGOS.flatMap((c) => c.alias)
     .sort((a, b) => b.length - a.length)
@@ -132,37 +110,23 @@ const RE_ALIAS = new RegExp(
 const POR_ALIAS = new Map<string, Codigo>()
 for (const c of CODIGOS) for (const a of c.alias) POR_ALIAS.set(a, c)
 
-/**
- * Primer código nombrado en el texto, con la posición en la que aparece: quien
- * llama compara esa posición con la de una cita explícita para saber cuál de
- * las dos se está citando ("art. 217 del Código Civil, modificado por la Ley
- * 1060 de 2006" cita el Código; "art. 5 de la Ley 1060 de 2006" cita la ley).
- */
+/** El índice sirve para comparar con el de una cita explícita: manda la primera. */
 export function codigoCitado(texto: string): { codigo: Codigo; indice: number } | null {
-  // `sinTildes` sustituye carácter a carácter, así que los índices del texto
-  // normalizado son los del original y la posición sirve para comparar.
+  // `sinTildes` sustituye carácter a carácter: los índices son los del original.
   const m = sinTildes(texto).toLowerCase().match(RE_ALIAS)
   if (!m || m.index === undefined) return null
   const codigo = POR_ALIAS.get(m[1]!.toLowerCase())
   return codigo ? { codigo, indice: m.index } : null
 }
 
-/** Cómo se cita la norma que contiene el código: "Decreto 410 de 1971". */
 export const referencia = (c: Codigo): string =>
   `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero} de ${c.anio}`
 
-/**
- * Nadie cita "Decreto 410 de 1971": cita el Código de Comercio. Cuando la cita
- * llegó por el nombre del código se dice contra qué norma se resolvió, porque
- * es la que hay que escribir en un escrito judicial. `norma` es la forma
- * oficial: el título del Gestor cuando lo hay, porque `referencia` escribe el
- * tipo con que se BUSCA («Decreto 624 de 1989» para el Estatuto Tributario,
- * que es un Decreto Ley).
- */
+// `norma` es la forma oficial (el título del Gestor): `referencia` escribe el tipo
+// con que se BUSCA, que no es el del Estatuto Tributario (Decreto Ley).
 export const equivalencia = (c: Codigo, norma: string): string =>
   `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
 
-/** El código que corresponde a un tipo/número/año, si es uno de los de la tabla. */
 export const codigoDe = (tipo: string, numero: string, anio: string | undefined): Codigo | undefined =>
   CODIGOS.find(
     (c) => c.numero === numero && c.anio === anio && sinTildes(tipo).toLowerCase().includes(c.tipo),

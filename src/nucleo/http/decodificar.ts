@@ -1,8 +1,5 @@
-/**
- * Decodifica según lo que declare el documento. La relatoría de la Corte sirve
- * windows-1252 sin decirlo en la cabecera, y leerlo como UTF-8 convierte
- * "Reiteración" en "Reiteraci�n": inaceptable en un texto que alguien va a citar.
- */
+// La relatoría de la Corte sirve windows-1252 sin decirlo en la cabecera; leído
+// como UTF-8, "Reiteración" queda roto.
 export function decodificar(datos: Buffer, contentType = ''): string {
   const declarado =
     contentType.match(/charset=["']?([\w-]+)/i)?.[1] ??
