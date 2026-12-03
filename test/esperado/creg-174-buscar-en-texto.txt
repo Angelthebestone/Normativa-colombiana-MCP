@@ -1,0 +1,99 @@
+Resolución CREG 174 de 2021
+Fuente: Gestor Normativo de la CREG
+URL: https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm
+ref: creg:docs/resolucion_creg_0174_2021.htm
+Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (tiempo de espera agotado tras 8000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 60 s y pasado ese plazo se vuelve a llamar a la fuente.)
+
+RESOLUCIÓN 174 DE 2021
+
+(octubre 7)
+
+Diario Oficial No. 51.867 de 23 de noviembre de 2021
+
+COMISIÓN DE REGULACIÓN DE ENERGÍA Y GAS - CREG
+
+Por la cual se regulan las actividades de autogeneración a pequeña escala y de generación distribuida en el Sistema Interconectado Nacional
+
+LA COMISIÓN DE REGULACIÓN DE ENERGÍA Y GAS
+Considerandos: 13733 caracteres, no incluidos. Pídelos con seccion="considerandos".
+
+17 bloque(s) contienen "excedentes": Artículo 3, Artículo 4, Artículo 5, Artículo 6, Artículo 12, Artículo 18, Artículo 19, Artículo 20, Artículo 21, Artículo 23, Artículo 24, Artículo 25, Artículo 26, Artículo 28, Anexo 1, Anexo 2, Anexo 5.
+
+Artículo 3 a Artículo 4 (2 de 17 bloques)
+
+ARTÍCULO 3. DEFINICIONES. Para efectos de esta resolución se tendrán en cuenta las siguientes definiciones:
+
+Autogeneración. Actividad realizada por usuarios, sean estos personas naturales o jurídicas, que producen energía eléctrica, principalmente para atender sus propias necesidades. Cuando se atienda la propia demanda o necesidad se realizará sin utilizar activos de uso de distribución y/o transmisión. Se podrán utilizar activos de uso de distribución y/o transmisión para entregar los excedentes de energía y para el uso de respaldo de red.
+
+Autogenerador. Usuario que realiza la actividad de autogeneración. El usuario puede ser o no ser propietario de los activos de generación para realizar la actividad de autogeneración.
+
+Autogenerador a gran escala (AGGE). Autogenerador con capacidad instalada o nominal superior al límite definido en el artículo primero de la Resolución UPME 281 de 2015, o aquella que la modifique o sustituya.
+
+Autogenerador a pequeña escala (AGPE). Autogenerador con capacidad instalada o nominal igual o inferior al límite definido en el artículo primero de la Resolución UPME 281 de 2015 o aquella que la modifique o sustituya.
+
+Capacidad instalada o nominal de un autogenerador y un generador distribuido. Es la capacidad continua a plena carga del sistema de generación del autogenerador o el generador que se conecta al SIN, bajo las condiciones especificadas según el diseño del fabricante.
+
+Cuando la conexión al SIN sea a través de inversores, esta capacidad corresponde a la suma de las capacidades nominales de los inversores en el lado de corriente alterna o con conexión al SIN. La capacidad nominal de un inversor corresponde al valor nominal de salida de potencia activa indicado por el fabricante.
+
+Si el valor de placa se encuentra en unidades de kVA o MVA, se deberá asumir un factor de potencia unitario.
+
+CND. Centro Nacional de Despacho.
+
+CNO. Consejo Nacional de Operación.
+
+Crédito de energía. Cantidad de excedentes de energía entregados a la red por un AGPE con FNCER, que se permuta contra la importación de energía que éste realice durante un período de facturación.
+
+Excedentes de energía. Toda entrega de energía eléctrica a la red realizada por un autogenerador, expresada en kWh.
+
+Fuentes No Convencionales de Energía Renovable (FNCER). Son las fuentes de energía, tales como la biomasa, los pequeños aprovechamientos hidroeléctricos, la eólica, la geotérmica, la solar, los mares, hidrógeno verde y azul, de acuerdo con la definición establecida en las Leyes 1715 de 2014, Ley 2099 de 2021, o aquellas que la modifiquen o sustituyan.
+
+Generación distribuida: Es la actividad de generar energía eléctrica con una planta con capacidad instalada o nominal de generación menor a 1MW, y que se encuentra instalada cerca de los centros de consumo, conectada al Sistema de Distribución Local (SDL).
+
+Generador distribuido (GD). Empresa de Servicios Públicos (ESP) que realiza la actividad de generación distribuida. Para todos los efectos, es un agente generador sujeto a la regulación vigente para esta actividad, con excepción de los procedimientos de conexión y comercialización aquí definidos.
+
+Importación de energía. Cantidad de energía eléctrica consumida desde las redes del SIN por un autogenerador, expresada en kWh.
+
+Operador de Red de STR y SDL, OR. Persona encargada de la planeación de la expansión, las inversiones, la operación y el mantenimiento de todo o parte de un Sistema de Transmisión Regional, STR, o de un Sistema de Distribución Local, SDL, incluidas sus conexiones al Sistema de Transmisión Nacional, STN. Los activos pueden ser de su propiedad o de terceros. Para todos los propósitos, son las empresas que tienen Cargos por Uso de los STR o SDL aprobados por la CREG. El OR siempre debe ser una Empresa de Servicios Públicos Domiciliarios, ESP. La unidad mínima de un SDL para que un OR solicite Cargos de Uso corresponde a un Municipio.
+
+Potencia máxima declarada para AGPE y AGGE. Corresponde a la potencia que es declarada por el AGPE o AGGE ante el OR, en el momento del registro de la frontera comercial para entrega de excedentes de energía, cuando aplica, y declarada durante el procedimiento de conexión.
+
+Para el GD se entiende que es la capacidad efectiva neta aplicable a los agentes generadores de acuerdo con la regulación vigente, declarada ante el OR en el procedimiento de conexión y en el momento de registro de la frontera comercial.
+
+La potencia máxima declarada será igual a la potencia establecida en el contrato de conexión, en caso de que este aplique. Así mismo, esta deberá ser menor o igual a la capacidad instalada o nominal, y será la máxima capacidad que se puede entregar a la red en la frontera comercial.
+
+Servicio del Sistema. Conjunto de actividades necesarias que permiten la aplicación del crédito de energía.
+
+Sistema de Distribución Local, SDL. Sistema de transporte de energía eléctrica compuesto por el conjunto de líneas y subestaciones, con sus equipos asociados, que operan a los niveles de tensión 3, 2 y 1 dedicados a la prestación del servicio en un Mercado de Comercialización.
+
+Sistemas de suministro de energía de emergencia. Son aquellas plantas, unidades de generación o sistemas de almacenamiento de energía que utilizan los usuarios para atender parcial o totalmente su consumo en casos de interrupción del servicio público de energía eléctrica, y tienen un sistema de transferencia manual o automático de energía, o algún sistema que garantiza la no inyección de energía eléctrica a la red.
+
+Sistema de Transmisión Regional, STR. Sistema de transporte de energía eléctrica compuesto por los Activos de Conexión del OR al STN y el conjunto de líneas, equipos y subestaciones, con sus equipos asociados, que operan en el nivel de tensión 4. Los STR pueden estar conformados por los activos de uno o más OR.
+
+Sistema de Transmisión Nacional, STN. Es el sistema interconectado de transmisión de energía eléctrica compuesto por el conjunto de líneas, equipos de compensación y subestaciones que operan a tensiones iguales o superiores a 220 kV, los transformadores con este nivel de tensión en el lado de baja, y los correspondientes módulos de conexión.
+
+Transmisor Nacional, TN. Persona jurídica que realiza la actividad de Transmisión de Energía Eléctrica en el STN, o que ha constituido una empresa cuyo objeto es el desarrollo de dichas actividades. Para todos los propósitos, son las empresas que tienen aprobado por la CREG un inventario de activos del STN o un Ingreso Esperado. El TN siempre debe ser una Empresa de Servicios Públicos Domiciliarios, ESP.
+
+CAPITULO II.
+
+INTEGRACIÓN A LA RED DE LA AUTOGENERACIÓN Y LA GENERACIÓN DISTRIBUIDA.
+
+ARTÍCULO 4. INDICADORES DE INTEGRACIÓN DE LA AGPE AL SIN. Cuando la cantidad de energía anual utilizada para crédito de energía en un mercado de comercialización supere el 4% de la demanda comercial regulada anual de ese mercado, la CREG podrá revisar y modificar las condiciones de remuneración que se establecen en esta resolución.
+
+El Administrador del Sistema de Intercambios Comerciales (ASIC) deberá suministrar a la Comisión, semestralmente, en los meses de enero y julio de cada año, el reporte de la energía inyectada a la red por AGPE y GD, durante el semestre anterior, con detalle diferenciado para AGPE y GD, de tal forma que se pueda identificar como mínimo la siguiente información de los AGPE:
+
+a) La cantidad total de AGPE para los cuales es el reporte,
+
+b) Conocer, de forma agregada, los excedentes discretizados por tipo (excedentes usados o no para el crédito de energía conforme el artículo 26 de la presente resolución), año, mes, día y hora.
+
+c) La información debe estar discriminada por mercado de comercialización y agente comercializador o agente generador que adquiere la energía.
+
+d) El tipo de mercado, regulado o no regulado, según aplique, al cual es destinada la energía excedente.
+
+Adicionalmente, para aquellas fronteras AGPE con reporte al ASIC, el ASIC deberá solicitar la información que corresponda, al representante de la correspondiente frontera, con el fin de completar la información de los literales a) al d) del presente artículo. El mecanismo para solicitar la información adicional que se necesite puede ser el mismo adoptado para fronteras sin reporte al ASIC de los AGPE u otro que adopte el ASIC.
+
+Este texto menciona: Ley 2099 de 2021 (léelas con leer_norma y cita).
+
+Trozo siguiente: leer_norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=2.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

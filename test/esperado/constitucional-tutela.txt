@@ -1,0 +1,33 @@
+Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+5 providencia(s) coinciden; se muestran 5.
+
+- T-099/24 (Tutela, 2024-04-05)
+  CONTEXTO LEGAL Y JURISPRUDENCIAL SOBRE EL TELE TRABAJO-SUJETO DE ESPECIAL PROTECCIÓN CONSTITUCIONAL POR RAZONES DE SALUD PRETENDE REALIZAR SUS LABORES BAJO LA MODALIDAD DE TRABAJO EN CASA.
+  Síntesis: En este caso se aduce que la Procuraduría General de la Nación vulneró derechos fundamentales del actor, al negarle la posibilidad de ser incluido dentro del personal de la entidad que laborar bajo la modalidad de teletrabajo, sin tener en cuenta su estado crítico de salud. Se analiza la siguiente t…
+  ruta: 2024/T-099-24.htm
+  https://www.corteconstitucional.gov.co/relatoria/2024/T-099-24.htm
+- T-363/26 (Tutela, 2026-11-09)
+  Sin información
+  Síntesis: El actor, quien trabaja en Colpensiones, adujo que dicha entidad vulneró derechos fundamentales al negar la solicitud de acceder a la modalidad de teletrabajo por sus responsabilidades familiares y de cuidado como padre de una menor de edad, alegando que no cumplía con la condición de ser madre, pre…
+  ruta: 2026/T-363-26.htm
+  https://www.corteconstitucional.gov.co/relatoria/2026/T-363-26.htm
+- T-254/16 (Tutela, 2016-05-17)
+  INCLUSION LABORAL DE LAS PERSONAS EN SITUACION DE DISCAPACIDAD. IMPLEMENTACION DEL TELETRABAJO.
+  Síntesis: Se aduce que la defensoría de Pueblo vulneró derechos fundamentales del actor, una persona que padece una lesión en la médula espinal, un desprendimiento de retina del ojo izquierdo y un desplazamiento del cóccix, al abstenerse de adoptar las medidas necesarias para garantizar el ejercicio de su car…
+  ruta: 2016/T-254-16.htm
+  https://www.corteconstitucional.gov.co/relatoria/2016/T-254-16.htm
+- T-233/25 (Tutela, 2025-06-05)
+  DERECHOS A LA IDENTIDAD ÉTNICA Y CULTURAL, UNIDAD FAMILIAR, LA SALUD Y TRABAJO EN CONDICIONES DIGNAS-TELETRABAJO DE LOS SERVIDORES DE CARRERA (empleado es indígena y víctima de desplazamiento forzado).
+  Síntesis: El actor, una persona indígena y víctima de desplazamiento forzado, adujo que la Procuraduría General de la Nación violó sus derechos fundamentales al negar sus peticiones de traslado y teletrabajo, en especial el de la modalidad autónoma desde la ciudad de Valledupar, en donde reside su familia. Se…
+  ruta: 2025/T-233-25.htm
+  https://www.corteconstitucional.gov.co/relatoria/2025/T-233-25.htm
+- C-351/13 (Constitucionalidad, 2013-06-19)
+  OMISION LEGISLATIVA RELATIVA EN LEY QUE REGULA Y PROMUEVE EL TELETRABAJO. CONFIGURACIÓN POR CUANTO NO SE PREVIÓ LA PARTICIPACIÓN DE LOS TRABAJADORES U ORGANIZACIONES SINDICALES EN LA FORMULACIÓN DE LA POLÍTICA PÚBLICA DE FOMENTO AL TELETRABAJO
+  Síntesis: Demanda de inconstitucionalidad en contra del artículo 3 y el numeral 1º del artículo 6 de la ley 1221 del 16 de julio de 2008, por la cual se establecen normas para promover y regular el teletrabajo y se dictan otras disposiciones. Consideran los accionantes que el legislador, al regular el artícul…
+  ruta: 2013/C-351-13.htm
+  https://www.corteconstitucional.gov.co/relatoria/2013/C-351-13.htm
+
+Para el texto completo usa leer_providencia con corte="constitucional" y esa ruta.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

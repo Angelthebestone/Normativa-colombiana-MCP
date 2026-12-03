@@ -1,0 +1,18 @@
+Fuente: Gestor Normativo de Función Pública
+
+- Decreto 1083 de 2015
+  Definen los estándares mínimos para la elección de personeros. Concurso público, etapas, publicidad, lista de elegibles, y convenios interadministrativos. Artículos 2.2.27.1 al 2.2.27.6
+  ref: gestor:62866
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=62866
+- Ley 1562 de 2012
+  1.1. Referente al teletrabajo. Las obligaciones del empleador en Riesgos Laborales y en el Sistema de Gestión de la Seguridad y Salud en el Trabajo SG-SST. Art.26º
+  ref: gestor:48365
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48365
+- Ley 1221 de 2008
+  Establece normas para promover y regular el Teletrabajo, definido como una forma de organización laboral, que consiste en el desempeño de actividades remuneradas o prestación de servicios a terceros utilizando como soporte las tecnologías de la información y la comunicación - TIC para el contacto entre el trabajador y la empresa, sin requerirse la presencia física del trabajador en un sitio especí…
+  ref: gestor:31431
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=31431
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

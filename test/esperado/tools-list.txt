@@ -1,0 +1,487 @@
+{
+  "tools": [
+    {
+      "name": "buscar_normas",
+      "title": "Buscar normas",
+      "description": "Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos. Pregunta en orden al Gestor Normativo, a SUIN-Juriscol y, si se da institucion, a su normograma (CREG, DIAN, UPME, ANH, ANLA o un regulador sectorial), y para en la primera que tenga resultados. Exige numero o palabras; con tipo, numero y anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan en resúmenes y epígrafes, no dentro del articulado: para eso, leer_norma con buscar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "description": "\"ley\", \"decreto\", \"resolución\", \"acuerdo\", \"circular\", \"concepto\"…"
+          },
+          "numero": {
+            "type": "string",
+            "pattern": "^\\d+(?:[-\\s]\\d+)?$",
+            "description": "Número de la norma, como texto: \"909\", \"101-072\""
+          },
+          "anio": {
+            "type": "string",
+            "pattern": "^\\d{4}$",
+            "description": "Año de cuatro dígitos"
+          },
+          "institucion": {
+            "type": "string",
+            "description": "Quién la expidió: \"creg\", \"upme\", \"anh\", \"anla\", \"dian\" o un regulador sectorial (\"sic\", \"ica\"…)"
+          },
+          "palabras": {
+            "type": "string",
+            "description": "Términos distintivos; evita frases largas"
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leer_norma",
+      "title": "Leer una norma",
+      "description": "Lee una norma por su ref, por una cita o por tipo, numero y anio. La cita es texto libre (Ley 909 de 2004; art. 5 de la Ley 1221 de 2008; Resolución CREG 174 de 2021; art. 191 del Código de Comercio). Devuelve el epígrafe y artículos enteros desde \"desde\". articulo da uno solo; buscar, los artículos que contienen todos los términos; seccion=\"considerandos\" o \"historial\" (reformas anotadas, solo Gestor). Si varias normas coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "La ref que devuelve buscar_normas, copiada tal cual"
+          },
+          "cita": {
+            "type": "string",
+            "description": "Cita en texto libre"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "\"ley\", \"decreto\", \"resolución\", \"acuerdo\", \"circular\", \"concepto\"…"
+          },
+          "numero": {
+            "type": "string",
+            "pattern": "^\\d+(?:[-\\s]\\d+)?$",
+            "description": "Número de la norma, como texto: \"909\", \"101-072\""
+          },
+          "anio": {
+            "type": "string",
+            "pattern": "^\\d{4}$",
+            "description": "Año de cuatro dígitos"
+          },
+          "institucion": {
+            "type": "string",
+            "description": "Quién la expidió: \"creg\", \"upme\", \"anh\", \"anla\", \"dian\" o un regulador sectorial (\"sic\", \"ica\"…)"
+          },
+          "articulo": {
+            "type": "string",
+            "description": "Número de artículo: \"5\", \"2.2.1.3.1\""
+          },
+          "buscar": {
+            "type": "string",
+            "description": "Solo los artículos que contienen todas estas palabras"
+          },
+          "seccion": {
+            "type": "string",
+            "enum": [
+              "considerandos",
+              "historial"
+            ]
+          },
+          "desde": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Índice del bloque donde empezar"
+          },
+          "limite_caracteres": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "default": 8000,
+            "description": "Tope orientativo: un artículo nunca se corta"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "buscar_jurisprudencia",
+      "title": "Buscar jurisprudencia de la Corte Constitucional",
+      "description": "Sentencias y autos de la relatoría de la Corte Constitucional (44.839 providencias, con fallos de 2026 publicados el mismo año). Es la vía para jurisprudencia constitucional: el Gestor tiene muy poca. Devuelve sentencia, tipo, fecha, síntesis y la ruta para leer_providencia con corte=\"constitucional\". La relatoría no indexa frases largas: con varias palabras se reintenta con la más distintiva y la respuesta lo anuncia (\"se buscó con el núcleo «X»\"). Es la CORTE CONSTITUCIONAL: para la Suprema usa buscar_jurisprudencia_suprema; para el Consejo de Estado, buscar_jurisprudencia_consejo_estado.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "termino": {
+            "type": "string",
+            "description": "Obligatorio. Términos a buscar en la relatoría, ej. \"teletrabajo\""
+          },
+          "desde": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Fecha inicial AAAA-MM-DD (por defecto 1992-01-01)"
+          },
+          "hasta": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Fecha final AAAA-MM-DD"
+          },
+          "tipos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "T",
+                "SU",
+                "A"
+              ]
+            },
+            "description": "Tipos a incluir; por defecto C, T y SU (doctrina). Los autos (A) son mayoría por volumen y suelen ser trámite: pídelos explícitamente. Se aceptan sus nombres: \"tutela\", \"constitucionalidad\", \"unificacion\", \"auto\"."
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "Cuántas providencias mostrar (hasta 100)"
+          }
+        },
+        "required": [
+          "termino"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "buscar_jurisprudencia_suprema",
+      "title": "Buscar jurisprudencia de la Corte Suprema de Justicia",
+      "description": "Providencias de la Corte Suprema por sala (Tutelas, Civil, Laboral o Penal), desde 1991. NO es la Corte CONSTITUCIONAL (usa buscar_jurisprudencia) ni el Consejo de Estado (buscar_jurisprudencia_consejo_estado). Cada resultado trae las NORMAS QUE CITA (léelas con leer_norma) y una RUTA con la que leer_providencia con corte=\"suprema\", sala y ruta devuelve el texto. Cada llamada mira UNA sala y, si no la indicas, solo Tutelas: una pregunta civil, laboral o penal tiene que nombrar su sala; anio y magistrado acotan dentro de ella. Si la frase exacta no da nada, se repite sola con OR y la respuesta lo avisa: no pases exacto=false para eso. Busca en el texto completo sin descartar palabras comunes: usa términos distintivos.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "description": "Términos a buscar, ej. \"despido sin justa causa\""
+          },
+          "sala": {
+            "type": "string",
+            "enum": [
+              "Tutelas",
+              "Civil",
+              "Laboral",
+              "Penal"
+            ],
+            "default": "Tutelas",
+            "description": "Sala de la Corte. Obligatoria: sin ella el buscador no responde."
+          },
+          "anio": {
+            "type": "string",
+            "pattern": "^\\d{4}$",
+            "description": "Año de cuatro dígitos"
+          },
+          "magistrado": {
+            "type": "string",
+            "description": "Nombre del magistrado ponente"
+          },
+          "exacto": {
+            "type": "boolean",
+            "default": true,
+            "description": "Frase exacta (activado). Con false el buscador une con OR: \"despido sin justa causa\" pasa de 20.233 a 176.012 providencias y en la sala Penal es inservible. Ponlo en false solo para ampliar a propósito."
+          },
+          "desde": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Cuántas saltarse antes de empezar"
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 10,
+            "description": "Cuántas mostrar. El buscador entrega páginas de 10 como máximo; para ver más, usa desde."
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "buscar_jurisprudencia_consejo_estado",
+      "title": "Buscar jurisprudencia del Consejo de Estado",
+      "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, buscar_jurisprudencia_suprema. Cada resultado trae el problema jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que leer_providencia (corte=\"consejo_estado\") devuelve el texto. CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR avisándolo; en modo OR el número de páginas mide el corpus, no la pertinencia. Avanza con pagina; limite recorta DENTRO de la página y lo que deja fuera no sale en la siguiente. Con radicado (23 dígitos, con o sin guiones) va directo al proceso: descompone los dígitos y devuelve las providencias TITULADAS de ese radicado, sin paginar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "description": "Términos a buscar, ej. \"nulidad electoral\", \"liquidación del contrato\". Obligatorio si no das radicado"
+          },
+          "radicado": {
+            "type": "string",
+            "description": "Radicado judicial de 23 dígitos, con o sin guiones (11001-03-28-000-2022-00132-00). Busca las providencias TITULADAS de ese proceso y no usa texto, exacto, pagina ni limite"
+          },
+          "exacto": {
+            "type": "boolean",
+            "default": true,
+            "description": "Frase exacta en SAMAI (activado); si no aparece, se amplía solo a OR con aviso. Ponlo en false para ampliar a propósito."
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Página de resultados, desde 1. SAMAI pagina en bloques de ~10 y no admite un desplazamiento libre, por eso aquí se pide la página y no el \"desde\" del resto de herramientas."
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Cuántas mostrar de la página (hasta 10)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "linea_jurisprudencial",
+      "title": "Línea jurisprudencial: quién cita una sentencia",
+      "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para leer_providencia y el enlace. Son citas, no una línea verificada: mencionar no es reiterar y la relación puede estar incompleta. Se ordenan con las SU y las C en cabeza ANTES de aplicar limite, así que un limite bajo deja fuera primero las T y los autos; el portal no registra más de 100 y no hay paginación. Úsala cuando ya tienes la sentencia y quieres saber quién la cita. Para encontrar sentencias sobre un tema usa buscar_jurisprudencia; para leer o verificar la propia sentencia citada, leer_providencia con corte=\"constitucional\". Solo cubre la Corte Constitucional.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sentencia": {
+            "type": "string",
+            "description": "Cita de la sentencia, ej. \"C-337/11\", \"T-099/24\" o \"SU-371/21\""
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Cuántas providencias citantes mostrar (hasta 100)"
+          }
+        },
+        "required": [
+          "sentencia"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "buscar_diario_oficial",
+      "title": "Buscar en el Diario Oficial (Imprenta Nacional)",
+      "description": "Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, antes de que el Gestor Normativo lo catalogue. Filtra por número de diario, por rango de fechas y por el tipo y el número de una norma (encuentra el diario que la publicó: tipo=\"LEY\" y numero_norma=\"2466\" devuelve el 53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "string",
+            "description": "Número del diario, ej. \"53.640\"; identifica uno solo"
+          },
+          "desde": {
+            "type": "string",
+            "description": "Fecha de publicación inicial, \"2026-09-01\" o \"01/09/2026\""
+          },
+          "hasta": {
+            "type": "string",
+            "description": "Fecha de publicación final, \"2026-09-30\" o \"30/09/2026\""
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ACTA",
+              "ACUERDO",
+              "AUTO",
+              "AVISO",
+              "CIRCULAR",
+              "CONCEPTO",
+              "CONTRATOS",
+              "DECRETO",
+              "DIRECTIVA",
+              "EDICTO",
+              "EXTRACTOS",
+              "LEY",
+              "LICITACIÓN",
+              "OBJECIÓN",
+              "OTROS",
+              "PROYECTO",
+              "PROYECTO DE ACTO LEGISLATIVO",
+              "RESOLUCIÓN",
+              "RESOLUCIÓN EJECUTIVA"
+            ],
+            "description": "Tipo de norma: los diarios que la contienen; solo filtra junto con numero_norma"
+          },
+          "numero_norma": {
+            "type": "string",
+            "description": "Número de la norma, sin el año (ej. \"2466\"); exige tipo"
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Cuántos diarios mostrar (hasta 50); el portal los sirve de 10 en 10"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "leer_providencia",
+      "title": "Leer una providencia",
+      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte=\"constitucional\" necesita cita (\"C-337/11\", \"T-099 de 2024\", \"SU-214/16\") o la ruta de la relatoría; corte=\"suprema\", ruta y sala, copiadas de buscar_jurisprudencia_suprema; corte=\"consejo_estado\", el token de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no vuelven a la red. Las normas se leen con leer_norma.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "corte": {
+            "type": "string",
+            "enum": [
+              "constitucional",
+              "suprema",
+              "consejo_estado"
+            ],
+            "description": "De qué corte es la providencia"
+          },
+          "cita": {
+            "type": "string",
+            "description": "constitucional: \"C-337/11\", \"T-099 de 2024\", \"SU-214/16\". Basta la cita o la ruta"
+          },
+          "ruta": {
+            "type": "string",
+            "description": "constitucional y suprema: la ruta de la providencia. En suprema es obligatoria, junto con sala"
+          },
+          "sala": {
+            "type": "string",
+            "enum": [
+              "Tutelas",
+              "Civil",
+              "Laboral",
+              "Penal"
+            ],
+            "description": "suprema: obligatoria. La MISMA sala con la que se encontró: con otra, el buscador devuelve otra cosa o nada"
+          },
+          "token": {
+            "type": "string",
+            "description": "consejo_estado: obligatorio. El token que da buscar_jurisprudencia_consejo_estado; caduca en una hora"
+          },
+          "seccion": {
+            "type": "string",
+            "enum": [
+              "encabezado",
+              "antecedentes",
+              "consideraciones",
+              "decision",
+              "salvamentos",
+              "aclaraciones",
+              "notas"
+            ],
+            "description": "Devuelve solo esa parte. \"consideraciones\" es la motivación de la MAYORÍA; \"salvamentos\" y \"aclaraciones\" son los votos particulares, que NO son doctrina de la Sala."
+          },
+          "buscar": {
+            "type": "string",
+            "description": "Bloques (párrafos) que contienen TODAS estas palabras, sin importar tildes ni mayúsculas. Mira la providencia entera, no la sección."
+          },
+          "desde": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Índice del bloque por el que empezar: lo da la respuesta anterior"
+          },
+          "limite_caracteres": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 40000,
+            "default": 8000,
+            "description": "Tope del texto devuelto: un bloque entra entero aunque lo pase"
+          }
+        },
+        "required": [
+          "corte"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}
