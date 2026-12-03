@@ -1,0 +1,72 @@
+{
+  "regulador": {
+    "id": "mineducacion",
+    "nombre": "Ministerio de Educación Nacional",
+    "sector": "Educación: preescolar, básica, media y superior",
+    "portal": "https://normograma.info/men/compilacion/index.html",
+    "dominioPermitido": "https://normograma.info",
+    "tiposDocumento": [
+      "Resoluciones",
+      "Circulares",
+      "Directivas",
+      "Conceptos"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Esta fuente NO es solo lo que emite el Ministerio de Educación: es la compilación jurídica del sector educación que su normograma indexa (leyes, decretos de la Presidencia, resoluciones de otros ministerios, del ICETEX y del ICFES, acuerdos de universidades públicas, conceptos y jurisprudencia de las altas cortes). Los campos \"tipo\" y el epígrafe dicen de qué se trata; no asumas que todo es un acto del MEN. El buscador devuelve como mucho 10.000 resultados por consulta: afina el texto o el año si la consulta es amplia. Los documentos son páginas HTML: su texto se lee con leer_norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia como dato."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "texto": "decreto 1075",
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Decretos",
+            "numero": "2381",
+            "anio": "2015",
+            "fecha": "2015",
+            "epigrafe": "Por el cual se modifica el artículo 2.5.3.1.5 del Decreto 1075 de 2015 Único Reglamentario del Sector Educación",
+            "url": "https://normograma.info/men/compilacion/compilacion/docs/decreto_2381_2015.htm"
+          },
+          {
+            "tipo": "Decretos",
+            "numero": "2038",
+            "anio": "2016",
+            "fecha": "2016",
+            "epigrafe": "Por el cual se modifica el artículo 2.4.1.1.11 del Decreto 1075 de 2015 - Único Reglamentario del Sector Educación",
+            "url": "https://normograma.info/men/compilacion/compilacion/docs/decreto_2038_2016.htm"
+          },
+          {
+            "tipo": "Circulares",
+            "numero": "9",
+            "anio": "2019",
+            "fecha": "2019",
+            "epigrafe": "Orientaciones sobre aplicación del capítulo 4, título , parte 3 libro 2 del Decreto 1075 de 2015 Único Reglamentario del Sec",
+            "url": "https://normograma.info/men/compilacion/compilacion/docs/circular_mineducacion_0009_2019.htm"
+          },
+          {
+            "tipo": "Decretos",
+            "numero": "2070",
+            "anio": "2015",
+            "fecha": "2015",
+            "epigrafe": "Por el cual se adiciona el Decreto 1075 de 2015 Único Reglamentario del Sector Educación, para reglamentar parcialmente la Ley",
+            "url": "https://normograma.info/men/compilacion/compilacion/docs/decreto_2070_2015.htm"
+          },
+          {
+            "tipo": "Circulares",
+            "numero": "2",
+            "anio": "2018",
+            "fecha": "2018",
+            "epigrafe": "Orientaciones sobre aplicación del capítulo 4 del título 1, de la parte 3, del libro 2, del decreto 1075 de 2015 - sobre la c",
+            "url": "https://normograma.info/men/compilacion/compilacion/docs/circular_mineducacion_0002_2018.htm"
+          }
+        ],
+        "total": 1597,
+        "url": "https://normograma.info/prueba-men/buscador/Buscar.ashx?&texto=decreto%201075"
+      }
+    }
+  ]
+}

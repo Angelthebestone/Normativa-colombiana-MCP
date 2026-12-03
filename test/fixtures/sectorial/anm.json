@@ -1,0 +1,68 @@
+{
+  "regulador": {
+    "id": "anm",
+    "nombre": "Agencia Nacional de Minería",
+    "sector": "minería",
+    "portal": "https://www.anm.gov.co",
+    "dominioPermitido": "https://www.anm.gov.co",
+    "tiposDocumento": [
+      "Resolución",
+      "Circular"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Solo cubre resoluciones y circulares propias de la ANM, que son las que la entidad expide. No incluye leyes ni decretos (el portal los enlaza, pero son del Congreso y la Presidencia), ni su normograma propio, ni el texto de los actos: son PDF, no texto extraíble. El filtro de año en resoluciones usa la fecha de publicación en el portal, no el año que lleva el número del acto (una \"Resolución 0484 de 2012\" puede figurar publicada en 2013). El filtro de año no se aplica a circulares porque el campo del formulario del portal no filtra por año pese a decir que lo hace. El \"[Vigencia según el portal: …]\" que llevan algunos epígrafes es el texto que la ANM escribió en esa fila, NO una verificación de esta extensión ni una consulta a SUIN: no lo cites como estado de vigencia comprobado."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Resolución",
+            "numero": "0205",
+            "anio": "2013",
+            "fecha": "2014-03-22",
+            "epigrafe": "Se establece procedimiento para declaración y delimitación de Áreas de Reserva Especial de que trate el Art. 31 del Codigo de Minas [Vigencia según el portal: Vigente_Modificada por la Res_689_2013]",
+            "url": "https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/res_0205_22_marzo_2013.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "0708",
+            "anio": "2016",
+            "fecha": "2017-08-29",
+            "epigrafe": "Por la cual se establecen los criterios para la elaboración, evaluación y ejecución de los Planes de Gestión Social, conformidad con lo establecido por el articulo 22 de la Ley 1753 de 2015 [Vigencia según el portal: Vigente a partir de la fecha de su publicación y deroga las disposiciones que le sean contrarias]",
+            "url": "https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/res_0708_29_agosto_2016.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "0375",
+            "anio": "2015",
+            "fecha": "2016-06-10",
+            "epigrafe": "Se dictan disposiciones relativas al horario de trabajo de los servidores públicos que laboran Agencia Nacional de Mineria [Vigencia según el portal: Vigente - Deroga las Resoluciónes No. 0145 de 2012, Resolución 0492 de 2012 y la Resolución 0204 de 2014]",
+            "url": "https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/res_0375_10_junio_2015.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "3361",
+            "anio": "2025",
+            "fecha": "2025-12-11",
+            "epigrafe": "“Por la cual se reglamenta el artículo 7 de la Ley 2250 de 2022\" [Vigencia según el portal: Vigente]",
+            "url": "https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/2025-12-11-Adm_8607_14_3361_20251211191903032323_sig.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "0484",
+            "anio": "2012",
+            "fecha": "2013-10-30",
+            "epigrafe": "Se modifica la Res. 0304 de 2012 [Vigencia según el portal: Vigente]",
+            "url": "https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/res_0484_30_oct_2012.pdf"
+          }
+        ],
+        "url": "https://www.anm.gov.co/resoluciones?page=0 | https://www.anm.gov.co/circulares?page=0"
+      }
+    }
+  ]
+}

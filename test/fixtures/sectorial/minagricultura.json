@@ -1,0 +1,92 @@
+{
+  "regulador": {
+    "id": "minagricultura",
+    "nombre": "Ministerio de Agricultura y Desarrollo Rural",
+    "sector": "agropecuario",
+    "portal": "https://www.minagricultura.gov.co",
+    "dominioPermitido": "https://www.minagricultura.gov.co",
+    "tiposDocumento": [
+      "Ley",
+      "Decreto",
+      "Resolución"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Solo PDF, sin texto articulado: no hay nada que extraer aquí, solo epígrafe y enlace. No publica vigencia. La fecha no viene estructurada: cuando el título del portal no trae un patrón \"TIPO NÚMERO DE fecha\" reconocible, \"fecha\" queda reducida al año. Se combinan leyes, decretos y resoluciones en una sola lista porque esta herramienta no tiene un parámetro de tipo; dentro de cada categoría van en el orden del portal (más reciente primero), sin intercalar por fecha entre categorías. Algunas resoluciones enlazan a un SharePoint del Ministerio en vez de a un PDF propio del dominio."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Ley",
+            "numero": "2337",
+            "anio": "2023",
+            "fecha": "OCTUBRE DE 2023",
+            "epigrafe": "\"Por medio de la cual se fomenta la inclusión y participación de las mujeres en los programas para elemprendimiento, formación y desarrollo empresarial\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2337_DE_OCTUBRE_DE_2023.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "2321",
+            "anio": "2023",
+            "fecha": "SEPTIEMBRE DE 2023",
+            "epigrafe": "\"Por medio de la cual se declara al trabajador bananero, al campesino platanero y a la producción bananera y platanera y a la cultura gastronómica asociada al plátano y al banano como patrimonio cultural, inmaterial, alimenticio y nutricional de la nación y se dictan otras disposiciones - Ley Manuel Rivas Palacios\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2321_DE_SEPTIEMBRE_DE_2023.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "2311",
+            "anio": "2023",
+            "fecha": "2023",
+            "epigrafe": "\"Por medio de la cual se fortalece la cadena productiva de fique y se promueve la especialización de la industria fiquera\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2311_DE_2023.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "2331",
+            "anio": "2023",
+            "fecha": "AGOSTO DE 2023",
+            "epigrafe": "\"Por medio del cual se aprueba el “Protocolo de Enmienda del Acuerdo de Marrakech por el que se establece laOMC, mediante el cual se inserta el texto del Acuerdo sobre Subvenciones a la Pesca”, adoptado por el ConsejoGeneral de la Organización Mundial del Comercio en Ginebra, Suiza, el 17 de junio de 2022\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2331_DE_AGOSTO_DE_2023.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "2303",
+            "anio": "2023",
+            "fecha": "JULIO DE 2023",
+            "epigrafe": "\"Por la cual se declaran de interés social nacional y como prioridad sanitaria la prevención, la mitigación,erradicación, contención y renovación de la marchitez por Fusarium R4T del plátano y banano (musáceas), de laenfermedad conocida como Huanglongbing (HLB) de los cítricos, de la pudrición del cogollo y la marchitez letalen la palma de aceite en todo el territorio colombiano y se dictan otras disposiciones\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2303_DE_JULIO_DE_2023.pdf"
+          }
+        ],
+        "total": 1489,
+        "nota": "Combina leyes, decretos y resoluciones del Ministerio; la paginación (pagina/limite) es de esta extensión, no del portal: cada categoría se descarga completa en una sola petición. 27 duplicado(s) fusionado(s) (la misma norma listada con enlaces distintos).",
+        "url": "https://www.minagricultura.gov.co/normatividad/leyes , https://www.minagricultura.gov.co/normatividad/decretos , https://www.minagricultura.gov.co/normatividad/resoluciones"
+      }
+    },
+    {
+      "consulta": {
+        "limite": 5,
+        "texto": "fomenta"
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Ley",
+            "numero": "2337",
+            "anio": "2023",
+            "fecha": "OCTUBRE DE 2023",
+            "epigrafe": "\"Por medio de la cual se fomenta la inclusión y participación de las mujeres en los programas para elemprendimiento, formación y desarrollo empresarial\".",
+            "url": "https://www.minagricultura.gov.co/fileadmin/normatividad/leyes/LEY_2337_DE_OCTUBRE_DE_2023.pdf"
+          }
+        ],
+        "total": 1,
+        "nota": "Combina leyes, decretos y resoluciones del Ministerio; la paginación (pagina/limite) es de esta extensión, no del portal: cada categoría se descarga completa en una sola petición. 27 duplicado(s) fusionado(s) (la misma norma listada con enlaces distintos).",
+        "url": "https://www.minagricultura.gov.co/normatividad/leyes , https://www.minagricultura.gov.co/normatividad/decretos , https://www.minagricultura.gov.co/normatividad/resoluciones"
+      }
+    }
+  ]
+}

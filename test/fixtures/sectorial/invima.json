@@ -1,0 +1,73 @@
+{
+  "regulador": {
+    "id": "invima",
+    "nombre": "INVIMA",
+    "sector": "Salud — vigilancia sanitaria de medicamentos, alimentos y dispositivos médicos",
+    "portal": "https://normograma.invima.gov.co/compilacion/herramientas_busqueda.html",
+    "dominioPermitido": "https://normograma.invima.gov.co",
+    "tiposDocumento": [
+      "Ley",
+      "Decreto",
+      "Resolución",
+      "Concepto",
+      "Sentencia"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Esta fuente NO es solo lo que emite el INVIMA: es la compilación jurídica completa del sector salud que el buscador de su normograma indexa (leyes, decretos y resoluciones del Ministerio de Salud, conceptos, jurisprudencia de las altas cortes, y las actas de las salas especializadas del propio INVIMA). El campo \"tipo\" de cada resultado dice de qué se trata; no asumas que todo es un acto del INVIMA. Los documentos son PDF o páginas HTML: el texto de las páginas HTML se lee con leer_norma. El buscador solo da el AÑO de cada acto, no el día ni el mes — para la fecha completa hay que abrir la ficha. No publica vigencia."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "texto": "vacunacion",
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Resoluciones",
+            "numero": "1151",
+            "anio": "2021",
+            "fecha": "2021",
+            "epigrafe": "Por la cual se establecen nuevos lineamientos técnicos y operativos a la aplicación de las vacunas contra el Covid-19 y se dic",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_1151_2021.htm"
+          },
+          {
+            "tipo": "Resoluciones",
+            "numero": "430",
+            "anio": "2021",
+            "fecha": "2021",
+            "epigrafe": "(DEROGADA) - Por la cual se actualizan los lineamientos técnicos y operativos para la vacunación contra el COVID-19 y se dicta",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0430_2021.htm"
+          },
+          {
+            "tipo": "Resoluciones",
+            "numero": "1140",
+            "anio": "2022",
+            "fecha": "2022",
+            "epigrafe": "Por la cual se adoptan nuevos lineamientos para la aplicación de las vacunas contra la COVID-19",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_1140_2022.htm"
+          },
+          {
+            "tipo": "Circulares",
+            "numero": "2",
+            "anio": "2025",
+            "fecha": "2025",
+            "epigrafe": "(DEROGADA) - Alcance a la Circular 18 de 2024, \"Directrices para la preparación, organización y respuesta ante la situación d",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/circular_minsaludps_0002_2025.htm"
+          },
+          {
+            "tipo": "Resoluciones",
+            "numero": "1656",
+            "anio": "2021",
+            "fecha": "2021",
+            "epigrafe": "(DEROGADA) - Por la cual se modifican los Anexos Técnicos 1, 6, 8 y 10 de la Resolución 1151 de 2021 en relación con la vacun",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_1656_2021.htm"
+          }
+        ],
+        "total": 671,
+        "url": "https://normograma.info/prueba-invima/buscador/Buscar.ashx?&texto=vacunacion"
+      }
+    }
+  ]
+}

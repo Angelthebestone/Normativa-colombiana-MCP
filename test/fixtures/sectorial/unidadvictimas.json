@@ -1,0 +1,116 @@
+{
+  "regulador": {
+    "id": "unidadvictimas",
+    "nombre": "Unidad para las Víctimas",
+    "sector": "víctimas, reparación integral y atención humanitaria",
+    "portal": "https://www.unidadvictimas.gov.co/documentos_bibliotec/",
+    "dominioPermitido": "https://www.unidadvictimas.gov.co",
+    "tiposDocumento": [
+      "Informes",
+      "Planeación",
+      "Presupuesto",
+      "Documento"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "noviembre 26, 2026",
+            "epigrafe": "Estados Financieros julio a septiembre 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-julio-a-septiembre-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "noviembre 23, 2026",
+            "epigrafe": "Portafolio de servicios",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/portafolio-de-servicios-2/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "septiembre 30, 2026",
+            "epigrafe": "Listado Maestro de Documentos Internos Septiembre 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/listado-maestro-de-documentos-internos-septiembre-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "septiembre 14, 2026",
+            "epigrafe": "Matriz de espacios de participación Sudirección de Participación segundo Cuatrimestre 2026.",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/matriz-de-espacios-de-participacion-sudireccion-de-participacion-segundo-cuatrimestre-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "septiembre 8, 2026",
+            "epigrafe": "Informe Plan de Acción Segundo Trimestre 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/informe-plan-de-accion-segundo-trimestre-2026/"
+          }
+        ],
+        "total": 358,
+        "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/",
+        "nota": "Coinciden 358; se muestran 5. Usa pagina para ver más."
+      }
+    },
+    {
+      "consulta": {
+        "limite": 5,
+        "texto": "Estados"
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "noviembre 26, 2026",
+            "epigrafe": "Estados Financieros julio a septiembre 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-julio-a-septiembre-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "agosto 10, 2026",
+            "epigrafe": "Estados Financieros Abril a Junio 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-abril-a-junio-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "mayo 25, 2026",
+            "epigrafe": "Estados Financieros Enero a Marzo 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-enero-a-marzo-2026/"
+          },
+          {
+            "tipo": "Informes",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "noviembre 26, 2026",
+            "epigrafe": "Estados Financieros julio a septiembre 2026",
+            "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-julio-a-septiembre-2026/"
+          }
+        ],
+        "total": 4,
+        "url": "https://www.unidadvictimas.gov.co/documentos_bibliotec/"
+      }
+    }
+  ]
+}

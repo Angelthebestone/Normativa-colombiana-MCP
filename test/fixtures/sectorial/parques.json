@@ -1,0 +1,124 @@
+{
+  "regulador": {
+    "id": "parques",
+    "nombre": "Parques Nacionales Naturales de Colombia",
+    "sector": "ambiente y áreas protegidas",
+    "portal": "https://www.parquesnacionales.gov.co",
+    "dominioPermitido": "https://www.parquesnacionales.gov.co",
+    "tiposDocumento": [
+      "Ley",
+      "Decreto",
+      "Circular"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Cubre solo Leyes, Decretos y Circulares de la página /normativas/. NO cubre el panel de \"Resoluciones\" de esa misma página: son decisiones individuales de registro de Reservas Naturales de la Sociedad Civil, no regulación general, y se verificó al menos un caso donde el título mostrado no corresponde al archivo enlazado. Tampoco cubre el Normograma en PDF, los Conceptos de la Oficina Jurídica ni las sentencias que enlaza la página. Tampoco hay texto de los actos: son enlaces a PDF. `tipo` es el panel en el que la propia entidad puso el documento, no algo deducido del título: hay al menos un caso comprobado (un archivo llamado \"RESOLUCION-HONORARIOS-FIN.pdf\") archivado bajo \"Decretos\". La página es estática y mantenida a mano: no hay buscador ni paginación en el portal — texto, año y página se aplican aquí sobre todo lo que la página trae, y una norma reciente puede no estar si aún no la han añadido."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Ley",
+            "numero": "1755",
+            "anio": "2015",
+            "fecha": "30 de junio de 2015",
+            "epigrafe": "Por medio de la cual se regula el Derecho Fundamental de Petición y se sustituye un título del código de Procedimiento Administrativo y de lo Contencioso Administrativo 30 de junio de 2015",
+            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201755%20DEL%2030%20DE%20JUNIO%20DE%202015.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "1753",
+            "anio": "2015",
+            "fecha": "09 de junio de 2015",
+            "epigrafe": "Por la cual se expide el Plan Nacional de Desarrollo 2014-2018″TODOS POR UN NUEVO PAIS” 09 de junio de 2015",
+            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201753%20DEL%2009%20DE%20JUNIO%20DE%202015.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "1712",
+            "anio": "2014",
+            "fecha": "06 de marzo de 2014",
+            "epigrafe": "Por medio del cual se crea la ley de transparencia y del derecho de acceso a la información Pública Nacional y se dictan otras disposiciones 06 de marzo de 2014",
+            "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1712_2014.html"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "1564",
+            "anio": "2012",
+            "fecha": "12 de julio de 2012",
+            "epigrafe": "Por medio de la cual se expide el Código General del Proceso y se dictan otras disposiciones 12 de julio de 2012 ⚠ Advertencia: el número del epígrafe (1564) no coincide con el del archivo enlazado (1465): http://www.minminas.gov.co/minminas/downloads/UserFiles/File/Coactivos2012/Ley%201465%20de%202012.pdf. Verifica antes de citar.",
+            "url": "http://www.minminas.gov.co/minminas/downloads/UserFiles/File/Coactivos2012/Ley%201465%20de%202012.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "1558",
+            "anio": "2012",
+            "fecha": "12 de julio de 2012",
+            "epigrafe": "Por la cual se modifica la ley 300 de 1996 / Ley General de turismo, la ley 1101 de 2006 y se dictan otras disposiciones 12 julio de 2012",
+            "url": "https://old.parquesnacionales.gov.co/portal/wp-content/uploads/2014/03/ley-1558-de-2012.pdf"
+          }
+        ],
+        "total": 77,
+        "url": "https://www.parquesnacionales.gov.co/normativas/",
+        "nota": "Página estática sin buscador propio: el filtro se aplicó aquí sobre todo lo publicado, no hay más páginas que pedir al portal."
+      }
+    },
+    {
+      "consulta": {
+        "limite": 5,
+        "texto": "Derecho"
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Ley",
+            "numero": "1755",
+            "anio": "2015",
+            "fecha": "30 de junio de 2015",
+            "epigrafe": "Por medio de la cual se regula el Derecho Fundamental de Petición y se sustituye un título del código de Procedimiento Administrativo y de lo Contencioso Administrativo 30 de junio de 2015",
+            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201755%20DEL%2030%20DE%20JUNIO%20DE%202015.pdf"
+          },
+          {
+            "tipo": "Ley",
+            "numero": "1712",
+            "anio": "2014",
+            "fecha": "06 de marzo de 2014",
+            "epigrafe": "Por medio del cual se crea la ley de transparencia y del derecho de acceso a la información Pública Nacional y se dictan otras disposiciones 06 de marzo de 2014",
+            "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1712_2014.html"
+          },
+          {
+            "tipo": "Decreto",
+            "numero": "1745",
+            "anio": "1995",
+            "fecha": "1995-10-30",
+            "epigrafe": "Por el cual se reglamenta el Capítulo III de la Ley 70 de 1993, se adopta elprocedimiento para el reconocimiento del derecho a la propiedad colectiva de las Tierras de las Comunidades Negras y se dictan otras disposiciones Publicado: 1995-10-30",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2018/07/Decreto-No.-1745-de1995.pdf"
+          },
+          {
+            "tipo": "Circular",
+            "numero": "13",
+            "anio": "2024",
+            "fecha": "20/05/2024",
+            "epigrafe": "20/05/2024 Lineamiento en materia de violaciones derechos de las personas defensoras en derechos humanos (DDHH)",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2024/05/Circular-externa-No.-13-del-20-de-mayo-de-2024.pdf"
+          },
+          {
+            "tipo": "Circular",
+            "numero": "001",
+            "anio": "2010",
+            "fecha": "28/03/2010",
+            "epigrafe": "28/03/2010 Garantía del Derecho Fundamental a la Consulta Previa de los Grupos étnicos Nacionales",
+            "url": "https://www.parquesnacionales.gov.co/portal/wp-content/uploads/2014/05/directiva_presidencial_01_de_2010.pdf"
+          }
+        ],
+        "total": 5,
+        "url": "https://www.parquesnacionales.gov.co/normativas/",
+        "nota": "Página estática sin buscador propio: el filtro se aplicó aquí sobre todo lo publicado, no hay más páginas que pedir al portal."
+      }
+    }
+  ]
+}

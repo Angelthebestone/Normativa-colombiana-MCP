@@ -1,0 +1,72 @@
+{
+  "regulador": {
+    "id": "sic",
+    "nombre": "Superintendencia de Industria y Comercio",
+    "sector": "protección al consumidor, competencia, propiedad industrial y protección de datos personales",
+    "portal": "https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad",
+    "dominioPermitido": "https://sedeelectronica.sic.gov.co",
+    "tiposDocumento": [
+      "Resolución",
+      "Circular",
+      "Ley",
+      "Decreto"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Cubre el repositorio de normatividad de la SIC (leyes, decretos, resoluciones, circulares y doctrina que el propio portal indexa allí), pero NO la Circular Única completa como texto navegable —solo sus títulos y anexos sueltos, si el portal los indexa como filas—, ni conceptos/doctrina fuera de ese repositorio, ni el estado de trámites de protección al consumidor o de investigaciones de competencia. Los documentos son PDF o XLSX: no hay texto para buscar dentro del articulado, solo la descripción que publica el portal. La fecha se extrae de la descripción cuando la trae (\"15 de enero de 2026\"); si la fila no la trae, queda vacía."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "texto": "datos personales",
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Norma",
+            "numero": "",
+            "anio": "",
+            "fecha": "",
+            "epigrafe": "Proyecto Normativo: \"Circular Externa. Tratamiento de datos personales con fines políticos o electorales, en especial los relacionados con actividades de publicidad, marketing o prospección política y electoral\".",
+            "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/proyecto-normativo-circular-externa-tratamiento-de-datos-personales-con-fines-politicos-o-electorales-en-especial-los"
+          },
+          {
+            "tipo": "Norma",
+            "numero": "",
+            "anio": "2025",
+            "fecha": "2025-12-19",
+            "epigrafe": "Circular Externa - Tratamiento de datos personales con fines políticos o electorales, en especial los relacionados con actividades de publicidad, marketing o prospección política y electoral. Observaciones: Término para recibir comentarios: Del 05 al 19 de diciembre de 2025. Correo para...",
+            "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-tratamiento-de-datos-personales-con-fines-politicos-o-electorales-en-especial-los-relacionados-con"
+          },
+          {
+            "tipo": "Circulares",
+            "numero": "002",
+            "anio": "2025",
+            "fecha": "2025-10-07",
+            "epigrafe": "Circular Externa No. 002 del 07 de octubre de 2025. Publicada en el Diario Oficial No. 53.268 del 09 de octubre de 2025. Asunto: Instrucciones aplicables a los procesos de transferencia de tecnología en los que se transfieran datos personales o en los que se transfieran tecnologías que permitan o...",
+            "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-no-002-del-07-de-octubre-de-2025"
+          },
+          {
+            "tipo": "Norma",
+            "numero": "",
+            "anio": "",
+            "fecha": "",
+            "epigrafe": "\"Circular Externa. Instrucciones aplicables a los procesos de transferencia de tecnología en los que se transfieran datos personales o en los que se transfieran tecnologías que permitan o tengan como objeto el tratamiento de datos personales\".",
+            "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-instrucciones-aplicables-los-procesos-de-transferencia-de-tecnologia-en-los-que-se-transfieran-datos"
+          },
+          {
+            "tipo": "Circulares",
+            "numero": "",
+            "anio": "2025",
+            "fecha": "2025-09-18",
+            "epigrafe": "Circular Externa No. 001 del 18 de septiembre de 2025. Publicada en el Diario Oficial No. 53.248 del 19 de septiembre de 2025. Para Sujetos vigilados por la Superintendencia de Industria y Comercio que realicen tratamiento de datos personales en cualquiera de los roles previstos por las leyes...",
+            "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-001-del-18-de-septiembre-de-2025"
+          }
+        ],
+        "nota": "Página 1 de 8 (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.",
+        "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad?combine=datos+personales&page=0"
+      }
+    }
+  ]
+}

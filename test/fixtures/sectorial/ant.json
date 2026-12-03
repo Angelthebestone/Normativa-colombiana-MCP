@@ -1,0 +1,76 @@
+{
+  "regulador": {
+    "id": "ant",
+    "nombre": "Agencia Nacional de Tierras",
+    "sector": "tierras, reforma agraria y ordenamiento territorial",
+    "portal": "https://www.ant.gov.co/normativa",
+    "dominioPermitido": "https://www.ant.gov.co",
+    "tiposDocumento": [
+      "Resolución",
+      "Decreto",
+      "Ley",
+      "Circular",
+      "Concepto",
+      "Sentencia",
+      "Directiva",
+      "Manual"
+    ],
+    "soportaTexto": false,
+    "soportaVigencia": false,
+    "advertencia": "Cubre la normativa que la ANT publica en su sección de normativa (resoluciones ANT, decretos, leyes, circulares, conceptos, sentencias, directivas y manuales relacionados con tierras). Los enlaces son PDF: este adaptador no lee el texto del documento. La búsqueda por texto filtra sobre el título del acto en el portal, no sobre su contenido. No publica vigencia."
+  },
+  "casos": [
+    {
+      "consulta": {
+        "limite": 5
+      },
+      "resultado": {
+        "items": [
+          {
+            "tipo": "Resolución",
+            "numero": "202610300693866",
+            "anio": "2026",
+            "fecha": "2026-11-27",
+            "epigrafe": "Por la cual se resuelve un impedimento manifestado por el Secretario General y se designa un funcionario ad hoc para adelantar y decidir el procedimiento administrativo sancionatorio contractual relacionado con el Contrato No. ANT-202511638.",
+            "url": "https://www.ant.gov.co/sites/default/files/2026-11/normas/archivos/resolucion-no-202610300693866-con-fecha-2026-11-27.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "202661000691096",
+            "anio": "2026",
+            "fecha": "2026-11-26",
+            "epigrafe": "Por la cual se convoca y se fija el procedimiento de elección de los representantes de los empleados ante la Comisión de Personal de la Agencia Nacional de Tierras, para el periodo 2026- 2028.",
+            "url": "https://www.ant.gov.co/sites/default/files/2026-11/normas/archivos/resolucion-202661000691096-procedimeinto-de-eleccion-rep-empledos-comision-de-personal.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "202610300690586",
+            "anio": "2026",
+            "fecha": "2026-11-25",
+            "epigrafe": "Por medio de la cual se resuelve un impedimento y designa un Subdirector de Procesos Agrarios y Gestión Jurídica Ad Hoc.",
+            "url": "https://www.ant.gov.co/sites/default/files/2026-11/normas/archivos/resolucion-no-202610300690586-con-fecha-2026-11-25.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "202610300690246",
+            "anio": "2026",
+            "fecha": "2026-11-25",
+            "epigrafe": "Por medio de la cual se revoca directamente la Resolución No. 202661000646866 del 4 de noviembre de 2026, mediante la cual se reubicó un empleo de la planta global de la Agencia Nacional de Tierras — ANT.",
+            "url": "https://www.ant.gov.co/sites/default/files/2026-11/normas/archivos/resolucion-no-202610300690246-con-fecha-2026-11-25.pdf"
+          },
+          {
+            "tipo": "Resolución",
+            "numero": "202610300685786",
+            "anio": "2026",
+            "fecha": "2026-11-18",
+            "epigrafe": "Por la cual se realiza una delegación para representar a la Directora General de la Agencia Nacional de Tierras — ANT en audiencia pública convocada en el marco de medida Cautelar decretada en el Caso 05, expediente:9002794 97.2018.0.00.0001/0059 de la Jurisdicción Especial para la Paz",
+            "url": "https://www.ant.gov.co/sites/default/files/2026-11/normas/archivos/resolucion-no-202610300685786-con-fecha-2026-11-18.pdf"
+          }
+        ],
+        "total": 24,
+        "url": "https://www.ant.gov.co/normativa",
+        "nota": "Coinciden 24; se muestran 5. Usa pagina para ver más."
+      }
+    }
+  ]
+}
