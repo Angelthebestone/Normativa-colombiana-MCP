@@ -74,28 +74,47 @@ export type Adaptador = {
   buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial>
 }
 
+/** Lo que una fila de la tabla aporta de suyo: el resto lo pone `regulador()`. */
+export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'soportaTexto' | 'soportaVigencia' | 'pruebasMinimas' | 'buscar'>
+
+/**
+ * Los quince reguladores sectoriales publican PDF y no declaran vigencia en un
+ * campo comprobable: esa es la declaración por defecto, y la única que no
+ * promete de más. Una fila que sí pueda leer el texto o decir la vigencia lo
+ * declara y sobreescribe.
+ */
+export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => ({
+  ...f,
+  dominioPermitido: origenDe(f.id, f.portal),
+  soportaTexto: false,
+  soportaVigencia: false,
+  pruebasMinimas: 'todo regulador sectorial declara qué NO cubre',
+})
+
+/**
+ * El único dominio al que se le piden documentos es el origen del portal. Al
+ * derivarlo del portal no pueden discrepar la ficha que se publica y el dominio
+ * que `exigirOrigen()` comprueba antes de cada petición.
+ */
+function origenDe(id: string, portal: string): string {
+  const u = URL.parse(portal)
+  if (u?.protocol !== 'https:') throw new Error(`El adaptador "${id}" declara un portal que no es una URL https: "${portal}".`)
+  return u.origin
+}
+
 /** Se rellena en `registrar()`; el orden de este mapa es el que ve quien consulta. */
 const REGISTRO = new Map<string, Adaptador>()
 
 /** El contrato se exige en runtime, no solo en tipos: un alta sin metadatos no puede entrar. */
 function validar(a: Adaptador): void {
-  let dominio: URL
-  try {
-    dominio = new URL(a.dominioPermitido)
-  } catch {
-    throw new Error(`El adaptador "${a.id}" declara un dominioPermitido inválido: "${a.dominioPermitido}".`)
-  }
-  if (dominio.protocol !== 'https:') {
-    throw new Error(`El adaptador "${a.id}" declara un dominioPermitido que no es https: "${a.dominioPermitido}".`)
-  }
   if (!a.tiposDocumento.length) {
     throw new Error(`El adaptador "${a.id}" no declara ningún tipoDocumento.`)
   }
-  if (typeof a.soportaTexto !== 'boolean' || typeof a.soportaVigencia !== 'boolean') {
-    throw new Error(`El adaptador "${a.id}" debe declarar soportaTexto y soportaVigencia.`)
-  }
   if (!a.pruebasMinimas.trim()) {
     throw new Error(`El adaptador "${a.id}" no declara su prueba mínima (pruebasMinimas).`)
+  }
+  if (!a.advertencia.trim()) {
+    throw new Error(`El adaptador "${a.id}" no declara qué NO cubre (advertencia): un vacío se leería como inexistencia.`)
   }
 }
 

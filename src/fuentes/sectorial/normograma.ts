@@ -1,18 +1,15 @@
 /**
- * Adaptador compartido para los normogramas de Avance Jurídico (el mismo motor
- * `Buscar.ashx` que usan el INVIMA y la Supersalud): misma respuesta JSON,
- * mismo aviso de "sin resultados", mismo mapeo a `ActoSectorial`.
- *
- * Las únicas diferencias entre portales son la base de la API, la base de los
- * documentos y si el motor acepta el clausulado de año (el INVIMA lo acepta,
- * la Supersalud no). El resto —pedir, distinguir el "No se encontraron
- * resultados." literal, el canario ante JSON inesperado y el recorte por
- * página— es idéntico y vive aquí, no copiado en cada adaptador.
+ * Motor de los normogramas de Avance Jurídico: el mismo backend `Buscar.ashx`
+ * que sirven el INVIMA, el MEN y la Supersalud. Comparten respuesta JSON,
+ * aviso literal de «sin resultados», mapeo a `ActoSectorial` y clausulado de
+ * año; lo único propio de cada portal es la base de la API, la de los
+ * documentos y si acepta el filtro por año.
  */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
-import type { Adaptador, ActoSectorial, OpcionesSectorial } from '../sectorial.ts'
+import { regulador, type Adaptador, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
+import { enPaginas, recorteDe } from './listado.ts'
 
 const SIN_RESULTADOS = 'No se encontraron resultados.'
 
@@ -36,7 +33,6 @@ export type ConfigNormograma = {
   nombre: string
   sector: string
   portal: string
-  dominioPermitido: string
   tiposDocumento: string[]
   advertencia: string
   /** Base de la API `Buscar.ashx` (p.ej. `https://normograma.info/prueba-invima/buscador/`). */
@@ -47,8 +43,8 @@ export type ConfigNormograma = {
   soportaAnio: boolean
 }
 
-/** La consulta que entiende el motor: texto sin tildes y, si se soporta, el año como clausulado. */
-export function construirConsulta(texto: string | undefined, anio: string | undefined, soportaAnio: boolean): string {
+/** La consulta del motor: texto sin tildes y, si el portal lo acepta, el año como clausulado Lucene. */
+function construirConsulta(texto: string | undefined, anio: string | undefined, soportaAnio: boolean): string {
   const partes: string[] = []
   const t = texto ? sinTildes(limpiarTermino(texto)).trim() : ''
   if (t) partes.push(t)
@@ -61,7 +57,7 @@ export function construirConsulta(texto: string | undefined, anio: string | unde
 
 /** Monta el adaptador completo para un normograma de Avance Jurídico. */
 export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
-  const pedirBusqueda = async (opts: OpcionesSectorial): Promise<{ items: ActoSectorial[]; total: number; url: string }> => {
+  const buscar = async (opts: OpcionesSectorial): Promise<ResultadoSectorial> => {
     const consulta = construirConsulta(opts.texto, opts.anio, cfg.soportaAnio)
     if (!consulta) throw new Error(`Indica un texto${cfg.soportaAnio ? ' o un año' : ''} para buscar en el normograma del ${cfg.nombre}.`)
 
@@ -78,15 +74,9 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
     } catch {
       throw new CanarioError(`el buscador del normograma del ${cfg.nombre} no devolvió JSON ni el aviso de "sin resultados"`)
     }
-    if (!Array.isArray(datos)) {
-      throw new CanarioError(`el buscador del normograma del ${cfg.nombre} devolvió JSON que no es una lista`)
-    }
+    if (!Array.isArray(datos)) throw new CanarioError(`el buscador del normograma del ${cfg.nombre} devolvió JSON que no es una lista`)
 
-    const pagina = Math.max(1, Math.trunc(opts.pagina ?? 1))
-    const limite = Math.min(Math.max(opts.limite ?? 20, 1), 100)
-    const desde = (pagina - 1) * limite
-
-    const todos: ActoSectorial[] = datos.map((h) => ({
+    const todos = datos.map((h) => ({
       tipo: h.tipo?.trim() || 'Sin clasificar',
       numero: h.numero?.trim() ?? '',
       anio: h.year?.trim() ?? '',
@@ -96,32 +86,30 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
       url: h.link ? new URL(h.link, cfg.docsBase).toString() : url,
     }))
 
-    // Con solo_entidad=true se recorta a los tipos que la propia entidad expide:
-    // el normograma mezcla la compilación completa del sector (leyes, decretos
-    // del Ministerio, sentencias), y a veces solo interesa el acto de la entidad.
-    // Se filtra la lista entera ANTES de paginar: filtrar la página la dejaba
-    // corta y el total decía el tamaño de la página, no lo que reúne el filtro.
-    let filtrados = todos
-    let nota: string | undefined
-    if (opts.solo_entidad === true) {
-      filtrados = filtrarSoloEntidad(todos, cfg.tiposDocumento)
-      nota = `solo_entidad=true: se filtraron los actos a los tipos propios de la entidad (${cfg.tiposDocumento.join(', ')}).`
+    // El normograma mezcla la compilación completa del sector (leyes, decretos
+    // de otros ministerios, sentencias); con solo_entidad se recorta a los tipos
+    // propios. Se filtra la lista ENTERA antes de paginar: filtrar la página la
+    // dejaba corta y el total habría dicho el tamaño de la página.
+    const filtrados = opts.solo_entidad === true ? filtrarSoloEntidad(todos, cfg.tiposDocumento) : todos
+    const nota =
+      opts.solo_entidad === true
+        ? `solo_entidad=true: se filtraron los actos a los tipos propios de la entidad (${cfg.tiposDocumento.join(', ')}).`
+        : undefined
+    return {
+      items: enPaginas(filtrados, recorteDe(opts)),
+      total: filtrados.length,
+      url,
+      ...(nota ? { nota } : {}),
     }
-
-    return { items: filtrados.slice(desde, desde + limite), total: filtrados.length, url, ...(nota ? { nota } : {}) }
   }
 
-  return {
+  return regulador({
     id: cfg.id,
     nombre: cfg.nombre,
     sector: cfg.sector,
     portal: cfg.portal,
-    dominioPermitido: cfg.dominioPermitido,
     tiposDocumento: cfg.tiposDocumento,
-    soportaTexto: false,
-    soportaVigencia: false,
-    pruebasMinimas: 'todo regulador sectorial declara qué NO cubre',
     advertencia: cfg.advertencia,
-    buscar: pedirBusqueda,
-  }
+    buscar,
+  })
 }
