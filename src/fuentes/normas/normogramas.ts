@@ -1,0 +1,110 @@
+/** Los normogramas con texto en HTML —CREG y DIAN— como fuentes de la cascada. */
+import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
+import { esDeLaConsulta, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
+import { anioBogota } from '../../nucleo/fecha.ts'
+import { textoAvanceJuridico } from '../../nucleo/parse/avance_juridico.ts'
+import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { pedir } from '../../nucleo/http.ts'
+import * as creg from '../creg.ts'
+import * as dian from '../normograma.ts'
+import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
+
+const COBERTURA_CREG = 'La CREG solo publica aquí resoluciones, por año (desde 1994); no busca dentro del articulado.'
+/** Una compilación anual de la CREG trae cientos de resoluciones; se leen todas y se filtran aquí. */
+const TODAS_DE_UN_ANIO = 1000
+
+function deCreg(x: creg.ResolucionCreg): Hallazgo {
+  const numero = x.numero ? normalizarNumero(x.numero) : ''
+  return {
+    ref: { fuente: 'creg', ruta: x.ruta },
+    titulo: numero ? `Resolución CREG ${numero} de ${x.anio}` : x.ruta,
+    resumen: x.epigrafe,
+    url: x.url,
+    estado: x.estadoSegunCompilacion,
+    ...(numero ? { identidad: { tipo: 'resolucion', numero, anio: x.anio } } : {}),
+  }
+}
+
+async function enCompilacion(compilacion: creg.Compilacion, c: ConsultaNorma): Promise<Hallazgo[]> {
+  const filtro = c.numero ? undefined : c.palabras
+  try {
+    const r = await creg.buscar(compilacion, filtro, TODAS_DE_UN_ANIO, c.anio)
+    return r.items.map(deCreg).filter((h) => esDeLaConsulta(h, c))
+  } catch (e) {
+    // Un año sin resoluciones derogadas no tiene esa página; en las vigentes sí sería raro y se dice.
+    if (e instanceof creg.SinCompilacionError && compilacion === 'derogadas') return []
+    throw e
+  }
+}
+
+async function buscarCreg(c: ConsultaNorma): Promise<Busqueda> {
+  if (c.tipo && !tipoCompatible('resolucion', c.tipo)) return { hallazgos: [], cobertura: COBERTURA_CREG }
+  const vigentes = await enCompilacion('vigentes', c)
+  const hallazgos = vigentes.length ? vigentes : await enCompilacion('derogadas', c)
+  return {
+    hallazgos,
+    cobertura: COBERTURA_CREG,
+    ...(c.anio ? {} : { nota: `Sin año, la CREG solo se consultó para ${anioBogota()}: indica anio.` }),
+  }
+}
+
+async function leerCreg(ruta: string): Promise<Lectura> {
+  const d = await creg.obtenerTexto(ruta)
+  const m = /resolucion_creg_([\d_-]+[a-z]?)_(\d{4})\.htm/i.exec(ruta)
+  const titulo = m ? `Resolución CREG ${normalizarNumero(m[1]!)} de ${m[2]!}` : ruta
+  return { titulo, url: d.url, texto: d.texto, ficha: [] }
+}
+
+export const CREG: FuenteNorma = {
+  clave: 'creg',
+  nombre: 'Gestor Normativo de la CREG',
+  buscar: buscarCreg,
+  leer: (ref) => leerCreg(refDe(ref, 'creg').ruta),
+}
+
+function deDian(d: dian.DocDian): Hallazgo {
+  // Su campo `tipo` viene en plural («Resoluciones»); el nombre, no: «Resolución 165 de 2023 DIAN».
+  const identidad = identidadDeTitulo(d.nombre)
+  return {
+    ref: { fuente: 'dian', link: d.link },
+    titulo: d.nombre,
+    resumen: d.epigrafe,
+    url: d.url,
+    emisor: d.entidad,
+    ...(identidad ? { identidad } : {}),
+  }
+}
+
+async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
+  const texto = c.palabras ?? [c.tipo, c.numero, c.anio ? `de ${c.anio}` : ''].filter(Boolean).join(' ')
+  const r = await dian.buscar(sinTildes(texto), c.numero ? TODAS_DE_UN_ANIO : limite)
+  return {
+    hallazgos: r.items.map(deDian),
+    cobertura: 'El normograma de la DIAN cubre lo tributario, aduanero y cambiario.',
+    ...(r.obsoleta ? { nota: 'La red cayó: se sirvió la búsqueda anterior, ya vencida.' } : {}),
+  }
+}
+
+/** "resolucion_dian_0165_2023.htm" → "Resolucion 165 de 2023 (DIAN)". */
+function tituloDian(link: string): string {
+  const m = /^([a-z_]+?)(?:_dian)?_(\d+)_(\d{4})\.html?$/i.exec(link)
+  if (!m) return link
+  const tipo = m[1]!.replace(/_/g, ' ')
+  return `${tipo.charAt(0).toUpperCase()}${tipo.slice(1)} ${normalizarNumero(m[2]!)} de ${m[3]!} (DIAN)`
+}
+
+async function leerDian(link: string): Promise<Lectura> {
+  const url = dian.urlDocumento(link)
+  const r = await pedir(url, 90_000)
+  if (r.status !== 200) throw new Error(`El normograma de la DIAN respondió ${r.status} para "${link}".`)
+  const texto = textoAvanceJuridico(r.cuerpo) ?? textoDe(cargar(r.cuerpo), 'body')
+  return { titulo: tituloDian(link), url, texto, ficha: [] }
+}
+
+export const DIAN: FuenteNorma = {
+  clave: 'dian',
+  nombre: 'Normograma de la DIAN',
+  buscar: buscarDian,
+  leer: (ref) => leerDian(refDe(ref, 'dian').link),
+}

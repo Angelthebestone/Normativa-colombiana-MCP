@@ -33,7 +33,6 @@
  */
 export { enlaceSuin, claveSuin } from './enlace.ts'
 export { COLECCIONES, type Coleccion, type RespuestaFichas } from './elasticsearch.ts'
-export { fichasDe, esLaPedida, ficha, type Ficha, type EstadoFicha } from './ficha.ts'
+export { fichasDe, fichasPorNumero, esLaPedida, ficha, type Ficha, type EstadoFicha } from './ficha.ts'
 export { buscar, consultaBusqueda, resultadosDe, type ResultadoSuin } from './buscador.ts'
 export { documento, documentoDe, type Afectacion, type DocumentoSuin } from './documento.ts'
-export { buscarEnSuin } from './busqueda.ts'

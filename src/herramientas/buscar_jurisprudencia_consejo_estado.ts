@@ -19,7 +19,7 @@ export const DESCRIPCION =
   'Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y ' +
   'restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de ' +
   'Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, ' +
-  'buscar_jurisprudencia_suprema; con un radicado concreto, resolver_cita. Cada resultado trae el problema ' +
+  'buscar_jurisprudencia_suprema. Cada resultado trae el problema ' +
   'jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que obtener_documento ' +
   '(fuente="consejo") devuelve el texto. ' +
   'CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR ' +

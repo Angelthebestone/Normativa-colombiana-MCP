@@ -23,7 +23,7 @@ export function documentosRemitidos(texto: string): string[] {
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
     const doc = m[0].replace(/\s+/g, ' ').replace(/[,;:]$/, '').trim()
     // Un tramo que además nombra una norma no es el caso que aquí falta: eso
-    // se resuelve con `resolver_cita`.
+    // se lee con `leer_norma`.
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
     if (doc.length < 12) continue
     vistos.add(doc.length > 120 ? `${doc.slice(0, 119)}…` : doc)
@@ -71,7 +71,7 @@ export function advertenciasVigencia(texto: string): string[] {
   const constitucional = (texto.match(/\bDeclarad[oa]s?\b(?=[^\n]{0,160}\b(?:C|T|SU)-\s?\d)/gi) ?? []).length
   if (derogado) avisos.push(`El texto mostrado contiene ${derogado} marca(s) de derogatoria. Verifica si el aparte que te interesa sigue vigente.`)
   if (modificado) avisos.push(`Contiene ${modificado} nota(s) de "Modificado por". El texto original pudo haber cambiado.`)
-  if (reformado) avisos.push(`Contiene ${reformado} nota(s) del portal en activa ("Adiciona…", "Deroga…"). Úsalas con obtener_documento con fuente="gestor" e historial=true.`)
+  if (reformado) avisos.push(`Contiene ${reformado} nota(s) del portal en activa ("Adiciona…", "Deroga…"). Las notas salen con leer_norma y seccion="historial".`)
   if (constitucional) {
     avisos.push(
       `Contiene ${constitucional} nota(s) de control constitucional (exequibilidad condicionada, inexequibilidad o ` +

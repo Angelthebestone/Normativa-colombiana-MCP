@@ -118,7 +118,7 @@ export async function documento(
   id: string,
   deps: { pedir?: typeof pedir } = {},
 ): Promise<DocumentoSuin | null> {
-  if (!/^\d+$/.test(id)) throw new Error(`Id de SUIN inválido: "${id}". Es numérico, el de buscar_en_suin o resolver_cita.`)
+  if (!/^\d+$/.test(id)) throw new Error(`Id de SUIN inválido: "${id}". Es numérico, el de buscar_normas.`)
   const r = await (deps.pedir ?? pedir)(`${DOCUMENTOS}${id}`, 60_000, 'application/json')
   if (r.status === 204 || (r.status === 200 && !r.cuerpo.trim())) return null
   if (r.status !== 200) throw new Error(`SUIN-Juriscol respondió ${r.status} al pedir el documento ${id}.`)

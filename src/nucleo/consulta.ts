@@ -20,12 +20,19 @@ export type Ref =
   | { readonly fuente: 'dian'; readonly link: string }
   | { readonly fuente: 'sectorial'; readonly entidad: string; readonly url: string }
 
+/** Tipo, número y año de una norma, normalizados como los compara `identidad.ts`. */
+export type Identidad = { readonly tipo: string; readonly numero: string; readonly anio: string }
+
 export type Hallazgo = {
   readonly ref: Ref
   readonly titulo: string
   readonly resumen: string
   readonly url: string
   readonly estado?: string
+  /** Ausente cuando la fuente no da con qué saber qué norma es. */
+  readonly identidad?: Identidad
+  /** Texto donde la fuente nombra a quien expidió la norma. */
+  readonly emisor?: string
 }
 
 /** La forma textual de una `Ref`, la que viaja al agente: `gestor:14861`, `creg:docs/x.htm`. */
@@ -54,7 +61,7 @@ export function refDeTexto(texto: string): Ref {
   if (fuente === 'gestor' && /^\d+$/.test(valor)) return { fuente, id: valor }
   if (fuente === 'suin' && /^\d+$/.test(valor)) return { fuente, id: valor }
   if (fuente === 'creg' && /^docs\/[\w.-]+$/.test(valor)) return { fuente, ruta: valor }
-  if (fuente === 'dian' && /^[\w.-]+$/.test(valor)) return { fuente, link: valor }
+  if (fuente === 'dian' && /^(?!.*\.\.)\w[\w./-]*$/.test(valor)) return { fuente, link: valor }
   if (fuente === 'sectorial') {
     const [entidad, ...url] = valor.split(':')
     if (entidad && url.length) return { fuente, entidad, url: url.join(':') }

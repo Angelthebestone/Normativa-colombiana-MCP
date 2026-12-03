@@ -10,7 +10,7 @@
  */
 import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../nucleo/http.ts'
-import { exigirOrigen, type Adaptador } from '../sectorial.ts'
+import { exigirOrigen, type Origen } from '../sectorial.ts'
 
 export type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }
 
@@ -130,7 +130,7 @@ function xmlATexto(xml: string): string {
  * `pedirBytes` y `descomprimirZip` son inyectables para probar sin red ni TLS.
  */
 export async function extraerTextoWord(
-  a: Adaptador,
+  a: Origen,
   url: string,
   deps: {
     pedirBytes?: typeof pedirBytes

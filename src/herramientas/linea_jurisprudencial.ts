@@ -41,7 +41,7 @@ export const DESCRIPCION =
   'bajo deja fuera primero las T y los autos; el portal no registra más de 100 y no hay paginación. ' +
   'Úsala cuando ya tienes ' +
   'la sentencia y quieres saber quién la cita. Para encontrar sentencias sobre un tema usa ' +
-  'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, resolver_cita. Solo cubre la ' +
+  'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, obtener_documento con fuente="corte". Solo cubre la ' +
   'Corte Constitucional.'
 
 export const ANOTACIONES: ToolAnnotations = {

@@ -5,26 +5,16 @@ import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/alcance.ts'
-import * as consultarVigencia from './herramientas/consultar_vigencia.ts'
-import * as historialNorma from './herramientas/historial_norma.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial.ts'
 import * as lineaJurisprudencial from './herramientas/linea_jurisprudencial.ts'
 import * as buscarNormas from './herramientas/buscar_normas.ts'
-import * as buscarNormativaAnh from './herramientas/buscar_normativa_anh.ts'
-import * as buscarNormativaUpme from './herramientas/buscar_normativa_upme.ts'
-import * as buscarResolucionesCreg from './herramientas/buscar_resoluciones_creg.ts'
-import * as listarNormativaAmbientalAnla from './herramientas/listar_normativa_ambiental_anla.ts'
+import * as leerNorma from './herramientas/leer_norma.ts'
 import * as buscarJurisprudencia from './herramientas/buscar_jurisprudencia.ts'
-import * as buscarNormativaTributaria from './herramientas/buscar_normativa_tributaria.ts'
 import * as buscarJurisprudenciaSuprema from './herramientas/buscar_jurisprudencia_suprema.ts'
-import * as buscarEnSuin from './herramientas/buscar_en_suin.ts'
-import * as resolverCita from './herramientas/resolver_cita.ts'
 import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado.ts'
-import * as buscarNormativaSectorial from './herramientas/buscar_normativa_sectorial.ts'
 import * as obtenerDocumento from './herramientas/obtener_documento.ts'
 import { redResumen, VERSION } from './nucleo/http.ts'
 import { avisoVersion, iniciarAvisoVersion } from './nucleo/actualizacion.ts'
-import './fuentes/sectorial/registro.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
 import { INSTRUCCIONES } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
@@ -34,11 +24,6 @@ import { registrarPrompts } from './servidor/prompts.ts'
 const txt = (s: string) => ({
   content: [{ type: 'text' as const, text: `${s}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}` }],
 })
-
-// --- índice temático empaquetado -----------------------------------------
-
-// --- servidor ------------------------------------------------------------
-
 
 // --- servidor ------------------------------------------------------------
 
@@ -66,7 +51,7 @@ const server = new McpServer(
  * herramienta se usa, cuánto tarda y cuál falla —el servidor no emitía nada, y
  * un fallo contra un portal era indistinguible de una consulta sin resultados.
  *
- * Se envuelve `registerTool` una vez en lugar de tocar veintiséis handlers. Y
+ * Se envuelve `registerTool` una vez en lugar de tocar cada handler. Y
  * aquí mismo se omite la herramienta de una fuente que el operador apagó
  * (FUENTES): una sola puerta, en vez de un `if` delante de cada registro.
  *
@@ -107,35 +92,6 @@ server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown
     }) as never,
   )) as Registrar
 
-registrarHerramienta('resolver_cita', resolverCita)
-
-registrarHerramienta('buscar_normas', buscarNormas)
-
-registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
-
-registrarHerramienta('buscar_normativa_tributaria', buscarNormativaTributaria)
-
-registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprema)
-
-registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
-
-registrarHerramienta('buscar_en_suin', buscarEnSuin)
-
-// Las cuatro de este corte van registradas aquí, en el mismo orden en que
-// estaban en línea: `tools/list` se sirve en orden de registro y cambiarlo
-// cambiaría su respuesta byte a byte.
-registrarHerramienta('buscar_normativa_anh', buscarNormativaAnh)
-registrarHerramienta('buscar_normativa_upme', buscarNormativaUpme)
-registrarHerramienta('buscar_resoluciones_creg', buscarResolucionesCreg)
-registrarHerramienta('listar_normativa_ambiental_anla', listarNormativaAmbientalAnla)
-
-// --- reguladores sectoriales --------------------------------------------
-
-registrarHerramienta('buscar_normativa_sectorial', buscarNormativaSectorial)
-
-
-// --- herramientas V2 (módulos de la Ola 1) -------------------------------
-
 // El formato común (fecha, descargo, aviso de versión, logging) lo pone `txt`;
 // cada módulo solo exporta título, descripción, anotaciones, esquema y el texto puro.
 // `ANOTACIONES` es obligatorio: que falte en un módulo es un error de tipos.
@@ -151,27 +107,22 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
   return server.registerTool(
     nombre,
     { title: m.TITULO, description: m.DESCRIPCION, annotations: m.ANOTACIONES, inputSchema: m.schema },
-    // Con `formato: "json"` la respuesta es SOLO el JSON: el pie de fecha y descargo lo rompería, así
-    // que ese modo lleva dentro `fecha_consulta`, `alcance` y `avisos` (lo escribe cada herramienta).
-    //
     // ponytail: el `as never` del final es el mismo caso que en el gancho de arriba —`registerTool`
-    // infiere el handler del `inputSchema`, y aquí el shape llega en una variable—. Es UNO, no uno
-    // por herramienta: las 16 llamadas de abajo ya no llevan ninguno.
-    (async (p: z.infer<S> & { formato?: string }) =>
-      p?.formato === 'json'
-        ? { content: [{ type: 'text' as const, text: await m.escribir(p) }] }
-        : txt(await m.escribir(p))) as never,
+    // infiere el handler del `inputSchema`, y aquí el shape llega en una variable—.
+    (async (p: z.infer<S>) => txt(await m.escribir(p))) as never,
   )
 }
 
-registrarHerramienta('consultar_vigencia', consultarVigencia)
-registrarHerramienta('historial_norma', historialNorma)
+registrarHerramienta('buscar_normas', buscarNormas)
+registrarHerramienta('leer_norma', leerNorma)
+registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
+registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprema)
+registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
 registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 registrarHerramienta('obtener_documento', obtenerDocumento)
-// --- prompts (aparecen como comandos en Claude Desktop) ------------------
 
-
+// Los prompts aparecen como comandos en Claude Desktop.
 registrarPrompts(server)
 
 await server.connect(new StdioServerTransport())

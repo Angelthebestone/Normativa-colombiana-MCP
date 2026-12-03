@@ -188,7 +188,7 @@ async function puras() {
   const P = {
     ...((await import(rutaParse('texto'))) as typeof import('../src/nucleo/parse/texto.ts')),
     ...((await import(rutaParse('fragmentos'))) as typeof import('../src/nucleo/parse/fragmentos.ts')),
-    ...((await import(rutaParse('articulos'))) as typeof import('../src/nucleo/parse/articulos.ts')),
+    ...((await import(rutaParse('../documento'))) as typeof import('../src/nucleo/documento.ts')),
     ...((await import(rutaParse('vigencia'))) as typeof import('../src/nucleo/parse/vigencia.ts')),
   }
   // Un documento del tamaño del Decreto 1083 (925k) para medir el caso peor real.
@@ -208,7 +208,7 @@ async function puras() {
   return [
     medir('sinTildes(925k)', () => P.sinTildes(texto)),
     medir('fragmentos(925k, "norma")', () => P.fragmentos(texto, 'norma', 400, 10, 8000)),
-    medir('indiceArticulos(925k)', () => P.indiceArticulos(texto)),
+    medir('segmentar(925k)', () => P.segmentar(texto)),
     medir('trocear(925k)', () => P.trocear(texto, 0, 8000)),
     medir('advertenciasVigencia(925k)', () => P.advertenciasVigencia(texto)),
   ]

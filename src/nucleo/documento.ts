@@ -23,10 +23,22 @@ export type Pagina = {
   readonly total: number
 }
 
-const RE_ENCABEZADO = new RegExp(String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO|Art[ií]culo)[ \t]*(?=\d)(${NUM_ARTICULO})`, 'g')
+// El `:` es una errata medida en el Decreto 1625 de 2016 («ARTÍCULO 1:6.1.22.3.»).
+const RE_ENCABEZADO = new RegExp(
+  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO|Art[ií]culo)[ \t]*(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  'g',
+)
+// Sin cortar en los anexos, el último artículo se los lleva (Resolución CREG 174 de 2021: 61.000 caracteres).
+const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|consideraciones|que,? ?\n|el congreso de colombia|decreta|resuelve)/i
 
-const numeroLimpio = (n: string): string => n.replace(/\.$/, '').replace(/^0+(?=\d)/, '')
+/** "695.R" → "695": la inicial del título va pegada al número. */
+const numeroLimpio = (n: string): string =>
+  n
+    .replace(':', '.')
+    .replace(/\.[A-Za-z]$/, '')
+    .replace(/\.$/, '')
+    .replace(/^0+(?=\d)/, '')
 
 /**
  * Posiciones donde empieza un artículo propio de la norma. Un encabezado que una
@@ -58,22 +70,33 @@ function partirCabeza(cabeza: string): { epigrafe: string; considerandos: string
   return { epigrafe: cabeza.slice(0, m.index).trim(), considerandos: cabeza.slice(m.index).trim() }
 }
 
-const parrafos = (texto: string): Bloque[] =>
+export const parrafos = (texto: string): Bloque[] =>
   texto
     .split(/\n\s*\n/)
     .map((t) => t.trim())
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
 
+/** Los artículos y, a partir del primero, los anexos, en el orden del texto. */
+function partes(texto: string): Array<{ pos: number; rotulo: string }> {
+  const articulos = iniciosDeArticulo(texto).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const primero = articulos[0]?.pos
+  if (primero === undefined) return []
+  const anexos = [...texto.matchAll(RE_ANEXO)]
+    .filter((m) => m.index > primero)
+    .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
+  return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
+}
+
 /** Parte el texto plano de una norma. Sin artículos reconocibles, el cuerpo va por párrafos. */
 export function segmentar(texto: string): Documento {
-  const inicios = iniciosDeArticulo(texto)
+  const inicios = partes(texto)
   if (!inicios.length) {
     const { epigrafe } = partirCabeza(texto.slice(0, 2000))
     return { epigrafe, considerandos: '', bloques: parrafos(texto) }
   }
-  const bloques = inicios.map(({ pos, numero }, i) => ({
-    rotulo: `Artículo ${numero}`,
+  const bloques = inicios.map(({ pos, rotulo }, i) => ({
+    rotulo,
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
   }))
   return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
@@ -111,5 +134,6 @@ export function buscarBloques(bloques: ReadonlyArray<Bloque>, termino: string): 
 /** El artículo pedido por número («5», «2.2.1.3.1», «771-5»), o null si la norma no lo tiene. */
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
   const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
-  return bloques.find((b) => b.rotulo === buscado) ?? null
+  // Las normas antiguas escriben «ARTÍCULO 2o.»; el rótulo exacto manda, porque conviven con un «2.» distinto.
+  return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
 }

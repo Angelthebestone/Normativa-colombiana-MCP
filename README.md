@@ -170,83 +170,52 @@ El cliente se apunta a `bun /ruta/absoluta/a/Normativa-colombiana-MCP/server/ind
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **28 herramientas**, **5 prompts** y sus **propias instrucciones de uso**: a qué tipo de pregunta corresponde cada herramienta, que debe citarse siempre la fuente y que nunca debe afirmarse por cuenta propia que una norma está vigente. Los clientes que respetan el campo `instructions` del protocolo lo aprovechan sin configurar nada.
+Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **propias instrucciones de uso**: a qué tipo de pregunta corresponde cada herramienta, que debe citarse siempre la fuente y que nunca debe afirmarse por cuenta propia que una norma está vigente.
 
-| Fuente | Herramientas |
+| Herramienta | Para qué |
 | --- | --- |
-| Cualquiera (punto de entrada) | `resolver_cita` — cita exacta → norma o sentencia, con su vigencia si consta; acepta lote con `citas` y validación con `validar: true`. `consultar_vigencia` — el estado de vigencia con un nivel de confianza (alta/media/baja). `historial_norma` — la cadena de reformas que el Gestor anota sobre una norma (qué la modificó, adicionó o derogó y qué artículo afectó cada cambio), ordenada por el año de la norma que la hizo y con la última reforma anotada señalada; filtrable por `articulo` y paginable con `desde`/`limite`. `buscar_unificado`, `analizar_conflicto`, `historial_norma` y `resolver_cita` (con `validar: true`) aceptan `formato: "json"` para devolver el objeto de datos sin pie de texto |
-| Gestor Normativo | `buscar_normas` (con marca de pertinencia por fila: qué términos menciona cada extracto), `buscar_por_tema`, `obtener_documento` (fuente `gestor`, con `sin_temas` para omitir el bloque de temas), `listar_catalogos`, `explicar_relacion_tema` |
-| Corte Constitucional | `buscar_jurisprudencia` (`tipos` acepta «tutela», «auto»…), `linea_jurisprudencial` (qué providencias citan una sentencia), `obtener_documento` (fuente `corte`) |
-| Corte Suprema | `buscar_jurisprudencia_suprema`, `obtener_documento` (fuente `suprema`) |
-| Consejo de Estado | `buscar_jurisprudencia_consejo_estado`, `obtener_documento` (fuente `consejo`) |
-| SUIN-Juriscol | `buscar_en_suin` (`coleccion`: normas, corte-constitucional, consejo-estado o corte-suprema; `materia` para los reglamentos técnicos), `obtener_documento` (fuente `suin`, con el resumen de modificaciones y de jurisprudencia) y vigencia vía `resolver_cita` |
-| Secretaría del Senado | el Código Civil, artículo por artículo, vía `resolver_cita` (solo HTTP sin cifrar) |
-| Diario Oficial | `buscar_diario_oficial` — en qué diario salió una norma (tipo + número) o qué diarios salieron en unas fechas |
-| DIAN | `buscar_normativa_tributaria`, `obtener_documento` (fuente `dian`) |
-| CREG | `buscar_resoluciones_creg`, `obtener_documento` (fuente `creg`) |
-| ANH / UPME / ANLA | `buscar_normativa_anh`, `buscar_normativa_upme`, `listar_normativa_ambiental_anla` |
-| 15 reguladores y ministerios sectoriales | `buscar_normativa_sectorial` (entidad: `sic`, `superfinanciera`, `supersalud`, `ant`, `mineducacion`, `mintransporte`, `unidadvictimas`…) + `obtener_documento` (fuente `sectorial`) |
-| V2 — jerarquía y conflictos | `consultar_por_jerarquia`, `analizar_conflicto` (reúne EVIDENCIA; la búsqueda de tema prueba singular y plural y declara la variante), `comparar_articulos`, `cambios_desde` |
-| V2 — perfiles y expedientes | `consultar_perfil`, `expediente` (acción `crear\|agregar\|leer\|exportar`) |
-| Alcance | `describir_fuentes` — qué cubre cada fuente y qué no, sin consultar la red |
+| `buscar_normas` | Una norma por `tipo`, `numero`, `anio` e `institucion`, o por `palabras`. Pregunta en orden al Gestor Normativo, a SUIN-Juriscol y, con `institucion`, a su normograma; para en la primera fuente que la tenga y dice cuál respondió y cuáles no. Cada resultado trae una `ref` |
+| `leer_norma` | El texto, por `ref`, por `cita` libre ("art. 5 de la Ley 1221 de 2008") o por identidad: epígrafe y artículos enteros. `articulo`, `buscar` (artículos que contienen todas las palabras), `seccion="considerandos"` o `"historial"`, `desde` y `limite_caracteres` |
+| `buscar_jurisprudencia` | Relatoría de la Corte Constitucional (`tipos` acepta «tutela», «auto»…) |
+| `buscar_jurisprudencia_suprema` | Corte Suprema, por sala |
+| `buscar_jurisprudencia_consejo_estado` | Consejo de Estado |
+| `linea_jurisprudencial` | Qué providencias citan una sentencia de la Corte Constitucional |
+| `obtener_documento` | El texto de una providencia de las tres cortes |
+| `buscar_diario_oficial` | En qué diario salió una norma o qué diarios salieron en unas fechas |
+
+Las instituciones de `institucion` son `creg`, `dian`, `upme`, `anh`, `anla`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
 ### Elegir las fuentes al instalar
 
-Cada herramienta se paga en contexto en cada conversación, se use o no. Si no necesitas algunas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, el campo **Fuentes** de la extensión): sus herramientas desaparecen de la lista y su valor sale de los parámetros de las herramientas compartidas (`obtener_documento.fuente`, `buscar_unificado.fuentes`, `consultar_perfil.perfil`, el nivel `jurisprudencia` de `consultar_por_jerarquia`), así que la llamada a una fuente apagada no se puede ni escribir.
+Si no necesitas algunas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, el campo **Fuentes** de la extensión): las herramientas que son solo suyas desaparecen, las compartidas las saltan diciéndolo y su valor sale de `obtener_documento.fuente`.
 
-| `FUENTES` | Efecto | Herramientas | `tools/list` |
-| --- | --- | --- | --- |
-| vacía (por defecto) | todas | 28 | 41.862 B |
-| `-creg,-anh,-upme,-anla,-sectorial` | todas menos la regulación sectorial | 23 | 34.493 B |
-| `corte` | Gestor Normativo y Corte Constitucional | 18 | 26.590 B |
-
-Dos formas, sin mezclar: la lista de las que quieres (`corte,suin`) o la de las que quitas (`-creg,-anh`). Claves: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo va siempre: es el corpus de `resolver_cita` y de las herramientas V2. Una clave mal escrita **impide arrancar** con el motivo en el log, en vez de dejarte sin una fuente sin avisar. Las respuestas declaran lo apagado aparte de lo no consultado (`Desactivadas en esta instalación, no consultadas: CREG, ANH…`), y `describir_fuentes` sigue describiendo las fuentes apagadas, marcadas como tales.
+Dos formas, sin mezclar: la lista de las que quieres (`corte,suin`) o la de las que quitas (`-creg,-anh`). Claves: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo va siempre. Una clave mal escrita **impide arrancar** con el motivo en el log.
 
 ## Qué puedes preguntar
 
 - «¿Qué dice la Ley 1221 de 2008 sobre el auxilio de conectividad?»
-- «¿Qué normas regulan el teletrabajo en el sector público y por qué aplican?»
-- «¿Qué dice el Decreto 1083 sobre encargos?»
+- «¿Qué dice la Resolución CREG 174 de 2021 sobre excedentes?»
+- «Muéstrame el artículo 191 del Código de Comercio.»
+- «¿Qué normas hay sobre teletrabajo?»
+- «¿Qué reformas tiene anotadas el artículo 6 de la Ley 1221?»
 - «Búscame jurisprudencia reciente de la Corte Constitucional sobre estabilidad laboral reforzada.»
-- «¿La Ley 909 de 2004 sigue vigente?»
-- «¿Qué dice la DIAN sobre la retención en la fuente por servicios?»
 - «Búscame tutelas de la Corte Suprema sobre teletrabajo y dime qué normas citan.»
-- «¿Existe la Ley 74 de 1923 y sigue vigente?» — está derogada, y ni el Gestor la tiene.
-- «¿Qué leyes hay sobre teletrabajo?» — `consultar_por_jerarquia` con nivel "ley".
-- «Compara el art. 2 de la Ley 909 con el art. 2.2.5.3.1 del Decreto 1083.» — `comparar_articulos`.
-- «¿Hay conflicto entre la Ley 909 de 2004 y el Decreto 1083 de 2015 en materia de encargos?» — `analizar_conflicto` (reúne evidencia, no concluye).
-- «¿Qué cambió la Ley 909 de 2004 desde 2020?» — `cambios_desde`.
-- «Normativa laboral sobre teletrabajo» — `consultar_perfil` con perfil "laboral".
 
-El servidor incluye además cinco prompts listos, que los clientes que los soportan muestran como comandos: *¿Qué normas aplican sobre un tema?*, *¿Esta norma sigue vigente?*, *Explícame esta norma en lenguaje sencillo*, *Compara dos normas* y *Aclarar una consulta ambigua*.
-
-### Herramientas V2
-
-Sobre la capa común de metadatos, evidencia y normalización:
-
-- **`consultar_por_jerarquia`** filtra por nivel (constitución, ley, decreto, resolución, concepto, jurisprudencia) y explica el carácter de cada uno. El Gestor no cataloga la Constitución como tipo: para ese nivel se orienta.
-- **`resolver_cita` con `validar: true`** comprueba que una cita y su enlace son de verdad: número/año contra el título, dominio del enlace, id de la norma y existencia del artículo. Clasifica en "validada", "parcialmente validada" o "no fue posible validar"; nunca afirma vigencia.
-- **`analizar_conflicto`** reúne EVIDENCIA de un posible conflicto entre dos normas (identificación, vigencia según SUIN si consta, jerarquía, reformas anotadas, pasajes sobre un tema). **No detecta contradicciones semánticas** y el resultado es un conflicto POTENCIAL, no una conclusión jurídica.
-- **`cambios_desde`** resume los cambios (modificación, derogación, adición) que el Gestor anota sobre **las normas que se le listan**, filtrados por el año de la norma modificadora. **No rastrea novedades** por su cuenta.
-- **`comparar_articulos`** compara el texto de un artículo entre dos normas, marca lo añadido/eliminado, clasifica cada diferencia por patrones (plazo, sanción, excepción, sujeto obligado) y agrupa los cambios editoriales por similitud léxica (Dice sobre bigramas ≥0,92): «una línea» → «una sola línea» sale como cambio menor, no como añadido+eliminado. Lo no clasificado se marca "revisar manualmente". Sin modelo semántico.
-- **`consultar_perfil`** ejecuta una consulta con las fuentes y filtros preconfigurados de un perfil: `laboral`, `tributario`, `ambiental`, `contratacion_estatal`, `energia`. Cada perfil declara su advertencia en la respuesta.
-- **`expediente`** con `accion="crear|agregar|leer|exportar"` agrupa consultas, citas y observaciones de una investigación. **Desactivado por defecto**: se activa con la variable de entorno `EXPEDIENTES=1`; la persistencia en disco, con `EXPEDIENTES_DIR`.
-
-Una regla de oro de las V2: si una cita viene sin año y el número es ambiguo ("Decreto 1072" son cuatro), la herramienta **no elige por ti**: lista los candidatos y pide el año.
+El servidor incluye además cinco prompts listos: *¿Qué normas aplican sobre un tema?*, *¿Esta norma sigue vigente?*, *Explícame esta norma en lenguaje sencillo*, *Compara dos normas* y *Aclarar una consulta ambigua*.
 
 ## Preguntas frecuentes
 
 ### ¿Cómo consulto una ley o un decreto colombiano desde Claude?
 
-Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». La herramienta `resolver_cita` la encuentra y devuelve su texto con el enlace a la fuente oficial. También entiende los códigos por su nombre («art. 83 del Código Penal») y las sentencias («C-337/11», «T-099/24»).
+Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». `leer_norma` la encuentra y devuelve su texto con el enlace a la fuente oficial. También entiende los códigos por su nombre («art. 83 del Código Penal») y las resoluciones con su entidad («Resolución CREG 174 de 2021»).
 
 ### ¿Cómo sé si una ley colombiana sigue vigente?
 
-Con `consultar_vigencia` o con `resolver_cita`: piden el estado a SUIN-Juriscol, del Ministerio de Justicia, y lo entregan literal («Vigente», «Derogado», «Vigencia en Estudio»…) con su nivel de confianza y el enlace. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta, lo dice. Verifica siempre en el enlace antes de actuar.
+`leer_norma` traslada las marcas del texto oficial y, para leyes y decretos del Gestor, el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»…) con su enlace. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo dice.
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema y el Consejo de Estado?
 
-Sí. `buscar_jurisprudencia` cubre la relatoría de la Corte Constitucional, `buscar_jurisprudencia_suprema` las salas de la Corte Suprema y `buscar_jurisprudencia_consejo_estado` las providencias del Consejo de Estado. En las tres, `obtener_documento` trae el texto completo, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado`; `obtener_documento` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
 
 ### ¿Con qué asistentes y editores funciona?
 
@@ -262,60 +231,36 @@ Sí. El código es de código abierto (ver [Licencia](#licencia)) y las fuentes 
 
 ## Lo que debes saber antes de confiar en una respuesta
 
-**Esto no es asesoría jurídica.** Es un buscador que le da a un asistente de IA acceso a fuentes oficiales. Verifica siempre en el enlace que acompaña cada respuesta.
+**Esto no es asesoría jurídica.** Verifica siempre en el enlace que acompaña cada respuesta.
 
-**La vigencia viene de SUIN, y solo de SUIN.** Ni el Gestor ni la relatoría tienen un campo que diga «esta norma está derogada»: las derogatorias van escritas dentro del texto, y el servidor se limita a avisar cuando detecta marcas de «Derogado» o «Modificado por» (el Decreto 1083 de 2015 contiene 155 notas de modificación). SUIN-Juriscol, del Ministerio de Justicia, sí publica el estado como dato, y es la única fuente del país que lo hace: `resolver_cita` y `consultar_vigencia` lo piden en vivo a su ficha por tipo, número y año, y lo devuelven con su enlace.
+**La vigencia no se deduce.** Ni el Gestor ni los normogramas tienen un campo que diga «esta norma está derogada»: las derogatorias van escritas en el texto y el servidor avisa cuando las ve. El estado como dato lo publica SUIN-Juriscol (y la CREG, en sus compilaciones); se entrega literal, nunca traducido a un sí o un no.
 
-Tres advertencias sobre ese dato, todas comprobadas:
+**El buscador del Gestor no busca en el texto completo**, solo en los resúmenes temáticos, y une los términos con OR. Para saber qué dice una norma sobre algo, `leer_norma` con `buscar`.
 
-- **Se entrega literal, nunca traducido a un sí o un no.** SUIN distingue «Vigente», «DEROGADO», «Vigencia en Estudio», «Compilado», «Declarado Inexequible» y «Norma no vigente porque agotó su objeto». «Vigencia en Estudio» no significa vigente.
-- **El estado se lee del registro del documento, no de su prosa.** Donde aparecen los dos se contradicen: la Ley 1541 de 2012 muestra «Vigente» en pantalla y «Vigencia en Estudio» en su campo.
-- **El buscador de SUIN da el mismo dato que la ficha.** Desde octubre de 2026 `buscar_en_suin` consulta el índice del buscador nuevo, cuyo `estado` es el de la ficha (la Ley 74 de 1923 sale «Derogado»). El índice de Azure que usaba antes contradecía la ficha y ya no se consulta.
+**SUIN puede no responder.** Cuando pasa, la cascada espera 8 segundos, lo declara y sigue con la fuente siguiente.
 
-Y la regla de fondo no cambia: **verifica en el enlace antes de actuar.**
+**Los códigos se citan por su nombre.** `leer_norma` entiende "art. 191 del Código de Comercio" y dice contra qué norma resolvió. El **Código Civil** (Ley 84 de 1873) sale de la Secretaría del Senado, artículo por artículo y **por HTTP sin cifrar** (su puerto 443 no abre): el texto no se puede autenticar en tránsito, y cada respuesta lo dice; quien no lo quiera la apaga con `FUENTES=-senado`. Los apartes tachados salen entre `~~ ~~`, y las notas de vigencia de cada artículo no se reproducen: son del editor del portal.
 
-**El buscador del Gestor no busca en el texto completo**, solo en los resúmenes temáticos, y une los términos con OR. Su índice de palabras además es muy pobre: «teletrabajo» casa con 3 documentos en todo el portal, y con ninguno de los 43 conceptos que sí están clasificados bajo ese subtema. El servidor compensa de tres formas: quita las palabras vacías antes de consultar, reintenta por el subtema oficial cuando la búsqueda por palabras rinde poco, y busca dentro del articulado en tu computador cuando pides una norma concreta. Además, cada resultado de `buscar_normas` marca qué términos menciona su extracto y cuáles no, para que un resultado parcial no se lea como totalmente pertinente.
+**El Diario Oficial** (`buscar_diario_oficial`) dice en qué diario salió una norma o qué diarios salieron en unas fechas. No da el texto.
 
-**Los códigos se citan por su nombre.** `resolver_cita` entiende "art. 191 del Código de Comercio" además de "art. 191 del Decreto 410 de 1971", y dice contra qué norma resolvió: Comercio (Decreto 410 de 1971), Sustantivo del Trabajo (Decreto 2663 de 1950), Procesal del Trabajo (Decreto 2158 de 1948), Penal (Ley 599 de 2000), Procedimiento Penal (Ley 906 de 2004), General del Proceso (Ley 1564 de 2012), CPACA (Ley 1437 de 2011), Infancia y Adolescencia (Ley 1098 de 2006) y Estatuto Tributario (Decreto 624 de 1989) salen del Gestor.
+**Línea jurisprudencial.** `linea_jurisprudencial` lista las providencias que, según la relatoría, citan una sentencia. Que una cite a otra **no** es que la reitere, y la lista puede estar incompleta.
 
-**El Código Civil (Ley 84 de 1873) sale de la Secretaría del Senado, con tres salvedades.** El Gestor no lo publica, así que `resolver_cita` con "art. 946 del Código Civil" lee el artículo de la página de la Secretaría del Senado (medido el 2026-09-28: 48 de 50 artículos de una muestra leídos bien; los otros dos, un «socket hang up» del portal, se declaran como «no respondió», nunca como «no existe»). (1) **Solo sirve HTTP sin cifrar** —su puerto 443 no abre—: el texto no se puede autenticar en tránsito, y cada respuesta lo dice; quien no lo quiera la apaga con `FUENTES=-senado`. (2) **Los apartes tachados** que el portal marca como inexequibles o derogados salen entre `~~ ~~` y la respuesta avisa: no se citan como vigentes. (3) **No se reproducen las notas de vigencia, concordancias ni jurisprudencia de cada artículo**: son del editor del portal (Avance Jurídico Casa Editorial), que reserva su copia; la respuesta remite al enlace, donde están, y hay que mirarlas antes de citar. El portal es lento e intermitente (una parte tardó 40 s en responder).
+**Ritmo de consulta.** Como máximo una petición por segundo sostenida a cada portal, con ráfagas de hasta cinco, nunca dos a la vez al mismo sitio, y respetando `Retry-After`.
 
-**Las leyes modificatorias traen el artículo que sustituyen.** Cuando una ley está redactada como "El artículo 217 del Código Civil quedará así:", el texto nuevo va debajo con su propia numeración; el extractor lo devuelve junto al artículo pedido en lugar de cortar en los dos puntos. El cuerpo del código modificado es otro documento, y se pide con su propia cita ("art. 217 del Código Civil").
+**Caché.** Cada proceso recuerda las 32 últimas normas leídas: buscar dentro de ellas no vuelve a salir a la red. Las copias se guardan además en disco (`%LOCALAPPDATA%
+ormativa-colombia` en Windows, `~/Library/Caches/normativa-colombia` en macOS, `~/.cache/normativa-colombia` en Linux) y sobreviven a los reinicios: los documentos según la antigüedad de la norma, las búsquedas una hora. `CACHE_DIR` cambia la carpeta y `CACHE_DIR=off` la apaga.
 
-**El texto que publica el Gestor es el consolidado.** Al comparar un artículo con su reforma (`comparar_articulos` con `con_reforma: true`) el «antes» no existe en esas páginas: se contrasta lo que dispuso la reforma con lo que el portal publica hoy, y la respuesta lo declara. Si la ley modificadora solo transcribe una parte, o el extractor no aísla su artículo, el modo lo dice y no calcula un diff que sería engañoso. El portal tampoco anota todas las reformas (medido: la Ley 2466 de 2025 modifica el art. 23 del Código Sustantivo del Trabajo y esa reforma no aparece anotada).
+**Privacidad.** Cada consulta viaja a servidores del Estado colombiano, que registran las peticiones y tu dirección IP. No se envía nada a ningún otro servidor y no hay analítica.
 
-**La cita judicial sale compuesta, y lo que no consta se dice.** `resolver_cita` (sentencias de la Corte Constitucional) y `obtener_documento` (normas del Gestor) traen una línea «Cita oficial: …» armada solo con campos de la fuente. En la relatoría de la Corte, `prov_magistrados` es el **ponente** (238 de 240 aciertos medidos traen un solo nombre y el texto de la providencia lo declara). En SAMAI la fecha es la **del proceso**, no la del fallo, y la Corte Suprema publica la fecha de **carga**: por eso esas fechas no entran en la cita y se listan como «no consta». Tampoco se inventa la entidad expedidora de una norma: el Gestor no la publica de forma fiable.
+**Reguladores sectoriales.** Casi todos publican PDF o Word: el texto se extrae cuando el archivo no es un escaneo. No publican estado de vigencia.
 
-**Vigencia diferida.** Cuando una norma no rige de inmediato —«regirá seis meses después de su promulgación», o por tramos, como la Ley 2277 de 2022—, la cabecera de `obtener_documento` lo dice a partir de su propio artículo de vigencia (medido sobre 20 normas reales). Solo calcula la fecha cuando el texto lo permite; si falta la fecha de publicación o hay varios tramos, lo declara en vez de suponer.
+**La primera consulta a la DIAN tarda unos 20 segundos**: su portal devuelve el resultado completo y no admite límite.
 
-**Un radicado de 23 dígitos** (`11001-03-28-000-2022-00132-00`) se descompone en `resolver_cita` y se busca en las providencias tituladas del Consejo de Estado (SAMAI). Los dígitos identifican la corporación solo para el Consejo de Estado (`03xx`) y la Sala Civil de la Corte Suprema (`0203`); los de un juzgado o un tribunal (`31xx`, `23xx`…) no son de una alta corte y no se rotulan como tales. SAMAI solo titula una parte de sus providencias: no encontrar un radicado no dice nada sobre el proceso, y **el estado procesal no está en este servidor**. La Corte Suprema no permite buscar por radicado.
+**El enlace del Consejo de Estado caduca; el radicado no.** El token de `buscar_jurisprudencia_consejo_estado` **vive una hora**: sirve para leer, no para citar.
 
-**El Diario Oficial** (`buscar_diario_oficial`) dice en qué diario salió una norma (tipo + número) o qué diarios salieron en unas fechas. No da el texto: el PDF del diario es de sesión (sin la cookie responde 404) y pesa hasta 15 MB. No sabe qué normas trae cada diario ni filtra por entidad.
+**El texto de la Corte Suprema se pide con su ruta y su sala**, las mismas con las que apareció.
 
-**Línea jurisprudencial.** `linea_jurisprudencial` lista las providencias que, según la relatoría de la Corte Constitucional, citan una sentencia (su bloque «citaciones»; la premisa de que la relatoría publica «sentencias que reiteran» era falsa: sí publica quién cita a quién). Que una sentencia cite a otra **no** es que la reitere ni que la respete, la lista puede estar incompleta (medido: T-233/24 menciona la C-337/11 y no consta) y topa en 100. Que una SU posterior la haya superado no se deduce: hay que leer la providencia.
-
-**Ritmo de consulta.** El servidor hace como máximo una petición por segundo sostenida a cada portal, con ráfagas de hasta cinco, y nunca dos a la vez al mismo sitio. Si un portal responde que está limitando las consultas, espera lo que él indique en vez de insistir. Son servicios públicos y conviene que un asistente automático les pese menos que una persona navegando.
-
-**Caché en disco.** Las copias de documentos se guardan en el directorio de caché del sistema —`%LOCALAPPDATA%\normativa-colombia` en Windows, `~/Library/Caches/normativa-colombia` en macOS y `$XDG_CACHE_HOME/normativa-colombia` (o `~/.cache/normativa-colombia`) en Linux— y sobreviven a los reinicios del cliente: una norma del Gestor pasó de 1.567 ms a 419 ms en un proceso nuevo, sin una sola petición, servida de la copia (medido el 2026-12-03 con `obtener_documento` sobre la Ley 1221 de 2008). `CACHE_DIR` cambia ese directorio y `CACHE_DIR=off` apaga el espejo; cuando la copia vence se revalida con `If-Modified-Since` (304, cero bytes). Solo se guardan documentos, nunca buscadores ni APIs; el directorio se poda a 500 ficheros o 256 MB, lo más antiguo primero. Un fallo de disco se registra en stderr y no tumba el servidor.
-
-**Privacidad.** Cada consulta viaja a servidores del Estado colombiano, que registran las peticiones y tu dirección IP, igual que si navegaras el sitio. No se envía nada a ningún otro servidor, no hay analítica y no se recoge información tuya. Tenlo en cuenta si vas a consultar sobre un asunto propio.
-
-**Datos empaquetados.** Se incluyen dos índices, cada uno con su fecha de generación:
-
-- El **temático** (12.063 pares tema/subtema, 56.458 asociaciones norma–subtema, 2026-08-01) responde al instante y sigue sirviendo si el portal se cae. Si supera los tres meses, el servidor te lo advierte.
-- El de **SUIN** (11.648 leyes, 2026-10-14) traduce una cita escrita como texto a su documento sin salir a la red. La vigencia **no** depende de él: se pide en vivo a la ficha de SUIN por tipo, número y año.
-
-**SUIN-Juriscol volvió a cambiar (octubre de 2026).** El buscador nuevo (`lexis.minjusticia.gov.co/buscador/Detallado/3` normas, `/2` jurisprudencia, `/1` reglamentos técnicos) consulta ahora el índice `documents_pdn`: 103.326 documentos cargados el 2026-10-02 que llegan a 2026 —el anterior, `documents_stg`, se cortaba en 2020—, con colecciones de normas (89.879), Corte Constitucional (7.609), Consejo de Estado (3.483) y Corte Suprema (2.355). Los reglamentos técnicos no son una colección aparte: el portal los filtra por materia. Y el **texto** vuelve a leerse: el visor (`lexis.minjusticia.gov.co/minjusticia/viewDocument/{id}`, que es el enlace que se entrega) lo pide a `suin-search/api/documentos/{id}`, público, con el articulado, el resumen de modificaciones por artículo, el de jurisprudencia y las notas de vigencia (medido con un navegador el 2026-10-14). Entre el 2026-09-24 y esa fecha el visor apuntaba a direcciones privadas del Ministerio y el texto no se podía leer.
-
-**Ministerio de Educación y Ministerio de Transporte.** El normograma del MEN (`normograma.info/men`) es un libro de Avance Jurídico con el mismo buscador JSON que el del INVIMA: indexa la compilación del sector educación (no solo actos del MEN) y corta en 10.000 resultados por consulta. El Ministerio de Transporte no concentra su normativa en un solo sitio: los actos desde 2025 están en la tabla de `mintransporte.gov.co/normatividad/actos/`, y los de 2016–2024 en su catálogo `/documentos/`, por año; el buscador de ese catálogo exige reCAPTCHA y el repositorio DSpace (`web.mintransporte.gov.co/jspui`) tiene fechas de relleno y llega a 2018, así que no se usan. Por eso, para un acto anterior a 2025, hay que indicar el año.
-
-**Cobertura de la búsqueda tributaria.** La primera consulta de cada término a la DIAN tarda unos 20 segundos: su portal devuelve el resultado completo y no admite límite. Las páginas siguientes del mismo término son instantáneas, así que conviene paginar en lugar de repetir búsquedas.
-
-**El enlace del Consejo de Estado caduca; el radicado no.** `buscar_jurisprudencia_consejo_estado` entrega, junto a cada providencia, un token firmado que emite el propio buscador y con el que `obtener_documento` con fuente `consejo` saca el texto del PDF. Ese token **vive una hora**: sirve para leer, no para citar. Para citar se usa el radicado. Si caducó, se repite la búsqueda y sale uno nuevo.
-
-**El texto de la Corte Suprema se pide con su ruta y su sala.** `buscar_jurisprudencia_suprema` devuelve la referencia, el ponente, la fecha y las normas citadas; `obtener_documento` con fuente `suprema` devuelve el texto completo, pero exige la MISMA sala con la que apareció la providencia: el backend la busca dentro de esa sala y desde otra no la encuentra.
-
-**La relatoría no indexa frases largas.** `buscar_jurisprudencia` con varias palabras («mora querella policiva») hace que el buscador de la Corte responda con un aviso de «búsquedas flexibles» y 0 resultados. El servidor lo detecta, reintenta con la palabra más distintiva del término («querella») y lo anuncia en la respuesta: «La relatoría no indexa la frase completa; se buscó con el núcleo «X»». Verifica la pertinencia del resultado contra lo que buscabas.
+**La relatoría no indexa frases largas.** `buscar_jurisprudencia` reintenta con la palabra más distintiva y lo anuncia.
 
 ## Para desarrolladores
 
@@ -343,12 +288,13 @@ Estructura:
 | --- | --- |
 | `src/index.ts` | Herramientas y prompts MCP |
 | `src/nucleo/` | Núcleo compartido: `parse.ts` (extracción y limpieza de HTML, troceado, canario anti-rotura), `citas.ts` (parser de citas), `codigos.ts` (los códigos por su nombre y su cobertura), `http.ts` (cliente HTTP con la cadena TLS completa), `ca.ts` (intermedios TLS), `evidencia.ts`, `compiladas.ts`, `alternativas.ts`, `entidades.ts`, `jerarquia.ts`, `perfiles.ts`, `indice.ts`, `expediente.ts`, `actualizacion.ts`, `deduplicar.ts`, `portal-roto.ts`, `snapshot.ts` |
-| `src/herramientas/` | Handlers de herramientas MCP: `obtener_documento.ts`, `diff.ts` (comparación de artículos), V2 (`analizar_conflicto`, `cambios_desde`, `comparar_articulos`, `consultar_jerarquia`, `consultar_perfil`, `consultar_vigencia`, `expedientes`, `historial_norma`, `validar_cita`, `buscar_unificado`); `resolver_cita` está en `index.ts` |
-| `src/fuentes/gestor.ts` | Gestor Normativo (HTML raspado, con canarios) |
-| `src/fuentes/suin.ts` | SUIN-Juriscol: ficha, vigencia, búsqueda, texto e índice empaquetado |
+| `src/herramientas/` | Una herramienta por fichero; `leer_norma/` y `obtener_documento/` en carpeta |
+| `src/fuentes/normas/` | Tabla de fuentes de `buscar_normas` y `leer_norma`, y la cascada |
+| `src/fuentes/gestor/` | Gestor Normativo (HTML raspado, con canarios) |
+| `src/fuentes/suin/` | SUIN-Juriscol: ficha, vigencia, búsqueda y texto |
 | `src/fuentes/normograma.ts` | Normograma de la DIAN (JSON) |
 | `src/fuentes/jurisprudencia/` | Tres tribunales: `corte.ts` (relatoría Constitucional, JSON), `cortesuprema.ts` (GraphQL), `consejoestado.ts` (WebForms, sin API) |
-| `src/fuentes/sectorial/` | Reguladores sectoriales (CREG, ANH, UPME, ANLA y 15 más vía `buscar_normativa_sectorial`) |
+| `src/fuentes/sectorial/` | Reguladores sectoriales |
 | `scripts/medir.ts` | Banco de métricas, para que optimizar no sea a ojo |
 | `scripts/verificar.ts` | `npm run verificar`: comando único de salud (build → typecheck → lint → unit → cobertura tool→caso → red → barridos) |
 | `scripts/barrido-terminos.ts` | `npm run barrido-terminos`: detecta "término que antes rendía y ahora vacío" por fuente (regresión de portal) |
