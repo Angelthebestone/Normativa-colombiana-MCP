@@ -23,3 +23,11 @@ export class NoExisteError extends Error {
 }
 
 // --- texto ---------------------------------------------------------------
+
+/** El agente mandó un argumento que no encaja: el mensaje dice qué forma vale. */
+export class ArgumentoInvalidoError extends Error {
+  constructor(motivo: string) {
+    super(motivo)
+    this.name = 'ArgumentoInvalidoError'
+  }
+}
