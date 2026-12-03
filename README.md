@@ -178,7 +178,7 @@ Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **pro
 | `leer_norma` | El texto, por `ref`, por `cita` libre ("art. 5 de la Ley 1221 de 2008") o por identidad: epígrafe y artículos enteros. `articulo`, `buscar` (artículos que contienen todas las palabras), `seccion="considerandos"` o `"historial"`, `desde` y `limite_caracteres` |
 | `buscar_jurisprudencia` | Relatoría de la Corte Constitucional (`tipos` acepta «tutela», «auto»…) |
 | `buscar_jurisprudencia_suprema` | Corte Suprema, por sala |
-| `buscar_jurisprudencia_consejo_estado` | Consejo de Estado |
+| `buscar_jurisprudencia_consejo_estado` | Consejo de Estado. Con `radicado` (23 dígitos, con o sin guiones) va directo a las providencias TITULADAS de ese proceso, sin `texto` |
 | `linea_jurisprudencial` | Qué providencias citan una sentencia de la Corte Constitucional |
 | `leer_providencia` | El texto de una providencia de las tres cortes, por partes enteras y nunca cortadas a la mitad: `corte` + `cita` o `ruta` (constitucional), `ruta` y `sala` (suprema), `token` (consejo_estado); `seccion`, `buscar`, `desde` y `limite_caracteres` |
 | `buscar_diario_oficial` | En qué diario salió una norma o qué diarios salieron en unas fechas |
@@ -215,7 +215,7 @@ Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con 
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema y el Consejo de Estado?
 
-Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado`; `leer_providencia` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado` (la del Consejo también por radicado); `leer_providencia` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
 
 ### ¿Con qué asistentes y editores funciona?
 
