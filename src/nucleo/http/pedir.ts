@@ -14,7 +14,7 @@ import { errorDegradado, type Disyuntor } from './disyuntor.ts'
 import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
-import { crudo, TOPE_TEXTO, type Cruda } from './transporte.ts'
+import { crudo, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
 
 export type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
 
@@ -100,6 +100,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
         Boolean(copia),
       )
     } catch (e) {
+      if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
       const d = degradarO()
       if (d) return d
       throw e
@@ -130,7 +131,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     // —la fuente decide qué hacer con un 301— pero el host queda marcado.
     const diag = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
     if (r.status >= 500 || diag.roto) {
-      anotarFallo(host, r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal'))
+      anotarFallo(host, { tipo: 'respuesta_mala', causa: r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal') })
     } else {
       restablecer(host)
     }

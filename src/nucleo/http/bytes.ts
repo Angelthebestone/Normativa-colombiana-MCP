@@ -37,11 +37,11 @@ export function crearPedirBytes({
     } catch (e) {
       // Fallo de red (no una respuesta): cuenta para el breaker. Pasar el tope no:
       // el host respondió, solo que mandó demasiado.
-      if (!(e instanceof TopeExcedido)) anotarFallo(host, e instanceof Error ? e.message : String(e))
+      if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
       throw e
     }
     if (pideCalma(r.status)) throw errorDeCalma(host, r.status)
-    if (r.status >= 500) anotarFallo(host, `HTTP ${r.status}`)
+    if (r.status >= 500) anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
     else restablecer(host)
     anotarRed(r.datos.length)
     return { status: r.status, datos: r.datos, contentType: r.contentType }

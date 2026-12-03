@@ -50,7 +50,7 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
    * host que limita no está sano, y tres seguidos lo pausan como un 5xx.
    */
   function errorDeCalma(host: string, status: number): Error {
-    anotarFallo(host, `HTTP ${status}`)
+    anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${status}` })
     return new Error(`El portal está limitando las consultas (${status}). Espera un momento y vuelve a intentarlo.`)
   }
 
