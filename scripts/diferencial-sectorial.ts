@@ -9,6 +9,7 @@
  * que justificar o corregir.
  *
  *   node scripts/diferencial-sectorial.ts             # compara (sin red)
+ *   node scripts/diferencial-sectorial.ts --contra=DIR # contra el código de otro checkout
  *   node scripts/diferencial-sectorial.ts --grabar    # UNA consulta real por regulador
  *   node scripts/diferencial-sectorial.ts --linea-base  # rehace la línea base
  *
@@ -19,8 +20,8 @@
  */
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
 import type { OpcionesSectorial } from '../src/fuentes/sectorial.ts'
@@ -69,6 +70,7 @@ const METADATOS = [
 const grabar = process.argv.includes('--grabar')
 const lineaBase = grabar || process.argv.includes('--linea-base')
 const solo = process.argv.find((a) => a.startsWith('--solo='))?.slice('--solo='.length)
+const contra = process.argv.find((a) => a.startsWith('--contra='))?.slice('--contra='.length)
 const casos = solo ? CASOS.filter((c) => c.id === solo) : CASOS
 if (solo && !casos.length) throw new Error(`ningún caso para --solo=${solo}`)
 
@@ -111,14 +113,15 @@ function diferencias(a: unknown, b: unknown, ruta: string): string[] {
     return [`${ruta}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`]
   }
   if (Array.isArray(a) !== Array.isArray(b)) return [`${ruta}: lista vs objeto`]
-  const ka = Object.keys(a)
-  const kb = Object.keys(b)
+  // Un campo con `undefined` y un campo ausente son lo mismo en el cable: JSON
+  // los escribe igual, así que contarlos como diferencia sería ruido.
+  const claves = (o: object): string[] => Object.keys(o).filter((k) => Reflect.get(o, k) !== undefined)
+  const ka = claves(a)
+  const kb = claves(b)
   const faltan = ka.filter((k) => !kb.includes(k)).map((k) => `${ruta}.${k}: ya no está`)
   const sobran = kb.filter((k) => !ka.includes(k)).map((k) => `${ruta}.${k}: es nuevo`)
   const dentro = ka.filter((k) => kb.includes(k)).flatMap((k) => {
-    const va = (a as Record<string, unknown>)[k]
-    const vb = (b as Record<string, unknown>)[k]
-    return diferencias(va, vb, `${ruta}.${k}`)
+    return diferencias(Reflect.get(a, k), Reflect.get(b, k), `${ruta}.${k}`)
   })
   return [...faltan, ...sobran, ...dentro]
 }
@@ -148,6 +151,49 @@ const reguladorDe = (id: string): Record<string, unknown> => {
   return Object.fromEntries(METADATOS.map((k) => [k, a[k]]))
 }
 
+/** Lo que se compara de cada regulador: lo que ve quien consulta, no los campos del motor. */
+const META = (a: unknown): Record<string, unknown> =>
+  Object.fromEntries(METADATOS.map((k) => [k, typeof a === 'object' && a !== null ? Reflect.get(a, k) : undefined]))
+
+/**
+ * Consultas que solo tienen sentido comparando dos implementaciones (--contra):
+ * no cambian la URL que se pide —la respuesta ya está grabada—, así que solo
+ * mueven el filtro local, el recorte y el aviso. Es donde una reescritura se
+ * desvía sin que la línea base lo note, porque su caso no lo cubre.
+ */
+const EXTRA: ReadonlyArray<{ id: string; consultas: Opciones[] }> = [
+  { id: 'anm', consultas: [{ limite: 100 }, { pagina: 1, limite: 2 }] },
+  { id: 'ant', consultas: [{ limite: 100 }] },
+  { id: 'ica', consultas: [{ limite: 50 }, { pagina: 1, limite: 3, anio: '2019' }] },
+  { id: 'invima', consultas: [{ texto: 'vacunacion', limite: 5, solo_entidad: true }, { texto: 'vacunacion', pagina: 2, limite: 3 }] },
+  { id: 'mineducacion', consultas: [{ texto: 'decreto 1075', limite: 5, solo_entidad: true }] },
+  { id: 'minagricultura', consultas: [{ limite: 20, anio: '2019' }, { limite: 100 }] },
+  { id: 'mintrabajo', consultas: [{ limite: 10, anio: '2019' }, { limite: 100 }, { limite: 5, texto: 'zzzz' }] },
+  { id: 'mintransporte', consultas: [{ anio: '2025', categoria: 'Circular', limite: 5 }] },
+  { id: 'parques', consultas: [{ limite: 5, anio: '2019' }, { limite: 100 }] },
+  { id: 'sic', consultas: [{ texto: 'datos personales', limite: 20 }] },
+  { id: 'superfinanciera', consultas: [{ anio: '2024', texto: 'zzzz' }, { anio: '1999', limite: 5 }] },
+  { id: 'supersalud', consultas: [{ texto: 'tutela', limite: 5, solo_entidad: true }] },
+  { id: 'supersociedades', consultas: [{ limite: 20 }, { limite: 5, anio: '2019' }] },
+  { id: 'supertransporte', consultas: [{ anio: '2024', limite: 100 }] },
+  { id: 'unidadvictimas', consultas: [{ limite: 5, categoria: 'informes' }, { limite: 100 }] },
+]
+
+/** Un registro sectorial visto desde fuera —el de este checkout o el de otro—: se le pregunta por un id. */
+type Registro = { adaptador(id: string): unknown }
+
+/** Una búsqueda: su resultado, o el mensaje si lanzó, para que dos fallos iguales cuenten como iguales. */
+async function buscarEn(registro: Registro, id: string, consulta: Opciones): Promise<unknown> {
+  const a = registro.adaptador(id)
+  const buscar = typeof a === 'object' && a !== null ? Reflect.get(a, 'buscar') : undefined
+  if (typeof buscar !== 'function') return `SIN ADAPTADOR ${id}`
+  try {
+    return await Reflect.apply(buscar, a, [consulta])
+  } catch (e) {
+    return `LANZA ${e instanceof Error ? e.message : String(e)}`
+  }
+}
+
 if (grabar) {
   for (const caso of casos) await correr(caso.id, caso.consultas, caso.localTexto === true)
   const nuevas = readdirSync(grabaciones).map((archivo): Respuesta => {
@@ -165,6 +211,41 @@ if (grabar) {
     writeFileSync(join(BASE, `${caso.id}.json`), `${JSON.stringify({ regulador: reguladorDe(caso.id), casos: lineas }, null, 2)}\n`)
   }
   process.stdout.write(`\nLínea base escrita en ${BASE}\n`)
+} else if (contra) {
+  // Diferencial de reescritura (AGENTS.md §10): el código de otro checkout —por
+  // ejemplo el de `main`— contra este, sobre las mismas respuestas grabadas. Lo
+  // que se imprime es «viejo → nuevo».
+  const raiz = resolve(contra)
+  const viejo: Registro = await import(pathToFileURL(join(raiz, 'src', 'fuentes', 'sectorial.ts')).href)
+  await import(pathToFileURL(join(raiz, 'src', 'fuentes', 'sectorial', 'registro.ts')).href)
+  let fallos = 0
+
+  const compara = async (id: string, consulta: Opciones): Promise<void> => {
+    const etiqueta = `${id} ${JSON.stringify(consulta)}`
+    const previo = await buscarEn(viejo, id, consulta)
+    const ds = diferencias(previo, await buscarEn(sectorial, id, consulta), etiqueta)
+    if (ds.length) {
+      fallos++
+      process.stdout.write(`DIF ${etiqueta}\n${ds.map((d) => `    ${d}`).join('\n')}\n`)
+    } else {
+      process.stdout.write(`OK  ${etiqueta}\n`)
+    }
+    // La segunda consulta de los reguladores que filtran en local reutiliza la
+    // misma respuesta: la palabra sale del resultado viejo y la buscan los dos.
+    const palabra = consulta.texto === undefined ? palabraDe(previo) : ''
+    if (palabra) await compara(id, { ...consulta, texto: palabra })
+  }
+
+  for (const caso of [...CASOS, ...EXTRA]) {
+    const dm = diferencias(META(viejo.adaptador(caso.id)), META(sectorial.adaptador(caso.id)), `${caso.id}.regulador`)
+    if (dm.length) {
+      fallos++
+      process.stdout.write(`DIF ${dm.join('\n    ')}\n`)
+    }
+    for (const consulta of caso.consultas) await compara(caso.id, consulta)
+  }
+  process.stdout.write(`\n${fallos === 0 ? 'Sin diferencias contra el código viejo.' : `${fallos} diferencia(s) contra el código viejo.`}\n`)
+  process.exitCode = fallos === 0 ? 0 : 1
 } else {
   let fallos = 0
   for (const archivo of readdirSync(BASE).filter((f) => f.endsWith('.json')).sort()) {
