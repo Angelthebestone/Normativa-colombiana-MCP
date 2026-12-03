@@ -12,7 +12,7 @@ import * as leerNorma from './herramientas/leer_norma.ts'
 import * as buscarJurisprudencia from './herramientas/buscar_jurisprudencia.ts'
 import * as buscarJurisprudenciaSuprema from './herramientas/buscar_jurisprudencia_suprema.ts'
 import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado.ts'
-import * as obtenerDocumento from './herramientas/obtener_documento.ts'
+import * as leerProvidencia from './herramientas/leer_providencia.ts'
 import { redResumen, VERSION } from './nucleo/http.ts'
 import { avisoVersion, iniciarAvisoVersion } from './nucleo/actualizacion.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
@@ -120,7 +120,7 @@ registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprem
 registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
 registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
-registrarHerramienta('obtener_documento', obtenerDocumento)
+registrarHerramienta('leer_providencia', leerProvidencia)
 
 // Los prompts aparecen como comandos en Claude Desktop.
 registrarPrompts(server)

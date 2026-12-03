@@ -20,8 +20,8 @@ export const DESCRIPCION =
   'restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de ' +
   'Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, ' +
   'buscar_jurisprudencia_suprema. Cada resultado trae el problema ' +
-  'jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que obtener_documento ' +
-  '(fuente="consejo") devuelve el texto. ' +
+  'jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que leer_providencia ' +
+  '(corte="consejo_estado") devuelve el texto. ' +
   'CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR ' +
   'avisándolo; en modo OR el número de páginas mide el corpus, no la pertinencia. Avanza con pagina; limite ' +
   'recorta DENTRO de la página y lo que deja fuera no sale en la siguiente.'
@@ -118,7 +118,7 @@ export async function escribir(
       `  Ficha del proceso: ${p.url}`,
     ].filter(Boolean)
     const cuerpo = docs.flatMap((d) => [
-      // El token, una vez: cómo leerlo (obtener_documento o el enlace del
+      // El token, una vez: cómo leerlo (leer_providencia o el enlace del
       // navegador, que no pide la verificación anti-robot de la ficha) se
       // explica una sola vez en el pie. Repetido por entrada, era la mitad del listado.
       d.token ? `  token: ${d.token}` : '',
@@ -149,7 +149,7 @@ export async function escribir(
           `problema jurídico y no por caso, así que ${radicados - repetidos.size} son nuevos.`
         : '') +
       (conToken
-        ? `\n\nPara leer una: obtener_documento con fuente="consejo" y token=<token de la entrada>; en el ` +
+        ? `\n\nPara leer una: leer_providencia con corte="consejo_estado" y token=<token de la entrada>; en el ` +
           `navegador, ${consejo.enlaceProvidencia('<token>')}`
         : '') +
       `\n\nLa fecha que se muestra es la del PROCESO, no la de la providencia: esa se lee en su texto. ` +

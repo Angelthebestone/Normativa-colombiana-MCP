@@ -16,8 +16,8 @@ export type Documento = {
   readonly bloques: ReadonlyArray<Bloque>
 }
 
-export type Pagina = {
-  readonly bloques: ReadonlyArray<Bloque>
+export type Pagina<B extends Bloque = Bloque> = {
+  readonly bloques: ReadonlyArray<B>
   readonly desde: number
   readonly siguiente: number | null
   readonly total: number
@@ -107,8 +107,8 @@ export function segmentar(texto: string): Documento {
  * bloque entra completo aunque pase el límite: un artículo a medias se lee como
  * si dijera algo que no dice. Siempre devuelve al menos un bloque si queda alguno.
  */
-export function paginar(bloques: ReadonlyArray<Bloque>, desde: number, limite: number): Pagina {
-  const elegidos: Bloque[] = []
+export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
+  const elegidos: B[] = []
   let usados = 0
   let i = desde
   while (i < bloques.length && (elegidos.length === 0 || usados < limite)) {
@@ -122,7 +122,7 @@ export function paginar(bloques: ReadonlyArray<Bloque>, desde: number, limite: n
 const normalizar = (s: string): string => sinTildes(s).toLowerCase()
 
 /** Los bloques que contienen TODAS las palabras del término, sin importar tildes ni mayúsculas. */
-export function buscarBloques(bloques: ReadonlyArray<Bloque>, termino: string): Bloque[] {
+export function buscarBloques<B extends Bloque>(bloques: ReadonlyArray<B>, termino: string): B[] {
   const palabras = normalizar(termino).split(/\s+/).filter(Boolean)
   if (!palabras.length) return []
   return bloques.filter((b) => {

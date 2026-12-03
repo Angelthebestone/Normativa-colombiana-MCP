@@ -83,7 +83,7 @@ export const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor'
 
 /**
  * La herramienta que existe SOLO para una fuente. Las que cubren varias
- * (`buscar_normas`, `leer_norma`, `obtener_documento`) no están: se quedan y
+ * (`buscar_normas`, `leer_norma`, `leer_providencia`) no están: se quedan y
  * dejan de consultar la apagada, diciéndolo.
  */
 const HERRAMIENTA_DE: Record<string, string> = {

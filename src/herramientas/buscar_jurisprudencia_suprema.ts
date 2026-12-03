@@ -17,7 +17,7 @@ export const DESCRIPCION =
   'Providencias de la Corte Suprema por sala (Tutelas, Civil, Laboral o Penal), desde 1991. NO es la Corte ' +
   'CONSTITUCIONAL (usa buscar_jurisprudencia) ni el Consejo de Estado (buscar_jurisprudencia_consejo_estado). ' +
   'Cada resultado trae las NORMAS QUE CITA (léelas con leer_norma) y una RUTA con la que ' +
-  'obtener_documento con fuente="suprema" devuelve el texto. Cada llamada mira UNA sala y, si no la indicas, ' +
+  'leer_providencia con corte="suprema", sala y ruta devuelve el texto. Cada llamada mira UNA sala y, si no la indicas, ' +
   'solo Tutelas: una pregunta civil, laboral o penal tiene que nombrar su sala; anio y magistrado acotan ' +
   'dentro de ella. Si la frase exacta no da nada, se repite sola con OR y la respuesta lo avisa: no pases ' +
   'exacto=false para eso. Busca en el texto completo sin descartar palabras comunes: usa términos distintivos.'
@@ -111,7 +111,7 @@ export async function escribir({ texto, sala, anio, magistrado, exacto, desde, l
                 (p.normasCitadas.length > 8 ? ` … y ${p.normasCitadas.length - 8} más` : '') +
                 '\n'
               : '  (no declara normas citadas)\n') +
-            `  Texto completo: obtener_documento con fuente="suprema" y sala="${sala}" y ruta="${p.ruta}"`,
+            `  Texto completo: leer_providencia con corte="suprema" y sala="${sala}" y ruta="${p.ruta}"`,
         )
         .join('\n') +
       (fin < r.total ? `\n\nQuedan ${r.total - fin}: repite con desde=${fin}.` : '') +

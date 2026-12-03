@@ -64,15 +64,15 @@
     },
     {
       "name": "linea_jurisprudencial",
-      "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para obtener_documento y el enlace."
+      "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para leer_providencia y el enlace."
     },
     {
       "name": "buscar_diario_oficial",
       "description": "Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación."
     },
     {
-      "name": "obtener_documento",
-      "description": "Devuelve el texto (troceado, nunca entero) de una providencia de las tres altas cortes."
+      "name": "leer_providencia",
+      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad."
     }
   ],
   "prompts": [

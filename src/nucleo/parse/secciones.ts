@@ -38,15 +38,23 @@ export const SECCIONES = {
 
 export type NombreSeccion = keyof typeof SECCIONES
 
-/** Claves del mapa: las de SECCIONES más las dos que no nacen de un encabezado. */
-export type ClaveTramo = NombreSeccion | 'encabezado' | 'notas'
+/**
+ * Claves del mapa, en el orden en que se leen: las de SECCIONES más las dos que
+ * no nacen de un encabezado. Va como lista de ejecución porque la publica el
+ * esquema de `leer_providencia` como enum, y dos copias se separarían.
+ */
+export const CLAVES_TRAMO = ['encabezado', 'antecedentes', 'consideraciones', 'decision', 'salvamentos', 'aclaraciones', 'notas'] as const
+
+export type ClaveTramo = (typeof CLAVES_TRAMO)[number]
 
 /**
  * Rótulo que ve quien lee la respuesta. "consideraciones de la mayoría" y no
  * "consideraciones" a secas: el punto de todo esto es que se note de quién es
  * lo que se está leyendo.
  */
-export const ROTULO_SECCION: Record<ClaveTramo, string> = {
+// Los dos `satisfies` obligan a lo mismo por los dos lados: cada clave tiene su
+// rótulo y toda sección con encabezado está en la lista de arriba.
+export const ROTULO_SECCION = {
   encabezado: 'encabezado de la relatoría (tema y síntesis)',
   antecedentes: 'antecedentes',
   consideraciones: 'consideraciones de la mayoría',
@@ -54,7 +62,7 @@ export const ROTULO_SECCION: Record<ClaveTramo, string> = {
   salvamentos: 'salvamento de voto',
   aclaraciones: 'aclaración de voto',
   notas: 'notas al pie',
-}
+} as const satisfies Record<ClaveTramo, string> & Record<NombreSeccion, string>
 
 /**
  * Lo que precede al primer encabezado. En la Corte Constitucional es el bloque
@@ -136,7 +144,7 @@ function inicioDeNotas(texto: string): number | null {
  * del documento pertenece a exactamente un tramo. Es la base tanto de `seccion`
  * como del rotulado de pasajes.
  */
-export function mapaDeSecciones(texto: string, encabezado = ROTULO_SECCION.encabezado): Tramo[] {
+export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCION.encabezado): Tramo[] {
   const marcas: { clave: NombreSeccion; desde: number }[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
     const re = new RegExp(SECCIONES[clave].source, 'g')

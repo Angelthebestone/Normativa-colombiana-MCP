@@ -180,14 +180,14 @@ Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **pro
 | `buscar_jurisprudencia_suprema` | Corte Suprema, por sala |
 | `buscar_jurisprudencia_consejo_estado` | Consejo de Estado |
 | `linea_jurisprudencial` | Qué providencias citan una sentencia de la Corte Constitucional |
-| `obtener_documento` | El texto de una providencia de las tres cortes |
+| `leer_providencia` | El texto de una providencia de las tres cortes, por partes enteras y nunca cortadas a la mitad: `corte` + `cita` o `ruta` (constitucional), `ruta` y `sala` (suprema), `token` (consejo_estado); `seccion`, `buscar`, `desde` y `limite_caracteres` |
 | `buscar_diario_oficial` | En qué diario salió una norma o qué diarios salieron en unas fechas |
 
 Las instituciones de `institucion` son `creg`, `dian`, `upme`, `anh`, `anla`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
 ### Elegir las fuentes al instalar
 
-Si no necesitas algunas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, el campo **Fuentes** de la extensión): las herramientas que son solo suyas desaparecen, las compartidas las saltan diciéndolo y su valor sale de `obtener_documento.fuente`.
+Si no necesitas algunas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, el campo **Fuentes** de la extensión): las herramientas que son solo suyas desaparecen y las compartidas las saltan diciéndolo (con una corte apagada, `leer_providencia` responde que está desactivada y no consulta nada).
 
 Dos formas, sin mezclar: la lista de las que quieres (`corte,suin`) o la de las que quitas (`-creg,-anh`). Claves: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo va siempre. Una clave mal escrita **impide arrancar** con el motivo en el log.
 
@@ -215,7 +215,7 @@ Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con 
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema y el Consejo de Estado?
 
-Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado`; `obtener_documento` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado`; `leer_providencia` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
 
 ### ¿Con qué asistentes y editores funciona?
 
@@ -288,7 +288,7 @@ Estructura:
 | --- | --- |
 | `src/index.ts` | Herramientas y prompts MCP |
 | `src/nucleo/` | Núcleo compartido: `parse.ts` (extracción y limpieza de HTML, troceado, canario anti-rotura), `citas.ts` (parser de citas), `codigos.ts` (los códigos por su nombre y su cobertura), `http.ts` (cliente HTTP con la cadena TLS completa), `ca.ts` (intermedios TLS), `evidencia.ts`, `compiladas.ts`, `alternativas.ts`, `entidades.ts`, `jerarquia.ts`, `perfiles.ts`, `indice.ts`, `expediente.ts`, `actualizacion.ts`, `deduplicar.ts`, `portal-roto.ts`, `snapshot.ts` |
-| `src/herramientas/` | Una herramienta por fichero; `leer_norma/` y `obtener_documento/` en carpeta |
+| `src/herramientas/` | Una herramienta por fichero; `leer_norma/` y `leer_providencia/` en carpeta |
 | `src/fuentes/normas/` | Tabla de fuentes de `buscar_normas` y `leer_norma`, y la cascada |
 | `src/fuentes/gestor/` | Gestor Normativo (HTML raspado, con canarios) |
 | `src/fuentes/suin/` | SUIN-Juriscol: ficha, vigencia, búsqueda y texto |

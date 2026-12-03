@@ -11,7 +11,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 - **`buscar_normas`** recibe `tipo`, `numero`, `anio`, `institucion`, `palabras` y `limite`, pregunta en cascada (Gestor, SUIN, normograma de la institución) y devuelve una `ref` por resultado. Las respuestas dicen «Fuente: X» en vez del bloque de alcance.
 - **`leer_norma`** (nueva) lee por `ref`, cita o identidad: epígrafe y artículos enteros, `buscar`, `seccion="considerandos"|"historial"`.
-- **`obtener_documento`** solo lee providencias (`corte`, `suprema`, `consejo`).
+- **`leer_providencia`** (nueva; sustituye a `obtener_documento`) lee una providencia de las tres altas cortes por bloques enteros: `corte` más lo que cada una exige (`cita` o `ruta` en la Constitucional, `ruta` y `sala` en la Suprema, `token` en el Consejo), con `seccion`, `buscar`, `desde` y `limite_caracteres`. Nunca corta un párrafo a la mitad, la URL va una sola vez en la cabecera y cada bloque sale bajo el rótulo de su parte de la providencia, así que un pasaje de una aclaración de voto no se puede leer como doctrina de la Sala. La providencia leída queda en memoria: pedir el trozo siguiente o buscar en ella no vuelve a la red. **La unión discriminada no se puede publicar**: medido sobre el `tools/list` del bundle, el SDK pasa el esquema por `normalizeObjectSchema` y con `z.discriminatedUnion` publica `{"type":"object","properties":{}}`; el esquema publicado es un objeto plano con cada campo diciendo de qué corte es, y la unión estricta se aplica antes de salir a la red, con el mensaje que dice qué falta y el ejemplo que funciona.
 
 ### Añadido
 
@@ -20,12 +20,14 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 ### Retirado
 
 - `resolver_cita`, `consultar_vigencia`, `historial_norma`, `buscar_en_suin`, `buscar_normativa_tributaria`, `buscar_normativa_anh`, `buscar_normativa_upme`, `buscar_resoluciones_creg`, `listar_normativa_ambiental_anla` y `buscar_normativa_sectorial`.
-- Sin sustituto: lote de citas y validación de citas y enlaces, búsqueda de un radicado de 23 dígitos, la línea «Cita oficial», la jurisprudencia que registra SUIN, las secciones temáticas de la ANLA y guardar normas en disco.
+- Sin sustituto: lote de citas y validación de citas y enlaces, la línea «Cita oficial», la jurisprudencia que registra SUIN, las secciones temáticas de la ANLA y guardar normas en disco.
+- **`obtener_documento`**, sustituida por `leer_providencia`. Con ella se van sus modos de escritura a disco (`entero`, `ruta_destino`) y el tope de pasajes (`max_pasajes`): ahora se lee por bloques enteros con `buscar` y `desde`. `buscar_en_texto` pasa a llamarse `buscar`.
 
 ### Corregido
 
 - «Resolución CREG 174 de 2021» daba «No encontré una cita» sin consultar nada.
 - El texto de la CREG abría con el menú del portal y repetía la URL tras cada párrafo; sus epígrafes acababan en «Consultar».
+- La URL de una providencia ya no se repite detrás de cada párrafo: va una sola vez, en la cabecera.
 - El último artículo ya no arrastra los anexos, y un documento ya no figura entre sus propias menciones.
 
 ## [1.16.2] — 2026-11-19

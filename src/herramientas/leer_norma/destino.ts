@@ -47,7 +47,7 @@ function providencia(cita: string, sentencia: string): Destino {
     clase: 'respuesta',
     texto:
       `«${sentencia}» es una providencia, no una norma: leer_norma no la lee. ` +
-      (ruta ? `Pídela con obtener_documento con fuente="corte" y ruta="${ruta}".` : 'Búscala con buscar_jurisprudencia.'),
+      (ruta ? `Pídela con leer_providencia con corte="constitucional" y ruta="${ruta}".` : 'Búscala con buscar_jurisprudencia.'),
   }
 }
 

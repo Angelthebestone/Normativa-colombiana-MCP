@@ -120,7 +120,7 @@ function cierre(): string {
   return (
     `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
     `norma concreta salió, búscala por tipo y número («tipo="LEY", numero_norma="2466"»): eso devuelve el diario ` +
-    `que la publicó, no su articulado. El texto se lee en el Gestor Normativo (obtener_documento), que puede ` +
+    `que la publicó, no su articulado. El texto se lee con leer_norma en el Gestor Normativo, que puede ` +
     `tardar días en catalogarla.\n` +
     `El PDF de cada diario —el botón «Ver Diario»— no tiene enlace estable: la URL la firma la sesión del portal ` +
     `y sin su cookie responde 404 (medido), así que no se entrega como citable; y pesa entre 2,8 y 15 MB.\n` +

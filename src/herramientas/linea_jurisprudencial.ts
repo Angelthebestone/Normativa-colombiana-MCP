@@ -36,12 +36,12 @@ export const TITULO = 'Línea jurisprudencial: quién cita una sentencia'
 export const DESCRIPCION =
   'Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte ' +
   'Constitucional (el bloque "citaciones" de su ficha oficial), con tipo, fecha, tema, la ruta para ' +
-  'obtener_documento y el enlace. Son citas, no una línea verificada: mencionar no es reiterar y la relación ' +
+  'leer_providencia y el enlace. Son citas, no una línea verificada: mencionar no es reiterar y la relación ' +
   'puede estar incompleta. Se ordenan con las SU y las C en cabeza ANTES de aplicar limite, así que un limite ' +
   'bajo deja fuera primero las T y los autos; el portal no registra más de 100 y no hay paginación. ' +
   'Úsala cuando ya tienes ' +
   'la sentencia y quieres saber quién la cita. Para encontrar sentencias sobre un tema usa ' +
-  'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, obtener_documento con fuente="corte". Solo cubre la ' +
+  'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, leer_providencia con corte="constitucional". Solo cubre la ' +
   'Corte Constitucional.'
 
 export const ANOTACIONES: ToolAnnotations = {
@@ -65,7 +65,7 @@ export type CitaRelacionada = {
   tipo: string
   fecha: string
   tema: string
-  /** Ruta de la relatoría, la que acepta obtener_documento con fuente="corte". */
+  /** Ruta de la relatoría, la que acepta leer_providencia con corte="constitucional". */
   ruta: string
   url: string
 }
@@ -208,7 +208,7 @@ export function formatearLinea(base: corte.Providencia, cit: Citaciones, limite:
 
   return (
     `${cab}\n\n${recuento}\n\n${lista}\n\n${ADVERTENCIAS}\n\n` +
-    `Para leer cualquiera de ellas usa obtener_documento con fuente="corte" y su ruta.`
+    `Para leer cualquiera de ellas usa leer_providencia con corte="constitucional" y su ruta.`
   )
 }
 

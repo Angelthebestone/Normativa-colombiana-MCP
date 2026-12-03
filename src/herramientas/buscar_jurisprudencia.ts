@@ -18,7 +18,7 @@ export const TITULO = 'Buscar jurisprudencia de la Corte Constitucional'
 export const DESCRIPCION =
   'Sentencias y autos de la relatoría de la Corte Constitucional (44.839 providencias, con fallos de 2026 ' +
   'publicados el mismo año). Es la vía para jurisprudencia constitucional: el Gestor tiene muy poca. ' +
-  'Devuelve sentencia, tipo, fecha, síntesis y la ruta para obtener_documento con fuente="corte". La ' +
+  'Devuelve sentencia, tipo, fecha, síntesis y la ruta para leer_providencia con corte="constitucional". La ' +
   'relatoría no indexa frases largas: con varias palabras se reintenta con la más distintiva y la respuesta ' +
   'lo anuncia ("se buscó con el núcleo «X»"). Es la CORTE CONSTITUCIONAL: para la Suprema usa ' +
   'buscar_jurisprudencia_suprema; para el Consejo de Estado, buscar_jurisprudencia_consejo_estado.'
@@ -107,6 +107,6 @@ export async function escribir({ termino, desde, hasta, tipos, limite }: Params)
   return (
     `${alcance([{ clave: 'corte', detalle: `${r.items.length} providencia(s)` }])}\n\n` +
       `${avisoAlternativa}${r.total} providencia(s) coinciden; se muestran ${r.items.length}.\n\n${lista}${aviso}\n\n` +
-      `Para el texto completo usa obtener_documento con fuente="corte" y la ruta.`
+      `Para el texto completo usa leer_providencia con corte="constitucional" y esa ruta.`
   )
 }
