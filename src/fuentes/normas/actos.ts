@@ -109,7 +109,8 @@ export const UPME = fuente({
   cobertura: 'La UPME publica circulares y resoluciones como PDF, sin estado de vigencia.',
   async buscar(c, limite) {
     const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite })
-    return { actos: r.items }
+    // Nombramientos y encargos van mezclados con la regulación.
+    return { actos: r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)) }
   },
 })
 
@@ -121,7 +122,8 @@ export const ANH = fuente({
   cobertura: 'La ANH publica su normativa como PDF, sin estado de vigencia.',
   async buscar(c) {
     const r = await anh.buscar({ texto: c.palabras, numero: c.numero })
-    const actos = r.items.map((d) => ({
+    // Dos de cada tres filas de la ANH son actos de personal (categoría «Administrativo»).
+    const actos = r.items.filter((d) => !anh.ES_ADMINISTRATIVO(d.categoria)).map((d) => ({
       tipo: d.tipo,
       numero: d.numero,
       anio: /\b(?:19|20)\d{2}\b/.exec(d.fecha)?.[0] ?? '',

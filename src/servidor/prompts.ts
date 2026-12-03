@@ -17,8 +17,8 @@ export function registrarPrompts(server: McpServer): void {
           content: {
             type: 'text',
             text:
-              `¿Qué normas del sector público colombiano aplican sobre "${tema}"? Usa buscar_por_tema, y para las más ` +
-              `relevantes usa explicar_relacion_tema para decirme por qué aplican. Cita siempre con enlace.`,
+              `¿Qué normas colombianas aplican sobre "${tema}"? Usa buscar_normas con palabras, y para las más ` +
+              `relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace.`,
           },
         },
       ],
@@ -39,10 +39,9 @@ export function registrarPrompts(server: McpServer): void {
           content: {
             type: 'text',
             text:
-              `¿"${norma}" sigue vigente? Consúltala con consultar_vigencia (estado con nivel de confianza) y, para ` +
-              `las marcas de derogatorias y modificaciones, revisa el texto con obtener_documento con fuente="gestor" ` +
-              `buscando "derogad" y "modificado por", o el historial con historial_norma. Dime qué encontraste y ` +
-              `advierte con claridad si no puedes confirmarlo: el Gestor no tiene un campo de vigencia.`,
+              `¿"${norma}" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las ` +
+              `marcas de derogatoria o modificación del texto; con seccion="historial" verás las reformas anotadas. ` +
+              `Dime qué encontraste y advierte con claridad si no puedes confirmarlo.`,
           },
         },
       ],
@@ -64,7 +63,7 @@ export function registrarPrompts(server: McpServer): void {
             type: 'text',
             text:
               `Explícame "${norma}" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. ` +
-              `Consúltala primero con resolver_cita y cita los artículos con su enlace.`,
+              `Consúltala primero con leer_norma y cita los artículos con su enlace.`,
           },
         },
       ],

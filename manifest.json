@@ -4,7 +4,7 @@
   "display_name": "Normativa Colombia",
   "version": "1.16.2",
   "description": "Servidor MCP de leyes, decretos y jurisprudencia de Colombia: altas cortes, vigencia (SUIN), DIAN y Diario Oficial, para Claude, Cursor y agentes de IA.",
-  "long_description": "Conecta Claude con seis fuentes oficiales colombianas.\n\n**Gestor Normativo** del Departamento Administrativo de la Función Pública: leyes, decretos, resoluciones, circulares y conceptos aplicables al sector público, con su consulta temática y los restrictores que explican por qué cada norma aplica a un tema.\n\n**Relatoría de la Corte Constitucional**: 49.000 sentencias y autos, actualizados a diario.\n\n**Corte Suprema de Justicia** y **Consejo de Estado**: providencias con texto completo.\n\n**SUIN-Juriscol**: el estado de vigencia, que ninguna otra fuente del país publica.\n\n**Normograma de la DIAN**: normativa tributaria, aduanera y cambiaria.\n\nAdemás, herramientas V2: consulta por nivel de autoridad, validación de citas y enlaces, análisis de posibles conflictos (evidencia, no conclusión), comparación de artículos, cambios desde una fecha, perfiles sectoriales preconfigurados y expedientes temporales de investigación.\n\nIncluye un índice temático empaquetado (12.063 subtemas) que responde al instante y sigue funcionando aunque el portal esté caído. Toda respuesta cita el enlace oficial y la fecha de consulta.\n\nNo sustituye asesoría jurídica: verifica siempre en la fuente antes de tomar una decisión.",
+  "long_description": "Conecta Claude con fuentes oficiales colombianas: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y los normogramas de la CREG, la DIAN, la UPME, la ANH, la ANLA y reguladores sectoriales.\n\nUna sola búsqueda de normas en cascada y una sola lectura: epígrafe y artículos enteros, búsqueda dentro del texto, considerandos e historial de reformas anotadas.\n\nToda respuesta cita el enlace oficial y la fecha de consulta.\n\nNo sustituye asesoría jurídica: verifica siempre en la fuente antes de tomar una decisión.",
   "author": {
     "name": "Angel Peña",
     "email": "adavidpena@uts.edu.co",
@@ -43,20 +43,16 @@
   },
   "tools": [
     {
-      "name": "resolver_cita",
-      "description": "Ruta rápida y exacta para citas de leyes, decretos, sentencias, artículos y códigos citados por su nombre (\"art."
+      "name": "buscar_normas",
+      "description": "Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos."
     },
     {
-      "name": "buscar_normas",
-      "description": "Busca leyes, decretos, resoluciones, conceptos y sentencias del sector público colombiano."
+      "name": "leer_norma",
+      "description": "Lee una norma por su ref, por una cita o por tipo, numero y anio."
     },
     {
       "name": "buscar_jurisprudencia",
       "description": "Sentencias y autos de la relatoría de la Corte Constitucional (44.839 providencias, con fallos de 2026 publicados el mismo año)."
-    },
-    {
-      "name": "buscar_normativa_tributaria",
-      "description": "Normograma de la DIAN: decretos, resoluciones, conceptos y circulares en materia tributaria, aduanera y cambiaria, que ninguna otra herramienta cubre."
     },
     {
       "name": "buscar_jurisprudencia_suprema",
@@ -65,38 +61,6 @@
     {
       "name": "buscar_jurisprudencia_consejo_estado",
       "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta)."
-    },
-    {
-      "name": "buscar_en_suin",
-      "description": "Busca en el índice del buscador de SUIN-Juriscol (MinJusticia, unos 103.000 documentos hasta 2026) por tipo, número, año, título, epígrafe, materia, sector o entidad."
-    },
-    {
-      "name": "buscar_normativa_anh",
-      "description": "Resoluciones, acuerdos y circulares de la Agencia Nacional de Hidrocarburos (785 documentos): contratos de exploración y producción, regalías, fiscalización y reservas."
-    },
-    {
-      "name": "buscar_normativa_upme",
-      "description": "Circulares y resoluciones de la Unidad de Planeación Minero Energética: convocatorias de transmisión y de gas, planes de expansión y actos administrativos."
-    },
-    {
-      "name": "buscar_resoluciones_creg",
-      "description": "Resoluciones de la Comisión de Regulación de Energía y Gas: tarifas, conexión, comercialización, plantas solares y gas natural."
-    },
-    {
-      "name": "listar_normativa_ambiental_anla",
-      "description": "La ANLA mantiene en su sistema \"Eureka\" una CURADURÍA de la normativa nacional que aplica al licenciamiento ambiental, agrupada por tema."
-    },
-    {
-      "name": "buscar_normativa_sectorial",
-      "description": "Actos administrativos —resoluciones, circulares, acuerdos— de los reguladores y ministerios sectoriales que el Gestor Normativo NO cataloga; elige cuál en `entidad`."
-    },
-    {
-      "name": "consultar_vigencia",
-      "description": "Devuelve el estado de vigencia de una ley o un decreto tal como lo publica la ficha de SUIN: \"Vigente\", \"Derogado\", \"Vigencia en Estudio\", \"Compilado\" u otro."
-    },
-    {
-      "name": "historial_norma",
-      "description": "Devuelve la cadena de reformas que el Gestor anota sobre una norma: qué norma la modificó, adicionó, derogó, sustituyó.."
     },
     {
       "name": "linea_jurisprudencial",
@@ -108,7 +72,7 @@
     },
     {
       "name": "obtener_documento",
-      "description": "Devuelve el texto (troceado, nunca entero) de una de las ocho fuentes con texto."
+      "description": "Devuelve el texto (troceado, nunca entero) de una providencia de las tres altas cortes."
     }
   ],
   "prompts": [
@@ -118,7 +82,7 @@
       "arguments": [
         "tema"
       ],
-      "text": "¿Qué normas del sector público colombiano aplican sobre \"${arguments.tema}\"? Usa buscar_por_tema, y para las más relevantes usa explicar_relacion_tema para decirme por qué aplican. Cita siempre con enlace."
+      "text": "¿Qué normas colombianas aplican sobre \"${arguments.tema}\"? Usa buscar_normas con palabras, y para las más relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace."
     },
     {
       "name": "sigue-vigente",
@@ -126,7 +90,7 @@
       "arguments": [
         "norma"
       ],
-      "text": "¿\"${arguments.norma}\" sigue vigente? Resuélvela con resolver_cita y revisa el texto con obtener_norma buscando \"derogad\" y \"modificado por\". Advierte con claridad si no puedes confirmarlo: el Gestor no tiene un campo de vigencia."
+      "text": "¿\"${arguments.norma}\" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las marcas de derogatoria o modificación del texto; con seccion=\"historial\" verás las reformas anotadas. Dime qué encontraste y advierte con claridad si no puedes confirmarlo."
     },
     {
       "name": "explicar-sencillo",
@@ -134,7 +98,7 @@
       "arguments": [
         "norma"
       ],
-      "text": "Explícame \"${arguments.norma}\" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. Consúltala primero con resolver_cita y cita los artículos con su enlace."
+      "text": "Explícame \"${arguments.norma}\" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. Consúltala primero con leer_norma y cita los artículos con su enlace."
     },
     {
       "name": "comparar-normas",

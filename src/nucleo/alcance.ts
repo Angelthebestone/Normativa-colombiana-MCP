@@ -20,10 +20,8 @@ export const DESCARGO =
 /**
  * Fuentes que una herramienta puede llegar a consultar, por su clave interna.
  *
- * Los nombres son los completos, no abreviaturas: son los que usa
- * `describir_fuentes` y los que espera el arnés del proyecto al comprobar que la
- * respuesta declara su alcance. Abreviarlos («Gestor» por «Gestor Normativo»)
- * rompía esa comprobación sin que nada avisara.
+ * Los nombres son los completos, no abreviaturas: son los que espera el arnés del
+ * proyecto al comprobar que la respuesta declara su alcance.
  */
 export const NOMBRE_FUENTE: Record<string, string> = {
   gestor: 'Gestor Normativo',
@@ -73,22 +71,11 @@ export function alcance(consultadas: (string | Uso)[], off: readonly string[] = 
  * Qué fuentes consulta esta instalación: lo elige el operador al instalar, con
  * la variable de entorno FUENTES (en la extensión .mcpb, el campo «Fuentes»).
  *
- * Por qué existe: cada herramienta que aparece en `tools/list` se paga en cada
- * sesión, se use o no. Las seis sectoriales son 9.161 B de 36.647 B —un 25 %—
- * (medido el 2026-09-16), y quien solo trabaja con leyes y sentencias no
- * necesita la CREG. Consolidarlas en una herramienta se descartó: lo que hace
- * que el modelo elija bien es la descripción de cada una. Apagar la fuente
- * recupera el ahorro sin tocar la semántica de las que quedan.
+ * Por qué existe: quien solo trabaja con leyes y sentencias no necesita que se
+ * pregunte a la CREG. Una fuente apagada desaparece de las herramientas que son
+ * solo suyas y de los enums, y las que cubren varias la saltan diciéndolo.
  *
- * Es el patrón de EXPEDIENTES=1 generalizado, con una diferencia a propósito:
- * el expediente apagado sigue en `tools/list` y avisa al llamarlo; una fuente
- * apagada DESAPARECE, y su valor sale de los enums de las herramientas que
- * cubren varias fuentes (`obtener_documento.fuente`, `buscar_unificado.fuentes`).
- * Así la llamada a una fuente apagada no se puede ni escribir.
- *
- * El Gestor Normativo no se puede apagar: es el corpus que resuelven
- * `resolver_cita` y las diez herramientas V2. Apagarlo no ahorraría una
- * herramienta, dejaría media docena rotas.
+ * El Gestor Normativo no se puede apagar: es la primera fuente de la cascada.
  */
 
 /** Fuentes que el operador puede apagar: todas menos el Gestor. */
@@ -96,22 +83,15 @@ export const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor'
 
 /**
  * La herramienta que existe SOLO para una fuente. Las que cubren varias
- * (`resolver_cita`, `obtener_documento`, `buscar_unificado`, `consultar_vigencia`…)
- * no están: se quedan y dejan de consultar la apagada, diciéndolo.
+ * (`buscar_normas`, `leer_norma`, `obtener_documento`) no están: se quedan y
+ * dejan de consultar la apagada, diciéndolo.
  */
 const HERRAMIENTA_DE: Record<string, string> = {
   buscar_jurisprudencia: 'corte',
   buscar_jurisprudencia_suprema: 'suprema',
   buscar_jurisprudencia_consejo_estado: 'consejo',
-  buscar_normativa_tributaria: 'dian',
-  buscar_en_suin: 'suin',
   buscar_diario_oficial: 'diario',
   linea_jurisprudencial: 'corte',
-  buscar_resoluciones_creg: 'creg',
-  buscar_normativa_anh: 'anh',
-  buscar_normativa_upme: 'upme',
-  listar_normativa_ambiental_anla: 'anla',
-  buscar_normativa_sectorial: 'sectorial',
 }
 
 /**

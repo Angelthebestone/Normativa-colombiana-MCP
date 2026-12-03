@@ -3,6 +3,27 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+**Una búsqueda y una lectura en vez de diez herramientas.** Cambio incompatible.
+
+### Cambiado
+
+- **`buscar_normas`** recibe `tipo`, `numero`, `anio`, `institucion`, `palabras` y `limite`, pregunta en cascada (Gestor, SUIN, normograma de la institución) y devuelve una `ref` por resultado. Las respuestas dicen «Fuente: X» en vez del bloque de alcance.
+- **`leer_norma`** (nueva) lee por `ref`, cita o identidad: epígrafe y artículos enteros, `buscar`, `seccion="considerandos"|"historial"`.
+- **`obtener_documento`** solo lee providencias (`corte`, `suprema`, `consejo`).
+
+### Retirado
+
+- `resolver_cita`, `consultar_vigencia`, `historial_norma`, `buscar_en_suin`, `buscar_normativa_tributaria`, `buscar_normativa_anh`, `buscar_normativa_upme`, `buscar_resoluciones_creg`, `listar_normativa_ambiental_anla` y `buscar_normativa_sectorial`.
+- Sin sustituto: lote de citas y validación de citas y enlaces, búsqueda de un radicado de 23 dígitos, la línea «Cita oficial», el aviso «AÚN NO RIGE» por vigencia diferida, la jurisprudencia que registra SUIN, las secciones temáticas de la ANLA y guardar normas en disco.
+
+### Corregido
+
+- «Resolución CREG 174 de 2021» daba «No encontré una cita» sin consultar nada.
+- El texto de la CREG abría con el menú del portal y repetía la URL tras cada párrafo; sus epígrafes acababan en «Consultar».
+- El último artículo ya no arrastra los anexos, y un documento ya no figura entre sus propias menciones.
+
 ## [1.16.2] — 2026-11-19
 
 **El Gestor Normativo, el buscador de SUIN y el Diario Oficial vuelven a responder, y los intermedios TLS que falten se descargan solos.** Sin parámetros nuevos ni retirados. **Cambio de licencia: de MIT a Apache 2.0.**

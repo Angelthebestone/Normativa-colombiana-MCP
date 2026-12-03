@@ -1,31 +1,13 @@
-/** Piezas de salida compartidas por todas las fuentes: troceo, pasajes, origen y menciones. */
+/** Piezas de salida de las providencias: troceo, pasajes, origen y menciones. */
+import { mencionesDe } from '../../nucleo/citas/menciones.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
-import { fragmentos } from '../../nucleo/parse/fragmentos.ts'
-import { parsearCita } from '../../nucleo/citas/index.ts'
+import { fragmentos, type Trozo } from '../../nucleo/parse/fragmentos.ts'
 import type { Resueltas } from './esquema.ts'
 
-/**
- * Detalle de la línea de alcance: el identificador con el que se pidió el
- * documento (lo único que se puede declarar de él antes de leerlo). El switch
- * cubre todas las fuentes, así que es total.
- */
+/** Detalle de la línea de alcance: el identificador con el que se pidió el documento. */
 export function pedidoDe(r: Resueltas): string {
-  switch (r.fuente) {
-    case 'gestor':
-    case 'suin':
-      return `id ${r.id}`
-    case 'corte':
-    case 'suprema':
-    case 'creg':
-      return `ruta ${r.ruta}`
-    case 'consejo':
-      return 'por token'
-    case 'dian':
-      return `link ${r.link}`
-    case 'sectorial':
-      return `entidad ${r.entidad}`
-  }
+  return r.fuente === 'consejo' ? 'por token' : `ruta ${r.ruta}`
 }
 
 /** Avisa del escaneo o del texto ausente, con el enlace. */
@@ -33,23 +15,18 @@ export function sinTexto(caracteres: number, url: string, escaneo = false): stri
   return avisoSinTexto(caracteres, url, escaneo)
 }
 
-/**
- * La llamada literal que trae el trozo siguiente, con el `desde` ya calculado.
- * Antes la respuesta decía cuántos caracteres quedaban y dejaba la aritmética
- * al cliente; el encargo lo pidió al revés: devolver el asa.
- */
+/** La llamada literal que trae el trozo siguiente, con el `desde` ya calculado. */
 export function reanudar(p: Resueltas, desde: number): string {
   const a = [`fuente="${p.fuente}"`]
-  for (const k of ['id', 'ruta', 'sala', 'token', 'link', 'entidad', 'url', 'seccion', 'articulo'] as const) {
+  for (const k of ['ruta', 'sala', 'token', 'seccion'] as const) {
     if (p[k] !== undefined) a.push(`${k}="${String(p[k])}"`)
   }
   return `Trozo siguiente: obtener_documento con ${a.join(', ')}, desde=${desde}`
 }
 
 /**
- * Pega el origen en CADA bloque de texto: el troceo y la búsqueda parten el
- * documento en párrafos, y un párrafo citable sin su URL en el mismo bloque se
- * cita como si fuera de otro documento.
+ * Pega el origen en CADA bloque de texto: un párrafo citable sin su URL en el
+ * mismo bloque se cita como si fuera de otro documento.
  */
 export const conOrigen = (texto: string, url: string): string =>
   texto
@@ -57,42 +34,41 @@ export const conOrigen = (texto: string, url: string): string =>
     .map((bloque) => `${bloque}\nURL: ${url}`)
     .join('\n\n')
 
-/** Texto troceado con sus avisos — formato idéntico al de los handlers previos. */
-export function cuerpo(t: { texto: string; total: number; desde: number; omitido: number }, url: string, p: Resueltas): string {
+function lineaDeMenciones(texto: string): string {
+  const m = mencionesDe(texto)
+  return m.length ? `\n\nEste documento menciona: ${m.join('; ')} (las normas se leen con leer_norma).` : ''
+}
+
+/** Texto troceado con sus avisos. */
+export function cuerpo(t: Trozo, url: string, p: Resueltas): string {
   const avisos = advertenciasVigencia(t.texto).join('\n')
   return (
     `Texto total: ${t.total} caracteres; se muestran ${t.texto.length} desde ${t.desde}` +
     (t.omitido > 0 ? `; quedan ${t.omitido} sin mostrar.\n${reanudar(p, t.desde + t.texto.length)}.` : '.') +
     (avisos ? `\n${avisos}` : '') +
-    `\n\n${conOrigen(t.texto, url)}${mencionesDe(t.texto)}`
+    `\n\n${conOrigen(t.texto, url)}${lineaDeMenciones(t.texto)}`
   )
 }
 
-/** Busca dentro del texto con los pasajes agrupados — formato idéntico al previo. */
-/**
- * `etiquetar` rotula cada pasaje con la parte del documento de la que sale. Lo
- * pasan las tres cortes, donde un pasaje de un voto particular no es doctrina
- * de la Sala; en una norma no hay nada análogo que rotular.
- */
-export function pasajes(
-  texto: string,
-  termino: string,
-  maxPasajes: number | undefined,
-  tope: number,
-  url: string,
-  cabecera = '',
-  etiquetar?: (pos: number) => string,
-): string {
-  const f = fragmentos(texto, termino, 400, maxPasajes ?? 10, tope)
+export type Busqueda = {
+  readonly termino: string
+  readonly maxPasajes: number | undefined
+  readonly tope: number
+  readonly url: string
+  readonly cabecera: string
+  /** Rotula cada pasaje con la parte de la providencia: un voto particular no es doctrina de la Sala. */
+  etiquetar(pos: number): string
+}
+
+/** Busca dentro del texto con los pasajes agrupados y rotulados. */
+export function pasajes(texto: string, b: Busqueda): string {
+  const f = fragmentos(texto, b.termino, 400, b.maxPasajes ?? 10, b.tope)
   if (!f.total) {
-    return `${cabecera}El término "${termino}" no aparece en el documento (${texto.length} caracteres revisados).\nURL: ${url}`
+    return `${b.cabecera}El término "${b.termino}" no aparece en el documento (${texto.length} caracteres revisados).\nURL: ${b.url}`
   }
-  const etiquetas = etiquetar ? f.inicios.map(etiquetar) : []
-  const mostrado = f.trozos
-    .map((t, i) => (etiquetas[i] ? `[${etiquetas[i]}]\n${t}` : t))
-    .join('\n\n---\n\n')
-  // Que los pasajes salgan de partes distintas es justo lo que hay que decir
-  // arriba: es donde se comete el error de atribuir a la mayoría un voto suelto.
+  const etiquetas = f.inicios.map((pos) => b.etiquetar(pos))
+  const mostrado = f.trozos.map((t, i) => (etiquetas[i] ? `[${etiquetas[i]}]\n${t}` : t)).join('\n\n---\n\n')
+  // Que los pasajes salgan de partes distintas es donde se atribuye a la mayoría un voto suelto.
   const distintas = [...new Set(etiquetas)]
   const aviso =
     distintas.length > 1
@@ -100,35 +76,8 @@ export function pasajes(
         'Cada uno va rotulado con la suya. Solo las consideraciones de la mayoría son doctrina de la Sala.'
       : ''
   return (
-    `${cabecera}${f.total} aparición(es) de "${termino}", agrupadas en ${f.pasajes} pasaje(s); se muestran ${f.mostrados}` +
-    (f.mostrados < f.pasajes ? ` (los demás no caben en ${tope} caracteres: sube limite_caracteres o afina el término).` : '.') +
-    `${aviso}\n${advertenciasVigencia(mostrado).join('\n')}\n\n${conOrigen(mostrado, url)}${mencionesDe(mostrado)}`
+    `${b.cabecera}${f.total} aparición(es) de "${b.termino}", agrupadas en ${f.pasajes} pasaje(s); se muestran ${f.mostrados}` +
+    (f.mostrados < f.pasajes ? ` (los demás no caben en ${b.tope} caracteres: sube limite_caracteres o afina el término).` : '.') +
+    `${aviso}\n${advertenciasVigencia(mostrado).join('\n')}\n\n${conOrigen(mostrado, b.url)}${lineaDeMenciones(mostrado)}`
   )
 }
-
-/**
- * Citas a otras normas detectadas en un texto, en forma canónica y sin
- * repetir. Se devuelve la línea final lista para pegar, o '' si no hay nada.
- */
-export function mencionesDe(texto: string): string {
-  const vistos = new Set<string>()
-  const anadir = (trozo: string) => {
-    const c = parsearCita(trozo)
-    if (!c) return
-    vistos.add(c.sentencia ?? `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero}${c.anio ? ` de ${c.anio}` : ''}`)
-  }
-  // Normas con su tipo: "Ley 100 de 1993", "Decreto 1072 de 2015", "art. 6 de
-  // la Ley 1221". El trozo se ciñe al patrón tipo+número(+año) para que una
-  // sentencia incrustada en la misma frase no se trague la cita de la norma.
-  const RE_TIPO =
-    /\b(?:acto legislativo|circular conjunta|circular externa|circular unificada|constituci[oó]n pol[ií]tica|concepto marco|criterio unificado|decreto ley|documento conpes|acuerdo|auto|circular|concepto|decreto|directiva|estatutos|ley|reglamento|resoluci[oó]n|sentencia)\b\s*(?:n[ºo°.]?\s*)?\d+(?:\s*(?:de|del|\/)\s*\d{2,4})?/gi
-  for (const m of texto.matchAll(RE_TIPO)) anadir(m[0])
-  // Las sentencias también se citan en corto, sin la palabra "sentencia":
-  // "C-337/11", "T-099/24". La aduana de parsearCita descarta los falsos.
-  for (const m of texto.matchAll(/\b(?:C|T|SU|A)[\s.-]*\d{1,4}(?:\s*(?:[/-]|\s+de\s+)\s*\d{2,4})?/gi)) anadir(m[0])
-  if (!vistos.size) return ''
-  return `\n\nEste documento menciona: ${[...vistos].join('; ')} (resuélvelas con resolver_cita).`
-}
-
-/** Añade la línea de menciones cuando el texto citado las tiene. */
-export const conMenciones = (s: string, texto: string): string => s + mencionesDe(texto)

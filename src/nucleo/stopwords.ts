@@ -34,8 +34,3 @@ export const STOPWORDS_ES: ReadonlySet<string> = new Set([
 
 /** `true` si `t` es una palabra vacía, comparando sin tildes y en minúsculas. */
 export const esStopword = (t: string): boolean => STOPWORDS_ES.has(sinTildes(t).toLowerCase())
-
-/** Devuelve los tokens que no son palabras vacías, en su forma original. */
-export function filtrarStopwords(tokens: string[]): string[] {
-  return tokens.filter((t) => !esStopword(t))
-}

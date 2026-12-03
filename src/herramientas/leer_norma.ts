@@ -17,12 +17,12 @@ import { vista } from './leer_norma/vista.ts'
 export const TITULO = 'Leer una norma'
 
 export const DESCRIPCION =
-  'Lee una norma por su ref (de buscar_normas), por una cita libre ("Ley 909 de 2004", "art. 5 de la Ley 1221 ' +
-  'de 2008", "Resolución CREG 174 de 2021", "art. 191 del Código de Comercio") o por tipo, numero y anio. ' +
-  'Devuelve el epígrafe y artículos enteros desde "desde". articulo da uno solo; buscar, los artículos que ' +
-  'contienen todos los términos; seccion="considerandos" o "historial" (reformas anotadas, solo Gestor). Si ' +
-  'varias normas coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las ' +
-  'sentencias no se leen aquí.'
+  'Lee una norma por su ref, por una cita o por tipo, numero y anio. La cita es texto libre (Ley 909 de 2004; ' +
+  'art. 5 de la Ley 1221 de 2008; Resolución CREG 174 de 2021; art. 191 del Código de Comercio). Devuelve el ' +
+  'epígrafe y artículos enteros desde "desde". articulo da uno solo; buscar, los artículos que contienen todos ' +
+  'los términos; seccion="considerandos" o "historial" (reformas anotadas, solo Gestor). Si varias normas ' +
+  'coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las sentencias no se ' +
+  'leen aquí.'
 
 export const ANOTACIONES: ToolAnnotations = {
   readOnlyHint: true,

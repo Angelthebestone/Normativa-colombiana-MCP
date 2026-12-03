@@ -23,7 +23,7 @@ export function documentosRemitidos(texto: string): string[] {
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
     const doc = m[0].replace(/\s+/g, ' ').replace(/[,;:]$/, '').trim()
     // Un tramo que además nombra una norma no es el caso que aquí falta: eso
-    // se resuelve con `resolver_cita`.
+    // se lee con `leer_norma`.
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
     if (doc.length < 12) continue
     vistos.add(doc.length > 120 ? `${doc.slice(0, 119)}…` : doc)

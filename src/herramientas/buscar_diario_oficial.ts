@@ -26,7 +26,7 @@ export const DESCRIPCION =
   'antes de que el Gestor Normativo lo catalogue. Filtra por número de diario, por rango de fechas y por el tipo ' +
   'y el número de una norma (encuentra el diario que la publicó: tipo="LEY" y numero_norma="2466" devuelve el ' +
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
-  'estable: para el texto de una norma usa resolver_cita; para buscarla por materia, buscar_normas.'
+  'estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.'
 
 export const ANOTACIONES: ToolAnnotations = {
   readOnlyHint: true,

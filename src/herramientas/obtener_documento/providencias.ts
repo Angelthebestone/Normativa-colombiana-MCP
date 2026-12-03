@@ -67,9 +67,14 @@ function leerProvidencia(
   }
 
   if (p.buscar_en_texto) {
-    return pasajes(texto, p.buscar_en_texto, p.max_pasajes, tope, url, `${cab}\nEstructura: ${estructura}.\n`, (pos) =>
-      etiquetaEn(mapa, pos),
-    )
+    return pasajes(texto, {
+      termino: p.buscar_en_texto,
+      maxPasajes: p.max_pasajes,
+      tope,
+      url,
+      cabecera: `${cab}\nEstructura: ${estructura}.\n`,
+      etiquetar: (pos) => etiquetaEn(mapa, pos),
+    })
   }
   return `${cab}\nEstructura: ${estructura}.\n${pie}${cuerpo(trocear(texto, p.desde, tope), url, p)}`
 }

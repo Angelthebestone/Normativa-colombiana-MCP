@@ -3,29 +3,18 @@ import { sinTildes, tieneTildes } from '../../nucleo/parse/texto.ts'
 import { obtener, poner, TTL_BUSQUEDA_MS } from '../../nucleo/cache.ts'
 import { entero, traer } from './portal.ts'
 import { resolver } from './catalogos.ts'
-import { subtemas } from './documentos.ts'
-import { contienenTodos, quitarStopwords } from './terminos.ts'
+import { quitarStopwords } from './terminos.ts'
 
 export type Filtros = {
   palabras?: string | undefined
-  /**
-   * `true`: el resultado solo conserva los documentos que contienen TODOS los
-   * términos (filtro local sobre título+resumen, sin tildes). Por defecto el
-   * portal une con OR, como en la web.
-   */
-  todos?: boolean | undefined
   tipo?: string | number | undefined
   numero?: string | number | undefined
   anio?: string | number | undefined
-  entidad?: string | number | undefined
-  tema?: string | number | undefined
-  subtema?: string | number | undefined
 }
 
 /**
- * La búsqueda avanzada del portal, con su respuesta recordada `TTL_BUSQUEDA_MS`: nueve herramientas
- * pasan por aquí y el flujo de verificar una cita (resolver_cita, consultar_vigencia, analizar_conflicto…)
- * repetía la misma búsqueda por norma. Solo se recuerda lo que devolvió resultados: un vacío puede ser un
+ * La búsqueda avanzada del portal, con su respuesta recordada `TTL_BUSQUEDA_MS`: la cascada repite
+ * la misma búsqueda cada vez que se cita la misma norma. Solo se recuerda lo que devolvió resultados: un vacío puede ser un
  * fallo pasajero del portal y se vuelve a preguntar. Se guardan y devuelven copias del arreglo, porque los
  * llamadores lo ordenan y recortan.
  */
@@ -43,94 +32,33 @@ async function consultar(
   return r
 }
 
-/**
- * Traduce un par tema/subtema (por nombre) al `subtemaid` que entiende el
- * buscador. Es la vía que de verdad encuentra: `palabras=teletrabajo` devuelve
- * 3 documentos en todo el portal, mientras que el subtema correspondiente
- * devuelve 55, de los cuales 43 son conceptos.
- *
- * Ojo: el `temsubid` de la consulta temática es OTRO espacio de ids y no sirve
- * como `subtemaid`.
- */
-export async function subtemaPorNombre(tema: string, subtema: string): Promise<string | undefined> {
-  const idTema = await resolver(tema, 'temas')
-  if (!idTema) return undefined
-  const objetivo = sinTildes(subtema).toLowerCase()
-  const lista = await subtemas(idTema)
-  return (
-    lista.find((s) => sinTildes(s.nombre).toLowerCase() === objetivo)?.id ??
-    lista.find((s) => sinTildes(s.nombre).toLowerCase().includes(objetivo))?.id
-  )
-}
-
-export async function buscar(
-  f: Filtros,
-  deps: { leer?: (url: string) => Promise<string> } = {},
-): Promise<{ total: number; items: Resultado[]; nota?: string | undefined; aplicados: string[] }> {
+/** Los filtros de la llamada en los campos del portal, con lo que no se pudo aplicar. */
+async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
   const p = new URLSearchParams()
   const notas: string[] = []
-  // Qué filtros se aplicaron de verdad: sin esto, un cero por combinación
-  // inexistente es indistinguible de un filtro que no se supo resolver.
-  const aplicados: string[] = []
-
   if (f.palabras) {
     const { usadas, descartadas } = quitarStopwords(f.palabras)
     p.set('palabras', usadas)
     if (descartadas.length) notas.push(`Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`)
   }
-  for (const [etiqueta, valor, campo, cual] of [
-    ['tipo', f.tipo, 'tipdoc', 'tipos'],
-    ['entidad', f.entidad, 'entidad1', 'entidades'],
-    ['tema', f.tema, 'temarl', 'temas'],
-  ] as const) {
-    if (valor === undefined || valor === '') continue
-    const id = await resolver(valor, cual)
-    if (id) {
-      p.set(campo, id)
-      aplicados.push(`${etiqueta}="${valor}" (id ${id})`)
-    } else {
-      notas.push(`No reconocí ${etiqueta} "${valor}"; se ignoró. Consulta los valores válidos con listar_catalogos.`)
-    }
+  if (f.tipo !== undefined && f.tipo !== '') {
+    const id = await resolver(f.tipo, 'tipos')
+    if (id) p.set('tipdoc', id)
+    else notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
   }
   const num = entero(f.numero)
-  const an = entero(f.anio)
+  const anio = entero(f.anio)
+  if (num) p.set('nrodoc', num)
+  if (anio) p.set('ano', anio)
+  return { p, notas }
+}
 
-  // El subtema admite el id o el nombre. Por nombre hace falta el tema, porque
-  // los subtemas no son únicos en el portal: "Teletrabajo" cuelga de varios.
-  let sub = entero(f.subtema)
-  if (!sub && f.subtema) {
-    if (!f.tema) {
-      notas.push(
-        `Para usar el subtema por nombre ("${f.subtema}") hace falta indicar también el tema; ` +
-          `si no, usa el id numérico que devuelve listar_catalogos con catalogo="subtemas".`,
-      )
-    } else {
-      sub = await subtemaPorNombre(String(f.tema), String(f.subtema))
-      if (!sub) notas.push(`No encontré el subtema "${f.subtema}" dentro del tema "${f.tema}"; se ignoró.`)
-    }
-  }
-  if (num) {
-    p.set('nrodoc', num)
-    aplicados.push(`número=${num}`)
-  }
-  if (an) {
-    p.set('ano', an)
-    aplicados.push(`año=${an}`)
-  }
-  if (sub) {
-    p.set('subtemaid', sub)
-    aplicados.push(`subtema=${sub}`)
-  }
-  if (f.palabras) aplicados.push(`palabras="${p.get('palabras')}"`)
-
-  if (![...p.keys()].length) {
-    // Si algún filtro se descartó, el motivo explica más que un error genérico.
-    throw new Error(
-      notas.length
-        ? `No quedó ningún filtro aplicable. ${notas.join(' ')}`
-        : 'Indica al menos un filtro o unas palabras para buscar.',
-    )
-  }
+export async function buscar(
+  f: Filtros,
+  deps: { leer?: (url: string) => Promise<string> } = {},
+): Promise<{ total: number; items: Resultado[]; nota?: string | undefined }> {
+  const { p, notas } = await parametros(f)
+  if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
 
   let { total, items } = await consultar(p, f.palabras ?? '', deps.leer)
 
@@ -168,18 +96,5 @@ export async function buscar(
     }
   }
 
-  // Modo AND local: el portal consultado une con OR, así que cuando se piden
-  // TODOS los términos el filtro es local y posterior, sobre título+resumen.
-  if (f.todos && f.palabras && items.length) {
-    const { items: filtrados, exigidos, omitidos } = contienenTodos(items, f.palabras)
-    const excluidos = omitidos > 0 ? ` Se descartaron ${omitidos} por no contener todos los términos.` : ''
-    notas.push(
-      `Se exigieron TODOS los términos (${exigidos.join(', ')}) sobre título y resumen; ` +
-        `el portal los une con OR, así que esto es un filtro local de pertinencia.${excluidos}`,
-    )
-    items = filtrados
-    total = filtrados.length
-  }
-
-  return { total, items, nota: notas.join(' ') || undefined, aplicados }
+  return { total, items, nota: notas.join(' ') || undefined }
 }

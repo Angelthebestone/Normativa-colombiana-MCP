@@ -42,7 +42,7 @@ export default adaptadorNormograma({
     'del ICETEX y del ICFES, acuerdos de universidades públicas, conceptos y jurisprudencia de las altas ' +
     'cortes). Los campos "tipo" y el epígrafe dicen de qué se trata; no asumas que todo es un acto del MEN. El ' +
     'buscador devuelve como mucho 10.000 resultados por consulta: afina el texto o el año si la consulta es ' +
-    'amplia. Los documentos son páginas HTML: su texto se lee con obtener_documento y fuente="sectorial". El ' +
+    'amplia. Los documentos son páginas HTML: su texto se lee con leer_norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia como dato.',
   apiBase: 'https://normograma.info/prueba-men/buscador/',
   docsBase: 'https://normograma.info/men/compilacion/compilacion/docs/',
