@@ -3,7 +3,7 @@ Fuente: Gestor Normativo de la CREG
 URL: https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm
 ref: creg:docs/resolucion_creg_0174_2021.htm
 Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (tiempo de espera agotado tras 8000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 60 s y pasado ese plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (tiempo de espera agotado tras 8000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 300 s y pasado ese plazo se vuelve a llamar a la fuente.)
 
 RESOLUCIÓN 174 DE 2021
 
