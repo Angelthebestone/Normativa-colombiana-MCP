@@ -12,7 +12,7 @@ import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../nucleo/http.ts'
 import { exigirOrigen, type Origen } from '../sectorial.ts'
 
-export type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }
+type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }
 
 // --- lector ZIP mínimo ----------------------------------------------------
 

@@ -6,7 +6,7 @@ import { pedir } from '../nucleo/http.ts'
 // HTTP plano (medido 2026-09-28): el puerto 443 no abre; el llamador debe declarar que no hay cifrado.
 export const BASE_SENADO = 'http://www.secretariasenado.gov.co/senado/basedoc'
 
-export type ResultadoArticulo =
+type ResultadoArticulo =
   | { ok: true; archivo: string; numero: string; texto: string; url: string; actualizacion: string; tachados: boolean }
   | { ok: false; razon: 'no-existe' | 'no-respondio' | 'formato'; detalle: string }
 
@@ -15,7 +15,7 @@ const ANCLA_ARTICULO = String.raw`<a\b[^>]*\sname\s*=\s*["']?\d+["']?[^>]*>`
 const OPCION = String.raw`<option\b([^>]*)>([\s\S]*?)(?=<\/option>|<option\b|<\/select>)`
 const esArticulo = (nombre: string): boolean => /^\d+$/.test(nombre)
 
-export function parsearIndice(html: string, archivo: string): Map<string, string> {
+function parsearIndice(html: string, archivo: string): Map<string, string> {
   const sel = /<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0]
   if (!sel) throw new CanarioError(`el índice del Senado de "${archivo}" ya no trae el <select> de artículos`)
   const mapa = new Map<string, string>()
@@ -31,7 +31,7 @@ export function parsearIndice(html: string, archivo: string): Map<string, string
 }
 
 // El <select> omite 14 artículos (medido 2026-09-28); las partes son contiguas y el vecino menor acierta en los 11 publicados.
-export function parteDe(mapa: Map<string, string>, numero: string): string | undefined {
+function parteDe(mapa: Map<string, string>, numero: string): string | undefined {
   const directo = mapa.get(numero)
   if (directo !== undefined) return directo
   const n = Number(numero)
@@ -48,7 +48,7 @@ export function parteDe(mapa: Map<string, string>, numero: string): string | und
 }
 
 // Frontera hasta el siguiente ancla (artículo o encabezado como Nivel091) para no colar el capítulo siguiente.
-export function extraerArticulo(html: string, numero: string): { texto: string; tachados: boolean } | null {
+function extraerArticulo(html: string, numero: string): { texto: string; tachados: boolean } | null {
   const cortes: { numero: string | null; index: number }[] = []
   for (const m of html.matchAll(new RegExp(ANCLA, 'gi'))) {
     const nombre = m[1] ?? ''
@@ -93,7 +93,7 @@ function limpiar(fragmento: string): { texto: string; tachados: boolean } {
   return { texto, tachados: /~~/.test(texto) }
 }
 
-export function fechaDeActualizacion(html: string): string {
+function fechaDeActualizacion(html: string): string {
   const txt = colapsarEspacios(cargar(html)('#update_date').text())
   return /Última actualizaci[óo]n:\s*(.*?)\s*(?:Derechos de autor|$)/i.exec(txt)?.[1]?.trim() ?? ''
 }
@@ -155,11 +155,4 @@ export async function articulo(archivo: string, numero: string): Promise<Resulta
     actualizacion: fechaDeActualizacion(htmlParte),
     tachados: extraido.tachados,
   }
-}
-
-export const _interno = {
-  parsearIndice,
-  parteDe,
-  extraerArticulo,
-  fechaDeActualizacion,
 }

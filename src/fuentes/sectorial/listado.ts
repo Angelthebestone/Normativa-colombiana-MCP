@@ -24,7 +24,7 @@ export type Pedido = { readonly url: string; readonly tipo?: string | undefined;
 export type Pagina = Pedido & { readonly $: cheerio.CheerioAPI; readonly cuerpo: string; readonly tipo: string }
 
 /** Lo que la respuesta debe poder contar cuando ya se filtró y se recortó. */
-export type Recuento = {
+type Recuento = {
   readonly coinciden: number
   readonly mostrados: number
   readonly fusionadas: number
@@ -57,7 +57,7 @@ export type Listado = {
   nota?(r: Recuento, opts: OpcionesSectorial): string | undefined
 }
 
-export type Recorte = { readonly pagina: number; readonly limite: number }
+type Recorte = { readonly pagina: number; readonly limite: number }
 
 /** Página y tope ya saneados: los que la respuesta debe devolver. */
 export const recorteDe = (o: OpcionesSectorial): Recorte => ({

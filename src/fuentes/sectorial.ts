@@ -129,8 +129,6 @@ export const adaptadores = (): Adaptador[] => [...REGISTRO.values()]
 
 export const adaptador = (id: string): Adaptador | undefined => REGISTRO.get(id)
 
-export const ids = (): string[] => [...REGISTRO.keys()]
-
 /** Lo que hace falta para decidir si un enlace es de una fuente. */
 export type Origen = Pick<Adaptador, 'nombre' | 'dominioPermitido'>
 

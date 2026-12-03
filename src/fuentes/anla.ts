@@ -14,9 +14,9 @@ export const SECCIONES = {
   'impacto-ambiental': 'articulos-relacionados-impacto-ambiental',
   'participacion-ciudadana': 'articulos-relacionados-participacion-ciudadana',
 } as const
-export type SeccionAnla = keyof typeof SECCIONES
+type SeccionAnla = keyof typeof SECCIONES
 
-export type EntradaAnla = {
+type EntradaAnla = {
   titulo: string
   cita: string
   // Cita del resumen con mismo tipo/año y distinto número cuando desmiente al título (Ley 2585 vs 2577).

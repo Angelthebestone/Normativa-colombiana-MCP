@@ -46,7 +46,7 @@ export const schema = estricto(esquema.shape)
 
 type Params = z.infer<typeof esquema>
 
-export type CitaRelacionada = {
+type CitaRelacionada = {
   sentencia: string
   tipo: string
   fecha: string
@@ -56,7 +56,7 @@ export type CitaRelacionada = {
   url: string
 }
 
-export type Citaciones = {
+type Citaciones = {
   /** Conteo de la relatoría; `items` puede no traerlas todas. */
   total: number
   items: CitaRelacionada[]
@@ -90,7 +90,7 @@ function extraerJson(bruto: string): RespuestaFicha | null {
 }
 
 /** Un `prov_id` inexistente no da 404 (devuelve una alerta HTML): la ausencia del bloque se declara «no se pudo leer». */
-export async function citantesDe(provId: string): Promise<Citaciones> {
+async function citantesDe(provId: string): Promise<Citaciones> {
   const url = `${BUSCADOR}&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`
   let res: Awaited<ReturnType<typeof http>>
   try {
@@ -122,7 +122,7 @@ export async function citantesDe(provId: string): Promise<Citaciones> {
 }
 
 /** SU y C en cabeza, la más reciente primero. Es orden de presentación, no de autoridad. */
-export function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
+function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
   const rango = (s: string): number => (/^SU/i.test(s) ? 0 : /^C/i.test(s) ? 1 : 2)
   return [...items].sort(
     (a, b) => rango(a.sentencia) - rango(b.sentencia) || b.fecha.localeCompare(a.fecha) || a.sentencia.localeCompare(b.sentencia),
@@ -152,7 +152,7 @@ function identificacion(base: corte.Providencia): string {
 }
 
 /** Formatea la respuesta; exportada para probarla sin red con fixtures. */
-export function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number): string {
+function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number): string {
   const cab = identificacion(base)
   if (!cit.items.length) {
     return (

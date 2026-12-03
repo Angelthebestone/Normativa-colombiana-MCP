@@ -7,7 +7,7 @@ import { anioBogota } from '../nucleo/fecha.ts'
 
 const BASE = 'https://gestornormativo.creg.gov.co/gestor/entorno/'
 
-export const COMPILACIONES = {
+const COMPILACIONES = {
   vigentes: 'resoluciones_por_orden_cronologico_no_derogadas.html',
   derogadas: 'resoluciones_por_orden_cronologico_derogadas.html',
   todas: 'resoluciones_por_orden_cronologico.html',

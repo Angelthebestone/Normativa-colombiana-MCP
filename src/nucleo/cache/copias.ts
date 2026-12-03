@@ -5,7 +5,7 @@
 import type { Disco } from './disco.ts'
 import type { Copia } from './tipos.ts'
 
-export type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
+type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
 
 export const TTL_BUSQUEDA_MS = 3600 * 1000
 

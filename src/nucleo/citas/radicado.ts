@@ -8,7 +8,7 @@
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 import { anioBogota } from '../fecha.ts'
 
-export type Corporacion = 'consejo-de-estado' | 'corte-suprema' | 'desconocida'
+type Corporacion = 'consejo-de-estado' | 'corte-suprema' | 'desconocida'
 
 export type Radicado = {
   readonly digitos: string
@@ -52,7 +52,7 @@ const LARGO = 23
  * `null` si no son 23 dígitos o el año es imposible: fuera de 1900..año actual + 1, porque los portales
  * publican el año en curso y el siguiente antes de que empiece. O(n) sobre la entrada.
  */
-export function parsearRadicado(d: string): Radicado | null {
+function parsearRadicado(d: string): Radicado | null {
   const digitos = d.replace(/\D/g, '')
   if (digitos.length !== LARGO) return null
   const [dane, especialidad, sala, despacho, anio, consecutivo, instancia] = [

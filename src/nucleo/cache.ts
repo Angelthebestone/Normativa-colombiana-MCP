@@ -6,11 +6,9 @@ export { cabecerasCondicionales, politicaDeCopia, TTL_BUSQUEDA_MS } from './cach
 export type { Copia } from './cache/tipos.ts'
 export { claseDeNorma, identidadDeNorma, ttlDeNorma, type ClaseNorma, type Identidad } from './cache/ttl.ts'
 
-export function crearCache() {
+function crearCache() {
   return { memoria: crearMemoria(), copias: crearCopias(crearDisco()) }
 }
-
-export type Cache = ReturnType<typeof crearCache>
 
 /** Una sola por proceso: la comparten todas las herramientas. */
 export const cache = crearCache()

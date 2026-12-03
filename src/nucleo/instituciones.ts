@@ -2,7 +2,7 @@
 // `institucion` y elige el normograma al que se pregunta.
 import { sinTildes } from './parse/texto.ts'
 
-export type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }
+type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }
 
 export const INSTITUCIONES: ReadonlyArray<Institucion> = [
   { id: 'creg', alias: ['creg', 'comision de regulacion de energia y gas'] },

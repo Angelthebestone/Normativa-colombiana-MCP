@@ -21,6 +21,4 @@ export function crearMemoria() {
   return { obtener, poner }
 }
 
-export type Memoria = ReturnType<typeof crearMemoria>
-
 export { TTL_BUSQUEDA_MS } from './copias.ts'

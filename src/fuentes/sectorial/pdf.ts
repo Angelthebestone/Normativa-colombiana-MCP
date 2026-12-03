@@ -15,7 +15,7 @@ import { avisoSinTexto, pdfEsEscaneo } from '../../nucleo/parse/pdf.ts'
 import { pedirBytes } from '../../nucleo/http.ts'
 import { exigirOrigen, type Origen } from '../sectorial.ts'
 
-export type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
+type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
 
 /**
  * Intenta extraer el texto de un PDF sectorial. Devuelve el texto crudo (sin

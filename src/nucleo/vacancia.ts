@@ -10,7 +10,7 @@ import { segmentar } from './documento.ts'
 import { fechaBogota } from './fecha.ts'
 import { colapsarEspacios, sinTildes } from './parse/texto.ts'
 
-export type Vacancia =
+type Vacancia =
   | { readonly tipo: 'rige' }
   | { readonly tipo: 'aun_no_rige'; readonly desde: string; readonly clausula: string }
   | { readonly tipo: 'aun_no_rige_en_parte'; readonly desde: string; readonly clausula: string }

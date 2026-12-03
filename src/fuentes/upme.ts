@@ -5,7 +5,7 @@ import { pedir, type Respuesta } from '../nucleo/http.ts'
 
 const API = 'https://www.upme.gov.co/wp-json/wp/v2/circular_resolucion'
 
-export type DocumentoUpme = {
+type DocumentoUpme = {
   titulo: string
   // Número y año reales solo constan en el título; `date` del REST es publicación del portal.
   numero: string
@@ -34,7 +34,7 @@ export const esActoDePersonal = (texto: string): boolean =>
 type Cruda = { title?: { rendered?: string }; excerpt?: { rendered?: string }; date?: string; link?: string }
 
 // Fallback SearchWP (?q=): indexa el contenido de los PDF cuando el REST devuelve 0.
-export function parsearPortal(html: string): DocumentoUpme[] {
+function parsearPortal(html: string): DocumentoUpme[] {
   const $ = cheerio.load(html)
   const items: DocumentoUpme[] = []
   $('.bj-tarjeta').each((_, el) => {

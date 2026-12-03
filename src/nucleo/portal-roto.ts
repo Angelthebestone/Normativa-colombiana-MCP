@@ -5,7 +5,7 @@
 import { sinTildes } from './parse/texto.ts'
 import { fechaBogota } from './fecha.ts'
 
-export function numeroDelEpigrafe(epigrafe: string): string[] {
+function numeroDelEpigrafe(epigrafe: string): string[] {
   const normal = sinTildes(epigrafe).toLowerCase()
   const m = normal.match(
     /\b(?:ley|decreto|resolucion|circular|acuerdo|acto|auto|sentencia)\s+(?:n[ºo°.]*\s*)?(\d{1,6})\b/,
@@ -15,7 +15,7 @@ export function numeroDelEpigrafe(epigrafe: string): string[] {
 
 // Excluye los años: "ley-2101-2021.pdf" → ["2101"]. Se compara decodificado porque
 // con `%20` el nombre («DECRETO%201227%20DEL…») leía «201227» como un solo número.
-export function numeroDelArchivo(url: string): string[] {
+function numeroDelArchivo(url: string): string[] {
   const crudo = url.split(/[?#]/)[0]!.split('/').pop() ?? ''
   let nombre = crudo
   try {
@@ -39,7 +39,7 @@ export function advertenciaPortalRoto(epigrafe: string, url: string): string | n
   return `Advertencia: el número del epígrafe (${delEpigrafe[0]}) no coincide con el del archivo enlazado (${delArchivo[0]}): ${url}. Verifica antes de citar.`
 }
 
-export type Diagnostico = { roto: boolean; motivo?: string }
+type Diagnostico = { roto: boolean; motivo?: string }
 
 /** Páginas que un portal sirve cuando está de mantenimiento o fuera de línea. */
 const MANTENIMIENTO =

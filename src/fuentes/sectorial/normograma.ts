@@ -14,7 +14,7 @@ import { enPaginas, recorteDe } from './listado.ts'
 const SIN_RESULTADOS = 'No se encontraron resultados.'
 
 /** Con `solo_entidad=true` se recorta a los tipos propios de la entidad. Exportada para testear sin red. */
-export function filtrarSoloEntidad<T extends { tipo: string }>(items: T[], tipos: string[]): T[] {
+function filtrarSoloEntidad<T extends { tipo: string }>(items: T[], tipos: string[]): T[] {
   return items.filter((x) => tipos.includes(x.tipo))
 }
 
@@ -28,7 +28,7 @@ type Hit = {
   numero?: string
 }
 
-export type ConfigNormograma = {
+type ConfigNormograma = {
   id: string
   nombre: string
   sector: string

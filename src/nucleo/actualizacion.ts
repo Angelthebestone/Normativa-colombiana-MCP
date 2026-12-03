@@ -4,11 +4,9 @@ const REGISTRO = 'https://registry.npmjs.org/normativa-colombia-mcp/latest'
 const ESPERA_REGISTRO_MS = 3000
 const RELEASES = 'https://github.com/Angelthebestone/Normativa-colombiana-MCP/releases/latest'
 
-type ConsultarUltima = () => Promise<string | null>
-
 const trozos = (v: string): number[] => v.split('.').map((n) => Number(n) || 0)
 
-export function esVersionNueva(actual: string, nueva: string): boolean {
+function esVersionNueva(actual: string, nueva: string): boolean {
   const a = trozos(actual)
   const b = trozos(nueva)
   for (let i = 0; i < 3; i++) {
@@ -28,7 +26,7 @@ async function consultarRegistro(): Promise<string | null> {
   }
 }
 
-export function textoAviso(actual: string, nueva: string): string {
+function textoAviso(actual: string, nueva: string): string {
   return (
     `\n\nHay una versión nueva de esta extensión: ${actual} → ${nueva}. ` +
     `Con npx, reinicia el cliente (si no se actualiza, usa el argumento normativa-colombia-mcp@latest); ` +
@@ -36,23 +34,20 @@ export function textoAviso(actual: string, nueva: string): string {
   )
 }
 
-export interface AvisoVersion {
+interface AvisoVersion {
   iniciar(): void
   /** '' a partir de la segunda llamada. */
   tomar(): string
 }
 
-export function crearAvisoVersion(
-  versionActual: string,
-  consultar: ConsultarUltima = consultarRegistro,
-): AvisoVersion {
+function crearAvisoVersion(versionActual: string): AvisoVersion {
   let iniciada = false
   let disponible: string | null = null
   return {
     iniciar() {
       if (iniciada || versionActual === 'dev') return // sin empaquetar no hay versión que comparar
       iniciada = true
-      void consultar().then((ultima) => {
+      void consultarRegistro().then((ultima) => {
         if (ultima && esVersionNueva(versionActual, ultima)) disponible = ultima
       })
     },

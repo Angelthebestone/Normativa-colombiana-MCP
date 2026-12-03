@@ -63,7 +63,7 @@ function conQue(p: Params, desde: string | null, hasta: string | null): string {
 }
 
 /** Exportada para probarla sin red con las filas ya parseadas. */
-export function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hasta: string | null }): string {
+function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hasta: string | null }): string {
   const filtros = conQue(p, fechas.desde, fechas.hasta)
   const cabecera =
     'Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial). ' +

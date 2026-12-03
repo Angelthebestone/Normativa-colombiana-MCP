@@ -5,9 +5,9 @@ import type { Cruda } from './transporte.ts'
 
 // `MODO_RED=grabar` guarda cada respuesta en `GRABACIONES`; `reproducir` las sirve
 // sin salir a la red. Sin la variable, la red es la real.
-export type ModoRed = { readonly tipo: 'vivo' } | { readonly tipo: 'grabar' | 'reproducir'; readonly dir: string }
+type ModoRed = { readonly tipo: 'vivo' } | { readonly tipo: 'grabar' | 'reproducir'; readonly dir: string }
 
-export function leerModoRed(entorno: NodeJS.ProcessEnv = process.env): ModoRed {
+function leerModoRed(entorno: NodeJS.ProcessEnv = process.env): ModoRed {
   const modo = entorno['MODO_RED']
   if (!modo) return { tipo: 'vivo' }
   const dir = entorno['GRABACIONES']

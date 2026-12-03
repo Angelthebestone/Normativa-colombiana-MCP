@@ -11,7 +11,7 @@ export const SECCIONES = {
   aclaraciones: /\n[ \t]*ACLARACI[ÓO]N[ \t]*\n?[ \t]*(?:PARCIAL[ \t]*\n?[ \t]*)?DE[ \t]*\n?[ \t]*VOTO\b/,
 } as const
 
-export type NombreSeccion = keyof typeof SECCIONES
+type NombreSeccion = keyof typeof SECCIONES
 
 /** Publica el enum de `leer_providencia`: una sola lista, no dos copias. */
 export const CLAVES_TRAMO = ['encabezado', 'antecedentes', 'consideraciones', 'decision', 'salvamentos', 'aclaraciones', 'notas'] as const
@@ -126,17 +126,9 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   return tramos
 }
 
-export function etiquetaEn(mapa: Tramo[], pos: number): string {
-  return (mapa.find((t) => pos >= t.desde && pos < t.hasta) ?? mapa.at(-1)!).etiqueta
-}
-
 /** "Dame las aclaraciones" quiere decir todas: cada voto se concatena bajo su rótulo. */
 export function seccion(texto: string, cual: ClaveTramo, encabezado?: string): string | null {
   const partes = mapaDeSecciones(texto, encabezado).filter((t) => t.clave === cual)
   if (!partes.length) return null
   return partes.map((t) => `--- ${t.etiqueta} ---\n${texto.slice(t.desde, t.hasta).trim()}`).join('\n\n').trim()
 }
-
-export const seccionesPresentes = (texto: string): ClaveTramo[] => [
-  ...new Set(mapaDeSecciones(texto).map((t) => t.clave)),
-]

@@ -10,7 +10,7 @@ export const COLECCIONES = {
 } as const
 export type Coleccion = keyof typeof COLECCIONES
 
-export type DocIndice = {
+type DocIndice = {
   id?: number | string
   visualizacion?: number | string | null
   configid?: number | null

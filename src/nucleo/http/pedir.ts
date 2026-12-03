@@ -16,7 +16,7 @@ import { pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
 import { crudo, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
 
-export type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
+type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
 
 function ttlDe(url: string, texto: string, fecha: number, explicito?: number): number {
   if (explicito !== undefined) return explicito
@@ -176,5 +176,3 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
   return { pedir, pedirJson }
 }
-
-export type Pedidor = ReturnType<typeof crearPedir>

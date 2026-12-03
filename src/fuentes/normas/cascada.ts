@@ -15,7 +15,7 @@ export type Cascada = {
   readonly notas: ReadonlyArray<string>
 }
 
-export function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
+function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
   if (!c.institucion) return c
   const i = institucionDe(c.institucion)
   if (!i) {

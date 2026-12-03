@@ -10,7 +10,7 @@ export type Resultado = { id: string; titulo: string; resumen: string; url: stri
 // `termino` elige el resumen: una norma trae varios restrictores y el portal no
 // ordena por pertinencia (buscando "teletrabajo", el Decreto 1083 salía resumido
 // como "estándares para la elección de personeros").
-export function enlacesDeNormas(html: string, termino = ''): Resultado[] {
+function enlacesDeNormas(html: string, termino = ''): Resultado[] {
   const $ = cargar(html)
   const aguja = sinTildes(termino).toLowerCase().trim()
   const vistos = new Set<string>()

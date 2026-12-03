@@ -19,7 +19,7 @@ export async function pedir(url: string): Promise<string> {
 }
 
 /** Forma de la respuesta de Elasticsearch, tal como la reenvía la relatoría. */
-export type FuenteES = {
+type FuenteES = {
   prov_id?: string | number
   prov_sentencia?: string
   prov_tipo?: string
@@ -32,8 +32,8 @@ export type FuenteES = {
   rutahtml?: string
 }
 export type HitES = { _id?: string; _source?: FuenteES }
-export type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
-export type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
+type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
+type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
 
 /**
  * La relatoría antepone un aviso HTML cuando la búsqueda «flexible» no halla coincidencias: es el canario de «0

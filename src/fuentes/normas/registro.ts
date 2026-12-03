@@ -23,7 +23,7 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
 ])
 
 /** La fuente que sabe leer una ref. */
-export function fuenteDeRef(ref: Ref): FuenteNorma {
+function fuenteDeRef(ref: Ref): FuenteNorma {
   switch (ref.fuente) {
     case 'gestor':
       return GESTOR

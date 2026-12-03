@@ -22,7 +22,7 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   sectorial: 'reguladores sectoriales',
 }
 
-export type Uso = { clave: string; detalle?: string }
+type Uso = { clave: string; detalle?: string }
 
 /**
 /**
@@ -46,7 +46,7 @@ export function alcance(consultadas: (string | Uso)[], off: readonly string[] = 
   )
 }
 
-export const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
+const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
 
 /** Las que cubren varias fuentes no están: se quedan y dejan de consultar la apagada, diciéndolo. */
 const HERRAMIENTA_DE: Record<string, string> = {
@@ -101,15 +101,6 @@ export const apagadas = (): string[] => {
 export function herramientaActiva(nombre: string): boolean {
   const f = HERRAMIENTA_DE[nombre]
   return f === undefined || activa(f)
-}
-
-/** Deja solo los valores de fuentes encendidas (`fuenteDe` los mapea). */
-export function proyectar<T extends string>(valores: readonly T[], fuenteDe: (v: T) => string): [T, ...T[]] {
-  const quedan = valores.filter((v) => activa(fuenteDe(v)))
-  // El Gestor siempre queda, así que ningún enum que lo lleve se vacía; uno que no lo lleve y se
-  // vacíe es un error de configuración que hay que ver.
-  if (!quedan.length) throw new Error(`FUENTES deja vacío el enum [${valores.join(', ')}]`)
-  return quedan as [T, ...T[]]
 }
 
 /** La frase que va en toda respuesta cuando alguna fuente está apagada. */

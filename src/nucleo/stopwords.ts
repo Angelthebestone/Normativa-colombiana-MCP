@@ -2,7 +2,7 @@
 // portales indexan sin ellas.
 import { sinTildes } from './parse/texto.ts'
 
-export const STOPWORDS_ES: ReadonlySet<string> = new Set([
+const STOPWORDS_ES: ReadonlySet<string> = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
   'al', 'del',
   'a', 'ante', 'bajo', 'con', 'contra', 'de', 'desde', 'durante', 'en', 'entre',

@@ -4,7 +4,7 @@
 // art. 2.4.1.2.44, numeral 1.16 (id 76835). La mayúscula inicial es a propósito.
 const DOCUMENTO_EXTERNO = /\b(?:Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b[^.;\n]{0,110}/g
 
-export function documentosRemitidos(texto: string): string[] {
+function documentosRemitidos(texto: string): string[] {
   const plano = texto.replace(/\s+/g, ' ')
   const vistos = new Set<string>()
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {

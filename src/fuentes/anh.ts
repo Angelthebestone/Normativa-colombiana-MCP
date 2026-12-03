@@ -14,9 +14,9 @@ export const TIPOS = {
   Ley: '13',
   Resolución: '14',
 } as const
-export type TipoAnh = keyof typeof TIPOS
+type TipoAnh = keyof typeof TIPOS
 
-export type DocumentoAnh = {
+type DocumentoAnh = {
   tipo: string
   numero: string
   fecha: string

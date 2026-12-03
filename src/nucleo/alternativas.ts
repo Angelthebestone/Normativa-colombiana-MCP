@@ -1,6 +1,6 @@
 import { sinTildes } from './parse/texto.ts'
 
-export const TESAURO: Record<string, string[]> = {
+const TESAURO: Record<string, string[]> = {
   cesantias: ['auxilio de cesantía'],
   teletrabajo: ['trabajo remoto'],
   despido: ['terminación del contrato'],
@@ -19,7 +19,7 @@ export const TESAURO: Record<string, string[]> = {
 }
 
 /** Clave sin tildes y en minúsculas; la expansión, como se escribe. */
-export const ABREVIATURAS: Record<string, string> = {
+const ABREVIATURAS: Record<string, string> = {
   smlmv: 'salario mínimo legal mensual vigente',
   dur: 'decreto único reglamentario',
   cpc: 'código de procedimiento civil',
@@ -38,7 +38,7 @@ export const ABREVIATURAS: Record<string, string> = {
   pnr: 'programa de las naciones unidas para el desarrollo',
 }
 
-export function desarrollarAbreviaturas(termino: string): { abreviatura: string; desarrollo: string } | undefined {
+function desarrollarAbreviaturas(termino: string): { abreviatura: string; desarrollo: string } | undefined {
   for (const p of termino.split(/\s+/)) {
     const limpia = p.replace(/[^\w]/g, '')
     if (!limpia) continue
