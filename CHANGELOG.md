@@ -13,10 +13,14 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 - **`leer_norma`** (nueva) lee por `ref`, cita o identidad: epígrafe y artículos enteros, `buscar`, `seccion="considerandos"|"historial"`.
 - **`obtener_documento`** solo lee providencias (`corte`, `suprema`, `consejo`).
 
+### Añadido
+
+- **`leer_norma` avisa «AÚN NO RIGE»** cuando la propia cláusula de entrada en vigor de la norma fija una fecha que aún no llega (día de Bogotá): traslada la cláusula literal y la fecha que resulta de ella, contada desde la publicación o expedición que trae la ficha; con la norma que entra por tramos dice «PARTE DE ESTA NORMA AÚN NO RIGE» y calla cuando no puede calcular la fecha. No afirma vigencia.
+
 ### Retirado
 
 - `resolver_cita`, `consultar_vigencia`, `historial_norma`, `buscar_en_suin`, `buscar_normativa_tributaria`, `buscar_normativa_anh`, `buscar_normativa_upme`, `buscar_resoluciones_creg`, `listar_normativa_ambiental_anla` y `buscar_normativa_sectorial`.
-- Sin sustituto: lote de citas y validación de citas y enlaces, búsqueda de un radicado de 23 dígitos, la línea «Cita oficial», el aviso «AÚN NO RIGE» por vigencia diferida, la jurisprudencia que registra SUIN, las secciones temáticas de la ANLA y guardar normas en disco.
+- Sin sustituto: lote de citas y validación de citas y enlaces, búsqueda de un radicado de 23 dígitos, la línea «Cita oficial», la jurisprudencia que registra SUIN, las secciones temáticas de la ANLA y guardar normas en disco.
 
 ### Corregido
 
