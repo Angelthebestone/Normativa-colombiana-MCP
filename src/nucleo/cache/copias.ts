@@ -27,29 +27,25 @@ import type { Disco } from './disco.ts'
 import type { Copia } from './tipos.ts'
 
 /**
- * Buscadores y APIs de todas las fuentes: congelar una búsqueda escondería lo
- * que se publique después, así que nunca se cachean.
+ * Qué se puede reutilizar de una respuesta. Un documento vive lo que su clase de
+ * norma (`ttl.ts`); una búsqueda o una API, una hora: lo publicado después tarda
+ * a lo sumo eso en aparecer, y repetir la misma búsqueda deja de costar una
+ * petición al portal. Los PDF van por `pedirBytes` y no pasan por aquí.
  */
-const NO_ES_DOCUMENTO =
-  /funajax|buscar|buscador|consulta|\bapi[-_/.]|\.ashx|search|\bq=|&texto=|\btermino=|\bpalabras=|\bdesde=|&page=|inforestrictor/i
+export type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
 
-/**
- * Documentos: `norma.php?i=`, los `.htm` de `/compilacion/docs/` y los de
- * `/relatoria/`. Para la misma URL responden siempre el mismo texto.
- */
+export const TTL_BUSQUEDA_MS = 3600 * 1000
+
+const NO_ES_DOCUMENTO =
+  /funajax|buscar|buscador|consulta|api[-_/.]|\.ashx|search|q=|&texto=|termino=|palabras=|desde=|&page=|inforestrictor/i
 const ES_DOCUMENTO = /\.(?:html?|txt)$/i
 
-/**
- * ¿Se puede guardar esta respuesta como copia reutilizable? Solo las descargas
- * de documento, nunca una búsqueda ni una API, y solo texto (los PDF van por
- * `pedirBytes` y no pasan por aquí).
- */
-export function esDescargaCacheable(url: string, metodo: string, contentType: string): boolean {
-  if (metodo !== 'GET') return false
-  if (!/text\/html|application\/xhtml|text\/plain/i.test(contentType)) return false
-  if (NO_ES_DOCUMENTO.test(url)) return false
+export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType: string): PoliticaCopia {
+  if (!/text\/html|application\/xhtml|text\/plain|json/i.test(contentType)) return 'ninguna'
+  if (metodo === 'POST' || NO_ES_DOCUMENTO.test(url)) return 'busqueda'
   const ruta = url.split(/[?#]/)[0]!
-  return ES_DOCUMENTO.test(ruta) || /norma\.php\?i=\d+/i.test(url) || /\/compilacion\/docs\//i.test(url)
+  const esDocumento = ES_DOCUMENTO.test(ruta) || /norma\.php\?i=\d+/i.test(url) || /\/compilacion\/docs\//i.test(url)
+  return esDocumento ? 'documento' : 'busqueda'
 }
 
 /**

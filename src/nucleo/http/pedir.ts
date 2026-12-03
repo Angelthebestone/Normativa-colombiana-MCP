@@ -1,6 +1,7 @@
 import {
   cabecerasCondicionales,
-  esDescargaCacheable,
+  politicaDeCopia,
+  TTL_BUSQUEDA_MS,
   identidadDeNorma,
   ttlDeNorma,
   type Copia,
@@ -54,7 +55,8 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
     // La copia se mira antes que el breaker: si el texto ya está y sigue fresco,
     // no hay motivo para hablar con nadie.
-    const copia = esGet ? obtenerCopia(url) : null
+    const clave = esGet ? url : `${url} ${cuerpo}`
+    const copia = obtenerCopia(clave)
     const desdeCopia = (c: Copia, degradada: boolean, revalidada: boolean): Respuesta => {
       anotarCopia()
       return {
@@ -89,7 +91,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
       throw errorDegradado(host, est.reintentaEnMs!, est.causa!)
     }
 
-    const condicionales = copia ? cabecerasCondicionales(copia) : {}
+    const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}
     let r: Cruda
     try {
       r = await conReintento(
@@ -110,7 +112,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
       restablecer(host)
       anotarRed(0)
       const fecha = Date.now()
-      refrescarCopia(url, fecha, fecha + ttlDe(url, copia.cuerpo, fecha, opciones.ttlMs))
+      refrescarCopia(clave, fecha, fecha + ttlDe(url, copia.cuerpo, fecha, opciones.ttlMs))
       return desdeCopia({ ...copia, fecha }, false, true)
     }
 
@@ -143,16 +145,12 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
     // Solo se guardan documentos: congelar una búsqueda escondería lo que se
     // publique después.
-    if (esGet && esDescargaCacheable(url, 'GET', r.contentType)) {
+    const politica = politicaDeCopia(url, esGet ? 'GET' : 'POST', r.contentType)
+    if (politica !== 'ninguna' && r.status === 200) {
       const fecha = Date.now()
       if (copia && copia.cuerpo !== texto) resp.cambio = true
-      guardarCopia(url, {
-        cuerpo: texto,
-        status: r.status,
-        cabeceras: r.cabeceras,
-        fecha,
-        vence: fecha + ttlDe(url, texto, fecha, opciones.ttlMs),
-      })
+      const ttl = politica === 'busqueda' ? TTL_BUSQUEDA_MS : ttlDe(url, texto, fecha, opciones.ttlMs)
+      guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
     }
     return resp
   }

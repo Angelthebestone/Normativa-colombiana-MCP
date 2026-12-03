@@ -15,8 +15,7 @@ import { crearCopias } from './cache/copias.ts'
 import { crearDisco } from './cache/disco.ts'
 import { crearMemoria } from './cache/memoria.ts'
 
-export { cabecerasCondicionales, esDescargaCacheable } from './cache/copias.ts'
-export { TTL_BUSQUEDA_MS } from './cache/memoria.ts'
+export { cabecerasCondicionales, politicaDeCopia, TTL_BUSQUEDA_MS } from './cache/copias.ts'
 export type { Copia } from './cache/tipos.ts'
 export { claseDeNorma, identidadDeNorma, ttlDeNorma, type ClaseNorma, type Identidad } from './cache/ttl.ts'
 
