@@ -5,21 +5,11 @@ import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/alcance.ts'
-import * as consultarJerarquia from './herramientas/consultar_jerarquia.ts'
-import * as analizarConflicto from './herramientas/analizar_conflicto.ts'
-import * as cambiosDesde from './herramientas/cambios_desde.ts'
-import * as compararArticulos from './herramientas/comparar_articulos.ts'
-import * as expedientes from './herramientas/expedientes.ts'
-import * as consultarPerfil from './herramientas/consultar_perfil.ts'
 import * as consultarVigencia from './herramientas/consultar_vigencia.ts'
 import * as historialNorma from './herramientas/historial_norma.ts'
-import * as buscarUnificado from './herramientas/buscar_unificado.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial.ts'
 import * as lineaJurisprudencial from './herramientas/linea_jurisprudencial.ts'
 import * as buscarNormas from './herramientas/buscar_normas.ts'
-import * as buscarPorTema from './herramientas/buscar_por_tema.ts'
-import * as listarCatalogos from './herramientas/listar_catalogos.ts'
-import * as explicarRelacionTema from './herramientas/explicar_relacion_tema.ts'
 import * as buscarNormativaAnh from './herramientas/buscar_normativa_anh.ts'
 import * as buscarNormativaUpme from './herramientas/buscar_normativa_upme.ts'
 import * as buscarResolucionesCreg from './herramientas/buscar_resoluciones_creg.ts'
@@ -31,7 +21,6 @@ import * as buscarEnSuin from './herramientas/buscar_en_suin.ts'
 import * as resolverCita from './herramientas/resolver_cita.ts'
 import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado.ts'
 import * as buscarNormativaSectorial from './herramientas/buscar_normativa_sectorial.ts'
-import * as describirFuentes from './herramientas/describir_fuentes.ts'
 import * as obtenerDocumento from './herramientas/obtener_documento.ts'
 import { redResumen, VERSION } from './nucleo/http.ts'
 import { avisoVersion, iniciarAvisoVersion } from './nucleo/actualizacion.ts'
@@ -122,10 +111,6 @@ registrarHerramienta('resolver_cita', resolverCita)
 
 registrarHerramienta('buscar_normas', buscarNormas)
 
-registrarHerramienta('buscar_por_tema', buscarPorTema)
-
-registrarHerramienta('listar_catalogos', listarCatalogos)
-
 registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
 
 registrarHerramienta('buscar_normativa_tributaria', buscarNormativaTributaria)
@@ -135,8 +120,6 @@ registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprem
 registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
 
 registrarHerramienta('buscar_en_suin', buscarEnSuin)
-
-registrarHerramienta('explicar_relacion_tema', explicarRelacionTema)
 
 // Las cuatro de este corte van registradas aquí, en el mismo orden en que
 // estaban en línea: `tools/list` se sirve en orden de registro y cambiarlo
@@ -150,8 +133,6 @@ registrarHerramienta('listar_normativa_ambiental_anla', listarNormativaAmbiental
 
 registrarHerramienta('buscar_normativa_sectorial', buscarNormativaSectorial)
 
-
-registrarHerramienta('describir_fuentes', describirFuentes)
 
 // --- herramientas V2 (módulos de la Ola 1) -------------------------------
 
@@ -183,19 +164,11 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
   )
 }
 
-registrarHerramienta('consultar_por_jerarquia', consultarJerarquia)
-registrarHerramienta('analizar_conflicto', analizarConflicto)
-registrarHerramienta('cambios_desde', cambiosDesde)
-registrarHerramienta('comparar_articulos', compararArticulos)
-registrarHerramienta('consultar_perfil', consultarPerfil)
 registrarHerramienta('consultar_vigencia', consultarVigencia)
 registrarHerramienta('historial_norma', historialNorma)
-registrarHerramienta('buscar_unificado', buscarUnificado)
 registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 registrarHerramienta('obtener_documento', obtenerDocumento)
-registrarHerramienta('expediente', expedientes)
-
 // --- prompts (aparecen como comandos en Claude Desktop) ------------------
 
 

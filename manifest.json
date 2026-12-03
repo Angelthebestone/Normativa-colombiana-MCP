@@ -51,14 +51,6 @@
       "description": "Busca leyes, decretos, resoluciones, conceptos y sentencias del sector público colombiano."
     },
     {
-      "name": "buscar_por_tema",
-      "description": "Consulta temática oficial: devuelve tema, subtema y las normas, sentencias y conceptos asociados (hasta 8 por fila)."
-    },
-    {
-      "name": "listar_catalogos",
-      "description": "Valores válidos para los filtros de buscar_normas: tipos de documento, años, entidades y temas, más los subtemas de un tema (subtemas con tema_id), los conceptos de Función Pública (conceptos_fp con numero/anio) y el listado curado del DAFP (normas_fp)."
-    },
-    {
       "name": "buscar_jurisprudencia",
       "description": "Sentencias y autos de la relatoría de la Corte Constitucional (44.839 providencias, con fallos de 2026 publicados el mismo año)."
     },
@@ -77,10 +69,6 @@
     {
       "name": "buscar_en_suin",
       "description": "Busca en el índice del buscador de SUIN-Juriscol (MinJusticia, unos 103.000 documentos hasta 2026) por tipo, número, año, título, epígrafe, materia, sector o entidad."
-    },
-    {
-      "name": "explicar_relacion_tema",
-      "description": "Devuelve el \"restrictor\": el extracto que explica por qué esa norma es pertinente para ESE subtema en concreto."
     },
     {
       "name": "buscar_normativa_anh",
@@ -103,40 +91,12 @@
       "description": "Actos administrativos —resoluciones, circulares, acuerdos— de los reguladores y ministerios sectoriales que el Gestor Normativo NO cataloga; elige cuál en `entidad`."
     },
     {
-      "name": "describir_fuentes",
-      "description": "Declara el alcance real: qué fuente responde cada pregunta, qué NO está cubierto y con qué fecha se generaron los índices que viajan empaquetados."
-    },
-    {
-      "name": "consultar_por_jerarquia",
-      "description": "Busca normativa colombiana de UN nivel de autoridad y explica su carácter: vinculante, orientador o informativo."
-    },
-    {
-      "name": "analizar_conflicto",
-      "description": "Reúne para dos normas la EVIDENCIA de un posible conflicto."
-    },
-    {
-      "name": "cambios_desde",
-      "description": "Resume los cambios (modificación, derogación, adición) que el Gestor anota sobre LAS NORMAS QUE SE LISTAN: por norma, la acción, la norma modificadora, el artículo y la nota literal."
-    },
-    {
-      "name": "comparar_articulos",
-      "description": "Compara el texto de un artículo entre dos normas y marca lo añadido y lo eliminado."
-    },
-    {
-      "name": "consultar_perfil",
-      "description": "Ejecuta la consulta en la ÚNICA fuente que fija cada perfil sectorial: laboral → Gestor Normativo, tributario → DIAN, ambiental → ANLA, contratación estatal → Consejo de Estado, energía → CREG (solo el año en curso)."
-    },
-    {
       "name": "consultar_vigencia",
       "description": "Devuelve el estado de vigencia de una ley o un decreto tal como lo publica la ficha de SUIN: \"Vigente\", \"Derogado\", \"Vigencia en Estudio\", \"Compilado\" u otro."
     },
     {
       "name": "historial_norma",
       "description": "Devuelve la cadena de reformas que el Gestor anota sobre una norma: qué norma la modificó, adicionó, derogó, sustituyó.."
-    },
-    {
-      "name": "buscar_unificado",
-      "description": "Busca en paralelo en Gestor Normativo, Corte Constitucional, SUIN-Juriscol y DIAN, y agrega los resultados con su fuente y su enlace."
     },
     {
       "name": "linea_jurisprudencial",
@@ -149,10 +109,6 @@
     {
       "name": "obtener_documento",
       "description": "Devuelve el texto (troceado, nunca entero) de una de las ocho fuentes con texto."
-    },
-    {
-      "name": "expediente",
-      "description": "Crea, agrega, lee o exporta un expediente para agrupar consultas, citas y observaciones de una investigación."
     }
   ],
   "prompts": [

@@ -36,5 +36,4 @@ export { COLECCIONES, type Coleccion, type RespuestaFichas } from './elasticsear
 export { fichasDe, esLaPedida, ficha, type Ficha, type EstadoFicha } from './ficha.ts'
 export { buscar, consultaBusqueda, resultadosDe, type ResultadoSuin } from './buscador.ts'
 export { documento, documentoDe, type Afectacion, type DocumentoSuin } from './documento.ts'
-export { coberturaIndice, buscarEnIndice } from './indice.ts'
 export { buscarEnSuin } from './busqueda.ts'

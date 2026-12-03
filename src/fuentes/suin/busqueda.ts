@@ -1,5 +1,4 @@
 import { buscar, type ResultadoSuin } from './buscador.ts'
-import { buscarEnIndice } from './indice.ts'
 
 /**
  * Búsqueda por texto que primero prueba el índice de leyes empaquetado y, si
@@ -21,15 +20,6 @@ export async function buscarEnSuin(
   const aplicados: string[] = []
   const notas: string[] = []
 
-  const delIndice = buscarEnIndice(opts.texto, opts.limite ?? 15)
-  if (delIndice.items.length) {
-    aplicados.push('índice de leyes empaquetado')
-    return { total: delIndice.total, items: delIndice.items, aplicados }
-  }
-
-  // El índice solo cubre un subconjunto (leyes del sitemap de leyes). Antes de
-  // concluir "no existe", se consulta el buscador del portal: es OTRO índice y
-  // normaliza tildes y derivación.
   const vivo = await (deps.buscar ?? buscar)({
     texto: opts.texto,
     ...(opts.vigencia ? { vigencia: opts.vigencia } : {}),
@@ -40,7 +30,6 @@ export async function buscarEnSuin(
   aplicados.push('buscador del portal')
   if (vivo.items.length) {
     notas.push(
-      'El índice empaquetado no cubría el término; se consultó el buscador del portal, que normaliza tildes y derivación.',
     )
   } else {
     notas.push(

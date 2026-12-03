@@ -4,10 +4,9 @@ import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
-import { conPrefijo, idOnombre } from '../nucleo/catalogos.ts'
+import { idOnombre } from '../nucleo/catalogos.ts'
 import { NO_EN_GESTOR, normalizarEntidad } from '../nucleo/entidades.ts'
-import { temaDelIndice } from '../nucleo/indice.ts'
-import { normalizarRotulo, sinTildes } from '../nucleo/parse/texto.ts'
+import { sinTildes } from '../nucleo/parse/texto.ts'
 import { vacio } from '../nucleo/vacio.ts'
 import * as gestor from '../fuentes/gestor/index.ts'
 
@@ -62,30 +61,7 @@ export async function buscarConRefuerzo(
   deps: { buscar?: typeof gestor.buscar; subtemaPorNombre?: typeof gestor.subtemaPorNombre } = {},
 ): Promise<{ r: Awaited<ReturnType<typeof gestor.buscar>>; nota?: string }> {
   const buscar = deps.buscar ?? gestor.buscar
-  const r = await buscar(f)
-  if (!f.palabras || r.items.length >= 5 || f.subtema) return { r }
-  const par = temaDelIndice(f.palabras)
-  if (!par) return { r }
-  try {
-    const sub = await (deps.subtemaPorNombre ?? gestor.subtemaPorNombre)(par.t, par.s)
-    if (!sub) return { r }
-    const via = await buscar({ tipo: f.tipo, numero: f.numero, anio: f.anio, entidad: f.entidad, subtema: sub })
-    if (!via.items.length) return { r }
-    const vistos = new Set(r.items.map((i) => i.id))
-    const extra = via.items.filter((i) => !vistos.has(i.id))
-    r.items.push(...extra)
-    return {
-      r,
-      nota:
-        `La búsqueda por palabras solo halló ${r.total}. Se reconsultó con el subtema "${normalizarRotulo(par.s)}" ` +
-        `(id ${conPrefijo('sub', sub)}) del catálogo de búsqueda${extra.length ? ` y se añadieron ${extra.length} documentos` : ', que ya estaban entre los de palabras'}. Ese catálogo y el de ` +
-        `buscar_por_tema son taxonomías distintas del portal, así que allí estos documentos pueden aparecer ` +
-        `bajo otro tema.`,
-    }
-  } catch {
-    /* la vía temática es un refuerzo: si falla, quedan los de palabras */
-    return { r }
-  }
+  return { r: await buscar(f) }
 }
 
 export async function escribir({ palabras, tipo_documento, numero, anio, entidad, tema: temaCrudo, subtema: subtemaCrudo, limite }: Params): Promise<string> {
