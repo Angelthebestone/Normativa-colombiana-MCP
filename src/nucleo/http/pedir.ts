@@ -77,7 +77,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     if (est.degradado) {
       const d = degradarO()
       if (d) return d
-      throw errorDegradado(host, est.reintentaEnMs!, est.causa!)
+      throw errorDegradado(host, est)
     }
 
     const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}

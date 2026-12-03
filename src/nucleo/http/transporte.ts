@@ -104,6 +104,10 @@ async function transporteDe(url: string): Promise<{
   return { request, agent: agentePlano }
 }
 
+// La conexión TCP más lenta medida fue 0,74 s (curl a funcionpublica.gov.co, 2026-12-03);
+// lexis.minjusticia.gov.co no la acepta nunca desde esta red y antes costaba los 8 s enteros.
+const PLAZO_CONEXION_MS = 3_000
+
 const TOPE_INTERMEDIO = 16 * 1024
 const PLAZO_INTERMEDIO_MS = 10_000
 
@@ -197,6 +201,12 @@ async function pedirUnaVez(
       },
     )
     req.on('timeout', () => req.destroy(new Error(`tiempo de espera agotado tras ${timeout} ms`)))
+    req.on('socket', (socket) => {
+      if (!socket.connecting) return
+      const reloj = setTimeout(() => req.destroy(new Error(`no aceptó la conexión en ${PLAZO_CONEXION_MS} ms`)), PLAZO_CONEXION_MS)
+      socket.once('connect', () => clearTimeout(reloj))
+      socket.once('close', () => clearTimeout(reloj))
+    })
     req.on('error', reject)
     if (cuerpo !== undefined) req.write(cuerpo)
     req.end()

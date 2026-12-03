@@ -25,7 +25,7 @@ export function crearPedirBytes({
   ): Promise<{ status: number; datos: Buffer; contentType: string }> {
     const host = new URL(url).host
     const est = estadoDe(host)
-    if (est.degradado) throw errorDegradado(host, est.reintentaEnMs!, est.causa!)
+    if (est.degradado) throw errorDegradado(host, est)
     let r: Cruda
     try {
       r = await conReintento(url, () => crudo(url, timeout, accept, {}, TOPE_BINARIO))

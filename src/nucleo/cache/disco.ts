@@ -19,7 +19,7 @@ function avisar(accion: string, detalle: Record<string, string>): void {
 /** `ENOENT` es una consulta nueva, no un fallo: no se registra. */
 const noEsta = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'ENOENT'
 
-function directorio(): string | null {
+export function directorio(): string | null {
   const configurado = process.env['CACHE_DIR']?.trim()
   if (configurado) return APAGADA.test(configurado) ? null : configurado
   return delSistema()
