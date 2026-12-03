@@ -1,0 +1,19 @@
+/**
+ * Las llamadas que fijan el contrato del servidor. Corren en orden en UN proceso:
+ * las que leen una norma ya leída prueban que se sirve de la caché.
+ */
+export type Escenario = { readonly nombre: string; readonly herramienta: string; readonly argumentos: Record<string, unknown> }
+
+export const ESCENARIOS: ReadonlyArray<Escenario> = [
+  { nombre: 'creg-174-buscar', herramienta: 'buscar_normas', argumentos: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg' } },
+  { nombre: 'creg-174-leer', herramienta: 'leer_norma', argumentos: { cita: 'Resolución CREG 174 de 2021' } },
+  { nombre: 'creg-174-buscar-en-texto', herramienta: 'leer_norma', argumentos: { cita: 'Resolución CREG 174 de 2021', buscar: 'excedentes' } },
+  { nombre: 'ley-909-art-5', herramienta: 'leer_norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', articulo: '5' } },
+  { nombre: 'ley-909-historial', herramienta: 'leer_norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'historial' } },
+  { nombre: 'codigo-comercio-191', herramienta: 'leer_norma', argumentos: { cita: 'art. 191 del Código de Comercio' } },
+  { nombre: 'teletrabajo', herramienta: 'buscar_normas', argumentos: { palabras: 'teletrabajo' } },
+  { nombre: 'decreto-1625-2016', herramienta: 'buscar_normas', argumentos: { tipo: 'decreto', numero: '1625', anio: '2016' } },
+  { nombre: 'constitucional-tutela', herramienta: 'buscar_jurisprudencia', argumentos: { texto: 'teletrabajo', limite: 5 } },
+  { nombre: 'c-337-11-decision', herramienta: 'leer_providencia', argumentos: { cita: 'C-337/11', seccion: 'decision' } },
+  { nombre: 'diario-oficial-ley-909', herramienta: 'buscar_diario_oficial', argumentos: { tipo: 'ley', numero: '909', anio: '2004' } },
+]
