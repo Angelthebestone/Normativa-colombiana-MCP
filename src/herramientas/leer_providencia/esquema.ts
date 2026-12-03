@@ -1,15 +1,8 @@
 /**
- * Esquema de `leer_providencia`: lo que se publica en `tools/list` y la unión
- * por corte que decide qué combinación existe.
- *
- * El SDK no admite uniones en `inputSchema` y esto está medido sobre el bundle:
- * `registerTool` pasa el esquema por `normalizeObjectSchema`, que exige un
- * `ZodObject`, y con `z.discriminatedUnion(...)` —o con cualquier `ZodEffects`—
- * publica `{"type":"object","properties":{}}`, es decir, ningún parámetro. Por
- * eso `schema` es un objeto plano, que es lo que ve el cliente, y `porCorte` la
- * unión estricta que se aplica antes de salir a la red. Un campo que exista en
- * la unión y no aquí el SDK lo rechaza nombrando lo que sobra, así que el
- * desajuste entre las dos se ve en la primera llamada.
+ * Esquema de `leer_providencia`: lo que se publica en `tools/list` y la unión por corte que decide qué combinación
+ * existe. Medido sobre el bundle: `registerTool` exige un `ZodObject` en `normalizeObjectSchema` y con
+ * `z.discriminatedUnion` publica `{"type":"object","properties":{}}` (ningún parámetro), así que `schema` es un
+ * objeto plano y `porCorte` la unión estricta que se aplica antes de salir a la red.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
@@ -70,7 +63,7 @@ const RUTA = z
   .optional()
   .describe('constitucional y suprema: la ruta de la providencia. En suprema es obligatoria, junto con sala')
 
-/** Lo que publica `tools/list`: un objeto plano, con cada campo diciendo de qué corte es. */
+/** Lo que publica `tools/list`: objeto plano, con cada campo diciendo de qué corte es. */
 export const schema = estricto({
   corte: z.enum(['constitucional', 'suprema', 'consejo_estado']).describe('De qué corte es la providencia'),
   cita: CITA,

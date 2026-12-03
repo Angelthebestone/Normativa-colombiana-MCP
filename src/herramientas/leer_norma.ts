@@ -59,9 +59,8 @@ const fechaLarga = (iso: string): string => {
 }
 
 /**
- * La entrada en vigor diferida, si su cláusula la fija para después de hoy: se
- * traslada la cláusula literal y la fecha que resulta, nada más. Cuando la norma
- * entra por tramos se avisa solo del tramo pendiente.
+ * La entrada en vigor diferida, si su cláusula la fija para después de hoy: se traslada la cláusula literal y
+ * la fecha que resulta. Cuando la norma entra por tramos se avisa solo del tramo pendiente.
  */
 function avisoDeVacancia(c: Cargada): string {
   const v = vacanciaDe(c.lectura.texto, fechasDeFicha(c.lectura.ficha))
@@ -70,7 +69,7 @@ function avisoDeVacancia(c: Cargada): string {
   return v.tipo === 'aun_no_rige' ? aviso : `PARTE DE ESTA NORMA ${aviso}`
 }
 
-/** La identificación de la norma: lo que se muestra antes del texto. */
+/** Lo que se muestra antes del texto. */
 function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
   return [
     d.hallazgo?.titulo ?? c.lectura.titulo,

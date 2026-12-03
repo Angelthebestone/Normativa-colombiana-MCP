@@ -4,22 +4,16 @@ import { BUSCADOR, aProvidencia, pedirJson, type HitES } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
 /**
- * El backend de la relatoría rompe la búsqueda "flexible" cuando el término
- * trae varias palabras (antepone un aviso y devuelve 0). Reintentar con una
- * sola palabra significativa rescata resultados reales.
- *
- * La primera palabra del término suele ser la más genérica ("debido proceso
- * inspección de policía querella" → "debido" da 36.954, "querella" 987), así
- * que se prueban las palabras de menor a mayor frecuencia en la relatoría:
- * la más distintiva primero. Eso devuelve providencias que de verdad tratan
- * el asunto, no cualquier tutela que mencione la palabra común.
+ * El backend rompe la búsqueda «flexible» con varias palabras (aviso y 0 resultados): reintentar con una sola
+ * palabra significativa rescata resultados reales, y se prueban de menor a mayor frecuencia, la más distintiva
+ * primero.
  */
 function nucleosDelTermino(termino: string): string[] {
   const palabras = termino.split(' ').filter(Boolean)
   const utiles = palabras.filter((p) => !esStopword(p))
   const candidatas = [...new Set(utiles.length ? utiles : palabras)]
   if (candidatas.length <= 1) return []
-  // De menor a mayor frecuencia: la palabra más específica se prueba primero.
+  // La palabra más específica primero.
   return candidatas.sort((a, b) => FRECUENCIA.get(sinTildes(a).toLowerCase())! - FRECUENCIA.get(sinTildes(b).toLowerCase())!)
 }
 
@@ -52,9 +46,8 @@ async function consultar(
 
   const { json, avisoFlexible } = await pedirJson(`${BUSCADOR}?${p}`)
   const hits = Array.isArray(json) ? undefined : json?.data?.hits
-  // El aviso "flexible" es el canario del servidor: antepone HTML y devuelve
-  // hits vacíos. En ese caso el 0 NO es palabra final — se reintenta con las
-  // palabras del término, que rescatan resultados reales de la relatoría.
+  // El aviso "flexible" es el canario del servidor: antepone HTML y devuelve hits vacíos, así que el 0
+  // NO es palabra final: se reintenta con las palabras del término.
   if (hits && !avisoFlexible) {
     return {
       total: typeof hits.total?.value === 'number' ? hits.total.value : (hits.hits ?? []).length,
@@ -62,9 +55,7 @@ async function consultar(
       avisoFlexible,
     }
   }
-  // Sin bloque de resultados no hay nada que leer. Antes se tiraba un error
-  // que culpaba a un cambio de API; hoy el canario es el aviso "flexible":
-  // si está, el servidor sí respondió (con 0), y el vacío es legítimo.
+  // Sin bloque de resultados no hay nada que leer; con el aviso, el servidor sí respondió y el vacío es legítimo.
   if (!avisoFlexible && json === null) {
     throw new Error('La respuesta de la relatoría no trae el bloque de resultados esperado; la API pudo cambiar.')
   }
@@ -89,8 +80,8 @@ export async function buscar(opts: {
 
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-  // La API no filtra por tipo de providencia, así que se pide de más y se
-  // recorta aquí; sin esto, pedir 10 tutelas podía devolver 10 autos.
+  // La API no filtra por tipo, así que se pide de más y se recorta aquí; sin esto, pedir 10 tutelas
+  // podía devolver 10 autos.
   const maxprov = quiere ? Math.min(limite * 10, 300) : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov)

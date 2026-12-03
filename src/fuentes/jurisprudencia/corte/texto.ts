@@ -2,11 +2,7 @@ import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { rutaDeSentencia } from '../../../nucleo/citas/index.ts'
 import { BASE, pedir } from './relatoria.ts'
 
-/**
- * Texto completo de una providencia. Acepta `2024/T-099-24.htm`, la URL entera
- * o la cita corta `T-099/24`: obligar a copiar la ruta literal de una respuesta
- * previa era fricción gratuita, porque el resto del sistema cita en corto.
- */
+/** Acepta `2024/T-099-24.htm`, la URL entera o la cita corta `T-099/24`: el resto del sistema cita en corto. */
 export async function obtenerTexto(ruta: string): Promise<{ url: string; texto: string }> {
   const limpia = ruta.replace(/^https?:\/\/[^/]+\/relatoria\//i, '').replace(/^\/+/, '')
   if (!/^[\w./-]+\.html?$/i.test(limpia)) {
@@ -16,8 +12,8 @@ export async function obtenerTexto(ruta: string): Promise<{ url: string; texto: 
   }
   const url = `${BASE}/${limpia}`
   const html = await pedir(url)
-  // Una ruta inexistente no da 404: devuelve el armazón de la SPA en Angular.
-  // Confundir eso con "documento vacío" haría creer que la sentencia no dice nada.
+  // Una ruta inexistente no da 404: devuelve el armazón de la SPA en Angular. Confundirlo con
+  // "documento vacío" haría creer que la sentencia no dice nada.
   if (html.includes('data-beasties-container') || /<title>\s*CORTE CONSTITUCIONAL DE COLOMBIA/i.test(html)) {
     throw new NoExisteProvidencia(limpia)
   }

@@ -19,7 +19,7 @@ export type SeccionAnla = keyof typeof SECCIONES
 export type EntradaAnla = {
   titulo: string
   cita: string
-  // Cita del resumen con mismo tipo/año y distinto número cuando desmiente al título (ej. Ley 2585 vs 2577).
+  // Cita del resumen con mismo tipo/año y distinto número cuando desmiente al título (Ley 2585 vs 2577).
   desmentida: string
   resumen: string
   url: string
@@ -40,7 +40,7 @@ export async function listar(
   if (r.status !== 200) throw new Error(`Eureka (ANLA) respondió ${r.status}.`)
 
   const $ = cargar(r.cuerpo)
-  // Dos plantillas Joomla: blog (div.article) y etiquetas (ul.com-tags-tag__category > li).
+// Dos plantillas Joomla: blog (div.article) y etiquetas (ul.com-tags-tag__category > li).
   const articulos = $('div.article, [itemprop=blogPost], ul.com-tags-tag__category > li')
   if (!articulos.length) {
     throw new CanarioError(
@@ -87,7 +87,7 @@ export async function listar(
     })
   })
 
-  // El salto ?start=N varía por plantilla (10 blog, 20 etiquetas); se lee el siguiente enlace mayor.
+  // El salto ?start=N varía por plantilla (10 blog, 20 etiquetas); se toma el siguiente enlace mayor.
   const siguiente =
     $('a[href*="start="]')
       .map((_, a) => Number(new URL($(a).attr('href') ?? '', BASE).searchParams.get('start')))

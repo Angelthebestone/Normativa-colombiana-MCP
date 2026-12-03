@@ -20,17 +20,14 @@ import { INSTRUCCIONES } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
 
 
-/** Toda respuesta sale fechada y con el descargo: es la fuente lo que la hace útil. */
+/** Toda respuesta sale fechada y con el descargo. */
 const txt = (s: string) => ({
   content: [{ type: 'text' as const, text: `${s}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}` }],
 })
 
-// --- servidor ------------------------------------------------------------
-
 /**
- * FUENTES ya se validó en `arranque.ts`, el primer import. Lo que el operador
- * apagó se dice en las instrucciones: sin esto, el modelo lee arriba que existe
- * buscar_jurisprudencia y la busca en una lista que no la trae.
+ * FUENTES ya se validó en `arranque.ts`, el primer import. Lo apagado se dice en las instrucciones: si no, el
+ * modelo lee arriba que existe buscar_jurisprudencia y la busca en una lista que no la trae.
  */
 const off = apagadas()
 const server = new McpServer(
@@ -45,26 +42,12 @@ const server = new McpServer(
 )
 
 /**
- * Una línea JSON por llamada, SIEMPRE a stderr: stdout es el canal JSON-RPC y
- * escribir ahí rompe el protocolo. Los clientes MCP guardan el stderr del
- * servidor en su log, así que esto es lo único que permite saber después qué
- * herramienta se usa, cuánto tarda y cuál falla —el servidor no emitía nada, y
- * un fallo contra un portal era indistinguible de una consulta sin resultados.
+ * Una línea JSON por llamada, SIEMPRE a stderr: stdout es el canal JSON-RPC y escribir ahí rompe el protocolo. Los
+ * clientes guardan el stderr, así que es lo único que permite saber después qué herramienta se usó, cuánto tardó y
+ * cuál falló. Se envuelve `registerTool` una vez y ahí mismo se omiten las herramientas de fuentes apagadas.
  *
- * Se envuelve `registerTool` una vez en lugar de tocar cada handler. Y
- * aquí mismo se omite la herramienta de una fuente que el operador apagó
- * (FUENTES): una sola puerta, en vez de un `if` delante de cada registro.
- *
- * ponytail: sin muestreo ni niveles; una línea por llamada es despreciable
- * cuando cada llamada cuesta una petición de red. Si algún día molesta, se
- * apaga por variable de entorno, no se filtra por nivel.
- *
- * ponytail: los tres `as never` de aquí abajo se quedan y son deliberados.
- * `registerTool` del SDK es genérico sobre el `inputSchema` e infiere de él el
- * tipo del handler; este envoltorio es justamente el sitio donde el esquema aún
- * no se conoce, así que la inferencia no tiene de dónde tirar. Son tres, en un
- * único punto, y no crecen al añadir herramientas. El salto siguiente, si
- * alguna vez compensa, es hacer genérica esta función sobre el shape de zod.
+ * Los tres `as never` son deliberados: `registerTool` infiere el handler de su `inputSchema` y aquí el esquema aún
+ * no se conoce.
  */
 type Registrar = typeof server.registerTool
 const registrarOriginal = server.registerTool.bind(server) as Registrar
@@ -94,7 +77,6 @@ server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown
 
 // El formato común (fecha, descargo, aviso de versión, logging) lo pone `txt`;
 // cada módulo solo exporta título, descripción, anotaciones, esquema y el texto puro.
-// `ANOTACIONES` es obligatorio: que falte en un módulo es un error de tipos.
 type HerramientaV2<S extends z.ZodTypeAny> = {
   TITULO: string
   DESCRIPCION: string
@@ -107,8 +89,7 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
   return server.registerTool(
     nombre,
     { title: m.TITULO, description: m.DESCRIPCION, annotations: m.ANOTACIONES, inputSchema: m.schema },
-    // ponytail: el `as never` del final es el mismo caso que en el gancho de arriba —`registerTool`
-    // infiere el handler del `inputSchema`, y aquí el shape llega en una variable—.
+// Mismo caso de `as never` que en el gancho: el shape del esquema llega en una variable.
     (async (p: z.infer<S>) => txt(await m.escribir(p))) as never,
   )
 }

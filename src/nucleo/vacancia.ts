@@ -1,20 +1,10 @@
 /**
- * ¿La norma ya empezó a regir? Solo la entrada en vigor diferida, que es la que
- * se cobra caro si se ignora: «regirá seis (6) meses después de su promulgación»
- * (Ley 1801 de 2016), «entrará en vigor el 01 de julio de 2025» (Ley 2381).
+ * ¿Ya empezó a regir? Solo la entrada en vigor diferida, que se cobra cara si se ignora («regirá seis meses después
+ * de su promulgación»). NADA AFIRMA VIGENCIA: `rige` significa «su cláusula ya se cumplió», no «está vigente».
  *
- * NADA AFIRMA VIGENCIA. Se calcula la fecha que fija la propia cláusula y, si aún
- * no llegó, se cita la cláusula literal; si el texto no permite calcularla
- * (condicionada, plazo sin fecha de publicación) se declara `no_consta` y no se
- * avisa. `rige` significa «su cláusula ya se cumplió», no «está vigente»: eso
- * otro lo deciden la ficha, la derogatoria y el control constitucional.
- *
- * Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: la cláusula no es el
- * último artículo por regla (en la Ley 2381 el 95 es «Derogatorias»), una norma
- * puede entrar por tramos, y se reconoce por su título («Vigencia», «Vigencias y
- * derogatorias»…) o por una fórmula que toma la propia norma como sujeto: «el
- * presente artículo entrará en vigencia…» no es la cláusula de la ley, y «perderá
- * vigencia el …» fija un vencimiento, no una entrada en vigor.
+ * Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: la cláusula no es el último artículo (en la Ley 2381 el
+ * 95 es «Derogatorias»), una norma puede entrar por tramos y vale un título o una fórmula con la norma como sujeto:
+ * «el presente artículo entrará en vigencia…» no es la de la ley, y «perderá vigencia el …» fija un final.
  */
 import { segmentar } from './documento.ts'
 import { fechaBogota } from './fecha.ts'
@@ -82,8 +72,7 @@ const isoCanonico = (s: string | undefined): string | undefined => {
 }
 
 const RE_MES = /\bde\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g
-// El día a renglón antes del mes («El 01 de julio»), la palabra entre paréntesis
-// («el dos (2) de julio») o el ordinal del portal («el 1o. de abril»).
+// La palabra entre paréntesis («el dos (2) de julio») o el ordinal del portal («el 1o. de abril»).
 const RE_DIA = /((?:\d{1,2}\s*[°ºo]?\.?)|(?:[a-z]+(?:\s+y\s+[a-z]+)?(?:\s*\(\s*\d{1,2}\s*\))?))[^a-z0-9]*$/
 
 /** El año que sigue al mes: en dígitos o en letras («dos mil catorce (2014)»). */
@@ -140,7 +129,6 @@ const sumarDias = (base: string, dias: number): string => {
   return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10)
 }
 
-/** La fecha de publicación y la de expedición que trae la ficha, si las trae. */
 export function fechasDeFicha(ficha: ReadonlyArray<string>): { publicacion?: string; expedicion?: string } {
   const valor = (campo: RegExp): string | undefined =>
     fechaEn(ficha.find((l) => campo.test(l))?.replace(campo, '') ?? '')?.iso ?? undefined
@@ -149,11 +137,9 @@ export function fechasDeFicha(ficha: ReadonlyArray<string>): { publicacion?: str
   return { ...(publicacion ? { publicacion } : {}), ...(expedicion ? { expedicion } : {}) }
 }
 
-// --- cláusulas de entrada en vigor
-
 const VERBO = String.raw`(?:rige|rigen|regir(?:a|an|e|en|ia|ian)?|entrar(?:a|an|on)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|entra(?:n)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|(?:empezar|comenzar|principiar)(?:a|an|o|on)?\s+a\s+regir)`
 const RE_VERBO = new RegExp(String.raw`\b${VERBO}\b`, 'gi')
-/** La entrada en vigor dicha en prosa, sin título: el sujeto tiene que ser la norma misma y empezar oración. */
+/** Prosa sin título: el sujeto tiene que ser la norma misma y empezar oración. */
 const RE_PROPIA = new RegExp(
   String.raw`(?:^|[\n.;:”"'’]\s*)(?:la\s+presente\s+ley|esta\s+ley|el\s+presente\s+codigo|el\s+presente\s+decreto|el\s+presente\s+acto\s+legislativo|el\s+presente\s+estatuto|la\s+presente\s+resolucion|el\s+presente\s+acuerdo|la\s+presente\s+ordenanza|el\s+presente\s+reglamento)\s[^.;:]{0,140}?\b${VERBO}\b`,
   'i',
@@ -172,21 +158,21 @@ type Clausula =
   | { readonly tipo: 'relativa'; readonly plazo: number; readonly unidad: 'meses' | 'dias'; readonly ancla: string }
 type Detectada = { readonly clausula: Clausula; readonly literal: string }
 
-/** La determinación que el texto pone primero después del verbo, con su cita literal. */
+/** La determinación que el texto pone primero tras el verbo, con su cita literal. */
 function clausulasDe(texto: string, plano: string): Detectada[] {
   const salida: Detectada[] = []
   for (const v of plano.matchAll(RE_VERBO)) {
     const ini = v.index
     if (ini === undefined || /\bse\s+$/i.test(plano.slice(Math.max(0, ini - 3), ini))) continue
     const tras = ini + v[0].length
-    // Los 280 caracteres que siguen al verbo cubren la determinación más lejana
-    // medida («rige a partir del primero (1) de noviembre de 2023», con el
-    // nombre del impuesto delante, ~230).
+    // 280 caracteres cubren la determinación más lejana medida («rige a partir del primero (1) de
+    // noviembre de 2023», con el nombre del impuesto delante, ~230).
     const ventana = plano.slice(tras, tras + 280)
     const rel = RE_RELATIVA.exec(ventana)
     const inm = RE_INMEDIATA.exec(ventana)
     const fec = fechaEn(ventana)
-    // Gana lo que el texto pone primero: en «rige desde su publicación, salvo el artículo 5, que rige desde el 1 de enero de 2026» cada verbo se queda con lo suyo.
+    // Gana lo que el texto pone primero: en «rige desde su publicación, salvo el artículo 5, que
+    // rige desde el 1 de enero de 2026» cada verbo se queda con lo suyo.
     const opciones: Array<{ pos: number; fin: number; clausula: Clausula }> = []
     if (rel?.index !== undefined) {
       const n = Number(rel[1] ?? rel[2] ?? '') || numeroEnLetras(rel[3] ?? '') || Number(rel[4] ?? '')
@@ -211,7 +197,6 @@ function clausulasDe(texto: string, plano: string): Detectada[] {
   return salida
 }
 
-/** El título de un artículo («Vigencia», «Vigencias y derogatorias»…) o nada. */
 function esDeVigencia(texto: string): boolean {
   const t = sinTildes(/[.:]\s+([^.\n]{1,90})/.exec(texto.slice(0, 200))?.[1] ?? '').toLowerCase().trim()
   return (
@@ -240,7 +225,7 @@ function evaluar(d: Detectada, anclas: Anclas, hoy: string): Evaluada {
   return desde > hoy ? { estado: 'pendiente', desde, literal: d.literal } : { estado: 'cumplida' }
 }
 
-/** La nota con la que algunas normas cierran y que sí trae la fecha de publicación. */
+/** Estas notas cierran algunas normas y sí traen la fecha de publicación. */
 function fechaEnNota(texto: string): string | undefined {
   const m = /nota:\s*publicad[oa]\s+en\s+el\s+diario\s+oficial[^\n]{0,140}/i.exec(sinTildes(texto))
   return m?.[0] ? (fechaEn(m[0])?.iso ?? undefined) : undefined

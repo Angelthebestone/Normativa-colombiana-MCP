@@ -1,32 +1,7 @@
-// --- secciones de una providencia ----------------------------------------
-
 /**
- * Una providencia no es un texto plano: es la mayoría, y después los votos
- * particulares de quienes no la comparten. Devolver un pasaje sin decir de cuál
- * de las dos sale es la vía directa a atribuirle a la Corte lo que dijo un
- * magistrado a título propio, y ese error no se ve: el texto es auténtico.
- *
- * Ocurrió, medido: en la SU-371/21, `buscar_en_texto: "instigar"` devuelve tres
- * pasajes, uno en las consideraciones (car. 142.092) y dos en la aclaración de
- * voto de la magistrada Ortiz Delgado (155.175 y 157.770), sin distinguirlos.
- * Se citaron los de la aclaración como doctrina de la Sala Plena.
- *
- * El encabezado tiene que ocupar su propio renglón y estar en mayúsculas. Sin
- * las dos condiciones, "Decisión frente a la cual presentó recurso…" —prosa a
- * mitad de la sentencia— pasaba por el encabezado de la decisión y devolvía el
- * trozo equivocado, que es el peor resultado posible: parece la respuesta.
- *
- * Los encabezados de voto se parten por renglones con frecuencia
- * ("ACLARACIÓN\nDE VOTO DEL MAGISTRADO", SU-371/21 car. 146.769), así que el
- * salto va contemplado dentro del patrón.
- *
- * Los mismos patrones sirven a la Corte Suprema y al Consejo de Estado, medido
- * el 2026-09-24 sobre doce providencias reales: el Consejo usa "II.
- * ANTECEDENTES", "V. CONSIDERACIONES", "FALLA"/"RESUELVE" y "ACLARACIÓN DE VOTO
- * DEL MAGISTRADO …" como la Corte; la Suprema escribe a veces el encabezado con
- * dos puntos ("RESUELVE:", "ANTECEDENTES Y CONSIDERACIONES:", casación penal
- * 22186 de 2004) o con apellido ("ANTECEDENTES RELEVANTES", ATP284-2021), y por
- * eso el cierre admite los dos puntos y el de antecedentes un resto de renglón.
+ * Un encabezado ocupa su propio renglón y va en mayúsculas: sin eso, prosa como «Decisión frente a la cual
+ * presentó recurso…» pasaba por encabezado de la decisión. La Suprema escribe además «RESUELVE:» y «ANTECEDENTES
+ * RELEVANTES» (medido el 2026-09-24 sobre doce providencias), y los encabezados de voto se parten por renglones.
  */
 export const SECCIONES = {
   antecedentes: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}(?=\n)/,
@@ -38,22 +13,13 @@ export const SECCIONES = {
 
 export type NombreSeccion = keyof typeof SECCIONES
 
-/**
- * Claves del mapa, en el orden en que se leen: las de SECCIONES más las dos que
- * no nacen de un encabezado. Va como lista de ejecución porque la publica el
- * esquema de `leer_providencia` como enum, y dos copias se separarían.
- */
+/** Publica el enum de `leer_providencia`: una sola lista, no dos copias. */
 export const CLAVES_TRAMO = ['encabezado', 'antecedentes', 'consideraciones', 'decision', 'salvamentos', 'aclaraciones', 'notas'] as const
 
 export type ClaveTramo = (typeof CLAVES_TRAMO)[number]
 
-/**
- * Rótulo que ve quien lee la respuesta. "consideraciones de la mayoría" y no
- * "consideraciones" a secas: el punto de todo esto es que se note de quién es
- * lo que se está leyendo.
- */
-// Los dos `satisfies` obligan a lo mismo por los dos lados: cada clave tiene su
-// rótulo y toda sección con encabezado está en la lista de arriba.
+/** Rótulo visible: "de la mayoría" y no a secas, para que se note de quién es lo que se lee. */
+// Los dos `satisfies` exigen rótulo por clave y que toda sección con encabezado esté arriba.
 export const ROTULO_SECCION = {
   encabezado: 'encabezado de la relatoría (tema y síntesis)',
   antecedentes: 'antecedentes',
@@ -64,12 +30,7 @@ export const ROTULO_SECCION = {
   notas: 'notas al pie',
 } as const satisfies Record<ClaveTramo, string> & Record<NombreSeccion, string>
 
-/**
- * Lo que precede al primer encabezado. En la Corte Constitucional es el bloque
- * que añade su relatoría (tema y síntesis); en la Suprema y el Consejo de Estado
- * no hay relatoría delante, es la identificación del proceso y de las partes, y
- * llamarlo "síntesis de la relatoría" sería rotularlo mal.
- */
+/** Precede al primer encabezado; en la Suprema y el Consejo no hay relatoría, solo partes y proceso. */
 export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
 export type Tramo = { clave: ClaveTramo; etiqueta: string; quien: string; desde: number; hasta: number }
@@ -77,11 +38,7 @@ export type Tramo = { clave: ClaveTramo; etiqueta: string; quien: string; desde:
 const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*(?:\s+(?:Y|E)\s+[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*)*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
 
-/**
- * Quién suscribe el voto. Degrada a cadena vacía sin romper nada: saber que un
- * pasaje es de un voto particular ya evita el error de atribución; el nombre es
- * precisión añadida, no el requisito.
- */
+/** Degrada a cadena vacía a propósito: el nombre es precisión añadida, no el requisito. */
 function firmanteDelVoto(texto: string, desde: number): string {
   const cola = texto.slice(desde, desde + 400)
   const m = cola.match(/\b(?:DE\s+LA[S]?\s+MAGISTRAD[AO][S]?|DE\s+LOS\s+MAGISTRADOS|DEL\s+MAGISTRAD[AO])\b/i)
@@ -91,14 +48,12 @@ function firmanteDelVoto(texto: string, desde: number): string {
   if (corte >= 0) resto = resto.slice(0, corte)
   const lineas: string[] = []
   for (const linea of resto.split('\n').map((x) => x.trim())) {
-    // Un voto conjunto separa los nombres con "Y" y un renglón en blanco
-    // (SU-020/22): parar en el blanco perdía al segundo firmante.
+    // Un voto conjunto separa los nombres con "Y" y un renglón en blanco (SU-020/22).
     if (!linea) {
       if (lineas.length && !/\s(?:Y|E)$/i.test(lineas.at(-1)!)) break
       continue
     }
-    // Los nombres van en versal. El primer renglón con minúscula ya es otra
-    // cosa: el tema de la relatoría o la prosa del voto.
+    // El primer renglón con minúscula ya es otra cosa (tema de la relatoría o prosa).
     if (/[a-záéíóúñü]/.test(linea)) break
     lineas.push(linea)
   }
@@ -106,14 +61,8 @@ function firmanteDelVoto(texto: string, desde: number): string {
   return nombre.length >= 6 && nombre.length <= 90 && NOMBRE_FIRMANTE.test(nombre) ? nombre : ''
 }
 
-/**
- * La forma de la Corte Suprema: el nombre en versal en el renglón siguiente al
- * encabezado y "Magistrado …" debajo ("ACLARACIÓN DE VOTO\n\nFERNANDO CASTILLO
- * CADENA\n\nMagistrado ponente", SL4068-2022). Se exigen las dos cosas: sin el
- * "Magistrado" debajo, el renglón en versal puede ser una parte o un radicado.
- */
+/** Forma de la Suprema: versal y "Magistrado" debajo; sin este último, el versal puede ser una parte. */
 function firmanteBajoElEncabezado(cola: string): string {
-  // [0] es el encabezado del voto; [1], el nombre; [2], "Magistrado …".
   const renglones = cola
     .split('\n')
     .map((x) => x.trim())
@@ -124,13 +73,7 @@ function firmanteBajoElEncabezado(cola: string): string {
     : ''
 }
 
-/**
- * Dónde empieza el aparato de notas al pie. Es el último "[1]" a renglón propio
- * del último 40 % del documento, y solo si le siguen al menos cinco llamadas
- * más: sin las dos condiciones, un "[1]" de referencia dentro del cuerpo se
- * llevaría media providencia. En la T-015/22 son 34.436 caracteres que hoy
- * viajan rotulados como "decisión".
- */
+/** Último "[1]" a renglón propio del 40 % final y solo con cinco llamadas detrás: sin ambas, se lleva media providencia. */
 function inicioDeNotas(texto: string): number | null {
   const marcas = [...texto.matchAll(/\n\[1\][ \n]/g)].map((m) => m.index).filter((i) => i > texto.length * 0.6)
   if (!marcas.length) return null
@@ -139,11 +82,7 @@ function inicioDeNotas(texto: string): number | null {
   return siguientes >= 5 ? p : null
 }
 
-/**
- * Estructura completa de la providencia, en orden y sin huecos: cada carácter
- * del documento pertenece a exactamente un tramo. Es la base tanto de `seccion`
- * como del rotulado de pasajes.
- */
+/** Tramos en orden y sin huecos: cada carácter del documento cae en exactamente uno. */
 export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCION.encabezado): Tramo[] {
   const marcas: { clave: NombreSeccion; desde: number }[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
@@ -155,8 +94,7 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   const tramos: Tramo[] = []
   for (const marca of marcas) {
     const ultimo = tramos.at(-1)
-    // Tras "III. DECISIÓN" viene "RESUELVE", que es su continuación y no otra
-    // sección. Los votos sí se repiten: cada uno es su propio tramo.
+    // Tras "III. DECISIÓN" viene "RESUELVE", que la continúa y no es otra sección; los votos sí se repiten.
     const repetible = marca.clave === 'salvamentos' || marca.clave === 'aclaraciones'
     if (ultimo && ultimo.clave === marca.clave && !repetible) continue
     const quien = repetible ? firmanteDelVoto(texto, marca.desde) : ''
@@ -188,22 +126,17 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   return tramos
 }
 
-/** A qué tramo pertenece una posición del documento. */
 export function etiquetaEn(mapa: Tramo[], pos: number): string {
   return (mapa.find((t) => pos >= t.desde && pos < t.hasta) ?? mapa.at(-1)!).etiqueta
 }
 
-/**
- * Devuelve la sección pedida. Los votos particulares se concatenan todos, cada
- * uno bajo su rótulo, porque "dame las aclaraciones" quiere decir todas.
- */
+/** "Dame las aclaraciones" quiere decir todas: cada voto se concatena bajo su rótulo. */
 export function seccion(texto: string, cual: ClaveTramo, encabezado?: string): string | null {
   const partes = mapaDeSecciones(texto, encabezado).filter((t) => t.clave === cual)
   if (!partes.length) return null
   return partes.map((t) => `--- ${t.etiqueta} ---\n${texto.slice(t.desde, t.hasta).trim()}`).join('\n\n').trim()
 }
 
-/** Qué secciones trae el documento, para poder ofrecerlas. */
 export const seccionesPresentes = (texto: string): ClaveTramo[] => [
   ...new Set(mapaDeSecciones(texto).map((t) => t.clave)),
 ]

@@ -1,9 +1,6 @@
 /**
- * La providencia, ya pedida y lista para trocear: una por documento en memoria.
- * Pedir otro trozo o buscar dentro de ella no vuelve a salir a la red, que es
- * donde está el costo de esta herramienta (un PDF de 36 páginas son 120 s de
- * portal). El texto de una providencia publicada no cambia mientras el proceso
- * vive; lo que cambia es el token del Consejo, que se pide de nuevo.
+ * La providencia ya pedida y lista para trocear: una por documento en memoria, así que pedir otro trozo o buscar
+ * dentro no vuelve a la red (un PDF de 36 páginas son 120 s de portal). Lo que caduca es el token del Consejo.
  */
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
@@ -16,7 +13,6 @@ import { ENCABEZADO_PROVIDENCIA, ROTULO_SECCION } from '../../nucleo/parse/secci
 import type { Resueltas } from './esquema.ts'
 
 export type Cargada = {
-  /** Identificación: qué providencia es, de qué fuente y dónde se lee. */
   readonly cabecera: ReadonlyArray<string>
   readonly texto: string
   /** Cómo se rotula lo que va antes del primer encabezado: en la Corte Constitucional lo pone su relatoría. */
@@ -26,8 +22,7 @@ export type Cargada = {
 /** O la providencia para trocear, o el texto que se le devuelve a quien llamó (sin texto, no existe, apagada). */
 export type Destino = { readonly clase: 'cargada'; readonly prov: Cargada } | { readonly clase: 'respuesta'; readonly texto: string }
 
-// Ocho providencias: la mayor medida ronda los 400.000 caracteres, así que el
-// tope son unos pocos MiB, y buscar en la misma ya está pagado.
+// Ocho providencias: la mayor medida ronda los 400.000 caracteres, así que el tope son unos pocos MiB.
 const MAXIMO = 8
 // Estado deliberado de proceso; el orden de inserción del Map hace de LRU.
 const guardadas = new Map<string, Cargada>()
@@ -44,7 +39,7 @@ const FUENTE: Record<Resueltas['corte'], string> = {
 
 const respuesta = (texto: string): Destino => ({ clase: 'respuesta', texto })
 
-/** La ruta de la relatoría y el rótulo de la sentencia para la cabecera (la propia ruta si vino literal). */
+/** Ruta de la relatoría y rótulo de la sentencia para la cabecera. */
 function rutaDeCorte(p: Extract<Resueltas, { corte: 'constitucional' }>): { ruta: string; rotulo: string } {
   // La relatoría nombra el fichero con la sentencia («2011/C-337-11.htm»): es el rótulo que se lee.
   if (p.ruta) return { ruta: p.ruta, rotulo: p.ruta.split('/').at(-1)?.replace(/\.htm$/i, '') || p.ruta }
@@ -89,8 +84,7 @@ async function deSuprema(p: Extract<Resueltas, { corte: 'suprema' }>): Promise<D
         'de buscar_jurisprudencia_suprema y que la sala sea la misma con la que apareció.',
     )
   }
-  // La Corte Suprema no publica una URL por providencia: se llega al texto por su
-  // índice, y su backend no es navegable. Se da la ruta, que es lo que la identifica.
+  // La Suprema no publica una URL por providencia: se llega por su índice, y su backend no es navegable.
   const cabecera = [`Corte Suprema de Justicia, sala ${p.sala}`, 'Fuente: Corte Suprema de Justicia', `Ruta: ${doc.ruta}`]
   if (doc.texto.length < TEXTO_MINIMO) {
     return respuesta(
@@ -112,8 +106,8 @@ async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Pr
   const cabecera = [
     `Consejo de Estado${doc.fichero ? ` — ${doc.fichero}` : ''}`,
     'Fuente: Consejo de Estado (SAMAI)',
-    // El visor lleva el token dentro: escrito entero son 600 caracteres y el token ya
-    // viaja en la llamada. Con el marcador, la línea sirve y se puede abrir a mano.
+    // Escrito entero son 600 caracteres y el token ya viaja en la llamada; con el marcador la línea sirve
+    // y se puede abrir a mano.
     `Visor: ${consejo.enlaceProvidencia('<token>')}`,
     'El visor y el token caducan en una hora: para citar usa el radicado.',
   ]
@@ -129,7 +123,6 @@ async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Pr
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
 }
 
-/** Guarda en `clave`, o sirve lo guardado y lo mueve al final de la cola. */
 function recordar(clave: string, prov: Cargada): Cargada {
   guardadas.delete(clave)
   guardadas.set(clave, prov)
@@ -142,8 +135,8 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
   const previa = guardadas.get(clave)
   if (previa) return { clase: 'cargada', prov: recordar(clave, previa) }
   const destino = await pedir()
-  // Solo se recuerda lo leído: un «no existe» o un token caducado pueden cambiar
-  // con la siguiente búsqueda, y guardarlos convertiría un fallo pasajero en permanente.
+  // Solo se recuerda lo leído: un «no existe» o un token caducado pueden cambiar con la siguiente búsqueda,
+  // y guardarlos convertiría un fallo pasajero en permanente.
   if (destino.clase === 'cargada') recordar(clave, destino.prov)
   return destino
 }

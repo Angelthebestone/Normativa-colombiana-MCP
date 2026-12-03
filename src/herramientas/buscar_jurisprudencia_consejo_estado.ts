@@ -86,12 +86,8 @@ export async function escribir(p: Params, deps: Deps = {}): Promise<string> {
 }
 
 /**
- * Lo ya devuelto de ESTA búsqueda, para marcar repetidas: SAMAI pagina por
- * titulación y no por caso, así que el radicado 25000233600020190090701 sale en
- * la página 1 y otra vez en la 2 con otras tesis, y quien suma páginas cuenta el
- * mismo precedente dos veces. Desde una sola página no hay forma de saberlo. Solo
- * la última búsqueda, que es como se pagina: cambiar de término vacía la memoria
- * en vez de acumularla toda la sesión.
+ * SAMAI pagina por titulación y no por caso: el mismo radicado sale en la página 1 y otra vez en la 2 con otras
+ * tesis, y quien suma páginas cuenta el precedente dos veces. Solo se recuerda la última búsqueda.
  */
 function repetidasDe(
   texto: string,
@@ -126,9 +122,8 @@ async function porTexto(p: Params & { texto: string }, deps: Deps): Promise<stri
         : 'Prueba con un término más general.'
     )
   }
-  // Sentencia y salvamento, o dos tesis de la misma providencia, llegan como
-  // entradas distintas del mismo radicado en la misma página: repetían entera la
-  // cabecera del proceso, así que se agrupan por radicado.
+  // Sentencia y salvamento, o dos tesis de la misma providencia, llegan como entradas distintas del
+  // mismo radicado: se agrupan para no repetir entera la cabecera del proceso.
   const grupos = agrupar(r.items)
   const documentos = r.items.length
   const radicados = grupos.size
@@ -160,7 +155,6 @@ async function porTexto(p: Params & { texto: string }, deps: Deps): Promise<stri
   )
 }
 
-/** Las providencias agrupadas por radicado, en el orden en que aparecieron. */
 function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo.Providencia[]> {
   const porRadicado = new Map<string, consejo.Providencia[]>()
   for (const p of items) {
@@ -171,12 +165,7 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
   return porRadicado
 }
 
-/**
- * Una ficha por radicado: la cabecera del proceso una vez y, debajo, la tesis de
- * cada documento con su token. El token es la única vía al texto —la ficha pide
- * una verificación anti-robot— y caduca en una hora, así que cómo leerlo se
- * explica una sola vez en el pie, no por entrada.
- */
+/** Cabecera del proceso una vez y, debajo, la tesis de cada documento con su token; cómo leerlo se explica en el pie. */
 function fichas(
   grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>,
   repetidos: ReadonlyMap<string, number>,
@@ -210,17 +199,15 @@ function fichas(
 }
 
 /**
- * Un radicado de 23 dígitos: sus providencias tituladas en SAMAI, sin paginar.
- * El vacío de `porRadicado` es legítimo y tiene tres lecturas —solo se titula
- * una parte, el proceso puede existir, y el estado procesal no está aquí—, así
- * que se dicen juntas: por separado, cada una se lee como «no existe».
+ * El vacío es legítimo y tiene tres lecturas —solo se titula una parte, el proceso puede existir, y el estado
+ * procesal no está aquí—: dichas por separado, cada una se lee como «no existe».
  */
 async function porRadicado(pedido: string, deps: Deps): Promise<string> {
   const r = radicadoOMuere(pedido)
   const cab = [`Radicado ${r.formateado}`, componentes(r)].join('\n')
 
-  // La Corte Suprema no está aquí y su buscador no expone el radicado: decirlo
-  // evita que un vacío de SAMAI se lea como que el proceso no tiene providencias.
+  // La Suprema no está aquí y su buscador no expone el radicado: decirlo evita leer el vacío de SAMAI como
+  // que el proceso no tiene providencias.
   if (r.corporacion === 'corte-suprema') {
     return (
       `${alcance([])}\n\n${cab}\n\nLa Corte Suprema NO permite buscar por radicado: su buscador no expone ese ` +

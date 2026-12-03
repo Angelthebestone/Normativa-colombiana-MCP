@@ -1,15 +1,7 @@
 /**
- * `buscar_diario_oficial`: qué se publicó en el Diario Oficial y cuándo, por
- * número de diario, por rango de fechas o por la norma que contiene.
- *
- * Cubre el hueco que deja el Gestor Normativo: entre la publicación y su
- * catalogación pasan días, y «¿ya salió?» se responde aquí. Lo que NO cubre va
- * declarado en cada respuesta: el listado no dice qué normas trae cada diario,
- * y el PDF del diario no tiene enlace estable.
- *
- * Reutiliza `buscar` de `fuentes/diario_oficial/index.ts`, que es quien habla con el
- * portal (sesión JSF por llamada, canario por forma). Aquí solo va el esquema,
- * las validaciones que evitan consultar en vano y el texto de la respuesta.
+ * `buscar_diario_oficial`: qué se publicó y cuándo, por número de diario, rango de fechas o norma que contiene.
+ * Cubre el hueco del Gestor (entre la publicación y su catalogación pasan días). Lo que no cubre se declara en
+ * cada respuesta: el listado no dice qué normas trae cada diario, y el PDF no tiene enlace estable.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
@@ -70,10 +62,7 @@ function conQue(p: Params, desde: string | null, hasta: string | null): string {
   return partes.length ? partes.join(', ') : 'sin filtros (los últimos 100 diarios publicados)'
 }
 
-/**
- * El texto de la respuesta. Exportada para poder probarla sin red con las filas
- * ya parseadas, como `formatearHistorial` en `historial_norma`.
- */
+/** Exportada para probarla sin red con las filas ya parseadas. */
 export function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hasta: string | null }): string {
   const filtros = conQue(p, fechas.desde, fechas.hasta)
   const cabecera =
@@ -112,10 +101,7 @@ export function formatear(r: Resultado, p: Params, fechas: { desde: string | nul
   )
 }
 
-/**
- * Lo que esta consulta NO puede hacer creer. Va en todas las respuestas, con
- * resultados o sin ellos: es la mitad útil del dato.
- */
+/** Lo que esta consulta NO puede hacer creer. Va en todas las respuestas, con resultados o sin ellos. */
 function cierre(): string {
   return (
     `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
@@ -128,14 +114,12 @@ function cierre(): string {
   )
 }
 
-/** El aviso de una llamada que no llegó a salir, sin inventar una consulta. */
 const noConsultado = (texto: string): string =>
   `Alcance: sin consultar ninguna fuente (la llamada no llegó a salir).\n\n${texto}`
 
 export async function escribir(p: Params): Promise<string> {
-  // El número de norma sin tipo no filtra: el portal lo ignora y devuelve la
-  // consulta sin filtro (medido: 2466 sin tipo → los mismos 100 diarios que una
-  // búsqueda vacía). Se dice en vez de devolver una lista que no responde.
+  // El número de norma sin tipo no filtra: el portal lo ignora y devuelve la consulta sin filtro (medido:
+  // 2466 sin tipo → los mismos 100 diarios que una búsqueda vacía).
   if (p.numero_norma && !p.tipo) {
     return noConsultado(
       `Falta "tipo": el portal ignora "numero_norma" si no va acompañado del tipo de norma, así que la consulta ` +

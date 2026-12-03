@@ -1,21 +1,7 @@
 /**
- * `linea_jurisprudencial`: las providencias que la relatoría registra como
- * CITANTES de una sentencia de la Corte Constitucional.
- *
- * La premisa del banco de ideas —«jurisprudencia relacionada» en la ficha— se
- * comprobó leyendo los bundles de Angular del portal (2026-09-28): la página
- * `ficha-sentencia/<prov_id>/…` pide `accion=ver_modal_detalle_providencia` y su
- * respuesta trae el bloque `citaciones` —«La providencia ha sido citada en N
- * providencias», dice su propia interfaz— con sentencia, tipo, fecha, tema y
- * ruta de cada citante. Ese bloque es la vía. El buscador de texto completo NO
- * sirve para esto, medido el mismo día: «C-337/11» devuelve 2 providencias (la
- * propia y una que la escribe con barra) mientras la ficha registra 12, y de los
- * 10 primeros aciertos de «SU-371 de 2021» 9 no la mencionan en su texto (son
- * autos de seguimiento).
- *
- * ponytail: el cliente de esa acción vive aquí y no en `corte.ts` porque este
- * encargo no toca `src/fuentes/**`; si otra herramienta necesita la ficha, el
- * salto es mover `citantesDe` a `corte.ts`, junto a `verificar`.
+ * `linea_jurisprudencial`: quién cita una sentencia, según el bloque `citaciones` de su ficha. Medido el 2026-09-28:
+ * la ficha pide `accion=ver_modal_detalle_providencia` y esa respuesta trae el bloque; el buscador de texto
+ * completo no sirve («C-337/11» devuelve 2 providencias y la ficha registra 12).
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
@@ -65,13 +51,13 @@ export type CitaRelacionada = {
   tipo: string
   fecha: string
   tema: string
-  /** Ruta de la relatoría, la que acepta leer_providencia con corte="constitucional". */
+  /** Ruta de la relatoría; la acepta `leer_providencia` con corte="constitucional". */
   ruta: string
   url: string
 }
 
 export type Citaciones = {
-  /** Cuántas registra la relatoría (su conteo; `items` puede no traerlas todas). */
+  /** Conteo de la relatoría; `items` puede no traerlas todas. */
   total: number
   items: CitaRelacionada[]
 }
@@ -90,7 +76,7 @@ type RespuestaFicha = {
 
 const texto = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 
-/** El JSON puede venir precedido de HTML; se extrae el objeto, como en corte.ts. */
+/** A veces el JSON viene precedido de HTML; se extrae el objeto, como en corte.ts. */
 function extraerJson(bruto: string): RespuestaFicha | null {
   const inicio = bruto.search(/[{[]/)
   if (inicio === -1) return null
@@ -103,12 +89,7 @@ function extraerJson(bruto: string): RespuestaFicha | null {
   }
 }
 
-/**
- * El bloque `citaciones` de la ficha: quién cita esta providencia, según la
- * relación que mantiene la relatoría. Un `prov_id` inexistente no da 404:
- * devuelve una alerta HTML, así que la ausencia del bloque se declara como
- * «no se pudo leer», nunca como «no la citan».
- */
+/** Un `prov_id` inexistente no da 404 (devuelve una alerta HTML): la ausencia del bloque se declara «no se pudo leer». */
 export async function citantesDe(provId: string): Promise<Citaciones> {
   const url = `${BUSCADOR}&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`
   let res: Awaited<ReturnType<typeof http>>
@@ -140,10 +121,7 @@ export async function citantesDe(provId: string): Promise<Citaciones> {
   return { total: typeof bloque.total?.value === 'number' ? bloque.total.value : items.length, items }
 }
 
-/**
- * SU y C en cabeza; dentro de cada grupo, la más reciente primero. Es solo
- * orden de presentación: no dice nada sobre lo que cada providencia hizo.
- */
+/** SU y C en cabeza, la más reciente primero. Es orden de presentación, no de autoridad. */
 export function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
   const rango = (s: string): number => (/^SU/i.test(s) ? 0 : /^C/i.test(s) ? 1 : 2)
   return [...items].sort(
@@ -151,11 +129,7 @@ export function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
   )
 }
 
-/**
- * Las advertencias que la respuesta lleva SIEMPRE. Sin ellas la lista se lee
- * como una línea jurisprudencial verificada, y no lo es: es una relación de
- * citas.
- */
+/** Van SIEMPRE: sin ellas la lista se lee como una línea jurisprudencial verificada, y es una relación de citas. */
 const ADVERTENCIAS =
   'Advertencias (siempre, léelas antes de concluir):\n' +
   '- Que una providencia la mencione o la cite NO es que la reitere ni que la respete: se cita también para ' +
@@ -165,7 +139,6 @@ const ADVERTENCIAS =
   '- Que una SU posterior sobre la misma materia la haya reiterado o superado NO se puede deducir de esta lista: ' +
   'hay que leer la providencia.'
 
-/** Formatea la identificación de la sentencia base, tal como la da la relatoría. */
 function identificacion(base: corte.Providencia): string {
   return [
     `${base.sentencia} — ${base.tipo || '(sin tipo)'}, ${base.fecha || '(sin fecha)'}`,
@@ -178,7 +151,7 @@ function identificacion(base: corte.Providencia): string {
     .join('\n')
 }
 
-/** Formatea la respuesta. Exportada para probarla sin red con fixtures. */
+/** Formatea la respuesta; exportada para probarla sin red con fixtures. */
 export function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number): string {
   const cab = identificacion(base)
   if (!cit.items.length) {
@@ -212,11 +185,9 @@ export function formatearLinea(base: corte.Providencia, cit: Citaciones, limite:
   )
 }
 
-/**
- * Dependencias inyectables para probar sin red: el servidor llama sin ellas.
- */
+/** Inyectables para probar sin red: el servidor llama sin ellas. */
 export type Deps = {
-  /** Identificación de la sentencia (por defecto: `corte.verificar`, que ya sondea las tres formas del número). */
+  /** Por defecto `corte.verificar`, que sondea las tres formas del número. */
   identificar?: (sentencia: string) => Promise<corte.VerificacionSentencia>
   citantes?: (provId: string) => Promise<Citaciones>
 }
@@ -224,8 +195,7 @@ export type Deps = {
 export async function escribir({ sentencia, limite }: Params, deps: Deps = {}): Promise<string> {
   const v = await (deps.identificar ?? corte.verificar)(sentencia)
   if (v.estado === 'no-medido') {
-    // El motivo viene del error de la fuente y ya trae su punto; se normaliza
-    // para que el mensaje no dependa de eso.
+    // El motivo viene del error de la fuente y ya trae su punto; se normaliza para no depender de eso.
     const motivo = (v.motivo ?? 'la fuente no respondió').trim()
     return (
       `${alcance([{ clave: 'corte', detalle: 'falló' }])}\n\n` +

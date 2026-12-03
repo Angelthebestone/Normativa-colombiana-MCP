@@ -90,8 +90,7 @@ export function registrarPrompts(server: McpServer): void {
     }),
   )
 
-  // Idea 9 — aclarar la consulta antes de buscar, para no elegir una norma
-  // ambigua ni consultar fuentes de más. Es texto que guía al modelo.
+  // Guía al modelo a aclarar la consulta antes de buscar, para no elegir una norma ambigua.
   server.registerPrompt(
     'aclarar-consulta',
     {

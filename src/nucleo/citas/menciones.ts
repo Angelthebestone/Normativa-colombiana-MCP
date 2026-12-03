@@ -3,9 +3,8 @@ import type { Identidad } from '../consulta.ts'
 import { normalizarNumero } from '../identidad.ts'
 import { parsearCita, type Cita } from './cita.ts'
 
-// El trozo se ciñe a tipo+número(+año) para que una sentencia incrustada en la
-// misma frase no se trague la cita de la norma. Un número seguido de otro
-// («Resolución 101 99 de 2026», numeración CREG) no se recorta a «101»: se omite.
+// El trozo se ciñe a tipo+número(+año) para que una sentencia incrustada en la misma frase no se trague
+// la cita de la norma. Un número seguido de otro («Resolución 101 99 de 2026», numeración CREG) se omite.
 const RE_TIPO =
   /\b(?:acto legislativo|circular conjunta|circular externa|circular unificada|constituci[oó]n pol[ií]tica|concepto marco|criterio unificado|decreto ley|documento conpes|acuerdo|auto|circular|concepto|decreto|directiva|estatutos|ley|reglamento|resoluci[oó]n|sentencia)\b\s*(?:n[ºo°.]?\s*)?\d+(?!\d|\s+\d)(?:\s*(?:de|del|\/)\s*\d{2,4})?/gi
 // Las sentencias también se citan en corto, sin la palabra "sentencia".

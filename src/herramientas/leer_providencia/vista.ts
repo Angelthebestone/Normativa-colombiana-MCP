@@ -1,12 +1,7 @@
 /**
- * El orden de lectura de una providencia: los bloques enteros en el orden del
- * documento, la parte que se pide y los que contienen unos términos.
- *
- * Cada bloque viaja bajo el rótulo de SU parte de la providencia —las
- * consideraciones de la mayoría, o el voto particular de quien no la comparte—,
- * porque devolver un pasaje sin decir de cuál sale es la vía directa a atribuirle
- * a la Sala lo que dijo un magistrado a título propio, y ese error no se ve: el
- * texto es auténtico. La URL va una sola vez, en la cabecera.
+ * El orden de lectura: bloques enteros en el orden del documento, la parte que se pide y los que contienen unos
+ * términos. Cada bloque viaja bajo el rótulo de SU parte: devolver un pasaje sin decir de cuál sale atribuye a la
+ * Sala lo que dijo un magistrado a título propio, y ese error no se ve porque el texto es auténtico.
  */
 import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'
 import { mapaDeSecciones, type ClaveTramo, type Tramo } from '../../nucleo/parse/secciones.ts'
@@ -24,16 +19,13 @@ export type Vista = {
 type BloqueDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string }
 
 /**
- * Un párrafo mayor se parte por renglón, nunca por carácter: es lo que impide
- * que un PDF sin líneas en blanco devuelva el documento entero de una vez. El
- * umbral es constante —y no `limite_caracteres`— para que los índices de bloque
- * no cambien entre llamadas con límites distintos.
+ * Se parte por renglón, nunca por carácter (un PDF sin líneas en blanco devolvería el documento entero). El umbral
+ * es constante y no `limite_caracteres`, para que los índices de bloque no cambien entre llamadas.
  */
 const MAXIMO_BLOQUE = 2_000
 const MITAD_BLOQUE = MAXIMO_BLOQUE / 2
 const TRAMOS_EN_ESTRUCTURA = 10
 
-/** Un párrafo que no cabe en un bloque, partido por renglón o por punto seguido. */
 function partirLargo(texto: string): string[] {
   const partes: string[] = []
   let inicio = 0
@@ -51,7 +43,6 @@ function partirLargo(texto: string): string[] {
   return partes.filter(Boolean)
 }
 
-/** Los párrafos del documento entero, en orden, cada uno con la parte de la que sale. */
 function bloquesDe(texto: string, mapa: ReadonlyArray<Tramo>): BloqueDeProvidencia[] {
   const bloques: BloqueDeProvidencia[] = []
   let numero = 0
@@ -144,7 +135,6 @@ function porSeccion(bloques: ReadonlyArray<BloqueDeProvidencia>, v: Vista): stri
   return pagina(deLaParte, v, contexto)
 }
 
-/** El texto de la providencia, acotado a lo que se pidió. */
 export function vista(c: Cargada, v: Vista): string {
   const mapa = mapaDeSecciones(c.texto, c.encabezado)
   const bloques = bloquesDe(c.texto, mapa)

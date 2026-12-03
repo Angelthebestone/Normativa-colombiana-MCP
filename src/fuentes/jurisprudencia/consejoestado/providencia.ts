@@ -13,25 +13,16 @@ export type Providencia = {
   titulaciones: Titulacion[]
   /** Ficha del proceso en SAMAI: es el enlace citable, no el del buscador. */
   url: string
-  /**
-   * Token firmado que el propio buscador emite para VER la providencia. Es la
-   * única vía a su texto: la ficha del proceso pide una verificación anti-robot
-   * y este camino, que el portal publica en sus resultados, no pide nada.
-   * Caduca en una hora, así que no es citable: se regenera repitiendo la búsqueda.
-   */
+  /** Token firmado para VER la providencia: única vía a su texto, porque la ficha pide anti-robot. Caduca en una hora. */
   token: string
 }
 
-/** Texto de una providencia sobre el que se filtra: problema jurídico, respuesta y nota. */
 const textoDe = (p: Providencia): string =>
   p.titulaciones.map((t) => `${t.problema} ${t.respuesta} ${t.nota}`).join(' ')
 
 /**
- * Filtro local AND. SAMAI une los términos con OR, así que el filtro que exige
- * TODOS los términos va aquí, después de la consulta, sobre el texto que el
- * buscador sí publica en cada resultado (problema jurídico, respuesta y nota).
- * Las vacías no se exigen: "nulidad electoral" no debe descartar una providencia
- * por no traer la palabra "de".
+ * Filtro local AND: SAMAI une los términos con OR, así que exigir TODOS va aquí, sobre el texto que el buscador
+ * sí publica. Las vacías no se exigen: «nulidad electoral» no debe descartar por no traer «de».
  */
 export function contienenTodas(items: Providencia[], frase: string): { items: Providencia[]; exigidos: string[]; omitidos: number } {
   const exigidos = terminosSignificativos(frase)

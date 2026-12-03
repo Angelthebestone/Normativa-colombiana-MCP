@@ -5,10 +5,8 @@ import { sinTildes } from './parse/texto.ts'
 export type Bloque = { readonly rotulo: string; readonly texto: string }
 
 /**
- * Una norma partida para leerla en el orden útil: de qué trata, luego el
- * articulado. Los considerandos se guardan aparte porque son la parte larga que
- * nadie pide primero (la Resolución CREG 174 de 2021 gasta 40.000 caracteres en
- * ellos antes del artículo 1).
+ * Una norma partida para leerla en el orden útil: de qué trata, luego el articulado. Los considerandos van
+ * aparte porque son la parte larga que nadie pide primero (CREG 174 de 2021: 40.000 caracteres antes del art. 1).
  */
 export type Documento = {
   readonly epigrafe: string
@@ -41,10 +39,8 @@ const numeroLimpio = (n: string): string =>
     .replace(/^0+(?=\d)/, '')
 
 /**
- * Posiciones donde empieza un artículo propio de la norma. Un encabezado que una
- * ley modificatoria transcribe («…quedará así: Artículo 217.») no abre artículo:
- * es parte del que lo anuncia, con la misma regla de `parse/articulos.ts`.
- * O(n) sobre el texto: un solo recorrido de la expresión regular.
+ * Posiciones donde empieza un artículo propio. Un encabezado que una ley modificatoria transcribe («…quedará
+ * así: Artículo 217.») no abre artículo: es parte del que lo anuncia. O(n): un solo recorrido.
  */
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
@@ -77,7 +73,6 @@ export const parrafos = (texto: string): Bloque[] =>
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
 
-/** Los artículos y, a partir del primero, los anexos, en el orden del texto. */
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const articulos = iniciosDeArticulo(texto).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const primero = articulos[0]?.pos
@@ -103,9 +98,8 @@ export function segmentar(texto: string): Documento {
 }
 
 /**
- * Bloques enteros desde `desde` hasta alcanzar `limite` caracteres. El último
- * bloque entra completo aunque pase el límite: un artículo a medias se lee como
- * si dijera algo que no dice. Siempre devuelve al menos un bloque si queda alguno.
+ * Bloques enteros desde `desde` hasta `limite` caracteres. El último entra completo aunque pase el límite:
+ * un artículo a medias se lee como si dijera algo que no dice.
  */
 export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
   const elegidos: B[] = []
@@ -121,7 +115,6 @@ export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: numb
 
 const normalizar = (s: string): string => sinTildes(s).toLowerCase()
 
-/** Los bloques que contienen TODAS las palabras del término, sin importar tildes ni mayúsculas. */
 export function buscarBloques<B extends Bloque>(bloques: ReadonlyArray<B>, termino: string): B[] {
   const palabras = normalizar(termino).split(/\s+/).filter(Boolean)
   if (!palabras.length) return []
@@ -131,9 +124,8 @@ export function buscarBloques<B extends Bloque>(bloques: ReadonlyArray<B>, termi
   })
 }
 
-/** El artículo pedido por número («5», «2.2.1.3.1», «771-5»), o null si la norma no lo tiene. */
+/** Las normas antiguas escriben «ARTÍCULO 2o.»; el rótulo exacto manda, porque conviven con un «2.» distinto. */
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
   const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
-  // Las normas antiguas escriben «ARTÍCULO 2o.»; el rótulo exacto manda, porque conviven con un «2.» distinto.
   return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
 }

@@ -1,6 +1,6 @@
 /**
- * `leer_providencia`: el texto de una providencia de las tres altas cortes, por
- * partes enteras. Las normas se leen con `leer_norma`.
+ * `leer_providencia`: el texto de una providencia de las tres altas cortes, por partes enteras (las normas se leen
+ * con `leer_norma`).
  *
  * Ejemplo: `{ "corte": "constitucional", "cita": "C-337/11", "seccion": "decision" }`.
  */
@@ -44,8 +44,7 @@ function validada(p: Parametros): Resueltas {
 }
 
 export async function escribir(p: Parametros): Promise<string> {
-  // El SDK valida los tipos con el esquema plano que publica; aquí se comprueba la
-  // COMBINACIÓN por corte, antes de tocar la red.
+  // El SDK valida los tipos con el esquema plano que publica; aquí se comprueba la COMBINACIÓN por corte.
   const r = validada(p)
   const destino = await cargarProvidencia(r)
   if (destino.clase === 'respuesta') return destino.texto

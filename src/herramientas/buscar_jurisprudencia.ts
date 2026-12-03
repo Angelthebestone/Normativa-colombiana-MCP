@@ -1,7 +1,6 @@
 /**
- * `buscar_jurisprudencia`: sentencias y autos de la relatoría de la Corte
- * Constitucional. Reutiliza `buscar` de `fuentes/jurisprudencia/corte/index.ts`, que es
- * quien habla con la relatoría; aquí solo van el esquema y el texto de la respuesta.
+ * `buscar_jurisprudencia`: sentencias y autos de la relatoría de la Corte Constitucional. Reutiliza `buscar` de
+ * `fuentes/jurisprudencia/corte/index.ts`, que es quien habla con la relatoría; aquí solo el esquema y la respuesta.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
@@ -53,16 +52,14 @@ type Params = z.infer<typeof esquema>
 
 export async function escribir({ termino, desde, hasta, tipos, limite }: Params): Promise<string> {
   const porDefecto: ('C' | 'T' | 'SU')[] = ['C', 'T', 'SU']
-  // Idea 5 — si el término rinde poco, se prueba sin tildes y con sinónimo,
-  // y la variante usada se anuncia en la respuesta.
+  // Si el término rinde poco se prueba sin tildes y con sinónimo, y la variante usada se anuncia.
   const { items, variantesUsadas, resultado } = await conAlternativas(
     (t) => corte.buscar({ termino: t, desde, hasta, tipos: tipos ?? porDefecto, limite }),
     termino,
     1,
     (r) => r.items,
   )
-  // La relatoría no indexa frases largas: si la consulta extensa no rindió,
-  // el núcleo devuelve resultados reales. Se anuncia como el resto de variantes.
+  // La relatoría no indexa frases largas: si la consulta extensa no rindió, el núcleo devuelve resultados reales.
   const nucleo = resultado?.nucleo
   const r = { items, total: items.length, nota: undefined }
   const avisoAlternativa = variantesUsadas.length
@@ -78,9 +75,8 @@ export async function escribir({ termino, desde, hasta, tipos, limite }: Params)
       alcance([{ clave: 'corte', detalle: '0 providencias' }]),
     )
   }
-  // La pertinencia se mide contra lo que REALMENTE se buscó: si la relatoría
-  // no indexó la frase y se usó el núcleo, es el núcleo el que debe aparecer
-  // en tema/síntesis, no la frase completa (que nadie buscó como tal).
+  // La pertinencia se mide contra lo que REALMENTE se buscó: si se usó el núcleo, es el núcleo el que debe
+  // aparecer en tema/síntesis, no la frase completa (que nadie buscó como tal).
   const aguja = sinTildes(nucleo ?? termino).toLowerCase()
   const menciona = (p: (typeof r.items)[number]) =>
     sinTildes(`${p.tema} ${p.sintesis} ${p.sentencia}`).toLowerCase().includes(aguja)
@@ -93,9 +89,8 @@ export async function escribir({ termino, desde, hasta, tipos, limite }: Params)
         `  ruta: ${p.ruta}\n  ${p.url}`,
     )
     .join('\n')
-  // La causa que se sugiere tiene que corresponder a lo que realmente se pidió:
-  // culpar al filtro de fechas cuando no se envió ninguno manda a quien
-  // consulta a quitar algo que no puso.
+  // La causa que se sugiere tiene que corresponder a lo que se pidió: culpar al filtro de fechas cuando no se
+  // envió ninguno manda a quitar algo que no se puso.
   const porFechas = Boolean(desde || hasta)
   const aviso = flojas.length
     ? `\n\nAtención: ${flojas.join(', ')} no mencionan "${nucleo ?? termino}" en su tema ni en su síntesis. ` +

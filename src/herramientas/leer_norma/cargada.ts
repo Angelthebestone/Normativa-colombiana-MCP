@@ -1,7 +1,4 @@
-/**
- * Las normas ya leídas y partidas, por ref. Buscar dentro de una norma o pedir
- * el trozo siguiente no vuelve a salir a la red.
- */
+/** Las normas ya leídas y partidas, por ref: buscar dentro de una o pedir el trozo siguiente no vuelve a la red. */
 import { leerRef } from '../../fuentes/normas/registro.ts'
 import type { Lectura } from '../../fuentes/normas/tipos.ts'
 import * as suin from '../../fuentes/suin/index.ts'
@@ -27,8 +24,8 @@ const MAXIMO = 32
 const guardadas = new Map<string, Cargada>()
 
 /**
- * El Gestor no publica vigencia; la ficha de SUIN sí. Solo para numeración
- * nacional: una resolución con el mismo número y año puede ser de otra entidad.
+ * El Gestor no publica vigencia; la ficha de SUIN sí. Solo para numeración nacional: una resolución con el
+ * mismo número y año puede ser de otra entidad.
  */
 async function vigenciaSuin(i: Identidad): Promise<string> {
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`

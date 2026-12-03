@@ -1,9 +1,6 @@
 /**
- * Instrucciones de uso que viajan con el servidor: el cliente MCP las recibe en
- * el `initialize` y las pone en contexto. Es el único mecanismo que corrige lo
- * que ninguna prueba puede verificar —que se elija la herramienta correcta—,
- * así que aquí van las reglas de enrutamiento y las trampas de los portales.
- * Conviene que sea corto: ocupa contexto siempre.
+ * Viaja en el `initialize` y el cliente la pone en contexto: es el único mecanismo que corrige lo que
+ * ninguna prueba verifica —que se elija la herramienta correcta—. Corta, porque ocupa contexto siempre.
  */
 export const INSTRUCCIONES = `Fuentes oficiales de normativa colombiana: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y normogramas de reguladores (CREG, DIAN, UPME, ANH, ANLA y sectoriales).
 

@@ -1,26 +1,7 @@
 /**
- * Corte Suprema de Justicia — buscador de providencias.
- *
- * Backend separado del portal (`consultaprovidenciasbk`), encontrado leyendo su
- * bundle, igual que con la Constitucional. Es GraphQL, con la introspección
- * abierta, así que el esquema es verificable y no adivinado.
- *
- * Lo que aporta y ninguna otra fuente da: cada providencia trae la lista de
- * normas que cita, y esas citas encadenan directo con resolver_cita.
- *
- * Dos avisos verificados:
- *
- * - Una ruta inventada NO da 404: devuelve 200 con una página de mantenimiento.
- *   El canario valida la forma del JSON, nunca el código HTTP.
- * - Hay que indicar sala: sin `typeOfQuery` la consulta devuelve `null` en vez
- *   de error. Es la trampa que más tiempo cuesta si no se sabe.
- *
- * El texto completo lo entrega el propio backend, ya extraído, con
- * `getContentSearch`. Se creía que haría falta una dependencia para leer OOXML y
- * era falso por partida doble: los ficheros del servidor son casi todos `.doc`
- * BINARIO —18 de 22 providencias muestreadas en las cuatro salas, frente a 3
- * `.docx` y 1 `.pdf`—, así que una librería de docx habría fallado en el grueso,
- * y además no hace falta ninguna.
+ * Corte Suprema: backend GraphQL aparte (`consultaprovidenciasbk`), con introspección abierta, así que el esquema
+ * es verificado. Dos trampas medidas: una ruta inventada responde 200 con página de mantenimiento (el canario
+ * valida la forma del JSON, no el código) y sin `typeOfQuery` la consulta devuelve `null` sin error.
  */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
@@ -58,10 +39,7 @@ type Cruda = {
   leyesOArticulos?: string[]
 }
 
-/**
- * Número de providencia, sin extensión ni ruta: "STP9317-2025.docx" y
- * "STP9317-2025.pdf" son el mismo fallo publicado en dos formatos.
- */
+/** "STP9317-2025.docx" y "STP9317-2025.pdf" son el mismo fallo en dos formatos. */
 const numeroProvidencia = (titulo: string): string =>
   titulo
     .replace(/\.(docx?|pdf|html?)$/i, '')
@@ -70,13 +48,8 @@ const numeroProvidencia = (titulo: string): string =>
     .toUpperCase()
 
 /**
- * El índice de la Corte tiene una entrada por ARCHIVO, no por providencia: el
- * mismo auto aparece en .docx y .pdf, y a veces con el ponente escrito de dos
- * formas ("Myriam Avila" y "Myriam Ávila Roldán"). Sin deduplicar, una página
- * de diez resultados podía traer cinco veces el mismo AP430-2023.
- *
- * Se conserva la variante con el nombre del ponente más completo, que es la
- * que sirve para citar.
+ * El índice tiene una entrada por ARCHIVO (el mismo auto en .docx y .pdf, el ponente escrito de dos formas). Se
+ * queda la variante con el nombre más completo, que es la que sirve para citar.
  */
 function deduplicar(items: Providencia[]): Providencia[] {
   const porNumero = new Map<string, Providencia>()
@@ -99,10 +72,8 @@ export async function buscar(opts: {
   desde?: number | undefined
   limite?: number | undefined
 }): Promise<{ total: number; items: Providencia[]; exacto: boolean; brutos: number; descartadas?: string[] }> {
-  // El backend busca sobre el texto completo y no descarta palabras vacías:
-  // "de" solo devuelve 69.454 providencias. Para los términos poco distintivos
-  // se descartan antes de consultar, como en el Gestor. Un término que queda
-  // vacío no se consulta: no hay nada significativo que buscar.
+  // Busca sobre texto completo sin descartar palabras vacías: "de" sola devuelve 69.454
+  // providencias. Un término que queda vacío no se consulta.
   const { usadas, descartadas } = quitarStopwords(opts.texto)
   if (!usadas) throw new Error('El término solo contiene palabras vacías; indica una palabra distintiva.')
   const texto = usadas.trim()
@@ -156,12 +127,10 @@ export async function buscar(opts: {
     total: typeof r.numOfResults === 'number' ? r.numOfResults : items.length,
     items: items.slice(0, Math.max(1, limite)),
     exacto: opts.exacto ?? false,
-    // Cuántas entradas traía la página antes de deduplicar. Importa: el índice
-    // repite tanto que una página de diez puede quedar en dos providencias, y
-    // si no se dice, "quedan N resultados" promete documentos que no existen.
+    // Entradas de la página antes de deduplicar: una página de diez puede quedar en dos,
+    // y "quedan N resultados" prometería documentos que no existen.
     brutos: r.searchResults.length,
-    // Se declara qué se descartó: el usuario pidió "despido sin justa causa"
-    // y el backend buscó "despido justa causa".
+    // Se declara lo descartado: se pidió "despido sin justa causa" y se buscó "despido justa causa".
     ...(descartadas.length ? { descartadas } : {}),
   }
 }
@@ -170,26 +139,14 @@ const CONTENIDO =
   'query($p:SearchPreviewDocument!){getContentSearch(previewDocument:$p){title id contentText}}'
 
 /**
- * Lo que devuelve `getContentSearch` NO es el documento: es el conjunto de
- * pasajes que contienen `text`. Sin `text` solo llegan los rótulos de las
- * secciones (547 caracteres en la SL3772-2018) y con "despido" llegan 49.956.
- *
- * ponytail: para pedir el documento entero se manda un punto, que casa con todo
- * —659.513 caracteres de HTML, 47.104 de texto, de la cabecera al salvamento de
- * voto y sin repetir pasajes—. El techo es que una providencia sin un solo punto
- * volvería corta, cosa que no existe en un fallo judicial. El salto, si algún
- * día importa, es un parámetro `resaltar` que pase el término del usuario y
- * devuelva solo sus pasajes, que es para lo que el backend está hecho.
+ * `getContentSearch` devuelve los pasajes que casan con `text`, no el documento: con `.` llegan todos (medido:
+ * 659.513 caracteres de HTML, 47.104 de texto). Techo: una providencia sin un solo punto volvería corta.
  */
 const TODO = '.'
 
 export type TextoProvidencia = { texto: string; ruta: string }
 
-/**
- * Texto completo de una providencia por su `ruta` (el `onlinePath` que devuelve
- * `buscar`). Devuelve `null` cuando el backend no la encuentra: no lanza, porque
- * una ruta caducada es una respuesta sobre el documento, no un fallo de la fuente.
- */
+/** `null` cuando el backend no la encuentra: una ruta caducada es respuesta sobre el documento. */
 export async function obtenerTexto(ruta: string, sala: Sala): Promise<TextoProvidencia | null> {
   const j = await pedirJson<{
     data?: { getContentSearch?: { title?: string; id?: string; contentText?: string } | null }
@@ -199,21 +156,16 @@ export async function obtenerTexto(ruta: string, sala: Sala): Promise<TextoProvi
   if (j.errors?.length) throw new CanarioError(`la Corte Suprema rechazó la petición de texto: ${j.errors[0]?.message}`)
   const d = j.data?.getContentSearch
   if (!d) throw new CanarioError('la respuesta de texto de la Corte Suprema no trae el documento')
-  // Su forma de decir "no existe" es 200 con id "-1" y los campos rellenos con
-  // el mismo rótulo; tratarlo como texto habría devuelto esa frase como si fuera
-  // la providencia.
+  // Su "no existe" es 200 con id "-1" y los campos rellenos con el mismo rótulo; tratarlo
+  // como texto lo devolvería como si fuera la providencia.
   if (!d.id || d.id === '-1' || d.contentText === 'No se encontraron resultados') return null
 
-  // El backend resalta lo que casa con `text` envolviéndolo en <mark>, y como
-  // aquí casa TODO acaba envolviendo carácter a carácter: "46498" viaja como
-  // cinco <mark> y deja de existir como cadena. Eso pesa 659 KB de HTML para 47
-  // KB de texto y partía la cabecera —el radicado, que es la clave de cita—.
-  // Quitar el resaltado no pierde nada: con este `text` no señala nada.
+  // Resalta en <mark> lo que casa con `text`, y con `.` casa todo: "46498" viaja partido en cinco <mark> y
+  // deja de existir como cadena. Quitar el resaltado no pierde nada: con este `text` no señala nada.
   const html = (d.contentText ?? '').replace(/<\/?mark\b[^>]*>/gi, '')
   // Sin <body> el selector de textoDe no encuentra nada y devuelve "".
   const texto = textoDe(cargar(`<body>${html}</body>`), 'body')
   if (!texto) return null
-  // `title` no se devuelve: su backend guarda ahí basura ("sdñlfmñksdaf" en la
-  // SL3772-2018). El número que sirve para citar es el que ya trae `buscar`.
+  // `title` no se devuelve: su backend guarda ahí basura ("sdñlfmñksdaf" en la SL3772-2018).
   return { texto, ruta }
 }

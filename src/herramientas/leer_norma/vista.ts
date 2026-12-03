@@ -1,7 +1,4 @@
-/**
- * El orden de lectura de una norma: identificación, epígrafe y artículos
- * enteros. Los considerandos y el historial solo salen si se piden.
- */
+/** El orden de lectura de una norma: identificación, epígrafe y artículos enteros. Considerandos e historial, solo si se piden. */
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
 import { mencionesDe } from '../../nucleo/citas/menciones.ts'
 import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'

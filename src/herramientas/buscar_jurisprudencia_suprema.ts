@@ -1,7 +1,6 @@
 /**
- * `buscar_jurisprudencia_suprema`: providencias de la Corte Suprema de Justicia por
- * sala. Reutiliza `buscar` de `fuentes/jurisprudencia/cortesuprema.ts`, que es quien
- * habla con su buscador; aquí solo van el esquema y el texto de la respuesta.
+ * `buscar_jurisprudencia_suprema`: providencias de la Corte Suprema por sala. Reutiliza `buscar` de
+ * `fuentes/jurisprudencia/cortesuprema.ts`, que es quien habla con su buscador; aquí solo el esquema y la respuesta.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
@@ -58,10 +57,8 @@ type Params = z.infer<typeof esquema>
 export async function escribir({ texto, sala, anio, magistrado, exacto, desde, limite }: Params): Promise<string> {
   let r = await suprema.buscar({ texto, sala, anio, magistrado, exacto, desde, limite })
 
-  // Escalera de precisión: la frase exacta primero y, solo si no devuelve
-  // nada, se amplía a OR — y se dice que se amplió. Sin esto, poner exacto
-  // por defecto convierte "no existe esa frase" en "no hay nada sobre esto",
-  // que son cosas distintas y la segunda es falsa.
+  // Escalera de precisión: la frase exacta primero y, solo si no devuelve nada, OR diciéndolo. Sin esto,
+  // «no existe esa frase» se lee como «no hay nada sobre esto», y la segunda es falsa.
   let ampliada = false
   if (!r.items.length && exacto && texto.trim().split(/\s+/).length > 1) {
     r = await suprema.buscar({ texto, sala, anio, magistrado, exacto: false, desde, limite })
@@ -76,16 +73,14 @@ export async function escribir({ texto, sala, anio, magistrado, exacto, desde, l
     )
   }
   const fin = desde + r.items.length
-  // El backend cuenta con OR entre las palabras sueltas, así que su total se
-  // acerca al tamaño del corpus de la sala, no a los resultados pertinentes.
-  // Darlo como "coinciden" hace creer que hay una precisión que no existe.
+  // El backend une las palabras sueltas con OR, así que su total se acerca al tamaño del corpus de la sala, no
+  // a los resultados pertinentes: darlo como «coinciden» hace creer una precisión que no existe.
   const recuento = r.exacto
     ? `${r.total} providencia(s) contienen la frase exacta`
     : `~${r.total} providencia(s) con alguna de las palabras (el buscador las une con OR, así que este número ` +
       `NO mide pertinencia; repite con exacto=true para contar la frase)`
-  // El índice repite el mismo fallo por cada archivo (.docx, .pdf, grafías
-  // distintas del ponente). Callarlo haría creer que "quedan N" son N
-  // documentos nuevos, cuando buena parte son copias.
+  // El índice repite el mismo fallo por cada archivo (.docx, .pdf, grafías del ponente). Callarlo haría creer
+  // que «quedan N» son N documentos nuevos, cuando buena parte son copias.
   const repetidas =
     r.brutos > r.items.length
       ? `\n\nEsta página del buscador traía ${r.brutos} entradas y solo ${r.items.length} providencia(s) distintas: ` +

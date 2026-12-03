@@ -1,10 +1,7 @@
 /**
- * El Código Civil, artículo por artículo, de la Secretaría del Senado.
- *
- * Tres advertencias viajan siempre, porque cada una evita un error que no se ve:
- * el portal solo habla HTTP plano (medido el 2026-09-28), los apartes tachados
- * son inexequibles o derogados, y las notas de vigencia de cada artículo son de
- * su editor y no se reproducen.
+ * El Código Civil, artículo por artículo, de la Secretaría del Senado. Las advertencias viajan siempre porque cada
+ * una evita un error que no se ve: el portal solo habla HTTP plano (medido el 2026-09-28), los apartes tachados son
+ * inexequibles o derogados, y las notas de vigencia son de su editor.
  */
 import { articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado.ts'
 import * as suin from '../../fuentes/suin/index.ts'

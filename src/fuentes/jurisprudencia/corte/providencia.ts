@@ -19,10 +19,8 @@ export type Providencia = {
 export type TipoProvidencia = 'C' | 'T' | 'SU' | 'A'
 
 /**
- * Cómo se llama en la práctica cada tipo de providencia: quien pide «tutela» o «auto»
- * no está equivocado, y rechazarlo con un error de esquema (o, peor, pasarlo al
- * portal tal cual) es un fallo evitable. Lo desconocido se deja tal cual para que el
- * esquema lo rechace listando los valores válidos.
+ * Quien pide «tutela» o «auto» no está equivocado: se normaliza al prefijo. Lo desconocido se deja tal cual para
+ * que el esquema lo rechace listando los valores válidos.
  */
 const SINONIMOS_TIPO: Record<string, TipoProvidencia> = {
   c: 'C',

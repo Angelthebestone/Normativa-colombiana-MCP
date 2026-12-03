@@ -36,13 +36,9 @@ export type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
 export type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
 
 /**
- * La relatoría antepone un aviso HTML a la respuesta JSON cuando la búsqueda
- * "flexible" no halla coincidencias. El aviso NO es un cambio de API: es el
- * canario de "0 resultados" que el propio servidor pone. Se extrae el JSON
- * del cuerpo; si el aviso está, quien llama decide (vacío legítimo o núcleo).
- * La comparación es sin tildes: esbuild escapa la "ú" en el bundle y el texto
- * real del servidor la trae literal, así que comparar la forma acentuada
- * fallaría según dónde se ejecute.
+ * La relatoría antepone un aviso HTML cuando la búsqueda «flexible» no halla coincidencias: es el canario de «0
+ * resultados» del servidor, no un cambio de API. Se compara sin tildes porque esbuild escapa la «ú» en el bundle y
+ * el servidor la trae literal.
  */
 function extraerJson(bruto: string): { json: RespuestaES | HitES[] | null; avisoFlexible: boolean } {
   const avisoFlexible = /no fue posible ejecutar b[úu]squedas flexibles/i.test(bruto)
