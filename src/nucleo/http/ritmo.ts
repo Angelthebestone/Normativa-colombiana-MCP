@@ -1,3 +1,4 @@
+import { MODO_RED } from './grabacion.ts'
 // --- ritmo ---------------------------------------------------------------
 
 /**
@@ -59,6 +60,7 @@ export function crearRitmo() {
    * Exportada para que las pruebas midan el ritmo con un `pedir` mockeado.
    */
   async function enCola<T>(host: string, fn: () => Promise<T>): Promise<T> {
+    if (MODO_RED.tipo === 'reproducir') return fn()
     const previa = colas.get(host) ?? Promise.resolve()
     const tarea = previa.then(async () => {
       await ficha(host)

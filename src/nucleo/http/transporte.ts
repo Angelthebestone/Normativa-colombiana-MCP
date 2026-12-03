@@ -2,6 +2,7 @@ import { Agent as AgenteHttps, request as pedirHttps } from 'node:https'
 import { pipeline, type Readable } from 'node:stream'
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
 import { aprenderCadena, autoridades } from './autoridades.ts'
+import { conGrabacion } from './grabacion.ts'
 
 /** esbuild la sustituye desde package.json; sin empaquetar no existe. */
 declare const __VERSION__: string | undefined
@@ -153,7 +154,18 @@ async function descargarIntermedio(url: URL): Promise<Buffer> {
 const esCadenaIncompleta = (e: unknown): boolean =>
   e instanceof Error && 'code' in e && (e.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' || e.code === 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY')
 
-export async function crudo(
+export function crudo(
+  url: string,
+  timeout: number,
+  accept: string,
+  extra: Record<string, string>,
+  tope: number,
+  cuerpo?: string,
+): Promise<Cruda> {
+  return conGrabacion(url, cuerpo, () => crudoVivo(url, timeout, accept, extra, tope, cuerpo))
+}
+
+async function crudoVivo(
   url: string,
   timeout: number,
   accept: string,
