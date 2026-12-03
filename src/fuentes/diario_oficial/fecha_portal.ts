@@ -1,9 +1,3 @@
-/**
- * Envía una fecha como la espera el portal. Acepta `dd/MM/yyyy` y `yyyy-mm-dd`
- * (lo que teclea quien pregunta) y devuelve null si no es ninguna de las dos:
- * mandarle una fecha inventada al portal devolvería un vacío que se leería como
- * «no hay diarios», que es justo el error que este módulo existe para evitar.
- */
 export function fechaPortal(s: string): string | null {
   const t = s.trim()
   const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})$/)

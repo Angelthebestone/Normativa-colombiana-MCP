@@ -1,10 +1,6 @@
 export const BASE = 'https://svrpubindc.imprenta.gov.co/diario/index.xhtml'
 
-/**
- * Valores del `<select name="tipoNorma_input">`, leídos del formulario el
- * 2026-09-28. Son los del propio portal y **no** son un catálogo de tipos
- * documentales legibles: «OTROS» es 9999 y «PROYECTO» es 2708.
- */
+// Valores de <select name="tipoNorma_input"> leídos del portal el 2026-09-28.
 export const TIPOS = {
   ACTA: '10',
   ACUERDO: '16',
@@ -29,32 +25,23 @@ export const TIPOS = {
 export type TipoNorma = keyof typeof TIPOS
 
 export type Diario = {
-  /** «53.640», como lo numera la Imprenta. */
   numero: string
-  /** Ordinaria, Extraordinaria, Especial, Oficio o Tributario. */
   tipoEdicion: string
-  /** dd/MM/yyyy, tal como lo sirve el portal. */
   fecha: string
 }
 
 export type Opciones = {
-  /** Número de diario, «53.640». Identifica uno solo. */
   numero?: string | undefined
-  /** Fecha inicial dd/MM/yyyy. */
   desde?: string | undefined
-  /** Fecha final dd/MM/yyyy. */
   hasta?: string | undefined
-  /** Tipo de norma; solo filtra si va acompañado de `numeroNorma`. */
+  /** Solo filtra acompañado de `numeroNorma` (medido el 2026-09-28). */
   tipo?: TipoNorma | undefined
-  /** Número de la norma (sin el año). Con `tipo`, encuentra el diario que la publicó. */
   numeroNorma?: string | undefined
-  /** Cuántos diarios devolver; el portal sirve de 10 en 10. */
   limite?: number | undefined
 }
 
 export type Resultado = { items: Diario[]; total: number }
 
-/** Filas por página del portal: no se puede pedir otra cosa (medido). */
+/** Filas por página del portal (medido el 2026-09-28). */
 export const POR_PAGINA = 10
-/** Tope de filas por llamada: cinco páginas, cinco peticiones extras como mucho. */
 export const MAXIMO = 50

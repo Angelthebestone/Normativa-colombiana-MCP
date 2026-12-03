@@ -1,7 +1,3 @@
-/**
- * `buscar_normas`: una sola puerta para encontrar una norma por su identidad o
- * por palabras. Pregunta en cascada y dice quién respondió.
- */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
@@ -63,7 +59,6 @@ function bloque(h: Hallazgo): string {
     .join('\n')
 }
 
-/** Qué se consultó sin éxito y qué falló, para que un vacío no se lea como inexistencia. */
 export function recorrido(r: Cascada): string {
   return [
     r.fuente ? `Fuente: ${r.fuente.nombre}` : '',

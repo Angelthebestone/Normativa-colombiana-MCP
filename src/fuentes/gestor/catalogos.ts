@@ -26,7 +26,6 @@ export async function catalogos(): Promise<Catalogos> {
   return c
 }
 
-/** Acepta el id numérico o el nombre (coincidencia laxa, sin tildes). */
 export async function resolver(valor: string | number | undefined, cual: keyof Catalogos): Promise<string | undefined> {
   if (valor === undefined || valor === '') return undefined
   const s = String(valor).trim()

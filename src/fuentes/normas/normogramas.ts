@@ -1,4 +1,3 @@
-/** Los normogramas con texto en HTML —CREG y DIAN— como fuentes de la cascada. */
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
 import { esDeLaConsulta, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
 import { anioBogota } from '../../nucleo/fecha.ts'
@@ -11,7 +10,6 @@ import * as dian from '../normograma.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
 const COBERTURA_CREG = 'La CREG solo publica aquí resoluciones, por año (desde 1994); no busca dentro del articulado.'
-/** Una compilación anual de la CREG trae cientos de resoluciones; se leen todas y se filtran aquí. */
 const TODAS_DE_UN_ANIO = 1000
 
 function deCreg(x: creg.ResolucionCreg): Hallazgo {
@@ -86,7 +84,6 @@ async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   }
 }
 
-/** "resolucion_dian_0165_2023.htm" → "Resolucion 165 de 2023 (DIAN)". */
 function tituloDian(link: string): string {
   const m = /^([a-z_]+?)(?:_dian)?_(\d+)_(\d{4})\.html?$/i.exec(link)
   if (!m) return link

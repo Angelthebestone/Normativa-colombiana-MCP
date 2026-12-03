@@ -1,4 +1,3 @@
-/** El Gestor Normativo como fuente de normas: primera de la cascada. */
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
 import { idTipo } from '../../nucleo/citas/index.ts'
 import { identidadDeTitulo, normalizarTipo } from '../../nucleo/identidad.ts'
@@ -8,14 +7,9 @@ import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import * as gestor from '../gestor/index.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
-/** Menos caracteres que esto no es un articulado: es una página vacía. */
 const TEXTO_MINIMO = 200
 
-/**
- * Con número, «decreto» no se manda como tipo: «Decreto Ley» es otro tipo del
- * catálogo y comparte numeración, así que filtrar por él perdería el Estatuto
- * Tributario. La identidad se comprueba después sobre el título.
- */
+// Con número no se filtra por «decreto»: «Decreto Ley» comparte numeración y perdería el Estatuto Tributario.
 function tipoParaElPortal(c: ConsultaNorma): string | number | undefined {
   if (!c.tipo || (c.numero && normalizarTipo(c.tipo).startsWith('decreto'))) return undefined
   return idTipo(c.tipo) ?? c.tipo
@@ -43,7 +37,6 @@ async function buscar(c: ConsultaNorma): Promise<Busqueda> {
   return { hallazgos: r.items.map(hallazgo), ...(r.nota ? { nota: r.nota } : {}) }
 }
 
-/** La ficha del portal, y el aviso de que su fecha de vigencia no es una comprobación. */
 function ficha(n: Norma): string[] {
   const fechas = Object.entries(n.fechas).map(([k, v]) => `${k}: ${v || '(vacío en el portal)'}`)
   const anio = identidadDeTitulo(n.titulo)?.anio

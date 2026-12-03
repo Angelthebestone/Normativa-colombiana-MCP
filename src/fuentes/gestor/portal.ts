@@ -1,7 +1,6 @@
 import { NoExisteError } from '../../nucleo/parse/errores.ts'
 import { pedir } from '../../nucleo/http.ts'
 
-// El ritmo y la serialización por dominio los gobierna `pedir`.
 export async function traer(url: string): Promise<string> {
   let res: Awaited<ReturnType<typeof pedir>>
   try {

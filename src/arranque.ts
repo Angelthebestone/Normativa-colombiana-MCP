@@ -1,11 +1,5 @@
-/**
- * Lo primero que evalúa el servidor, y por eso es el primer import de index.ts:
- * varios módulos proyectan sus enums sobre FUENTES al importarse, así que una
- * FUENTES inválida rompería dentro del import de cualquiera de ellos. Aquí se
- * valida antes y se sale con el motivo en una línea: sin esto, Node volcaba al
- * log del cliente la línea minificada entera del bundle (decenas de KB) antes
- * del mensaje.
- */
+// Primer import de index.ts: valida FUENTES antes que los módulos que proyectan enums sobre ella
+// y evita que Node vuelque el bundle minificado al stderr.
 import { leerFuentes } from './nucleo/alcance.ts'
 
 try {

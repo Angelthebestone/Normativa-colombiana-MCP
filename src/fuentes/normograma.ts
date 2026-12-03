@@ -1,24 +1,7 @@
-/**
- * normograma.info — el producto que la DIAN usa para publicar su normativa.
- *
- * Es un buscador JSON, la forma más barata de integrar, y cubre lo tributario,
- * aduanero y cambiario, que ninguna otra fuente del MCP toca.
- *
- * Dos cosas verificadas a mano que conviene no olvidar:
- *
- * - El certificado NO cubre `www.normograma.info`, solo el dominio pelado.
- * - Buscador y documentos viven en sitios distintos: el endpoint JSON responde
- *   en la instancia `prueba-dian` de normograma.info, mientras que el texto de
- *   los documentos está en normograma.dian.gov.co. En producción el mismo
- *   `Buscar.ashx` da 404 (y 500 en la raíz), así que no hay alternativa.
- *
- * ponytail: la búsqueda depende de una instancia llamada "prueba". Si un día
- * deja de responder, el canario lo dirá y habrá que buscar el buscador nuevo;
- * no se puede evitar hoy porque producción no expone ninguno.
- */
 import { CanarioError } from '../nucleo/parse/errores.ts'
 import { pedir } from '../nucleo/http.ts'
 
+// prueba-dian porque producción da 404/500; el cert no cubre www.normograma.info.
 const BUSCADOR = 'https://normograma.info/prueba-dian/buscador/Buscar.ashx'
 const DOCS = 'https://normograma.dian.gov.co/dian/compilacion/docs'
 
@@ -34,7 +17,6 @@ export type DocDian = {
   url: string
 }
 
-/** El buscador devuelve el resaltado con entidades HTML y <b>; se limpia. */
 const limpio = (s: unknown): string =>
   typeof s === 'string'
     ? s
@@ -59,30 +41,12 @@ type Crudo = {
 
 export const urlDocumento = (link: string): string => `${DOCS}/${link.replace(/^\/+/, '')}`
 
-/**
- * ponytail: caché por término con TTL de 30 minutos.
- *
- * El endpoint devuelve SIEMPRE el resultado completo —3,16 MB y ~20 s para
- * "retención"— y no admite tope: se probaron max, top, limite, rows, pagina/tam
- * y start/count, y los siete devuelven los mismos 6.651 elementos. Sin caché,
- * pedir la segunda página volvía a bajar los 3 MB.
- *
- * El TTL existe porque una respuesta congelada para siempre es peor que una
- * caída declarada: el normograma publica normas nuevas con frecuencia, y la
- * caché no debe enmascararlas indefinidamente. Cuando expira se refresca; si la
- * red cae en ese momento, se sirve la caché obsoleta ROTULADA como tal.
- */
+// El buscador siempre devuelve todo (~3 MB, ~20 s; probados max/top/limite/rows/pagina/start) y no admite tope.
+// TTL 30 min para no congelar normas nuevas; si la red cae al refrescar, sirve la caché obsoleta rotulada.
 const TTL_CACHE = 30 * 60 * 1000
 type Entrada = { valor: DocDian[]; expira: number }
 const cache = new Map<string, Entrada>()
 
-/**
- * Busca en el normograma de la DIAN. La respuesta no admite tope, así que se
- * recorta aquí después de leerla. Devuelve marcas opcionales de procedencia:
- * `deCache` (se sirvió de la caché, dentro del TTL), `caducada` (había caché
- * pero expiró y se refrescó) y `obsoleta` (la red cayó y se sirvió la caché
- * vencida, rotulada, en vez de fallar).
- */
 export async function buscar(
   texto: string,
   limite = 15,
@@ -108,8 +72,6 @@ export async function buscar(
   try {
     r = await pedirBusqueda(`${BUSCADOR}?texto=${encodeURIComponent(q)}`, 90_000, 'application/json,*/*')
   } catch (e) {
-    // Red caída con caché vencida: se sirve la obsoleta, declarada, en vez de
-    // tumbar la consulta; sin caché se relanza el error normal.
     if (vencida) {
       return { total: vencida.length, items: vencida.slice(desde, desde + limite), deCache: true, caducada: true, obsoleta: true }
     }
@@ -122,9 +84,7 @@ export async function buscar(
     throw new CanarioError(`el buscador de la DIAN respondió ${r.status}`)
   }
 
-  // El backend devuelve HTTP 200 con el literal (sin comillas, no es JSON)
-  // `No se encontraron resultados.` cuando no hay coincidencias: es un vacío
-  // legítimo, no un cambio de estructura.
+  // Sin resultados el backend devuelve HTTP 200 con texto plano, no JSON.
   if (/no se encontraron resultados/i.test(r.cuerpo)) {
     cache.set(clave, { valor: [], expira: ahora() + TTL_CACHE })
     return { total: 0, items: [], caducada: Boolean(vencida) }
@@ -137,8 +97,6 @@ export async function buscar(
     throw new CanarioError('el buscador de la DIAN no devolvió JSON')
   }
   if (!Array.isArray(j)) throw new CanarioError('la respuesta del buscador de la DIAN no es una lista')
-  // Un array vacío es un resultado legítimo; lo que no puede pasar es que los
-  // elementos dejen de traer nombre y link, que es de lo que todo depende.
   const items = j as Crudo[]
   if (items.length && !(items[0]?.nombre && items[0]?.link)) {
     throw new CanarioError('los resultados de la DIAN ya no traen nombre y link')

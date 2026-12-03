@@ -12,12 +12,7 @@ export type Filtros = {
   anio?: string | number | undefined
 }
 
-/**
- * La búsqueda avanzada del portal, con su respuesta recordada `TTL_BUSQUEDA_MS`: la cascada repite
- * la misma búsqueda cada vez que se cita la misma norma. Solo se recuerda lo que devolvió resultados: un vacío puede ser un
- * fallo pasajero del portal y se vuelve a preguntar. Se guardan y devuelven copias del arreglo, porque los
- * llamadores lo ordenan y recortan.
- */
+// Solo cachea resultados no vacíos (un vacío puede ser fallo pasajero) y copia el arreglo porque se muta.
 async function consultar(
   p: URLSearchParams,
   termino = '',
@@ -32,7 +27,6 @@ async function consultar(
   return r
 }
 
-/** Los filtros de la llamada en los campos del portal, con lo que no se pudo aplicar. */
 async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
   const p = new URLSearchParams()
   const notas: string[] = []
@@ -62,8 +56,7 @@ export async function buscar(
 
   let { total, items } = await consultar(p, f.palabras ?? '', deps.leer)
 
-  // `gestión` (18 resultados) y `gestion` (3) son conjuntos distintos: el portal
-  // no normaliza tildes, así que se consultan ambas y se unen.
+  // El portal no normaliza tildes (`gestión` ≠ `gestion`), así que se consultan ambas y se unen.
   if (f.palabras && tieneTildes(p.get('palabras') ?? '')) {
     const p2 = new URLSearchParams(p)
     p2.set('palabras', sinTildes(p.get('palabras')!))
@@ -81,8 +74,7 @@ export async function buscar(
     }
   }
 
-  // El buscador une los términos con OR: conviene saber cuáles aparecieron de
-  // verdad, o "zopilote interconectado" parece haber encontrado zopilotes.
+  // El portal une los términos con OR: se avisa cuáles faltaron en los resultados.
   if (f.palabras && items.length) {
     const heno = sinTildes(items.map((i) => `${i.titulo} ${i.resumen}`).join(' ')).toLowerCase()
     const ausentes = (p.get('palabras') ?? '')

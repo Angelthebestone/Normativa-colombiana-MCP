@@ -8,11 +8,7 @@ export async function obtenerNorma(id: string | number): Promise<Norma> {
   return parseNorma(await traer(`${BASE_GESTOR}/norma.php?i=${n}`), n)
 }
 
-/**
- * ¿El PDF de una norma es un escaneo? Solo se pregunta cuando el HTML no trajo
- * texto: es una petición de más en un camino que ya iba a devolver poco, y a
- * cambio distingue "no hay texto publicado" de "es una imagen".
- */
+// Solo se pide el PDF cuando el HTML vino sin texto, para distinguir escaneo de vacío.
 export async function pdfEscaneado(id: string | number): Promise<boolean> {
   try {
     return pdfEsEscaneo(await traer(`${BASE_GESTOR}/norma_pdf.php?i=${entero(id)}`))

@@ -6,15 +6,8 @@ import { LEXIS, enlaceSuin } from './enlace.ts'
 
 const DOCUMENTOS = `${LEXIS}/suin-search/api/documentos/`
 
-/** Una afectación del resumen de SUIN: qué artículo, qué le pasó y por qué norma o sentencia. */
 export type Afectacion = { articulo: string; accion: string; por: string }
 
-/**
- * Un documento de SUIN leído de su API. `texto` es el articulado (o el cuerpo
- * de la providencia); los resúmenes son los que el visor muestra plegados: las
- * modificaciones por artículo, la jurisprudencia que lo afectó y las notas de
- * vigencia de la norma entera. Son datos del portal, copiados sin interpretar.
- */
 export type DocumentoSuin = {
   id: string
   titulo: string
@@ -40,14 +33,8 @@ type RespuestaDocumento = {
   } | null
 }
 
-/**
- * El documento a partir de la respuesta del API, sin red. Sin `textoHtml` es el
- * portal cambiado: canario. El articulado de una norma es el último `div` del
- * cuerpo (el resto es la barra del visor, el carrusel de cursos y las tablas
- * plegadas); una providencia no tiene esa estructura y se lee el cuerpo sin la
- * barra. Los rótulos de artículo salen pegados al texto ("Artículo 10.Régimen"):
- * se les devuelve el espacio para que el índice de artículos los reconozca.
- */
+// En normas el articulado es el último div; en providencias se lee el cuerpo sin barra.
+// Devuelve el espacio tras "Artículo N." ("Artículo 10.Régimen") para el índice de artículos.
 export function documentoDe(json: RespuestaDocumento | null | undefined, id: string): DocumentoSuin {
   const d = json?.data
   if (!d || typeof d.textoHtml !== 'string') throw new CanarioError('el documento de SUIN no trae data.textoHtml')
@@ -110,10 +97,6 @@ export function documentoDe(json: RespuestaDocumento | null | undefined, id: str
   }
 }
 
-/**
- * El documento de SUIN por su id clásico (el de `visualizacion` y de los
- * enlaces). `null` si el portal no lo tiene: su API responde 204 sin cuerpo.
- */
 export async function documento(
   id: string,
   deps: { pedir?: typeof pedir } = {},

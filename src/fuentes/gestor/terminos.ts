@@ -1,11 +1,7 @@
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { esStopword } from '../../nucleo/stopwords.ts'
 
-/**
- * El buscador une los términos con OR y no descarta vacías: `auxilio de
- * conectividad` devuelve 176 documentos solo por culpa del `de`, mientras que
- * `auxilio` devuelve 9. Quitarlas es lo que separa una búsqueda útil del ruido.
- */
+// El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
 export function quitarStopwords(frase: string): { usadas: string; descartadas: string[] } {
   const palabras = limpiarTermino(frase).split(' ').filter(Boolean)
   const utiles = palabras.filter((p) => !esStopword(p))
@@ -13,10 +9,6 @@ export function quitarStopwords(frase: string): { usadas: string; descartadas: s
   return { usadas: (utiles.length ? utiles : palabras).join(' '), descartadas }
 }
 
-/**
- * Términos significativos (sin vacías, sin tildes, en minúsculas) de una
- * frase. Cuando todas las palabras son vacías no queda nada que exigir.
- */
 export function terminosSignificativos(frase: string): string[] {
   const { usadas, descartadas } = quitarStopwords(frase)
   const palabras = limpiarTermino(frase).split(' ').filter(Boolean)

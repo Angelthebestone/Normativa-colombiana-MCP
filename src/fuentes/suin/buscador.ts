@@ -4,32 +4,17 @@ import { pedirJson } from '../../nucleo/http.ts'
 import { COLECCIONES, INDICE, type Coleccion, type RespuestaFichas } from './elasticsearch.ts'
 import { enlaceSuin } from './enlace.ts'
 
-/**
- * La búsqueda por texto del portal nuevo: la misma `multi_match` de su caja
- * general sobre `documents_pdn`, acotada a una colección por `configid`.
- * Sustituye al índice de Azure Cognitive Search del front anterior, cuyo campo
- * de vigencia contradecía la ficha (la Ley 74 de 1923 figuraba "Vigencia en
- * Estudio"), que no resolvía citas ("LEY 909 DE 2004" daba cero) y que no
- * encontraba la Ley 1221 de 2008 por "teletrabajo". Aquí, medido el
- * 2026-10-14, las tres cosas salen bien: el `estado` es el de la ficha.
- *
- * `materia` va como frase y no como término exacto: el campo junta varias
- * materias con "|" ("Administrativo general|Laboral administrativo"), y el
- * término exacto del front solo casa con los documentos de una sola.
- */
+// `materia` va como frase porque el campo junta varias con "|" (medido el 2026-10-14).
 export type ResultadoSuin = {
   id: string
   titulo: string
   subtipo: string
   epigrafe: string
-  /** El `estado` de la ficha; en jurisprudencia no lo hay. */
   vigencia: string
-  /** Entidad emisora; en jurisprudencia, el ponente. */
   entidad: string
   url: string
 }
 
-/** Campos de la caja general del portal, con sus mismos pesos. */
 const CAMPOS_TEXTO = [
   'name^5',
   'epigrafe^2',
@@ -53,7 +38,6 @@ const CAMPOS_TEXTO = [
   'numeroradicacionproceso',
 ]
 
-/** El cuerpo de la consulta, separado para probarlo sin red. */
 export function consultaBusqueda(opts: {
   texto: string
   coleccion?: Coleccion | undefined
@@ -68,9 +52,7 @@ export function consultaBusqueda(opts: {
   if (opts.vigencia) filtro.push({ term: { 'estado.keyword': opts.vigencia } })
   if (opts.sector) filtro.push({ term: { 'sector.keyword': opts.sector } })
   const debe: Record<string, unknown>[] = []
-  // Las palabras pueden repartirse entre campos (el tipo en `name`, el año en `anio`), pero tienen que estar:
-  // con el `or` de la caja del portal, "LEY 909 DE 2004" reunía 89.151 documentos. Hasta dos palabras se exigen
-  // todas; con más, tres de cada cuatro, para que una frase larga no se quede en cero por una sola.
+  // cross_fields + 2<75%: con OR "LEY 909 DE 2004" daba 89.151 hits; exige todo hasta 2 palabras y 75% si hay más.
   if (texto) {
     debe.push({ multi_match: { query: texto, fields: CAMPOS_TEXTO, type: 'cross_fields', minimum_should_match: '2<75%' } })
   }
@@ -83,7 +65,6 @@ export function consultaBusqueda(opts: {
   }
 }
 
-/** Los resultados de una respuesta del índice; sin `hits.hits` es el portal cambiado. */
 export function resultadosDe(json: RespuestaFichas | null | undefined): { total: number; items: ResultadoSuin[] } {
   const hits = json?.hits?.hits
   if (!Array.isArray(hits)) throw new CanarioError('el índice de SUIN no trae hits.hits')

@@ -3,13 +3,9 @@ import { leerFormulario, viewStateDe } from './formulario.ts'
 import { BASE, MAXIMO, POR_PAGINA, TIPOS, type Opciones, type Resultado } from './portal.ts'
 import { leerPagina, leerParcial } from './tabla.ts'
 
-/**
- * Secciones de la rosca de reintento: fallos de conexión, no respuestas.
- * `aborted` es como Node reporta el corte a mitad del cuerpo.
- */
+// `aborted` es como Node reporta el corte a mitad del cuerpo.
 const CORTE = /ECONNRESET|ECONNREFUSED|EPIPE|ETIMEDOUT|socket hang up|aborted/i
 
-/** Un reintento para los cortes de conexión del portal. */
 async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()
@@ -19,12 +15,7 @@ async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/**
- * Busca diarios publicados. Abre sesión nueva en cada llamada: el ViewState y
- * la cookie valen para esta petición y no se guardan (ver la cabecera).
- *
- * `deps.pedir` es inyectable para probar sin red, como en el resto del repo.
- */
+// Abre sesión nueva por llamada: reutilizar ViewState/cookie contamina filtros entre búsquedas (medido el 2026-09-28).
 export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}): Promise<Resultado> {
   const pedirHttp = deps.pedir ?? pedir
 
@@ -64,8 +55,7 @@ export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}
   const salida = [...items]
   const viewState = viewStateDe(r1.cuerpo)
 
-  // Páginas siguientes por el postback ajax del paginador, que conserva el
-  // filtro. Se pide de 10 en 10 porque es lo que el portal sirve.
+  // Páginas siguientes por postback ajax del paginador (el POST normal siempre devuelve la 1).
   for (let first = POR_PAGINA; salida.length < objetivo && first < total; first += POR_PAGINA) {
     const r = await conReintento(() =>
       pedirHttp(
@@ -103,6 +93,5 @@ export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}
     salida.push(...mas)
   }
 
-  // El portal sirve de 10 en 10: la última página puede pasarse del límite.
   return { items: salida.slice(0, limite), total }
 }

@@ -1,4 +1,3 @@
-/** SUIN-Juriscol como fuente de normas: segunda de la cascada. */
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
 import { identidadDeTitulo, normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/identidad.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'

@@ -1,8 +1,4 @@
-/**
- * Pregunta a las fuentes una detrás de otra y para en la primera que tiene la
- * norma: Gestor, SUIN y, si se pidió institución, su normograma. En secuencia y
- * no en paralelo para no gastar peticiones que casi siempre sobran.
- */
+// En secuencia, no en paralelo, para no gastar peticiones innecesarias.
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
 import { esDeLaConsulta } from '../../nucleo/identidad.ts'
@@ -12,7 +8,6 @@ import { GENERALES, POR_INSTITUCION } from './registro.ts'
 import type { Busqueda, FuenteNorma } from './tipos.ts'
 
 export type Cascada = {
-  /** La fuente que respondió con resultados; `null` si ninguna los tuvo. */
   readonly fuente: FuenteNorma | null
   readonly hallazgos: ReadonlyArray<Hallazgo>
   readonly sinResultado: ReadonlyArray<string>
@@ -20,7 +15,6 @@ export type Cascada = {
   readonly notas: ReadonlyArray<string>
 }
 
-/** La consulta con la institución reducida a su id; una desconocida se rechaza con la lista. */
 export function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
   if (!c.institucion) return c
   const i = institucionDe(c.institucion)
@@ -64,7 +58,6 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
     sinResultado.push(fuente.nombre)
     if (r.cobertura && c.institucion) notas.push(`Qué no cubre ${fuente.nombre}: ${r.cobertura}`)
   }
-  // Sin resultados, un parser roto o una caída total no pueden salir como «no encontré».
   const roto = errores.find((e) => e instanceof CanarioError)
   if (roto) throw roto
   if (errores.length && !sinResultado.length) throw new Error(`No se pudo consultar ninguna fuente: ${fallos.join('; ')}`)
