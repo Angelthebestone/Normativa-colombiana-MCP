@@ -1,0 +1,85 @@
+/**
+ * `leer_norma`: de una ref o una cita al texto, en el orden en que se lee.
+ *
+ * Ejemplo: `{ "cita": "art. 5 de la Ley 1221 de 2008" }`.
+ */
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
+
+import { refATexto } from '../nucleo/consulta.ts'
+import { estricto, numeroDeArticulo } from '../nucleo/normalizar.ts'
+import { identificacion } from './buscar_normas.ts'
+import { cargarNorma, type Cargada } from './leer_norma/cargada.ts'
+import { destinoDe, type Destino } from './leer_norma/destino.ts'
+import { leerDelSenado } from './leer_norma/senado.ts'
+import { vista } from './leer_norma/vista.ts'
+
+export const TITULO = 'Leer una norma'
+
+export const DESCRIPCION =
+  'Lee una norma por su ref (de buscar_normas), por una cita libre ("Ley 909 de 2004", "art. 5 de la Ley 1221 ' +
+  'de 2008", "Resolución CREG 174 de 2021", "art. 191 del Código de Comercio") o por tipo, numero y anio. ' +
+  'Devuelve el epígrafe y artículos enteros desde "desde". articulo da uno solo; buscar, los artículos que ' +
+  'contienen todos los términos; seccion="considerandos" o "historial" (reformas anotadas, solo Gestor). Si ' +
+  'varias normas coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las ' +
+  'sentencias no se leen aquí.'
+
+export const ANOTACIONES: ToolAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+}
+
+export const schema = estricto({
+  ref: z.string().optional().describe('La ref que devuelve buscar_normas, copiada tal cual'),
+  cita: z.string().optional().describe('Cita en texto libre'),
+  ...identificacion,
+  articulo: z.preprocess(numeroDeArticulo, z.string().optional()).describe('Número de artículo: "5", "2.2.1.3.1"'),
+  buscar: z.string().optional().describe('Solo los artículos que contienen todas estas palabras'),
+  seccion: z.enum(['considerandos', 'historial']).optional(),
+  desde: z.coerce.number().int().min(0).default(0).describe('Índice del bloque donde empezar'),
+  limite_caracteres: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(8000)
+    .describe('Tope orientativo: un artículo nunca se corta'),
+})
+
+type Params = z.input<typeof schema>
+
+/** La identificación de la norma: lo que se muestra antes del texto. */
+function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
+  return [
+    d.hallazgo?.titulo ?? c.lectura.titulo,
+    `Fuente: ${c.fuente}`,
+    `URL: ${c.lectura.url}`,
+    `ref: ${refATexto(d.ref)}`,
+    c.estado ? `Estado: ${c.estado}` : '',
+    c.vigencia ?? '',
+    ...c.lectura.ficha,
+    ...d.avisos,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+export async function escribir(p: Params): Promise<string> {
+  const r = schema.parse(p)
+  const destino = await destinoDe(r)
+  if (destino.clase === 'respuesta') return destino.texto
+  if (destino.clase === 'senado') return leerDelSenado(destino.codigo, destino.articulo)
+  const cargada = await cargarNorma(destino.ref, destino.hallazgo?.estado)
+  const cab = cabecera(cargada, destino)
+  if (cargada.lectura.sinTexto) return `${cab}\n\n${cargada.lectura.sinTexto}`
+  const cuerpo = vista(cargada, {
+    articulo: destino.articulo,
+    buscar: r.buscar,
+    seccion: r.seccion,
+    desde: r.desde,
+    limite: Math.min(Math.max(r.limite_caracteres, 200), 40_000),
+    ref: refATexto(destino.ref),
+  })
+  return `${cab}\n\n${cuerpo}`
+}

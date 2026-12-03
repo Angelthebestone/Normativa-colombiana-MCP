@@ -139,5 +139,7 @@ export async function obtenerTexto(ruta: string): Promise<{ texto: string; url: 
   const url = new URL(limpia, BASE).toString()
   const r = await pedir(url, 60_000)
   if (r.status !== 200) throw new Error(`La CREG respondió ${r.status} para ${limpia}.`)
-  return { texto: textoAvanceJuridico(r.cuerpo, `la resolución CREG ${limpia}`), url }
+  const texto = textoAvanceJuridico(r.cuerpo)
+  if (texto === null) throw new CanarioError(`la resolución CREG ${limpia} no trae .panel-fondo-documento`)
+  return { texto, url }
 }

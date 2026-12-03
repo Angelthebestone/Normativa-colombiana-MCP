@@ -13,7 +13,7 @@
  */
 import { avisoSinTexto, pdfEsEscaneo } from '../../nucleo/parse/pdf.ts'
 import { pedirBytes } from '../../nucleo/http.ts'
-import { exigirOrigen, type Adaptador } from '../sectorial.ts'
+import { exigirOrigen, type Origen } from '../sectorial.ts'
 
 export type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
 
@@ -27,7 +27,7 @@ export type TextoPdf = { texto: string; url: string } | { escaneo: true; url: st
  * `pedirBytes` y `extraer` son inyectables para probar sin red ni TLS.
  */
 export async function textoDePdfSectorial(
-  a: Adaptador,
+  a: Origen,
   url: string,
   deps: {
     pedirBytes?: typeof pedirBytes

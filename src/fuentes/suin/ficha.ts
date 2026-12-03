@@ -23,6 +23,7 @@ export type Ficha = {
   anio: string
   epigrafe: string
   estado: string
+  entidad: string
   url: string
 }
 
@@ -47,12 +48,37 @@ export function fichasDe(json: RespuestaFichas | null | undefined): Ficha[] {
         anio: String(d.anio),
         epigrafe: (d.epigrafe ?? '').replace(/\s+/g, ' ').trim(),
         estado: (d.estado ?? '').trim(),
+        entidad: (d.entidad ?? '').trim(),
         url: enlaceSuin(id),
       }
     })
 }
 
 // --- ficha por identidad ------------------------------------------------------
+
+/** Corte corto: la ficha es un complemento, y un portal caído tardaba ~21 s en fallar por el ETIMEDOUT. */
+const PLAZO_MS = 8_000
+
+/** Las normas del índice con ese número (y año, si se sabe), de cualquier tipo y entidad. */
+export async function fichasPorNumero(
+  numero: string,
+  anio: string | undefined,
+  deps: { pedirJson?: (url: string, cuerpo: unknown) => Promise<RespuestaFichas> } = {},
+): Promise<Ficha[]> {
+  const json = await (deps.pedirJson ?? ((u, c) => pedirJson<RespuestaFichas>(u, c, PLAZO_MS)))(INDICE, {
+    size: anio ? 20 : 50,
+    query: {
+      bool: {
+        filter: [
+          { term: { configid: COLECCIONES.normas } },
+          { term: { 'numero.keyword': sinCeros(numero) } },
+          ...(anio ? [{ term: { 'anio.keyword': anio } }] : []),
+        ],
+      },
+    },
+  })
+  return fichasDe(json)
+}
 
 /** Los estados de la ficha, para que quien llama los distinga. */
 export type EstadoFicha =
@@ -113,22 +139,8 @@ export async function ficha(
 
   let fichas: Ficha[]
   try {
-    const json = await (deps.pedirJson ?? ((u, c) => pedirJson<RespuestaFichas>(u, c, 8_000)))(INDICE, {
-      size: 10,
-      query: {
-        bool: {
-          filter: [
-            { term: { configid: COLECCIONES.normas } },
-            { term: { 'numero.keyword': sinCeros(numero) } },
-            { term: { 'anio.keyword': anio } },
-          ],
-        },
-      },
-    })
-    fichas = fichasDe(json)
+    fichas = await fichasPorNumero(numero, anio, deps)
   } catch (e) {
-    // Con un corte de 8 s: la ficha es un complemento de la respuesta, y un
-    // portal caído tardaba ~21 s en fallar por el ETIMEDOUT del sistema.
     return { ok: false, razon: 'ficha-caida', detalle: (e as Error).message }
   }
   const f = fichas.find((x) => esLaPedida(x, tipo, numero, anio))

@@ -112,13 +112,16 @@ export const adaptador = (id: string): Adaptador | undefined => REGISTRO.get(id)
 
 export const ids = (): string[] => [...REGISTRO.keys()]
 
+/** Lo que hace falta para decidir si un enlace es de una fuente. */
+export type Origen = Pick<Adaptador, 'nombre' | 'dominioPermitido'>
+
 /**
  * Lanza salvo que `url` sea https, con el origen exacto de `a.dominioPermitido`
  * y sin credenciales. Va antes de cualquier petición con un enlace que trae
  * quien llama: sin ella, `entidad` válida + `url` a 127.0.0.1 o a una red
  * interna salía desde el proceso (SSRF).
  */
-export function exigirOrigen(a: Adaptador, url: string): URL {
+export function exigirOrigen(a: Origen, url: string): URL {
   let u: URL
   try {
     u = new URL(url)

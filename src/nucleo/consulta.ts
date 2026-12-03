@@ -61,7 +61,7 @@ export function refDeTexto(texto: string): Ref {
   if (fuente === 'gestor' && /^\d+$/.test(valor)) return { fuente, id: valor }
   if (fuente === 'suin' && /^\d+$/.test(valor)) return { fuente, id: valor }
   if (fuente === 'creg' && /^docs\/[\w.-]+$/.test(valor)) return { fuente, ruta: valor }
-  if (fuente === 'dian' && /^[\w.-]+$/.test(valor)) return { fuente, link: valor }
+  if (fuente === 'dian' && /^(?!.*\.\.)\w[\w./-]*$/.test(valor)) return { fuente, link: valor }
   if (fuente === 'sectorial') {
     const [entidad, ...url] = valor.split(':')
     if (entidad && url.length) return { fuente, entidad, url: url.join(':') }

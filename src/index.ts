@@ -10,6 +10,7 @@ import * as historialNorma from './herramientas/historial_norma.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial.ts'
 import * as lineaJurisprudencial from './herramientas/linea_jurisprudencial.ts'
 import * as buscarNormas from './herramientas/buscar_normas.ts'
+import * as leerNorma from './herramientas/leer_norma.ts'
 import * as buscarNormativaAnh from './herramientas/buscar_normativa_anh.ts'
 import * as buscarNormativaUpme from './herramientas/buscar_normativa_upme.ts'
 import * as buscarResolucionesCreg from './herramientas/buscar_resoluciones_creg.ts'
@@ -110,6 +111,7 @@ server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown
 registrarHerramienta('resolver_cita', resolverCita)
 
 registrarHerramienta('buscar_normas', buscarNormas)
+registrarHerramienta('leer_norma', leerNorma)
 
 registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
 

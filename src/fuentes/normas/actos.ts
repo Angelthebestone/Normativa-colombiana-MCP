@@ -1,0 +1,171 @@
+/**
+ * Reguladores que publican actos como enlaces (PDF, Word o página): UPME, ANH,
+ * ANLA y los del registro sectorial, como fuentes de la cascada.
+ */
+import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/consulta.ts'
+import { identidadDeTitulo, normalizarNumero, normalizarTipo } from '../../nucleo/identidad.ts'
+import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
+import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { pedir } from '../../nucleo/http.ts'
+import * as anh from '../anh.ts'
+import * as anla from '../anla.ts'
+import * as upme from '../upme.ts'
+import { exigirOrigen, type Adaptador, type Origen } from '../sectorial.ts'
+import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/pdf.ts'
+import { extraerTextoWord } from '../sectorial/word.ts'
+import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
+
+const TEXTO_MINIMO = 200
+/** Con número, la fuente devuelve todo lo que menciona esas cifras: se pide de más y se filtra después. */
+const CUANTOS_CON_NUMERO = 50
+
+type Acto = {
+  readonly tipo: string
+  readonly numero: string
+  readonly anio: string
+  readonly epigrafe: string
+  readonly url: string
+  readonly titulo?: string
+}
+
+function identidad(a: Acto): Identidad | undefined {
+  if (!a.numero || !a.anio) return undefined
+  return { tipo: normalizarTipo(a.tipo), numero: normalizarNumero(a.numero), anio: a.anio }
+}
+
+function hallazgos(entidad: string, nombre: string, actos: ReadonlyArray<Acto>): Hallazgo[] {
+  return actos
+    .filter((a) => a.url)
+    .map((a) => {
+      const i = identidad(a)
+      const rotulo = a.titulo ?? [a.tipo, a.numero, a.anio ? `de ${a.anio}` : ''].filter(Boolean).join(' ')
+      return {
+        ref: { fuente: 'sectorial', entidad, url: a.url },
+        titulo: `${rotulo} — ${nombre}`,
+        resumen: a.epigrafe,
+        url: a.url,
+        emisor: nombre,
+        ...(i ? { identidad: i } : {}),
+      }
+    })
+}
+
+/** El texto de un enlace según su formato; `exigirOrigen` va antes de cualquier petición. */
+async function textoDelEnlace(origen: Origen, url: string): Promise<{ texto: string; sinTexto?: string }> {
+  exigirOrigen(origen, url)
+  const ruta = url.split(/[?#]/)[0]!.toLowerCase()
+  if (ruta.endsWith('.pdf')) {
+    const r = await textoDePdfSectorial(origen, url)
+    return 'escaneo' in r ? { texto: '', sinTexto: avisoEscaneo(url) } : { texto: r.texto }
+  }
+  if (/\.(docx?|zip)$/.test(ruta)) {
+    const r = await extraerTextoWord(origen, url)
+    return 'sinTexto' in r
+      ? { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office no se pueden leer aquí).` }
+      : { texto: r.texto }
+  }
+  const r = await pedir(url, 90_000)
+  if (r.status !== 200) throw new Error(`El enlace respondió ${r.status}: no se pudo leer ${url}.`)
+  const texto = textoDe(cargar(r.cuerpo), 'body')
+  return texto.length < TEXTO_MINIMO ? { texto: '', sinTexto: avisoSinTexto(texto.length, url) } : { texto }
+}
+
+async function leerActo(nombre: string, origenes: ReadonlyArray<string>, url: string): Promise<Lectura> {
+  const permitido = origenes.find((o) => url.startsWith(`${o}/`)) ?? origenes[0]!
+  const cuerpo = await textoDelEnlace({ nombre, dominioPermitido: permitido }, url)
+  return { titulo: `Acto de ${nombre}`, url, ficha: [], ...cuerpo }
+}
+
+type Definicion = {
+  readonly clave: string
+  readonly entidad: string
+  readonly nombre: string
+  readonly origenes: ReadonlyArray<string>
+  buscar(c: ConsultaNorma, limite: number): Promise<{ actos: ReadonlyArray<Acto>; nota?: string }>
+  readonly cobertura: string
+}
+
+function fuente(d: Definicion): FuenteNorma {
+  return {
+    clave: d.clave,
+    nombre: d.nombre,
+    async buscar(c, limite): Promise<Busqueda> {
+      const r = await d.buscar(c, c.numero ? CUANTOS_CON_NUMERO : limite)
+      return {
+        hallazgos: hallazgos(d.entidad, d.nombre, r.actos),
+        cobertura: d.cobertura,
+        ...(r.nota ? { nota: r.nota } : {}),
+      }
+    },
+    leer: (ref) => leerActo(d.nombre, d.origenes, refDe(ref, 'sectorial').url),
+  }
+}
+
+export const UPME = fuente({
+  clave: 'upme',
+  entidad: 'upme',
+  nombre: 'UPME',
+  origenes: ['https://docs.upme.gov.co', 'https://www.upme.gov.co'],
+  cobertura: 'La UPME publica circulares y resoluciones como PDF, sin estado de vigencia.',
+  async buscar(c, limite) {
+    const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite })
+    return { actos: r.items }
+  },
+})
+
+export const ANH = fuente({
+  clave: 'anh',
+  entidad: 'anh',
+  nombre: 'Agencia Nacional de Hidrocarburos',
+  origenes: ['https://www.anh.gov.co'],
+  cobertura: 'La ANH publica su normativa como PDF, sin estado de vigencia.',
+  async buscar(c) {
+    const r = await anh.buscar({ texto: c.palabras, numero: c.numero })
+    const actos = r.items.map((d) => ({
+      tipo: d.tipo,
+      numero: d.numero,
+      anio: /\b(?:19|20)\d{2}\b/.exec(d.fecha)?.[0] ?? '',
+      epigrafe: d.epigrafe,
+      url: d.urlPdf || d.urlFicha,
+    }))
+    return { actos }
+  },
+})
+
+export const ANLA = fuente({
+  clave: 'anla',
+  entidad: 'anla',
+  nombre: 'ANLA (Eureka)',
+  origenes: ['https://www.anla.gov.co'],
+  cobertura: 'Eureka solo agrupa la normativa de licenciamiento ambiental; aquí se mira la primera página de leyes.',
+  async buscar(c) {
+    const r = await anla.listar('leyes')
+    const actos = anla.filtrar(r.items, c.palabras ?? c.numero ?? '').map((e) => {
+      const i = identidadDeTitulo(e.cita)
+      const aviso = e.desmentida ? `El título dice «${e.cita}» y su resumen «${e.desmentida}». ` : ''
+      return {
+        tipo: i?.tipo ?? '',
+        numero: i?.numero ?? '',
+        anio: i?.anio ?? '',
+        titulo: e.titulo,
+        epigrafe: `${aviso}${e.resumen}`,
+        url: e.url,
+      }
+    })
+    return { actos }
+  },
+})
+
+/** Cada regulador del registro sectorial, con su propia advertencia de cobertura. */
+export const deSectorial = (a: Adaptador): FuenteNorma =>
+  fuente({
+    clave: 'sectorial',
+    entidad: a.id,
+    nombre: a.nombre,
+    origenes: [a.dominioPermitido],
+    cobertura: a.advertencia,
+    async buscar(c, limite) {
+      const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, limite, pagina: 1 })
+      return { actos: r.items, ...(r.nota ? { nota: r.nota } : {}) }
+    },
+  })

@@ -7,7 +7,7 @@
  * Uso:
  *   node scripts/probar-tools.ts [filtro]        # filtro por nombre (subcadena)
  *   SIN_RED=1 node scripts/probar-tools.ts       # salta las que tocan portales
- *   node scripts/probar-tools.ts validar_cita    # solo las que contengan eso
+ *   node scripts/probar-tools.ts leer_norma      # solo las que contengan eso
  *
  * Prerequisito: npm run build (el servidor vive en server/index.js).
  */
@@ -21,50 +21,18 @@ const filtro = process.argv[2]?.toLowerCase() ?? ''
 type Tool = { name: string; description: string; inputSchema: { properties?: Record<string, unknown>; required?: string[] } }
 
 /** Un caso = la herramienta y los argumentos con que se prueba. */
+const REF_CREG = 'creg:docs/resolucion_creg_0174_2021.htm'
 const CASOS: { tool: string; args: Record<string, unknown>; red: boolean; nota?: string }[] = [
-  // --- rutas existentes -------------------------------------------------
-  { tool: 'resolver_cita', args: { cita: 'Ley 909 de 2004' }, red: true },
-  { tool: 'resolver_cita', args: { cita: 'Decreto 1072' }, red: true, nota: 'ambiguo: debe pedir el año' },
-  { tool: 'resolver_cita', args: { cita: 'art. 6 de la Ley 1221 de 2008' }, red: true },
-  { tool: 'resolver_cita', args: { cita: 'Ley 99999999 de 1800' }, red: true, nota: 'inexistente' },
-  { tool: 'buscar_normas', args: { palabras: 'teletrabajo', limite: 3 }, red: true },
-  { tool: 'buscar_normas', args: { entidad: 'dian', palabras: 'reforma', limite: 3 }, red: true, nota: 'idea 6: entidad normalizada' },
-  { tool: 'buscar_por_tema', args: { texto: 'teletrabajo' }, red: false },
-  { tool: 'obtener_norma', args: { id: '31431', buscar_en_texto: 'teletrabajo', limite_caracteres: 1200 }, red: true },
-  { tool: 'obtener_norma', args: { id: '31431' }, red: true, nota: 'compiladora: debe avisar' },
-  { tool: 'buscar_jurisprudencia', args: { termino: 'teletrabajo', limite: 3 }, red: true },
-  { tool: 'buscar_jurisprudencia', args: { termino: 'teletrabajo', limite: 3 }, red: true, nota: 'idea 5 (se ve si cae a sinónimo)' },
-  { tool: 'obtener_sentencia', args: { ruta: '2024/T-099-24.htm', seccion: 'decision', limite_caracteres: 1200 }, red: true },
-  { tool: 'buscar_en_suin', args: { texto: 'teletrabajo', limite: 3 }, red: true, nota: 'idea 5: hueco conocido' },
-  { tool: 'describir_fuentes', args: {}, red: false },
-  { tool: 'describir_fuentes', args: { fuente: 'creg' }, red: false },
-  { tool: 'listar_catalogos', args: { catalogo: 'tipos', limite: 5 }, red: true },
-  { tool: 'explicar_relacion_tema', args: { temsubid: 'ts-38872', normid: '31431' }, red: true },
-
-  // --- herramientas V2 ---------------------------------------------------
-  { tool: 'consultar_por_jerarquia', args: { nivel: 'ley', texto: 'teletrabajo', limite: 3 }, red: true },
-  { tool: 'consultar_por_jerarquia', args: { nivel: 'concepto', texto: 'prima', limite: 3 }, red: true },
-  { tool: 'consultar_por_jerarquia', args: { nivel: 'jurisprudencia', texto: 'teletrabajo', limite: 3 }, red: true },
-  { tool: 'analizar_conflicto', args: { norma_a: 'Ley 909 de 2004', norma_b: 'Decreto 1083 de 2015', sobre: 'encargo' }, red: true },
-  { tool: 'cambios_desde', args: { normas: ['Ley 909 de 2004'], desde: '2020-01-01' }, red: true },
-  { tool: 'cambios_desde', args: { normas: ['Decreto 1072'], desde: '2020-01-01' }, red: true, nota: 'F2: cita sin año ambigua' },
-  { tool: 'validar_cita', args: { cita: 'Ley 909 de 2004' }, red: true },
-  { tool: 'validar_cita', args: { cita: 'Ley 909 de 2004', url: 'https://evil.example.com/norma.php?i=31431' }, red: true, nota: 'F3: enlace ajeno no debe ser "validada"' },
-  { tool: 'validar_cita', args: { cita: 'Ley 909 de 2004', url: 'noesunaurl' }, red: true, nota: 'F3b: URL malformada no debe dar isError' },
-  { tool: 'validar_cita', args: { cita: 'Ley 909 de 2004', url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=31431' }, red: true },
-  { tool: 'validar_cita', args: { cita: 'Ley 99999999 de 1800' }, red: true, nota: 'no validable' },
-  { tool: 'comparar_articulos', args: { norma_a: 'Ley 909 de 2004', articulo_a: '2', norma_b: 'Decreto 1083 de 2015', articulo_b: '2' }, red: true },
-  { tool: 'consultar_perfil', args: { perfil: 'laboral', texto: 'teletrabajo', limite: 3 }, red: true },
-  { tool: 'consultar_perfil', args: { perfil: 'laboral', texto: 'zzzzznada', limite: 3 }, red: true, nota: 'F5: vacío en silencio' },
-  { tool: 'consultar_perfil', args: { perfil: 'tributario', texto: 'retención', limite: 3 }, red: true },
-  { tool: 'consultar_perfil', args: { perfil: 'no-existe', texto: 'x' }, red: false, nota: 'perfil inválido' },
-  { tool: 'expediente_crear', args: {}, red: false },
-  { tool: 'expediente_agregar', args: { id: 'abc', campo: 'citas', texto: 'Ley 909 de 2004' }, red: false, nota: 'sin EXPEDIENTES=1: desactivado' },
-  { tool: 'expediente_leer', args: { id: 'abc' }, red: false },
-  { tool: 'buscar_normativa_sectorial', args: { entidad: 'sic', texto: 'protección al consumidor', limite: 3 }, red: true },
-  { tool: 'buscar_resoluciones_creg', args: { texto: 'solar', anio: '2024', limite: 3 }, red: true },
-  { tool: 'buscar_normativa_tributaria', args: { texto: 'retención', limite: 3 }, red: true },
-  { tool: 'buscar_normativa_tributaria', args: { texto: 'zzzzznada', limite: 3 }, red: true, nota: 'F1: vacío legítimo, no canario' },
+  { tool: 'buscar_normas', args: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg' }, red: true },
+  { tool: 'leer_norma', args: { cita: 'Resolución CREG 174 de 2021', limite_caracteres: 1500 }, red: true },
+  { tool: 'leer_norma', args: { ref: REF_CREG, buscar: 'excedentes', limite_caracteres: 1500 }, red: true, nota: 'sin peticiones nuevas' },
+  { tool: 'leer_norma', args: { tipo: 'ley', numero: '909', anio: '2004', articulo: '5' }, red: true },
+  { tool: 'leer_norma', args: { cita: 'art. 191 del Código de Comercio' }, red: true },
+  { tool: 'buscar_normas', args: { palabras: 'teletrabajo' }, red: true },
+  { tool: 'leer_norma', args: { tipo: 'decreto', numero: '1625', anio: '2016', institucion: 'dian', limite_caracteres: 1500 }, red: true },
+  { tool: 'leer_norma', args: { cita: 'art. 946 del Código Civil' }, red: true, nota: 'Secretaría del Senado' },
+  { tool: 'leer_norma', args: { cita: 'C-337/11' }, red: false, nota: 'una sentencia no es una norma' },
+  { tool: 'buscar_normas', args: { tipo: 'ley', institucion: 'creg' }, red: false, nota: 'sin numero ni palabras: error' },
 ]
 
 // --- cliente JSON-RPC mínimo ---------------------------------------------
@@ -76,6 +44,10 @@ class Cliente {
   private pendientes = new Map<number, (v: any) => void>()
 
   constructor() {
+    // El log JSON del servidor: cuántas peticiones llevaba al terminar cada llamada.
+    this.proc.stderr.on('data', (d: Buffer) => process.stdout.write(`
+[stderr] ${d.toString('utf8').trim()}
+`))
     this.proc.stdout.on('data', (d: Buffer) => {
       this.buffer += d.toString('utf8')
       let corte: number
