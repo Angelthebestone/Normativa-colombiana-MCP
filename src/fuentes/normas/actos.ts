@@ -13,6 +13,7 @@ import * as anh from '../anh.ts'
 import * as anla from '../anla.ts'
 import * as upme from '../upme.ts'
 import { exigirOrigen, type Adaptador, type Origen } from '../sectorial.ts'
+import { esActoDePersonal } from '../sectorial/actos_personal.ts'
 import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/pdf.ts'
 import { extraerTextoWord } from '../sectorial/word.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
@@ -112,7 +113,7 @@ export const UPME = fuente({
     const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite: c.tipo ? upme.TOPE : limite })
     // Nombramientos y encargos van mezclados con la regulación.
     const actos = filtrarPorTipo(
-      r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)),
+      r.items.filter((d) => !esActoDePersonal(d.epigrafe)),
       c.tipo,
     )
     return { actos: actos.slice(0, limite) }

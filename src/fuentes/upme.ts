@@ -1,7 +1,8 @@
 import * as cheerio from 'cheerio/slim'
 import { listaJson } from '../nucleo/parse/json.ts'
-import { colapsarEspacios, sinTildes } from '../nucleo/parse/texto.ts'
+import { colapsarEspacios } from '../nucleo/parse/texto.ts'
 import { pedir, type Respuesta } from '../nucleo/http.ts'
+import { esActoDePersonal } from './sectorial/actos_personal.ts'
 
 const API = 'https://www.upme.gov.co/wp-json/wp/v2/circular_resolucion'
 
@@ -27,11 +28,6 @@ const limpiar = (s: string): string =>
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-
-export const esActoDePersonal = (texto: string): boolean =>
-  /\b(nombramiento|encargo|provisionalidad|periodo de prueba|licencia no remunerada|vacaciones|comisi[óo]n de servicios|insubsistente|renuncia)\b/i.test(
-    sinTildes(texto),
-  )
 
 type Cruda = { title?: { rendered?: string }; excerpt?: { rendered?: string }; date?: string; link?: string }
 
