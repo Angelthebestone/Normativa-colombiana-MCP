@@ -3,7 +3,7 @@ import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { pedirJson } from '../../nucleo/http.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
-import { enPaginas, porAnio, porAnioDesc, recorteDe } from './listado.ts'
+import { enPaginas, fusionar, porAnio, porAnioDesc, recorteDe } from './listado.ts'
 
 const API = 'https://buscador.minciencias.gov.co:4000/search/'
 const MINCIENCIAS = 'https://minciencias.gov.co'
@@ -118,10 +118,12 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
     url: d.url,
   }))
   const delTipo = filtrarPorTipo(porAnio(actos, opts.anio), opts.tipo)
-  const ordenados = texto ? delTipo : porAnioDesc(delTipo)
+  const { items: unicos, fusionadas } = fusionar(delTipo)
+  const ordenados = texto ? unicos : porAnioDesc(unicos)
   const notas = [
     !texto ? 'Sin texto se consulta «*» y se ordena por año en local: el buscador no ordena por fecha.' : '',
     opts.tipo ? 'El buscador no filtra por tipo de norma: se filtró en local sobre todas las coincidencias.' : '',
+    fusionadas > 0 ? `${fusionadas} duplicado(s) fusionado(s) (el índice repite el mismo documento).` : '',
     omitidos > 0 ? `Se omitieron ${omitidos} coincidencia(s) del portal sin enlace https.` : '',
     total > TOPE_FILAS ? `El portal declara ${total} coincidencias; solo se leyeron las primeras ${TOPE_FILAS}.` : '',
   ].filter(Boolean)
