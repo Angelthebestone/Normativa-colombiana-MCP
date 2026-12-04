@@ -43,7 +43,6 @@
   },
   "files": [
     "server/",
-    "datos/",
     "README.md",
     "LICENSE",
     "NOTICE.md",
