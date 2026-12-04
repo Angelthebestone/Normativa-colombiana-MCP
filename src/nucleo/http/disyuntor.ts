@@ -11,17 +11,18 @@ const sinMemoria: Memoria = { leer: () => new Map(), guardar: () => {} }
 
 export type Fallo = { readonly tipo: 'sin_conexion' | 'respuesta_mala'; readonly causa: string }
 
-type Breaker = { fallos: number; abierto: number; hasta: number | null; ultimo: string }
+type Breaker = { fallos: number; abierto: number; pausaMs: number; hasta: number | null; ultimo: string }
 
 type EstadoHost =
   | { readonly degradado: false }
-  | { readonly degradado: true; readonly reintentaEnMs: number; readonly causa: string; readonly recien: boolean }
+  | { readonly degradado: true; readonly fase: 'recien'; readonly pausaMs: number; readonly causa: string }
+  | { readonly degradado: true; readonly fase: 'sigue'; readonly quedanMs: number; readonly causa: string }
 
 const RECIEN_MS = 5_000
 export function crearDisyuntor(memoria: Memoria = sinMemoria) {
   const breakers = new Map<string, Breaker>()
   for (const [host, { hasta, causa }] of memoria.leer()) {
-    if (hasta > Date.now()) breakers.set(host, { fallos: 0, abierto: 0, hasta, ultimo: causa })
+    if (hasta > Date.now()) breakers.set(host, { fallos: 0, abierto: 0, pausaMs: 0, hasta, ultimo: causa })
   }
 
   function persistir(): void {
@@ -33,7 +34,7 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
   function breaker(host: string): Breaker {
     let b = breakers.get(host)
     if (!b) {
-      b = { fallos: 0, abierto: 0, hasta: null, ultimo: '' }
+      b = { fallos: 0, abierto: 0, pausaMs: 0, hasta: null, ultimo: '' }
       breakers.set(host, b)
     }
     return b
@@ -47,7 +48,8 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
       b.hasta = null
     }
     if (b.hasta === null) return { degradado: false }
-    return { degradado: true, reintentaEnMs: b.hasta - ahora, causa: b.ultimo, recien: ahora - b.abierto < RECIEN_MS }
+    if (ahora - b.abierto < RECIEN_MS) return { degradado: true, fase: 'recien', pausaMs: b.pausaMs, causa: b.ultimo }
+    return { degradado: true, fase: 'sigue', quedanMs: b.hasta - ahora, causa: b.ultimo }
   }
 
   function anotarFallo(host: string, { tipo, causa }: Fallo): void {
@@ -61,6 +63,7 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
     if (tipo === 'sin_conexion') {
       b.hasta = ahora + SIN_CONEXION_MS
       b.abierto = ahora
+      b.pausaMs = SIN_CONEXION_MS
       b.fallos = 0
       persistir()
       return
@@ -69,6 +72,7 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
     if (b.fallos >= UMBRAL_FALLOS) {
       b.hasta = ahora + DEGRADADO_MS
       b.abierto = ahora
+      b.pausaMs = DEGRADADO_MS
       b.fallos = 0
     }
   }
@@ -84,14 +88,17 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
 
 export type Disyuntor = ReturnType<typeof crearDisyuntor>
 
-export function errorDegradado(host: string, { reintentaEnMs, causa, recien }: Extract<EstadoHost, { degradado: true }>): Error {
-  const quedan = Math.max(1, Math.round(reintentaEnMs / 1000))
-  if (recien) {
+// La pausa recién abierta se anuncia por su duración fija: lo que falta depende del reloj y no se repite igual.
+export function errorDegradado(host: string, estado: Extract<EstadoHost, { degradado: true }>): Error {
+  const { causa } = estado
+  if (estado.fase === 'recien') {
+    const quedan = Math.round(estado.pausaMs / 1000)
     return new Error(
       `La fuente ${host} quedó degradada: no respondió (${causa}). No se reintenta sola; las llamadas a ${host} ` +
         `se cortan ${quedan} s y pasado ese plazo se vuelve a llamar a la fuente.`,
     )
   }
+  const quedan = Math.max(1, Math.round(estado.quedanMs / 1000))
   return new Error(
     `La fuente ${host} sigue degradada por ${causa}; quedan ${quedan} s de pausa y esta llamada no salió a la red ` +
       `(no se llamó a la fuente).`,
