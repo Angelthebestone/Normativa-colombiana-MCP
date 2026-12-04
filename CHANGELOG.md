@@ -44,6 +44,10 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 - La URL de una providencia ya no se repite detrás de cada párrafo: va una sola vez, en la cabecera.
 - El último artículo ya no arrastra los anexos, y un documento ya no figura entre sus propias menciones.
 
+### Medido
+
+- **Velocidad frente a la 1.16.2** (Ley 909 art. 5, 9.246 ms; medido el 2026-12-03 con `npm run medir`): misma sesión 7,4 ms (1.249x), proceso nuevo con caché de disco 112 ms (83x), primera consulta 5.040 ms (1,8x). **La primera consulta no puede llegar a 500x (18,5 ms):** `curl` solo tarda 0,68–0,74 s en la búsqueda del Gestor y 1,38–1,67 s en la página de la norma, unos 2,1 s de suelo sin contar el límite de una petición por segundo. De los 5.040 ms, 3.000 son el plazo de conexión a SUIN, que no acepta TCP desde la red donde se midió.
+
 ## [1.16.2] — 2026-11-19
 
 **El Gestor Normativo, el buscador de SUIN y el Diario Oficial vuelven a responder, y los intermedios TLS que falten se descargan solos.** Sin parámetros nuevos ni retirados. **Cambio de licencia: de MIT a Apache 2.0.**
