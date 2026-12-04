@@ -20,9 +20,6 @@ type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; rei
 
 function ttlDe(url: string, texto: string, fecha: number, explicito?: number): number {
   if (explicito !== undefined) return explicito
-  const bruto = process.env['TTL_COPIA_MS']
-  const forzado = bruto === undefined ? Number.NaN : Number(bruto)
-  if (Number.isFinite(forzado)) return forzado
   const ident = identidadDeNorma(url, texto.slice(0, 8000))
   return ttlDeNorma(ident.tipo, ident.anio, fecha)
 }
@@ -85,8 +82,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     try {
       r = await conReintento(
         url,
-        () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo),
-        Boolean(copia),
+        () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo)
       )
     } catch (e) {
       if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })

@@ -9,4 +9,4 @@ export { cuerpoDe, TOPE_BINARIO, TOPE_TEXTO, TopeExcedido, VERSION } from './htt
 
 /** Una sola por proceso: dos instancias duplicarían el ritmo sobre los portales. */
 export const red = crearRed({ copias: cache.copias })
-export const { anotarFallo, enCola, estadoDe, pedir, pedirBytes, pedirJson, redResumen, restablecer, ritmoPorDominio } = red
+export const { anotarFallo, enCola, estadoDe, pedir, pedirBytes, pedirJson, redResumen, restablecer } = red

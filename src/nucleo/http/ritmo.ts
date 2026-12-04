@@ -30,20 +30,12 @@ export function crearRitmo() {
     c.fichas -= 1
   }
 
-  // Salidas de la cola, para que las pruebas midan el espaciado sin tocar la red.
-  const despegues = new Map<string, number[]>()
-
-  function ritmoPorDominio(host: string): number[] {
-    return [...(despegues.get(host) ?? [])]
-  }
-
   // Nunca dos peticiones simultáneas al mismo sitio: cada una espera su ficha.
   async function enCola<T>(host: string, fn: () => Promise<T>): Promise<T> {
     if (MODO_RED.tipo === 'reproducir') return fn()
     const previa = colas.get(host) ?? Promise.resolve()
     const tarea = previa.then(async () => {
       await ficha(host)
-      despegues.set(host, [...(despegues.get(host) ?? []), Date.now()])
       return fn()
     })
     colas.set(
@@ -57,7 +49,7 @@ export function crearRitmo() {
     cubos.set(host, { fichas: 0, ultimo: Date.now() })
   }
 
-  return { enCola, ritmoPorDominio, vaciarCubo }
+  return { enCola, vaciarCubo }
 }
 
 export type Ritmo = ReturnType<typeof crearRitmo>

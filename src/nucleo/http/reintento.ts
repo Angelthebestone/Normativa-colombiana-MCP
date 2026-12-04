@@ -22,16 +22,10 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
   // Se le hace caso al portal en vez de insistir al mismo ritmo: una espera
   // (Retry-After, o 2 s si no la da, con techo de 30 s), el cubo vaciado y un
   // segundo intento. La última respuesta puede seguir siendo 429/503.
-  async function conReintento(url: string, hacer: () => Promise<Cruda>, conCopia = false): Promise<Cruda> {
+  async function conReintento(url: string, hacer: () => Promise<Cruda>): Promise<Cruda> {
     const host = new URL(url).host
     for (let intento = 0; ; intento++) {
-      const t0 = Date.now()
       const r = await enCola(host, hacer)
-      if (process.env['MEDIR_RED']) {
-        process.stderr.write(
-          `${JSON.stringify({ red: Date.now() - t0, host, url, status: r.status, bytes: r.datos.length, copia: conCopia, ts: new Date().toISOString() })}\n`,
-        )
-      }
       if (!pideCalma(r.status) || intento > 0) return r
       await pausa(Math.min(esperaSugerida(r.retryAfter) || 2000, ESPERA_MAXIMA_MS))
       vaciarCubo(host)

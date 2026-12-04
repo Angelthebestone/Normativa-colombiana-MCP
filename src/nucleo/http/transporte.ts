@@ -10,10 +10,6 @@ export const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'
 
 const UA = `normativa-colombia-mcp/${VERSION} (+https://github.com/Angelthebestone/Normativa-colombiana-MCP)`
 
-// Seams de diagnóstico, nadie los define en producción: `FUENTE_CAIDA=host` hace
-// fallar ese host (los portales públicos no se caen cuando una prueba los necesita)
-// y `TTL_COPIA_MS=n` fuerza el TTL de las copias para no esperar horas a que venzan.
-const caidaForzada = (host: string): boolean => (process.env['FUENTE_CAIDA'] ?? '').split(',').includes(host)
 
 export type Cruda = {
   status: number
@@ -157,9 +153,6 @@ async function pedirUnaVez(
   tope: number,
   cuerpo?: string,
 ): Promise<Cruda> {
-  if (caidaForzada(new URL(url).host)) {
-    return Promise.reject(new Error('FUENTE_CAIDA: host marcado como caído por el seam de diagnóstico'))
-  }
   // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28).
   const { request, agent } = await transporteDe(url)
   return new Promise((resolve, reject) => {

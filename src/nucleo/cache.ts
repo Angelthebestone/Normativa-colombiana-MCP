@@ -13,4 +13,4 @@ function crearCache() {
 /** Una sola por proceso: la comparten todas las herramientas. */
 export const cache = crearCache()
 export const { obtener, poner } = cache.memoria
-export const { copiasGuardadas, guardarCopia, limpiarCopias, obtenerCopia, refrescarCopia } = cache.copias
+export const { guardarCopia, obtenerCopia, refrescarCopia } = cache.copias

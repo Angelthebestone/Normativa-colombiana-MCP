@@ -18,7 +18,7 @@ export type Fallo = { readonly tipo: 'sin_conexion' | 'respuesta_mala'; readonly
 
 type Breaker = { fallos: number; abierto: number; hasta: number | null; ultimo: string }
 
-export type EstadoHost =
+type EstadoHost =
   | { readonly degradado: false }
   | { readonly degradado: true; readonly reintentaEnMs: number; readonly causa: string; readonly recien: boolean }
 

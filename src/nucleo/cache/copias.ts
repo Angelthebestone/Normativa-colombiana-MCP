@@ -71,16 +71,7 @@ export function crearCopias(disco: Disco) {
     return c
   }
 
-  /** Solo para pruebas: sin tocar el disco. */
-  function limpiarCopias(): void {
-    copias.clear()
-  }
-
-  function copiasGuardadas(): number {
-    return copias.size
-  }
-
-  return { obtenerCopia, guardarCopia, refrescarCopia, limpiarCopias, copiasGuardadas }
+  return { obtenerCopia, guardarCopia, refrescarCopia }
 }
 
 export type Copias = ReturnType<typeof crearCopias>
