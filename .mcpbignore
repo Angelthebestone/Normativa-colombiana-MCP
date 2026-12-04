@@ -55,3 +55,7 @@ calificaciones-glama.md
 # duplicados y la extensión pasó de 1,5 a 2,3 MB.
 .kilo/
 qa-*.ts
+# Sondas de medición y borradores sueltos: .gitignore los excluye, pero mcpb
+# empaqueta el directorio. El 2026-12-04 .sonda/ pesaba 150 MB.
+.sonda/
+*.tmp.ts
