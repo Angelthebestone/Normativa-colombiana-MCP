@@ -1,5 +1,5 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
-import { esDeLaConsulta, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
+import { esDeLaConsulta, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
 import { anioBogota } from '../../nucleo/fecha.ts'
 import { textoAvanceJuridico } from '../../nucleo/parse/avance_juridico.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
@@ -7,7 +7,7 @@ import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import * as creg from '../creg.ts'
 import * as dian from '../normograma.ts'
-import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
+import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
 const COBERTURA_CREG = 'La CREG solo publica aquí resoluciones, por año (desde 1994); no busca dentro del articulado.'
 const TODAS_DE_UN_ANIO = 1000
@@ -63,15 +63,10 @@ export const CREG: FuenteNorma = {
 
 function deDian(d: dian.DocDian): Hallazgo {
   // Su campo `tipo` viene en plural («Resoluciones»); el nombre, no: «Resolución 165 de 2023 DIAN».
-  const identidad = identidadDeTitulo(d.nombre)
-  return {
-    ref: { fuente: 'dian', link: d.link },
-    titulo: d.nombre,
-    resumen: d.epigrafe,
-    url: d.url,
-    emisor: d.entidad,
-    ...(identidad ? { identidad } : {}),
-  }
+  return hallazgoDe(
+    { fuente: 'dian', link: d.link },
+    { titulo: d.nombre, resumen: d.epigrafe, url: d.url, emisor: d.entidad },
+  )
 }
 
 async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {

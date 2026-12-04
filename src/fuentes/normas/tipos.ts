@@ -1,4 +1,5 @@
 import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/consulta.ts'
+import { identidadDeTitulo } from '../../nucleo/identidad.ts'
 
 export type Busqueda = {
   readonly hallazgos: ReadonlyArray<Hallazgo>
@@ -15,6 +16,16 @@ export type Lectura = {
   readonly sinTexto?: string
   readonly ficha: ReadonlyArray<string>
   readonly notas?: ReadonlyArray<NotaDeArticulo>
+}
+
+// El título de estas fuentes trae tipo, número y año; si los trae, son la identidad del hallazgo.
+export function hallazgoDe(
+  ref: Ref,
+  d: { titulo: string; resumen: string; url: string; emisor: string; estado?: string | undefined },
+): Hallazgo {
+  const { estado, ...resto } = d
+  const identidad = identidadDeTitulo(d.titulo)
+  return { ...resto, ref, ...(estado === undefined ? {} : { estado }), ...(identidad === undefined ? {} : { identidad }) }
 }
 
 export type FuenteNorma = {

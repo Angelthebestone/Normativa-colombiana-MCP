@@ -1,9 +1,9 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
-import { identidadDeTitulo, normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/identidad.ts'
+import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/identidad.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { pedirJson } from '../../nucleo/http.ts'
 import * as suin from '../suin/index.ts'
-import { refDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
+import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
 const TEXTO_MINIMO = 200
 // Medido el 2026-12-03: la cascada no espera los 40 s de su buscador.
@@ -29,16 +29,11 @@ function deFicha(f: suin.Ficha, c: ConsultaNorma): Hallazgo {
 }
 
 function deResultado(r: suin.ResultadoSuin): Hallazgo {
-  const identidad = identidadDeTitulo(r.titulo)
-  return {
-    ref: { fuente: 'suin', id: r.id },
-    titulo: r.titulo,
-    resumen: r.epigrafe,
-    url: r.url,
-    emisor: r.entidad,
-    ...(identidad ? { identidad } : {}),
-    ...(r.vigencia ? { estado: `${r.vigencia} (ficha SUIN, copiado tal cual)` } : {}),
-  }
+  const estado = r.vigencia ? `${r.vigencia} (ficha SUIN, copiado tal cual)` : undefined
+  return hallazgoDe(
+    { fuente: 'suin', id: r.id },
+    { titulo: r.titulo, resumen: r.epigrafe, url: r.url, emisor: r.entidad, estado },
+  )
 }
 
 async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {

@@ -5,7 +5,7 @@ import { NoExisteError } from '../../nucleo/parse/errores.ts'
 import type { Norma, Resultado } from '../../nucleo/parse/gestor.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import * as gestor from '../gestor/index.ts'
-import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
+import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
 const TEXTO_MINIMO = 200
 
@@ -16,15 +16,7 @@ function tipoParaElPortal(c: ConsultaNorma): string | number | undefined {
 }
 
 function hallazgo(r: Resultado): Hallazgo {
-  const identidad = identidadDeTitulo(r.titulo)
-  return {
-    ref: { fuente: 'gestor', id: r.id },
-    titulo: r.titulo,
-    resumen: r.resumen,
-    url: r.url,
-    emisor: r.titulo,
-    ...(identidad ? { identidad } : {}),
-  }
+  return hallazgoDe({ fuente: 'gestor', id: r.id }, { titulo: r.titulo, resumen: r.resumen, url: r.url, emisor: r.titulo })
 }
 
 async function buscar(c: ConsultaNorma): Promise<Busqueda> {
