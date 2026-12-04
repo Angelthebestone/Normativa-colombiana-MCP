@@ -14,7 +14,7 @@ export const DESCRIPCION =
   'antes de que el Gestor Normativo lo catalogue. Filtra por número de diario, por rango de fechas y por el tipo ' +
   'y el número de una norma (encuentra el diario que la publicó: tipo="ley" y numero="2466" devuelve el ' +
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
-  'estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.'
+  'estable: para el texto de una norma usa norma con tipo, numero y anio; para buscarla por materia, norma con palabras.'
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
@@ -85,7 +85,7 @@ function cierre(): string {
   return (
     `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
     `norma concreta salió, búscala por tipo y número («tipo="ley", numero="2466"»): eso devuelve el diario ` +
-    `que la publicó, no su articulado. El texto se lee con leer_norma en el Gestor Normativo, que puede ` +
+    `que la publicó, no su articulado. El texto se lee con norma en el Gestor Normativo, que puede ` +
     `tardar días en catalogarla.\n` +
     `El PDF de cada diario —el botón «Ver Diario»— no tiene enlace estable: la URL la firma la sesión del portal ` +
     `y sin su cookie responde 404 (medido), así que no se entrega como citable; y pesa entre 2,8 y 15 MB.\n` +

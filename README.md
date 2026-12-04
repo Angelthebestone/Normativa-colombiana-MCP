@@ -161,12 +161,11 @@ Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **9 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
+Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |
-| `buscar_normas` | `tipo`, `numero`, `anio`, `institucion`, `palabras`, `limite` | Busca leyes, decretos, resoluciones, circulares, acuerdos y conceptos en cascada, o lista lo que publica una institución, y devuelve una `ref` por resultado |
-| `leer_norma` | `ref`, `cita`, `tipo`, `numero`, `anio`, `institucion`, `articulo`, `buscar`, `seccion`, `desde`, `limite_caracteres` | Lee epígrafe y artículos enteros de una norma, busca dentro del articulado o lee `seccion="considerandos"` o `"historial"` |
+| `norma` | `tipo`, `numero`, `anio`, `institucion`, `ref`, `palabras`, `articulos`, `buscar`, `seccion`, `desde`, `limite_caracteres`, `limite` | Lee una norma o lista normas. Con identificación (`tipo`+`numero`+`anio` o `ref`) y una sola coincidencia la lee —epígrafe y artículos enteros, `articulos`, `buscar`, `seccion="considerandos"` o `"historial"`—; con varias las lista y no elige. Con `palabras`, o con `tipo` o `institucion` sin `numero`, solo lista y devuelve una `ref` por resultado |
 | `buscar_jurisprudencia` | `termino` (obligatorio), `desde`, `hasta`, `tipos`, `limite` | Busca sentencias y autos en la relatoría de la Corte Constitucional (`tipos`: `C`, `T`, `SU`, `A` o `tutela`, `constitucionalidad`, `unificacion`, `auto`) |
 | `buscar_jurisprudencia_suprema` | `texto` (obligatorio), `sala`, `anio`, `magistrado`, `exacto`, `desde`, `limite` | Busca providencias en la Corte Suprema por `sala` (`Tutelas`, `Civil`, `Laboral`, `Penal`) y devuelve las normas que cita y su `ruta` |
 | `buscar_jurisprudencia_consejo_estado` | `texto`, `radicado`, `exacto`, `pagina`, `limite` | Busca providencias tituladas del Consejo de Estado en SAMAI por `texto` o directo por `radicado` de 23 dígitos |
@@ -177,17 +176,19 @@ Al conectarse, el servidor entrega **9 herramientas**, **5 prompts** y sus **ins
 
 Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
-Con `cancilleria`, `buscar_normas` devuelve los resultados de su normograma, pero `leer_norma` no descarga el documento: el portal responde 403 con el desafío de Cloudflare y el error da el enlace oficial y la alternativa de buscar la norma por tipo, número y año sin institución.
+Con `cancilleria`, `norma` con `palabras` devuelve los resultados de su normograma, pero `norma` con la `ref` no descarga el documento: el portal responde 403 con el desafío de Cloudflare y el error da el enlace oficial y la alternativa de buscar la norma por tipo, número y año sin institución.
 
 ### Cómo busca y lee normas
 
-- **Llamado estructurado.** `buscar_normas` y `leer_norma` comparten los campos `tipo`, `numero`, `anio` e `institucion`. `buscar_diario_oficial` usa también `tipo` y `numero` de la norma publicada y deja el número de edición en `diario`. `leer_norma` acepta además `ref` o una `cita` en texto libre.
-- **Cascada de fuentes.** `buscar_normas` (y `leer_norma` cuando resuelve por cita o identidad) consulta en secuencia el **Gestor Normativo de Función Pública**, **SUIN-Juriscol** y, si se indica `institucion`, el **normograma de la institución**. Se detiene en la primera fuente que devuelve resultados y declara qué fuentes consultó, cuáles respondieron vacío y cuáles fallaron.
+- **Una sola forma de pedir cada cosa.** `norma` recibe la identificación (`tipo`, `numero`, `anio`, `institucion`), la `ref` que devolvió una lista o las `palabras` que buscan en los portales; no hay cita en texto libre. `buscar_diario_oficial` usa también `tipo` y `numero` de la norma publicada y deja el número de edición en `diario`.
+- **La primera línea dice qué es.** Toda respuesta empieza con «Lectura de una norma.» o «Lista de normas.»: un listado de candidatas no se puede confundir con el texto de la norma.
+- **Cascada de fuentes.** `norma` consulta en secuencia el **Gestor Normativo de Función Pública**, **SUIN-Juriscol** y, si se indica `institucion`, el **normograma de la institución**. Se detiene en la primera fuente que devuelve resultados y declara qué fuentes consultó, cuáles respondieron vacío y cuáles fallaron.
 - **La institución manda.** Con `institucion` y sin `numero`, el Gestor se restringe a la entidad de esa institución en su catálogo (o a sus varias entidades, como las dos del Ministerio de Trabajo) y no devuelve normas de otra; si no la tiene, lo dice y sigue con las demás fuentes. Sin `palabras` ni `numero` se listan las normas de la institución: empieza su normograma, del año más reciente al más antiguo, y `tipo` filtra por ley, decreto, circular… Los normogramas de la DIAN, el INVIMA, el MinEducación, el MinTIC, la Supersalud y la Cancillería no permiten ese listado: exigen `palabras` o `numero` y lo dicen con un error de argumento en vez de devolver normas de otra consulta.
 - **`tipo` filtra en los normogramas.** En la DIAN y en las fuentes sectoriales, `tipo` descarta los actos de otro tipo, aunque el portal los rotule en plural («Leyes», «Circulares», «Informes»).
-- **Epígrafe, artículos enteros y secciones.** `leer_norma` muestra el epígrafe y los artículos enteros desde `desde`. Omite los considerandos por defecto y, cuando superan 600 caracteres, avisa que pueden pedirse con `seccion="considerandos"`. Las reformas anotadas del Gestor se piden con `seccion="historial"`.
+- **Epígrafe, artículos enteros y secciones.** `norma` muestra el epígrafe y los artículos enteros desde `desde`; `articulos` devuelve los que pidas, enteros y en ese orden, y uno que no exista se dice sin tumbar los demás. Omite los considerandos por defecto y, cuando superan 600 caracteres, avisa que pueden pedirse con `seccion="considerandos"`. Las reformas anotadas del Gestor se piden con `seccion="historial"`.
 - **Nunca corta un artículo.** El parámetro `limite_caracteres` (por defecto `8000`) es orientativo: el último artículo que empieza dentro del límite se entrega completo aunque lo sobrepase.
-- **Búsqueda interna sin red.** El parámetro `buscar` en `leer_norma` recorre el texto completo de la norma segmentada y guardada en la caché de la sesión (las 32 últimas normas leídas), sin volver a consultar el portal.
+- **Búsqueda interna sin red.** El parámetro `buscar` recorre el texto completo de la norma segmentada y guardada en la caché de la sesión (las 32 últimas normas leídas), sin volver a consultar el portal.
+- **Los códigos van por nombre.** `tipo: "código de comercio"`, `"código civil"` o `"estatuto tributario"` identifican la norma contenedora sin número; el Código Civil se lee del Senado, artículo por artículo (`articulos`).
 
 ### Elegir las fuentes al instalar
 
@@ -204,7 +205,7 @@ Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezcl
 - **Transporte propio.** Usa un agente HTTP/HTTPS con `keepAlive` (una conexión por dominio, sin el corte de 5 s del agente global de Node) y descomprime respuestas `br` (Brotli), `gzip` y `deflate`.
 - **Plazo de conexión de 3 s y memoria de caídas.** El plazo para abrir conexión TCP es de 3 s. Si un portal no acepta la conexión, el disyuntor abre a la primera durante 5 minutos (`300 s`) y guarda ese estado en `sin-conexion.json` dentro de la carpeta de caché. Así, un proceso nuevo no vuelve a esperar el timeout del portal caído.
 
-Medidas registradas el **2026-12-03** sobre el bundle real (`leer_norma` sobre la Ley 909 de 2004, artículo 5):
+Medidas registradas el **2026-12-03** sobre el bundle real (`leer_norma`, hoy `norma`, sobre la Ley 909 de 2004, artículo 5):
 
 | Escenario | Tiempo medido |
 | --- | --- |
@@ -231,17 +232,17 @@ El servidor incluye además cinco prompts: *¿Qué normas aplican sobre un tema?
 
 ### ¿Cómo consulto una ley o un decreto colombiano desde Claude?
 
-Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». `leer_norma` la resuelve y devuelve su texto con el enlace oficial. También entiende los códigos por su nombre («art. 83 del Código Penal») y resoluciones con su institución («Resolución CREG 174 de 2021»).
+Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». `norma` la resuelve y devuelve su texto con el enlace oficial. También entiende los códigos por su nombre («tipo: "código penal"» con `articulos: ["83"]`) y resoluciones con su institución («tipo: "resolución", numero: "174", anio: "2021", institucion: "creg"»).
 
 ### ¿Cómo sé si una ley colombiana sigue vigente?
 
-`leer_norma` traslada las marcas del texto oficial y el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»...) con su enlace. También avisa «AÚN NO RIGE» o «PARTE DE ESTA NORMA AÚN NO RIGE» cuando la cláusula de entrada en vigor fija una fecha futura respecto al día de Bogotá. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo declara.
+`norma` traslada las marcas del texto oficial y el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»...) con su enlace. También avisa «AÚN NO RIGE» o «PARTE DE ESTA NORMA AÚN NO RIGE» cuando la cláusula de entrada en vigor fija una fecha futura respecto al día de Bogotá. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo declara.
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC?
 
 Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema`, `buscar_jurisprudencia_consejo_estado` (esta última también con `radicado`) y `buscar_jurisprudencia_sic`. `leer_providencia` entrega el texto por bloques sin cortar párrafos, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
 
-La SIC tiene dos caras y no se mezclan: `buscar_jurisprudencia_sic` trae los fallos que dicta como juez (protección al consumidor, competencia desleal y propiedad industrial) y `buscar_normas` con `institucion: "sic"` trae sus resoluciones y actos administrativos.
+La SIC tiene dos caras y no se mezclan: `buscar_jurisprudencia_sic` trae los fallos que dicta como juez (protección al consumidor, competencia desleal y propiedad industrial) y `norma` con `institucion: "sic"` trae sus resoluciones y actos administrativos.
 
 ### ¿Con qué asistentes y editores funciona?
 
@@ -257,7 +258,7 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 
 - **Esto no es asesoría jurídica.** Verifica siempre en el enlace que acompaña cada respuesta.
 - **La vigencia no se deduce.** Ni el Gestor ni la mayoría de normogramas publican la vigencia como dato estructurado. El servidor muestra literal el estado que publica SUIN-Juriscol o una compilación como la de la CREG, además de las marcas del texto.
-- **El buscador de normas busca en resúmenes y epígrafes.** `buscar_normas` con `palabras` no busca dentro del articulado. Para buscar dentro del texto de una norma concreta, usa `leer_norma` con `buscar`.
+- **El buscador de normas busca en resúmenes y epígrafes.** `norma` con `palabras` no busca dentro del articulado. Para buscar dentro del texto de una norma concreta, usa `norma` con su `ref` y `buscar`.
 - **SUIN puede no responder.** Si SUIN-Juriscol no acepta la conexión en 3 s o falla, la cascada sigue con la siguiente fuente y declara el estado.
 - **Código Civil por HTTP sin cifrar.** La Secretaría del Senado solo responde por HTTP plano (su puerto 443 no abre), por lo que el texto no se autentica en tránsito y cada respuesta lo advierte. Puede apagarse con `FUENTES=-senado`.
 - **Diario Oficial sin articulado.** `buscar_diario_oficial` informa el número de edición, tipo y fecha de publicación. No lista todas las normas de cada diario ni descarga su PDF.
@@ -296,10 +297,10 @@ Estructura del repositorio:
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `src/index.ts` | Registro de las 9 herramientas y 5 prompts MCP |
+| `src/index.ts` | Registro de las 8 herramientas y 5 prompts MCP |
 | `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
 | `src/servidor/` | `instrucciones.ts` (texto de `initialize`), `prompts.ts`, `anotaciones.ts` (las anotaciones que comparten las herramientas) y `aviso_version.ts` |
-| `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`buscar_normas/`, `leer_norma/`, `leer_providencia/`, `buscar_jurisprudencia/` y sus tres cortes, `linea_jurisprudencial/`, `buscar_diario_oficial/`) |
+| `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`norma/`, `leer_providencia/`, `buscar_jurisprudencia/` y sus tres cortes, `linea_jurisprudencial/`, `buscar_diario_oficial/`) |
 | `src/fuentes/normas/` | Tabla de fuentes, adaptadores de actos y lógica de cascada |
 | `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
 | `src/fuentes/suin/` | Adaptador de SUIN-Juriscol (búsqueda, ficha y documento) |
@@ -321,7 +322,7 @@ Notas técnicas para quien modifique el código:
 
 - **Cadenas TLS incompletas.** Varios portales envían su certificado sin el intermedio. `src/nucleo/http/autoridades.ts` descarga el intermedio declarado en la extensión AIA del certificado y lo acepta solo si lo firma una raíz de Node (`cadena_aia.ts`). Los intermedios conocidos que trae el propio binario (`respaldo.pem`, junto a `autoridades.ts`) son el respaldo. Nunca se usa `rejectUnauthorized: false` en peticiones de datos.
 - **Códigos HTTP que engañan.** La Corte Suprema responde HTTP 200 con página de mantenimiento ante rutas inexistentes y la Corte Constitucional devuelve el armazón de su SPA en lugar de 404. Los parsers validan la estructura esperada y lanzan `CanarioError` cuando cambia el portal.
-- **Fallo de red distinto de vacío.** `buscar_normas` y `leer_norma` separan las fuentes sin resultados de las fuentes que fallaron, evitando concluir que una norma no existe cuando un portal está caído.
+- **Fallo de red distinto de vacío.** `norma` separa las fuentes sin resultados de las fuentes que fallaron, evitando concluir que una norma no existe cuando un portal está caído.
 - **SIC en sede electrónica.** El adaptador de la SIC apunta directo a `sedeelectronica.sic.gov.co`, evitando la redirección desde `www.sic.gov.co`.
 
 ## Contribuir

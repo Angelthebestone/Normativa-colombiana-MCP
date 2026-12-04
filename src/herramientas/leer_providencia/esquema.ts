@@ -17,7 +17,7 @@ export const DESCRIPCION =
   'buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora ' +
   'seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL ' +
   'va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no ' +
-  'vuelven a la red. Las normas se leen con leer_norma.'
+  'vuelven a la red. Las normas se leen con norma.'
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 

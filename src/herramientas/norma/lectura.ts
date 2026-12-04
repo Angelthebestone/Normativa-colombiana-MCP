@@ -1,43 +1,10 @@
-import { z } from 'zod'
-
 import { refATexto } from '../../nucleo/norma/consulta.ts'
-import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
-import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
-import { identificacion } from '../buscar_normas/index.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'
 import { destinoDe, type Destino } from './destino.ts'
+import type { PedidoLectura, Respuesta } from './pedido.ts'
 import { leerDelSenado } from './senado.ts'
 import { vista } from './vista.ts'
-
-export const TITULO = 'Leer una norma'
-
-export const DESCRIPCION =
-  'Lee una norma por su ref, por una cita o por tipo, numero y anio. La cita es texto libre (Ley 909 de 2004; ' +
-  'art. 5 de la Ley 1221 de 2008; Resolución CREG 174 de 2021; art. 191 del Código de Comercio). Devuelve el ' +
-  'epígrafe y artículos enteros desde "desde". articulo da uno solo; buscar, los artículos que contienen todos ' +
-  'los términos; seccion="considerandos" o "historial" (reformas anotadas, solo Gestor). Si varias normas ' +
-  'coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las sentencias no se ' +
-  'leen aquí.'
-
-export { ANOTACIONES } from '../../servidor/anotaciones.ts'
-
-export const schema = estricto({
-  ref: z.string().optional().describe('La ref que devuelve buscar_normas, copiada tal cual'),
-  cita: z.string().optional().describe('Cita en texto libre'),
-  ...identificacion,
-  articulo: z.preprocess(numeroDeArticulo, z.string().optional()).describe('Número de artículo: "5", "2.2.1.3.1"'),
-  buscar: z.string().optional().describe('Solo los artículos que contienen todas estas palabras'),
-  seccion: z.enum(['considerandos', 'historial']).optional(),
-  desde: z.coerce.number().int().min(0).default(0).describe('Índice del bloque donde empezar'),
-  limite_caracteres: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(8000)
-    .describe('Tope orientativo: un artículo nunca se corta'),
-})
-
-type Params = z.input<typeof schema>
+import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
 
 const NOMBRE_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -69,25 +36,28 @@ function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
     .join('\n')
 }
 
-export async function escribir(p: Params): Promise<string> {
-  const r = schema.parse(p)
-  const destino = await destinoDe(r)
-  if (destino.clase === 'respuesta') return destino.texto
+function ignoradosEnSenado(p: PedidoLectura): string {
+  const sobran = [p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : '', p.desde > 0 ? 'desde' : ''].filter(Boolean)
+  return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
+}
+
+export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
+  const destino = await destinoDe(p)
+  if (destino.clase === 'candidatas') return { clase: 'lista', texto: destino.texto }
+  if (destino.clase === 'vacio') return { clase: 'lectura', texto: destino.texto }
   if (destino.clase === 'senado') {
-    const sobran = [r.buscar ? 'buscar' : '', r.seccion ? 'seccion' : '', r.desde ? 'desde' : ''].filter(Boolean)
-    const aviso = sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
-    return `${aviso}${await leerDelSenado(destino.codigo, destino.articulo)}`
+    return { clase: 'lectura', texto: `${ignoradosEnSenado(p)}${await leerDelSenado(destino.codigo, p.articulos)}` }
   }
   const cargada = await cargarNorma(destino.ref, destino.hallazgo)
   const cab = cabecera(cargada, destino)
-  if (cargada.lectura.sinTexto) return `${cab}\n\n${cargada.lectura.sinTexto}`
+  if (cargada.lectura.sinTexto) return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}` }
   const cuerpo = vista(cargada, {
-    articulo: destino.articulo,
-    buscar: r.buscar,
-    seccion: r.seccion,
-    desde: r.desde,
-    limite: Math.min(Math.max(r.limite_caracteres, 200), 40_000),
+    articulos: p.articulos,
+    buscar: p.buscar,
+    seccion: p.seccion,
+    desde: p.desde,
+    limite: p.limiteCaracteres,
     ref: refATexto(destino.ref),
   })
-  return `${cab}\n\n${cuerpo}`
+  return { clase: 'lectura', texto: `${cab}\n\n${cuerpo}` }
 }

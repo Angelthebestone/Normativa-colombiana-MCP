@@ -11,7 +11,7 @@ export const DESCRIPCION =
   'Providencias de la relatoría de la SIC en su sede jurisdiccional: los fallos que dicta como juez en protección ' +
   'al consumidor, competencia desleal y propiedad industrial. Son 1.820 providencias de 2009 a 2026 (1.601 ' +
   'sentencias y 219 autos, medido el 2026-12-04); NO son sus resoluciones y actos administrativos: esos se buscan ' +
-  'con buscar_normas e institucion="sic". Cada resultado trae tipo de providencia, fecha, expediente, tipo de ' +
+  'con norma e institucion="sic". Cada resultado trae tipo de providencia, fecha, expediente, tipo de ' +
   'proceso, temas del tesauro, enlace al visor y la ref "sic:<id>" con la que leer_providencia (corte="sic") ' +
   'devuelve el texto. Sin texto se listan las más recientes. Que una providencia aparezca aquí NO la hace ' +
   'precedente y no afirma la vigencia de nada: eso se lee en su texto y se contrasta con la fuente.'

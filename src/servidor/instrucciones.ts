@@ -2,10 +2,10 @@
 export const INSTRUCCIONES = `Fuentes oficiales de normativa colombiana: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y normogramas de reguladores (CREG, DIAN, UPME, ANH, ANLA y sectoriales).
 
 Qué herramienta usar:
-- Una norma concreta ("Ley 909 de 2004", "art. 6 de la Ley 1221 de 2008", "Resolución CREG 174 de 2021", "art. 191 del Código de Comercio") → leer_norma con cita. Si responde con varias candidatas, no elijas tú: pregunta o muéstralas.
-- Encontrar normas por palabras, o saber si existe una → buscar_normas. Si la norma es de un regulador, pasa institucion ("creg", "dian", "sic"…): sin ella solo se pregunta al Gestor y a SUIN. Las palabras casan con resúmenes y epígrafes, no con el articulado.
-- Qué dice una norma sobre algo → leer_norma con su ref y buscar. Es la búsqueda dentro del texto; devuelve artículos enteros.
-- Qué reformas tiene anotadas → leer_norma con seccion="historial" (solo normas del Gestor). Los motivos de la norma → seccion="considerandos".
+- Una norma concreta → norma con tipo, numero y anio (o con su ref, si ya la tienes) y, si buscas artículos concretos, con articulos. «Ley 909 de 2004» es tipo="ley", numero="909", anio="2004"; «art. 191 del Código de Comercio», tipo="código de comercio" con articulos=["191"]. Si responde con varias candidatas, no elijas tú: pregunta o muéstralas.
+- Encontrar normas por palabras, o saber si existe una → norma con palabras. Si la norma es de un regulador, pasa institucion ("creg", "dian", "sic"…): sin ella solo se pregunta al Gestor y a SUIN. Con palabras, o con institucion o tipo sin numero, SOLO lista: no lee. Las palabras casan con resúmenes y epígrafes, no con el articulado.
+- Qué dice una norma sobre algo → norma con su ref y buscar. Es la búsqueda dentro del texto; devuelve artículos enteros.
+- Qué reformas tiene anotadas → norma con seccion="historial" (solo normas del Gestor). Los motivos de la norma → seccion="considerandos".
 - Sentencias y autos → buscar_jurisprudencia (Corte Constitucional), buscar_jurisprudencia_suprema (exige sala), buscar_jurisprudencia_consejo_estado o buscar_jurisprudencia_sic (fallos jurisdiccionales de la SIC); el texto, con leer_providencia (corte + cita o ruta; suprema, además, sala; consejo_estado o sic, el id). Son tribunales distintos: no los mezcles; para citar el Consejo, usa su radicado.
 - Qué providencias citan una sentencia de la Corte Constitucional → linea_jurisprudencial. Que una la cite no es que la reitere.
 - En qué Diario Oficial se publicó una norma → buscar_diario_oficial.

@@ -4,11 +4,12 @@ import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from
 import { historial } from '../../nucleo/parse/historial.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import type { Cargada } from './cargada.ts'
+import type { Seccion } from './pedido.ts'
 
 export type Vista = {
-  readonly articulo?: string | undefined
+  readonly articulos: ReadonlyArray<string>
   readonly buscar?: string | undefined
-  readonly seccion?: 'considerandos' | 'historial' | undefined
+  readonly seccion?: Seccion | undefined
   readonly desde: number
   readonly limite: number
   readonly ref: string
@@ -42,7 +43,7 @@ function cuerpo(c: Cargada, bloques: ReadonlyArray<Bloque>): string {
     ...avisos,
     '',
     texto,
-    ...(menciones.length ? ['', `Este texto menciona: ${menciones.join('; ')} (léelas con leer_norma y cita).`] : []),
+    ...(menciones.length ? ['', `Este texto menciona: ${menciones.join('; ')} (léelas con norma o leer_providencia).`] : []),
   ].join('\n')
 }
 
@@ -52,17 +53,13 @@ function pagina(c: Cargada, bloques: ReadonlyArray<Bloque>, v: Vista, extra: str
   const sigue =
     p.siguiente === null
       ? 'No quedan más.'
-      : `Trozo siguiente: leer_norma con ref="${v.ref}"${extra}, desde=${p.siguiente}.`
+      : `Trozo siguiente: norma con ref="${v.ref}"${extra}, desde=${p.siguiente}.`
   const rango = `${p.bloques[0]!.rotulo} a ${p.bloques.at(-1)!.rotulo} (${p.bloques.length} de ${p.total} bloques)`
   return `${rango}\n${cuerpo(c, p.bloques)}\n\n${sigue}`
 }
 
-function notasDeHistorial(c: Cargada, v: Vista): string {
-  if (!v.ref.startsWith('gestor:')) return 'El historial de notas solo se lee de normas del Gestor Normativo (ref gestor:<id>).'
-  const bloque = v.articulo ? articuloPorNumero(c.documento.bloques, v.articulo) : null
-  if (v.articulo && !bloque) return `No encontré el artículo ${v.articulo}.`
-  const cambios = historial(bloque?.texto ?? c.lectura.texto)
-  const donde = bloque ? `el ${bloque.rotulo}` : 'esta norma'
+function cambiosDe(texto: string, donde: string): string {
+  const cambios = historial(texto)
   if (!cambios.length) {
     return `Las notas del Gestor no registran cambios sobre ${donde}. Eso NO equivale a que siga intacto: el portal no siempre anota las reformas.`
   }
@@ -76,10 +73,25 @@ function notasDeHistorial(c: Cargada, v: Vista): string {
   )
 }
 
+function notasDeHistorial(c: Cargada, v: Vista): string {
+  if (!v.ref.startsWith('gestor:')) return 'El historial de notas solo se lee de normas del Gestor Normativo (ref gestor:<id>).'
+  if (!v.articulos.length) return cambiosDe(c.lectura.texto, 'esta norma')
+  return v.articulos
+    .map((numero) => {
+      const bloque = articuloPorNumero(c.documento.bloques, numero)
+      return bloque ? cambiosDe(bloque.texto, `el ${bloque.rotulo}`) : `No encontré el artículo ${numero}.`
+    })
+    .join('\n\n')
+}
+
 function articuloPedido(c: Cargada, numero: string): string {
   const bloque = articuloPorNumero(c.documento.bloques, numero)
   if (!bloque) return `No encontré el artículo ${numero}. Bloques de esta norma: ${listaDeRotulos(c.documento.bloques)}.`
   return cuerpo(c, [bloque])
+}
+
+function articulosPedidos(c: Cargada, numeros: ReadonlyArray<string>): string {
+  return numeros.map((n) => articuloPedido(c, n)).join('\n\n')
 }
 
 function busqueda(c: Cargada, termino: string, v: Vista): string {
@@ -92,8 +104,8 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
 }
 
 function ignorados(v: Vista): string[] {
-  if (v.seccion === 'considerandos') return [v.articulo ? 'articulo' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
-  const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulo)
+  if (v.seccion === 'considerandos') return [v.articulos.length ? 'articulos' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
+  const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulos.length)
   return sobraBuscar ? ['buscar'] : []
 }
 
@@ -103,7 +115,7 @@ function contenido(c: Cargada, v: Vista): string {
     const bloques = parrafos(c.documento.considerandos)
     return bloques.length ? pagina(c, bloques, v, ', seccion="considerandos"') : 'No se reconocieron considerandos en esta norma.'
   }
-  if (v.articulo) return articuloPedido(c, v.articulo)
+  if (v.articulos.length) return articulosPedidos(c, v.articulos)
   if (v.buscar) return busqueda(c, v.buscar, v)
   return pagina(c, c.documento.bloques, v, '')
 }

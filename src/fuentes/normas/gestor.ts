@@ -54,7 +54,7 @@ async function leer(id: string): Promise<Lectura> {
     n = await gestor.obtenerNorma(id)
   } catch (e) {
     if (!(e instanceof NoExisteError)) throw e
-    throw new Error(`El Gestor Normativo no tiene una norma con id ${id}. Vuelve a buscarla con buscar_normas.`)
+    throw new Error(`El Gestor Normativo no tiene una norma con id ${id}. Vuelve a buscarla con norma.`)
   }
   const base = { titulo: n.titulo, url: n.url, ficha: ficha(n) }
   if (n.texto.length >= TEXTO_MINIMO) return { ...base, texto: n.texto }

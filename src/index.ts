@@ -7,8 +7,7 @@ import { z } from 'zod'
 import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
 import * as lineaJurisprudencial from './herramientas/linea_jurisprudencial/index.ts'
-import * as buscarNormas from './herramientas/buscar_normas/index.ts'
-import * as leerNorma from './herramientas/norma/lectura.ts'
+import * as norma from './herramientas/norma/index.ts'
 import * as buscarJurisprudencia from './herramientas/buscar_jurisprudencia/index.ts'
 import * as buscarJurisprudenciaSuprema from './herramientas/buscar_jurisprudencia_suprema/index.ts'
 import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado/index.ts'
@@ -81,8 +80,7 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
   )
 }
 
-registrarHerramienta('buscar_normas', buscarNormas)
-registrarHerramienta('leer_norma', leerNorma)
+registrarHerramienta('norma', norma)
 registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
 registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprema)
 registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)

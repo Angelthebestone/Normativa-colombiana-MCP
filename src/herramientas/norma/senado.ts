@@ -18,31 +18,46 @@ async function vigencia(c: Codigo): Promise<string> {
     : `Estado de vigencia: no consta (${f.detalle ?? 'SUIN-Juriscol no tiene ficha'}).`
 }
 
-export async function leerDelSenado(codigo: Codigo, numero: string | undefined): Promise<string> {
+export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<string>): Promise<string> {
   const archivo = codigo.senado
   if (!archivo) throw new Error(`El ${codigo.nombre} no se lee de la Secretaría del Senado.`)
   const indice = `${BASE_SENADO}/${archivo}.html`
   const cabecera = `${referencia(codigo)} — ${codigo.nombre}\n${equivalencia(codigo, referencia(codigo))}`
   if (!activa('senado')) return `${cabecera}\n${avisoApagada('senado')} Consúltalo en la edición oficial.`
-  if (!numero) {
-    return `${cabecera}\nEl ${codigo.nombre} se lee artículo por artículo: indica articulo (o "art. 946 del ${codigo.nombre}").\nURL: ${indice}`
+  if (!articulos.length) {
+    return (
+      `${cabecera}\nEl ${codigo.nombre} se lee artículo por artículo: indica articulos, por ejemplo ` +
+      `articulos=["946"].\nURL: ${indice}`
+    )
   }
-  const r = await articuloDelSenado(archivo, numero)
-  if (!r.ok) {
-    return r.razon === 'no-existe'
-      ? `${cabecera}\nNo encontré el artículo ${numero} (${r.detalle}). El texto está en ${indice}.`
-      : `${cabecera}\nNo pude leer el artículo ${numero}: ${r.detalle}. Esto NO significa que no exista; léelo en ${indice}.`
+  const estado = await vigencia(codigo)
+  const partes: string[] = []
+  let leidos = 0
+  let tachados = false
+  // En serie, no en paralelo: es el mismo portal y su ritmo es una petición por segundo.
+  for (const numero of articulos) {
+    const r = await articuloDelSenado(archivo, numero)
+    if (!r.ok) {
+      partes.push(
+        r.razon === 'no-existe'
+          ? `No encontré el artículo ${numero} (${r.detalle}). El texto está en ${indice}.`
+          : `No pude leer el artículo ${numero}: ${r.detalle}. Esto NO significa que no exista; léelo en ${indice}.`,
+      )
+      continue
+    }
+    leidos++
+    tachados ||= r.tachados
+    partes.push(
+      [
+        `Fuente: Secretaría del Senado${r.actualizacion ? `. Última actualización: ${r.actualizacion}` : ''}`,
+        estado,
+        `URL: ${r.url}`,
+        '',
+        r.texto,
+      ].join('\n'),
+    )
   }
-  return [
-    cabecera,
-    `Fuente: Secretaría del Senado${r.actualizacion ? `. Última actualización: ${r.actualizacion}` : ''}`,
-    await vigencia(codigo),
-    `URL: ${r.url}`,
-    '',
-    r.texto,
-    '',
-    ...(r.tachados ? [TACHADOS] : []),
-    NOTAS,
-    SIN_CIFRAR,
-  ].join('\n')
+  const avisos = [...(tachados ? [TACHADOS] : []), NOTAS, SIN_CIFRAR]
+  const cierre = leidos ? `\n\n${avisos.join('\n')}` : ''
+  return `${cabecera}\n${partes.join('\n\n')}${cierre}`
 }

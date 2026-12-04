@@ -58,6 +58,6 @@ export function refDeTexto(texto: string): Ref {
   }
   throw new ArgumentoInvalidoError(
     `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, suin:<id>, creg:docs/<archivo>.htm, ` +
-      `dian:<archivo>.htm, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve buscar_normas.`,
+      `dian:<archivo>.htm, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
   )
 }

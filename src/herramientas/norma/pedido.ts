@@ -1,0 +1,30 @@
+import type { Codigo } from '../../nucleo/norma/codigos.ts'
+import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
+
+export type Seccion = 'considerandos' | 'historial'
+
+// Por dónde se llega a la norma: la ref que devolvió una lista o una identidad (tipo, número y año),
+// que puede ser además un código conocido por su nombre o por su número.
+export type Via =
+  | { readonly clase: 'ref'; readonly ref: string }
+  | { readonly clase: 'identidad'; readonly consulta: ConsultaNorma; readonly codigo?: Codigo }
+
+export type PedidoLectura = {
+  readonly via: Via
+  readonly articulos: ReadonlyArray<string>
+  readonly buscar?: string | undefined
+  readonly seccion?: Seccion | undefined
+  readonly desde: number
+  readonly limite: number
+  readonly limiteCaracteres: number
+  readonly avisos: ReadonlyArray<string>
+}
+
+export type PedidoLista = {
+  readonly consulta: ConsultaNorma
+  readonly limite: number
+}
+
+export type Pedido = ({ readonly clase: 'lectura' } & PedidoLectura) | ({ readonly clase: 'lista' } & PedidoLista)
+
+export type Respuesta = { readonly clase: 'lectura' | 'lista'; readonly texto: string }

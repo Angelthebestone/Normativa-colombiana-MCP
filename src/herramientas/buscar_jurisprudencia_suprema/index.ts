@@ -10,7 +10,7 @@ export const TITULO = 'Buscar jurisprudencia de la Corte Suprema de Justicia'
 export const DESCRIPCION =
   'Providencias de la Corte Suprema por sala (Tutelas, Civil, Laboral o Penal), desde 1991. NO es la Corte ' +
   'CONSTITUCIONAL (usa buscar_jurisprudencia) ni el Consejo de Estado (buscar_jurisprudencia_consejo_estado). ' +
-  'Cada resultado trae las NORMAS QUE CITA (léelas con leer_norma) y una RUTA con la que ' +
+  'Cada resultado trae las NORMAS QUE CITA (léelas con norma) y una RUTA con la que ' +
   'leer_providencia con corte="suprema", sala y ruta devuelve el texto. Cada llamada mira UNA sala y, si no la indicas, ' +
   'solo Tutelas: una pregunta civil, laboral o penal tiene que nombrar su sala; anio y magistrado acotan ' +
   'dentro de ella. Si la frase exacta no da nada, se repite sola con OR y la respuesta lo avisa: no pases ' +
@@ -77,7 +77,7 @@ export async function escribir({ texto, sala, anio, magistrado, exacto, desde, l
             `- ${p.titulo} (${p.clase || 'providencia'}, registrada el ${p.fecha})\n` +
             (p.magistrado ? `  Ponente: ${p.magistrado}\n` : '') +
             (p.normasCitadas.length
-              ? `  Normas citadas (léelas con leer_norma): ${p.normasCitadas.slice(0, 8).join(' · ')}` +
+              ? `  Normas citadas (léelas con norma): ${p.normasCitadas.slice(0, 8).join(' · ')}` +
                 (p.normasCitadas.length > 8 ? ` … y ${p.normasCitadas.length - 8} más` : '') +
                 '\n'
               : '  (no declara normas citadas)\n') +

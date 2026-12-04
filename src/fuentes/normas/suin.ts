@@ -61,7 +61,7 @@ const notas = (d: suin.DocumentoSuin): NotaDeArticulo[] =>
 
 async function leer(id: string): Promise<Lectura> {
   const d = await suin.documento(id)
-  if (!d) throw new Error(`SUIN-Juriscol no tiene un documento con id ${id}. Vuelve a buscarlo con buscar_normas.`)
+  if (!d) throw new Error(`SUIN-Juriscol no tiene un documento con id ${id}. Vuelve a buscarlo con norma.`)
   const base = { titulo: d.titulo || `Documento ${d.id} de SUIN-Juriscol`, url: d.url, ficha: ficha(d), notas: notas(d) }
   if (d.texto.length >= TEXTO_MINIMO) return { ...base, texto: d.texto }
   return { ...base, texto: '', sinTexto: avisoSinTexto(d.texto.length, d.url) }

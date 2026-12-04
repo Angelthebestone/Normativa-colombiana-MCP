@@ -149,6 +149,6 @@ export default regulador({
     'medido el 2026-12-04 no siempre coinciden con el documento (un «Decreto 2878 de 2001» venía rotulado ' +
     '«Acta»): el número se extrae de «documentacion» y conviene abrir el PDF antes de citar. Sin texto se ' +
     'consulta «*» y se ordena por año en local, porque el buscador no ordena por fecha. Los documentos son PDF ' +
-    'y se leen con leer_norma. El portal solo da el AÑO, no el día ni el mes. No publica vigencia.',
+    'y se leen con norma. El portal solo da el AÑO, no el día ni el mes. No publica vigencia.',
   buscar,
 })

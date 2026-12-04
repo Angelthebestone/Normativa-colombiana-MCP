@@ -43,12 +43,8 @@
   },
   "tools": [
     {
-      "name": "buscar_normas",
-      "description": "Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos."
-    },
-    {
-      "name": "leer_norma",
-      "description": "Lee una norma por su ref, por una cita o por tipo, numero y anio."
+      "name": "norma",
+      "description": "Lee una norma o lista normas."
     },
     {
       "name": "buscar_jurisprudencia",

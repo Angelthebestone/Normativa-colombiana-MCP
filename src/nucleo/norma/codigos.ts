@@ -123,3 +123,7 @@ export const codigoDe = (tipo: string, numero: string, anio: string | undefined)
   CODIGOS.find(
     (c) => c.numero === numero && c.anio === anio && sinTildes(tipo).toLowerCase().includes(c.tipo),
   )
+
+// Un código pedido por su nombre en `tipo` («código de comercio»): el alias entero, no un fragmento.
+export const codigoPorNombre = (texto: string): Codigo | undefined =>
+  POR_ALIAS.get(sinTildes(texto).toLowerCase().replace(/\s+/g, ' ').trim())

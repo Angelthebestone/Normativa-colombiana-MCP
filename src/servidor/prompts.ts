@@ -15,8 +15,9 @@ export function registrarPrompts(server: McpServer): void {
     },
     ({ tema }) =>
       mensaje(
-        `¿Qué normas colombianas aplican sobre "${tema}"? Usa buscar_normas con palabras, y para las más ` +
-          `relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace.`,
+        `¿Qué normas colombianas aplican sobre "${tema}"? Usa norma con palabras, y para las más ` +
+          `relevantes léelas con norma por su ref y busca dentro con buscar para decirme qué disponen sobre el ` +
+          `tema. Cita siempre con enlace.`,
       ),
   )
 
@@ -29,7 +30,7 @@ export function registrarPrompts(server: McpServer): void {
     },
     ({ norma }) =>
       mensaje(
-        `¿"${norma}" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las ` +
+        `¿"${norma}" sigue vigente? Léela con norma: traslada el estado que publique la fuente y las ` +
           `marcas de derogatoria o modificación del texto; con seccion="historial" verás las reformas anotadas. ` +
           `Dime qué encontraste y advierte con claridad si no puedes confirmarlo.`,
       ),
@@ -45,7 +46,7 @@ export function registrarPrompts(server: McpServer): void {
     ({ norma }) =>
       mensaje(
         `Explícame "${norma}" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. ` +
-          `Consúltala primero con leer_norma y cita los artículos con su enlace.`,
+          `Consúltala primero con norma y cita los artículos con su enlace.`,
       ),
   )
 
