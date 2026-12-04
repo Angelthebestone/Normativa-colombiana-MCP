@@ -3,7 +3,7 @@ import { enlaceVisor } from './enlace.ts'
 import { objetoDe, textoDe, textoOpcional } from './lectura.ts'
 
 // Medido el 2026-12-04: 1.820 documentos, todos con uno de estos cuatro procesos.
-export const TIPOS_PROCESO = [
+const TIPOS_PROCESO = [
   'Acción de protección al consumidor',
   'Proceso por competencia desleal',
   'Proceso por infracción de derechos de propiedad industrial',
@@ -12,7 +12,7 @@ export const TIPOS_PROCESO = [
 export type TipoProceso = (typeof TIPOS_PROCESO)[number]
 
 // Medido el 2026-12-04: 1.601 sentencias y 219 autos; la suma es el total del índice.
-export const TIPOS_PROVIDENCIA = ['Sentencia', 'Auto'] as const
+const TIPOS_PROVIDENCIA = ['Sentencia', 'Auto'] as const
 export type TipoProvidencia = (typeof TIPOS_PROVIDENCIA)[number]
 
 export type TemaSic = {

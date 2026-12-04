@@ -1,7 +1,5 @@
-export { enlaceVisor, INDICE, RELATORIA } from './enlace.ts'
+export { enlaceVisor } from './enlace.ts'
 export {
-  TIPOS_PROCESO,
-  TIPOS_PROVIDENCIA,
   type ArchivoSic,
   type ProvidenciaSic,
   type TemaSic,

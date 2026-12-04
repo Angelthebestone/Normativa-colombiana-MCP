@@ -1,7 +1,7 @@
-export const RELATORIA = 'https://relatoria.sic.gov.co'
+const RELATORIA = 'https://relatoria.sic.gov.co'
 
 // Medido el 2026-12-04: Elasticsearch abierto, sin sesión ni captcha; una búsqueda tarda ~700 ms.
-export const INDICE = `${RELATORIA}/sic-relatoria-idx/_search`
+const INDICE = `${RELATORIA}/sic-relatoria-idx/_search`
 
 export const enlaceVisor = (id: string): string =>
   `${RELATORIA}/visor-relatorias/${encodeURIComponent(id)}/relatoria`
