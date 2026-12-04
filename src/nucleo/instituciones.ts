@@ -29,16 +29,16 @@ export const INSTITUCIONES: ReadonlyArray<Institucion> = [
   { id: 'parques', alias: ['parques', 'parques nacionales'] },
 ]
 
-const plano = (s: string): string => sinTildes(s).toLowerCase().replace(/\s+/g, ' ').trim()
+export const normalizarNombre = (s: string): string => sinTildes(s).toLowerCase().replace(/\s+/g, ' ').trim()
 
 export const PATRON_INSTITUCION = INSTITUCIONES.flatMap((i) => i.alias)
   .sort((a, b) => b.length - a.length)
   .join('|')
 
 export const institucionDe = (nombre: string): Institucion | undefined =>
-  INSTITUCIONES.find((i) => i.id === plano(nombre) || i.alias.includes(plano(nombre)))
+  INSTITUCIONES.find((i) => i.id === normalizarNombre(nombre) || i.alias.includes(normalizarNombre(nombre)))
 
 export const nombraInstitucion = (texto: string, i: Institucion): boolean => {
-  const heno = plano(texto)
+  const heno = normalizarNombre(texto)
   return i.alias.some((a) => new RegExp(String.raw`\b${a}\b`).test(heno))
 }

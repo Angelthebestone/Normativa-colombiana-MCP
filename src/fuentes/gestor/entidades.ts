@@ -1,5 +1,4 @@
-import { institucionDe } from '../../nucleo/instituciones.ts'
-import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { institucionDe, normalizarNombre } from '../../nucleo/instituciones.ts'
 import { catalogos } from './catalogos.ts'
 
 // El alias de INSTITUCIONES no basta: medido el 2026-12-04 sobre el <select name="entidad1"> de
@@ -10,13 +9,11 @@ const ROTULOS: Readonly<Record<string, ReadonlyArray<string>>> = {
   minagricultura: ['Ministerio de Agricultura y Desarrollo Rural'],
 }
 
-const plano = (s: string): string => sinTildes(s).toLowerCase().replace(/\s+/g, ' ').trim()
-
 /** Ids de `entidad1` que el catálogo vivo del Gestor asigna a una institución; vacío si no figura. */
 export async function entidadesDe(institucion: string): Promise<string[]> {
   const i = institucionDe(institucion)
   if (!i) return []
-  const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(plano))
+  const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(normalizarNombre))
   const { entidades } = await catalogos()
-  return entidades.filter((e) => nombres.has(plano(e.nombre))).map((e) => e.id)
+  return entidades.filter((e) => nombres.has(normalizarNombre(e.nombre))).map((e) => e.id)
 }
