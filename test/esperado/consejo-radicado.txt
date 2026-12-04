@@ -11,19 +11,19 @@ Con radicado se devuelven TODAS las providencias tituladas del proceso: exacto, 
   Ponente: LUIS ALBERTO ÁLVAREZ PARRA
   JUAN CARLOS PACHON contra KARIME ADRANA COTES MARTINEZ
   Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010328000202200132001100103
-  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9,eyJjb3Jwb3JhY2lvbiI6IjExMDAxMDMiLCJndWlkIjoiMUFEN0MyQkQwMjVENEJBNTQyNDBCRTQxMzhFQ0U0Q0RBNDk3Qjg3MjM4QjIyRDQ3MjExMjUwQkY3QzYxOTJBOSIsInRpdHVsYWJsZSI6IjAiLCJ0cmFja2VyIjpudWxsLCJOdW1Qcm9jZXNvIjoiMTEwMDEwMzI4MDAwMjAyMjAwMTMyMDAiLCJ1c3VhcmlvIjoiIiwiTml2ZWxBY2Nlc28iOiIiLCJQZXJmaWwiOiIiLCJleHAiOjE3OTYzNTMwNTkuMH0,fLU4m-FN7y9dTtdYeUHSajgs485XE0sIO_2JU1c1U2M
+  id: 11001032800020220013200:1AD7C2BD025D4BA54240BE4138ECE4CDA497B87238B22D47211250BF7C6192A9
   · Problema jurídico: ¿Es procedente la admisión de la demanda de nulidad electoral presentada por Juan Carlos Pachón contra el acto de elección de Karyme Adrana Cotes Martínez como Representante a la Cámara por el departamento de Sucre, sin el cumplimiento de los requisitos formales de la demanda establecidos en los artículos 162, 163 y 166 de la Ley 1437 de 2011 y el artículo 35 de la Ley 2080 de 2021?
     Respuesta: No
-  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9,eyJjb3Jwb3JhY2lvbiI6IjExMDAxMDMiLCJndWlkIjoiQUU2Q0YzQ0FBMDc5NDNFNjg4RjVDMEZCQzE3NThERTYxM0I2NDdFQjEwQzY5Mzc5MUNBMDMwN0FDRjhGOTY0NiIsInRpdHVsYWJsZSI6IjAiLCJ0cmFja2VyIjpudWxsLCJOdW1Qcm9jZXNvIjoiMTEwMDEwMzI4MDAwMjAyMjAwMTMyMDAiLCJ1c3VhcmlvIjoiIiwiTml2ZWxBY2Nlc28iOiIiLCJQZXJmaWwiOiIiLCJleHAiOjE3OTYzNTMwNTkuMH0,AORdLzStxYAN7oZTgxS5ME8R20rIpmwC2KyF65w-Oj0
+  id: 11001032800020220013200:AE6CF3CAA07943E688F5C0FBC1758DE613B647EB10C693791CA0307ACF8F9646
   · Problema jurídico: ¿Es procedente el rechazo de la demanda de nulidad electoral presentada por el señor Juan Carlos Pachón contra el acto de elección de Karyme Adrana Cotes Martínez como representante a la cámara por el departamento de Sucre, para el período 2022-2026, al haber operado el fenómeno de caducidad, conforme lo señalado en el artículo 164, ordinal 2°, literal a) de la Ley 1437 de 2011?
     Respuesta: Si
     Nota de relatoría: Sobre la caducidad en el medio de control de nulidad electoral, consultar: Consejo de Estado, Sección Quinta, auto del 26 de agosto del 2021, M.P. Rocío Araújo Oñate, radicación 08001-23-33-000-2021-00275-01. Sobre la caducidad en los casos en que declaran una elección en audiencia pública, consulta
-  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9,eyJjb3Jwb3JhY2lvbiI6IjExMDAxMDMiLCJndWlkIjoiOEQwQ0FBMzZBMEEyNUY1QkE4NUI0QkRENzNCQUUxQUZBQjAxODY4OTg0NUFEMURERDI5MjlGNjE5ODdGNUY5QyIsInRpdHVsYWJsZSI6IjAiLCJ0cmFja2VyIjpudWxsLCJOdW1Qcm9jZXNvIjoiMTEwMDEwMzI4MDAwMjAyMjAwMTMyMDAiLCJ1c3VhcmlvIjoiIiwiTml2ZWxBY2Nlc28iOiIiLCJQZXJmaWwiOiIiLCJleHAiOjE3OTYzNTMwNTkuMH0,fQ6BSKBU0unpk2_rFmfK2brk5QOykSbbMnPqLF0kpXE
+  id: 11001032800020220013200:8D0CAA36A0A25F5BA85B4BDD73BAE1AFAB018689845AD1DDD2929F61987F5F9C
   · Problema jurídico: ¿Es procedente el recurso de reposición interpuesto por el accionante, contra el auto del 8 de agosto de 2022, que rechazó la demanda por haber operado el fenómeno jurídico de la caducidad?
     Respuesta: No
 
 SAMAI titula una PARTE de sus providencias: que falte un documento aquí no dice que el proceso no lo tenga.
 
-Para leer una: leer_providencia con corte="consejo_estado" y token=<el de la entrada>; en el navegador, https://samai.consejodeestado.gov.co/PaginasTransversales/VerProvidencia.aspx?tokenDocumento=<token>. Los tokens caducan en una hora: para citar usa el radicado.
+Para leer una: leer_providencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

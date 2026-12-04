@@ -250,7 +250,7 @@
     {
       "name": "buscar_jurisprudencia_consejo_estado",
       "title": "Buscar jurisprudencia del Consejo de Estado",
-      "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, buscar_jurisprudencia_suprema. Cada resultado trae el problema jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que leer_providencia (corte=\"consejo_estado\") devuelve el texto. CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR avisándolo; en modo OR el número de páginas mide el corpus, no la pertinencia. Avanza con pagina; limite recorta DENTRO de la página y lo que deja fuera no sale en la siguiente. Con radicado (23 dígitos, con o sin guiones) va directo al proceso: descompone los dígitos y devuelve las providencias TITULADAS de ese radicado, sin paginar.",
+      "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, buscar_jurisprudencia_suprema. Cada resultado trae el problema jurídico y su respuesta, el enlace a la ficha en SAMAI y el id con el que leer_providencia (corte=\"consejo_estado\") devuelve el texto. CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR avisándolo; en modo OR el número de páginas mide el corpus, no la pertinencia. Avanza con pagina; limite recorta DENTRO de la página y lo que deja fuera no sale en la siguiente. Con radicado (23 dígitos, con o sin guiones) va directo al proceso: descompone los dígitos y devuelve las providencias TITULADAS de ese radicado, sin paginar.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -380,7 +380,7 @@
     {
       "name": "leer_providencia",
       "title": "Leer una providencia",
-      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte=\"constitucional\" necesita cita (\"C-337/11\", \"T-099 de 2024\", \"SU-214/16\") o la ruta de la relatoría; corte=\"suprema\", ruta y sala, copiadas de buscar_jurisprudencia_suprema; corte=\"consejo_estado\", el token de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no vuelven a la red. Las normas se leen con leer_norma.",
+      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte=\"constitucional\" necesita cita (\"C-337/11\", \"T-099 de 2024\", \"SU-214/16\") o la ruta de la relatoría; corte=\"suprema\", ruta y sala, copiadas de buscar_jurisprudencia_suprema; corte=\"consejo_estado\", el id de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no vuelven a la red. Las normas se leen con leer_norma.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -411,9 +411,9 @@
             ],
             "description": "suprema: obligatoria. La MISMA sala con la que se encontró: con otra, el buscador devuelve otra cosa o nada"
           },
-          "token": {
+          "id": {
             "type": "string",
-            "description": "consejo_estado: obligatorio. El token que da buscar_jurisprudencia_consejo_estado; caduca en una hora"
+            "description": "consejo_estado: obligatorio. El id que da buscar_jurisprudencia_consejo_estado (<radicado>:<guid>)"
           },
           "seccion": {
             "type": "string",
