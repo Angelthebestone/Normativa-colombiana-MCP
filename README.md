@@ -1,59 +1,54 @@
-# Normativa Colombia MCP — leyes, decretos y jurisprudencia de Colombia para Claude y agentes de IA
+# Normativa Colombia MCP: leyes, decretos y jurisprudencia de Colombia para Claude y agentes de IA
 
 [![npm](https://img.shields.io/npm/v/normativa-colombia-mcp.svg)](https://www.npmjs.com/package/normativa-colombia-mcp)
 [![descargas npm](https://img.shields.io/npm/dm/normativa-colombia-mcp.svg)](https://www.npmjs.com/package/normativa-colombia-mcp)
 [![Licencia: Apache-2.0](https://img.shields.io/badge/licencia-Apache--2.0-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-servidor-black.svg)](https://modelcontextprotocol.io)
 
-**Normativa Colombia MCP** es un servidor de código abierto del [Model Context Protocol (MCP)](https://modelcontextprotocol.io) para consultar **leyes, decretos, resoluciones, conceptos y jurisprudencia de Colombia** desde Claude, Cursor, VS Code o cualquier asistente de IA, con datos de fuentes oficiales: el Gestor Normativo de la Función Pública, la Corte Constitucional, la Corte Suprema, el Consejo de Estado, SUIN-Juriscol (estado de vigencia), la DIAN y el Diario Oficial. Sin abrir el navegador ni pelear con formularios.
+**Normativa Colombia MCP** es un servidor de código abierto del [Model Context Protocol (MCP)](https://modelcontextprotocol.io) para consultar **leyes, decretos, resoluciones, conceptos y jurisprudencia de Colombia** desde Claude, Cursor, VS Code o cualquier asistente de IA. Consulta en vivo fuentes oficiales: Gestor Normativo de la Función Pública, Corte Constitucional, Corte Suprema de Justicia, Consejo de Estado, SUIN-Juriscol, DIAN, Diario Oficial, Secretaría del Senado y normogramas sectoriales.
 
-[Instalación](#instalación) · [Qué puedes preguntar](#qué-puedes-preguntar) · [Preguntas frecuentes](#preguntas-frecuentes) · [Lo que debes saber](#lo-que-debes-saber-antes-de-confiar-en-una-respuesta) · [Para desarrolladores](#para-desarrolladores)
+[Instalación](#instalación) · [Herramientas](#qué-recibe-el-cliente) · [Velocidad](#velocidad) · [Pruebas](#pruebas) · [Lo que debes saber](#lo-que-debes-saber-antes-de-confiar-en-una-respuesta) · [Para desarrolladores](#para-desarrolladores)
 
 ## ¿Para qué sirve?
 
-- **Buscar una ley, un decreto o una resolución colombiana** por su número y año («Ley 909 de 2004», «Decreto 1083 de 2015») y leer su texto y sus artículos.
-- **Saber si una norma está vigente, derogada o modificada**, con el estado que publica SUIN-Juriscol del Ministerio de Justicia y un nivel de confianza.
-- **Encontrar jurisprudencia:** sentencias y autos de la Corte Constitucional, providencias de la Corte Suprema (tutelas, civil, laboral y penal) y del Consejo de Estado.
-- **Leer los códigos por su nombre:** «art. 191 del Código de Comercio», Código Civil, Penal, Sustantivo del Trabajo, General del Proceso, CPACA y Estatuto Tributario.
-- **Consultar normativa tributaria, aduanera y cambiaria** del normograma de la DIAN.
-- **Ver en qué Diario Oficial se publicó una norma** y qué diarios salieron en unas fechas.
-- **Comparar artículos y reformas** entre normas, y reunir la evidencia de un posible conflicto entre dos de ellas.
+- **Buscar leyes, decretos, resoluciones, circulares, acuerdos y conceptos** por número, año e institución, o por palabras en resúmenes y epígrafes.
+- **Leer una norma completa o por artículos**, buscar dentro de su articulado, consultar sus considerandos o revisar las reformas anotadas en el Gestor Normativo.
+- **Consultar el estado que publican las fuentes oficiales.** Traslada las marcas de derogatoria o modificación del texto y el estado que publica SUIN-Juriscol o la compilación correspondiente, sin afirmar vigencia por su cuenta.
+- **Encontrar y leer jurisprudencia** de las tres altas cortes: Corte Constitucional (sentencias, autos y quién cita una sentencia), Corte Suprema de Justicia (salas de Tutelas, Civil, Laboral y Penal) y Consejo de Estado (búsqueda por texto o por radicado de 23 dígitos).
+- **Leer los códigos por su nombre**: Código Civil (desde la Secretaría del Senado), Código de Comercio, Código Penal, Código Sustantivo del Trabajo, Código General del Proceso, CPACA y Estatuto Tributario.
+- **Ver en qué Diario Oficial se publicó una norma** y qué diarios salieron entre dos fechas.
 
 ## Fuentes oficiales que consulta
 
-Más de 25 fuentes oficiales colombianas. Las principales:
+El servidor consulta portales públicos del Estado colombiano:
 
-- **Gestor Normativo** del Departamento Administrativo de la Función Pública — leyes, decretos, resoluciones, circulares y conceptos del sector público, con la consulta temática y los *restrictores* que explican por qué cada norma aplica a un tema.
-- **Relatoría de la Corte Constitucional** — 44.839 providencias según su propio índice, con fallos recientes publicados el mismo año.
-- **SUIN-Juriscol** del Ministerio de Justicia — **el estado de vigencia**, que ninguna otra fuente del país publica, y su buscador nuevo: unos 103.000 documentos de 1844 a 2026 (leyes, decretos, resoluciones, circulares, reglamentos técnicos y la jurisprudencia que afectó la vigencia de alguna norma), con su texto, muchos de los cuales el Gestor no tiene.
-- **Corte Suprema de Justicia** — providencias de las salas de Tutelas, Civil, Laboral y Penal, cada una con las normas que cita.
-- **Consejo de Estado** — providencias tituladas de lo contencioso administrativo, con el problema jurídico que la Sala se planteó, su respuesta y el texto completo. Con esta se completan las tres altas cortes, y las tres entregan texto.
-- **Normograma de la DIAN** — normativa tributaria, aduanera y cambiaria.
-- **Diario Oficial** (Imprenta Nacional) y **Secretaría del Senado** (el Código Civil, artículo por artículo).
-- **Reguladores y ministerios sectoriales** — CREG, ANH, UPME, ANLA, SIC, Superfinanciera, Supersalud, ANT, Ministerio de Educación, Ministerio de Transporte, Unidad de Víctimas y más.
+- **Gestor Normativo** (Departamento Administrativo de la Función Pública): leyes, decretos, resoluciones, circulares y conceptos del sector público.
+- **Relatoría de la Corte Constitucional**: sentencias y autos (44.839 providencias en su índice) y bloque de citaciones de cada ficha.
+- **SUIN-Juriscol** (Ministerio de Justicia): normas, reglamentos técnicos y estado de vigencia publicado en ficha.
+- **Corte Suprema de Justicia**: providencias de las salas de Tutelas, Civil, Laboral y Penal, con las normas que citan.
+- **Consejo de Estado** (SAMAI): providencias tituladas de lo contencioso administrativo, con problema jurídico, respuesta y acceso directo por radicado de 23 dígitos.
+- **Diario Oficial** (Imprenta Nacional) y **Secretaría del Senado** (Código Civil artículo por artículo).
+- **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, MinAgricultura, ICA, ANM, ANT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
 
-Es un servidor MCP estándar que se comunica por **stdio**, así que sirve en Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio, agentes propios hechos con los SDK de MCP y cualquier cliente que aparezca después.
+Se comunica por **stdio**, por lo que funciona en Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio y clientes hechos con los SDK de MCP.
 
 ---
 
 ## Instalación
 
-### Opción A — Claude Desktop, con un clic
+### Opción A: Claude Desktop, con un clic
 
-La más sencilla si usas Claude Desktop: no requiere Node ni tocar archivos de configuración.
+La más sencilla si usas Claude Desktop: no requiere instalar Node ni editar archivos de configuración.
 
 1. Descarga `normativa-colombia.mcpb` desde [Releases](https://github.com/Angelthebestone/Normativa-colombiana-MCP/releases).
-2. Abre Claude Desktop → **Configuración → Extensiones**.
-3. Arrastra el archivo a esa ventana y confirma.
-4. *(Opcional: instalar sin ciertas fuentes)* En Claude Desktop, abre la configuración de la extensión **Normativa Colombia**. En el campo **Fuentes** puedes indicar qué fuentes desactivar (p. ej. `-creg,-anh,-upme,-anla,-sectorial` para instalar sin fuentes sectoriales y ahorrar contexto) o cuáles conservar (`corte,suin`). Si lo dejas vacío, incluye todas.
+2. Abre Claude Desktop, ve a **Configuración → Extensiones**, arrastra el archivo a la ventana y confirma.
+3. *(Opcional)* En la configuración de la extensión **Normativa Colombia**, el campo **Fuentes** permite apagar fuentes (por ejemplo `-creg,-anh,-upme,-anla,-sectorial`) o dejar solo algunas (`corte,suin`). Si queda vacío, activa todas.
 
-Claude Desktop trae su propio Node, así que no hace falta instalar nada más.
+**Actualizaciones:** un paquete `.mcpb` no se actualiza solo. Cuando npm publica una versión más nueva, la primera respuesta de la sesión muestra el aviso con el enlace al último release.
 
-**Actualizaciones:** una extensión `.mcpb` no se actualiza sola. Cuando npm tenga una versión más nueva que la instalada, la primera respuesta de la sesión lo avisa una vez, con el enlace al último release; descárgalo y arrástralo igual que la primera vez. Si prefieres no volver a hacerlo, usa la Opción B: con `@latest` se actualiza sola.
+### Opción B: cualquier otro cliente MCP, desde npm (recomendada)
 
-### Opción B — cualquier otro cliente MCP, desde npm (recomendada)
-
-La forma más sencilla y la que evita errores de rutas: no hay que clonar nada ni apuntar a archivos locales. Requiere **Node 18 o superior**.
+Requiere **Node 18 o superior**.
 
 ```bash
 # sin instalar nada, la forma habitual en clientes MCP
@@ -66,9 +61,9 @@ npm install normativa-colombia-mcp
 npm install -g normativa-colombia-mcp
 ```
 
-El sufijo `@latest` importa: sin él, `npx` reutiliza la copia que ya tiene en su caché y no vuelve a mirar el registro, así que te quedas con la versión del primer día. Con `@latest` consulta npm en cada arranque y trae la versión más reciente. Si ya tenías configurado el servidor sin `@latest`, añádelo al argumento. Además, el servidor avisa una vez por sesión cuando hay una versión más nueva que la que corre.
+El sufijo `@latest` evita que `npx` reutilice una copia vieja de su caché local. Además, el servidor avisa una vez por sesión si hay una versión nueva en npm.
 
-Casi todos los clientes comparten este formato:
+Configuración estándar para clientes MCP:
 
 ```json
 {
@@ -81,7 +76,7 @@ Casi todos los clientes comparten este formato:
 }
 ```
 
-Para instalar **sin ciertas fuentes** (por ejemplo, sin los reguladores sectoriales para reducir consumo de contexto), añade la variable `FUENTES` en `env`:
+Para apagar fuentes (por ejemplo, sin reguladores sectoriales), añade `FUENTES` en `env`:
 
 ```json
 {
@@ -99,14 +94,14 @@ Para instalar **sin ciertas fuentes** (por ejemplo, sin los reguladores sectoria
 
 | Cliente | Dónde va esa configuración |
 | --- | --- |
-| **Claude Desktop** (manual) | `claude_desktop_config.json` — en Configuración → Desarrollador → Editar configuración |
+| **Claude Desktop** (manual) | `claude_desktop_config.json` (Configuración → Desarrollador → Editar configuración) |
 | **Cursor** | `.cursor/mcp.json` en el proyecto, o `~/.cursor/mcp.json` para todos |
 | **Windsurf** | `~/.codeium/windsurf/mcp_config.json` |
 | **Continue** | El bloque `mcpServers` de su configuración |
 | **LM Studio** | Program → Install → Edit mcp.json |
-| **Agente propio** | Como `StdioServerParameters` del SDK de MCP, en Python o TypeScript |
+| **Agente propio** | Como `StdioServerParameters` del SDK de MCP |
 
-**Claude Code** no usa archivo; se registra por línea de comandos:
+**Claude Code** se registra por línea de comandos:
 
 ```bash
 # con todas las fuentes
@@ -116,7 +111,7 @@ claude mcp add normativa-colombia -- npx -y normativa-colombia-mcp@latest
 claude mcp add normativa-colombia -e FUENTES="-creg,-anh,-upme,-anla,-sectorial" -- npx -y normativa-colombia-mcp@latest
 ```
 
-**VS Code** usa la clave `servers` en vez de `mcpServers`, en `.mcp.json` del proyecto o en la configuración de usuario:
+**VS Code** usa la clave `servers` en `.mcp.json` del proyecto o en la configuración de usuario:
 
 ```json
 {
@@ -133,9 +128,7 @@ claude mcp add normativa-colombia -e FUENTES="-creg,-anh,-upme,-anla,-sectorial"
 }
 ```
 
-Si lo instalaste con `npm install -g`, el comando es `normativa-colombia-mcp` a secas, sin argumentos.
-
-Si tu cliente no está en la lista, busca dónde declara servidores MCP por stdio: el comando y los argumentos son siempre los mismos.
+Si instalaste con `npm install -g`, el comando es `normativa-colombia-mcp` sin argumentos.
 
 #### Comprobar que quedó bien
 
@@ -144,52 +137,77 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
   | npx -y normativa-colombia-mcp@latest
 ```
 
-Debe responder un JSON con `"name":"normativa-colombia"` y un campo `instructions`.
+Debe responder un JSON con `"name":"normativa-colombia"` y el campo `instructions`.
 
-### Opción C — desde el código
+### Opción C: desde el código
 
-Para desarrollar o para fijar una versión propia. Requiere **Node 22 o superior**:
+Para desarrollo local o para fijar una versión propia. Requiere **Node 22 o superior**:
 
 ```bash
 git clone https://github.com/Angelthebestone/Normativa-colombiana-MCP.git
 cd Normativa-colombiana-MCP
 npm install
-npm run generar-indice   # índice temático, ~20 MB de descarga, una sola vez
-npm run build            # genera server/: el lanzador index.js, el bundle servidor.js y el trozo de unpdf que se carga al leer un PDF
+npm run build            # genera server/: index.js, servidor.js y el trozo diferido de unpdf
 ```
 
-Después se apunta el cliente a `node /ruta/absoluta/a/Normativa-colombiana-MCP/server/index.js`, con el mismo formato de arriba. Funciona desde cualquier directorio de trabajo.
+Apunta el cliente a `node /ruta/absoluta/a/Normativa-colombiana-MCP/server/index.js`.
 
-> Carpeta sin espacios: si la ruta local contiene espacios (p. ej. `C:\Users\…\normativa mcp\server\index.js`), algunos clientes lanzan el comando sin comillas y Node solo ve la primera parte (`C:\Users\…\normativa`) y sale con código 1. Para instalación local, clona en una carpeta sin espacios o usa la Opción B (`npx`), que no tiene este problema.
+> Carpeta sin espacios: si la ruta local contiene espacios (como `C:\Users\...\normativa mcp\server\index.js`), algunos clientes lanzan el comando sin comillas y Node falla al leer la ruta truncada. Para instalación local, clona en una ruta sin espacios o usa la Opción B (`npx`).
 
-### Opción D — con Bun (alternativa opcional)
+### Opción D: con Bun (alternativa opcional)
 
-Node sigue siendo el runtime de referencia: es el de las pruebas (`npm run check`) y el del `.mcpb`. El servidor construido en la Opción C también arranca con [Bun](https://bun.sh), y se ha probado **a mano con Bun 1.4.2**: mismo `tools/list`, mismas respuestas y TLS íntegro (Bun respeta la cadena de certificados propia del servidor). Arranca unos 40 ms antes y ocupa unos 19 MB menos de memoria; la latencia de cada consulta es la misma, porque la marca el portal. No se prueba en cada versión: si algo falla solo con Bun, reprodúcelo antes con Node.
-
-El cliente se apunta a `bun /ruta/absoluta/a/Normativa-colombiana-MCP/server/index.js` (misma nota de la carpeta sin espacios). Construir sigue requiriendo Node.
+Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.mcpb`. El bundle de `server/index.js` también arranca con [Bun](https://bun.sh) (probado a mano con Bun 1.4.2): mismo `tools/list`, mismas respuestas y verificación TLS completa. Apunta el cliente a `bun /ruta/absoluta/a/Normativa-colombiana-MCP/server/index.js`. Construir el proyecto sigue requiriendo Node.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **propias instrucciones de uso**: a qué tipo de pregunta corresponde cada herramienta, que debe citarse siempre la fuente y que nunca debe afirmarse por cuenta propia que una norma está vigente.
+Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
 
-| Herramienta | Para qué |
-| --- | --- |
-| `buscar_normas` | Una norma por `tipo`, `numero`, `anio` e `institucion`, o por `palabras`. Pregunta en orden al Gestor Normativo, a SUIN-Juriscol y, con `institucion`, a su normograma; para en la primera fuente que la tenga y dice cuál respondió y cuáles no. Cada resultado trae una `ref` |
-| `leer_norma` | El texto, por `ref`, por `cita` libre ("art. 5 de la Ley 1221 de 2008") o por identidad: epígrafe y artículos enteros. `articulo`, `buscar` (artículos que contienen todas las palabras), `seccion="considerandos"` o `"historial"`, `desde` y `limite_caracteres` |
-| `buscar_jurisprudencia` | Relatoría de la Corte Constitucional (`tipos` acepta «tutela», «auto»…) |
-| `buscar_jurisprudencia_suprema` | Corte Suprema, por sala |
-| `buscar_jurisprudencia_consejo_estado` | Consejo de Estado. Con `radicado` (23 dígitos, con o sin guiones) va directo a las providencias TITULADAS de ese proceso, sin `texto` |
-| `linea_jurisprudencial` | Qué providencias citan una sentencia de la Corte Constitucional |
-| `leer_providencia` | El texto de una providencia de las tres cortes, por partes enteras y nunca cortadas a la mitad: `corte` + `cita` o `ruta` (constitucional), `ruta` y `sala` (suprema), `token` (consejo_estado); `seccion`, `buscar`, `desde` y `limite_caracteres` |
-| `buscar_diario_oficial` | En qué diario salió una norma o qué diarios salieron en unas fechas |
+| Herramienta | Parámetros principales | Para qué |
+| --- | --- | --- |
+| `buscar_normas` | `tipo`, `numero`, `anio`, `institucion`, `palabras`, `limite` | Busca leyes, decretos, resoluciones, circulares, acuerdos y conceptos en cascada y devuelve una `ref` por resultado |
+| `leer_norma` | `ref`, `cita`, `tipo`, `numero`, `anio`, `institucion`, `articulo`, `buscar`, `seccion`, `desde`, `limite_caracteres` | Lee epígrafe y artículos enteros de una norma, busca dentro del articulado o lee `seccion="considerandos"` o `"historial"` |
+| `buscar_jurisprudencia` | `termino` (obligatorio), `desde`, `hasta`, `tipos`, `limite` | Busca sentencias y autos en la relatoría de la Corte Constitucional (`tipos`: `C`, `T`, `SU`, `A` o `tutela`, `constitucionalidad`, `unificacion`, `auto`) |
+| `buscar_jurisprudencia_suprema` | `texto` (obligatorio), `sala`, `anio`, `magistrado`, `exacto`, `desde`, `limite` | Busca providencias en la Corte Suprema por `sala` (`Tutelas`, `Civil`, `Laboral`, `Penal`) y devuelve las normas que cita y su `ruta` |
+| `buscar_jurisprudencia_consejo_estado` | `texto`, `radicado`, `exacto`, `pagina`, `limite` | Busca providencias tituladas del Consejo de Estado en SAMAI por `texto` o directo por `radicado` de 23 dígitos |
+| `linea_jurisprudencial` | `sentencia` (obligatorio), `limite` | Lista las providencias que la relatoría de la Corte Constitucional registra como citantes de una sentencia |
+| `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
+| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `token`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema` o `consejo_estado` por bloques enteros sin cortar párrafos |
 
-Las instituciones de `institucion` son `creg`, `dian`, `upme`, `anh`, `anla`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
+Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
+
+### Cómo busca y lee normas
+
+- **Llamado estructurado.** `buscar_normas` y `leer_norma` comparten los campos `tipo`, `numero`, `anio` e `institucion`. `buscar_diario_oficial` usa también `tipo` y `numero` de la norma publicada y deja el número de edición en `diario`. `leer_norma` acepta además `ref` o una `cita` en texto libre.
+- **Cascada de fuentes.** `buscar_normas` (y `leer_norma` cuando resuelve por cita o identidad) consulta en secuencia el **Gestor Normativo de Función Pública**, **SUIN-Juriscol** y, si se indica `institucion`, el **normograma de la institución**. Se detiene en la primera fuente que devuelve resultados y declara qué fuentes consultó, cuáles respondieron vacío y cuáles fallaron.
+- **Epígrafe, artículos enteros y secciones.** `leer_norma` muestra el epígrafe y los artículos enteros desde `desde`. Omite los considerandos por defecto y, cuando superan 600 caracteres, avisa que pueden pedirse con `seccion="considerandos"`. Las reformas anotadas del Gestor se piden con `seccion="historial"`.
+- **Nunca corta un artículo.** El parámetro `limite_caracteres` (por defecto `8000`) es orientativo: el último artículo que empieza dentro del límite se entrega completo aunque lo sobrepase.
+- **Búsqueda interna sin red.** El parámetro `buscar` en `leer_norma` recorre el texto completo de la norma segmentada y guardada en la caché de la sesión (las 32 últimas normas leídas), sin volver a consultar el portal.
 
 ### Elegir las fuentes al instalar
 
-Si no necesitas algunas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, el campo **Fuentes** de la extensión): las herramientas que son solo suyas desaparecen y las compartidas las saltan diciéndolo (con una corte apagada, `leer_providencia` responde que está desactivada y no consulta nada).
+Si no necesitas ciertas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, campo **Fuentes**). Las herramientas exclusivas de una fuente apagada no se publican y las compartidas la omiten avisándolo.
 
-Dos formas, sin mezclar: la lista de las que quieres (`corte,suin`) o la de las que quitas (`-creg,-anh`). Claves: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo va siempre. Una clave mal escrita **impide arrancar** con el motivo en el log.
+Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
+
+---
+
+## Velocidad
+
+- **Caché en disco por defecto.** Guarda las respuestas en la carpeta de caché del sistema: `%LOCALAPPDATA%\normativa-colombia` en Windows, `~/Library/Caches/normativa-colombia` en macOS y `$XDG_CACHE_HOME/normativa-colombia` o `~/.cache/normativa-colombia` en Linux. La variable `CACHE_DIR` cambia la carpeta y `CACHE_DIR=off` la desactiva. Conserva hasta 500 ficheros o 256 MB en disco (y 64 respuestas HTTP, 32 normas segmentadas y 8 providencias en memoria por sesión).
+- **Búsquedas y POST reutilizados una hora.** Tanto en memoria como en disco, las búsquedas y respuestas `POST` se reutilizan durante una hora usando URL más cuerpo como clave. Los documentos HTML se cachean según la antigüedad de la norma (desde 1 hora para el año actual hasta 30 días para la Constitución).
+- **Transporte propio.** Usa un agente HTTP/HTTPS con `keepAlive` (una conexión por dominio, sin el corte de 5 s del agente global de Node) y descomprime respuestas `br` (Brotli), `gzip` y `deflate`.
+- **Plazo de conexión de 3 s y memoria de caídas.** El plazo para abrir conexión TCP es de 3 s. Si un portal no acepta la conexión, el disyuntor abre a la primera durante 5 minutos (`300 s`) y guarda ese estado en `sin-conexion.json` dentro de la carpeta de caché. Así, un proceso nuevo no vuelve a esperar el timeout del portal caído.
+
+Medidas registradas el **2026-12-03** sobre el bundle real (`leer_norma` sobre la Ley 909 de 2004, artículo 5):
+
+| Escenario | Tiempo medido |
+| --- | --- |
+| Versión 1.16.2 | 9.246 ms |
+| Llamada en frío (caché vacía) | 5.026 ms |
+| Proceso nuevo desde caché en disco | 119 ms |
+| Misma sesión (caché en memoria) | 7,6 ms |
+
+---
 
 ## Qué puedes preguntar
 
@@ -201,125 +219,107 @@ Dos formas, sin mezclar: la lista de las que quieres (`corte,suin`) o la de las 
 - «Búscame jurisprudencia reciente de la Corte Constitucional sobre estabilidad laboral reforzada.»
 - «Búscame tutelas de la Corte Suprema sobre teletrabajo y dime qué normas citan.»
 
-El servidor incluye además cinco prompts listos: *¿Qué normas aplican sobre un tema?*, *¿Esta norma sigue vigente?*, *Explícame esta norma en lenguaje sencillo*, *Compara dos normas* y *Aclarar una consulta ambigua*.
+El servidor incluye además cinco prompts: *¿Qué normas aplican sobre un tema?*, *¿Esta norma sigue vigente?*, *Explícame esta norma en lenguaje sencillo*, *Compara dos normas* y *Aclarar una consulta ambigua*.
 
 ## Preguntas frecuentes
 
 ### ¿Cómo consulto una ley o un decreto colombiano desde Claude?
 
-Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». `leer_norma` la encuentra y devuelve su texto con el enlace a la fuente oficial. También entiende los códigos por su nombre («art. 83 del Código Penal») y las resoluciones con su entidad («Resolución CREG 174 de 2021»).
+Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con su número y año: «¿Qué dice la Ley 1221 de 2008?». `leer_norma` la resuelve y devuelve su texto con el enlace oficial. También entiende los códigos por su nombre («art. 83 del Código Penal») y resoluciones con su institución («Resolución CREG 174 de 2021»).
 
 ### ¿Cómo sé si una ley colombiana sigue vigente?
 
-`leer_norma` traslada las marcas del texto oficial y, para leyes y decretos del Gestor, el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»…) con su enlace. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo dice.
+`leer_norma` traslada las marcas del texto oficial y el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»...) con su enlace. También avisa «AÚN NO RIGE» o «PARTE DE ESTA NORMA AÚN NO RIGE» cuando la cláusula de entrada en vigor fija una fecha futura respecto al día de Bogotá. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo declara.
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema y el Consejo de Estado?
 
-Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado` (la del Consejo también por radicado); `leer_providencia` trae el texto, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado` (esta última también con `radicado`). `leer_providencia` entrega el texto por bloques sin cortar párrafos, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
 
 ### ¿Con qué asistentes y editores funciona?
 
-Con cualquier cliente MCP que lance servidores por stdio: Claude Desktop (con un clic, vía `.mcpb`), Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio y agentes propios hechos con los SDK de MCP en Python o TypeScript.
+Con cualquier cliente MCP que ejecute servidores por stdio: Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio y clientes propios construidos con los SDK de MCP.
 
 ### ¿Es asesoría jurídica?
 
-No. Es un buscador que le da a un asistente de IA acceso a fuentes oficiales colombianas. Cada respuesta lleva el enlace a la fuente para que verifiques antes de decidir. Ver [Lo que debes saber antes de confiar en una respuesta](#lo-que-debes-saber-antes-de-confiar-en-una-respuesta).
+No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye el enlace a la fuente para verificar antes de decidir.
 
-### ¿Es gratis y de código abierto?
-
-Sí. El código es de código abierto (ver [Licencia](#licencia)) y las fuentes que consulta son portales públicos del Estado colombiano. No hay cuentas, claves de API ni analítica.
+---
 
 ## Lo que debes saber antes de confiar en una respuesta
 
-**Esto no es asesoría jurídica.** Verifica siempre en el enlace que acompaña cada respuesta.
+- **Esto no es asesoría jurídica.** Verifica siempre en el enlace que acompaña cada respuesta.
+- **La vigencia no se deduce.** Ni el Gestor ni la mayoría de normogramas publican la vigencia como dato estructurado. El servidor muestra literal el estado que publica SUIN-Juriscol o una compilación como la de la CREG, además de las marcas del texto.
+- **El buscador de normas busca en resúmenes y epígrafes.** `buscar_normas` con `palabras` no busca dentro del articulado. Para buscar dentro del texto de una norma concreta, usa `leer_norma` con `buscar`.
+- **SUIN puede no responder.** Si SUIN-Juriscol no acepta la conexión en 3 s o falla, la cascada sigue con la siguiente fuente y declara el estado.
+- **Código Civil por HTTP sin cifrar.** La Secretaría del Senado solo responde por HTTP plano (su puerto 443 no abre), por lo que el texto no se autentica en tránsito y cada respuesta lo advierte. Puede apagarse con `FUENTES=-senado`.
+- **Diario Oficial sin articulado.** `buscar_diario_oficial` informa el número de edición, tipo y fecha de publicación. No lista todas las normas de cada diario ni descarga su PDF.
+- **Línea jurisprudencial.** `linea_jurisprudencial` muestra las providencias citantes registradas en la ficha de la relatoría. Citar una sentencia no implica reiterarla, y el portal limita el bloque a 100 entradas.
+- **Ritmo de consulta.** Máximo una petición por segundo por dominio, sin peticiones simultáneas al mismo sitio y respetando `Retry-After`.
+- **Privacidad.** Las consultas salen directo hacia los portales públicos del Estado colombiano, que registran las peticiones y tu dirección IP. No hay telemetría ni servidores intermedios.
+- **Reguladores sectoriales.** Varios publican PDF o Word. El texto se extrae si el archivo no es un escaneo y no traen estado de vigencia.
+- **DIAN.** La primera consulta al normograma de la DIAN puede tardar alrededor de 20 segundos porque el portal entrega la respuesta completa sin límite en servidor.
+- **Consejo de Estado.** El `token` de `buscar_jurisprudencia_consejo_estado` caduca en una hora; sirve para leer en la sesión, mientras que para citar debe usarse el radicado.
+- **Corte Suprema.** `leer_providencia` exige `ruta` y la misma `sala` con la que apareció en `buscar_jurisprudencia_suprema`.
+- **Corte Constitucional.** La relatoría no indexa frases largas: `buscar_jurisprudencia` reintenta con el término más distintivo y lo anuncia en la respuesta.
 
-**La vigencia no se deduce.** Ni el Gestor ni los normogramas tienen un campo que diga «esta norma está derogada»: las derogatorias van escritas en el texto y el servidor avisa cuando las ve. El estado como dato lo publica SUIN-Juriscol (y la CREG, en sus compilaciones); se entrega literal, nunca traducido a un sí o un no.
+---
 
-**El buscador del Gestor no busca en el texto completo**, solo en los resúmenes temáticos, y une los términos con OR. Para saber qué dice una norma sobre algo, `leer_norma` con `buscar`.
+## Pruebas
 
-**SUIN puede no responder.** Cuando pasa, la cascada espera 8 segundos, lo declara y sigue con la fuente siguiente.
+La suite del repositorio tiene dos capas sobre el bundle real (`server/index.js`), sin pruebas unitarias aisladas de funciones internas:
 
-**Los códigos se citan por su nombre.** `leer_norma` entiende "art. 191 del Código de Comercio" y dice contra qué norma resolvió. El **Código Civil** (Ley 84 de 1873) sale de la Secretaría del Senado, artículo por artículo y **por HTTP sin cifrar** (su puerto 443 no abre): el texto no se puede autenticar en tránsito, y cada respuesta lo dice; quien no lo quiera la apaga con `FUENTES=-senado`. Los apartes tachados salen entre `~~ ~~`, y las notas de vigencia de cada artículo no se reproducen: son del editor del portal.
-
-**El Diario Oficial** (`buscar_diario_oficial`) dice en qué diario salió una norma o qué diarios salieron en unas fechas. No da el texto.
-
-**Línea jurisprudencial.** `linea_jurisprudencial` lista las providencias que, según la relatoría, citan una sentencia. Que una cite a otra **no** es que la reitere, y la lista puede estar incompleta.
-
-**Ritmo de consulta.** Como máximo una petición por segundo sostenida a cada portal, con ráfagas de hasta cinco, nunca dos a la vez al mismo sitio, y respetando `Retry-After`.
-
-**Caché.** Cada proceso recuerda las 32 últimas normas leídas: buscar dentro de ellas no vuelve a salir a la red. Las copias se guardan además en disco (`%LOCALAPPDATA%
-ormativa-colombia` en Windows, `~/Library/Caches/normativa-colombia` en macOS, `~/.cache/normativa-colombia` en Linux) y sobreviven a los reinicios: los documentos según la antigüedad de la norma, las búsquedas una hora. `CACHE_DIR` cambia la carpeta y `CACHE_DIR=off` la apaga.
-
-**Privacidad.** Cada consulta viaja a servidores del Estado colombiano, que registran las peticiones y tu dirección IP. No se envía nada a ningún otro servidor y no hay analítica.
-
-**Reguladores sectoriales.** Casi todos publican PDF o Word: el texto se extrae cuando el archivo no es un escaneo. No publican estado de vigencia.
-
-**La primera consulta a la DIAN tarda unos 20 segundos**: su portal devuelve el resultado completo y no admite límite.
-
-**El enlace del Consejo de Estado caduca; el radicado no.** El token de `buscar_jurisprudencia_consejo_estado` **vive una hora**: sirve para leer, no para citar.
-
-**El texto de la Corte Suprema se pide con su ruta y su sala**, las mismas con las que apareció.
-
-**La relatoría no indexa frases largas.** `buscar_jurisprudencia` reintenta con la palabra más distintiva y lo anuncia.
+- **`npm test`**: compila `server/` y ejecuta `test/salida.ts` con `MODO_RED=reproducir` sobre las respuestas grabadas en `test/grabaciones/` (sin conexión a internet). Comprueba byte a byte la respuesta de `tools/list` y de los 13 escenarios de `test/escenarios.ts` contra `test/esperado/*.txt`.
+- **`npm run test:red`**: compila `server/` y ejecuta `test/red-portales.ts` con los mismos escenarios contra los portales vivos y sin caché. Detecta cambios en los sitios oficiales. `SIN_RED=1 npm run test:red` omite esta capa.
+- **`npm run grabar`**: ejecuta `scripts/grabar.ts` contra los portales vivos y regenera `test/grabaciones/`. Se corre solo cuando un portal cambió de verdad.
+- **`npm run medir`**: ejecuta `scripts/medir.ts` sobre el bundle y los portales vivos, aislando cada escenario en su propia carpeta temporal de caché para medir frío, disco y memoria.
 
 ## Para desarrolladores
 
 ```bash
 npm install
-npm run check              # typecheck + lint + pruebas de biblioteca + de extremo a extremo
-npm run medir              # métricas: bundle, arranque, índices y una fila por herramienta (p50/p95/peticiones/bytes)
-npm run generar-indice     # regenera datos/indice-tematico.json (~20 MB de descarga)
-npm run generar-indice-suin # regenera datos/indice-suin.json (unos segundos: pagina el índice del portal de SUIN)
-npm run pack               # produce normativa-colombia.mcpb
-npm run salud              # healthcheck interno: sondea en paralelo los portales que consulta el servidor (OK / LENTO / CAÍDO, con latencia)
+npm run check            # typecheck + lint + inalcanzables + npm test (sin red)
+npm run verificar        # check + test:red (contra portales vivos)
+npm run medir            # latencias frío / disco / memoria por escenario
+npm run grabar           # regraba test/grabaciones/ desde portales vivos
+npm run pack             # empaqueta normativa-colombia.mcpb
 ```
 
-`datos/` **sí está versionado**: sin él un clon limpio no pasa las pruebas. Regenéralo solo cuando quieras actualizarlo.
+Estructura del repositorio:
 
-Las pruebas consultan los portales oficiales. `SIN_RED=1 npm test` corre solo la lógica pura, útil para iterar rápido o sin conexión.
-
-No hay integración continua: `npm run check` se corre a mano antes de publicar. Conviene ejecutarlo cada tanto aunque no se haya tocado el código, porque es lo que detecta que un portal cambió su HTML.
-
-El fichero `glama.json` de la raíz declara los metadatos del servidor en el [registro de Glama](https://glama.ai/mcp/servers/Angelthebestone/Normativa-colombiana-MCP) (schema oficial con `maintainers`); se empaqueta en el `.mcpb` y viaja en el paquete npm. El checklist de calidad y el diagnóstico de las descripciones de las herramientas viven en `CALIDAD_HERRAMIENTAS_GLAMA.md` (nota de trabajo, no se publica en npm).
-
-Estructura:
-
-| Archivo | Responsabilidad |
+| Ruta | Responsabilidad |
 | --- | --- |
-| `src/index.ts` | Herramientas y prompts MCP |
-| `src/nucleo/` | Núcleo compartido: `parse.ts` (extracción y limpieza de HTML, troceado, canario anti-rotura), `citas.ts` (parser de citas), `codigos.ts` (los códigos por su nombre y su cobertura), `http.ts` (cliente HTTP con la cadena TLS completa), `ca.ts` (intermedios TLS), `evidencia.ts`, `compiladas.ts`, `alternativas.ts`, `entidades.ts`, `jerarquia.ts`, `perfiles.ts`, `indice.ts`, `expediente.ts`, `actualizacion.ts`, `deduplicar.ts`, `portal-roto.ts`, `snapshot.ts` |
-| `src/herramientas/` | Una herramienta por fichero; `leer_norma/` y `leer_providencia/` en carpeta |
-| `src/fuentes/normas/` | Tabla de fuentes de `buscar_normas` y `leer_norma`, y la cascada |
-| `src/fuentes/gestor/` | Gestor Normativo (HTML raspado, con canarios) |
-| `src/fuentes/suin/` | SUIN-Juriscol: ficha, vigencia, búsqueda y texto |
-| `src/fuentes/normograma.ts` | Normograma de la DIAN (JSON) |
-| `src/fuentes/jurisprudencia/` | Tres tribunales: `corte.ts` (relatoría Constitucional, JSON), `cortesuprema.ts` (GraphQL), `consejoestado.ts` (WebForms, sin API) |
-| `src/fuentes/sectorial/` | Reguladores sectoriales |
-| `scripts/medir.ts` | Banco de métricas, para que optimizar no sea a ojo |
-| `scripts/verificar.ts` | `npm run verificar`: comando único de salud (build → typecheck → lint → unit → cobertura tool→caso → red → barridos) |
-| `scripts/barrido-terminos.ts` | `npm run barrido-terminos`: detecta "término que antes rendía y ahora vacío" por fuente (regresión de portal) |
-| `test/smoke.ts` | Pruebas de biblioteca contra las fuentes reales |
-| `test/e2e.ts` | Arranca el servidor y le habla por stdio, como cualquier cliente MCP |
-| `test/red*.ts` | Red de regresión: casos por dominio leyendo `content[0].text` crudo e `isError` |
+| `src/index.ts` | Registro de las 8 herramientas y 5 prompts MCP |
+| `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
+| `src/servidor/` | `instrucciones.ts` (texto de `initialize`) y `prompts.ts` |
+| `src/herramientas/` | Un fichero por herramienta, `anotaciones.ts` y subcarpetas `leer_norma/` y `leer_providencia/` |
+| `src/fuentes/normas/` | Tabla de fuentes, adaptadores de actos y lógica de cascada |
+| `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
+| `src/fuentes/suin/` | Adaptador de SUIN-Juriscol (búsqueda, ficha y documento) |
+| `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
+| `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `cortesuprema.ts` y `consejoestado/` (SAMAI) |
+| `src/fuentes/sectorial/` | Motores (`listado.ts`, `normograma.ts`, `mintrabajo.ts`, `mintransporte.ts`, `superfinanciera.ts`), `registro.ts` y definiciones en `tabla/` |
+| `src/fuentes/` | Adaptadores directos (`creg.ts`, `anh.ts`, `upme.ts`, `anla.ts`, `normograma.ts`, `senado.ts`, `sectorial.ts`) |
+| `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA y grabación |
+| `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
+| `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |
+| `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, PDF y `CanarioError` |
+| `src/nucleo/` | Dominio transversal (`alcance.ts`, `codigos.ts`, `instituciones.ts`, `vacancia.ts`, `fecha.ts`, `ca.ts`, `ca_letsencrypt.ts`) |
+| `scripts/` | `construir.ts`, `grabar.ts`, `medir.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-sectorial.ts` |
+| `test/` | `salida.ts` (`npm test`), `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `grabaciones/`, `esperado/`, `fixtures/` |
 
-Las instrucciones de uso que recibe el modelo están en `INSTRUCCIONES`, en `src/index.ts`: son el único mecanismo que orienta *qué* herramienta se elige, cosa que ninguna prueba puede verificar.
+Notas técnicas para quien modifique el código:
 
-Dos notas para quien vaya a tocar esto:
-
-- **Cuatro portales envían la cadena TLS incompleta.** `funcionpublica.gov.co` presenta un certificado de «Sectigo RSA Organization Validation» pero manda el intermedio de Domain Validation; `suin-juriscol.gov.co`, `sic.gov.co` y `www.corteconstitucional.gov.co` (intermedio «Go Daddy Secure Certificate Authority - G2») omiten directamente el suyo. `curl` lo tolera porque su bundle ya los trae; Node no. `src/nucleo/ca.ts` incluye los cuatro intermedios para completar la cadena **sin desactivar la verificación**: las raíces que los firman sí vienen con Node. No lo cambies por `rejectUnauthorized: false`.
-- **Los códigos HTTP mienten en dos fuentes.** El backend de la Corte Suprema responde 200 con una página de mantenimiento ante rutas inventadas, y la relatoría de la Constitucional devuelve el armazón de su SPA en vez de un 404. Por eso los canarios validan la forma de la respuesta y nunca el código de estado.
-- **El canario.** Si el HTML del portal cambia, los parsers lanzan `CanarioError` en vez de devolver listas vacías. Es deliberado: una lista vacía silenciosa se lee como «no existe esa norma», y en materia legal esa confusión es el peor fallo posible.
-- **Un fallo de red nunca se presenta como un vacío.** `buscar_unificado` distingue "respondió sin nada" de "no se pudo consultar: <mensaje>" por fuente; una fuente caída no autoriza a concluir que no hay resultados ahí.
-- **La SIC vive en la sede electrónica.** El repositorio viejo (`www.sic.gov.co/repositorio-de-normatividad`) responde 301 a `sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad`; el adaptador apunta directo a la sede porque `pedir` no sigue redirecciones.
+- **Cadenas TLS incompletas.** Varios portales envían su certificado sin el intermedio. `src/nucleo/http/autoridades.ts` descarga el intermedio declarado en la extensión AIA del certificado y lo acepta solo si lo firma una raíz de Node (`cadena_aia.ts`); `src/nucleo/ca.ts` y `src/nucleo/ca_letsencrypt.ts` conservan los intermedios conocidos como respaldo. Nunca se usa `rejectUnauthorized: false` en peticiones de datos.
+- **Códigos HTTP que engañan.** La Corte Suprema responde HTTP 200 con página de mantenimiento ante rutas inexistentes y la Corte Constitucional devuelve el armazón de su SPA en lugar de 404. Los parsers validan la estructura esperada y lanzan `CanarioError` cuando cambia el portal.
+- **Fallo de red distinto de vacío.** `buscar_normas` y `leer_norma` separan las fuentes sin resultados de las fuentes que fallaron, evitando concluir que una norma no existe cuando un portal está caído.
+- **SIC en sede electrónica.** El adaptador de la SIC apunta directo a `sedeelectronica.sic.gov.co`, evitando la redirección desde `www.sic.gov.co`.
 
 ## Contribuir
 
-Las guías están en [CONTRIBUTING.md](CONTRIBUTING.md), y hay cuatro reglas que no se negocian: el canario nunca devuelve vacío en silencio, no se desactiva la verificación TLS, no se sube el ritmo de peticiones a los portales y ninguna respuesta afirma vigencia.
+Las guías están en [CONTRIBUTING.md](CONTRIBUTING.md). Las cuatro reglas fijas son: el canario grita en lugar de devolver vacío, nunca se desactiva la verificación TLS, no se sube el ritmo de peticiones y ninguna respuesta afirma vigencia.
 
-Si el servidor te dio una respuesta incorrecta, ese es el reporte más valioso: hay una [plantilla de issue](https://github.com/Angelthebestone/Normativa-colombiana-MCP/issues/new/choose) para eso.
-
-Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md); no abras un issue público.
+Para reportar una respuesta errónea, abre un [issue](https://github.com/Angelthebestone/Normativa-colombiana-MCP/issues/new/choose). Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) sin abrir un issue público.
 
 ## Licencia
 
-Código bajo licencia Apache 2.0 (ver [LICENSE](LICENSE)). Sobre los contenidos normativos y el acceso automatizado a los portales, mira [NOTICE.md](NOTICE.md).
+Código bajo licencia Apache 2.0 (ver [LICENSE](LICENSE)). Sobre los contenidos consultados y el acceso automatizado, mira [NOTICE.md](NOTICE.md).

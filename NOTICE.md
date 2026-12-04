@@ -4,23 +4,29 @@ El código de este proyecto está bajo licencia Apache 2.0 (ver [LICENSE](LICENS
 
 ## Origen de los datos
 
-La extensión no aloja ni redistribuye normativa: consulta en vivo dos fuentes oficiales y devuelve enlaces a ellas.
+La extensión no aloja, empaqueta ni redistribuye normativa. Consulta en vivo portales oficiales del Estado colombiano y devuelve enlaces a ellos.
 
-- **Gestor Normativo** — Departamento Administrativo de la Función Pública. `https://www.funcionpublica.gov.co/eva/gestornormativo`
-- **Relatoría de la Corte Constitucional** — `https://www.corteconstitucional.gov.co/relatoria`
+- **Gestor Normativo**: Departamento Administrativo de la Función Pública (`https://www.funcionpublica.gov.co/eva/gestornormativo`).
+- **Relatoría de la Corte Constitucional**: `https://www.corteconstitucional.gov.co/relatoria`.
+- **SUIN-Juriscol**: Ministerio de Justicia (`https://www.suin-juriscol.gov.co` y `https://lexis.minjusticia.gov.co`).
+- **Corte Suprema de Justicia**: relatoría de providencias (`https://consultajurisprudencial.ramajudicial.gov.co`).
+- **Consejo de Estado**: sistema SAMAI (`https://samai.consejodeestado.gov.co`).
+- **Diario Oficial**: Imprenta Nacional (`https://svrpubindc.imprenta.gov.co/diario/index.xhtml`).
+- **Secretaría del Senado**: Código Civil (`http://www.secretariasenado.gov.co`).
+- **Reguladores y ministerios**: normogramas de la DIAN, CREG, ANH, UPME, ANLA y entidades sectoriales.
 
-Las normas, sentencias y conceptos son de sus entidades emisoras y son públicos por mandato de la **Ley 1712 de 2014** de transparencia y acceso a la información pública.
+Las normas, sentencias y conceptos pertenecen a sus entidades emisoras y son públicos por mandato de la **Ley 1712 de 2014** de transparencia y acceso a la información pública.
 
-El único dato que se empaqueta dentro de la extensión es `datos/indice-tematico.json`: la tabla de temas y subtemas de la consulta temática del Gestor, con los títulos de las normas asociadas. Sirve para responder al instante y sin red; no incluye el texto de ninguna norma.
+La extensión no empaqueta ningún índice ni dato normativo. Cada consulta parte de la red contra el portal oficial y, si la caché en disco está activa, guarda copias locales temporales en el equipo del usuario.
 
 ## Acceso automatizado
 
-El `robots.txt` del Gestor Normativo permite el rastreo sin restricciones, y el de la Corte Constitucional permite explícitamente `/relatoria/`, que es la única ruta que se consulta. Ninguno de los dos declara `Crawl-delay`.
+El `robots.txt` del Gestor Normativo permite el rastreo sin restricciones, y el de la Corte Constitucional permite explícitamente `/relatoria/`, que es la única ruta que se consulta. Ninguno declara `Crawl-delay`.
 
-Aun así, la extensión se limita a una petición por segundo sostenida por dominio, con ráfagas de cinco, nunca dos peticiones simultáneas al mismo sitio, y respeta `Retry-After` cuando un portal pide calma. Son servicios públicos financiados con impuestos y conviene que un asistente automático les pese menos que una persona navegando.
+La extensión se limita a una petición por segundo sostenida por dominio, nunca envía dos peticiones simultáneas al mismo sitio y respeta `Retry-After` cuando un portal pide calma. Son servicios públicos financiados con impuestos y un asistente automático debe pesarles menos que una persona navegando.
 
 ## Sobre la exactitud
 
-Ninguna de las dos fuentes publica la vigencia como un dato estructurado. La extensión traslada las marcas de «Derogado» y «Modificado por» que encuentra en el texto, pero **no puede garantizar que una norma o un artículo sigan vigentes**.
+El Gestor Normativo y la mayoría de normogramas no publican la vigencia como dato estructurado. Cuando SUIN-Juriscol o una compilación (como la de la CREG) publican un estado, la extensión lo traslada literal. También traslada las marcas de «Derogado» y «Modificado por» que encuentra en el texto, pero **no puede garantizar que una norma o un artículo sigan vigentes**.
 
 Esto no es asesoría jurídica. Verifica siempre en el enlace oficial antes de tomar una decisión.
