@@ -2,7 +2,7 @@ Ley 909 de 2004
 Fuente: Gestor Normativo de Función Pública
 URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861
 ref: gestor:14861
-Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (tiempo de espera agotado tras 8000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 300 s y pasado ese plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
+Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (no aceptó la conexión en 3000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 300 s y pasado ese plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
 Fecha de Expedición: 23 de septiembre de 2004
 Fecha de Entrada en Vigencia: 23 de septiembre de 2004
 Medio de Publicación: Diario Oficial 45.680 de septiembre 23 de 2004

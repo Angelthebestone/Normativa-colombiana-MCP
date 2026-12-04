@@ -1,6 +1,6 @@
 Fuente: Gestor Normativo de la CREG
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (tiempo de espera agotado tras 8000 ms)
+No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 3000 ms)
 
 - Resolución CREG 174 de 2021
   Por la cual se regulan las actividades de autogeneración a pequeña escala y de generación distribuida en el Sistema Interconectado Nacional
