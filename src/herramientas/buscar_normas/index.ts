@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
-import { enCascada, type Cascada } from '../../fuentes/normas/cascada.ts'
+import { enCascada } from '../../fuentes/normas/cascada.ts'
 import { refATexto, type ConsultaNorma, type Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import { recorrido } from '../norma/listado.ts'
 
 export const TITULO = 'Buscar normas'
 
@@ -51,17 +52,6 @@ function bloque(h: Hallazgo): string {
     h.estado ? `  Estado: ${h.estado}` : '',
     `  ref: ${refATexto(h.ref)}`,
     `  ${h.url}`,
-  ]
-    .filter(Boolean)
-    .join('\n')
-}
-
-export function recorrido(r: Cascada): string {
-  return [
-    r.fuente ? `Fuente: ${r.fuente.nombre}` : '',
-    r.sinResultado.length ? `Consultadas sin resultado: ${r.sinResultado.join(', ')}` : '',
-    r.fallos.length ? `No se pudo consultar: ${r.fallos.join('; ')}` : '',
-    ...r.notas,
   ]
     .filter(Boolean)
     .join('\n')
