@@ -12,6 +12,8 @@ export const ANIO_MAXIMO = 2100
 
 export type FiltrosSic = {
   readonly texto?: string
+  readonly tema?: string
+  readonly expediente?: { readonly anio: string; readonly numero: string }
   readonly tipoProceso?: TipoProceso
   readonly tipoProvidencia?: TipoProvidencia
   readonly desde?: number
@@ -40,12 +42,13 @@ const CAMPOS_LECTURA = [
   'archivos.contenido_archivo',
 ] as const
 
-const CAMPOS_TEXTO = [
-  'archivos.contenido_archivo^2',
+const CAMPOS_TESAURO = [
   'tesauro.categoria.nombre',
   'tesauro.descriptor.nombre',
   'tesauro.restrictor.nombre',
 ] as const
+
+const CAMPOS_TEXTO = ['archivos.contenido_archivo^2', ...CAMPOS_TESAURO] as const
 
 const anioValido = (anio: number): boolean =>
   Number.isInteger(anio) && anio >= ANIO_MINIMO && anio <= ANIO_MAXIMO
@@ -72,6 +75,11 @@ function filtrosElastic(filtros: FiltrosSic): Record<string, unknown>[] {
   if (filtros.tipoProvidencia) {
     lista.push({ term: { 'informacion.tipo_providencia.keyword': filtros.tipoProvidencia } })
   }
+  // El expediente se publica partido en año (2 dígitos) y número; se exigen los dos, no una coincidencia parcial.
+  if (filtros.expediente) {
+    lista.push({ term: { 'informacion.ano_expediente': filtros.expediente.anio } })
+    lista.push({ term: { 'informacion.numero_expediente': filtros.expediente.numero } })
+  }
   const rango = rangoDeAnios(filtros.desde, filtros.hasta)
   if (rango) lista.push({ range: { 'informacion.fecha_providencia': rango } })
   return lista
@@ -86,8 +94,15 @@ function filtrosElastic(filtros: FiltrosSic): Record<string, unknown>[] {
  */
 export function construirConsulta(filtros: FiltrosSic): Record<string, unknown> {
   const texto = filtros.texto?.trim() ?? ''
+  const tema = filtros.tema?.trim() ?? ''
   if (filtros.texto !== undefined && !texto) {
     throw new ArgumentoInvalidoError('El término de búsqueda está vacío: omítelo para listar lo más reciente.')
+  }
+  if (filtros.tema !== undefined && !tema) {
+    throw new ArgumentoInvalidoError('El término del tesauro está vacío: omítelo para listar lo más reciente.')
+  }
+  if (texto && tema) {
+    throw new ArgumentoInvalidoError('Usa texto o tema, no los dos: uno busca en todo el fallo y el otro solo en el tesauro.')
   }
   const limiteCrudo = filtros.limite ?? LIMITE_POR_DEFECTO
   const paginaCruda = filtros.pagina ?? 1
@@ -103,14 +118,18 @@ export function construirConsulta(filtros: FiltrosSic): Record<string, unknown> 
         `deja recorrer: con limite ${limite}, la página máxima es ${Math.floor(VENTANA_MAXIMA / limite)}.`,
     )
   }
-  const must = texto ? [{ multi_match: { query: texto, fields: CAMPOS_TEXTO } }] : []
+  const must = texto
+    ? [{ multi_match: { query: texto, fields: CAMPOS_TEXTO } }]
+    : tema
+      ? [{ multi_match: { query: tema, fields: CAMPOS_TESAURO, type: 'phrase' } }]
+      : []
   return {
     from: desde,
     size: limite,
     track_total_hits: true,
     _source: CAMPOS_LISTADO,
-    // Sin texto no hay puntuación que ordene: lo más reciente primero.
-    ...(texto ? {} : { sort: [{ 'informacion.fecha_providencia': 'desc' }] }),
+    // Sin consulta de texto no hay puntuación que ordene: lo más reciente primero.
+    ...(texto || tema ? {} : { sort: [{ 'informacion.fecha_providencia': 'desc' }] }),
     query: { bool: { filter: filtrosElastic(filtros), must } },
   }
 }

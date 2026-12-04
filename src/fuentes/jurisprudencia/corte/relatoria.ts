@@ -32,7 +32,8 @@ type FuenteES = {
 }
 type HitES = { _id?: string; _source?: FuenteES }
 type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
-type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
+// `parametros.rangomin` es el eco de la página pedida; con pagina=2 vale 101 (medido el 2026-12-04).
+type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits; parametros?: { rangomin?: number } }
 
 // Se compara sin tildes porque esbuild escapa la «ú» en el bundle y el servidor la trae literal.
 function extraerJson(bruto: string): { json: unknown; avisoFlexible: boolean } {
