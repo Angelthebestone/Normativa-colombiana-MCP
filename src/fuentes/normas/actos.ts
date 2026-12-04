@@ -163,7 +163,7 @@ export const deSectorial = (a: Adaptador): FuenteNorma => {
     clave: 'sectorial',
     entidad: a.id,
     nombre: a.nombre,
-    origenes: [a.dominioPermitido],
+    origenes: a.dominiosDocumento,
     cobertura: a.advertencia,
     async buscar(c, limite) {
       const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, tipo: c.tipo, limite, pagina: 1 })

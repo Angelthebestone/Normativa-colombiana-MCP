@@ -1,6 +1,7 @@
 import { registrar } from '../sectorial.ts'
 import mintrabajo from './mintrabajo.ts'
 import mintransporte from './mintransporte.ts'
+import minciencias from './minciencias.ts'
 import superfinanciera from './superfinanciera.ts'
 import { ica, minagricultura } from './tabla/agro.ts'
 import { parques } from './tabla/ambiente.ts'
@@ -28,6 +29,7 @@ registrar(
   mineducacion,
   mintic,
   cancilleria,
+  minciencias,
   supertransporte,
   mintransporte,
   unidadvictimas,

@@ -34,6 +34,7 @@ export type Adaptador = {
   sector: string
   portal: string
   dominioPermitido: string
+  dominiosDocumento: readonly string[]
   lectura: ModoLectura
   tiposDocumento: string[]
   soportaTexto: boolean
@@ -44,16 +45,23 @@ export type Adaptador = {
 
 export type Metadatos = Omit<
   Adaptador,
-  'dominioPermitido' | 'lectura' | 'soportaTexto' | 'soportaVigencia' | 'buscar'
-> & { readonly lectura?: ModoLectura }
+  'dominioPermitido' | 'dominiosDocumento' | 'lectura' | 'soportaTexto' | 'soportaVigencia' | 'buscar'
+> & {
+  readonly dominiosDocumento?: readonly string[]
+  readonly lectura?: ModoLectura
+}
 
-export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => ({
-  ...f,
-  dominioPermitido: origenDe(f.id, f.portal),
-  lectura: f.lectura ?? { modo: 'enlace' },
-  soportaTexto: false,
-  soportaVigencia: false,
-})
+export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => {
+  const origen = origenDe(f.id, f.portal)
+  return {
+    ...f,
+    dominioPermitido: origen,
+    dominiosDocumento: f.dominiosDocumento?.length ? f.dominiosDocumento : [origen],
+    lectura: f.lectura ?? { modo: 'enlace' },
+    soportaTexto: false,
+    soportaVigencia: false,
+  }
+}
 
 function origenDe(id: string, portal: string): string {
   const u = URL.parse(portal)
