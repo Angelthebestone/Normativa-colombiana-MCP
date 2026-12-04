@@ -21,6 +21,7 @@ ENCARGO-*.md
 
 # Sondas desechables contra los portales y el bundle: lo que se repite va a scripts/.
 .sonda/
+qa-*.ts
 
 # Configuración local de command-code
 .commandcode/
