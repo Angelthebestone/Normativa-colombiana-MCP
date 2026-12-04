@@ -1,3 +1,4 @@
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { listaJson } from '../../nucleo/parse/json.ts'
 import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
@@ -48,7 +49,11 @@ function construirConsulta(texto: string | undefined, anio: string | undefined, 
 export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
   const buscar = async (opts: OpcionesSectorial): Promise<ResultadoSectorial> => {
     const consulta = construirConsulta(opts.texto, opts.anio, cfg.soportaAnio)
-    if (!consulta) throw new Error(`Indica un texto${cfg.soportaAnio ? ' o un año' : ''} para buscar en el normograma del ${cfg.nombre}.`)
+    if (!consulta) {
+      throw new ArgumentoInvalidoError(
+        `${cfg.nombre} no permite listar sin palabras: indica palabras o numero para consultar su normograma.`,
+      )
+    }
 
     const url = `${cfg.apiBase}Buscar.ashx?&texto=${encodeURIComponent(consulta)}`
     const r = await pedir(url, 40_000)

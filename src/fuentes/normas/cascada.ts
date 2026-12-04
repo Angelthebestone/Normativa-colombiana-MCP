@@ -53,6 +53,9 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       r = await fuente.buscar(c, limite)
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
+      // Un argumento inválido de una fuente no es un fallo suyo: reintentarlo en otra sin ese filtro
+      // devolvería normas de otra consulta (el caso medido: SUIN abierto tras un normograma que exige texto).
+      if (error instanceof ArgumentoInvalidoError) throw error
       errores.push(error)
       fallos.push(`${fuente.nombre} (${error.message})`)
       continue

@@ -1,4 +1,4 @@
-import { CanarioError } from '../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError } from '../nucleo/parse/errores.ts'
 import { listaJson } from '../nucleo/parse/json.ts'
 import { pedir } from '../nucleo/http.ts'
 
@@ -52,7 +52,11 @@ export async function buscar(
   desde = 0,
 ): Promise<{ total: number; items: DocDian[]; deCache?: boolean; caducada?: boolean; obsoleta?: boolean }> {
   const q = texto.trim()
-  if (!q) throw new Error('Indica un término para buscar en el normograma de la DIAN.')
+  if (!q) {
+    throw new ArgumentoInvalidoError(
+      'La DIAN no permite listar sin palabras: indica palabras o numero para consultar su normograma.',
+    )
+  }
 
   const clave = q.toLowerCase()
   const guardado = cache.get(clave)

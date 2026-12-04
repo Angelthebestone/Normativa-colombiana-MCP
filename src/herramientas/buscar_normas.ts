@@ -12,8 +12,10 @@ export const DESCRIPCION =
   'Normativo, a SUIN-Juriscol y, si se da institucion, a su normograma (CREG, DIAN, UPME, ANH, ANLA o un ' +
   'regulador sectorial), y para en la primera que tenga resultados. Exige numero, palabras o institucion: ' +
   'con institucion y sin palabras lista lo que publica esa institución, lo más reciente primero; con tipo, ' +
-  'numero y anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan ' +
-  'en resúmenes y epígrafes, no dentro del articulado: para eso, leer_norma con buscar.'
+  'numero y anio solo devuelve esa norma. Los normogramas que no pueden listar sin texto (DIAN, INVIMA, ' +
+  'MinEducación, MinTIC, Supersalud y Cancillería) lo dicen y piden palabras o numero. Cada resultado trae ' +
+  'una ref para leer_norma. Las palabras buscan en resúmenes y epígrafes, no dentro del articulado: para eso, ' +
+  'leer_norma con buscar.'
 
 export { ANOTACIONES } from './anotaciones.ts'
 
