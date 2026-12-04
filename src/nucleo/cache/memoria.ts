@@ -1,5 +1,14 @@
 type Entrada = { valor: unknown; vence: number }
 
+// El Map en orden de inserción hace de LRU: se reinserta al usar y se poda el más viejo.
+export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T, maximo: number): T {
+  guardadas.delete(clave)
+  guardadas.set(clave, valor)
+  const masVieja = guardadas.keys().next().value
+  if (guardadas.size > maximo && masVieja !== undefined) guardadas.delete(masVieja)
+  return valor
+}
+
 export function crearMemoria() {
   const entradas = new Map<string, Entrada>()
 
@@ -19,5 +28,3 @@ export function crearMemoria() {
 
   return { obtener, poner }
 }
-
-export { TTL_BUSQUEDA_MS } from './copias.ts'

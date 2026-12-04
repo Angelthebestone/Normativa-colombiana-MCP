@@ -2,6 +2,7 @@ import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import * as suprema from '../../fuentes/jurisprudencia/cortesuprema.ts'
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
+import { conservar } from '../../nucleo/cache/memoria.ts'
 import { parsearCita, rutaDeSentencia } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
@@ -109,13 +110,7 @@ async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Pr
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
 }
 
-function recordar(clave: string, prov: Cargada): Cargada {
-  guardadas.delete(clave)
-  guardadas.set(clave, prov)
-  const masVieja = guardadas.keys().next().value
-  if (guardadas.size > MAXIMO && masVieja !== undefined) guardadas.delete(masVieja)
-  return prov
-}
+const recordar = (clave: string, prov: Cargada): Cargada => conservar(guardadas, clave, prov, MAXIMO)
 
 async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<Destino> {
   const previa = guardadas.get(clave)

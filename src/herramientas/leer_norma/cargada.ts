@@ -4,6 +4,7 @@ import * as suin from '../../fuentes/suin/index.ts'
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
 import { refATexto, type Identidad, type Ref } from '../../nucleo/consulta.ts'
 import { segmentar, type Documento } from '../../nucleo/documento.ts'
+import { conservar } from '../../nucleo/cache/memoria.ts'
 import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/identidad.ts'
 
 export type Cargada = {
@@ -49,10 +50,5 @@ async function descargar(ref: Ref): Promise<Cargada> {
 export async function cargarNorma(ref: Ref, estado: string | undefined): Promise<Cargada> {
   const clave = refATexto(ref)
   const previa = guardadas.get(clave) ?? (await descargar(ref))
-  const cargada: Cargada = { ...previa, estado: estado ?? previa.estado }
-  guardadas.delete(clave)
-  guardadas.set(clave, cargada)
-  const masVieja = guardadas.keys().next().value
-  if (guardadas.size > MAXIMO && masVieja !== undefined) guardadas.delete(masVieja)
-  return cargada
+  return conservar(guardadas, clave, { ...previa, estado: estado ?? previa.estado }, MAXIMO)
 }

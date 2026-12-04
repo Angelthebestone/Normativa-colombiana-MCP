@@ -1,6 +1,7 @@
 // Medido el 2026-09-24: el Gestor no publica ETag/Last-Modified y el ETag de IIS cambia por nodo en la Corte.
 
 import type { Disco } from './disco.ts'
+import { conservar } from './memoria.ts'
 import type { Copia } from './tipos.ts'
 
 type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
@@ -34,14 +35,8 @@ export function crearCopias(disco: Disco) {
   const { escribirEnDisco, leerDeDisco } = disco
   const copias = new Map<string, Copia>()
 
-  function ponerEnMemoria(clave: string, copia: Copia): void {
-    copias.delete(clave) // reinsertar mantiene el orden de inserción como orden de uso
-    copias.set(clave, copia)
-    while (copias.size > MAX_COPIAS) {
-      const masVieja = copias.keys().next().value
-      if (masVieja === undefined) break
-      copias.delete(masVieja)
-    }
+  const ponerEnMemoria = (clave: string, copia: Copia): void => {
+    conservar(copias, clave, copia, MAX_COPIAS)
   }
 
   function obtenerCopia(clave: string): Copia | null {
