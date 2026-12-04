@@ -3,13 +3,25 @@ import { listaJson } from '../../nucleo/parse/json.ts'
 import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
-import { regulador, type Adaptador, type ModoLectura, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
+import { regulador, type ActoSectorial, type Adaptador, type ModoLectura, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
 import { enPaginas, recorteDe } from './listado.ts'
 
 const SIN_RESULTADOS = 'No se encontraron resultados.'
 
 function filtrarSoloEntidad<T extends { tipo: string }>(items: T[], tipos: string[]): T[] {
   return items.filter((x) => tipos.includes(x.tipo))
+}
+
+function actosDe(datos: Hit[], docsBase: string, url: string): ActoSectorial[] {
+  return datos.map((h) => ({
+    tipo: h.tipo?.trim() || 'Sin clasificar',
+    numero: h.numero?.trim() ?? '',
+    anio: h.year?.trim() ?? '',
+    // El buscador no da día ni mes: solo el año. Se dice en la advertencia.
+    fecha: h.year?.trim() ?? '',
+    epigrafe: (h.epigrafe ?? h.nombre ?? '').trim(),
+    url: h.link ? new URL(h.link, docsBase).toString() : url,
+  }))
 }
 
 type Hit = {
@@ -63,16 +75,7 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
     if (cuerpo === SIN_RESULTADOS) return { items: [], total: 0, url }
 
     const datos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${cfg.nombre}`)
-
-    const todos = datos.map((h) => ({
-      tipo: h.tipo?.trim() || 'Sin clasificar',
-      numero: h.numero?.trim() ?? '',
-      anio: h.year?.trim() ?? '',
-      // El buscador no da día ni mes: solo el año. Se dice en la advertencia.
-      fecha: h.year?.trim() ?? '',
-      epigrafe: (h.epigrafe ?? h.nombre ?? '').trim(),
-      url: h.link ? new URL(h.link, cfg.docsBase).toString() : url,
-    }))
+    const todos = actosDe(datos, cfg.docsBase, url)
 
     // Se filtra la lista entera antes de paginar para que el total refleje solo_entidad y el tipo.
     const filtrados = opts.solo_entidad === true ? filtrarSoloEntidad(todos, cfg.tiposDocumento) : todos
