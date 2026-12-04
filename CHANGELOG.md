@@ -60,6 +60,12 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 - La URL de una providencia ya no se repite detrás de cada párrafo: va una sola vez, en la cabecera.
 - El último artículo ya no arrastra los anexos, y un documento ya no figura entre sus propias menciones.
 
+### Rendimiento
+
+- **La norma cargada no retiene la página de la que salió.** `titulo` y `url` son `SlicedString` de la página HTML, así que mientras la norma vivía en memoria vivía la página entera. Al aplanar los campos cortos, las tres normas de la corrida de la sonda retienen 2,79 MB en vez de 5,45 MB (medido el 2026-12-04 sobre el bundle, `MODO_RED=reproducir`); el Código de Comercio baja de 4,50 a 2,24 MB. La salida no cambia.
+- **La caché HTTP en memoria tiene tope por tamaño.** 4 M de caracteres de cuerpo (≈8 MB de heap: V8 guarda en dos bytes los caracteres fuera de Latin-1) además de las 64 entradas, desalojando lo menos reciente. En la misma corrida retenía 17,19 MB; ahora retiene 4,98 MB. Lo desalojado sigue en disco con `CACHE_DIR`, así que no se pide otra vez al portal; con `CACHE_DIR=off` solo se pierde la copia en memoria.
+- **La caché de normas tiene tope por caracteres.** 8 M de caracteres además de las 32 entradas: 32 normas del tamaño del Código de Comercio eran 144 MB antes de aplanar el título y 72 MB después; con el tope, la caché queda en ≈8,6 MB. Una norma desalojada se vuelve a leer del portal, o de su copia HTTP en memoria o en disco si sigue viva.
+
 ### Medido
 
 - **La ficha de vigencia de SUIN se pide a la vez que el texto del Gestor** cuando el buscador ya dio tipo, número y año. Son dominios distintos: cada portal recibe las mismas peticiones, al mismo ritmo y una sola en vuelo. Primera consulta (medido el 2026-12-03, SUIN sin conexión): Ley 909 art. 5 de 5.040 a 3.854 ms; art. 191 del Código de Comercio de 6.611 a 3.661 ms.

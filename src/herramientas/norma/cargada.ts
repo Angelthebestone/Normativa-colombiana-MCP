@@ -4,7 +4,7 @@ import * as suin from '../../fuentes/suin/index.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { refATexto, type Hallazgo, type Identidad, type Ref } from '../../nucleo/norma/consulta.ts'
 import { segmentar, type Documento } from '../../nucleo/norma/documento.ts'
-import { conservar } from '../../nucleo/cache/memoria.ts'
+import { conservar, type Tope } from '../../nucleo/cache/memoria.ts'
 import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 import { aplanar } from '../../nucleo/parse/texto.ts'
 
@@ -17,8 +17,16 @@ export type Cargada = {
   readonly estado?: string | undefined
 }
 
-// Medido: Decreto 1625/2016 ocupa 3,3 M caracteres; el Map en inserción hace de LRU.
+// Medido: Decreto 1625/2016 ocupa 3,3 M caracteres.
+// Medido el 2026-12-04: el Código de Comercio son 2,09 M de caracteres y 2,24 MB de heap ya sin el
+// HTML que colgaba del título; 32 entradas así son 72 MB, y del tamaño del Decreto 1625 unos 112 MB.
+// 8 M de caracteres acotan la caché en ≈8,6 MB. El Map en inserción hace de LRU.
 const MAXIMO = 32
+const MAXIMO_CARACTERES = 8_000_000
+const TOPE: Tope<Cargada> = {
+  entradas: MAXIMO,
+  porPeso: { maximo: MAXIMO_CARACTERES, medir: (c) => c.lectura.texto.length },
+}
 const guardadas = new Map<string, Cargada>()
 
 // Solo numeración nacional: una resolución con igual número/año puede ser de otra entidad.
@@ -61,5 +69,5 @@ export async function cargarNorma(ref: Ref, hallazgo: Hallazgo | undefined): Pro
   const clave = refATexto(ref)
   const previa = guardadas.get(clave) ?? (await descargar(ref, hallazgo?.identidad))
   const estado = hallazgo?.estado === undefined ? previa.estado : aplanar(hallazgo.estado)
-  return conservar(guardadas, clave, { ...previa, estado }, { entradas: MAXIMO })
+  return conservar(guardadas, clave, { ...previa, estado }, TOPE)
 }
