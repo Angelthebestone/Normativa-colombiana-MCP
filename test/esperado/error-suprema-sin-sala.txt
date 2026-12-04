@@ -1,0 +1,2 @@
+isError
+La Corte Suprema exige «sala» (Tutelas, Civil, Laboral o Penal): cada llamada mira UNA sala. Por ejemplo {corte:"suprema", palabras:"despido sin justa causa", sala:"Laboral"}.

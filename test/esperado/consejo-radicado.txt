@@ -1,3 +1,4 @@
+Lista de providencias.
 Alcance: consulté Consejo de Estado (3 titulada(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
 
 Radicado 11001-03-28-000-2022-00132-00
@@ -24,6 +25,6 @@ Con radicado se devuelven TODAS las providencias tituladas del proceso: exacto, 
 
 SAMAI titula una PARTE de sus providencias: que falte un documento aquí no dice que el proceso no lo tenga.
 
-Para leer una: leer_providencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.
+Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

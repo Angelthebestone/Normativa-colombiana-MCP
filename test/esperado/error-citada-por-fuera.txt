@@ -1,0 +1,2 @@
+isError
+«seccion»="citada_por" solo existe en la Corte Constitucional: es la relación de citantes que mantiene su relatoría. Para leer una providencia de corte="suprema" usa su identificación con seccion o buscar.

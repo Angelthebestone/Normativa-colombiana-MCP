@@ -1,0 +1,2 @@
+isError
+«palabras» lista por texto; para buscar dentro de esta providencia usa buscar. Quita la identificación para listar, por ejemplo palabras="teletrabajo".

@@ -1,3 +1,4 @@
+Lista de providencias.
 Alcance: consulté Relatoría de la SIC (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Consejo de Estado, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
 
 652 providencia(s) en total; se muestran 1–3 (página 1 de 218).
@@ -18,7 +19,7 @@ Filtros aplicados: proceso «Acción de protección al consumidor».
 
 Quedan 649: repite con pagina=2.
 
-Para leer una: leer_providencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.
+Para leer una: jurisprudencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.
 
 Que un fallo aparezca aquí NO lo convierte en precedente ni dice si su doctrina sigue vigente: eso se lee en su texto.
 

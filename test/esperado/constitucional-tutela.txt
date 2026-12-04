@@ -1,6 +1,7 @@
+Lista de providencias.
 Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
 
-5 providencia(s) coinciden; se muestran 5.
+109 providencia(s) coinciden; se muestran 5.
 
 - T-099/24 (Tutela, 2024-04-05)
   CONTEXTO LEGAL Y JURISPRUDENCIAL SOBRE EL TELE TRABAJO-SUJETO DE ESPECIAL PROTECCIÓN CONSTITUCIONAL POR RAZONES DE SALUD PRETENDE REALIZAR SUS LABORES BAJO LA MODALIDAD DE TRABAJO EN CASA.
@@ -28,6 +29,6 @@ Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor 
   ruta: 2013/C-351-13.htm
   https://www.corteconstitucional.gov.co/relatoria/2013/C-351-13.htm
 
-Para el texto completo usa leer_providencia con corte="constitucional" y esa ruta.
+Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

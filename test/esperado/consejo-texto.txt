@@ -1,0 +1,60 @@
+Lista de providencias.
+Alcance: consulté Consejo de Estado (4 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+Página 1 de 870 (con la frase exacta) en el Consejo de Estado; se muestran 4 providencia(s).
+Se exigieron TODOS los términos (nulidad, electoral) sobre el problema jurídico, la respuesta y la nota de relatoría: esto es un filtro local de pertinencia.
+
+- 11001032800020220013200 (LEY 1437 ELECTORALES)
+  Fecha del proceso: martes, 31 de mayo de 2022
+  Sala: Sección Quinta
+  Ponente: LUIS ALBERTO ÁLVAREZ PARRA
+  JUAN CARLOS PACHON contra KARIME ADRANA COTES MARTINEZ
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010328000202200132001100103
+  id: 11001032800020220013200:AE6CF3CAA07943E688F5C0FBC1758DE613B647EB10C693791CA0307ACF8F9646
+  · Problema jurídico: ¿Es procedente el rechazo de la demanda de nulidad electoral presentada por el señor Juan Carlos Pachón contra el acto de elección de Karyme Adrana Cotes Martínez como representante a la cámara por el departamento de Sucre, para el período 2022-2026, al haber operado el fenómeno de caducidad, conforme lo señalado en el artículo 164, ordinal 2°, literal a) de la Ley 1437 de 2011?
+    Respuesta: Si
+    Nota de relatoría: Sobre la caducidad en el medio de control de nulidad electoral, consultar: Consejo de Estado, Sección Quinta, auto del 26 de agosto del 2021, M.P. Rocío Araújo Oñate, radicación 08001-23-33-000-2021-00275-01. Sobre la caducidad en los casos en que declaran una elección en audiencia pública, consulta
+
+- 11001032800020240015900 (LEY 1437 ELECTORALES)
+  Fecha del proceso: viernes, 21 de junio de 2024
+  Sala: Sección Quinta
+  Ponente: LUIS ALBERTO ÁLVAREZ PARRA
+  RAMIRO GALINDO QUINTERO, VICTOR VELASQUEZ REYES, CRISTINA LONDOÑO CASTRO contra FRANCIA ELENA MARQUEZ MINA, GUSTAVO FRANCISCO PETRO URREGO
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010328000202400159001100103
+  id: 11001032800020240015900:7FAF0BC4CBFDC827F26B380272F65618FCC89D336A2A987F8E182879BDC51BAF
+  · Problema jurídico: Corresponde a la Sala determinar si se debe confirmar el auto del 27 de junio de 2024, que rechazó la demanda interpuesta contra el acto de elección de Gustavo Francisco Petro Urrego y Francia Elena Márquez Mina, como presidente y vicepresidente de la República, por caducidad del medio de control de nulidad electoral.
+    Respuesta: Si
+    Nota de relatoría: En una elección popular, el término de caducidad debe contabilizarse a partir del día siguiente a la celebración de la audiencia pública, consultar: Consejo de Estado, Sección Quinta, M.P. Alberto Yepes Barreiro (E), radicado 11001-03-28-000-2014-00133-00 (S).
+
+- 11001032500020250051800 (LEY 1437 NULIDAD CON SUSPENSION PROVISIONAL)
+  Fecha del proceso: jueves, 6 de noviembre de 2025
+  Sala: Sección Quinta
+  Ponente: PEDRO PABLO VANEGAS GIL
+  MARIA YOLANDA CASTANO AGUDELO contra MINISTERIO DEL TRABAJO
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010325000202500518001100103
+  id: 11001032500020250051800:0D18DD1225E456BF844219EF26E687D687305FCC644FB51BD22797E70408D06D
+  · Problema jurídico: ¿Es procedente declarar que la Sección Segunda del Consejo de Estado carece de competencia para conocer de la demanda de nulidad incoada en el presente asunto, contra Resolución Núm. 2956 del primero de julio de 2025, expedida por el Ministerio del Trabajo, toda vez que el medio de control idoneo es el de nulidad electoral?
+    Respuesta: Si
+    Nota de relatoría: En relación al medio de control idóneo para controvertir actos administrativos de carácter particular de acuerdo con el fin perseguido, ver: Consejo de Estado. Instituciones del Derecho Administrativo en el nuevo Código. Una mirada a la luz de la Ley 1437 de 2011. Bogotá D.C., 2012. Págs. 152-153. R
+
+- 11001032800020260003600 (Nulidad electoral)
+  Fecha del proceso: martes, 10 de marzo de 2026
+  Sala: Sección Quinta
+  Ponente: GLORIA MARÍA GÓMEZ MONTOYA
+  JUAN CARLOS CALDERON ESPAÑA contra FRANCY NATALIA MORENO PUIN, HEINER DE JESUS GAITAN PARRA, YEISSON GERARDO SUA CAJAMARCA ZAPATA
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010328000202600036001100103
+  id: 11001032800020260003600:1BB1CFC599F2AF74285B88E5CEFCAD0D6B0F1070EF2F817759B54B353C73F894
+  · Problema jurídico: ¿Se debe rechazar la demanda del acto de inscripción contenido en el formulario E-6-CT “Pacto Histórico Bogotá – Cámara territorial” de fecha 8 de febrero de 2026, en lo que respecta a ciertas candidaturas, al considerar que incurrieron en la prohibición de doble militancia política?
+    Respuesta: Si
+    Nota de relatoría: Sobre los actos pasibles del medio de control de nulidad electoral, consultar: Consejo de Estado, Sala de lo Contencioso Administrativo, Sección Quinta auto de octubre 16 de 2014, expediente 81001-23-33-000-2012-00039-02, M.P. Lucy Jeannette Bermúdez Bermúdez. Con respecto a que en asuntos electoral
+  · Problema jurídico: ¿Se debe rechazar la demanda del acto de inscripción contenido en el formulario E-6-CT “Pacto Histórico Bogotá – Cámara territorial” de fecha 8 de febrero de 2026, en lo que respecta a ciertas candidaturas, al considerar que incurrieron en la prohibición de doble militancia política?
+    Respuesta: Si
+    Nota de relatoría: Con respecto a que el acto de inscripción del candidato es preparatorio o de trámite, que hace parte de la etapa preelectoral y permite la continuación del procedimiento eleccionario, consultar: Consejo de Estado, Sala de lo Contencioso Administrativo, Sección Quinta, auto de 23 de octubre de 2015, 
+
+Hay más: repite con pagina=2.
+
+Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.
+
+La fecha que se muestra es la del PROCESO, no la de la providencia: esa se lee en su texto. Para citar usa el radicado, que es lo que se pega en https://samai.consejodeestado.gov.co/TitulacionRelatoria/BuscadorProvidenciasTituladas.aspx.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

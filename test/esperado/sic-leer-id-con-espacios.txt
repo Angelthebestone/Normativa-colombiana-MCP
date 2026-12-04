@@ -1,3 +1,4 @@
+Lectura de una providencia.
 Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales
 Sentencia del 2022-04-28, expediente 21-266213
 Fuente: relatoría de la SIC
@@ -6,7 +7,7 @@ Estructura: encabezado de la providencia (corporación, partes y proceso) (675 c
 
 Texto total: 32780 caracteres en 19 bloques.
 Bloques 0 a 5 de 19; Párrafo 1 a Párrafo 3 (parte 2 de 13): 8869 caracteres; quedan 23911.
-Trozo siguiente: leer_providencia con corte="sic", id=" sic:QkS5IYIBRbWQiLjBLMIU", desde=6.
+Trozo siguiente: jurisprudencia con corte="sic", id=" sic:QkS5IYIBRbWQiLjBLMIU", desde=6.
 
 --- encabezado de la providencia (corporación, partes y proceso) ---
 

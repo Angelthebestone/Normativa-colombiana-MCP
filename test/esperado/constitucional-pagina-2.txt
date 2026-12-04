@@ -1,0 +1,38 @@
+Lista de providencias.
+Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+109 providencia(s) coinciden (página 2); se muestran 5.
+
+- C-378/20 (Constitucionalidad, 2020-09-02)  ⚠ no menciona el término
+  RÉGIMEN DE INSOLVENCIA. MECANISMOS EXTRAORDINARIOS DE SALVAMENTO, RECUPERACIÓN Y LIQUIDACIÓN DE EMPRESAS. MECANISMOS DE PROTECCIÓN A EMPRESAS Y EMPLEO.
+  Síntesis: Revisión constitucional del Decreto Legislativo 772 de 2020, por el cual se dictan medidas especiales en materia de procesos de insolvencia, con el fin de mitigar los efectos de la emergencia social, económica y ecológica en el sector empresarial. La Corte concluyó que las medidas adoptadas en mater…
+  ruta: 2020/C-378-20.htm
+  https://www.corteconstitucional.gov.co/relatoria/2020/C-378-20.htm
+- C-277/21 (Constitucionalidad, 2021-08-19)  ⚠ no menciona el término
+  PISO DE PROTECCIÓN SOCIAL. INCORPORACIÓN DE LOS TRABAJADORES CON INGRESOS INFERIORES AL SALARIO MÍNIMO LEGAL MENSUAL.
+  Síntesis: Demanda de inconstitucionalidad contra el artículo 193 (parcial) de la Ley 1955 de 2019, por la cual se expide el Plan Nacional de Desarrollo 2018-2022. Pacto por Colombia, Pacto por la Equidad. Los demandantes consideran que la expresión acusada, la cual regula la obligación de quienes tienen relac…
+  ruta: 2021/C-277-21.htm
+  https://www.corteconstitucional.gov.co/relatoria/2021/C-277-21.htm
+- T-425/22 (Tutela, 2022-11-29)  ⚠ no menciona el término
+  DERECHO A LA ESTABILIDAD LABORAL REFORZADA Y AL MÍNIMO VITAL DE PERSONAS EN SITUACIÓN DE DISCAPACIDAD COGNITIVA-AJUSTES RAZONABLES, SUFICIENTES Y EFICACES EN PROCEDIMIENTO DISCIPLINARIO Y GARANTÍA DEL DEBIDO PROCESO.
+  Síntesis: A través de la figura de la agencia oficiosa se interpone la acción de tutela en favor de una persona en condición de discapacidad cognitiva por presentar trastorno del especto autista, síndrome de asperger, esquizofrenia y depresión, entre otras patologías. Se alega que la empresa accionada, en don…
+  ruta: 2022/T-425-22.htm
+  https://www.corteconstitucional.gov.co/relatoria/2022/T-425-22.htm
+- C-304/19 (Constitucionalidad, 2019-07-10)  ⚠ no menciona el término
+  ZONA FRANCA. TARIFA DEL IMPUESTO A LA RENTA PARA LOS USUARIOS DE ZONA FRANCA QUE TIENEN SUSCRITO CONTRATO DE ESTABILIDAD JURÍDICA.
+  Síntesis: Demanda de inconstitucionalidad contra el artículo 101 de la Ley 1819 de 2016, por medio de la cual se adopta una reforma tributaria estructural, se fortalecen los mecanismos para la lucha contra la evasión y elusión fiscal y se dictan otras disposiciones. La actora aduce que la disposición acusada,…
+  ruta: 2019/C-304-19.htm
+  https://www.corteconstitucional.gov.co/relatoria/2019/C-304-19.htm
+- T-007/24 (Tutela, 2024-01-24)  ⚠ no menciona el término
+  DERECHO A TENER UNA FAMILIA Y A NO SER SEPARADO DE ELLA-VULNERACIÓN POR DESCONOCER LA EXCEPCIONALIDAD DE LA MEDIDA DE PROTECCIÓN (separación de los hijos a los padres en procedimiento de restablecimiento de derecho de niños, niñas y adolescentes). DEBER DE APLICAR PERSPECTIVA DE GÉNERO Y EL PRINCIPIO DEL INTERÉS SUPERIOR DEL MENOR.
+  Síntesis: La actora, actuando en nombre propio y en representación de su hijo, considera que las entidades accionadas vulneraron los derechos fundamentales del menor a tener una familia y a no ser separado de ella, al haber asignado su custodia a un entorno distinto al que ella le ofrecía; sin verificar las c…
+  ruta: 2024/T-007-24.htm
+  https://www.corteconstitucional.gov.co/relatoria/2024/T-007-24.htm
+
+Atención: C-378/20, C-277/21, T-425/22, C-304/19, T-007/24 no mencionan "teletrabajo" en su tema ni en su síntesis. El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término aparece de pasada. Prueba un término más específico.
+
+La relatoría pagina en bloques de 100 y cada salto puede perder el documento que queda en el índice 100 (medido el 2026-12-04: «aborto» tenía 664 providencias y solo 663 se alcanzan). Esta página empieza en el índice 101 y trae hasta 100: limite recorta lo que se muestra, así que para recorrerla entera usa limite=100.
+
+Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,40 @@
+Lista de providencias que citan una sentencia.
+Alcance: consulté Corte Constitucional (12 citante(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+C-337/11 — Constitucionalidad, 2011-05-04
+Ponente(s): Jorge Ignacio Pretelt Chaljub
+Tema: PROTECCION INTEGRAL EN MATERIA DE SEGURIDAD SOCIAL DEL TELETRABAJADOR. DEBE INCLUIR EL SISTEMA DEL SUBSIDIO FAMILIAR
+ruta: 2011/C-337-11.htm
+https://www.corteconstitucional.gov.co/relatoria/2011/C-337-11.htm
+
+La relatoría registra 12 providencia(s) que la citan; se muestran 5, con las SU y las C en cabeza y, dentro de cada grupo, la más reciente primero. Quedan 7: repite con limite=12.
+
+- C-063/26 (Constitucionalidad, 2026-03-25)
+  Constitucional obligación de las cajas de compensación de destinar un porcentaje de los recursos del subsidio familiar a la financiación del régimen subsidiado en salud por no vulnerar principios de progresividad y de no…
+  ruta: 2026/C-063-26.htm
+  https://www.corteconstitucional.gov.co/relatoria/2026/C-063-26.htm
+- C-331/23 (Constitucionalidad, 2023-08-29)
+  DESCONEXIÓN LABORAL. SE EXCEPTÚAN CARGOS DE DIRECCIÓN, CONFIANZA Y MANEJO
+  ruta: 2023/C-331-23.htm
+  https://www.corteconstitucional.gov.co/relatoria/2023/C-331-23.htm
+- C-271/21 (Constitucionalidad, 2021-08-11)
+  SUBSIDIO FAMILIAR EN DINERO. PARA HIJOS MENORES DE 18 AÑOS DEL AFILIADO A LA CAJA DE COMPENSACIÓN FAMILIAR.
+  ruta: 2021/C-271-21.htm
+  https://www.corteconstitucional.gov.co/relatoria/2021/C-271-21.htm
+- C-103/21 (Constitucionalidad, 2021-04-21)
+  JORNADA LABORAL EN TELETRABAJO. NO LE SON APLICABLE LAS NORMAS ORDINARIAS DE HORAS EXTRAS Y JORNADA NOCTURNA. VIGILANCIA ESPECIAL DEL MINISTERIO DE TRABAJO PARA EVITAR CARGAS LABORALES EXCESIVAS.
+  ruta: 2021/C-103-21.htm
+  https://www.corteconstitucional.gov.co/relatoria/2021/C-103-21.htm
+- C-289/19 (Constitucionalidad, 2019-06-26)
+  SUBSIDIO FAMILIAR EN DINERO A FAVOR DE LOS HIJOS MENORES DE EDAD DE LOS TRABAJADORES, SIN INCLUIR A LOS HIJOS DE CRIANZA.
+  ruta: 2019/C-289-19.htm
+  https://www.corteconstitucional.gov.co/relatoria/2019/C-289-19.htm
+
+Advertencias (siempre, léelas antes de concluir):
+- Que una providencia la mencione o la cite NO es que la reitere ni que la respete: se cita también para apartarse de ella, criticarla o distinguirla, y esta lista no dice qué hizo ninguna.
+- La relación es la que mantiene la propia relatoría en su ficha; puede estar incompleta y no incluye todo lo que menciona la sentencia.
+- Que una SU posterior sobre la misma materia la haya reiterado o superado NO se puede deducir de esta lista: hay que leer la providencia.
+
+Para leer cualquiera de ellas usa jurisprudencia con corte="constitucional" y su ruta.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

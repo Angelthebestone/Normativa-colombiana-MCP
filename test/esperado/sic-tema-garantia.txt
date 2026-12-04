@@ -1,0 +1,26 @@
+Lista de providencias.
+Alcance: consulté Relatoría de la SIC (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Consejo de Estado, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+393 providencia(s) en total; se muestran 1–3 (página 1 de 131).
+Filtros aplicados: tesauro «garantía legal».
+
+- Sentencia del 2021-06-01, expediente 20-173341 — Acción de protección al consumidor
+  Temas: Derecho procesal › Tipo de proceso › Verbal sumario · Derecho procesal › Acciones jurisdiccionales › Acción de protección al consumidor · Derecho del consumidor › Relación de consumo › Consumidor · Derecho del consumidor › Relación de consumo › Productor · … y 10 más
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/D0SuIYIBRbWQiLjBpcGZ/relatoria
+  ref: sic:D0SuIYIBRbWQiLjBpcGZ
+- Sentencia del 2021-09-21, expediente 20-274962 — Acción de protección al consumidor
+  Temas: Derecho del consumidor › Sector producto/servicio › Automotores y vehículos · Derecho del consumidor › Aspectos que incluye la garantía legal › Reparación · Derecho del consumidor › Aspectos que incluye la garantía legal › Cambio del producto · Derecho del consumidor › Aspectos que incluye la garantía legal › Repetición de la falla · … y 12 más
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/uUS9IYIBRbWQiLjBN8I-/relatoria
+  ref: sic:uUS9IYIBRbWQiLjBN8I-
+- Sentencia del 2023-06-06, expediente 22-241157 — Acción de protección al consumidor
+  Temas: Derecho del consumidor › Garantía › Garantía legal
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/NA5EAYoBZla3J8QQBu4m/relatoria
+  ref: sic:NA5EAYoBZla3J8QQBu4m
+
+Quedan 390: repite con pagina=2.
+
+Para leer una: jurisprudencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.
+
+Que un fallo aparezca aquí NO lo convierte en precedente ni dice si su doctrina sigue vigente: eso se lee en su texto.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

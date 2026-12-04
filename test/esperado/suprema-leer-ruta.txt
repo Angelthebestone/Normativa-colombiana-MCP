@@ -1,0 +1,96 @@
+Lectura de una providencia.
+Corte Suprema de Justicia, sala Tutelas
+Fuente: Corte Suprema de Justicia
+Ruta: /var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx
+Estructura: encabezado de la providencia (corporación, partes y proceso) (3698 car.) · antecedentes (4124 car.) · consideraciones de la mayoría (7070 car.) · decisión (389 car.)
+
+Texto total: 15146 caracteres en 70 bloques.
+Bloques 0 a 38 de 70; Párrafo 1 a Párrafo 39: 8257 caracteres; quedan 6889.
+Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx", sala="Tutelas", desde=39.
+
+--- encabezado de la providencia (corporación, partes y proceso) ---
+
+Radicación n.° 138161
+
+María del Pilar Durango Mejía
+
+Myriam Ávila Roldán
+
+Magistrada ponente
+
+CUI: 11001020400020240052800
+
+Radicación n.° 138161
+
+STP8730-2024
+
+(Aprobado acta n.° 161)
+
+Bogotá, D.C., cuatro (4) de julio de dos mil veinticuatro (2024).
+I. OBJETO DE LA DECISIÓN
+
+La Sala resuelve la impugnación formulada por María del Pilar Durango Mejía contra la sentencia de tutela de primera instancia proferida el 8 de mayo de 2024 por la Sala de Casación Laboral de la Corte Suprema de Justicia, que declaró improcedente la solicitud de amparo presentada contra el Consejo Superior de la Judicatura – Dirección Ejecutiva de la Administración Judicial .
+
+En síntesis, la accionante considera que la autoridad accionada vulneró sus derechos fundamentales a la salud, vida, integridad personal, dignidad humana, trabajo e «inclusión social», al haber disminuido los días a la semana en los que puede desarrollar sus funciones en modalidad de teletrabajo.
+
+II. HECHOS
+
+1.- Desde el año 2011, María del Pilar Durango Mejía se encuentra desempeñando un cargo en el área de la División de Asuntos Laborales de la Unidad de Recursos Humanos – Dirección Ejecutiva de Administración Judicial.
+
+2.- A partir de mayo de 2023 y durante 6 meses, tuvo teletrabajo los 5 días de la semana, no obstante, en octubre
+
+siguiente se le informó que en noviembre del mismo año debía retornar a la presencialidad. Por lo anterior, solicitó ampliación de la medida, sin embargo, al llegar diciembre no había obtenido ninguna respuesta, por lo que interpuso acción de tutela.
+
+3.- Dicho asunto le correspondió a la Sala de Decisión de Acciones de Tutela n.° 1 de la Sala Casación Penal de esta Corte, que, a través de la decisión CSJ STP305-2024, 16 ene. 2024, Rad. 134866 declaró improcedente el amparo, al considerar que no se cumplía con el presupuesto de subsidiariedad, toda vez que la actora podía acudir al « medio de control de nulidad y restablecimiento del derecho».
+
+4.- El 26 de diciembre de 2023, la Directora Administrativa de la División de Seguridad y Salud en el Trabajo – Unidad de Recursos Humanos del Consejo Superior de la Judicatura, le notificó la «anuencia aprobada para la modalidad de teletrabajo» por un periodo de 4 meses, para los días lunes, martes, miércoles y jueves; con funciones presenciales para el día viernes.
+
+5.- Luego, el 28 de febrero del corriente año, el Consejo Superior de la Judicatura expidió el Acuerdo PCSJA24-12151 que regula la modalidad de teletrabajo. En consecuencia, el pasado 3 de marzo diligenció solicitud de autorización de teletrabajo mediante el aplicativo dispuesto para el efecto.
+
+6.- No obstante, al no obtener respuesta, el 19 de abril siguiente, mediante correo electrónico, pidió le informaran « que ha pasado con la nueva solicitud de teletrabajo radicada el día 3 de marzo», peticionando que se tuvieran en cuenta sus condiciones actuales de salud. Sin embargo, el mismo día, la unidad de «Teletrabajo Nivel Central» respondió que la accionante podía ingresar a la plataforma para consultar el estado de su petición. Además le dijo lo siguiente:
+
+En virtud de las inquietudes planteadas, me permito informar que se trasladará su solicitud a los despachos correspondientes, para que analicen las observaciones por usted planteadas conforme el criterio del nominador y el principio de voluntariedad que señala el artículo 2 del Acuerdo PCSJA24-12151 del 28 de febrero de 2024, “Por el cual se regula la modalidad de teletrabajo en la Rama Judicial”
+
+7.- Al ingresar al aplicativo Durango Mejía observa que su solicitud se encuentra en estado de «ANUENCIA», autorizándole realizar sus actividades en modalidad de teletrabajo los días martes y jueves.
+
+--- antecedentes ---
+
+III. ANTECEDENTES PROCESALES RELEVANTES
+
+8.- Por lo anterior, María del Pilar Durango Mejía interpone acción de tutela. A grandes rasgos señala que con la autorización de teletrabajo los días martes y jueves, se desmejora considerablemente sus condiciones de trabajo, toda vez que pasó de cinco días de la semana a cuatro, y ahora son dos.
+
+9.- Refiere, que es una persona con «diversos diagnósticos médicos como son: ALTERACIÓN DIGESTIVA POR COLON IRRITABLE, GASTRITIS SEVERA, TRATADA TEMPORALMENTE CON FUNDUPLICATURA DE NISSEN Y POSTERIOR GASTRECTOMÍA SUBTOTAL, FIBROMIALGIA, CÁNCER DE SENO, LINFOMA NO HODGKIN DE CÉLULAS GRANDES Y MIELOPATIA (ENFERMEDAD DE LA MEDULA ESPINAL)» , por lo que le han recomendado favorecer el teletrabajo para la realización de sus actividades.
+
+10.- No obstante, las autoridades encargadas de autorizar su petición, solo se limitan a decir, que darán traslados a los despachos correspondientes, aclarando que es criterio del nominador y que se debe tener en cuenta el principio de voluntariedad señalado en el artículo 2 del Acuerdo PCSJA24-12151, pero no dicen nada respecto a lo estipulado, en el inciso tercero y parágrafo del artículo 1, que diferencian los días de teletrabajo a los que pueden acceder los servidores con condición de discapacidad, que son cuatro.
+
+11.- Considera que su condición de discapacidad debe ser tenida en cuenta al momento de dar la anuencia para teletrabajar, pues debido a las diversas patologías que padece, se le han causado «problemas severos de movilidad en especial en las piernas, que se encuentran certificados por los médicos tratantes».
+
+12.- En tal sentido, solicitó que se le ordene a la Rama Judicial – Consejo Superior de la Judicatura – Dirección Ejecutiva de Administración Judicial:
+
+SEGUNDO: (…) que me autorice el trabajo bajo la modalidad de TELETRABAJO y/o TRABAJO EN CASA, mientras dure mi vinculación a la Entidad.
+
+TERCERO: (…) que las funciones a realizar sigan siendo las que se puedan realizar de manera virtual como lo vengo haciendo actualmente.
+
+CUARTO: (…) que se acoja un horario flexible, el día que tenga que ir presencialmente a laborar, para evitar trancones.
+
+QUINTO: (…) acoger las recomendaciones médicas que se me expidan y las que la ARL recomiende
+
+13.- La Sala de Casación Laboral de la Corte Suprema de Justicia en providencia del 8 de mayo de 2024 declaró improcedente el amparo. Consideró que no se cumplía el supuesto de subsidiariedad en tanto «la solicitud de teletrabajo se encuentra en trámite» , por lo que resultaba necesario que la accionante esperara los resultados definitivos del proceso, debido a la naturaleza residual y subsidiaria del amparo constitucional.
+
+13.1.- Agregó que, en todo caso, el amparo resultaba improcedente, en tanto una vez resuelta su petición tenía a su disposición los «mecanismos ordinarios de defensa judicial, como lo es el medio de control de nulidad y restablecimiento del derecho» , siendo ese el mecanismo idóneo para manifestar las distintas inconformidades que pueda tener.
+
+13.2.- Además, consideró que las peticiones de la actora resultaban improcedentes, en tanto estás «recaen sobre hechos futuros e inciertos, toda vez que serán la consecuencia de lo que se decida frente a la solicitud de teletrabajo, que como ya se dijo, se encuentra en trámite».
+
+14.- Frente a esto, María del Pilar Durango Mejía impugnó la decisión. Insistió en los argumentos propuestos en el escrito de tutela inicial. Destacó que, se debe acceder al amparo debido a sus condiciones actuales de salud «por una DISCAPACIDAD FÍSICA SEVERA, que me provoca dolores de una gran intensidad y rigidez en mis extremidades». Considera, que el mecanismo de nulidad y restablecimiento del derecho no se presenta idóneo para la garantía de sus derechos, en tanto este es un proceso tardío, y mientras tanto deberá desarrollar sus funciones en teletrabajo sólo dos días a la semana.
+
+14.1.- Así, estima que se debe garantizar el desarrollo de sus funciones de manera continuada en teletrabajo, por ser una persona en «SITUACIÓN DE DEBILIDAD MANIFIESTA POR CONDICIONES DE SALUD Y DISCAPACIDAD FÍSICA»
+
+--- consideraciones de la mayoría ---
+
+IV. CONSIDERACIONES
+
+a. Competencia
+
+15.- La Sala es competente para conocer del presente asunto, de acuerdo con lo previsto en el artículo 2.2.3.1.2.1. del Decreto 1069 de 2015 modificado por el Decreto 333 de 2021, en armonía con el artículo 44 del Reglamento General de la Corte Suprema de Justicia (Acuerdo 006 de 2002), toda vez que es la llamada a conocer de las acciones de tutela que se interpongan contra la Sala de Casación Laboral, así como de las impugnaciones proferidas frente a sus decisiones.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
