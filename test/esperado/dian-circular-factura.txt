@@ -1,0 +1,13 @@
+Fuente: Normograma de la DIAN
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "dian": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+
+- Circular 43 de 2008 DIAN
+  (DEROGADA) - (Subdirección de Comercio Exterior) Códigos de Operaciones en las Zonas Francas
+  ref: dian:circular_dian_0043_2008.htm
+  https://normograma.dian.gov.co/dian/compilacion/docs/circular_dian_0043_2008.htm
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

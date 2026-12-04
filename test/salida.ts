@@ -4,6 +4,9 @@
  * ninguna petición sale a la red) y cada respuesta se compara byte a byte con
  * `test/esperado/<escenario>.txt`.
  *
+ * La tabla de `tipoCompatible` va aquí y no en un escenario porque no hay portal
+ * que la muestre: son las formas del plural que rotulan los portales.
+ *
  * Regrabar tras un cambio deliberado del portal: `npm run grabar`.
  * Aceptar un cambio deliberado de la salida: `ACTUALIZAR=1 npm test`.
  */
@@ -11,6 +14,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { tipoCompatible } from '../src/nucleo/identidad.ts'
 import { Cliente, sinFecha } from './cliente.ts'
 import { ESCENARIOS } from './escenarios.ts'
 
@@ -28,6 +32,28 @@ after(() => cliente.cerrar())
 test('tools/list no cambia', async () => {
   const r = await cliente.peticion('tools/list', {})
   comparar('tools-list', `${JSON.stringify(r.result, null, 2)}\n`)
+})
+
+// Los portales rotulan en plural; una tabla cubre las formas que la consulta debe entender.
+const TIPOS: ReadonlyArray<readonly [string, string, boolean]> = [
+  ['ley', 'Leyes', true],
+  ['resolución', 'Resoluciones', true],
+  ['circular', 'Circulares Externas', true],
+  ['orden', 'Órdenes', true],
+  ['manual', 'Manuales', true],
+  ['informe', 'Informes', true],
+  ['decreto', 'Decretos', true],
+  ['acto', 'Actos', true],
+  ['acuerdo', 'Acuerdos', true],
+  ['decreto', 'Decreto Ley', true],
+  ['ley', 'Decretos', false],
+  ['circular', 'Resoluciones', false],
+]
+
+test('tipoCompatible entiende los plurales de los portales', () => {
+  for (const [pedido, hallado, esperado] of TIPOS) {
+    assert.equal(tipoCompatible(pedido, hallado), esperado, `${pedido} contra ${hallado}`)
+  }
 })
 
 for (const e of ESCENARIOS) {

@@ -1,0 +1,2 @@
+isError
+Ministerio de Relaciones Exteriores bloquea la lectura automática de sus documentos: el portal responde 403 con el desafío «Just a moment» de Cloudflare a toda lectura automática (medido el 2026-12-04). Abre el enlace oficial en el navegador: https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_3959_2020.htm. Para leer el texto desde aquí, busca la misma norma por tipo, número y año sin institución: la cascada consultará el Gestor Normativo y SUIN-Juriscol.

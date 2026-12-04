@@ -1,0 +1,2 @@
+isError
+Ministerio de Educación Nacional no permite listar sin palabras: indica palabras o numero para consultar su normograma.

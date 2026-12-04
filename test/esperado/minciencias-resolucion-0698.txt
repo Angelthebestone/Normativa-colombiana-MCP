@@ -1,0 +1,22 @@
+Fuente: Ministerio de Ciencia, Tecnología e Innovación
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "minciencias": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Ministerio de Ciencia, Tecnología e Innovación: 53 duplicado(s) fusionado(s) (el índice repite el mismo documento).
+
+- Resolución 0698 de 2021 — Ministerio de Ciencia, Tecnología e Innovación
+  " Por la cual se modifica parcialmente la Resolución 0242 del 19 de febrero de 2020 "
+  ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_0698-2021.pdf
+  https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_0698-2021.pdf
+- Resolución 0788 de 2021 — Ministerio de Ciencia, Tecnología e Innovación
+  " Por la cual se deroga la Resolución 0698 del 26 de marzo de 2021" Las disposiciones de la Resolución No. 242 de 2020 se mantienen en su integridad.
+  ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_0788-2021.pdf
+  https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_0788-2021.pdf
+- Resolución 1572 de 2021 — Ministerio de Ciencia, Tecnología e Innovación
+  " Por medio de la cual se modifica parcialmente la Resolución N° 0085 de 2020 y se deroga la Resolución N° 0766 de 2021"
+  ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_1572-2021.pdf
+  https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_1572-2021.pdf
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

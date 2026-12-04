@@ -1,0 +1,10 @@
+No encontré normas para {"institucion":"ansv","palabras":"resolución 912"}.
+Consultadas sin resultado: Gestor Normativo de Función Pública, Agencia Nacional de Seguridad Vial
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "ansv": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Agencia Nacional de Seguridad Vial: Se consultaron los listados de leyes, decretos, resoluciones y acuerdos. El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, pero esta herramienta no expone las páginas siguientes. El texto se busca con el filtro del portal (combine). 1 acto(s) de personal omitido(s). 
+Qué no cubre Agencia Nacional de Seguridad Vial: Solo cubre los cuatro listados por tipo del portal (leyes, decretos, resoluciones y acuerdos); quedan fuera sus circulares, conceptos, manuales, proyectos y el normograma consolidado. Los actos de personal (nombramientos, encargos, licencias) se omiten y la respuesta dice cuántos. Los documentos son PDF o ZIP; cuando una fila enlaza varios archivos se usa el primero y los anexos no se descargan. El tipo, el número y la fecha son los del portal; el año sale de la fecha de expedición. El texto se busca con el filtro del portal y el año se filtra en local: el selector de año del portal solo llega a 2023 aunque publica actos de 2026 (medido el 2026-12-04). Cada página del portal trae 10 filas por listado. No publica vigencia.
+
+Esto no prueba que la norma no exista. Prueba con otro año, sin tipo o indicando institucion.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

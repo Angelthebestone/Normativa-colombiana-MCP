@@ -1,0 +1,19 @@
+Fuente: Gestor Normativo de Función Pública
+Gestor Normativo de Función Pública: Se ignoraron palabras vacías (de, la): el buscador del portal las une con OR e inundan el resultado.
+
+- Decreto 223 de 2026
+  subroga el Capítulo 3 del Título 6 de la Parte 2 del Libro 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo, y se reglamentan las prácticas laborales y el contrato de aprendizaje
+  ref: gestor:272856
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=272856
+- Decreto 234 de 2026
+  se subroga el Capítulo 7 del Título 2 de la Parte 2 del Libro 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo y se dictan disposiciones sobre negociación colectiva unificada por niveles, con las organizaciones de trabajadores del sector privado, las y los trabajadores oficiales
+  ref: gestor:272876
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=272876
+- Decreto 271 de 2026
+  Se adiciona el capitulo 8 al titulo 9 de la parte 2 del libro 2 del Decreto Único Reglamentario del sector trabajo 1072 de 2015 en relación con la Red de Protección Social para la vida de las personas Recicladoras de Oficio.
+  ref: gestor:273396
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=273396
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

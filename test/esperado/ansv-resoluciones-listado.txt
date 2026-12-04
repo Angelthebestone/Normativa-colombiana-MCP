@@ -1,0 +1,19 @@
+Fuente: Agencia Nacional de Seguridad Vial
+Agencia Nacional de Seguridad Vial: Se consultaron el listado de resoluciones. El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, pero esta herramienta no expone las páginas siguientes. 7 acto(s) de personal omitido(s). 
+
+- Resolución 862 de 2026 — Agencia Nacional de Seguridad Vial
+  Por medio de la cual se modifica el Manual Especifico de Funciones y Competencias Laborales de la Agencia Nacional de Seguridad Vial – ANSV y se adoptan otras decisiones
+  ref: sectorial:ansv:https://ansv.gov.co/sites/default/files/2026-10/261029_Resoluci%C3%B3n_862.pdf
+  https://ansv.gov.co/sites/default/files/2026-10/261029_Resoluci%C3%B3n_862.pdf
+- Resolución 863 de 2026 — Agencia Nacional de Seguridad Vial
+  Por la cual se modifica la Resolución No. 095 del 29 de enero de 2026 -que modificó la Resolución 329 del 28 de junio de 2019- por la cual se establecen los Grupos Internos de Trabajo de la Secretaría General
+  ref: sectorial:ansv:https://ansv.gov.co/sites/default/files/2026-10/261029_Resolucion_863_modifica_095_2026.pdf
+  https://ansv.gov.co/sites/default/files/2026-10/261029_Resolucion_863_modifica_095_2026.pdf
+- Resolución 835 de 2026 — Agencia Nacional de Seguridad Vial
+  Por la cual se designan los funcionarios públicos de dirección o de confianza que integrarán el Comité de Conciliación de la Agencia Nacional de Seguridad Vial y se deroga la Resolución 730 de 2026
+  ref: sectorial:ansv:https://ansv.gov.co/sites/default/files/2026-10/261022_RESOLUCION_835_2026.pdf
+  https://ansv.gov.co/sites/default/files/2026-10/261022_RESOLUCION_835_2026.pdf
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

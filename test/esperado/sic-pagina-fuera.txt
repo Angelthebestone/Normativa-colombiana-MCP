@@ -1,0 +1,2 @@
+isError
+La página 501 con limite 20 pide resultados más allá de los 10000 que la SIC deja recorrer: con limite 20, la página máxima es 500.

@@ -1,0 +1,2 @@
+isError
+MCP error -32602: Input validation error: Invalid arguments for tool buscar_jurisprudencia_sic: Number must be greater than or equal to 1900 at desde

@@ -1,0 +1,21 @@
+Fuente: Ministerio de Relaciones Exteriores
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+
+- Resoluciones 3959 de 2020 — Ministerio de Relaciones Exteriores
+  Por la cual se regulan las disposiciones referentes a los pasaportes y al documento de viaje colombiano y se deroga la Resoluci�
+  ref: sectorial:cancilleria:https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_3959_2020.htm
+  https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_3959_2020.htm
+- Resoluciones 6888 de 2021 — Ministerio de Relaciones Exteriores
+  (DEROGADA) - Por la cual se regulan las disposiciones referentes a los pasaportes y al documento de viaje colombiano y se deroga
+  ref: sectorial:cancilleria:https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_6888_2021.htm
+  https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_6888_2021.htm
+- Circulares 89478 de 2010 — Ministerio de Relaciones Exteriores
+  (DEROGADA) - Pasaporte exento colombiano
+  ref: sectorial:cancilleria:https://www.cancilleria.gov.co/normograma/compilacion/docs/circular_minrelaciones_89478_2010.htm
+  https://www.cancilleria.gov.co/normograma/compilacion/docs/circular_minrelaciones_89478_2010.htm
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
