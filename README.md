@@ -14,7 +14,7 @@
 - **Buscar leyes, decretos, resoluciones, circulares, acuerdos y conceptos** por número, año e institución, o por palabras en resúmenes y epígrafes.
 - **Leer una norma completa o por artículos**, buscar dentro de su articulado, consultar sus considerandos o revisar las reformas anotadas en el Gestor Normativo.
 - **Consultar el estado que publican las fuentes oficiales.** Traslada las marcas de derogatoria o modificación del texto y el estado que publica SUIN-Juriscol o la compilación correspondiente, sin afirmar vigencia por su cuenta.
-- **Encontrar y leer jurisprudencia** de las tres altas cortes: Corte Constitucional (sentencias, autos y quién cita una sentencia), Corte Suprema de Justicia (salas de Tutelas, Civil, Laboral y Penal) y Consejo de Estado (búsqueda por texto o por radicado de 23 dígitos). También la de la SIC en su sede jurisdiccional: protección al consumidor, competencia desleal y propiedad industrial.
+- **Encontrar y leer jurisprudencia** de las tres altas cortes y de la SIC con una sola herramienta, `jurisprudencia` y su `corte`: Corte Constitucional (sentencias, autos y quién cita una sentencia), Corte Suprema de Justicia (salas de Tutelas, Civil, Laboral y Penal, exige `sala`), Consejo de Estado (búsqueda por texto, por radicado de 23 dígitos o por el `id` de una providencia) y SIC en su sede jurisdiccional (protección al consumidor, competencia desleal y propiedad industrial, con tesauro y expediente).
 - **Leer los códigos por su nombre**: Código Civil (desde la Secretaría del Senado), Código de Comercio, Código Penal, Código Sustantivo del Trabajo, Código General del Proceso, CPACA y Estatuto Tributario.
 - **Ver en qué Diario Oficial se publicó una norma** y qué diarios salieron entre dos fechas.
 
@@ -161,18 +161,13 @@ Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
+Al conectarse, el servidor entrega **3 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |
 | `norma` | `tipo`, `numero`, `anio`, `institucion`, `ref`, `palabras`, `tema`, `articulos`, `buscar`, `seccion`, `desde`, `limite_caracteres`, `limite` | Lee una norma o lista normas. Con identificación (`tipo`+`numero`+`anio` o `ref`) y una sola coincidencia la lee —epígrafe y artículos enteros, `articulos`, `buscar`, `seccion="considerandos"` o `"historial"`—; con varias las lista y no elige. Con `palabras`, con `tema`, o con `tipo` o `institucion` sin `numero`, solo lista y devuelve una `ref` por resultado |
-| `buscar_jurisprudencia` | `termino` (obligatorio), `desde`, `hasta`, `tipos`, `limite` | Busca sentencias y autos en la relatoría de la Corte Constitucional (`tipos`: `C`, `T`, `SU`, `A` o `tutela`, `constitucionalidad`, `unificacion`, `auto`) |
-| `buscar_jurisprudencia_suprema` | `texto` (obligatorio), `sala`, `anio`, `magistrado`, `exacto`, `desde`, `limite` | Busca providencias en la Corte Suprema por `sala` (`Tutelas`, `Civil`, `Laboral`, `Penal`) y devuelve las normas que cita y su `ruta` |
-| `buscar_jurisprudencia_consejo_estado` | `texto`, `radicado`, `exacto`, `pagina`, `limite` | Busca providencias tituladas del Consejo de Estado en SAMAI por `texto` o directo por `radicado` de 23 dígitos |
-| `buscar_jurisprudencia_sic` | `texto`, `tipo_proceso`, `tipo_providencia`, `desde`, `hasta`, `limite`, `pagina` | Busca los fallos jurisdiccionales de la SIC (protección al consumidor, competencia desleal y propiedad industrial) y devuelve la `ref` con la que leerlos |
-| `linea_jurisprudencial` | `sentencia` (obligatorio), `limite` | Lista las providencias que la relatoría de la Corte Constitucional registra como citantes de una sentencia |
+| `jurisprudencia` | `corte` (obligatorio), `tipo`, `numero`, `anio`, `ruta`, `sala`, `radicado`, `id`, `expediente`, `palabras`, `tema`, `tipo_proceso`, `magistrado`, `exacto`, `seccion`, `buscar`, `desde`, `hasta`, `pagina`, `limite`, `limite_caracteres` | Lista o lee providencias de `constitucional`, `suprema`, `consejo_estado` o `sic`. Con identificación estructurada lee una (Constitucional `tipo`+`numero`+`anio` o `ruta`; Suprema `ruta`+`sala`; Consejo `id` o `radicado`; SIC `id` o `expediente`); con varias coincidencias lista y no elige. Con `palabras` o `tema` solo lista (`tema` es el tesauro de la SIC; en las demás busca palabras y lo dice). `seccion` acota la lectura y `seccion="citada_por"` (solo Constitucional) lista quién cita; `buscar` busca dentro y `desde`/`limite_caracteres` avanzan y acotan. En una lista, `pagina`, `desde`/`hasta`, `sala` y `tipo_proceso` filtran según la corte. La primera línea dice si es una lectura o una lista |
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
-| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `id`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema`, `consejo_estado` o `sic` por bloques enteros sin cortar párrafos |
 
 Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
@@ -241,9 +236,9 @@ Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con 
 
 ### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC?
 
-Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema`, `buscar_jurisprudencia_consejo_estado` (esta última también con `radicado`) y `buscar_jurisprudencia_sic`. `leer_providencia` entrega el texto por bloques sin cortar párrafos, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `jurisprudencia` con `corte="constitucional"`, `"suprema"`, `"consejo_estado"` o `"sic"`. Con identificación estructurada lee una providencia (en la Constitucional `tipo`+`numero`+`anio` o la `ruta`; en la Suprema `ruta`+`sala`; en el Consejo el `id` de una lista o el `radicado` del proceso; en la SIC el `id` o el `expediente`) y con `palabras` o `tema` lista. La primera línea dice si es una lectura o una lista, y ninguna afirma vigencia. `seccion="citada_por"` (solo Constitucional) lista las providencias que citan una sentencia.
 
-La SIC tiene dos caras y no se mezclan: `buscar_jurisprudencia_sic` trae los fallos que dicta como juez (protección al consumidor, competencia desleal y propiedad industrial) y `norma` con `institucion: "sic"` trae sus resoluciones y actos administrativos.
+La SIC tiene dos caras y no se mezclan: `jurisprudencia` con `corte="sic"` trae los fallos que dicta como juez (protección al consumidor, competencia desleal y propiedad industrial) y `norma` con `institucion: "sic"` trae sus resoluciones y actos administrativos.
 
 ### ¿Con qué asistentes y editores funciona?
 
@@ -263,14 +258,14 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 - **SUIN puede no responder.** Si SUIN-Juriscol no acepta la conexión en 3 s o falla, la cascada sigue con la siguiente fuente y declara el estado.
 - **Código Civil por HTTP sin cifrar.** La Secretaría del Senado solo responde por HTTP plano (su puerto 443 no abre), por lo que el texto no se autentica en tránsito y cada respuesta lo advierte. Puede apagarse con `FUENTES=-senado`.
 - **Diario Oficial sin articulado.** `buscar_diario_oficial` informa el número de edición, tipo y fecha de publicación. No lista todas las normas de cada diario ni descarga su PDF.
-- **Línea jurisprudencial.** `linea_jurisprudencial` muestra las providencias citantes registradas en la ficha de la relatoría. Citar una sentencia no implica reiterarla, y el portal limita el bloque a 100 entradas.
+- **Línea jurisprudencial.** `jurisprudencia` con `seccion="citada_por"` y la sentencia (`tipo`+`numero`+`anio`) muestra las providencias citantes registradas en la ficha de la relatoría. Citar una sentencia no implica reiterarla, y el portal limita el bloque a 100 entradas.
 - **Ritmo de consulta.** Máximo una petición por segundo por dominio, sin peticiones simultáneas al mismo sitio y respetando `Retry-After`.
 - **Privacidad.** Las consultas salen directo hacia los portales públicos del Estado colombiano, que registran las peticiones y tu dirección IP. No hay telemetría ni servidores intermedios.
 - **Reguladores sectoriales.** Varios publican PDF o Word. El texto se extrae si el archivo no es un escaneo y no traen estado de vigencia.
 - **DIAN.** La primera consulta al normograma de la DIAN puede tardar alrededor de 20 segundos porque el portal entrega la respuesta completa sin límite en servidor.
-- **Consejo de Estado.** El `id` de `buscar_jurisprudencia_consejo_estado` (`<radicado>:<guid>`) no caduca: `leer_providencia` pide a SAMAI un token nuevo cada vez. Para citar se usa el radicado.
-- **Corte Suprema.** `leer_providencia` exige `ruta` y la misma `sala` con la que apareció en `buscar_jurisprudencia_suprema`.
-- **Corte Constitucional.** La relatoría no indexa frases largas: `buscar_jurisprudencia` reintenta con el término más distintivo y lo anuncia en la respuesta.
+- **Consejo de Estado.** El `id` de una lista (`<radicado>:<guid>`) no caduca: `jurisprudencia` pide a SAMAI un token nuevo cada vez. Para citar se usa el radicado.
+- **Corte Suprema.** `jurisprudencia` exige `ruta` y la misma `sala` con la que apareció en la lista; sin `sala` no se busca ni se lee.
+- **Corte Constitucional.** La relatoría no indexa frases largas: `jurisprudencia` reintenta con el término más distintivo y lo anuncia en la respuesta. `pagina` recorre bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara.
 
 ---
 
@@ -298,10 +293,10 @@ Estructura del repositorio:
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `src/index.ts` | Registro de las 8 herramientas y 5 prompts MCP |
+| `src/index.ts` | Registro de las 3 herramientas y 5 prompts MCP |
 | `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
 | `src/servidor/` | `instrucciones.ts` (texto de `initialize`), `prompts.ts`, `anotaciones.ts` (las anotaciones que comparten las herramientas) y `aviso_version.ts` |
-| `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`norma/`, `leer_providencia/`, `buscar_jurisprudencia/` y sus tres cortes, `linea_jurisprudencial/`, `buscar_diario_oficial/`) |
+| `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`norma/`, `jurisprudencia/`, `buscar_diario_oficial/`); `jurisprudencia/` tiene un módulo por corte y la lectura compartida |
 | `src/fuentes/normas/` | Tabla de fuentes, adaptadores de actos y lógica de cascada |
 | `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
 | `src/fuentes/suin/` | Adaptador de SUIN-Juriscol (búsqueda, ficha y documento) |

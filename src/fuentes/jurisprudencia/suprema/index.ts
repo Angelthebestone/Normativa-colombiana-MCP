@@ -61,7 +61,14 @@ export async function buscar(opts: {
   exacto?: boolean | undefined
   desde?: number | undefined
   limite?: number | undefined
-}): Promise<{ total: number; items: Providencia[]; exacto: boolean; brutos: number; descartadas?: string[] }> {
+}): Promise<{
+  total: number
+  items: Providencia[]
+  exacto: boolean
+  brutos: number
+  distintas: number
+  descartadas?: string[]
+}> {
   // Sin quitar stopwords, "de" sola devuelve 69.454 providencias.
   const { usadas, descartadas } = quitarStopwords(opts.texto)
   if (!usadas) throw new Error('El término solo contiene palabras vacías; indica una palabra distintiva.')
@@ -98,7 +105,7 @@ export async function buscar(opts: {
   }
   if (!Array.isArray(r.searchResults)) throw new CanarioError('la respuesta de la Corte Suprema no trae la lista de providencias')
 
-  const items = deduplicar(
+  const distintas = deduplicar(
     r.searchResults.map((p) => ({
       titulo: p.title ?? '',
       sala,
@@ -111,12 +118,13 @@ export async function buscar(opts: {
     })),
   )
 
-  const limite = opts.limite ?? items.length
+  const limite = opts.limite ?? distintas.length
   return {
-    total: typeof r.numOfResults === 'number' ? r.numOfResults : items.length,
-    items: items.slice(0, Math.max(1, limite)),
+    total: typeof r.numOfResults === 'number' ? r.numOfResults : distintas.length,
+    items: distintas.slice(0, Math.max(1, limite)),
     exacto: opts.exacto ?? false,
     brutos: r.searchResults.length,
+    distintas: distintas.length,
     ...(descartadas.length ? { descartadas } : {}),
   }
 }

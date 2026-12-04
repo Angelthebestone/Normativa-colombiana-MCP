@@ -20,7 +20,7 @@ export async function obtenerTexto(ruta: string): Promise<{ url: string; texto: 
 
 export class NoExisteProvidencia extends Error {
   constructor(ruta: string) {
-    super(`No existe una providencia en la ruta "${ruta}". Verifícala con buscar_jurisprudencia.`)
+    super(`No existe una providencia en la ruta "${ruta}". Verifícala con jurisprudencia con corte="constitucional".`)
     this.name = 'NoExisteProvidencia'
   }
 }

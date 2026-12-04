@@ -6,13 +6,8 @@ import { z } from 'zod'
 
 import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
-import * as lineaJurisprudencial from './herramientas/linea_jurisprudencial/index.ts'
+import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
-import * as buscarJurisprudencia from './herramientas/buscar_jurisprudencia/index.ts'
-import * as buscarJurisprudenciaSuprema from './herramientas/buscar_jurisprudencia_suprema/index.ts'
-import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado/index.ts'
-import * as buscarJurisprudenciaSic from './herramientas/buscar_jurisprudencia_sic/index.ts'
-import * as leerProvidencia from './herramientas/leer_providencia/index.ts'
 import { redResumen, VERSION } from './nucleo/http/index.ts'
 import { avisoVersion, iniciarAvisoVersion } from './servidor/aviso_version.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
@@ -81,13 +76,8 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
 }
 
 registrarHerramienta('norma', norma)
-registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
-registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprema)
-registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
-registrarHerramienta('buscar_jurisprudencia_sic', buscarJurisprudenciaSic)
-registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
+registrarHerramienta('jurisprudencia', jurisprudencia)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
-registrarHerramienta('leer_providencia', leerProvidencia)
 
 registrarPrompts(server)
 

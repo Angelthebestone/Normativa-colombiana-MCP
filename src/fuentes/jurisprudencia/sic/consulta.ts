@@ -11,15 +11,15 @@ export const ANIO_MINIMO = 1900
 export const ANIO_MAXIMO = 2100
 
 export type FiltrosSic = {
-  readonly texto?: string
-  readonly tema?: string
-  readonly expediente?: { readonly anio: string; readonly numero: string }
-  readonly tipoProceso?: TipoProceso
-  readonly tipoProvidencia?: TipoProvidencia
-  readonly desde?: number
-  readonly hasta?: number
-  readonly limite?: number
-  readonly pagina?: number
+  readonly texto?: string | undefined
+  readonly tema?: string | undefined
+  readonly expediente?: { readonly anio: string; readonly numero: string } | undefined
+  readonly tipoProceso?: TipoProceso | undefined
+  readonly tipoProvidencia?: TipoProvidencia | undefined
+  readonly desde?: number | undefined
+  readonly hasta?: number | undefined
+  readonly limite?: number | undefined
+  readonly pagina?: number | undefined
 }
 
 // Lista blanca: `partes` y `archivos[].entidades` traen nombres y documentos de las partes, y no se piden.

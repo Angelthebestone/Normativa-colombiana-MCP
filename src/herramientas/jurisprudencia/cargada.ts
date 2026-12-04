@@ -4,11 +4,9 @@ import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
-import { parsearCita, rutaDeSentencia } from '../../nucleo/citas/index.ts'
-import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { ENCABEZADO_PROVIDENCIA, mapaDeSecciones, ROTULO_SECCION, type Tramo } from '../../nucleo/parse/secciones.ts'
-import type { Resueltas } from '../leer_providencia/esquema.ts'
+import { FUENTE, type ViaLectura } from './pedido.ts'
 
 export type Cargada = {
   readonly cabecera: ReadonlyArray<string>
@@ -26,29 +24,7 @@ const guardadas = new Map<string, Cargada>()
 
 const TEXTO_MINIMO = 200
 
-// Cada corte tiene su interruptor en FUENTES; la relatoría de la SIC no es el normograma sectorial «sic».
-const FUENTE: Record<Resueltas['corte'], string> = {
-  constitucional: 'corte',
-  suprema: 'suprema',
-  consejo_estado: 'consejo',
-  sic: 'sic_relatoria',
-}
-
 const respuesta = (texto: string): Destino => ({ clase: 'respuesta', texto })
-
-function rutaDeCorte(p: Extract<Resueltas, { corte: 'constitucional' }>): { ruta: string; rotulo: string } {
-  if (p.ruta) return { ruta: p.ruta, rotulo: p.ruta.split('/').at(-1)?.replace(/\.htm$/i, '') || p.ruta }
-  const texto = p.cita ?? ''
-  const cita = parsearCita(texto)
-  const ruta = rutaDeSentencia(texto)
-  if (!ruta || !cita?.sentencia || !cita.anio) {
-    throw new ArgumentoInvalidoError(
-      `No reconocí «${texto}» como una sentencia de la Corte Constitucional. Escribe la cita en corto ` +
-        '(C-337/11, T-099 de 2024, SU-214/16) o la ruta tal como la da buscar_jurisprudencia (2024/T-099-24.htm).',
-    )
-  }
-  return { ruta, rotulo: cita.sentencia }
-}
 
 async function deCorte(pedido: { ruta: string; rotulo: string }): Promise<Destino> {
   const { ruta, rotulo } = pedido
@@ -71,12 +47,12 @@ async function deCorte(pedido: { ruta: string; rotulo: string }): Promise<Destin
   }
 }
 
-async function deSuprema(p: Extract<Resueltas, { corte: 'suprema' }>): Promise<Destino> {
+async function deSuprema(p: Extract<ViaLectura, { corte: 'suprema' }>): Promise<Destino> {
   const doc = await suprema.obtenerTexto(p.ruta, p.sala)
   if (!doc) {
     return respuesta(
       `No encontré una providencia en la ruta "${p.ruta}" dentro de la sala ${p.sala}. Comprueba que la ruta salga ` +
-        'de buscar_jurisprudencia_suprema y que la sala sea la misma con la que apareció.',
+        'de una lista de jurisprudencia con corte="suprema" y que la sala sea la misma con la que apareció.',
     )
   }
   const cabecera = [`Corte Suprema de Justicia, sala ${p.sala}`, 'Fuente: Corte Suprema de Justicia', `Ruta: ${doc.ruta}`]
@@ -89,12 +65,12 @@ async function deSuprema(p: Extract<Resueltas, { corte: 'suprema' }>): Promise<D
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
 }
 
-async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Promise<Destino> {
+async function deConsejo(p: Extract<ViaLectura, { corte: 'consejo_estado' }>): Promise<Destino> {
   const hallada = await consejo.textoPorId(consejo.idDeTexto(p.id))
   if (!hallada) {
     return respuesta(
-      `SAMAI ya no lista una providencia titulada con el id ${p.id} en su radicado. Repite ` +
-        'buscar_jurisprudencia_consejo_estado con ese radicado y usa un id de los que devuelva.',
+      `SAMAI ya no lista una providencia titulada con el id ${p.id} en su radicado. Repite jurisprudencia con ` +
+        'corte="consejo_estado" y ese radicado, y usa un id de los que devuelva.',
     )
   }
   const { prov, doc } = hallada
@@ -185,25 +161,23 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
   return destino
 }
 
-export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
-  const fuente = FUENTE[p.corte]
+export async function cargarProvidencia(via: ViaLectura): Promise<Destino> {
+  const fuente = FUENTE[via.corte]
   if (!activa(fuente)) return respuesta(avisoApagada(fuente))
-  switch (p.corte) {
-    case 'constitucional': {
-      const pedido = rutaDeCorte(p)
-      return conCache(`corte:${pedido.ruta}`, () => deCorte(pedido))
-    }
+  switch (via.corte) {
+    case 'constitucional':
+      return conCache(`corte:${via.ruta}`, () => deCorte({ ruta: via.ruta, rotulo: via.rotulo }))
     case 'suprema':
-      return conCache(`suprema:${p.sala}:${p.ruta}`, () => deSuprema(p))
+      return conCache(`suprema:${via.sala}:${via.ruta}`, () => deSuprema(via))
     case 'consejo_estado':
-      return conCache(`consejo:${p.id}`, () => deConsejo(p))
+      return conCache(`consejo:${via.id}`, () => deConsejo(via))
     case 'sic': {
       // El id llega copiado de la respuesta: puede traer espacios alrededor y el prefijo de la ref.
-      const pedido = p.id.trim().replace(/^sic:/i, '').trim()
+      const pedido = via.id.trim().replace(/^sic:/i, '').trim()
       return conCache(`sic:${pedido}`, () => deSic(pedido))
     }
     default: {
-      const olvidada: never = p
+      const olvidada: never = via
       throw new Error(`No hay lector para la corte ${JSON.stringify(olvidada)}`)
     }
   }

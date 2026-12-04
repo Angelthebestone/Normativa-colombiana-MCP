@@ -1,0 +1,242 @@
+import { normalizarTipo, type TipoProvidencia } from '../../fuentes/jurisprudencia/corte/index.ts'
+import type { TipoProceso } from '../../fuentes/jurisprudencia/sic/index.ts'
+import { ANIO_MAXIMO, ANIO_MINIMO } from '../../fuentes/jurisprudencia/sic/index.ts'
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import type { Crudo } from './esquema.ts'
+import type { Corte, ParamsLectura, SeccionLectura } from './pedido.ts'
+
+export const CLAVES_PROCESO = ['consumidor', 'competencia_desleal', 'propiedad_industrial', 'competencia_y_propiedad'] as const
+
+export type ClaveProceso = (typeof CLAVES_PROCESO)[number]
+
+// Los cuatro literales del índice, con el nombre corto que escribe el agente.
+export const PROCESO: Record<ClaveProceso, TipoProceso> = {
+  consumidor: 'Acción de protección al consumidor',
+  competencia_desleal: 'Proceso por competencia desleal',
+  propiedad_industrial: 'Proceso por infracción de derechos de propiedad industrial',
+  competencia_y_propiedad: 'Proceso por competencia desleal e infracción a derechos de propiedad industrial',
+}
+
+const NOMBRE_CORTE: Record<Corte, string> = {
+  constitucional: 'la Corte Constitucional',
+  suprema: 'la Corte Suprema',
+  consejo_estado: 'el Consejo de Estado',
+  sic: 'la SIC',
+}
+
+const CAMPOS: ReadonlyArray<keyof Crudo> = [
+  'corte',
+  'tipo',
+  'numero',
+  'anio',
+  'ruta',
+  'sala',
+  'radicado',
+  'id',
+  'expediente',
+  'palabras',
+  'tema',
+  'tipo_proceso',
+  'magistrado',
+  'exacto',
+  'seccion',
+  'buscar',
+  'desde',
+  'hasta',
+  'pagina',
+  'limite',
+  'limite_caracteres',
+]
+
+/** Los campos que el llamante puso y que este modo no admite. */
+export function sobrantes(r: Crudo, permitidos: ReadonlyArray<keyof Crudo>): (keyof Crudo)[] {
+  return CAMPOS.filter((k) => r[k] !== undefined && !permitidos.includes(k))
+}
+
+export function puestos(r: Crudo, claves: ReadonlyArray<keyof Crudo>): (keyof Crudo)[] {
+  return claves.filter((k) => r[k] !== undefined)
+}
+
+export function noAplica(campos: ReadonlyArray<string>, modo: string, corte: Corte, alternativa: string): never {
+  throw new ArgumentoInvalidoError(
+    `«${campos.join('», «')}» no ${campos.length === 1 ? 'aplica' : 'aplican'} a ${modo} con ` +
+      `corte="${corte}". ${alternativa}`,
+  )
+}
+
+/** Los tipos de la Constitucional, uno o varios separados por comas, con los nombres que acepta la relatoría. */
+export function tiposDe(valor: string): TipoProvidencia[] {
+  const partes = valor
+    .split(/[,\s]+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  const tipos: TipoProvidencia[] = []
+  for (const parte of partes) {
+    const normal = normalizarTipo(parte)
+    if (normal !== 'C' && normal !== 'T' && normal !== 'SU' && normal !== 'A') {
+      throw new ArgumentoInvalidoError(
+        `«tipo» no reconoce «${parte}». En la Constitucional usa C, T, SU o A, o sus nombres (tutela, ` +
+          'constitucionalidad, unificacion, auto).',
+      )
+    }
+    if (!tipos.includes(normal)) tipos.push(normal)
+  }
+  if (!tipos.length) {
+    throw new ArgumentoInvalidoError(
+      '«tipo» necesita al menos un tipo de la Constitucional: C, T, SU o A (o tutela, constitucionalidad, ' +
+        'unificacion, auto).',
+    )
+  }
+  return tipos
+}
+
+export function numeroDeSentencia(valor: string): string {
+  const numero = valor.trim()
+  if (!/^\d{1,4}$/.test(numero)) {
+    throw new ArgumentoInvalidoError(
+      `«numero» de una sentencia es solo el número («337», «099»): recibí «${valor}». La cita completa se pide ` +
+        'con tipo, numero y anio: tipo="C", numero="337", anio="2011".',
+    )
+  }
+  return numero.padStart(3, '0')
+}
+
+export function anioDe(valor: string, campo: string): string {
+  const anio = valor.trim()
+  if (!/^\d{4}$/.test(anio)) {
+    throw new ArgumentoInvalidoError(`«${campo}» va como año de cuatro dígitos (por ejemplo 2015): recibí «${valor}».`)
+  }
+  return anio
+}
+
+export function fechaDe(valor: string, campo: string): string {
+  const fecha = valor.trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    throw new ArgumentoInvalidoError(
+      `«${campo}» va como fecha completa AAAA-MM-DD (por ejemplo 2024-01-31): recibí «${valor}».`,
+    )
+  }
+  return fecha
+}
+
+export function ventanaDeFechas(desde: string | undefined, hasta: string | undefined): {
+  readonly desde?: string | undefined
+  readonly hasta?: string | undefined
+} {
+  const d = desde === undefined ? undefined : fechaDe(desde, 'desde')
+  const h = hasta === undefined ? undefined : fechaDe(hasta, 'hasta')
+  if (d !== undefined && h !== undefined && d > h) {
+    throw new ArgumentoInvalidoError(`El rango de fechas está invertido: desde ${d} es posterior a hasta ${h}.`)
+  }
+  return { ...(d === undefined ? {} : { desde: d }), ...(h === undefined ? {} : { hasta: h }) }
+}
+
+export function aniosDe(desde: string | undefined, hasta: string | undefined): {
+  readonly desde?: number | undefined
+  readonly hasta?: number | undefined
+} {
+  const leer = (valor: string | undefined, campo: string): number | undefined => {
+    if (valor === undefined) return undefined
+    const anio = Number(anioDe(valor, campo))
+    if (anio < ANIO_MINIMO || anio > ANIO_MAXIMO) {
+      throw new ArgumentoInvalidoError(
+        `«${campo}» en la SIC va entre ${ANIO_MINIMO} y ${ANIO_MAXIMO}: recibí ${anio}.`,
+      )
+    }
+    return anio
+  }
+  const d = leer(desde, 'desde')
+  const h = leer(hasta, 'hasta')
+  if (d !== undefined && h !== undefined && d > h) {
+    throw new ArgumentoInvalidoError(`El rango de años está invertido: desde ${d} es posterior a hasta ${h}.`)
+  }
+  return { ...(d === undefined ? {} : { desde: d }), ...(h === undefined ? {} : { hasta: h }) }
+}
+
+export function limiteDe(opciones: {
+  readonly valor: number | undefined
+  readonly defecto: number
+  readonly maximo: number
+  readonly corte: Corte
+  readonly aviso: string
+}): number {
+  const limite = opciones.valor ?? opciones.defecto
+  if (limite > opciones.maximo) {
+    throw new ArgumentoInvalidoError(
+      `«limite» en ${NOMBRE_CORTE[opciones.corte]} llega a ${opciones.maximo} por llamada: recibí ${limite}. ` +
+        opciones.aviso,
+    )
+  }
+  return limite
+}
+
+export const paginaDe = (valor: number | undefined): number => Math.max(Math.trunc(valor ?? 1), 1)
+
+const COMILLAS = /^["«“](.+)["»”]$/s
+
+/** Quita las comillas de la frase exacta. `exacto`, si se pasó, manda sobre las comillas y el defecto. */
+export function palabrasDe(palabras: string, exacto: boolean | undefined, porDefecto = false): {
+  readonly texto: string
+  readonly comillas: boolean
+  readonly exacto: boolean
+} {
+  const limpio = palabras.trim()
+  const comillas = COMILLAS.exec(limpio)
+  return {
+    texto: (comillas?.[1] ?? limpio).trim(),
+    comillas: comillas !== null,
+    exacto: exacto ?? (comillas !== null ? true : porDefecto),
+  }
+}
+
+function bloqueDe(valor: string | undefined): number {
+  const texto = (valor ?? '0').trim()
+  const bloque = Number(texto)
+  if (!/^\d+$/.test(texto) || !Number.isSafeInteger(bloque)) {
+    throw new ArgumentoInvalidoError(
+      `«desde» en una lectura es el índice del bloque donde empezar, un entero desde 0; lo da la respuesta ` +
+        `anterior. Recibí «${valor}».`,
+    )
+  }
+  return bloque
+}
+
+// La lectura y la lista comparten el esquema plano, así que aquí se decide qué significa cada campo.
+export const seccionDe = (r: Crudo): SeccionLectura | undefined =>
+  r.seccion === 'citada_por' ? undefined : r.seccion
+
+export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLectura {
+  if (r.hasta !== undefined) {
+    throw new ArgumentoInvalidoError(
+      '«hasta» acota por fecha una lista; una lectura avanza con «desde» (el índice del bloque) y ' +
+        '«limite_caracteres».',
+    )
+  }
+  if (r.limite !== undefined) {
+    throw new ArgumentoInvalidoError(
+      '«limite» cuenta resultados de una lista; en una lectura el tamaño se pide con «limite_caracteres».',
+    )
+  }
+  if (r.pagina !== undefined) {
+    throw new ArgumentoInvalidoError(
+      '«pagina» recorre una lista de resultados; para avanzar una lectura usa «desde» (el índice del bloque).',
+    )
+  }
+  if (r.seccion === 'citada_por') {
+    throw new ArgumentoInvalidoError(
+      '«seccion»="citada_por" lista providencias y no lee texto: úsala sin buscar ni desde, con tipo, numero y ' +
+        'anio de la sentencia.',
+    )
+  }
+  const extra =
+    r.buscar !== undefined && r.seccion !== undefined
+      ? [`Se ignoró seccion="${r.seccion}": buscar recorre la providencia entera y cada bloque va rotulado con su parte.`]
+      : []
+  return {
+    ...(r.seccion === undefined ? {} : { seccion: r.seccion }),
+    ...(r.buscar === undefined ? {} : { buscar: r.buscar }),
+    desde: bloqueDe(r.desde),
+    limiteCaracteres: r.limite_caracteres ?? 8000,
+    avisos: [...avisos, ...extra],
+  }
+}

@@ -7,8 +7,8 @@ Qué herramienta usar:
 - Normas de un tema oficial del Gestor → norma con tema (la clasificación del portal por tema y subtema, sin tildes ni mayúsculas). Solo lista; tipo y anio filtran esa lista en local. Con una institución sectorial se busca como palabras y la respuesta lo dice.
 - Qué dice una norma sobre algo → norma con su ref y buscar. Es la búsqueda dentro del texto; devuelve artículos enteros.
 - Qué reformas tiene anotadas → norma con seccion="historial" (solo normas del Gestor). Los motivos de la norma → seccion="considerandos".
-- Sentencias y autos → buscar_jurisprudencia (Corte Constitucional), buscar_jurisprudencia_suprema (exige sala), buscar_jurisprudencia_consejo_estado o buscar_jurisprudencia_sic (fallos jurisdiccionales de la SIC); el texto, con leer_providencia (corte + cita o ruta; suprema, además, sala; consejo_estado o sic, el id). Son tribunales distintos: no los mezcles; para citar el Consejo, usa su radicado.
-- Qué providencias citan una sentencia de la Corte Constitucional → linea_jurisprudencial. Que una la cite no es que la reitere.
+- Sentencias y autos → jurisprudencia con corte="constitucional" (tipo+numero+anio, o la ruta), "suprema" (ruta y sala, que es obligatoria), "consejo_estado" (id o radicado) o "sic" (id o expediente). Con palabras o tema SOLO lista; tema es el tesauro de la SIC y, donde no hay, busca las palabras diciéndolo. Dentro de una providencia, buscar y seccion. Son tribunales distintos: no los mezcles; para citar el Consejo, usa su radicado.
+- Qué providencias citan una sentencia de la Corte Constitucional → jurisprudencia con tipo, numero, anio y seccion="citada_por". Que una la cite no es que la reitere.
 - En qué Diario Oficial se publicó una norma → buscar_diario_oficial.
 
 Reglas al responder:

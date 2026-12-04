@@ -53,7 +53,7 @@ export function idDeTexto(texto: string): IdProvidencia {
   const id = texto.trim()
   if (!RE_ID.test(id)) {
     throw new ArgumentoInvalidoError(
-      `id "${texto}" no tiene la forma <23 dígitos del radicado>:<64 hexadecimales>. Cópialo tal como lo da buscar_jurisprudencia_consejo_estado.`,
+      `id "${texto}" no tiene la forma <23 dígitos del radicado>:<64 hexadecimales>. Cópialo tal como lo da jurisprudencia con corte="consejo_estado".`,
     )
   }
   return id as IdProvidencia

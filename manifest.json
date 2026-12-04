@@ -47,32 +47,12 @@
       "description": "Lee una norma o lista normas."
     },
     {
-      "name": "buscar_jurisprudencia",
-      "description": "Sentencias y autos de la relatoría de la Corte Constitucional (44.839 providencias, con fallos de 2026 publicados el mismo año)."
-    },
-    {
-      "name": "buscar_jurisprudencia_suprema",
-      "description": "Providencias de la Corte Suprema por sala (Tutelas, Civil, Laboral o Penal), desde 1991."
-    },
-    {
-      "name": "buscar_jurisprudencia_consejo_estado",
-      "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta)."
-    },
-    {
-      "name": "buscar_jurisprudencia_sic",
-      "description": "Providencias de la relatoría de la SIC en su sede jurisdiccional: los fallos que dicta como juez en protección al consumidor, competencia desleal y propiedad industrial."
-    },
-    {
-      "name": "linea_jurisprudencial",
-      "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para leer_providencia y el enlace."
+      "name": "jurisprudencia",
+      "description": "Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC."
     },
     {
       "name": "buscar_diario_oficial",
       "description": "Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación."
-    },
-    {
-      "name": "leer_providencia",
-      "description": "Lee una providencia de una de las tres altas cortes o de la relatoría jurisdiccional de la SIC, por partes enteras: nunca corta un párrafo a la mitad."
     }
   ],
   "prompts": [
