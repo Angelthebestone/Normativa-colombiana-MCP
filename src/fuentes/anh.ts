@@ -29,10 +29,12 @@ type DocumentoAnh = {
 
 export const ES_ADMINISTRATIVO = (categoria: string): boolean => /^administrativo$/i.test(sinTildes(categoria).trim())
 
+const esClaveAnh = (clave: string): clave is TipoAnh => Object.hasOwn(TIPOS, clave)
+
 /** La clave de `TIPOS` que corresponde al tipo pedido; sin coincidencia, el portal no filtra. */
 export const tipoDe = (tipo: string | undefined): TipoAnh | undefined => {
   if (!tipo?.trim()) return undefined
-  return (Object.keys(TIPOS) as TipoAnh[]).find((clave) => tipoCompatible(tipo, clave))
+  return Object.keys(TIPOS).find((clave): clave is TipoAnh => esClaveAnh(clave) && tipoCompatible(tipo, clave))
 }
 
 export async function buscar(
