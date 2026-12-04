@@ -51,13 +51,17 @@ async function consultar(
   return r
 }
 
+// El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
+const avisoPalabrasVacias = (descartadas: ReadonlyArray<string>): string =>
+  `Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`
+
 async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
   const p = new URLSearchParams()
   const notas: string[] = []
   if (f.palabras) {
     const { usadas, descartadas } = quitarStopwords(f.palabras)
     p.set('palabras', usadas)
-    if (descartadas.length) notas.push(`Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`)
+    if (descartadas.length) notas.push(avisoPalabrasVacias(descartadas))
   }
   if (f.tipo !== undefined && f.tipo !== '') {
     const id = await resolver(f.tipo, 'tipos')
@@ -100,6 +104,10 @@ async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): P
       'El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se ' +
         'filtraron las palabras en título y resumen.',
     )
+  } else if (f.palabras) {
+    // Todas las palabras eran vacías: el mismo aviso que da la ruta sin entidad.
+    const { descartadas } = quitarStopwords(f.palabras)
+    if (descartadas.length) notas.push(avisoPalabrasVacias(descartadas))
   }
   return { total: filtrados.length, items: filtrados, institucion: f.institucion, nota: notas.join(' ') || undefined }
 }
