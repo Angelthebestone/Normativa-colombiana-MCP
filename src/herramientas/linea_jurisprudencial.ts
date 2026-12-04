@@ -1,7 +1,7 @@
 // Medido el 2026-09-28: la ficha pide accion=ver_modal_detalle_providencia; el buscador completo falla (2 vs 12 en C-337/11).
 import { z } from 'zod'
 
-import { estricto } from '../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
 import * as corte from '../fuentes/jurisprudencia/corte/index.ts'
 
@@ -25,7 +25,7 @@ export { ANOTACIONES } from './anotaciones.ts'
 
 export const schema = estricto({
   sentencia: z.string().describe('Cita de la sentencia, ej. "C-337/11", "T-099/24" o "SU-371/21"'),
-  limite: z.coerce.number().int().min(1).max(100).default(20).describe('Cuántas providencias citantes mostrar (hasta 100)'),
+  limite: limiteDeResultados(100, 20, 'Cuántas providencias citantes mostrar (hasta 100)'),
 })
 
 type Params = z.infer<typeof schema>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto } from '../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
 import { componentes, radicadoOMuere } from '../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
@@ -57,7 +57,7 @@ export const schema = estricto({
       'Página de resultados, desde 1. SAMAI pagina en bloques de ~10 y no admite un desplazamiento libre, ' +
         'por eso aquí se pide la página y no el "desde" del resto de herramientas.'
     ),
-  limite: z.coerce.number().int().min(1).max(10).default(5).describe('Cuántas mostrar de la página (hasta 10)'),
+  limite: limiteDeResultados(10, 5, 'Cuántas mostrar de la página (hasta 10)'),
 })
 
 type Params = z.infer<typeof schema>

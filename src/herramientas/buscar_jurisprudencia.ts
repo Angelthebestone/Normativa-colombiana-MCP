@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto } from '../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
 import { conAlternativas } from '../nucleo/alternativas.ts'
 import { sinTildes } from '../nucleo/parse/texto.ts'
@@ -33,7 +33,7 @@ export const schema = estricto({
       'Tipos a incluir; por defecto C, T y SU (doctrina). Los autos (A) son mayoría por volumen y suelen ser ' +
         'trámite: pídelos explícitamente. Se aceptan sus nombres: "tutela", "constitucionalidad", "unificacion", "auto".',
     ),
-  limite: z.coerce.number().int().min(1).max(100).default(10).describe('Cuántas providencias mostrar (hasta 100)'),
+  limite: limiteDeResultados(100, 10, 'Cuántas providencias mostrar (hasta 100)'),
 })
 
 type Params = z.infer<typeof schema>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto } from '../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
 import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../fuentes/diario_oficial/index.ts'
 import { fechaBogota } from '../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
@@ -27,13 +27,7 @@ export const schema = estricto({
   diario: z.string().optional().describe('Número del diario, ej. "53.640"; identifica uno solo'),
   desde: z.string().optional().describe('Fecha de publicación inicial, "2026-09-01" o "01/09/2026"'),
   hasta: z.string().optional().describe('Fecha de publicación final, "2026-09-30" o "30/09/2026"'),
-  limite: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(MAXIMO)
-    .default(20)
-    .describe(`Cuántos diarios mostrar (hasta ${MAXIMO}); el portal los sirve de 10 en 10`),
+  limite: limiteDeResultados(MAXIMO, 20, `Cuántos diarios mostrar (hasta ${MAXIMO}); el portal los sirve de 10 en 10`),
 })
 
 type Params = z.infer<typeof schema>

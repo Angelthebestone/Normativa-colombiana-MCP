@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto } from '../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
 import { vacio } from '../nucleo/vacio.ts'
 import * as suprema from '../fuentes/jurisprudencia/cortesuprema.ts'
@@ -31,13 +31,7 @@ export const schema = estricto({
         '176.012 providencias y en la sala Penal es inservible. Ponlo en false solo para ampliar a propósito.',
     ),
   desde: z.coerce.number().int().min(0).default(0).describe('Cuántas saltarse antes de empezar'),
-  limite: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(10)
-    .default(10)
-    .describe('Cuántas mostrar. El buscador entrega páginas de 10 como máximo; para ver más, usa desde.'),
+  limite: limiteDeResultados(10, 10, 'Cuántas mostrar. El buscador entrega páginas de 10 como máximo; para ver más, usa desde.'),
 })
 
 type Params = z.infer<typeof schema>

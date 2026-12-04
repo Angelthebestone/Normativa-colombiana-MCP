@@ -39,6 +39,10 @@ function conMapa(v: z.ZodTypeAny, mapa: z.ZodErrorMap): z.ZodTypeAny {
   return new Tipo({ ...def, errorMap: mapa })
 }
 
+// Las búsquedas piden lo mismo: un tope de resultados con su descripción.
+export const limiteDeResultados = (maximo: number, porDefecto: number, descripcion: string) =>
+  z.coerce.number().int().min(1).max(maximo).default(porDefecto).describe(descripcion)
+
 export function estricto<S extends z.ZodRawShape>(shape: S): z.ZodObject<S, 'strict'> {
   const claves = Object.keys(shape).join(', ')
   const avisado = Object.fromEntries(Object.entries(shape).map(([k, v]) => [k, conAviso(k, v)])) as S
