@@ -325,11 +325,15 @@
           },
           "desde": {
             "type": "integer",
-            "description": "Año inicial del rango, ej. 2015"
+            "minimum": 1900,
+            "maximum": 2100,
+            "description": "Año inicial del rango, de cuatro dígitos (1900–2100), ej. 2015"
           },
           "hasta": {
             "type": "integer",
-            "description": "Año final del rango, ej. 2026"
+            "minimum": 1900,
+            "maximum": 2100,
+            "description": "Año final del rango, de cuatro dígitos (1900–2100), ej. 2026"
           },
           "limite": {
             "type": "integer",
