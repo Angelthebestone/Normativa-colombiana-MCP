@@ -47,8 +47,20 @@ export const schema = estricto({
         'las dos últimas en un mismo proceso',
     ),
   tipo_providencia: z.enum(CLAVES_PROVIDENCIA).optional().describe('sentencia o auto'),
-  desde: z.coerce.number().int().optional().describe('Año inicial del rango, ej. 2015'),
-  hasta: z.coerce.number().int().optional().describe('Año final del rango, ej. 2026'),
+  desde: z.coerce
+    .number()
+    .int()
+    .min(sic.ANIO_MINIMO)
+    .max(sic.ANIO_MAXIMO)
+    .optional()
+    .describe('Año inicial del rango, de cuatro dígitos (1900–2100), ej. 2015'),
+  hasta: z.coerce
+    .number()
+    .int()
+    .min(sic.ANIO_MINIMO)
+    .max(sic.ANIO_MAXIMO)
+    .optional()
+    .describe('Año final del rango, de cuatro dígitos (1900–2100), ej. 2026'),
   limite: limiteDeResultados(sic.TOPE_LIMITE, sic.LIMITE_POR_DEFECTO, 'Cuántas mostrar por página (hasta 20)'),
   pagina: z.coerce
     .number()
