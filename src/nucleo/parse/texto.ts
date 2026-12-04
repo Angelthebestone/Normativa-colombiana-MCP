@@ -11,8 +11,7 @@ export const colapsarEspacios = (s: string): string => s.replace(/\s+/g, ' ').tr
 
 export const tieneTildes = (s: string): boolean => sinTildes(s) !== s
 
-// Los portales devuelven error ante comillas y signos de control. El buscador del
-// Gestor responde 500 con «?» y «&», también dentro de una palabra (medido el
-// 2026-10-15 contra `funajax.php`); «¿», «#» y «%» responden 200.
+// El buscador del Gestor responde 500 con «?» y «&», también dentro de una palabra (medido el
+// 2026-10-15 contra `funajax.php`); las comillas, «<>;» y «%» los quita el término para todos los portales.
 export const limpiarTermino = (s: string): string =>
   s.replace(/["'<>;%\\?&]/g, ' ').replace(/\s+/g, ' ').trim()
