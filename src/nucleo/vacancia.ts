@@ -7,7 +7,7 @@
  * «el presente artículo entrará en vigencia…» no es la de la ley, y «perderá vigencia el …» fija un final.
  */
 import { segmentar } from './documento.ts'
-import { fechaBogota } from './fecha.ts'
+import { fechaBogota, mesDe } from './fecha.ts'
 import { colapsarEspacios, sinTildes } from './parse/texto.ts'
 
 type Vacancia =
@@ -18,10 +18,6 @@ type Vacancia =
 
 export type Opciones = { readonly publicacion?: string; readonly expedicion?: string; readonly hoy?: Date }
 
-const MESES: Record<string, number> = {
-  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
-  octubre: 10, noviembre: 11, diciembre: 12,
-}
 /** Los números en letras que aparecen en las fechas y plazos medidos. */
 const NUMEROS: Record<string, number> = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
@@ -96,7 +92,7 @@ type Hallada = { readonly iso: string; readonly inicio: number; readonly fin: nu
 function fechaEn(trozo: string): Hallada | null {
   const t = sinTildes(trozo).toLowerCase()
   for (const m of t.matchAll(RE_MES)) {
-    const mes = MESES[m[1] ?? '']
+    const mes = mesDe(m[1] ?? '')
     if (!mes || m.index === undefined) continue
     const base = Math.max(0, m.index - 44)
     const antes = t.slice(base, m.index).match(RE_DIA)

@@ -2,7 +2,8 @@
 import type * as cheerio from 'cheerio/slim'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { mesDe } from '../../../nucleo/fecha.ts'
+import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
 import { deListado, porAnio, recorteDe, type Pagina } from '../listado.ts'
 
@@ -13,10 +14,9 @@ const TAMANO_PAGINA_SIC = 20
 /** Resoluciones: sin palabra clave, la vista la dominan los nombramientos de personal. */
 const TIPO_RESOLUCIONES = '177'
 
-const plano = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
-
 const excluida = (tipo: string, epigrafe: string): boolean =>
-  /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(plano(tipo)) || /^proyecto de\b/.test(plano(epigrafe))
+  /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) ||
+  /^proyecto de\b/.test(sinTildes(epigrafe).toLowerCase())
 
 /** Número y año del título; sin número, el año igual sirve. */
 function numeroYAnio(titulo: string): { numero: string; anio: string } {
@@ -27,16 +27,11 @@ function numeroYAnio(titulo: string): { numero: string; anio: string } {
   return { numero, anio }
 }
 
-const MESES: Record<string, string> = {
-  enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06',
-  julio: '07', agosto: '08', septiembre: '09', setiembre: '09', octubre: '10', noviembre: '11', diciembre: '12',
-}
-
 function fechaDe(descripcion: string): string {
   const m = descripcion.match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de\s+)?((?:19|20)\d{2})/i)
-  const mes = m ? MESES[plano(m[2] ?? '')] : undefined
+  const mes = m ? mesDe(m[2] ?? '') : undefined
   if (!m || !mes) return ''
-  return `${m[3] ?? ''}-${mes}-${(m[1] ?? '').padStart(2, '0')}`
+  return `${m[3] ?? ''}-${String(mes).padStart(2, '0')}-${(m[1] ?? '').padStart(2, '0')}`
 }
 
 function extraerSic($: cheerio.CheerioAPI): ActoSectorial[] {
