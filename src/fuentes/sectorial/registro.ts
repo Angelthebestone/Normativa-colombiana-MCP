@@ -6,7 +6,7 @@ import { ica, minagricultura } from './tabla/agro.ts'
 import { parques } from './tabla/ambiente.ts'
 import { sic, supersociedades } from './tabla/comercio.ts'
 import { anm } from './tabla/mineria.ts'
-import { invima, mineducacion, supersalud } from './tabla/normogramas.ts'
+import { invima, mineducacion, mintic, supersalud } from './tabla/normogramas.ts'
 import { ant } from './tabla/tierras.ts'
 import { supertransporte } from './tabla/transporte.ts'
 import { unidadvictimas } from './tabla/victimas.ts'
@@ -26,6 +26,7 @@ registrar(
   // Transversales: trabajo, educación, transporte, víctimas y ambiente
   mintrabajo,
   mineducacion,
+  mintic,
   supertransporte,
   mintransporte,
   unidadvictimas,

@@ -19,6 +19,7 @@ export const INSTITUCIONES: ReadonlyArray<Institucion> = [
   { id: 'supersalud', alias: ['supersalud', 'superintendencia nacional de salud'] },
   { id: 'mintrabajo', alias: ['mintrabajo', 'ministerio del trabajo'] },
   { id: 'mineducacion', alias: ['mineducacion', 'ministerio de educacion'] },
+  { id: 'mintic', alias: ['mintic', 'ministerio de tecnologias de la informacion y las comunicaciones'] },
   { id: 'supertransporte', alias: ['supertransporte', 'superintendencia de transporte'] },
   { id: 'mintransporte', alias: ['mintransporte', 'ministerio de transporte'] },
   { id: 'unidadvictimas', alias: ['unidadvictimas', 'unidad para las victimas'] },

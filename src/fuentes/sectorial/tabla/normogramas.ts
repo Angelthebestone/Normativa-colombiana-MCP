@@ -40,6 +40,27 @@ export const mineducacion = adaptadorNormograma({
   soportaAnio: true,
 })
 
+export const mintic = adaptadorNormograma({
+  id: 'mintic',
+  nombre: 'Ministerio de Tecnologías de la Información y las Comunicaciones',
+  sector: 'TIC: telecomunicaciones, espectro, gobierno digital y servicios postales',
+  portal: 'https://normograma.mintic.gov.co/mintic/compilacion/herramientas_busqueda.html',
+  tiposDocumento: ['Leyes', 'Decretos', 'Resoluciones', 'Circulares', 'Conceptos'],
+  advertencia:
+    'Esta fuente NO es solo lo que emite el MinTIC: es la compilación jurídica del sector que su normograma ' +
+    'indexa (leyes y decretos de la Presidencia, resoluciones y conceptos de otras entidades del sector, y actos ' +
+    'de la DIAN). Medido el 2026-12-04: la búsqueda «resolucion» devuelve, entre otros, la Resolución 227 de ' +
+    '2025 de la DIAN. El campo "tipo" dice de qué se trata; no asumas que todo es un acto del MinTIC. Una ' +
+    'búsqueda amplia descarga varios MB y tarda decenas de segundos (medido el 2026-12-04: «resolucion», 3,8 MB ' +
+    'y 16 s): acota con texto o año y usa limite. Los documentos son páginas HTML: su texto se lee con ' +
+    'leer_norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
+  // Medido el 2026-12-04: JSON sin sesión; el clausulado de año devuelve resultados (año 2015, 10 actos).
+  apiBase: 'https://normograma.info/prueba-mintic/buscador/',
+  // Medido el 2026-12-04: un link del buscador (decreto_2640_2022.htm) responde 200 en esta ruta.
+  docsBase: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/',
+  soportaAnio: true,
+})
+
 export const supersalud = adaptadorNormograma({
   id: 'supersalud',
   nombre: 'Superintendencia Nacional de Salud',
