@@ -8,7 +8,7 @@ Cuando dos reglas chocan, gana la anterior: **correcto > probado > simple > ráp
 
 - **Ninguna respuesta afirma vigencia por su cuenta.** Se trasladan las marcas del texto oficial y se dice cuando no consta. Un abogado decide con esto.
 - **Un parseo roto grita, no devuelve vacío.** Si un parser no encuentra lo que espera, lanza `CanarioError`. «Lista vacía» se lee como «no existe la norma», el peor fallo posible aquí.
-- **Nunca se desactiva la verificación TLS en una petición.** Un portal con la cadena incompleta se completa en `src/nucleo/http/autoridades.ts`: lee el intermedio de la extensión AIA de su certificado y lo acepta solo si lo firma una raíz de Node y es una CA (los eslabones aceptados pasan a ser anclas de confianza, así que cada uno se verifica). `src/nucleo/ca.ts` queda como respaldo, con la procedencia de cada certificado (serial y huella SHA-256). La única conexión sin verificar es la sonda que lee el certificado: no envía ni recibe datos.
+- **Nunca se desactiva la verificación TLS en una petición.** Un portal con la cadena incompleta se completa en `src/nucleo/http/autoridades.ts`: lee el intermedio de la extensión AIA de su certificado y lo acepta solo si lo firma una raíz de Node y es una CA (los eslabones aceptados pasan a ser anclas de confianza, así que cada uno se verifica). `src/nucleo/http/respaldo.pem` queda como respaldo, con la procedencia de cada certificado (AIA, serial y huella SHA-256). La única conexión sin verificar es la sonda que lee el certificado: no envía ni recibe datos.
 - **El ritmo de peticiones no sube.** Una por segundo sostenida por dominio, ráfaga de cinco, una sola en vuelo por sitio, `Retry-After` respetado (`src/nucleo/http/`). Más caudal exige explicarlo primero en un issue.
 - **stdout es el protocolo JSON-RPC.** Un byte ajeno rompe a todos los clientes. Se registra con `process.stderr.write`, nunca con `console.*` ni a stdout.
 
@@ -46,7 +46,7 @@ Toda tarea pasa por estos seis pasos, en orden. Saltarse uno es un defecto del t
 
 - `src/fuentes/<fuente>/`: un adaptador por portal (`gestor/`, `suin/`, `jurisprudencia/`, `diario_oficial/`…). Sabe cómo se pide y cómo se parsea esa fuente, nada más.
 - `src/herramientas/<herramienta>.ts`: una herramienta MCP por fichero (o carpeta si crece). Orquesta fuentes y formatea la respuesta.
-- `src/nucleo/`: lo que usan varias fuentes y no es de ninguna (`http/`, `cache/`, `citas/`, `ca.ts`, `fecha.ts`…). Es núcleo por **concepto** (ritmo HTTP, caché, citas), no un cajón.
+- `src/nucleo/`: lo que usan varias fuentes y no es de ninguna (`http/`, `cache/`, `citas/`, `parse/`, `norma/`, `respuesta/`, `fecha.ts`). Es núcleo por **concepto** (ritmo HTTP, caché, citas), no un cajón.
 - `src/index.ts` registra herramientas; `src/arranque.ts` arranca. Sin lógica de dominio ahí.
 
 Reglas:
