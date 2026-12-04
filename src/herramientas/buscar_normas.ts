@@ -1,4 +1,3 @@
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { enCascada, type Cascada } from '../fuentes/normas/cascada.ts'
@@ -15,12 +14,7 @@ export const DESCRIPCION =
   'anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan en resúmenes y ' +
   'epígrafes, no dentro del articulado: para eso, leer_norma con buscar.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 export const identificacion = {
   tipo: z.string().optional().describe('"ley", "decreto", "resolución", "acuerdo", "circular", "concepto"…'),

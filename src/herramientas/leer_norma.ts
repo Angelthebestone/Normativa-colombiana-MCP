@@ -3,7 +3,6 @@
  *
  * Ejemplo: `{ "cita": "art. 5 de la Ley 1221 de 2008" }`.
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { refATexto } from '../nucleo/consulta.ts'
@@ -25,12 +24,7 @@ export const DESCRIPCION =
   'coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las sentencias no se ' +
   'leen aquí.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 export const schema = estricto({
   ref: z.string().optional().describe('La ref que devuelve buscar_normas, copiada tal cual'),

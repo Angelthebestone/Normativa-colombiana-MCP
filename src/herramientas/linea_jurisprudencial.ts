@@ -3,7 +3,6 @@
  * la ficha pide `accion=ver_modal_detalle_providencia` y esa respuesta trae el bloque; el buscador de texto
  * completo no sirve («C-337/11» devuelve 2 providencias y la ficha registra 12).
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -30,12 +29,7 @@ export const DESCRIPCION =
   'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, leer_providencia con corte="constitucional". Solo cubre la ' +
   'Corte Constitucional.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
   sentencia: z.string().describe('Cita de la sentencia, ej. "C-337/11", "T-099/24" o "SU-371/21"'),
@@ -185,15 +179,8 @@ function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number
   )
 }
 
-/** Inyectables para probar sin red: el servidor llama sin ellas. */
-export type Deps = {
-  /** Por defecto `corte.verificar`, que sondea las tres formas del número. */
-  identificar?: (sentencia: string) => Promise<corte.VerificacionSentencia>
-  citantes?: (provId: string) => Promise<Citaciones>
-}
-
-export async function escribir({ sentencia, limite }: Params, deps: Deps = {}): Promise<string> {
-  const v = await (deps.identificar ?? corte.verificar)(sentencia)
+export async function escribir({ sentencia, limite }: Params): Promise<string> {
+  const v = await corte.verificar(sentencia)
   if (v.estado === 'no-medido') {
     // El motivo viene del error de la fuente y ya trae su punto; se normaliza para no depender de eso.
     const motivo = (v.motivo ?? 'la fuente no respondió').trim()
@@ -211,6 +198,6 @@ export async function escribir({ sentencia, limite }: Params, deps: Deps = {}): 
     )
   }
   const base = v.providencia
-  const cit = await (deps.citantes ?? citantesDe)(base.id)
+  const cit = await citantesDe(base.id)
   return `${alcance([{ clave: 'corte', detalle: `${cit.total} citante(s)` }])}\n\n${formatearLinea(base, cit, limite)}`
 }

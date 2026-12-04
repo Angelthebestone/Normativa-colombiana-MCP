@@ -102,19 +102,10 @@ function xmlATexto(xml: string): string {
 // --- extracción -----------------------------------------------------------
 
 /** El formato se decide por contenido: ZIP es .docx, OLE2 es .doc. Lanza si el dominio no es el permitido. */
-export async function extraerTextoWord(
-  a: Origen,
-  url: string,
-  deps: {
-    pedirBytes?: typeof pedirBytes
-    descomprimirZip?: (bytes: Uint8Array) => Promise<Uint8Array | null>
-  } = {},
-): Promise<TextoWord> {
-  const descargar = deps.pedirBytes ?? pedirBytes
-
+export async function extraerTextoWord(a: Origen, url: string): Promise<TextoWord> {
   exigirOrigen(a, url)
 
-  const r = await descargar(
+  const r = await pedirBytes(
     url,
     120_000,
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,*/*',
@@ -123,7 +114,7 @@ export async function extraerTextoWord(
   const bytes = r.datos
 
   if (esZip(bytes)) {
-    const xml = deps.descomprimirZip ? await deps.descomprimirZip(bytes) : await documentoXml(bytes)
+    const xml = await documentoXml(bytes)
     if (!xml) return { sinTexto: true, url }
     const texto = xmlATexto(new TextDecoder('utf-8').decode(xml))
     if (!texto) return { sinTexto: true, url }

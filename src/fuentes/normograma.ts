@@ -51,26 +51,20 @@ export async function buscar(
   texto: string,
   limite = 15,
   desde = 0,
-  deps: {
-    pedir?: (url: string, timeout?: number, accept?: string) => Promise<{ status: number; cuerpo: string }>
-    ahora?: () => number
-  } = {},
 ): Promise<{ total: number; items: DocDian[]; deCache?: boolean; caducada?: boolean; obsoleta?: boolean }> {
-  const pedirBusqueda = deps.pedir ?? pedir
-  const ahora = deps.ahora ?? Date.now
   const q = texto.trim()
   if (!q) throw new Error('Indica un término para buscar en el normograma de la DIAN.')
 
   const clave = q.toLowerCase()
   const guardado = cache.get(clave)
-  if (guardado && ahora() < guardado.expira) {
+  if (guardado && Date.now() < guardado.expira) {
     return { total: guardado.valor.length, items: guardado.valor.slice(desde, desde + limite), deCache: true }
   }
   const vencida = guardado ? guardado.valor : null
 
   let r: { status: number; cuerpo: string }
   try {
-    r = await pedirBusqueda(`${BUSCADOR}?texto=${encodeURIComponent(q)}`, 90_000, 'application/json,*/*')
+    r = await pedir(`${BUSCADOR}?texto=${encodeURIComponent(q)}`, 90_000, 'application/json,*/*')
   } catch (e) {
     if (vencida) {
       return { total: vencida.length, items: vencida.slice(desde, desde + limite), deCache: true, caducada: true, obsoleta: true }
@@ -86,7 +80,7 @@ export async function buscar(
 
   // Sin resultados el backend devuelve HTTP 200 con texto plano, no JSON.
   if (/no se encontraron resultados/i.test(r.cuerpo)) {
-    cache.set(clave, { valor: [], expira: ahora() + TTL_CACHE })
+    cache.set(clave, { valor: [], expira: Date.now() + TTL_CACHE })
     return { total: 0, items: [], caducada: Boolean(vencida) }
   }
 
@@ -114,6 +108,6 @@ export async function buscar(
     url: urlDocumento(d.link ?? ''),
   }))
 
-  cache.set(clave, { valor: limpios, expira: ahora() + TTL_CACHE })
+  cache.set(clave, { valor: limpios, expira: Date.now() + TTL_CACHE })
   return { total: limpios.length, items: limpios.slice(desde, desde + limite), caducada: Boolean(vencida) }
 }

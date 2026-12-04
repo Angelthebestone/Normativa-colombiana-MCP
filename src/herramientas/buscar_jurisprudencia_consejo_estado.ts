@@ -1,5 +1,4 @@
 /** `buscar_jurisprudencia_consejo_estado`: providencias de SAMAI, con su radicado. */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -30,12 +29,7 @@ export const DESCRIPCION =
   'Con radicado (23 dígitos, con o sin guiones) va directo al proceso: descompone los dígitos y devuelve las ' +
   'providencias TITULADAS de ese radicado, sin paginar.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
   texto: z
@@ -72,17 +66,14 @@ export const schema = estricto(esquema.shape)
 
 type Params = z.infer<typeof esquema>
 
-/** Lo inyectable para probar sin red. */
-type Deps = { buscar?: typeof consejo.buscar; porRadicado?: typeof consejo.porRadicado }
-
 /** O un término, o un radicado: con los dos no hay forma de saber qué se pidió. */
-export async function escribir(p: Params, deps: Deps = {}): Promise<string> {
+export async function escribir(p: Params): Promise<string> {
   if (p.radicado && p.texto) {
     throw new ArgumentoInvalidoError('Usa texto o radicado, no los dos: con los dos no sé cuál buscar.')
   }
-  if (p.radicado) return porRadicado(p.radicado, deps)
+  if (p.radicado) return porRadicado(p.radicado)
   if (!p.texto) throw new ArgumentoInvalidoError('Indica texto a buscar o un radicado judicial de 23 dígitos.')
-  return porTexto({ ...p, texto: p.texto }, deps)
+  return porTexto({ ...p, texto: p.texto })
 }
 
 /**
@@ -108,9 +99,9 @@ function repetidasDe(
   return repetidos
 }
 
-async function porTexto(p: Params & { texto: string }, deps: Deps): Promise<string> {
+async function porTexto(p: Params & { texto: string }): Promise<string> {
   const { texto, pagina, limite, exacto } = p
-  const r = await (deps.buscar ?? consejo.buscar)(texto, limite, pagina, exacto)
+  const r = await consejo.buscar(texto, limite, pagina, exacto)
 
   const repetidos = repetidasDe(texto, r.items, r.pagina)
 
@@ -202,7 +193,7 @@ function fichas(
  * El vacío es legítimo y tiene tres lecturas —solo se titula una parte, el proceso puede existir, y el estado
  * procesal no está aquí—: dichas por separado, cada una se lee como «no existe».
  */
-async function porRadicado(pedido: string, deps: Deps): Promise<string> {
+async function porRadicado(pedido: string): Promise<string> {
   const r = radicadoOMuere(pedido)
   const cab = [`Radicado ${r.formateado}`, componentes(r)].join('\n')
 
@@ -216,7 +207,7 @@ async function porRadicado(pedido: string, deps: Deps): Promise<string> {
     )
   }
 
-  const { items } = await (deps.porRadicado ?? consejo.porRadicado)(r.formateado)
+  const { items } = await consejo.porRadicado(r.formateado)
   const uso = alcance([{ clave: 'consejo', detalle: `${items.length} titulada(s)` }])
   const sinFiltros = 'Con radicado se devuelven TODAS las providencias tituladas del proceso: exacto, pagina y limite no aplican.'
   if (!items.length) {

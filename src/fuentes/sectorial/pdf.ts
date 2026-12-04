@@ -9,20 +9,10 @@ import { exigirOrigen, type Origen } from '../sectorial.ts'
 type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
 
 /** Lanza si el dominio no es el permitido o si la descarga falla; un PDF sin texto devuelve `escaneo`. */
-export async function textoDePdfSectorial(
-  a: Origen,
-  url: string,
-  deps: {
-    pedirBytes?: typeof pedirBytes
-    extraer?: (bytes: Uint8Array) => Promise<string>
-  } = {},
-): Promise<TextoPdf> {
-  const descargar = deps.pedirBytes ?? pedirBytes
-  const extraerTexto = deps.extraer
-
+export async function textoDePdfSectorial(a: Origen, url: string): Promise<TextoPdf> {
   exigirOrigen(a, url)
 
-  const r = await descargar(url, 120_000)
+  const r = await pedirBytes(url, 120_000)
   if (r.status !== 200) throw new Error(`El PDF respondió ${r.status}.`)
   const bytes = r.datos
 
@@ -30,16 +20,10 @@ export async function textoDePdfSectorial(
   if (pdfEsEscaneo(bytes.toString('latin1'))) return { escaneo: true, url }
 
   // Diferido: unpdf pesa ~200 KB y solo lo necesita esta ruta.
-  let texto: string
-  if (extraerTexto) {
-    texto = await extraerTexto(new Uint8Array(bytes))
-  } else {
-    const { extractText, getDocumentProxy } = await import('unpdf')
-    const doc = await getDocumentProxy(new Uint8Array(bytes))
-    const r2 = await extractText(doc, { mergePages: true })
-    texto = r2.text
-  }
-  texto = texto.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+  const { extractText, getDocumentProxy } = await import('unpdf')
+  const doc = await getDocumentProxy(new Uint8Array(bytes))
+  const { text } = await extractText(doc, { mergePages: true })
+  const texto = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
   if (!texto) return { escaneo: true, url }
   return { texto, url }
 }

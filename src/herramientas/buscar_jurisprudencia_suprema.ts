@@ -2,7 +2,6 @@
  * `buscar_jurisprudencia_suprema`: providencias de la Corte Suprema por sala. Reutiliza `buscar` de
  * `fuentes/jurisprudencia/cortesuprema.ts`, que es quien habla con su buscador; aquí solo el esquema y la respuesta.
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -21,12 +20,7 @@ export const DESCRIPCION =
   'dentro de ella. Si la frase exacta no da nada, se repite sola con OR y la respuesta lo avisa: no pases ' +
   'exacto=false para eso. Busca en el texto completo sin descartar palabras comunes: usa términos distintivos.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
   texto: z.string().describe('Términos a buscar, ej. "despido sin justa causa"'),

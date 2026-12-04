@@ -37,7 +37,6 @@ export async function buscar(
     hasta?: string | undefined
     pagina?: number | undefined
   },
-  deps: { pedir?: typeof pedir } = {},
 ): Promise<{ pagina: number; items: DocumentoAnh[]; url: string }> {
   const p = new URLSearchParams()
   if (opts.tipo) p.set('type', TIPOS[opts.tipo])
@@ -49,7 +48,7 @@ export async function buscar(
   p.set('page', String(pagina))
 
   const url = `${BASE}${RUTA}?${p}`
-  const r = await (deps.pedir ?? pedir)(url, 40_000)
+  const r = await pedir(url, 40_000)
   if (r.status !== 200) throw new Error(`El portal de la ANH respondió ${r.status}.`)
 
   const $ = cargar(r.cuerpo)

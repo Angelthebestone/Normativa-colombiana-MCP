@@ -3,7 +3,6 @@
  * Cubre el hueco del Gestor (entre la publicación y su catalogación pasan días). Lo que no cubre se declara en
  * cada respuesta: el listado no dice qué normas trae cada diario, y el PDF no tiene enlace estable.
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -20,12 +19,7 @@ export const DESCRIPCION =
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
   'estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
   numero: z.string().optional().describe('Número del diario, ej. "53.640"; identifica uno solo'),

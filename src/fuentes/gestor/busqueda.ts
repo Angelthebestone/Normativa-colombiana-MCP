@@ -16,13 +16,12 @@ export type Filtros = {
 async function consultar(
   p: URLSearchParams,
   termino = '',
-  leer: (url: string) => Promise<string> = traer,
 ): Promise<{ total: number; items: Resultado[] }> {
   p.set('t', 'ejecuta_busqueda_avanzada2')
   const clave = `gestor:buscar:${p}|${termino}`
   const guardado = obtener(clave) as { total: number; items: Resultado[] } | null
   if (guardado) return { total: guardado.total, items: [...guardado.items] }
-  const r = parseResultados(await leer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${p}`), termino)
+  const r = parseResultados(await traer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${p}`), termino)
   if (r.items.length) poner(clave, { total: r.total, items: [...r.items] }, TTL_BUSQUEDA_MS)
   return r
 }
@@ -49,19 +48,18 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
 
 export async function buscar(
   f: Filtros,
-  deps: { leer?: (url: string) => Promise<string> } = {},
 ): Promise<{ total: number; items: Resultado[]; nota?: string | undefined }> {
   const { p, notas } = await parametros(f)
   if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
 
-  let { total, items } = await consultar(p, f.palabras ?? '', deps.leer)
+  let { total, items } = await consultar(p, f.palabras ?? '')
 
   // El portal no normaliza tildes (`gestión` ≠ `gestion`), así que se consultan ambas y se unen.
   if (f.palabras && tieneTildes(p.get('palabras') ?? '')) {
     const p2 = new URLSearchParams(p)
     p2.set('palabras', sinTildes(p.get('palabras')!))
     try {
-      const otra = await consultar(p2, f.palabras ?? '', deps.leer)
+      const otra = await consultar(p2, f.palabras ?? '')
       const vistos = new Set(items.map((i) => i.id))
       const extra = otra.items.filter((i) => !vistos.has(i.id))
       if (extra.length) {

@@ -10,7 +10,6 @@ export async function buscar(
   limite = 5,
   pagina = 1,
   exacto = true,
-  deps: { pedir?: typeof pedir } = {},
 ): Promise<{
   paginas: number
   pagina: number
@@ -22,12 +21,10 @@ export async function buscar(
 }> {
   const q = limpiarTermino(texto)
   if (!q) throw new Error('Indica un término para buscar en el Consejo de Estado.')
-  const pedirHttp = deps.pedir ?? pedir
-
   // El enlace cuenta las páginas desde cero; hacia fuera se numeran desde uno, como las rotula la página.
   const n = Math.max(1, Math.trunc(pagina))
   const url = enlaceBusqueda(q, n - 1, exacto)
-  const r = await pedirHttp(url, 120_000)
+  const r = await pedir(url, 120_000)
 
   // Un 500 de SAMAI es su backend agotando el tiempo ("The wait operation timed out"), no un
   // cambio de marcado: culpar a la estructura del portal manda a actualizar la extensión en vano.
@@ -63,7 +60,7 @@ export async function buscar(
   // amplió. Sin esto, "no existe esa frase" se lee como "no hay nada sobre esto", y la segunda es falsa.
   if (!res.items.length && exacto && q.trim().split(/\s+/).length > 1) {
     const urlOr = enlaceBusqueda(q, n - 1, false)
-    const r2 = await pedirHttp(urlOr, 120_000)
+    const r2 = await pedir(urlOr, 120_000)
     if (r2.status >= 500) {
       throw new Error(
         `SAMAI no respondió a tiempo (error ${r2.status}) en la búsqueda ampliada. Vuelve a intentarlo.`,

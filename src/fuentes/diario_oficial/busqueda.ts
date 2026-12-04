@@ -16,10 +16,8 @@ async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 // Abre sesión nueva por llamada: reutilizar ViewState/cookie contamina filtros entre búsquedas (medido el 2026-09-28).
-export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}): Promise<Resultado> {
-  const pedirHttp = deps.pedir ?? pedir
-
-  const r0 = await conReintento(() => pedirHttp(BASE, 60_000))
+export async function buscar(opts: Opciones): Promise<Resultado> {
+  const r0 = await conReintento(() => pedir(BASE, 60_000))
   if (r0.status !== 200) {
     throw new Error(
       `La consulta del Diario Oficial respondió ${r0.status}. ` +
@@ -37,7 +35,7 @@ export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}
   if (opts.numeroNorma?.trim()) filtros['numeroNorma'] = opts.numeroNorma.trim()
 
   const r1 = await conReintento(() =>
-    pedirHttp(
+    pedir(
       url,
       60_000,
       'text/html,*/*',
@@ -58,7 +56,7 @@ export async function buscar(opts: Opciones, deps: { pedir?: typeof pedir } = {}
   // Páginas siguientes por postback ajax del paginador (el POST normal siempre devuelve la 1).
   for (let first = POR_PAGINA; salida.length < objetivo && first < total; first += POR_PAGINA) {
     const r = await conReintento(() =>
-      pedirHttp(
+      pedir(
         url,
         60_000,
         'text/xml,*/*',

@@ -2,7 +2,6 @@
  * `buscar_jurisprudencia`: sentencias y autos de la relatoría de la Corte Constitucional. Reutiliza `buscar` de
  * `fuentes/jurisprudencia/corte/index.ts`, que es quien habla con la relatoría; aquí solo el esquema y la respuesta.
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -22,12 +21,7 @@ export const DESCRIPCION =
   'lo anuncia ("se buscó con el núcleo «X»"). Es la CORTE CONSTITUCIONAL: para la Suprema usa ' +
   'buscar_jurisprudencia_suprema; para el Consejo de Estado, buscar_jurisprudencia_consejo_estado.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
   termino: z.string().describe('Obligatorio. Términos a buscar en la relatoría, ej. "teletrabajo"'),

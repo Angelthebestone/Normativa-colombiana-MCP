@@ -50,10 +50,7 @@ export type VerificacionSentencia = {
  * de otra forma. `no-medido` es otra cosa (la fuente falló). Se sondean varias formas porque la relatoría las indexa
  * distinto (medido el 2026-09-16: las C y las T casan con guion, las SU solo sin él).
  */
-export async function verificar(
-  sentencia: string,
-  deps: { buscar?: typeof buscar } = {},
-): Promise<VerificacionSentencia> {
+export async function verificar(sentencia: string): Promise<VerificacionSentencia> {
   const sondeos: string[] = []
   const objetivo = identidad(sentencia)
   const clave = `corte:verificar:${objetivo}`
@@ -63,7 +60,7 @@ export async function verificar(
   try {
     for (const forma of formasDeSondeo(sentencia)) {
       sondeos.push(forma)
-      const { items } = await (deps.buscar ?? buscar)({ termino: forma, limite: 20, ...ventana })
+      const { items } = await buscar({ termino: forma, limite: 20, ...ventana })
       const p = items.find((x) => identidad(x.sentencia) === objetivo)
       if (p) return recordar(clave, { estado: 'existe', providencia: p, sondeos })
     }

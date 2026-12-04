@@ -26,9 +26,9 @@ const celda = ($tr: ReturnType<ReturnType<typeof cargar>>, i: number): string =>
   return colapsarEspacios((conLabel.length ? conLabel : $tr.find('td').eq(i)).text())
 }
 
-export async function buscar(opts: OpcionesSectorial, deps: { pedir?: typeof pedir } = {}): Promise<ResultadoSectorial> {
+export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const url = `${BASE}${RUTA}`
-  const r = await (deps.pedir ?? pedir)(url, 90_000)
+  const r = await pedir(url, 90_000)
   // Si llega aquí, la página cambió: un vacío se leería como «no hay normativa».
   if (r.status === 302) throw new CanarioError('la página de normatividad del Mintrabajo redirige (302) a otra ruta')
   if (r.status !== 200) throw new Error(`El portal del Mintrabajo respondió ${r.status}.`)

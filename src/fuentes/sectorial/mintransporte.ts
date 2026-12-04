@@ -71,12 +71,11 @@ async function buscarTabla(opts: OpcionesSectorial, anio: string, pedirFn: typeo
   return { items, total: coinciden.length, url: PAGINA, ...(avisos.length ? { nota: avisos.join(' ') } : {}) }
 }
 
-export async function buscar(opts: OpcionesSectorial, deps: { pedir?: typeof pedir } = {}): Promise<ResultadoSectorial> {
-  const pedirFn = deps.pedir ?? pedir
+export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const anio = opts.anio?.trim() ?? ''
   if (anio && !/^\d{4}$/.test(anio)) throw new Error(`anio debe tener cuatro dígitos (AAAA); llegó «${anio}».`)
-  if (anio && Number(anio) < ANIO_TABLA) return buscarAntiguo(opts, Number(anio), pedirFn)
-  return buscarTabla(opts, anio, pedirFn)
+  if (anio && Number(anio) < ANIO_TABLA) return buscarAntiguo(opts, Number(anio), pedir)
+  return buscarTabla(opts, anio, pedir)
 }
 
 export default regulador({

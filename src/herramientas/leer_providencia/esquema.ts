@@ -4,7 +4,6 @@
  * `z.discriminatedUnion` publica `{"type":"object","properties":{}}` (ningún parámetro), así que `schema` es un
  * objeto plano y `porCorte` la unión estricta que se aplica antes de salir a la red.
  */
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { SALAS } from '../../fuentes/jurisprudencia/cortesuprema.ts'
@@ -24,12 +23,7 @@ export const DESCRIPCION =
   'va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no ' +
   'vuelven a la red. Las normas se leen con leer_norma.'
 
-export const ANOTACIONES: ToolAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-}
+export { ANOTACIONES } from '../anotaciones.ts'
 
 // Los campos comunes a las tres cortes se definen una vez y los usan los dos esquemas.
 const seccion = z
