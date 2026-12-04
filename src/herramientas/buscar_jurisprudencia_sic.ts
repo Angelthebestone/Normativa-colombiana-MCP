@@ -135,7 +135,7 @@ function sinResultados(p: Params, total: number, uso: string): string {
 
 export async function escribir(p: Params): Promise<string> {
   const r = await sic.buscar(filtrosDe(p))
-  const uso = alcance([{ clave: 'SIC', detalle: `${r.items.length} providencia(s)` }])
+  const uso = alcance([{ clave: 'sic_relatoria', detalle: `${r.items.length} providencia(s)` }])
   if (!r.items.length) return sinResultados(p, r.total, uso)
   const inicio = (p.pagina - 1) * p.limite + 1
   const fin = inicio + r.items.length - 1

@@ -26,12 +26,12 @@ const guardadas = new Map<string, Cargada>()
 
 const TEXTO_MINIMO = 200
 
-// `null` en la SIC: su relatoría no tiene interruptor en FUENTES, así que no hay fuente que comprobar.
-const FUENTE: Record<Resueltas['corte'], string | null> = {
+// Cada corte tiene su interruptor en FUENTES; la relatoría de la SIC no es el normograma sectorial «sic».
+const FUENTE: Record<Resueltas['corte'], string> = {
   constitucional: 'corte',
   suprema: 'suprema',
   consejo_estado: 'consejo',
-  sic: null,
+  sic: 'sic_relatoria',
 }
 
 const respuesta = (texto: string): Destino => ({ clase: 'respuesta', texto })
@@ -187,7 +187,7 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
 
 export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
   const fuente = FUENTE[p.corte]
-  if (fuente !== null && !activa(fuente)) return respuesta(avisoApagada(fuente))
+  if (!activa(fuente)) return respuesta(avisoApagada(fuente))
   switch (p.corte) {
     case 'constitucional': {
       const pedido = rutaDeCorte(p)

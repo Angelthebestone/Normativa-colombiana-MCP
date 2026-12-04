@@ -7,6 +7,7 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   corte: 'Corte Constitucional',
   suprema: 'Corte Suprema',
   consejo: 'Consejo de Estado',
+  sic_relatoria: 'Relatoría de la SIC',
   dian: 'DIAN',
   suin: 'SUIN-Juriscol',
   senado: 'Secretaría del Senado',
@@ -44,6 +45,7 @@ const HERRAMIENTA_DE: Record<string, string> = {
   buscar_jurisprudencia: 'corte',
   buscar_jurisprudencia_suprema: 'suprema',
   buscar_jurisprudencia_consejo_estado: 'consejo',
+  buscar_jurisprudencia_sic: 'sic_relatoria',
   buscar_diario_oficial: 'diario',
   linea_jurisprudencial: 'corte',
 }

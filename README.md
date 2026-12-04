@@ -193,7 +193,7 @@ Con `cancilleria`, `buscar_normas` devuelve los resultados de su normograma, per
 
 Si no necesitas ciertas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, campo **Fuentes**). Las herramientas exclusivas de una fuente apagada no se publican y las compartidas la omiten avisándolo.
 
-Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
+Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
 
 ---
 

@@ -36,7 +36,7 @@
     "fuentes": {
       "type": "string",
       "title": "Fuentes",
-      "description": "Vacío: todas. Para quitar algunas: \"-creg,-anh,-upme,-anla,-sectorial\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo va siempre). Claves: corte, suprema, consejo, dian, suin, senado, diario, creg, anh, upme, anla, sectorial. Una fuente quitada no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
+      "description": "Vacío: todas. Para quitar algunas: \"-creg,-anh,-upme,-anla,-sectorial\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo va siempre). Claves: corte, suprema, consejo, sic_relatoria, dian, suin, senado, diario, creg, anh, upme, anla, sectorial. sic_relatoria son los fallos jurisdiccionales de la SIC; sus resoluciones son el regulador sectorial «sic». Una fuente quitada no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
       "required": false,
       "default": ""
     }
