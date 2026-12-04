@@ -174,7 +174,7 @@ async function deSic(pedido: string): Promise<Destino> {
   }
 }
 
-const recordar = (clave: string, prov: Cargada): Cargada => conservar(guardadas, clave, prov, MAXIMO)
+const recordar = (clave: string, prov: Cargada): Cargada => conservar(guardadas, clave, prov, { entradas: MAXIMO })
 
 async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<Destino> {
   const previa = guardadas.get(clave)

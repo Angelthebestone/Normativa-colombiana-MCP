@@ -61,5 +61,5 @@ export async function cargarNorma(ref: Ref, hallazgo: Hallazgo | undefined): Pro
   const clave = refATexto(ref)
   const previa = guardadas.get(clave) ?? (await descargar(ref, hallazgo?.identidad))
   const estado = hallazgo?.estado === undefined ? previa.estado : aplanar(hallazgo.estado)
-  return conservar(guardadas, clave, { ...previa, estado }, MAXIMO)
+  return conservar(guardadas, clave, { ...previa, estado }, { entradas: MAXIMO })
 }

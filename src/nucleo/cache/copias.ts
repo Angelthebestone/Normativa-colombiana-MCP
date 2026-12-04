@@ -1,7 +1,7 @@
 // Medido el 2026-09-24: el Gestor no publica ETag/Last-Modified y el ETag de IIS cambia por nodo en la Corte.
 
 import type { Disco } from './disco.ts'
-import { conservar } from './memoria.ts'
+import { conservar, type Tope } from './memoria.ts'
 import type { Copia } from './tipos.ts'
 
 type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
@@ -20,8 +20,17 @@ export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType
   return esDocumento ? 'documento' : 'busqueda'
 }
 
-// Sin tope crece sin límite: una norma del Gestor pasa de 900 KB.
+// Medido el 2026-12-04: 33 entradas retenían 17,19 MB y cuatro cuerpos 13,4 MB; con solo el tope de
+// entradas, 64 cuerpos del caso malo pasan de 32 MB. V8 guarda en dos bytes los caracteres fuera de
+// Latin-1, así que 4 M de caracteres son ≈8 MB de heap.
 const MAX_COPIAS = 64
+const MAXIMO_CARACTERES = 4_000_000
+// Lo desalojado sigue en disco si hay CACHE_DIR, así que no sube el ritmo de peticiones; con
+// CACHE_DIR=off solo se pierde la copia en memoria y ese cuerpo se vuelve a pedir.
+const TOPE: Tope<Copia> = {
+  entradas: MAX_COPIAS,
+  porPeso: { maximo: MAXIMO_CARACTERES, medir: (c) => c.cuerpo.length },
+}
 
 // Medido el 2026-09-24: If-Modified-Since va primero (Supersalud da 304) porque con If-None-Match ignora fecha (RFC 9110 §13.1.3).
 export function cabecerasCondicionales(copia: Copia): Record<string, string> {
@@ -36,12 +45,12 @@ export function crearCopias(disco: Disco) {
   const copias = new Map<string, Copia>()
 
   const ponerEnMemoria = (clave: string, copia: Copia): void => {
-    conservar(copias, clave, copia, MAX_COPIAS)
+    conservar(copias, clave, copia, TOPE)
   }
 
   function obtenerCopia(clave: string): Copia | null {
     const enMemoria = copias.get(clave)
-    if (enMemoria) return enMemoria
+    if (enMemoria) return conservar(copias, clave, enMemoria, TOPE)
     const deDisco = leerDeDisco(clave)
     if (deDisco) ponerEnMemoria(clave, deDisco)
     return deDisco
