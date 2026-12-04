@@ -19,10 +19,8 @@ HANDOFF*.md
 # Encargos a subagentes: prompts de trabajo, no documentación del proyecto.
 ENCARGO-*.md
 
-# datos/ SÍ se versiona: es lo que npm empaqueta, y sin ello un clon limpio no
-# pasa las pruebas (se comprobó: dos e2e fallan). Además el índice de SUIN
-# cuesta 45 min de peticiones a un servicio público; regenerarlo en cada clon
-# no tiene sentido.
+# Sondas desechables contra los portales y el bundle: lo que se repite va a scripts/.
+.sonda/
 
 # Configuración local de command-code
 .commandcode/
@@ -31,10 +29,8 @@ CLAUDE.md
 # openspec/ SÍ se versiona desde v1.11.0: los specs main y el archive de changes
 # son parte de la documentación del proyecto.
 graphify-out/
-GOAL.md
-IDEAS_V2_ADICIONALES.md
 CALIDAD_HERRAMIENTAS_GLAMA.md
-.medidas/  
+.medidas/
 command-code-session-6a9ce306.jsonl
 command-code-session-6a9ce306.md
 
