@@ -1,0 +1,18 @@
+Lista de normas.
+El Gestor clasifica 9 normas en 4 temas y subtemas para «teletrabajo».
+La misma consulta clasifica además 4 providencias y 44 conceptos; aquí solo se listan las normas.
+Se filtró en local por tipo «ley»: quedan 3.
+Se muestran las 3.
+
+PROVISIóN - ENCARGO › Teletrabajo
+- Ley 2191 de 2022 Nivel Nacional
+  ref: gestor:177586
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=177586
+- Ley 1562 de 2012 Nivel Nacional
+  ref: gestor:48365
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48365
+- Ley 1221 de 2008 Nivel Nacional
+  ref: gestor:31431
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=31431
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

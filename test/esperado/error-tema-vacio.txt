@@ -1,0 +1,2 @@
+isError
+«tema» necesita un tema o subtema del Gestor, por ejemplo tema="teletrabajo"; sin él el portal devolvería su clasificación entera.

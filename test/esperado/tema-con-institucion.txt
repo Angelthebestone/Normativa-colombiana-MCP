@@ -1,0 +1,18 @@
+Lista de normas.
+«mintrabajo» no clasifica por tema: se buscó «teletrabajo» como palabras.
+
+Fuente: Gestor Normativo de Función Pública
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+
+- Decreto 1227 de 2022
+  Modifica los artículos 2.2.1.5.3, 2.2.1.5.5, 2.2.1.5.8 Y 2.2.1.5.9, y adiciona los artículos 2.2.1.5.15 al 2.2.1.5.25 al Decreto 1072 de 2015, relacionados con el Teletrabajo.
+  ref: gestor:190935
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=190935
+- Resolución 3192 de 2022
+  Reglamenta los plazos y la metodología para la elaboración de la política pública de fomento e implementación del Teletrabajo de que trata la Ley 1221 de 2008.
+  ref: gestor:193431
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=193431
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

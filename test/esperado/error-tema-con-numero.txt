@@ -1,0 +1,2 @@
+isError
+«tema» solo lista la clasificación temática del Gestor y no identifica una norma. Para leerla, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"; para buscar por texto libre dentro de ese tema, palabras="teletrabajo".

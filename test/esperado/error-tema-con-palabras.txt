@@ -1,0 +1,2 @@
+isError
+«tema» y «palabras» listan de dos formas distintas: «tema» usa la clasificación oficial del Gestor y «palabras», el buscador de los portales. Usa una sola: quita palabras para listar el tema, o quita tema para buscar por texto libre, por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución".
