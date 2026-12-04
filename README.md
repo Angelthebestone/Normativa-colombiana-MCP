@@ -175,7 +175,7 @@ Al conectarse, el servidor entrega **9 herramientas**, **5 prompts** y sus **ins
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
 | `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `id`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema`, `consejo_estado` o `sic` por bloques enteros sin cortar párrafos |
 
-Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
+Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
 ### Cómo busca y lee normas
 
