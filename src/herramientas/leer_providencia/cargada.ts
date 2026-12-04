@@ -1,18 +1,21 @@
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import * as suprema from '../../fuentes/jurisprudencia/cortesuprema.ts'
+import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
 import { parsearCita, rutaDeSentencia } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
-import { ENCABEZADO_PROVIDENCIA, ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
+import { ENCABEZADO_PROVIDENCIA, mapaDeSecciones, ROTULO_SECCION, type Tramo } from '../../nucleo/parse/secciones.ts'
 import type { Resueltas } from './esquema.ts'
 
 export type Cargada = {
   readonly cabecera: ReadonlyArray<string>
   readonly texto: string
   readonly encabezado: string
+  // Partes ya delimitadas cuando la relatoría sirve el documento en varios archivos.
+  readonly tramos?: ReadonlyArray<Tramo>
 }
 
 export type Destino = { readonly clase: 'cargada'; readonly prov: Cargada } | { readonly clase: 'respuesta'; readonly texto: string }
@@ -23,10 +26,12 @@ const guardadas = new Map<string, Cargada>()
 
 const TEXTO_MINIMO = 200
 
-const FUENTE: Record<Resueltas['corte'], string> = {
+// `null` en la SIC: su relatoría no tiene interruptor en FUENTES, así que no hay fuente que comprobar.
+const FUENTE: Record<Resueltas['corte'], string | null> = {
   constitucional: 'corte',
   suprema: 'suprema',
   consejo_estado: 'consejo',
+  sic: null,
 }
 
 const respuesta = (texto: string): Destino => ({ clase: 'respuesta', texto })
@@ -111,6 +116,64 @@ async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Pr
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
 }
 
+const SEPARADOR_ARCHIVOS = '\n\n'
+
+// Cada archivo se rotula con su nombre: sin eso, dos escritos distintos se leen como uno solo.
+function partesPorArchivo(archivos: ReadonlyArray<sic.ArchivoSic>): { texto: string; tramos: Tramo[] } {
+  const tramos: Tramo[] = []
+  let desplazamiento = 0
+  for (const archivo of archivos) {
+    for (const tramo of mapaDeSecciones(archivo.texto, ENCABEZADO_PROVIDENCIA)) {
+      tramos.push({
+        ...tramo,
+        etiqueta: `${archivo.nombre} · ${tramo.etiqueta}`,
+        desde: tramo.desde + desplazamiento,
+        hasta: tramo.hasta + desplazamiento,
+      })
+    }
+    desplazamiento += archivo.texto.length + SEPARADOR_ARCHIVOS.length
+  }
+  return { texto: archivos.map((a) => a.texto).join(SEPARADOR_ARCHIVOS), tramos }
+}
+
+async function deSic(pedido: string): Promise<Destino> {
+  let doc: sic.TextoSic
+  try {
+    doc = await sic.leerPorId(pedido)
+  } catch (e) {
+    if (e instanceof sic.NoExisteProvidenciaSic) return respuesta(e.message)
+    throw e
+  }
+  const url = sic.enlaceVisor(doc.id)
+  const cabecera = [
+    'Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales',
+    `${doc.tipoProvidencia} del ${doc.fecha}, expediente ${doc.expediente}`,
+    'Fuente: relatoría de la SIC',
+    `Visor: ${url}`,
+  ]
+  const conTexto = doc.archivos.filter((a) => a.texto.trim())
+  if (!conTexto.length) {
+    return respuesta(
+      `${cabecera.join('\n')}\n\nLa relatoría no publica el texto de esta providencia: ábrela en el visor ${url}. ` +
+        'Que aquí no haya texto NO significa que la providencia no diga nada.',
+    )
+  }
+  const mudos = doc.archivos.length - conTexto.length
+  const partes = conTexto.length > 1 ? partesPorArchivo(conTexto) : { texto: conTexto[0]?.texto ?? '', tramos: undefined }
+  return {
+    clase: 'cargada',
+    prov: {
+      cabecera:
+        mudos > 0
+          ? [...cabecera, `La relatoría no publica el texto de ${mudos} de los ${doc.archivos.length} archivos.`]
+          : cabecera,
+      texto: partes.texto,
+      encabezado: ENCABEZADO_PROVIDENCIA,
+      ...(partes.tramos ? { tramos: partes.tramos } : {}),
+    },
+  }
+}
+
 const recordar = (clave: string, prov: Cargada): Cargada => conservar(guardadas, clave, prov, MAXIMO)
 
 async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<Destino> {
@@ -124,7 +187,7 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
 
 export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
   const fuente = FUENTE[p.corte]
-  if (!activa(fuente)) return respuesta(avisoApagada(fuente))
+  if (fuente !== null && !activa(fuente)) return respuesta(avisoApagada(fuente))
   switch (p.corte) {
     case 'constitucional': {
       const pedido = rutaDeCorte(p)
@@ -134,6 +197,10 @@ export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
       return conCache(`suprema:${p.sala}:${p.ruta}`, () => deSuprema(p))
     case 'consejo_estado':
       return conCache(`consejo:${p.id}`, () => deConsejo(p))
+    case 'sic': {
+      const pedido = p.id.replace(/^sic:/i, '')
+      return conCache(`sic:${pedido}`, () => deSic(pedido))
+    }
     default: {
       const olvidada: never = p
       throw new Error(`No hay lector para la corte ${JSON.stringify(olvidada)}`)

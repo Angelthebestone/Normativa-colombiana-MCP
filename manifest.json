@@ -63,6 +63,10 @@
       "description": "Providencias tituladas del Consejo de Estado, el supremo de lo contencioso administrativo (nulidad y restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de Consulta)."
     },
     {
+      "name": "buscar_jurisprudencia_sic",
+      "description": "Providencias de la relatoría de la SIC en su sede jurisdiccional: los fallos que dicta como juez en protección al consumidor, competencia desleal y propiedad industrial."
+    },
+    {
       "name": "linea_jurisprudencial",
       "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para leer_providencia y el enlace."
     },
@@ -72,7 +76,7 @@
     },
     {
       "name": "leer_providencia",
-      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad."
+      "description": "Lee una providencia de una de las tres altas cortes o de la relatoría jurisdiccional de la SIC, por partes enteras: nunca corta un párrafo a la mitad."
     }
   ],
   "prompts": [

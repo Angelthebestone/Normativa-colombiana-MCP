@@ -124,7 +124,7 @@ function porSeccion(bloques: ReadonlyArray<BloqueDeProvidencia>, v: Vista): stri
 }
 
 export function vista(c: Cargada, v: Vista): string {
-  const mapa = mapaDeSecciones(c.texto, c.encabezado)
+  const mapa = c.tramos ?? mapaDeSecciones(c.texto, c.encabezado)
   const bloques = bloquesDe(c.texto, mapa)
   const cabecera = [c.cabecera.join('\n'), estructura(mapa)].join('\n')
   const cuerpo = v.buscar

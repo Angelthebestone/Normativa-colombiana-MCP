@@ -14,7 +14,7 @@
 - **Buscar leyes, decretos, resoluciones, circulares, acuerdos y conceptos** por número, año e institución, o por palabras en resúmenes y epígrafes.
 - **Leer una norma completa o por artículos**, buscar dentro de su articulado, consultar sus considerandos o revisar las reformas anotadas en el Gestor Normativo.
 - **Consultar el estado que publican las fuentes oficiales.** Traslada las marcas de derogatoria o modificación del texto y el estado que publica SUIN-Juriscol o la compilación correspondiente, sin afirmar vigencia por su cuenta.
-- **Encontrar y leer jurisprudencia** de las tres altas cortes: Corte Constitucional (sentencias, autos y quién cita una sentencia), Corte Suprema de Justicia (salas de Tutelas, Civil, Laboral y Penal) y Consejo de Estado (búsqueda por texto o por radicado de 23 dígitos).
+- **Encontrar y leer jurisprudencia** de las tres altas cortes: Corte Constitucional (sentencias, autos y quién cita una sentencia), Corte Suprema de Justicia (salas de Tutelas, Civil, Laboral y Penal) y Consejo de Estado (búsqueda por texto o por radicado de 23 dígitos). También la de la SIC en su sede jurisdiccional: protección al consumidor, competencia desleal y propiedad industrial.
 - **Leer los códigos por su nombre**: Código Civil (desde la Secretaría del Senado), Código de Comercio, Código Penal, Código Sustantivo del Trabajo, Código General del Proceso, CPACA y Estatuto Tributario.
 - **Ver en qué Diario Oficial se publicó una norma** y qué diarios salieron entre dos fechas.
 
@@ -27,6 +27,7 @@ El servidor consulta portales públicos del Estado colombiano:
 - **SUIN-Juriscol** (Ministerio de Justicia): normas, reglamentos técnicos y estado de vigencia publicado en ficha.
 - **Corte Suprema de Justicia**: providencias de las salas de Tutelas, Civil, Laboral y Penal, con las normas que citan.
 - **Consejo de Estado** (SAMAI): providencias tituladas de lo contencioso administrativo, con problema jurídico, respuesta y acceso directo por radicado de 23 dígitos.
+- **Relatoría de la SIC** (sede jurisdiccional): los fallos que la Superintendencia dicta como juez en protección al consumidor, competencia desleal y propiedad industrial (1.820 providencias, 2009–2026). Sus resoluciones y actos administrativos van por los normogramas.
 - **Diario Oficial** (Imprenta Nacional) y **Secretaría del Senado** (Código Civil artículo por artículo).
 - **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, MinAgricultura, ICA, ANM, ANT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
 
@@ -160,7 +161,7 @@ Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
+Al conectarse, el servidor entrega **9 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |
@@ -169,9 +170,10 @@ Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **ins
 | `buscar_jurisprudencia` | `termino` (obligatorio), `desde`, `hasta`, `tipos`, `limite` | Busca sentencias y autos en la relatoría de la Corte Constitucional (`tipos`: `C`, `T`, `SU`, `A` o `tutela`, `constitucionalidad`, `unificacion`, `auto`) |
 | `buscar_jurisprudencia_suprema` | `texto` (obligatorio), `sala`, `anio`, `magistrado`, `exacto`, `desde`, `limite` | Busca providencias en la Corte Suprema por `sala` (`Tutelas`, `Civil`, `Laboral`, `Penal`) y devuelve las normas que cita y su `ruta` |
 | `buscar_jurisprudencia_consejo_estado` | `texto`, `radicado`, `exacto`, `pagina`, `limite` | Busca providencias tituladas del Consejo de Estado en SAMAI por `texto` o directo por `radicado` de 23 dígitos |
+| `buscar_jurisprudencia_sic` | `texto`, `tipo_proceso`, `tipo_providencia`, `desde`, `hasta`, `limite`, `pagina` | Busca los fallos jurisdiccionales de la SIC (protección al consumidor, competencia desleal y propiedad industrial) y devuelve la `ref` con la que leerlos |
 | `linea_jurisprudencial` | `sentencia` (obligatorio), `limite` | Lista las providencias que la relatoría de la Corte Constitucional registra como citantes de una sentencia |
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
-| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `id`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema` o `consejo_estado` por bloques enteros sin cortar párrafos |
+| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `id`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema`, `consejo_estado` o `sic` por bloques enteros sin cortar párrafos |
 
 Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
@@ -233,9 +235,11 @@ Instala el servidor ([Instalación](#instalación)) y pregunta por la norma con 
 
 `leer_norma` traslada las marcas del texto oficial y el estado que publica la ficha de SUIN-Juriscol («Vigente», «Derogado», «Vigencia en Estudio»...) con su enlace. También avisa «AÚN NO RIGE» o «PARTE DE ESTA NORMA AÚN NO RIGE» cuando la cláusula de entrada en vigor fija una fecha futura respecto al día de Bogotá. El servidor nunca afirma por su cuenta que una norma esté vigente: si no consta o SUIN no responde, lo declara.
 
-### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema y el Consejo de Estado?
+### ¿Puedo buscar jurisprudencia de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC?
 
-Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema` y `buscar_jurisprudencia_consejo_estado` (esta última también con `radicado`). `leer_providencia` entrega el texto por bloques sin cortar párrafos, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+Sí. `buscar_jurisprudencia`, `buscar_jurisprudencia_suprema`, `buscar_jurisprudencia_consejo_estado` (esta última también con `radicado`) y `buscar_jurisprudencia_sic`. `leer_providencia` entrega el texto por bloques sin cortar párrafos, y `linea_jurisprudencial` lista las providencias que citan una sentencia de la Corte Constitucional.
+
+La SIC tiene dos caras y no se mezclan: `buscar_jurisprudencia_sic` trae los fallos que dicta como juez (protección al consumidor, competencia desleal y propiedad industrial) y `buscar_normas` con `institucion: "sic"` trae sus resoluciones y actos administrativos.
 
 ### ¿Con qué asistentes y editores funciona?
 
@@ -290,7 +294,7 @@ Estructura del repositorio:
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `src/index.ts` | Registro de las 8 herramientas y 5 prompts MCP |
+| `src/index.ts` | Registro de las 9 herramientas y 5 prompts MCP |
 | `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
 | `src/servidor/` | `instrucciones.ts` (texto de `initialize`) y `prompts.ts` |
 | `src/herramientas/` | Un fichero por herramienta, `anotaciones.ts` y subcarpetas `leer_norma/` y `leer_providencia/` |
@@ -298,7 +302,7 @@ Estructura del repositorio:
 | `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
 | `src/fuentes/suin/` | Adaptador de SUIN-Juriscol (búsqueda, ficha y documento) |
 | `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
-| `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `cortesuprema.ts` y `consejoestado/` (SAMAI) |
+| `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `cortesuprema.ts`, `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
 | `src/fuentes/sectorial/` | Motores (`listado.ts`, `normograma.ts`, `mintrabajo.ts`, `mintransporte.ts`, `superfinanciera.ts`), `registro.ts` y definiciones en `tabla/` |
 | `src/fuentes/` | Adaptadores directos (`creg.ts`, `anh.ts`, `upme.ts`, `anla.ts`, `normograma.ts`, `senado.ts`, `sectorial.ts`) |
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA y grabación |

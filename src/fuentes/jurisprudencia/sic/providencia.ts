@@ -18,7 +18,8 @@ export type TipoProvidencia = (typeof TIPOS_PROVIDENCIA)[number]
 export type TemaSic = {
   readonly categoria: string
   readonly descriptor: string
-  readonly restrictor: string
+  // Medido el 2026-12-04: 69 de 1.820 providencias traen alguna entrada con restrictor.nombre vacío; la clave nunca falta.
+  readonly restrictor: string | null
 }
 
 export type ProvidenciaSic = {
@@ -31,8 +32,11 @@ export type ProvidenciaSic = {
   readonly url: string
 }
 
+// Lo que identifica una providencia en cualquier respuesta; el tesauro y los archivos solo vienen si se piden.
+type IdentidadSic = Pick<ProvidenciaSic, 'id' | 'tipoProceso' | 'tipoProvidencia' | 'fecha' | 'expediente'>
+
 export type ArchivoSic = { readonly nombre: string; readonly texto: string }
-export type TextoSic = { readonly id: string; readonly archivos: readonly ArchivoSic[] }
+export type TextoSic = IdentidadSic & { readonly archivos: readonly ArchivoSic[] }
 
 const esTipoProceso = (valor: unknown): valor is TipoProceso => TIPOS_PROCESO.some((tipo) => tipo === valor)
 const esTipoProvidencia = (valor: unknown): valor is TipoProvidencia =>
@@ -80,7 +84,7 @@ function temaDe(entrada: unknown): TemaSic {
   return {
     categoria: nombreDe(tema['categoria'], 'tesauro[].categoria.nombre'),
     descriptor: nombreDe(tema['descriptor'], 'tesauro[].descriptor.nombre'),
-    restrictor: nombreDe(tema['restrictor'], 'tesauro[].restrictor.nombre'),
+    restrictor: textoOpcional(objetoDe(tema['restrictor'], 'tesauro[].restrictor')['nombre']),
   }
 }
 
@@ -91,7 +95,7 @@ function temasDe(valor: unknown): readonly TemaSic[] {
   const temas: TemaSic[] = []
   for (const entrada of valor) {
     const tema = temaDe(entrada)
-    const clave = `${tema.categoria}\u0000${tema.descriptor}\u0000${tema.restrictor}`
+    const clave = `${tema.categoria}\u0000${tema.descriptor}\u0000${tema.restrictor ?? ''}`
     if (vistos.has(clave)) continue
     vistos.add(clave)
     temas.push(tema)
@@ -99,20 +103,33 @@ function temasDe(valor: unknown): readonly TemaSic[] {
   return temas
 }
 
-export function providenciaDe(hit: unknown): ProvidenciaSic {
+type RegistroSic = {
+  readonly id: string
+  readonly fuente: Record<string, unknown>
+  readonly informacion: Record<string, unknown>
+}
+
+function registroDe(hit: unknown): RegistroSic {
   const registro = objetoDe(hit, 'una coincidencia')
   const id = textoDe(registro['_id'], 'el _id de una providencia')
   const fuente = objetoDe(registro['_source'], 'el _source de una providencia')
   const informacion = objetoDe(fuente['informacion'], 'informacion de una providencia')
+  return { id, fuente, informacion }
+}
+
+function identidadDe({ id, informacion }: RegistroSic): IdentidadSic {
   return {
     id,
     tipoProceso: tipoProcesoDe(informacion['tipo_proceso']),
     tipoProvidencia: tipoProvidenciaDe(informacion['tipo_providencia']),
     fecha: fechaDe(informacion),
     expediente: expedienteDe(informacion),
-    temas: temasDe(fuente['tesauro']),
-    url: enlaceVisor(id),
   }
+}
+
+export function providenciaDe(hit: unknown): ProvidenciaSic {
+  const registro = registroDe(hit)
+  return { ...identidadDe(registro), temas: temasDe(registro.fuente['tesauro']), url: enlaceVisor(registro.id) }
 }
 
 function archivoDe(entrada: unknown): ArchivoSic {
@@ -124,10 +141,8 @@ function archivoDe(entrada: unknown): ArchivoSic {
 }
 
 export function textoDeHit(hit: unknown): TextoSic {
-  const registro = objetoDe(hit, 'una coincidencia')
-  const id = textoDe(registro['_id'], 'el _id de una providencia')
-  const fuente = objetoDe(registro['_source'], 'el _source de una providencia')
-  const archivos = fuente['archivos']
+  const registro = registroDe(hit)
+  const archivos = registro.fuente['archivos']
   if (!Array.isArray(archivos)) throw new CanarioError('la relatoría de la SIC no trae archivos como lista')
-  return { id, archivos: archivos.map(archivoDe) }
+  return { ...identidadDe(registro), archivos: archivos.map(archivoDe) }
 }

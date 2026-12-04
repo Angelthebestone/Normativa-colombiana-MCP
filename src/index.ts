@@ -12,6 +12,7 @@ import * as leerNorma from './herramientas/leer_norma.ts'
 import * as buscarJurisprudencia from './herramientas/buscar_jurisprudencia.ts'
 import * as buscarJurisprudenciaSuprema from './herramientas/buscar_jurisprudencia_suprema.ts'
 import * as buscarJurisprudenciaConsejoEstado from './herramientas/buscar_jurisprudencia_consejo_estado.ts'
+import * as buscarJurisprudenciaSic from './herramientas/buscar_jurisprudencia_sic.ts'
 import * as leerProvidencia from './herramientas/leer_providencia.ts'
 import { redResumen, VERSION } from './nucleo/http.ts'
 import { avisoVersion, iniciarAvisoVersion } from './nucleo/actualizacion.ts'
@@ -85,6 +86,7 @@ registrarHerramienta('leer_norma', leerNorma)
 registrarHerramienta('buscar_jurisprudencia', buscarJurisprudencia)
 registrarHerramienta('buscar_jurisprudencia_suprema', buscarJurisprudenciaSuprema)
 registrarHerramienta('buscar_jurisprudencia_consejo_estado', buscarJurisprudenciaConsejoEstado)
+registrarHerramienta('buscar_jurisprudencia_sic', buscarJurisprudenciaSic)
 registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 registrarHerramienta('leer_providencia', leerProvidencia)

@@ -13,6 +13,7 @@ function reanudar(r: Resueltas, desde: number): string {
   }
   if (r.corte === 'suprema') args.push(`ruta="${r.ruta}"`, `sala="${r.sala}"`)
   if (r.corte === 'consejo_estado') args.push(`id="${r.id}"`)
+  if (r.corte === 'sic') args.push(`id="${r.id}"`)
   if (r.seccion && !r.buscar) args.push(`seccion="${r.seccion}"`)
   if (r.buscar) args.push(`buscar="${r.buscar}"`)
   return `leer_providencia con ${args.join(', ')}, desde=${desde}`

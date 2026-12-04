@@ -8,10 +8,11 @@ import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 export const TITULO = 'Leer una providencia'
 
 export const DESCRIPCION =
-  'Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. ' +
-  'CADA CORTE EXIGE LO SUYO: corte="constitucional" necesita cita ("C-337/11", "T-099 de 2024", "SU-214/16") o ' +
-  'la ruta de la relatoría; corte="suprema", ruta y sala, copiadas de buscar_jurisprudencia_suprema; ' +
-  'corte="consejo_estado", el id de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la ' +
+  'Lee una providencia de una de las tres altas cortes o de la relatoría jurisdiccional de la SIC, por partes ' +
+  'enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte="constitucional" necesita cita ' +
+  '("C-337/11", "T-099 de 2024", "SU-214/16") o la ruta de la relatoría; corte="suprema", ruta y sala, ' +
+  'copiadas de buscar_jurisprudencia_suprema; corte="consejo_estado", el id de buscar_jurisprudencia_consejo_estado; ' +
+  'corte="sic", el id o la ref de buscar_jurisprudencia_sic. seccion acota a una parte de la ' +
   'providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). ' +
   'buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora ' +
   'seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL ' +
@@ -52,7 +53,7 @@ const RUTA = z
   .describe('constitucional y suprema: la ruta de la providencia. En suprema es obligatoria, junto con sala')
 
 export const schema = estricto({
-  corte: z.enum(['constitucional', 'suprema', 'consejo_estado']).describe('De qué corte es la providencia'),
+  corte: z.enum(['constitucional', 'suprema', 'consejo_estado', 'sic']).describe('De qué corporación es la providencia'),
   cita: CITA,
   ruta: RUTA,
   sala: z
@@ -62,7 +63,10 @@ export const schema = estricto({
   id: z
     .string()
     .optional()
-    .describe('consejo_estado: obligatorio. El id que da buscar_jurisprudencia_consejo_estado (<radicado>:<guid>)'),
+    .describe(
+      'consejo_estado: obligatorio, el id de buscar_jurisprudencia_consejo_estado (<radicado>:<guid>). ' +
+        'sic: obligatorio, el id de buscar_jurisprudencia_sic, con o sin el prefijo "sic:"',
+    ),
   ...COMUNES,
 })
 
@@ -76,6 +80,11 @@ export const porCorte = z
       ...COMUNES,
     }),
     estricto({ corte: z.literal('consejo_estado'), id: z.string().min(1).describe('El id del buscador del Consejo'), ...COMUNES }),
+    estricto({
+      corte: z.literal('sic'),
+      id: z.string().min(1).describe('El id o la ref que da buscar_jurisprudencia_sic'),
+      ...COMUNES,
+    }),
   ])
   .superRefine((r, ctx) => {
     if (r.corte === 'constitucional' && !r.cita && !r.ruta) {
