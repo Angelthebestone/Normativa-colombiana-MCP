@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
-import { conAlternativas } from './alternativas.ts'
+import { conAlternativas } from '../jurisprudencia/alternativas.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'

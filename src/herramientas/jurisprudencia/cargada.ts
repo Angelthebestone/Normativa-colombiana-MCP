@@ -8,7 +8,7 @@ import { parsearCita, rutaDeSentencia } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { ENCABEZADO_PROVIDENCIA, mapaDeSecciones, ROTULO_SECCION, type Tramo } from '../../nucleo/parse/secciones.ts'
-import type { Resueltas } from './esquema.ts'
+import type { Resueltas } from '../leer_providencia/esquema.ts'
 
 export type Cargada = {
   readonly cabecera: ReadonlyArray<string>

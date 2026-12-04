@@ -1,7 +1,7 @@
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { cargarProvidencia } from './cargada.ts'
+import { cargarProvidencia } from '../jurisprudencia/cargada.ts'
+import { vista } from '../jurisprudencia/vista.ts'
 import { porCorte, type Parametros, type Resueltas } from './esquema.ts'
-import { vista } from './vista.ts'
 
 export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './esquema.ts'
 
