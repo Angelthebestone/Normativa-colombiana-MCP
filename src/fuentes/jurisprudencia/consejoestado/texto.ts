@@ -1,5 +1,5 @@
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { pedir, pedirBytes } from '../../../nucleo/http.ts'
+import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { enlaceProvidencia } from './enlaces.ts'
 
 export type TextoProvidencia = { texto: string; paginas: number; urlVisor: string; fichero: string }
@@ -12,12 +12,10 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   // La URL del blob suelta en el HTML va sin firma (409 PublicAccessNotPermitted); la firmada viene en init.
   const m = r.cuerpo.match(/VerProvidenciaViewer\.init\([^,]+,\s*(\{[\s\S]*?\})\s*\)/)
   if (!m) return null
-  let cfg: { url?: string; filename?: string; forceZip?: boolean }
-  try {
-    cfg = JSON.parse(m[1]!.replace(/\\u0026/g, '&')) as typeof cfg
-  } catch {
-    throw new CanarioError('el visor de SAMAI cambió el formato de su configuración')
-  }
+  const cfg = jsonDe<{ url?: string; filename?: string; forceZip?: boolean }>(
+    m[1]!.replace(/\\u0026/g, '&'),
+    'la configuración del visor de SAMAI',
+  )
   if (!cfg.url) return null
 
   const fichero = cfg.filename ?? ''

@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio/slim'
-import { CanarioError } from '../nucleo/parse/errores.ts'
+import { listaJson } from '../nucleo/parse/json.ts'
 import { colapsarEspacios, sinTildes } from '../nucleo/parse/texto.ts'
 import { pedir, type Respuesta } from '../nucleo/http.ts'
 
@@ -76,13 +76,7 @@ export async function buscar(
   if (r.status === 400) return { total: 0, paginas: 0, items: [] }
   if (r.status !== 200) throw new Error(`El portal de la UPME respondió ${r.status}.`)
 
-  let crudos: Cruda[]
-  try {
-    crudos = JSON.parse(r.cuerpo) as Cruda[]
-  } catch {
-    throw new CanarioError('la respuesta de wp-json de la UPME no es JSON')
-  }
-  if (!Array.isArray(crudos)) throw new CanarioError('wp-json de la UPME no devolvió una lista de documentos')
+  const crudos = listaJson<Cruda>(r.cuerpo, 'la respuesta de wp-json de la UPME')
 
   const items = crudos.map((c) => {
     const titulo = limpiar(c.title?.rendered ?? '')

@@ -1,4 +1,5 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { jsonDe } from '../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios as plano } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -101,11 +102,6 @@ export async function documento(id: string): Promise<DocumentoSuin | null> {
   const r = await pedir(`${DOCUMENTOS}${id}`, 60_000, 'application/json')
   if (r.status === 204 || (r.status === 200 && !r.cuerpo.trim())) return null
   if (r.status !== 200) throw new Error(`SUIN-Juriscol respondió ${r.status} al pedir el documento ${id}.`)
-  let json: RespuestaDocumento
-  try {
-    json = JSON.parse(r.cuerpo) as RespuestaDocumento
-  } catch {
-    throw new CanarioError('el documento de SUIN no llegó como JSON')
-  }
+  const json = jsonDe<RespuestaDocumento>(r.cuerpo, 'el documento de SUIN')
   return documentoDe(json, id)
 }

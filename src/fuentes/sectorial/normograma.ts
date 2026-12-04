@@ -1,4 +1,4 @@
-import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { listaJson } from '../../nucleo/parse/json.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import { regulador, type Adaptador, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
@@ -55,13 +55,7 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
     const cuerpo = r.cuerpo.trim()
     if (cuerpo === SIN_RESULTADOS) return { items: [], total: 0, url }
 
-    let datos: Hit[]
-    try {
-      datos = JSON.parse(cuerpo) as Hit[]
-    } catch {
-      throw new CanarioError(`el buscador del normograma del ${cfg.nombre} no devolvió JSON ni el aviso de "sin resultados"`)
-    }
-    if (!Array.isArray(datos)) throw new CanarioError(`el buscador del normograma del ${cfg.nombre} devolvió JSON que no es una lista`)
+    const datos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${cfg.nombre}`)
 
     const todos = datos.map((h) => ({
       tipo: h.tipo?.trim() || 'Sin clasificar',

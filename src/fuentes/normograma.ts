@@ -1,4 +1,5 @@
 import { CanarioError } from '../nucleo/parse/errores.ts'
+import { listaJson } from '../nucleo/parse/json.ts'
 import { pedir } from '../nucleo/http.ts'
 
 // prueba-dian porque producción da 404/500; el cert no cubre www.normograma.info.
@@ -82,14 +83,7 @@ export async function buscar(
     return { total: 0, items: [], caducada: Boolean(vencida) }
   }
 
-  let j: unknown
-  try {
-    j = JSON.parse(r.cuerpo)
-  } catch {
-    throw new CanarioError('el buscador de la DIAN no devolvió JSON')
-  }
-  if (!Array.isArray(j)) throw new CanarioError('la respuesta del buscador de la DIAN no es una lista')
-  const items = j as Crudo[]
+  const items = listaJson<Crudo>(r.cuerpo, 'la respuesta del buscador de la DIAN')
   if (items.length && !(items[0]?.nombre && items[0]?.link)) {
     throw new CanarioError('los resultados de la DIAN ya no traen nombre y link')
   }
