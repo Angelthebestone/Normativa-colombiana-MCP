@@ -1,6 +1,6 @@
 import { esStopword } from '../../../nucleo/stopwords.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { BUSCADOR, aProvidencia, pedirJson, type HitES } from './relatoria.ts'
+import { BUSCADOR, aProvidencia, pedirJson } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
 // El backend rompe «flexible» con varias palabras; reintenta por palabras de menor a mayor frecuencia.
@@ -78,11 +78,4 @@ export async function buscar(opts: {
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov)
   const todas = quiere ? r.items.filter((x) => quiere.has(prefijo(x))) : r.items
   return { total: r.total, items: todas.slice(0, limite), ...(r.nucleo !== undefined ? { nucleo: r.nucleo } : {}) }
-}
-
-export async function ultimas(cantidad = 10): Promise<Providencia[]> {
-  const n = Math.min(Math.max(cantidad, 1), 50)
-  const { json } = await pedirJson(`${BUSCADOR}?accion=ver_modal_ultimas_providencias&cantidad=${n}&tipo=json`)
-  const lista: HitES[] = Array.isArray(json) ? json : (json?.data?.hits?.hits ?? json?.hits?.hits ?? [])
-  return lista.map(aProvidencia)
 }

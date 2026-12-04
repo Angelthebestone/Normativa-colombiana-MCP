@@ -30,7 +30,7 @@ type FuenteES = {
   prov_expediente?: string
   rutahtml?: string
 }
-export type HitES = { _id?: string; _source?: FuenteES }
+type HitES = { _id?: string; _source?: FuenteES }
 type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
 type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
 

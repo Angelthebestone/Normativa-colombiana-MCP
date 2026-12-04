@@ -53,9 +53,3 @@ export async function verificar(sentencia: string): Promise<VerificacionSentenci
     return { estado: 'no-medido', sondeos, motivo: (e as Error).message }
   }
 }
-
-export async function porSentencia(sentencia: string): Promise<Providencia | null> {
-  const r = await verificar(sentencia)
-  if (r.estado === 'no-medido') throw new Error(r.motivo)
-  return r.providencia ?? null
-}
