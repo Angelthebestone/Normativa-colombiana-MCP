@@ -49,15 +49,13 @@ export type Adaptador = {
   soportaTexto: boolean
   /** true si el portal publica una señal de vigencia comprobable. */
   soportaVigencia: boolean
-  /** Nombre del test de test/smoke.ts que cubre esta fuente. */
-  pruebasMinimas: string
   /** Qué NO cubre esta fuente: se emite SIEMPRE para que un vacío no se lea como inexistencia. */
   advertencia: string
   buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial>
 }
 
 /** Lo que una fila de la tabla aporta de suyo: el resto lo pone `regulador()`. */
-export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'soportaTexto' | 'soportaVigencia' | 'pruebasMinimas' | 'buscar'>
+export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'soportaTexto' | 'soportaVigencia' | 'buscar'>
 
 /** Los quince reguladores sectoriales publican PDF y no declaran vigencia: la fila que sí pueda lo sobreescribe. */
 export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => ({
@@ -65,7 +63,6 @@ export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] 
   dominioPermitido: origenDe(f.id, f.portal),
   soportaTexto: false,
   soportaVigencia: false,
-  pruebasMinimas: 'todo regulador sectorial declara qué NO cubre',
 })
 
 /** Derivado del portal para que la ficha publicada y el dominio que exige `exigirOrigen()` no puedan discrepar. */
@@ -82,9 +79,6 @@ const REGISTRO = new Map<string, Adaptador>()
 function validar(a: Adaptador): void {
   if (!a.tiposDocumento.length) {
     throw new Error(`El adaptador "${a.id}" no declara ningún tipoDocumento.`)
-  }
-  if (!a.pruebasMinimas.trim()) {
-    throw new Error(`El adaptador "${a.id}" no declara su prueba mínima (pruebasMinimas).`)
   }
   if (!a.advertencia.trim()) {
     throw new Error(`El adaptador "${a.id}" no declara qué NO cubre (advertencia): un vacío se leería como inexistencia.`)
