@@ -2,7 +2,7 @@
 import { z } from 'zod'
 
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
-import { estricto } from '../../nucleo/normalizar.ts'
+import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 
 export const TITULO = 'Leer una providencia'

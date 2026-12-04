@@ -1,8 +1,8 @@
 // En secuencia, no en paralelo, para no gastar peticiones innecesarias.
-import { activa, avisoApagada } from '../../nucleo/alcance.ts'
-import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
-import { esDeLaConsulta } from '../../nucleo/identidad.ts'
-import { institucionDe, INSTITUCIONES } from '../../nucleo/instituciones.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { esDeLaConsulta } from '../../nucleo/norma/identidad.ts'
+import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION } from './registro.ts'
 import type { Busqueda, FuenteNorma } from './tipos.ts'

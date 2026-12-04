@@ -1,8 +1,8 @@
 // Medido el 2026-09-28: la ficha pide accion=ver_modal_detalle_providencia; el buscador completo falla (2 vs 12 en C-337/11).
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
-import { alcance } from '../../nucleo/alcance.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
+import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 
 // Medido en C-055/22: el portal topa citaciones en 100.

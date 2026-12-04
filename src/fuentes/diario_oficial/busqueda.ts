@@ -1,4 +1,4 @@
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 import { leerFormulario, viewStateDe } from './formulario.ts'
 import { BASE, MAXIMO, POR_PAGINA, TIPOS, type Opciones, type Resultado } from './portal.ts'
 import { leerPagina, leerParcial } from './tabla.ts'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
 import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../../fuentes/diario_oficial/index.ts'
 import { fechaBogota } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'

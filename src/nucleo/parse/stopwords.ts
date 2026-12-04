@@ -1,4 +1,4 @@
-import { sinTildes } from './parse/texto.ts'
+import { sinTildes } from './texto.ts'
 
 const STOPWORDS_ES: ReadonlySet<string> = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',

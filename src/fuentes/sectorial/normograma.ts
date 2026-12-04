@@ -1,8 +1,8 @@
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { listaJson } from '../../nucleo/parse/json.ts'
-import { filtrarPorTipo } from '../../nucleo/identidad.ts'
+import { filtrarPorTipo } from '../../nucleo/norma/identidad.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 import { regulador, type ActoSectorial, type Adaptador, type ModoLectura, type OpcionesSectorial, type ResultadoSectorial } from './adaptador.ts'
 import { enPaginas, recorteDe } from './listado.ts'
 

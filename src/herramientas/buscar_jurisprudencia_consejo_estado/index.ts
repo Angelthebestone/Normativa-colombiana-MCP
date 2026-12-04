@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
-import { alcance } from '../../nucleo/alcance.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
+import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
-import { vacio } from '../../nucleo/vacio.ts'
+import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 
 

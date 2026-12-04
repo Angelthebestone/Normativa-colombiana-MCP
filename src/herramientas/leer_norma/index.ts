@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { refATexto } from '../../nucleo/consulta.ts'
-import { estricto, numeroDeArticulo } from '../../nucleo/normalizar.ts'
+import { refATexto } from '../../nucleo/norma/consulta.ts'
+import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
 import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
 import { identificacion } from '../buscar_normas/index.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'

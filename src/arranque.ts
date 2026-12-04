@@ -1,5 +1,5 @@
 // Primer import de index.ts: valida FUENTES antes que los módulos que proyectan enums y oculta el bundle en stderr.
-import { leerFuentes } from './nucleo/alcance.ts'
+import { leerFuentes } from './nucleo/respuesta/alcance.ts'
 
 try {
   leerFuentes()

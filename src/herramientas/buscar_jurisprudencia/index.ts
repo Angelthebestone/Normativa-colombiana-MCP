@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
-import { alcance } from '../../nucleo/alcance.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
+import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { conAlternativas } from './alternativas.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
-import { vacio } from '../../nucleo/vacio.ts'
+import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 
 export const TITULO = 'Buscar jurisprudencia de la Corte Constitucional'

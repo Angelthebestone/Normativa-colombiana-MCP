@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { limpiarTermino } from '../../../nucleo/parse/texto.ts'
-import { pedir } from '../../../nucleo/http.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 import { enlaceBusqueda } from './enlaces.ts'
 import { parsear, RAIZ } from './listado.ts'
 import { contienenTodas, type Providencia } from './providencia.ts'

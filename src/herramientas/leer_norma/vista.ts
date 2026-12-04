@@ -1,6 +1,6 @@
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
 import { mencionesDe } from '../../nucleo/citas/menciones.ts'
-import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'
+import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
 import { historial } from '../../nucleo/parse/historial.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import type { Cargada } from './cargada.ts'

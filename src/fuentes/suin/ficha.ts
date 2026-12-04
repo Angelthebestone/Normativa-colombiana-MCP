@@ -1,7 +1,7 @@
-import { TTL_BUSQUEDA_MS } from '../../nucleo/cache.ts'
+import { TTL_BUSQUEDA_MS } from '../../nucleo/cache/index.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
-import { pedirJson } from '../../nucleo/http.ts'
+import { pedirJson } from '../../nucleo/http/index.ts'
 import { COLECCIONES, INDICE, type RespuestaFichas } from './elasticsearch.ts'
 import { claveSuin, enlaceSuin } from './enlace.ts'
 

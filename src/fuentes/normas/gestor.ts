@@ -1,6 +1,6 @@
-import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
+import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { idTipo } from '../../nucleo/citas/index.ts'
-import { identidadDeTitulo, normalizarTipo } from '../../nucleo/identidad.ts'
+import { identidadDeTitulo, normalizarTipo } from '../../nucleo/norma/identidad.ts'
 import { NoExisteError } from '../../nucleo/parse/errores.ts'
 import type { Norma, Resultado } from '../../nucleo/parse/gestor.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'

@@ -1,4 +1,4 @@
-import { poner, obtener, TTL_BUSQUEDA_MS } from '../../../nucleo/cache.ts'
+import { poner, obtener, TTL_BUSQUEDA_MS } from '../../../nucleo/cache/index.ts'
 import { parsearCita } from '../../../nucleo/citas/index.ts'
 import { buscar } from './busqueda.ts'
 import type { Providencia } from './providencia.ts'

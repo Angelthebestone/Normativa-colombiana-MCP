@@ -1,11 +1,11 @@
 import { leerRef } from '../../fuentes/normas/registro.ts'
 import type { Lectura } from '../../fuentes/normas/tipos.ts'
 import * as suin from '../../fuentes/suin/index.ts'
-import { activa, avisoApagada } from '../../nucleo/alcance.ts'
-import { refATexto, type Hallazgo, type Identidad, type Ref } from '../../nucleo/consulta.ts'
-import { segmentar, type Documento } from '../../nucleo/documento.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import { refATexto, type Hallazgo, type Identidad, type Ref } from '../../nucleo/norma/consulta.ts'
+import { segmentar, type Documento } from '../../nucleo/norma/documento.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
-import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/identidad.ts'
+import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 
 export type Cargada = {
   readonly lectura: Lectura

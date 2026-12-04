@@ -1,5 +1,5 @@
-import type { Identidad } from '../consulta.ts'
-import { normalizarNumero } from '../identidad.ts'
+import type { Identidad } from '../norma/consulta.ts'
+import { normalizarNumero } from '../norma/identidad.ts'
 import { parsearCita, type Cita } from './cita.ts'
 
 // Ciñe a tipo+número(+año) para que una sentencia en la misma frase no se trague la cita.

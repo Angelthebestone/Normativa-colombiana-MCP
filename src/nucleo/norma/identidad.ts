@@ -1,6 +1,6 @@
 import type { ConsultaNorma, Hallazgo, Identidad } from './consulta.ts'
 import { institucionDe, nombraInstitucion } from './instituciones.ts'
-import { sinTildes } from './parse/texto.ts'
+import { sinTildes } from '../parse/texto.ts'
 
 export const normalizarTipo = (t: string): string => sinTildes(t).toLowerCase().replace(/\s+/g, ' ').trim()
 

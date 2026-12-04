@@ -1,7 +1,7 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 
 // HTTP plano (medido 2026-09-28): el puerto 443 no abre; el llamador debe declarar que no hay cifrado.
 export const BASE_SENADO = 'http://www.secretariasenado.gov.co/senado/basedoc'

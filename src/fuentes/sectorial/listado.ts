@@ -1,10 +1,10 @@
 import type * as cheerio from 'cheerio/slim'
 
 import { cargar } from '../../nucleo/parse/limpieza.ts'
-import { filtrarPorTipo } from '../../nucleo/identidad.ts'
+import { filtrarPorTipo } from '../../nucleo/norma/identidad.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { claveActo, similitudEpigrafes } from './deduplicar.ts'
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 import type { ActoSectorial, Adaptador, Metadatos, OpcionesSectorial, ResultadoSectorial } from './adaptador.ts'
 import { regulador } from './adaptador.ts'
 

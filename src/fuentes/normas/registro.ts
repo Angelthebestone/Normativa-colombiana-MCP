@@ -1,4 +1,4 @@
-import type { Ref } from '../../nucleo/consulta.ts'
+import type { Ref } from '../../nucleo/norma/consulta.ts'
 import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial/adaptador.ts'
 import { ANH, ANLA, deSectorial, UPME } from './actos.ts'

@@ -1,6 +1,6 @@
-import { codigoCitado } from '../codigos.ts'
-import { institucionDe, PATRON_INSTITUCION } from '../instituciones.ts'
-import { normalizarNumero } from '../identidad.ts'
+import { codigoCitado } from '../norma/codigos.ts'
+import { institucionDe, PATRON_INSTITUCION } from '../norma/instituciones.ts'
+import { normalizarNumero } from '../norma/identidad.ts'
 import { sinTildes } from '../parse/texto.ts'
 
 export type Cita = {

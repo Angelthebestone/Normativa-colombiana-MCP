@@ -1,4 +1,4 @@
-import { ArgumentoInvalidoError } from './parse/errores.ts'
+import { ArgumentoInvalidoError } from '../parse/errores.ts'
 
 export type ConsultaNorma = {
   readonly tipo?: string

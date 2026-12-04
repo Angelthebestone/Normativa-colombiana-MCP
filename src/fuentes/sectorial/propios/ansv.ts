@@ -1,5 +1,5 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { tipoCompatible } from '../../../nucleo/identidad.ts'
+import { tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { esActoDePersonal } from '../actos_personal.ts'

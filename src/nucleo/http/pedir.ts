@@ -5,9 +5,9 @@ import {
   identidadDeNorma,
   ttlDeNorma,
   type Copia,
-} from '../cache.ts'
+} from '../cache/index.ts'
 import type { Copias } from '../cache/copias.ts'
-import { diagnosticarRespuesta, rotuloCopia } from '../portal-roto.ts'
+import { diagnosticarRespuesta, rotuloCopia } from '../respuesta/portal_roto.ts'
 import { fechaBogota } from '../fecha.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'

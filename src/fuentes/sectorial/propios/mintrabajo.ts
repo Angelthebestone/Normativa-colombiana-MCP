@@ -3,10 +3,10 @@ import type { AnyNode } from 'domhandler'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
-import { filtrarPorTipo } from '../../../nucleo/identidad.ts'
+import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { pedir } from '../../../nucleo/http.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/portal-roto.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
 import { enPaginaServida, fusionar, porAnio, porAnioDesc, porTexto, recorteDe, todosLosCampos } from '../listado.ts'
 

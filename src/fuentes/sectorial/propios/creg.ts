@@ -2,7 +2,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { textoAvanceJuridico } from '../../../nucleo/parse/avance_juridico.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { pedir } from '../../../nucleo/http.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 import { anioBogota } from '../../../nucleo/fecha.ts'
 
 const BASE = 'https://gestornormativo.creg.gov.co/gestor/entorno/'

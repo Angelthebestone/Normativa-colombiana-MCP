@@ -1,7 +1,7 @@
 import { enCascada } from '../../fuentes/normas/cascada.ts'
 import { parsearCita, rutaDeSentencia, type Cita } from '../../nucleo/citas/index.ts'
-import { codigoDe, equivalencia, type Codigo } from '../../nucleo/codigos.ts'
-import { refATexto, refDeTexto, type ConsultaNorma, type Hallazgo, type Ref } from '../../nucleo/consulta.ts'
+import { codigoDe, equivalencia, type Codigo } from '../../nucleo/norma/codigos.ts'
+import { refATexto, refDeTexto, type ConsultaNorma, type Hallazgo, type Ref } from '../../nucleo/norma/consulta.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { recorrido } from '../buscar_normas/index.ts'
 

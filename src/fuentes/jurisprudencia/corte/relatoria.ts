@@ -1,4 +1,4 @@
-import { pedir as http } from '../../../nucleo/http.ts'
+import { pedir as http } from '../../../nucleo/http/index.ts'
 import type { Providencia } from './providencia.ts'
 
 export const BASE = 'https://www.corteconstitucional.gov.co/relatoria'

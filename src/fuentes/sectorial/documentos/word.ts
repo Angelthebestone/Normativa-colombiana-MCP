@@ -1,5 +1,5 @@
 import { inflateRaw } from 'node:zlib'
-import { pedirBytes } from '../../../nucleo/http.ts'
+import { pedirBytes } from '../../../nucleo/http/index.ts'
 import { exigirOrigen, type Origen } from '../adaptador.ts'
 
 type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }

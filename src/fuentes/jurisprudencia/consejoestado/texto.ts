@@ -1,4 +1,4 @@
-import { pedir, pedirBytes } from '../../../nucleo/http.ts'
+import { pedir, pedirBytes } from '../../../nucleo/http/index.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { radicadoOMuere } from '../../../nucleo/citas/index.ts'
 import { porRadicado } from './busqueda.ts'

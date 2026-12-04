@@ -1,6 +1,6 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { colapsarEspacios as plano, limpiarTermino } from '../../nucleo/parse/texto.ts'
-import { pedirJson } from '../../nucleo/http.ts'
+import { pedirJson } from '../../nucleo/http/index.ts'
 import { COLECCIONES, INDICE, type Coleccion, type RespuestaFichas } from './elasticsearch.ts'
 import { enlaceSuin } from './enlace.ts'
 

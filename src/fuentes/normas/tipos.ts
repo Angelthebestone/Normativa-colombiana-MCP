@@ -1,5 +1,5 @@
-import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/consulta.ts'
-import { identidadDeTitulo } from '../../nucleo/identidad.ts'
+import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/norma/consulta.ts'
+import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 
 export type Busqueda = {
   readonly hallazgos: ReadonlyArray<Hallazgo>

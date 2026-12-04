@@ -1,5 +1,5 @@
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
-import { esStopword } from '../../nucleo/stopwords.ts'
+import { esStopword } from '../../nucleo/parse/stopwords.ts'
 
 // El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
 export function quitarStopwords(frase: string): { usadas: string; descartadas: string[] } {

@@ -1,6 +1,6 @@
 // Medido el 2026-09-16: SUIN contesta 301 con Location igual a la misma URL.
-import { sinTildes } from './parse/texto.ts'
-import { fechaBogota } from './fecha.ts'
+import { sinTildes } from '../parse/texto.ts'
+import { fechaBogota } from '../fecha.ts'
 
 function numeroDelEpigrafe(epigrafe: string): string[] {
   const normal = sinTildes(epigrafe).toLowerCase()

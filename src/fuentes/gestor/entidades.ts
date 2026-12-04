@@ -1,4 +1,4 @@
-import { institucionDe, normalizarNombre } from '../../nucleo/instituciones.ts'
+import { institucionDe, normalizarNombre } from '../../nucleo/norma/instituciones.ts'
 import { catalogos } from './catalogos.ts'
 
 // El alias de INSTITUCIONES no basta: medido el 2026-12-04 sobre el <select name="entidad1"> de

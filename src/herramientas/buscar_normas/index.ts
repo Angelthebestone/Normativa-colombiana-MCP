@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { enCascada, type Cascada } from '../../fuentes/normas/cascada.ts'
-import { refATexto, type ConsultaNorma, type Hallazgo } from '../../nucleo/consulta.ts'
-import { estricto } from '../../nucleo/normalizar.ts'
+import { refATexto, type ConsultaNorma, type Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 
 export const TITULO = 'Buscar normas'

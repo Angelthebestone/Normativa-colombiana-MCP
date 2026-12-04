@@ -2,7 +2,7 @@ import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios as plano } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 import { LEXIS, enlaceSuin } from './enlace.ts'
 
 const DOCUMENTOS = `${LEXIS}/suin-search/api/documentos/`

@@ -1,5 +1,5 @@
 import { avisoSinTexto, pdfEsEscaneo } from '../../../nucleo/parse/pdf.ts'
-import { pedirBytes } from '../../../nucleo/http.ts'
+import { pedirBytes } from '../../../nucleo/http/index.ts'
 import { exigirOrigen, type Origen } from '../adaptador.ts'
 
 type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }

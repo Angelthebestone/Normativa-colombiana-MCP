@@ -1,14 +1,14 @@
-import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/consulta.ts'
+import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/norma/consulta.ts'
 import {
   filtrarPorTipo,
   identidadDeTitulo,
   normalizarNumero,
   normalizarTipo,
-} from '../../nucleo/identidad.ts'
+} from '../../nucleo/norma/identidad.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
-import { pedir } from '../../nucleo/http.ts'
+import { pedir } from '../../nucleo/http/index.ts'
 import * as anh from '../sectorial/propios/anh.ts'
 import * as anla from '../sectorial/propios/anla.ts'
 import * as upme from '../sectorial/propios/upme.ts'

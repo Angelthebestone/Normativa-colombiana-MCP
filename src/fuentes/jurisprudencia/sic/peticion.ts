@@ -1,4 +1,4 @@
-import { pedir } from '../../../nucleo/http.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { urlConsulta } from './enlace.ts'

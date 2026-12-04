@@ -1,4 +1,4 @@
-import { VERSION, pedir } from '../nucleo/http.ts'
+import { VERSION, pedir } from '../nucleo/http/index.ts'
 
 const REGISTRO = 'https://registry.npmjs.org/normativa-colombia-mcp/latest'
 const ESPERA_REGISTRO_MS = 3000

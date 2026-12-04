@@ -1,7 +1,7 @@
-import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
-import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/identidad.ts'
+import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
-import { pedirJson } from '../../nucleo/http.ts'
+import { pedirJson } from '../../nucleo/http/index.ts'
 import * as suin from '../suin/index.ts'
 import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 

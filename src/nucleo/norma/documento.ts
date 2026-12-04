@@ -1,5 +1,5 @@
-import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from './parse/articulos.ts'
-import { sinTildes } from './parse/texto.ts'
+import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from '../parse/articulos.ts'
+import { sinTildes } from '../parse/texto.ts'
 
 export type Bloque = { readonly rotulo: string; readonly texto: string }
 

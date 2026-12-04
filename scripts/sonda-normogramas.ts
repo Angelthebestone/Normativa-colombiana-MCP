@@ -8,7 +8,7 @@
  * Las peticiones pasan por `pedir`, así que respetan 1/s por dominio.
  */
 
-import type { Ref } from '../src/nucleo/consulta.ts'
+import type { Ref } from '../src/nucleo/norma/consulta.ts'
 
 process.env['CACHE_DIR'] = 'off'
 

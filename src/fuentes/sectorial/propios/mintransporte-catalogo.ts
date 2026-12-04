@@ -1,7 +1,7 @@
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
-import { tipoCompatible } from '../../../nucleo/identidad.ts'
+import { tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { pedir } from '../../../nucleo/http.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 import type { ActoSectorial, OpcionesSectorial, ResultadoSectorial } from '../adaptador.ts'
 
 export const ORIGEN = 'https://mintransporte.gov.co'

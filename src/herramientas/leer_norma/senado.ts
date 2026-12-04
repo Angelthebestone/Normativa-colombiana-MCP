@@ -1,8 +1,8 @@
 // Medido el 2026-09-28: Senado solo habla HTTP plano; apartes tachados son inexequibles/derogados.
 import { articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
-import { activa, avisoApagada } from '../../nucleo/alcance.ts'
-import { equivalencia, referencia, type Codigo } from '../../nucleo/codigos.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import { equivalencia, referencia, type Codigo } from '../../nucleo/norma/codigos.ts'
 
 const SIN_CIFRAR =
   'La Secretaría del Senado solo sirve HTTP sin cifrar: este texto viajó sin autenticar. Contrástalo en el enlace antes de citarlo.'

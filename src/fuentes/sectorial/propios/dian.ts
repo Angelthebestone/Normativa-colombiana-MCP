@@ -1,6 +1,6 @@
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
-import { pedir } from '../../../nucleo/http.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 
 // prueba-dian porque producción da 404/500; el cert no cubre www.normograma.info.
 const BUSCADOR = 'https://normograma.info/prueba-dian/buscador/Buscar.ashx'

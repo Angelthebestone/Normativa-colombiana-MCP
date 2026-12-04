@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { filtrarPorTipo } from '../../../nucleo/identidad.ts'
-import { pedirJson } from '../../../nucleo/http.ts'
+import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
+import { pedirJson } from '../../../nucleo/http/index.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
 import { enPaginas, fusionar, porAnio, porAnioDesc, recorteDe } from '../listado.ts'

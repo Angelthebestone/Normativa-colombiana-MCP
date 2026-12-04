@@ -3,7 +3,7 @@ import type { AnyNode } from 'domhandler'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/portal-roto.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, porTexto } from '../listado.ts'
 

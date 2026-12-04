@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { tipoCompatible } from '../src/nucleo/identidad.ts'
+import { tipoCompatible } from '../src/nucleo/norma/identidad.ts'
 import { Cliente, sinFecha } from './cliente.ts'
 import { ESCENARIOS } from './escenarios.ts'
 

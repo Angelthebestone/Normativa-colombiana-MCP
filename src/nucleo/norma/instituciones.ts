@@ -1,4 +1,4 @@
-import { sinTildes } from './parse/texto.ts'
+import { sinTildes } from '../parse/texto.ts'
 
 type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }
 

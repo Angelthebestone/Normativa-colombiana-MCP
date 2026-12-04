@@ -1,4 +1,4 @@
-import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'
+import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
 import { mapaDeSecciones, type ClaveTramo, type Tramo } from '../../nucleo/parse/secciones.ts'
 import type { Cargada } from './cargada.ts'
 

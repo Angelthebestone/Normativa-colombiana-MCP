@@ -1,4 +1,4 @@
-import { sinTildes } from './parse/texto.ts'
+import { sinTildes } from '../parse/texto.ts'
 
 export type Codigo = {
   nombre: string
