@@ -19,32 +19,24 @@ type Documento = {
   readonly anio: string
 }
 
-type Lote = { readonly total: number; readonly documentos: Documento[] }
+type Lote = { readonly total: number; readonly documentos: Documento[]; readonly omitidos: number }
 
 const objeto = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x)
 
-function textoRequerido(o: Record<string, unknown>, nombre: string): string {
-  const v = o[nombre]
-  if (typeof v !== 'string' || !v.trim()) {
-    throw new CanarioError(`un documento del buscador de Minciencias no trae el campo "${nombre}"`)
-  }
-  return v.trim()
-}
-
 const textoOpcional = (o: Record<string, unknown>, nombre: string): string =>
   typeof o[nombre] === 'string' ? o[nombre].trim() : ''
 
-function documentoDe(x: unknown): Documento {
+function documentoDe(x: unknown): Documento | null {
   if (!objeto(x) || !objeto(x['_source'])) {
     throw new CanarioError('una coincidencia del buscador de Minciencias no trae _source')
   }
   const fuente = x['_source']
-  const documentacion = textoRequerido(fuente, 'documentacion')
-  const url = textoRequerido(fuente, 'url')
-  if (!url.startsWith('https://')) {
-    throw new CanarioError(`una coincidencia del buscador de Minciencias trae una url que no es https: "${url}"`)
-  }
+  const url = textoOpcional(fuente, 'url')
+  // Medido el 2026-12-04: hay filas sin url y filas con documentacion vacía; ninguna es un cambio de plantilla.
+  // Las que no traen url https no se pueden leer ni enlazar y se omiten (se informa en la nota).
+  if (!url.startsWith('https://')) return null
+  const documentacion = textoOpcional(fuente, 'documentacion')
   const anioCrudo = textoOpcional(fuente, 'anio')
   const anio = /^\d{4}$/.test(anioCrudo) ? anioCrudo : (/\b((?:19|20)\d{2})\b/.exec(documentacion)?.[1] ?? '')
   return {
@@ -66,7 +58,8 @@ function loteDe(cuerpo: unknown): Lote {
   if (typeof total !== 'number' || !Array.isArray(lista)) {
     throw new CanarioError('la respuesta del buscador de Minciencias no trae result.hits.total.value ni result.hits.hits')
   }
-  return { total, documentos: lista.map(documentoDe) }
+  const documentos = lista.map(documentoDe).filter((d): d is Documento => d !== null)
+  return { total, documentos, omitidos: lista.length - documentos.length }
 }
 
 // «Resolución N° 0242 de 2020», «Circular 14 de 2014»: el número va antes del año.
@@ -102,7 +95,7 @@ function anioDe(opts: OpcionesSectorial): number | undefined {
 async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const anio = anioDe(opts)
   const texto = opts.texto?.trim()
-  const { total, documentos } = loteDe(
+  const { total, documentos, omitidos } = loteDe(
     await pedirJson<unknown>(
       API,
       {
@@ -121,7 +114,7 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
     numero: numeroDe(d.documentacion),
     anio: d.anio,
     fecha: d.anio,
-    epigrafe: textoPlano(d.tema) || textoPlano(d.documentacion),
+    epigrafe: textoPlano(d.tema) || textoPlano(d.documentacion) || 'Sin epígrafe',
     url: d.url,
   }))
   const delTipo = filtrarPorTipo(porAnio(actos, opts.anio), opts.tipo)
@@ -129,6 +122,7 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const notas = [
     !texto ? 'Sin texto se consulta «*» y se ordena por año en local: el buscador no ordena por fecha.' : '',
     opts.tipo ? 'El buscador no filtra por tipo de norma: se filtró en local sobre todas las coincidencias.' : '',
+    omitidos > 0 ? `Se omitieron ${omitidos} coincidencia(s) del portal sin enlace https.` : '',
     total > TOPE_FILAS ? `El portal declara ${total} coincidencias; solo se leyeron las primeras ${TOPE_FILAS}.` : '',
   ].filter(Boolean)
 
