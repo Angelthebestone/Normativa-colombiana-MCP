@@ -2,7 +2,7 @@ Decreto 410 de 1971
 Fuente: Gestor Normativo de Función Pública
 URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41102
 ref: gestor:41102
-Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co quedó degradada: no respondió (no aceptó la conexión en 3000 ms). No se reintenta sola; las llamadas a lexis.minjusticia.gov.co se cortan 300 s y pasado ese plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
+Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
 Fecha de Expedición: 27 de marzo de 1971
 Fecha de Entrada en Vigencia: 01 de enero de 1972
 Medio de Publicación: Diario Oficial 33.339 de junio 16 de 1971
