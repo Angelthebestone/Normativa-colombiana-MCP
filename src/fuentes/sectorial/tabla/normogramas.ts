@@ -40,6 +40,35 @@ export const mineducacion = adaptadorNormograma({
   soportaAnio: true,
 })
 
+export const cancilleria = adaptadorNormograma({
+  id: 'cancilleria',
+  nombre: 'Ministerio de Relaciones Exteriores',
+  sector: 'relaciones exteriores, pasaportes, visas y asuntos consulares',
+  portal: 'https://www.cancilleria.gov.co/normograma/compilacion/herramientas_busqueda.html',
+  tiposDocumento: ['Leyes', 'Decretos', 'Resoluciones', 'Circulares', 'Conceptos'],
+  advertencia:
+    'Esta fuente NO es solo lo que emite la Cancillería: es la compilación jurídica del sector de relaciones ' +
+    'exteriores que su normograma indexa (leyes y decretos de la Presidencia, resoluciones y actos de otras ' +
+    'entidades del sector). El campo "tipo" dice de qué se trata; no asumas que todo es un acto de la ' +
+    'Cancillería. El buscador responde, pero los documentos viven en www.cancilleria.gov.co, que devuelve 403 ' +
+    'con el desafío «Just a moment» de Cloudflare a la lectura automática (medido el 2026-12-04): buscar_normas ' +
+    'devuelve el enlace oficial y leer_norma NO descarga el texto; ábrelo en el navegador o busca la misma ' +
+    'norma por tipo, número y año sin institución. El buscador solo da el AÑO de cada acto, no el día ni el ' +
+    'mes. No publica vigencia.',
+  // Medido el 2026-12-04: JSON sin sesión; «pasaporte» → 485 resultados en 3,2 s; el clausulado de año filtra (2020, 35 actos).
+  apiBase: 'https://normograma.info/prueba-mre/buscador/',
+  // Medido el 2026-12-04: un link real del buscador (resolucion_minrelaciones_3959_2020.htm) responde 403 de Cloudflare aquí.
+  docsBase: 'https://www.cancilleria.gov.co/normograma/compilacion/docs/',
+  soportaAnio: true,
+  lectura: {
+    modo: 'bloqueada',
+    razon:
+      'el portal responde 403 con el desafío «Just a moment» de Cloudflare a toda lectura automática (medido el 2026-12-04).',
+    sugerencia:
+      'Para leer el texto desde aquí, busca la misma norma por tipo, número y año sin institución: la cascada consultará el Gestor Normativo y SUIN-Juriscol.',
+  },
+})
+
 export const mintic = adaptadorNormograma({
   id: 'mintic',
   nombre: 'Ministerio de Tecnologías de la Información y las Comunicaciones',

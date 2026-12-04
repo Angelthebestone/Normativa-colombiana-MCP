@@ -22,3 +22,10 @@ export class ArgumentoInvalidoError extends Error {
     this.name = 'ArgumentoInvalidoError'
   }
 }
+
+export class LecturaBloqueadaError extends Error {
+  constructor(motivo: string) {
+    super(motivo)
+    this.name = 'LecturaBloqueadaError'
+  }
+}

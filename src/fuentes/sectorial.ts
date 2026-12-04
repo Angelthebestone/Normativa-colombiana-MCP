@@ -24,12 +24,17 @@ export type OpcionesSectorial = {
   solo_entidad?: boolean | undefined
 }
 
+export type ModoLectura =
+  | { readonly modo: 'enlace' }
+  | { readonly modo: 'bloqueada'; readonly razon: string; readonly sugerencia: string }
+
 export type Adaptador = {
   id: string
   nombre: string
   sector: string
   portal: string
   dominioPermitido: string
+  lectura: ModoLectura
   tiposDocumento: string[]
   soportaTexto: boolean
   soportaVigencia: boolean
@@ -37,11 +42,15 @@ export type Adaptador = {
   buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial>
 }
 
-export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'soportaTexto' | 'soportaVigencia' | 'buscar'>
+export type Metadatos = Omit<
+  Adaptador,
+  'dominioPermitido' | 'lectura' | 'soportaTexto' | 'soportaVigencia' | 'buscar'
+> & { readonly lectura?: ModoLectura }
 
 export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] }): Adaptador => ({
   ...f,
   dominioPermitido: origenDe(f.id, f.portal),
+  lectura: f.lectura ?? { modo: 'enlace' },
   soportaTexto: false,
   soportaVigencia: false,
 })

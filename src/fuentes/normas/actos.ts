@@ -5,6 +5,7 @@ import {
   normalizarNumero,
   normalizarTipo,
 } from '../../nucleo/identidad.ts'
+import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -157,8 +158,8 @@ export const ANLA = fuente({
   },
 })
 
-export const deSectorial = (a: Adaptador): FuenteNorma =>
-  fuente({
+export const deSectorial = (a: Adaptador): FuenteNorma => {
+  const f = fuente({
     clave: 'sectorial',
     entidad: a.id,
     nombre: a.nombre,
@@ -169,3 +170,15 @@ export const deSectorial = (a: Adaptador): FuenteNorma =>
       return { actos: r.items, ...(r.nota ? { nota: r.nota } : {}) }
     },
   })
+  if (a.lectura.modo === 'enlace') return f
+  const { razon, sugerencia } = a.lectura
+  return {
+    ...f,
+    leer: async (ref) => {
+      throw new LecturaBloqueadaError(
+        `${a.nombre} bloquea la lectura automática de sus documentos: ${razon} ` +
+          `Abre el enlace oficial en el navegador: ${refDe(ref, 'sectorial').url}. ${sugerencia}`,
+      )
+    },
+  }
+}
