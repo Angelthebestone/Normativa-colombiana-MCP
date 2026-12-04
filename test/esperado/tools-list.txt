@@ -3,7 +3,7 @@
     {
       "name": "norma",
       "title": "Leer una norma o buscar normas",
-      "description": "Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con varias, las lista con su ref y no elige. Con palabras, o con tipo o institucion sin numero, SOLO lista. Los códigos van por nombre en tipo (\"código de comercio\", \"código civil\", \"estatuto tributario\") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos enteros y en ese orden; buscar, los que contienen todas las palabras; seccion=\"considerandos\" o \"historial\" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La primera línea dice si es una lectura o una lista, y la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:\"ley\", numero:\"909\", anio:\"2004\", articulos:[\"5\",\"6\"]}, {tipo:\"código de comercio\", articulos:[\"191\"]}, {tipo:\"resolución\", numero:\"174\", anio:\"2021\", institucion:\"creg\"}, {palabras:\"teletrabajo\"}, {ref:\"gestor:14861\", buscar:\"carrera administrativa\"}.",
+      "description": "Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, diciéndolo. Los códigos van por nombre en tipo (\"código de comercio\", \"código civil\", \"estatuto tributario\") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos enteros y en ese orden; buscar, los que contienen todas las palabras; seccion=\"considerandos\" o \"historial\" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La primera línea dice si es una lectura o una lista, y la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:\"ley\", numero:\"909\", anio:\"2004\", articulos:[\"5\",\"6\"]}, {tipo:\"código de comercio\", articulos:[\"191\"]}, {tipo:\"resolución\", numero:\"174\", anio:\"2021\", institucion:\"creg\"}, {palabras:\"teletrabajo\"}, {tema:\"teletrabajo\"}, {ref:\"gestor:14861\", buscar:\"carrera administrativa\"}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -32,6 +32,10 @@
           "palabras": {
             "type": "string",
             "description": "Busca en los portales por términos distintivos; evita frases largas. Solo lista"
+          },
+          "tema": {
+            "type": "string",
+            "description": "Lista lo que el Gestor Normativo clasifica en un tema o subtema oficial: \"teletrabajo\", \"prima de servicios\". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista"
           },
           "articulos": {
             "type": "array",

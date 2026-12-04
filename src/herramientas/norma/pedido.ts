@@ -23,8 +23,19 @@ export type PedidoLectura = {
 export type PedidoLista = {
   readonly consulta: ConsultaNorma
   readonly limite: number
+  readonly avisos: ReadonlyArray<string>
 }
 
-export type Pedido = ({ readonly clase: 'lectura' } & PedidoLectura) | ({ readonly clase: 'lista' } & PedidoLista)
+export type PedidoTema = {
+  readonly tema: string
+  readonly limite: number
+  readonly tipo?: string | undefined
+  readonly anio?: string | undefined
+}
+
+export type Pedido =
+  | ({ readonly clase: 'lectura' } & PedidoLectura)
+  | ({ readonly clase: 'lista' } & PedidoLista)
+  | ({ readonly clase: 'tema' } & PedidoTema)
 
 export type Respuesta = { readonly clase: 'lectura' | 'lista'; readonly texto: string }

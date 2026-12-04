@@ -30,16 +30,17 @@ function bloque(h: Hallazgo): string {
 
 export async function escribirListado(p: PedidoLista): Promise<Respuesta> {
   const r = await enCascada(p.consulta, p.limite)
+  const aviso = p.avisos.length ? `${p.avisos.join('\n')}\n\n` : ''
   if (!r.hallazgos.length) {
     return {
       clase: 'lista',
       texto:
-        `No encontré normas para ${JSON.stringify(p.consulta)}.\n${recorrido(r)}\n\n` +
+        `${aviso}No encontré normas para ${JSON.stringify(p.consulta)}.\n${recorrido(r)}\n\n` +
         'Esto no prueba que la norma no exista. Prueba con otro año, sin tipo o indicando institucion.',
     }
   }
   return {
     clase: 'lista',
-    texto: `${recorrido(r)}\n\n${r.hallazgos.map(bloque).join('\n')}\n\nPara leer una: norma con su ref.`,
+    texto: `${aviso}${recorrido(r)}\n\n${r.hallazgos.map(bloque).join('\n')}\n\nPara leer una: norma con su ref.`,
   }
 }

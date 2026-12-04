@@ -10,15 +10,18 @@ export const TITULO = 'Leer una norma o buscar normas'
 
 export const DESCRIPCION =
   'Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con ' +
-  'varias, las lista con su ref y no elige. Con palabras, o con tipo o institucion sin numero, SOLO lista. Los ' +
-  'códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto tributario") y el Código ' +
-  'Civil se lee del Senado artículo por artículo. articulos lee esos artículos enteros y en ese orden; buscar, ' +
-  'los que contienen todas las palabras; seccion="considerandos" o "historial" (reformas anotadas, solo ' +
-  'Gestor). desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La primera ' +
-  'línea dice si es una lectura o una lista, y la vigencia que muestre es la que publica la fuente. Las ' +
-  'sentencias no se leen aquí. Ejemplos: {tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, ' +
-  '{tipo:"código de comercio", articulos:["191"]}, {tipo:"resolución", numero:"174", anio:"2021", ' +
-  'institucion:"creg"}, {palabras:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}.'
+  'varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO ' +
+  'lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y ' +
+  'anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, ' +
+  'diciéndolo. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
+  'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
+  'enteros y en ese orden; buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
+  '"historial" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la ' +
+  'llamada del trozo siguiente. La primera línea dice si es una lectura o una lista, y la vigencia que ' +
+  'muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
+  'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, ' +
+  '{tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, ' +
+  '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}.'
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
@@ -56,6 +59,13 @@ export const schema = estricto({
     .string()
     .optional()
     .describe('Busca en los portales por términos distintivos; evita frases largas. Solo lista'),
+  tema: z
+    .string()
+    .optional()
+    .describe(
+      'Lista lo que el Gestor Normativo clasifica en un tema o subtema oficial: "teletrabajo", "prima de ' +
+        'servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista',
+    ),
   articulos: z
     .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
     .optional()
@@ -122,6 +132,49 @@ function pedidosDeLectura(r: Resueltos): string[] {
   ].filter(Boolean)
 }
 
+function errorSinNormaIdentificada(paraLeer: ReadonlyArray<string>): ArgumentoInvalidoError {
+  return new ArgumentoInvalidoError(
+    `«${paraLeer.join('», «')}» necesita una norma identificada: tipo+numero+anio o ref, ${FORMA_LECTURA}.`,
+  )
+}
+
+// tema solo lista: ni identifica una norma ni se combina con palabras. Con una institución sectorial se
+// degrada a palabras porque esos normogramas no tienen la clasificación temática del Gestor.
+function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
+  const tema = crudo.trim()
+  if (!tema) {
+    throw new ArgumentoInvalidoError(
+      '«tema» necesita un tema o subtema del Gestor, por ejemplo tema="teletrabajo"; sin él el portal ' +
+        'devolvería su clasificación entera.',
+    )
+  }
+  if (r.palabras !== undefined) {
+    throw new ArgumentoInvalidoError(
+      '«tema» y «palabras» listan de dos formas distintas: «tema» usa la clasificación oficial del Gestor y ' +
+        '«palabras», el buscador de los portales. Usa una sola: quita palabras para listar el tema, o quita ' +
+        `tema para buscar por texto libre, ${FORMA_LISTA}.`,
+    )
+  }
+  const nombrado = porNombre(r)
+  if (r.ref !== undefined || r.numero !== undefined || nombrado) {
+    throw new ArgumentoInvalidoError(
+      '«tema» solo lista la clasificación temática del Gestor y no identifica una norma. Para leerla, ' +
+        `${FORMA_LECTURA}; para buscar por texto libre dentro de ese tema, palabras="${tema}".`,
+    )
+  }
+  const paraLeer = pedidosDeLectura(r)
+  if (paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
+  if (r.institucion !== undefined) {
+    return {
+      clase: 'lista',
+      consulta: { ...consultaDe(r), palabras: tema },
+      limite: r.limite,
+      avisos: [`«${r.institucion}» no clasifica por tema: se buscó «${tema}» como palabras.`],
+    }
+  }
+  return { clase: 'tema', tema, limite: r.limite, tipo: r.tipo, anio: r.anio }
+}
+
 function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   const sobran = (['tipo', 'numero', 'anio', 'institucion'] as const).filter((k) => r[k] !== undefined)
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
@@ -145,6 +198,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
 // antes de salir a la red, con el ejemplo que sí funciona pegado al motivo.
 export function validada(p: Parametros): Pedido {
   const r = schema.parse(p)
+  if (r.tema !== undefined) return pedidoDeTema(r, r.tema)
   const nombrado = porNombre(r)
   if (nombrado && r.numero !== undefined) {
     throw new ArgumentoInvalidoError(
@@ -161,11 +215,7 @@ export function validada(p: Parametros): Pedido {
     )
   }
   const paraLeer = pedidosDeLectura(r)
-  if (!identificada && paraLeer.length) {
-    throw new ArgumentoInvalidoError(
-      `«${paraLeer.join('», «')}» necesita una norma identificada: tipo+numero+anio o ref, ${FORMA_LECTURA}.`,
-    )
-  }
+  if (!identificada && paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
   if (r.ref !== undefined) return lectura(r, { clase: 'ref', ref: r.ref })
   if (codigo) return lectura(r, { clase: 'identidad', consulta: nombrado ? consultaDelCodigo(r, codigo) : consultaDe(r), codigo })
   if (r.numero !== undefined) return lectura(r, { clase: 'identidad', consulta: consultaDe(r) })
@@ -174,5 +224,5 @@ export function validada(p: Parametros): Pedido {
       `Indica qué norma leer o qué listar, ${FORMA_LECTURA}; para listar, ${FORMA_LISTA}.`,
     )
   }
-  return { clase: 'lista', consulta: consultaDe(r), limite: r.limite }
+  return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
 }
