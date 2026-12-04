@@ -3,6 +3,7 @@ import type { AnyNode } from 'domhandler'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
+import { filtrarPorTipo } from '../../../nucleo/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http.ts'
 import { anioBogota } from '../../../nucleo/fecha.ts'
@@ -59,9 +60,10 @@ async function buscar(opts: OpcionesSectorial) {
   if (!items.length) throw new CanarioError('el listado de resoluciones no trajo ninguna fila con enlace')
 
   const xs = porTexto(items, opts.texto, (a) => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`)
-  const mostrados = enPaginaServida(xs, recorteDe(opts).limite)
-  const aviso = avisoDeRecorte(xs.length, mostrados.length, 'limite')
-  return { items: mostrados, total: xs.length, url, ...(aviso ? { nota: aviso } : {}) }
+  const delTipo = filtrarPorTipo(xs, opts.tipo)
+  const mostrados = enPaginaServida(delTipo, recorteDe(opts).limite)
+  const aviso = avisoDeRecorte(delTipo.length, mostrados.length, 'limite')
+  return { items: mostrados, total: delTipo.length, url, ...(aviso ? { nota: aviso } : {}) }
 }
 
 export const supertransporte = regulador({

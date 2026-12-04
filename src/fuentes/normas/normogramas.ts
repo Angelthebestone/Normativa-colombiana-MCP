@@ -1,5 +1,5 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/consulta.ts'
-import { esDeLaConsulta, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
+import { esDeLaConsulta, filtrarPorTipo, normalizarNumero, tipoCompatible } from '../../nucleo/identidad.ts'
 import { anioBogota } from '../../nucleo/fecha.ts'
 import { textoAvanceJuridico } from '../../nucleo/parse/avance_juridico.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
@@ -71,9 +71,12 @@ function deDian(d: dian.DocDian): Hallazgo {
 
 async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   const texto = c.palabras ?? [c.tipo, c.numero, c.anio ? `de ${c.anio}` : ''].filter(Boolean).join(' ')
-  const r = await dian.buscar(sinTildes(texto), c.numero ? TODAS_DE_UN_ANIO : limite)
+  // El buscador no acepta el tipo como filtro y los trae mezclados («Circulares», «Oficios»…):
+  // se piden todas las coincidencias de una vez y el tipo se aplica antes de recortar a `limite`.
+  const pedidos = c.numero || c.tipo ? TODAS_DE_UN_ANIO : limite
+  const r = await dian.buscar(sinTildes(texto), pedidos)
   return {
-    hallazgos: r.items.map(deDian),
+    hallazgos: filtrarPorTipo(r.items, c.tipo).slice(0, limite).map(deDian),
     cobertura: 'El normograma de la DIAN cubre lo tributario, aduanero y cambiario.',
     ...(r.obsoleta ? { nota: 'La red cayó: se sirvió la búsqueda anterior, ya vencida.' } : {}),
   }
