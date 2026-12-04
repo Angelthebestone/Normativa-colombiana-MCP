@@ -37,6 +37,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Corregido
 
+- **Consejo de Estado: `id` estable en vez de `token`.** `buscar_jurisprudencia_consejo_estado` publicaba el token de SAMAI, un JWT con caducidad de una hora que cambia en cada consulta (medido el 2026-12-03: misma providencia, `exp` 1796344749 y 1796353059). Una cita o una llamada de «trozo siguiente» guardadas dejaban de servir. Ahora cada entrada trae `id: <radicado>:<guid>` y `leer_providencia` con `corte="consejo_estado"` recibe `id` (antes `token`): busca el radicado y lee con el token del momento.
 - **El aviso de fuente degradada ya no depende del reloj.** Decía «quedan 294 s» o «se cortan 300 s» según hubieran pasado más o menos de 5 s desde el fallo, y la misma llamada respondía distinto (medido el 2026-12-03 en `npm run test:red`). Ahora anuncia la pausa fija desde el fallo.
 - «Resolución CREG 174 de 2021» daba «No encontré una cita» sin consultar nada.
 - El texto de la CREG abría con el menú del portal y repetía la URL tras cada párrafo; sus epígrafes acababan en «Consultar».

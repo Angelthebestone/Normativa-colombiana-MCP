@@ -1,4 +1,4 @@
-export { BUSCADOR, enlaceBusqueda, enlaceProvidencia } from './enlaces.ts'
-export { contienenTodas, type Providencia, type Titulacion } from './providencia.ts'
+export { BUSCADOR, enlaceBusqueda } from './enlaces.ts'
+export { contienenTodas, idDeTexto, type IdProvidencia, type Providencia, type Titulacion } from './providencia.ts'
 export { buscar, porRadicado } from './busqueda.ts'
-export { obtenerTexto, type TextoProvidencia } from './texto.ts'
+export { textoPorId, type TextoProvidencia } from './texto.ts'

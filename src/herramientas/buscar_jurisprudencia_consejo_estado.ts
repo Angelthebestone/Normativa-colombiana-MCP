@@ -19,7 +19,7 @@ export const DESCRIPCION =
   'restablecimiento, contratación estatal, nulidad electoral, reparación directa, conceptos de la Sala de ' +
   'Consulta). Para la Corte Constitucional usa buscar_jurisprudencia; para la Suprema, ' +
   'buscar_jurisprudencia_suprema. Cada resultado trae el problema ' +
-  'jurídico y su respuesta, el enlace a la ficha en SAMAI y el token con el que leer_providencia ' +
+  'jurídico y su respuesta, el enlace a la ficha en SAMAI y el id con el que leer_providencia ' +
   '(corte="consejo_estado") devuelve el texto. ' +
   'CÓMO BUSCA: con exacto=true (activado) busca la FRASE EXACTA y, si no aparece, se amplía solo a OR ' +
   'avisándolo; en modo OR el número de páginas mide el corpus, no la pertinencia. Avanza con pagina; limite ' +
@@ -108,7 +108,7 @@ async function porTexto(p: Params & { texto: string }): Promise<string> {
   const grupos = agrupar(r.items)
   const documentos = r.items.length
   const radicados = grupos.size
-  const conToken = r.items.some((p) => p.token)
+  const conId = r.items.some((p) => p.id)
 
   return (
     `${alcance([{ clave: 'consejo', detalle: `${documentos} providencia(s)` }])}\n\n` +
@@ -124,15 +124,13 @@ async function porTexto(p: Params & { texto: string }): Promise<string> {
           `ya se devolvieron en páginas anteriores de esta misma búsqueda y van marcados arriba. SAMAI pagina por ` +
           `problema jurídico y no por caso, así que ${radicados - repetidos.size} son nuevos.`
         : '') +
-      (conToken
-        ? `\n\nPara leer una: leer_providencia con corte="consejo_estado" y token=<token de la entrada>; en el ` +
-          `navegador, ${consejo.enlaceProvidencia('<token>')}`
-        : '') +
+      (conId ? `\n\n${PARA_LEER}` : '') +
       `\n\nLa fecha que se muestra es la del PROCESO, no la de la providencia: esa se lee en su texto. ` +
-      `LOS TOKENS CADUCAN EN UNA HORA: sirven para leer, no para citar. Para citar usa el radicado, que es ` +
-      `lo que se pega en ${consejo.BUSCADOR}.`
+      `Para citar usa el radicado, que es lo que se pega en ${consejo.BUSCADOR}.`
   )
 }
+
+const PARA_LEER = 'Para leer una: leer_providencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.'
 
 function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo.Providencia[]> {
   const porRadicado = new Map<string, consejo.Providencia[]>()
@@ -162,7 +160,7 @@ function fichas(
       primero.actor || primero.demandado ? `  ${primero.actor} contra ${primero.demandado || '(sin demandado)'}` : '',
       `  Ficha del proceso: ${primero.url}`,
       ...suyos.flatMap((d) => [
-        d.token ? `  token: ${d.token}` : '',
+        d.id ? `  id: ${d.id}` : '',
         ...d.titulaciones.map(
           (t) =>
             `  · Problema jurídico: ${t.problema.slice(0, 400)}` +
@@ -207,9 +205,6 @@ async function porRadicado(pedido: string): Promise<string> {
     `${uso}\n\n${cab}\n\n${sinFiltros}\n\n${noFijan}` +
     `${fichas(agrupar(items), new Map())}\n\n` +
     'SAMAI titula una PARTE de sus providencias: que falte un documento aquí no dice que el proceso no lo tenga.' +
-    (items.some((p) => p.token)
-      ? '\n\nPara leer una: leer_providencia con corte="consejo_estado" y token=<el de la entrada>; en el ' +
-        `navegador, ${consejo.enlaceProvidencia('<token>')}. Los tokens caducan en una hora: para citar usa el radicado.`
-      : '')
+    (items.some((p) => p.id) ? `\n\n${PARA_LEER}` : '')
   )
 }

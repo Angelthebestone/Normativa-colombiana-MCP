@@ -11,7 +11,7 @@ export const DESCRIPCION =
   'Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. ' +
   'CADA CORTE EXIGE LO SUYO: corte="constitucional" necesita cita ("C-337/11", "T-099 de 2024", "SU-214/16") o ' +
   'la ruta de la relatoría; corte="suprema", ruta y sala, copiadas de buscar_jurisprudencia_suprema; ' +
-  'corte="consejo_estado", el token de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la ' +
+  'corte="consejo_estado", el id de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la ' +
   'providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). ' +
   'buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora ' +
   'seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL ' +
@@ -59,10 +59,10 @@ export const schema = estricto({
     .enum(SALAS)
     .optional()
     .describe('suprema: obligatoria. La MISMA sala con la que se encontró: con otra, el buscador devuelve otra cosa o nada'),
-  token: z
+  id: z
     .string()
     .optional()
-    .describe('consejo_estado: obligatorio. El token que da buscar_jurisprudencia_consejo_estado; caduca en una hora'),
+    .describe('consejo_estado: obligatorio. El id que da buscar_jurisprudencia_consejo_estado (<radicado>:<guid>)'),
   ...COMUNES,
 })
 
@@ -75,7 +75,7 @@ export const porCorte = z
       sala: z.enum(SALAS).describe('La MISMA sala con la que se encontró'),
       ...COMUNES,
     }),
-    estricto({ corte: z.literal('consejo_estado'), token: z.string().min(1).describe('El token del buscador del Consejo'), ...COMUNES }),
+    estricto({ corte: z.literal('consejo_estado'), id: z.string().min(1).describe('El id del buscador del Consejo'), ...COMUNES }),
   ])
   .superRefine((r, ctx) => {
     if (r.corte === 'constitucional' && !r.cita && !r.ruta) {

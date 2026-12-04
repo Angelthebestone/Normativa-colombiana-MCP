@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio/slim'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { BASE, RUTA } from './enlaces.ts'
-import type { Providencia, Titulacion } from './providencia.ts'
+import { idDeToken, type Providencia, type Titulacion } from './providencia.ts'
 
 // Se lee por índice de fila (no por proximidad) porque hay diez bloques y siete radicados.
 export const RAIZ = 'ContentPlaceHolder1_ResultadoBusqueda1_TitulacionesRepeater_'
@@ -44,6 +44,7 @@ export function parsear(html: string, limite: number, urlBusqueda: string): { pa
     items.push({
       radicado,
       token,
+      id: token ? idDeToken(token) : null,
       fecha: campoDe('LblFECHAPROC', n),
       ponente: campoDe('LblPonente', n),
       sala: campoDe('LbNombreSalaDecision', n),

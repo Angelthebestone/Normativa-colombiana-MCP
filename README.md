@@ -171,7 +171,7 @@ Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **ins
 | `buscar_jurisprudencia_consejo_estado` | `texto`, `radicado`, `exacto`, `pagina`, `limite` | Busca providencias tituladas del Consejo de Estado en SAMAI por `texto` o directo por `radicado` de 23 dígitos |
 | `linea_jurisprudencial` | `sentencia` (obligatorio), `limite` | Lista las providencias que la relatoría de la Corte Constitucional registra como citantes de una sentencia |
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
-| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `token`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema` o `consejo_estado` por bloques enteros sin cortar párrafos |
+| `leer_providencia` | `corte` (obligatorio), `cita`, `ruta`, `sala`, `id`, `seccion`, `buscar`, `desde`, `limite_caracteres` | Lee una providencia de `constitucional`, `suprema` o `consejo_estado` por bloques enteros sin cortar párrafos |
 
 Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
@@ -258,7 +258,7 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 - **Privacidad.** Las consultas salen directo hacia los portales públicos del Estado colombiano, que registran las peticiones y tu dirección IP. No hay telemetría ni servidores intermedios.
 - **Reguladores sectoriales.** Varios publican PDF o Word. El texto se extrae si el archivo no es un escaneo y no traen estado de vigencia.
 - **DIAN.** La primera consulta al normograma de la DIAN puede tardar alrededor de 20 segundos porque el portal entrega la respuesta completa sin límite en servidor.
-- **Consejo de Estado.** El `token` de `buscar_jurisprudencia_consejo_estado` caduca en una hora; sirve para leer en la sesión, mientras que para citar debe usarse el radicado.
+- **Consejo de Estado.** El `id` de `buscar_jurisprudencia_consejo_estado` (`<radicado>:<guid>`) no caduca: `leer_providencia` pide a SAMAI un token nuevo cada vez. Para citar se usa el radicado.
 - **Corte Suprema.** `leer_providencia` exige `ruta` y la misma `sala` con la que apareció en `buscar_jurisprudencia_suprema`.
 - **Corte Constitucional.** La relatoría no indexa frases largas: `buscar_jurisprudencia` reintenta con el término más distintivo y lo anuncia en la respuesta.
 

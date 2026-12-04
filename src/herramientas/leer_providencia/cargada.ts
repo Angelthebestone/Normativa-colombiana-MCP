@@ -85,27 +85,28 @@ async function deSuprema(p: Extract<Resueltas, { corte: 'suprema' }>): Promise<D
 }
 
 async function deConsejo(p: Extract<Resueltas, { corte: 'consejo_estado' }>): Promise<Destino> {
-  const doc = await consejo.obtenerTexto(p.token)
-  if (!doc) {
+  const hallada = await consejo.textoPorId(consejo.idDeTexto(p.id))
+  if (!hallada) {
     return respuesta(
-      'No encontré una providencia para ese token. Los tokens caducan en una hora: repite ' +
-        'buscar_jurisprudencia_consejo_estado y usa el que venga ahora.',
+      `SAMAI ya no lista una providencia titulada con el id ${p.id} en su radicado. Repite ` +
+        'buscar_jurisprudencia_consejo_estado con ese radicado y usa un id de los que devuelva.',
     )
   }
+  const { prov, doc } = hallada
+  if (!doc) return respuesta(`SAMAI lista la providencia ${p.id} pero su visor no entregó el documento. Ficha: ${prov.url}`)
   const cabecera = [
-    `Consejo de Estado${doc.fichero ? ` — ${doc.fichero}` : ''}`,
+    `Consejo de Estado — radicado ${prov.radicado}${doc.fichero ? ` — ${doc.fichero}` : ''}`,
     'Fuente: Consejo de Estado (SAMAI)',
-    `Visor: ${consejo.enlaceProvidencia('<token>')}`,
-    'El visor y el token caducan en una hora: para citar usa el radicado.',
+    `Ficha del proceso: ${prov.url}`,
   ]
   if (!doc.texto.trim()) {
     return respuesta(
       `${cabecera.join('\n')}\n\nEsta actuación no se sirve como PDF (viene comprimida o en otro formato), así ` +
-        'que aquí no hay texto que extraer. Ábrela en el visor de arriba. Que no haya texto NO dice nada sobre lo que resuelve.',
+        'que aquí no hay texto que extraer. Ábrela desde la ficha de arriba. Que no haya texto NO dice nada sobre lo que resuelve.',
     )
   }
   if (doc.texto.length < TEXTO_MINIMO) {
-    return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.urlVisor)}`)
+    return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, prov.url)}`)
   }
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
 }
@@ -116,7 +117,7 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
   const previa = guardadas.get(clave)
   if (previa) return { clase: 'cargada', prov: recordar(clave, previa) }
   const destino = await pedir()
-  // Solo se recuerda lo leído: no existe o token caducado pueden cambiar en la siguiente búsqueda.
+  // Solo se recuerda lo leído: un fallo de SAMAI puede no repetirse en la siguiente llamada.
   if (destino.clase === 'cargada') recordar(clave, destino.prov)
   return destino
 }
@@ -132,7 +133,7 @@ export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
     case 'suprema':
       return conCache(`suprema:${p.sala}:${p.ruta}`, () => deSuprema(p))
     case 'consejo_estado':
-      return conCache(`consejo:${p.token}`, () => deConsejo(p))
+      return conCache(`consejo:${p.id}`, () => deConsejo(p))
     default: {
       const olvidada: never = p
       throw new Error(`No hay lector para la corte ${JSON.stringify(olvidada)}`)

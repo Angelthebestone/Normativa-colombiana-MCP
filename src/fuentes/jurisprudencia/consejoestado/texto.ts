@@ -1,6 +1,9 @@
 import { pedir, pedirBytes } from '../../../nucleo/http.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
+import { radicadoOMuere } from '../../../nucleo/citas/index.ts'
+import { porRadicado } from './busqueda.ts'
 import { enlaceProvidencia } from './enlaces.ts'
+import type { IdProvidencia, Providencia } from './providencia.ts'
 
 export type TextoProvidencia = { texto: string; paginas: number; urlVisor: string; fichero: string }
 
@@ -33,4 +36,12 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   const { totalPages, text } = await extractText(doc, { mergePages: true })
   const texto = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
   return { texto, paginas: totalPages, urlVisor, fichero }
+}
+
+// El token caduca en una hora; el id no. Se pide un token nuevo buscando el radicado (búsqueda en copia una hora).
+export async function textoPorId(id: IdProvidencia): Promise<{ readonly prov: Providencia; readonly doc: TextoProvidencia | null } | null> {
+  const { items } = await porRadicado(radicadoOMuere(id.slice(0, id.indexOf(':'))).formateado)
+  const prov = items.find((p) => p.id === id)
+  if (!prov) return null
+  return { prov, doc: await obtenerTexto(prov.token) }
 }
