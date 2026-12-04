@@ -295,6 +295,70 @@
       }
     },
     {
+      "name": "buscar_jurisprudencia_sic",
+      "title": "Buscar jurisprudencia de la SIC",
+      "description": "Providencias de la relatoría de la SIC en su sede jurisdiccional: los fallos que dicta como juez en protección al consumidor, competencia desleal y propiedad industrial. Son 1.820 providencias de 2009 a 2026 (1.601 sentencias y 219 autos, medido el 2026-12-04); NO son sus resoluciones y actos administrativos: esos se buscan con buscar_normas e institucion=\"sic\". Cada resultado trae tipo de providencia, fecha, expediente, tipo de proceso, temas del tesauro, enlace al visor y la ref \"sic:<id>\" con la que leer_providencia (corte=\"sic\") devuelve el texto. Sin texto se listan las más recientes. Que una providencia aparezca aquí NO la hace precedente y no afirma la vigencia de nada: eso se lee en su texto y se contrasta con la fuente.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "description": "Términos a buscar en el texto completo y en el tesauro, ej. \"garantía\". Sin texto se listan las más recientes"
+          },
+          "tipo_proceso": {
+            "type": "string",
+            "enum": [
+              "consumidor",
+              "competencia_desleal",
+              "propiedad_industrial",
+              "competencia_y_propiedad"
+            ],
+            "description": "consumidor: protección al consumidor; competencia_desleal; propiedad_industrial; competencia_y_propiedad: las dos últimas en un mismo proceso"
+          },
+          "tipo_providencia": {
+            "type": "string",
+            "enum": [
+              "sentencia",
+              "auto"
+            ],
+            "description": "sentencia o auto"
+          },
+          "desde": {
+            "type": "integer",
+            "description": "Año inicial del rango, ej. 2015"
+          },
+          "hasta": {
+            "type": "integer",
+            "description": "Año final del rango, ej. 2026"
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "description": "Cuántas mostrar por página (hasta 20)"
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Página de resultados, desde 1. El índice pagina con from/size, así que limite y pagina cambian lo mostrado"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "linea_jurisprudencial",
       "title": "Línea jurisprudencial: quién cita una sentencia",
       "description": "Devuelve las providencias que la relatoría registra como CITANTES de una sentencia de la Corte Constitucional (el bloque \"citaciones\" de su ficha oficial), con tipo, fecha, tema, la ruta para leer_providencia y el enlace. Son citas, no una línea verificada: mencionar no es reiterar y la relación puede estar incompleta. Se ordenan con las SU y las C en cabeza ANTES de aplicar limite, así que un limite bajo deja fuera primero las T y los autos; el portal no registra más de 100 y no hay paginación. Úsala cuando ya tienes la sentencia y quieres saber quién la cita. Para encontrar sentencias sobre un tema usa buscar_jurisprudencia; para leer o verificar la propia sentencia citada, leer_providencia con corte=\"constitucional\". Solo cubre la Corte Constitucional.",
@@ -380,7 +444,7 @@
     {
       "name": "leer_providencia",
       "title": "Leer una providencia",
-      "description": "Lee una providencia de una de las tres altas cortes, por partes enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte=\"constitucional\" necesita cita (\"C-337/11\", \"T-099 de 2024\", \"SU-214/16\") o la ruta de la relatoría; corte=\"suprema\", ruta y sala, copiadas de buscar_jurisprudencia_suprema; corte=\"consejo_estado\", el id de buscar_jurisprudencia_consejo_estado. seccion acota a una parte de la providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no vuelven a la red. Las normas se leen con leer_norma.",
+      "description": "Lee una providencia de una de las tres altas cortes o de la relatoría jurisdiccional de la SIC, por partes enteras: nunca corta un párrafo a la mitad. CADA CORTE EXIGE LO SUYO: corte=\"constitucional\" necesita cita (\"C-337/11\", \"T-099 de 2024\", \"SU-214/16\") o la ruta de la relatoría; corte=\"suprema\", ruta y sala, copiadas de buscar_jurisprudencia_suprema; corte=\"consejo_estado\", el id de buscar_jurisprudencia_consejo_estado; corte=\"sic\", el id o la ref de buscar_jurisprudencia_sic. seccion acota a una parte de la providencia y cada bloque sale rotulado con la suya (los votos particulares NO son doctrina de la Sala). buscar devuelve los bloques que contienen todas esas palabras: recorre la providencia entera, así que ignora seccion y lo dice. desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La URL va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no vuelven a la red. Las normas se leen con leer_norma.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -389,9 +453,10 @@
             "enum": [
               "constitucional",
               "suprema",
-              "consejo_estado"
+              "consejo_estado",
+              "sic"
             ],
-            "description": "De qué corte es la providencia"
+            "description": "De qué corporación es la providencia"
           },
           "cita": {
             "type": "string",
@@ -413,7 +478,7 @@
           },
           "id": {
             "type": "string",
-            "description": "consejo_estado: obligatorio. El id que da buscar_jurisprudencia_consejo_estado (<radicado>:<guid>)"
+            "description": "consejo_estado: obligatorio, el id de buscar_jurisprudencia_consejo_estado (<radicado>:<guid>). sic: obligatorio, el id de buscar_jurisprudencia_sic, con o sin el prefijo \"sic:\""
           },
           "seccion": {
             "type": "string",

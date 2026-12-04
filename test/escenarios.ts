@@ -21,4 +21,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'consejo-radicado', herramienta: 'buscar_jurisprudencia_consejo_estado', argumentos: { radicado: '11001-03-28-000-2022-00132-00' } },
   { nombre: 'consejo-leer-por-id', herramienta: 'leer_providencia', argumentos: { corte: 'consejo_estado', id: '11001032800020220013200:1AD7C2BD025D4BA54240BE4138ECE4CDA497B87238B22D47211250BF7C6192A9', buscar: 'caducidad' } },
   { nombre: 'diario-oficial-ley-909', herramienta: 'buscar_diario_oficial', argumentos: { tipo: 'ley', numero: '909' } },
+  { nombre: 'sic-buscar-garantia', herramienta: 'buscar_jurisprudencia_sic', argumentos: { texto: 'garantía', tipo_proceso: 'consumidor', limite: 3 } },
+  { nombre: 'sic-leer-garantia', herramienta: 'leer_providencia', argumentos: { corte: 'sic', id: 'QkS5IYIBRbWQiLjBLMIU', buscar: 'garantía' } },
 ]

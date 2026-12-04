@@ -1,0 +1,25 @@
+Alcance: consulté SIC (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Consejo de Estado, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+652 providencia(s) en total; se muestran 1–3 (página 1 de 218).
+Filtros aplicados: proceso «Acción de protección al consumidor».
+
+- Sentencia del 2022-04-28, expediente 21-266213 — Acción de protección al consumidor
+  Temas: Derecho del consumidor › Aspectos que incluye la garantía legal › Disponibilidad de repuestos, partes, insumos y mano de obra · Derecho del consumidor › Reclamación previa › Reclamación directa · Derecho del consumidor › Relación de consumo › Consumidor · Derecho del consumidor › Relación de consumo › Productor · … y 9 más
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/QkS5IYIBRbWQiLjBLMIU/relatoria
+  ref: sic:QkS5IYIBRbWQiLjBLMIU
+- Sentencia del 2023-09-06, expediente 22-234632 — Acción de protección al consumidor
+  Temas: Derecho del consumidor › Garantía › Garantía legal
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/vEm2JosBFFkyjzNPHbmn/relatoria
+  ref: sic:vEm2JosBFFkyjzNPHbmn
+- Sentencia del 2023-08-18, expediente 22-83783 — Acción de protección al consumidor
+  Temas: Derecho del consumidor › Garantía › Garantía legal
+  Visor: https://relatoria.sic.gov.co/visor-relatorias/vknAJosBFFkyjzNPYrl5/relatoria
+  ref: sic:vknAJosBFFkyjzNPYrl5
+
+Quedan 649: repite con pagina=2.
+
+Para leer una: leer_providencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.
+
+Que un fallo aparezca aquí NO lo convierte en precedente ni dice si su doctrina sigue vigente: eso se lee en su texto.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
