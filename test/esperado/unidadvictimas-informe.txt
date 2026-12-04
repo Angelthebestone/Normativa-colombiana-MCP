@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Unidad para las Víctimas
 Unidad para las Víctimas: Coinciden 32; se muestran 3. Usa pagina para ver más.
 
@@ -14,6 +15,6 @@ Unidad para las Víctimas: Coinciden 32; se muestran 3. Usa pagina para ver más
   ref: sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/listado-maestro-de-documentos-internos-septiembre-2026/
   https://www.unidadvictimas.gov.co/documentos_bibliotec/listado-maestro-de-documentos-internos-septiembre-2026/
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

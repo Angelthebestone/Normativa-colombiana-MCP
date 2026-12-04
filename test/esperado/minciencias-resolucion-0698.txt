@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Ministerio de Ciencia, Tecnología e Innovación
 Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
@@ -17,6 +18,6 @@ Ministerio de Ciencia, Tecnología e Innovación: 53 duplicado(s) fusionado(s) (
   ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_1572-2021.pdf
   https://minciencias.gov.co/sites/default/files/upload/reglamentacion/resolucion_1572-2021.pdf
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

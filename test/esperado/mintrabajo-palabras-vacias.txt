@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Gestor Normativo de Función Pública
 Gestor Normativo de Función Pública: Se ignoraron palabras vacías (de, la): el buscador del portal las une con OR e inundan el resultado.
 
@@ -14,6 +15,6 @@ Gestor Normativo de Función Pública: Se ignoraron palabras vacías (de, la): e
   ref: gestor:273396
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=273396
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

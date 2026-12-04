@@ -1,0 +1,2 @@
+isError
+«articulos» necesita una norma identificada: tipo+numero+anio o ref, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861".

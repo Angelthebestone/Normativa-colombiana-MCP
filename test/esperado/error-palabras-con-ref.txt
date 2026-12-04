@@ -1,0 +1,2 @@
+isError
+«palabras» busca en los portales; para buscar dentro de esta norma usa buscar. Quita lo que identifica la norma para listar por palabras, por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución".

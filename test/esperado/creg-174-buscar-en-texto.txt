@@ -1,3 +1,4 @@
+Lectura de una norma.
 Resolución CREG 174 de 2021
 Fuente: Gestor Normativo de la CREG
 URL: https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm
@@ -92,8 +93,8 @@ d) El tipo de mercado, regulado o no regulado, según aplique, al cual es destin
 
 Adicionalmente, para aquellas fronteras AGPE con reporte al ASIC, el ASIC deberá solicitar la información que corresponda, al representante de la correspondiente frontera, con el fin de completar la información de los literales a) al d) del presente artículo. El mecanismo para solicitar la información adicional que se necesite puede ser el mismo adoptado para fronteras sin reporte al ASIC de los AGPE u otro que adopte el ASIC.
 
-Este texto menciona: Ley 2099 de 2021 (léelas con leer_norma y cita).
+Este texto menciona: Ley 2099 de 2021 (léelas con norma o leer_providencia).
 
-Trozo siguiente: leer_norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=2.
+Trozo siguiente: norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=2.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

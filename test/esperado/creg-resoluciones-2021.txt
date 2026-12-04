@@ -1,0 +1,57 @@
+Lista de normas.
+Fuente: Gestor Normativo de la CREG
+
+- Resolución CREG 243 de 2021
+  Por la cual se resuelve el recurso interpuesto por KEOPS Y ASOCIADOS S.A.S. E.S.P. contra la Resolución CREG 193 de 2021, "Por la cual se aprueba el cargo máximo base de comercialización de gas licuado de petróleo por redes de tubería para el Mercado Relevante conformado por los municipios de Arauca, Cravo Norte y Puerto Rondón, departamento de Arauca"
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0243_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0243_2021.htm
+- Resolución CREG 242 de 2021
+  Por la cual se resuelve el recurso interpuesto por KEOPS Y ASOCIADOS S.A.S. E.S.P. contra la Resolución CREG 192 de 2021, "Por la cual se aprueba el cargo de distribución por uso del sistema de distribución de gas licuado de petróleo por redes de tubería para el mercado relevante conformado por los municipios de Arauca, Cravo Norte y Puerto Rondón, departamento de Arauca"
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0242_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0242_2021.htm
+- Resolución CREG 241 de 2021
+  Por la cual se resuelve el recurso interpuesto por la empresa ENERCER S.A. E.S.P. contra la Resolución CREG 162 de 2021, "Por la cual se aprueba el cargo de distribución por uso del sistema de distribución de Gas Natural Comprimido (GNC) por redes de tubería para el mercado relevante conformado por el Municipio de Úmbita en el Departamento de Boyacá"
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0241_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0241_2021.htm
+- Resolución CREG 230 de 2021
+  Por la cual se amplía el plazo establecido en los parágrafos 1 y 2 del artículo 12 de la Resolución CREG 174 de 2021
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0230_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0230_2021.htm
+- Resolución CREG 229 de 2021
+  Por la cual se adiciona un inciso al final del literal b) del numeral 5.7 del Código de Operación, Resolución CREG 025 de 1995, modificado por el artículo 14 de la Resolución CREG 060 de 2019
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0229_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0229_2021.htm
+- Resolución CREG 215 de 2021
+  Por la cual se modifica la tasa de retorno para la actividad de distribución de energía eléctrica, aprobada en la Resolución CREG 016 de 2018
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0215_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0215_2021.htm
+- Resolución CREG 214 de 2021
+  Prórroga de las fórmulas para el cálculo de los subsidios aplicables al consumo de energía eléctrica y gas combustible por red de tubería de los usuarios residenciales de estrato 1 y 2
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0214_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0214_2021.htm
+- Resolución CREG 213 de 2021
+  Por la cual se señala el porcentaje de la contribución especial que deben pagar las personas prestadoras del servicio de energía eléctrica, gas natural y gas licuado de petróleo (GLP), sometidas al ámbito de regulación de la Comisión de Regulación de Energía y Gas en el año 2021 y se dictan otras disposiciones
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0213_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0213_2021.htm
+- Resolución CREG 212 de 2021
+  Por la cual se permite a los interesados solicitar el cambio de la fecha de puesta en operación de algunos proyectos que se conectan al SIN y se modifican otras disposiciones de la Resolución CREG 075 de 2021
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0212_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0212_2021.htm
+- Resolución CREG 211 de 2021
+  Por la cual se amplía el plazo del artículo 5 de la Resolución CREG 170 de 2021
+  Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+  ref: creg:docs/resolucion_creg_0211_2021.htm
+  https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0211_2021.htm
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

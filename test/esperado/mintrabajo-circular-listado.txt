@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Ministerio del Trabajo
 Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces). Coinciden 126; se muestran 10. Sube limite para ver más.
 
@@ -42,6 +43,6 @@ Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 
   ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0056
   https://www.mintrabajo.gov.co/documents/d/guest/circular-0056
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

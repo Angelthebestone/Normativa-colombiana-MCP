@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Gestor Normativo de Función Pública
 Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
 
@@ -10,6 +11,6 @@ Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (
   ref: gestor:193431
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=193431
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

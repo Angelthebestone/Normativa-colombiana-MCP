@@ -1,3 +1,4 @@
+Lista de normas.
 Fuente: Agencia Nacional de Seguridad Vial
 Agencia Nacional de Seguridad Vial: Se consultaron el listado de resoluciones. El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, pero esta herramienta no expone las páginas siguientes. 7 acto(s) de personal omitido(s). 
 
@@ -14,6 +15,6 @@ Agencia Nacional de Seguridad Vial: Se consultaron el listado de resoluciones. E
   ref: sectorial:ansv:https://ansv.gov.co/sites/default/files/2026-10/261022_RESOLUCION_835_2026.pdf
   https://ansv.gov.co/sites/default/files/2026-10/261022_RESOLUCION_835_2026.pdf
 
-Para leer una: leer_norma con su ref.
+Para leer una: norma con su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
