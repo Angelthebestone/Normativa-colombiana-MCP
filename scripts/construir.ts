@@ -34,7 +34,7 @@
  * esperando a que alguien tomara ese camino.
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 // La versión se inyecta desde package.json: escrita a mano en el User-Agent se
@@ -95,6 +95,8 @@ const r = await build({
 
 if (r.errors.length) process.exit(1)
 writeFileSync('server/index.js', LANZADOR)
+// autoridades.ts lee los certificados de respaldo junto a su módulo, en src/ y en el bundle.
+copyFileSync('src/nucleo/http/respaldo.pem', 'server/respaldo.pem')
 
 // --- el manifiesto declara lo que el servidor declara ---------------------
 

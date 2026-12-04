@@ -1,31 +1,15 @@
 import { X509Certificate } from 'node:crypto'
 import { connect, rootCertificates } from 'node:tls'
-import {
-  GLOBALSIGN_OV,
-  GODADDY_G2,
-  SECTIGO_EV,
-  SECTIGO_OV,
-  SECTIGO_OV_R36,
-  SSLCOM_TLS_ISSUING_R1,
-} from '../ca.ts'
-import { LETSENCRYPT_ROOT_YR_CRUZADA, LETSENCRYPT_YR1 } from '../ca_letsencrypt.ts'
+import { readFileSync } from 'node:fs'
 import { completarCadena, leerCertificado, type DescargarIntermedio } from './cadena_aia.ts'
 
 const PLAZO_SONDEO_MS = 8_000
 const REINTENTO_POR_HOST_MS = 5 * 60_000
 
-// Respaldo cuando el intermedio no se puede bajar por HTTP plano.
-let vigentes: string[] = [
-  ...rootCertificates,
-  SECTIGO_OV,
-  SECTIGO_OV_R36,
-  SECTIGO_EV,
-  GLOBALSIGN_OV,
-  GODADDY_G2,
-  SSLCOM_TLS_ISSUING_R1,
-  LETSENCRYPT_YR1,
-  LETSENCRYPT_ROOT_YR_CRUZADA,
-]
+// Respaldo cuando el intermedio no se puede bajar por HTTP plano; procedencia de cada uno en el .pem.
+const RESPALDO = readFileSync(new URL('./respaldo.pem', import.meta.url), 'utf8').match(/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g)
+if (!RESPALDO?.length) throw new Error('respaldo.pem no trae certificados: el empaquetado lo perdió')
+let vigentes: string[] = [...rootCertificates, ...RESPALDO]
 
 export const autoridades = (): string[] => vigentes
 
