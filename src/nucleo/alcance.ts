@@ -25,7 +25,6 @@ export const NOMBRE_FUENTE: Record<string, string> = {
 type Uso = { clave: string; detalle?: string }
 
 /**
-/**
  * Lo ausente de `consultadas` se declara no consultado: el vacío de una fuente no es el de las demás. Las apagadas
  * van aparte, porque «no la consulté» y «esta instalación no la tiene» se leen distinto.
  */

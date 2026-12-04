@@ -145,7 +145,6 @@ function identificacion(base: corte.Providencia): string {
     .join('\n')
 }
 
-/** Formatea la respuesta; exportada para probarla sin red con fixtures. */
 function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number): string {
   const cab = identificacion(base)
   if (!cit.items.length) {

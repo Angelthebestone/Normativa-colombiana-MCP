@@ -56,7 +56,6 @@ function conQue(p: Params, desde: string | null, hasta: string | null): string {
   return partes.length ? partes.join(', ') : 'sin filtros (los últimos 100 diarios publicados)'
 }
 
-/** Exportada para probarla sin red con las filas ya parseadas. */
 function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hasta: string | null }): string {
   const filtros = conQue(p, fechas.desde, fechas.hasta)
   const cabecera =
