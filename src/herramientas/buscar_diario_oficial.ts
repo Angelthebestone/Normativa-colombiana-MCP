@@ -8,6 +8,8 @@ import { z } from 'zod'
 import { estricto } from '../nucleo/normalizar.ts'
 import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../fuentes/diario_oficial/index.ts'
 import { fechaBogota } from '../nucleo/fecha.ts'
+import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
+import { sinTildes } from '../nucleo/parse/texto.ts'
 
 export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
@@ -15,21 +17,21 @@ export const DESCRIPCION =
   'Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o ' +
   'Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, ' +
   'antes de que el Gestor Normativo lo catalogue. Filtra por número de diario, por rango de fechas y por el tipo ' +
-  'y el número de una norma (encuentra el diario que la publicó: tipo="LEY" y numero_norma="2466" devuelve el ' +
+  'y el número de una norma (encuentra el diario que la publicó: tipo="ley" y numero="2466" devuelve el ' +
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
   'estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.'
 
 export { ANOTACIONES } from './anotaciones.ts'
 
 const esquema = z.object({
-  numero: z.string().optional().describe('Número del diario, ej. "53.640"; identifica uno solo'),
+  tipo: z
+    .string()
+    .optional()
+    .describe('Tipo de la norma que se busca: "ley", "decreto", "resolución"…; filtra junto con numero'),
+  numero: z.string().optional().describe('Número de la norma, sin el año (ej. "2466"); exige tipo'),
+  diario: z.string().optional().describe('Número del diario, ej. "53.640"; identifica uno solo'),
   desde: z.string().optional().describe('Fecha de publicación inicial, "2026-09-01" o "01/09/2026"'),
   hasta: z.string().optional().describe('Fecha de publicación final, "2026-09-30" o "30/09/2026"'),
-  tipo: z
-    .enum(Object.keys(TIPOS) as [string, ...string[]])
-    .optional()
-    .describe('Tipo de norma: los diarios que la contienen; solo filtra junto con numero_norma'),
-  numero_norma: z.string().optional().describe('Número de la norma, sin el año (ej. "2466"); exige tipo'),
   limite: z.coerce
     .number()
     .int()
@@ -49,10 +51,10 @@ const hoy = (): string => fechaBogota().split('-').reverse().join('/')
 /** Los filtros, en prosa, para que la respuesta diga con qué se buscó. */
 function conQue(p: Params, desde: string | null, hasta: string | null): string {
   const partes: string[] = []
-  if (p.numero) partes.push(`número de diario ${p.numero.trim()}`)
+  if (p.diario) partes.push(`número de diario ${p.diario.trim()}`)
   if (desde) partes.push(`publicados desde el ${desde}`)
   if (hasta) partes.push(`hasta el ${hasta}`)
-  if (p.tipo) partes.push(`que contienen una norma de tipo ${p.tipo}${p.numero_norma ? ` número ${p.numero_norma.trim()}` : ''}`)
+  if (p.tipo) partes.push(`que contienen una norma de tipo ${p.tipo}${p.numero ? ` número ${p.numero.trim()}` : ''}`)
   return partes.length ? partes.join(', ') : 'sin filtros (los últimos 100 diarios publicados)'
 }
 
@@ -98,7 +100,7 @@ function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hast
 function cierre(): string {
   return (
     `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
-    `norma concreta salió, búscala por tipo y número («tipo="LEY", numero_norma="2466"»): eso devuelve el diario ` +
+    `norma concreta salió, búscala por tipo y número («tipo="ley", numero="2466"»): eso devuelve el diario ` +
     `que la publicó, no su articulado. El texto se lee con leer_norma en el Gestor Normativo, que puede ` +
     `tardar días en catalogarla.\n` +
     `El PDF de cada diario —el botón «Ver Diario»— no tiene enlace estable: la URL la firma la sesión del portal ` +
@@ -110,21 +112,30 @@ function cierre(): string {
 const noConsultado = (texto: string): string =>
   `Alcance: sin consultar ninguna fuente (la llamada no llegó a salir).\n\n${texto}`
 
+/** «ley», «Resolución», «RESOLUCION» → la clave del portal; uno que no existe se rechaza con la lista. */
+function tipoDelPortal(tipo: string): keyof typeof TIPOS {
+  const buscado = sinTildes(tipo).trim().toUpperCase()
+  const clave = (Object.keys(TIPOS) as Array<keyof typeof TIPOS>).find((k) => sinTildes(k) === buscado)
+  if (clave) return clave
+  throw new ArgumentoInvalidoError(`El Diario Oficial no tiene el tipo "${tipo}". Tipos: ${Object.keys(TIPOS).map((k) => k.toLowerCase()).join(', ')}.`)
+}
+
 export async function escribir(p: Params): Promise<string> {
+  const tipo = p.tipo ? tipoDelPortal(p.tipo) : undefined
   // El número de norma sin tipo no filtra: el portal lo ignora y devuelve la consulta sin filtro (medido:
   // 2466 sin tipo → los mismos 100 diarios que una búsqueda vacía).
-  if (p.numero_norma && !p.tipo) {
+  if (p.numero && !p.tipo) {
     return noConsultado(
-      `Falta "tipo": el portal ignora "numero_norma" si no va acompañado del tipo de norma, así que la consulta ` +
+      `Falta "tipo": el portal ignora "numero" si no va acompañado del tipo de norma, así que la consulta ` +
         `devolvería los últimos 100 diarios y no lo que pides. Repite con los dos, por ejemplo ` +
-        `tipo="LEY" y numero_norma="${p.numero_norma.trim()}".`,
+        `tipo="ley" y numero="${p.numero.trim()}".`,
     )
   }
-  if (p.tipo && !p.numero_norma) {
+  if (p.tipo && !p.numero) {
     return noConsultado(
       `"tipo" solo no filtra: el portal devuelve TODOS los diarios que contienen alguna norma de ese tipo ` +
-        `(medido: LEY son 2.167 diarios). Añade "numero_norma" para acotar a la norma que buscas, por ejemplo ` +
-        `tipo="${p.tipo}" y numero_norma="2466", o quita "tipo" y busca por fechas.`,
+        `(medido: LEY son 2.167 diarios). Añade "numero" para acotar a la norma que buscas, por ejemplo ` +
+        `tipo="${p.tipo}" y numero="2466", o quita "tipo" y busca por fechas.`,
     )
   }
 
@@ -150,11 +161,11 @@ export async function escribir(p: Params): Promise<string> {
 
   const r = await buscar(
     {
-      ...(p.numero?.trim() ? { numero: p.numero.trim() } : {}),
+      ...(p.diario?.trim() ? { numero: p.diario.trim() } : {}),
       ...(desde ? { desde } : {}),
       ...(hasta ? { hasta } : {}),
-      ...(p.tipo ? { tipo: p.tipo as keyof typeof TIPOS } : {}),
-      ...(p.numero_norma?.trim() ? { numeroNorma: p.numero_norma.trim() } : {}),
+      ...(tipo ? { tipo } : {}),
+      ...(p.numero?.trim() ? { numeroNorma: p.numero.trim() } : {}),
       limite: p.limite,
     },
   )

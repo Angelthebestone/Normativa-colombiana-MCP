@@ -18,6 +18,8 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 - **`leer_norma` avisa «AÚN NO RIGE»** cuando la propia cláusula de entrada en vigor de la norma fija una fecha que aún no llega (día de Bogotá): traslada la cláusula literal y la fecha que resulta de ella, contada desde la publicación o expedición que trae la ficha; con la norma que entra por tramos dice «PARTE DE ESTA NORMA AÚN NO RIGE» y calla cuando no puede calcular la fecha. No afirma vigencia.
 
+- **`buscar_diario_oficial`** usa el mismo llamado que las demás: `tipo` ("ley", "decreto", "resolución", sin importar mayúsculas ni tildes) y `numero` son los de la norma; el número del diario pasa a `diario`. **BREAKING**: `numero_norma` desaparece y `numero` ya no es el del diario.
+
 ### Retirado
 
 - `resolver_cita`, `consultar_vigencia`, `historial_norma`, `buscar_en_suin`, `buscar_normativa_tributaria`, `buscar_normativa_anh`, `buscar_normativa_upme`, `buscar_resoluciones_creg`, `listar_normativa_ambiental_anla` y `buscar_normativa_sectorial`.
