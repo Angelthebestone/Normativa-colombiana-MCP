@@ -22,6 +22,21 @@ type Encontrado = {
   institucion?: string | undefined
 }
 
+// La caché devuelve `unknown`: lo recuperado se estrecha aquí en vez de afirmarlo con `as`.
+type Guardado = { total: number; items: Resultado[] }
+
+const esResultado = (v: unknown): v is Resultado =>
+  typeof v === 'object' &&
+  v !== null &&
+  ['id', 'titulo', 'resumen', 'url'].every((campo) => typeof Reflect.get(v, campo) === 'string')
+
+const esGuardado = (v: unknown): v is Guardado => {
+  if (typeof v !== 'object' || v === null) return false
+  const total = Reflect.get(v, 'total')
+  const items = Reflect.get(v, 'items')
+  return typeof total === 'number' && Array.isArray(items) && items.every(esResultado)
+}
+
 // Solo cachea resultados no vacíos (un vacío puede ser fallo pasajero) y copia el arreglo porque se muta.
 async function consultar(
   p: URLSearchParams,
@@ -29,8 +44,8 @@ async function consultar(
 ): Promise<{ total: number; items: Resultado[] }> {
   p.set('t', 'ejecuta_busqueda_avanzada2')
   const clave = `gestor:buscar:${p}|${termino}`
-  const guardado = obtener(clave) as { total: number; items: Resultado[] } | null
-  if (guardado) return { total: guardado.total, items: [...guardado.items] }
+  const guardado = obtener(clave)
+  if (esGuardado(guardado)) return { total: guardado.total, items: [...guardado.items] }
   const r = parseResultados(await traer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${p}`), termino)
   if (r.items.length) poner(clave, { total: r.total, items: [...r.items] }, TTL_BUSQUEDA_MS)
   return r
@@ -115,7 +130,7 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   // El portal no normaliza tildes (`gestión` ≠ `gestion`), así que se consultan ambas y se unen.
   if (f.palabras && tieneTildes(p.get('palabras') ?? '')) {
     const p2 = new URLSearchParams(p)
-    p2.set('palabras', sinTildes(p.get('palabras')!))
+    p2.set('palabras', sinTildes(p.get('palabras') ?? ''))
     try {
       const otra = await consultar(p2, f.palabras ?? '')
       const vistos = new Set(items.map((i) => i.id))
@@ -125,7 +140,15 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
         total += extra.length
         notas.push('Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.')
       }
-    } catch {
+    } catch (e) {
+      // El fallo de la variante sin tildes no tumba la búsqueda, pero tampoco se traga: se anota a stderr.
+      process.stderr.write(
+        `${JSON.stringify({
+          ts: new Date().toISOString(),
+          evento: 'gestor_busqueda_sin_tildes',
+          error: e instanceof Error ? e.message : String(e),
+        })}\n`,
+      )
     }
   }
 
