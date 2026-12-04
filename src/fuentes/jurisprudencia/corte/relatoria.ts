@@ -5,10 +5,10 @@ export const BASE = 'https://www.corteconstitucional.gov.co/relatoria'
 export const BUSCADOR = `${BASE}/buscador_new/`
 
 
-export async function pedir(url: string): Promise<string> {
+export async function pedir(url: string, plazo = 60_000): Promise<string> {
   let res: Awaited<ReturnType<typeof http>>
   try {
-    res = await http(url, undefined, 'application/json,text/html,*/*')
+    res = await http(url, plazo, 'application/json,text/html,*/*')
   } catch (e) {
     throw new Error(`No se pudo contactar la relatoría de la Corte Constitucional (${(e as Error).message}).`)
   }
@@ -35,22 +35,54 @@ type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
 type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
 
 // Se compara sin tildes porque esbuild escapa la «ú» en el bundle y el servidor la trae literal.
-function extraerJson(bruto: string): { json: RespuestaES | HitES[] | null; avisoFlexible: boolean } {
+function extraerJson(bruto: string): { json: unknown; avisoFlexible: boolean } {
   const avisoFlexible = /no fue posible ejecutar b[úu]squedas flexibles/i.test(bruto)
   const inicio = bruto.search(/[{[]/)
   if (inicio === -1) return { json: null, avisoFlexible }
   const final = bruto.lastIndexOf(bruto[inicio] === '{' ? '}' : ']')
   if (final <= inicio) return { json: null, avisoFlexible }
   try {
-    return { json: JSON.parse(bruto.slice(inicio, final + 1)) as RespuestaES | HitES[], avisoFlexible }
+    return { json: JSON.parse(bruto.slice(inicio, final + 1)), avisoFlexible }
   } catch {
     return { json: null, avisoFlexible }
   }
 }
 
-export async function pedirJson(url: string): Promise<{ json: RespuestaES | HitES[] | null; avisoFlexible: boolean }> {
-  const bruto = await pedir(url)
-  return extraerJson(bruto)
+export async function pedirJson(url: string, plazo?: number): Promise<{ json: RespuestaES | HitES[] | null; avisoFlexible: boolean }> {
+  const { json, avisoFlexible } = extraerJson(await pedir(url, plazo))
+  return { json: json as RespuestaES | HitES[] | null, avisoFlexible }
+}
+
+export type Citacion = { sentencia: string; tipo: string; fecha: string; tema: string; ruta: string; url: string }
+
+type RespuestaCitaciones = { citaciones?: { hits?: { total?: { value?: number }; hits?: HitES[] } } }
+
+// El buscador completo falla para citas; la ficha responde con el bloque de citaciones (medido 2026-09-28).
+export async function citantes(provId: string): Promise<{ total: number; items: Citacion[] }> {
+  const url =
+    `${BUSCADOR}?&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&` +
+    'accion=ver_modal_detalle_providencia&tipo=json'
+  const { json } = extraerJson(await pedir(url, 40_000))
+  const bloque = (json as RespuestaCitaciones | null)?.citaciones?.hits
+  if (!bloque) {
+    throw new Error(
+      `La relatoría no devolvió la relación de citaciones de la providencia ${provId} (respuesta sin el bloque ` +
+        `esperado). No se puede afirmar que nadie la cite.`,
+    )
+  }
+  const items = (bloque.hits ?? []).map((h) => {
+    const s = h._source ?? {}
+    const ruta = texto(s.rutahtml)
+    return {
+      sentencia: texto(s.prov_sentencia),
+      tipo: texto(s.prov_tipo),
+      fecha: texto(s.prov_f_sentencia),
+      tema: texto(s.prov_tema),
+      ruta,
+      url: ruta ? `${BASE}/${ruta}` : '',
+    }
+  })
+  return { total: typeof bloque.total?.value === 'number' ? bloque.total.value : items.length, items }
 }
 
 export const texto = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')

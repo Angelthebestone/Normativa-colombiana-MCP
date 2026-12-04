@@ -2,3 +2,4 @@ export { normalizarTipo, type Providencia, type TipoProvidencia } from './provid
 export { buscar, ultimas } from './busqueda.ts'
 export { NoExisteProvidencia, obtenerTexto } from './texto.ts'
 export { porSentencia, verificar, type VerificacionSentencia } from './verificacion.ts'
+export { citantes, type Citacion } from './relatoria.ts'

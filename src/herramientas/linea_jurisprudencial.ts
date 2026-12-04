@@ -3,11 +3,7 @@ import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
 import { alcance } from '../nucleo/alcance.ts'
-import { pedir as http } from '../nucleo/http.ts'
 import * as corte from '../fuentes/jurisprudencia/corte/index.ts'
-
-const BASE = 'https://www.corteconstitucional.gov.co/relatoria'
-const BUSCADOR = `${BASE}/buscador_new/?`
 
 // Medido en C-055/22: el portal topa citaciones en 100.
 const TOPE_PORTAL = 100
@@ -36,79 +32,9 @@ export const schema = estricto(esquema.shape)
 
 type Params = z.infer<typeof esquema>
 
-type CitaRelacionada = {
-  sentencia: string
-  tipo: string
-  fecha: string
-  tema: string
-  ruta: string
-  url: string
-}
+type Citaciones = Awaited<ReturnType<typeof corte.citantes>>
 
-type Citaciones = {
-  total: number
-  items: CitaRelacionada[]
-}
-
-type FuenteCitacion = {
-  prov_sentencia?: string
-  prov_tipo?: string
-  prov_f_sentencia?: string
-  prov_tema?: string
-  rutahtml?: string
-}
-
-type RespuestaFicha = {
-  citaciones?: { hits?: { total?: { value?: number }; hits?: { _source?: FuenteCitacion }[] } }
-}
-
-const texto = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
-
-function extraerJson(bruto: string): RespuestaFicha | null {
-  const inicio = bruto.search(/[{[]/)
-  if (inicio === -1) return null
-  const final = bruto.lastIndexOf(bruto[inicio] === '{' ? '}' : ']')
-  if (final <= inicio) return null
-  try {
-    return JSON.parse(bruto.slice(inicio, final + 1)) as RespuestaFicha
-  } catch {
-    return null
-  }
-}
-
-// Un prov_id inexistente devuelve alerta HTML (no 404).
-async function citantesDe(provId: string): Promise<Citaciones> {
-  const url = `${BUSCADOR}&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`
-  let res: Awaited<ReturnType<typeof http>>
-  try {
-    res = await http(url, 40_000, 'application/json,text/html,*/*')
-  } catch (e) {
-    throw new Error(`No se pudo contactar la relatoría de la Corte Constitucional (${(e as Error).message}).`)
-  }
-  if (res.status !== 200) throw new Error(`La relatoría de la Corte respondió ${res.status}.`)
-  const bloque = extraerJson(res.cuerpo)?.citaciones?.hits
-  if (!bloque) {
-    throw new Error(
-      `La relatoría no devolvió la relación de citaciones de la providencia ${provId} (respuesta sin el bloque ` +
-        `esperado). No se puede afirmar que nadie la cite.`,
-    )
-  }
-  const items = (bloque.hits ?? []).map((h) => {
-    const s = h._source ?? {}
-    const ruta = texto(s.rutahtml)
-    return {
-      sentencia: texto(s.prov_sentencia),
-      tipo: texto(s.prov_tipo),
-      fecha: texto(s.prov_f_sentencia),
-      tema: texto(s.prov_tema),
-      ruta,
-      url: ruta ? `${BASE}/${ruta}` : '',
-    }
-  })
-  return { total: typeof bloque.total?.value === 'number' ? bloque.total.value : items.length, items }
-}
-
-function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
+function ordenarCitantes(items: corte.Citacion[]): corte.Citacion[] {
   const rango = (s: string): number => (/^SU/i.test(s) ? 0 : /^C/i.test(s) ? 1 : 2)
   return [...items].sort(
     (a, b) => rango(a.sentencia) - rango(b.sentencia) || b.fecha.localeCompare(a.fecha) || a.sentencia.localeCompare(b.sentencia),
@@ -187,6 +113,6 @@ export async function escribir({ sentencia, limite }: Params): Promise<string> {
     )
   }
   const base = v.providencia
-  const cit = await citantesDe(base.id)
+  const cit = await corte.citantes(base.id)
   return `${alcance([{ clave: 'corte', detalle: `${cit.total} citante(s)` }])}\n\n${formatearLinea(base, cit, limite)}`
 }
