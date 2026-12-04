@@ -11,10 +11,13 @@ export const normalizarNumero = (n: string): string =>
     .map((parte) => parte.replace(/^0+(?=\d)/, ''))
     .join('-')
 
-// Los portales rotulan en plural («Leyes», «Circulares Externas»); la consulta, en singular.
+// El plural es -s tras vocal («decretos») y -es tras d, l, n, r, y, z («leyes», «resoluciones»):
+// «informes» no pierde la -e porque la letra antes de «es» es m. La tilde de «Órdenes» ya la quitó normalizarTipo.
+const CONSONANTES_DE_PLURAL_EN_ES = new Set(['d', 'l', 'n', 'r', 'y', 'z'])
 const enSingular = (palabra: string): string => {
   if (!palabra.endsWith('s') || palabra.length < 4) return palabra
-  return /[^aeiou]es$/.test(palabra) ? palabra.slice(0, -2) : palabra.slice(0, -1)
+  const antesDeEs = palabra.at(-3) ?? ''
+  return palabra.endsWith('es') && CONSONANTES_DE_PLURAL_EN_ES.has(antesDeEs) ? palabra.slice(0, -2) : palabra.slice(0, -1)
 }
 
 const tipoEnSingular = (tipo: string): string =>
