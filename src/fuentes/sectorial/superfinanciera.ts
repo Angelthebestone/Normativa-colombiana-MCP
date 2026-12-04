@@ -1,5 +1,6 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
+import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import { anioBogota } from '../../nucleo/fecha.ts'
@@ -104,10 +105,11 @@ export default regulador({
     }
     const aguja = opts.texto ? sinTildes(limpiarTermino(opts.texto)).toLowerCase().trim() : ''
     const filtradas = aguja ? todas.filter((x) => sinTildes(`${x.numero} ${x.epigrafe}`).toLowerCase().includes(aguja)) : todas
+    const delTipo = filtrarPorTipo(filtradas, opts.tipo)
 
     return {
-      items: enPaginas(filtradas, recorteDe(opts)),
-      total: filtradas.length,
+      items: enPaginas(delTipo, recorteDe(opts)),
+      total: delTipo.length,
       nota: `También se consultaron las cartas circulares (${urls['Carta Circular']}) y las resoluciones (${urls.Resolución}) de ${anio}; esta URL es solo la de circulares externas.`,
       url: urls['Circular Externa'],
     }

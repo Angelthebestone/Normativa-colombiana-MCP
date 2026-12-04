@@ -11,12 +11,30 @@ export const normalizarNumero = (n: string): string =>
     .map((parte) => parte.replace(/^0+(?=\d)/, ''))
     .join('-')
 
+// Los portales rotulan en plural («Leyes», «Circulares Externas»); la consulta, en singular.
+const enSingular = (palabra: string): string => {
+  if (!palabra.endsWith('s') || palabra.length < 4) return palabra
+  return /[^aeiou]es$/.test(palabra) ? palabra.slice(0, -2) : palabra.slice(0, -1)
+}
+
+const tipoEnSingular = (tipo: string): string =>
+  normalizarTipo(tipo)
+    .split(' ')
+    .map(enSingular)
+    .join(' ')
+
 // «Decreto» casa con «Decreto Ley» (comparten numeración); «Ley» no.
 export const tipoCompatible = (pedido: string, hallado: string): boolean => {
-  const p = normalizarTipo(pedido)
-  const h = normalizarTipo(hallado)
+  const p = tipoEnSingular(pedido)
+  const h = tipoEnSingular(hallado)
   return h === p || h.startsWith(`${p} `)
 }
+
+/** Los actos que el portal rotula con el tipo pedido; sin `tipo`, todos. */
+export const filtrarPorTipo = <T extends { readonly tipo: string }>(
+  xs: ReadonlyArray<T>,
+  tipo: string | undefined,
+): T[] => (tipo ? xs.filter((x) => tipoCompatible(tipo, x.tipo)) : [...xs])
 
 export const esNumeracionNacional = (tipo: string): boolean =>
   /^(ley|decreto|acto legislativo|constitucion)\b/.test(normalizarTipo(tipo))

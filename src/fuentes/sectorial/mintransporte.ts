@@ -1,5 +1,6 @@
 // Medido el 2026-10-14: tabla de actos desde 2025; catálogo antiguo para 2008-2024.
 import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { tipoCompatible } from '../../nucleo/identidad.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -49,6 +50,7 @@ async function buscarTabla(opts: OpcionesSectorial, anio: string, pedirFn: typeo
   const coinciden = todas.filter(({ acto, tema }) => {
     if (anio && acto.anio !== anio) return false
     if (categoria && !normaliza(acto.tipo).includes(categoria)) return false
+    if (opts.tipo && !tipoCompatible(opts.tipo, acto.tipo)) return false
     if (palabras.length) {
       const hay = normaliza(`${acto.epigrafe} ${tema} ${acto.numero}`)
       if (!palabras.every((p) => hay.includes(p))) return false

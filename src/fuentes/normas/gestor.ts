@@ -15,8 +15,8 @@ function tipoParaElPortal(c: ConsultaNorma): string | number | undefined {
   return idTipo(c.tipo) ?? c.tipo
 }
 
-function hallazgo(r: Resultado): Hallazgo {
-  return hallazgoDe({ fuente: 'gestor', id: r.id }, { titulo: r.titulo, resumen: r.resumen, url: r.url, emisor: r.titulo })
+function hallazgo(r: Resultado, emisor: string): Hallazgo {
+  return hallazgoDe({ fuente: 'gestor', id: r.id }, { titulo: r.titulo, resumen: r.resumen, url: r.url, emisor })
 }
 
 async function buscar(c: ConsultaNorma): Promise<Busqueda> {
@@ -25,8 +25,11 @@ async function buscar(c: ConsultaNorma): Promise<Busqueda> {
     tipo: tipoParaElPortal(c),
     numero: c.numero,
     anio: c.anio,
+    // Con numero manda la numeración nacional: la Ley 909 pedida con institucion tiene que salir.
+    institucion: c.numero ? undefined : c.institucion,
   })
-  return { hallazgos: r.items.map(hallazgo), ...(r.nota ? { nota: r.nota } : {}) }
+  // El Gestor ya filtró por entidad; decírselo a `esDeLaInstitucion` evita que descarte, p. ej., sus resoluciones.
+  return { hallazgos: r.items.map((x) => hallazgo(x, r.institucion ?? x.titulo)), ...(r.nota ? { nota: r.nota } : {}) }
 }
 
 function ficha(n: Norma): string[] {

@@ -10,9 +10,10 @@ export const TITULO = 'Buscar normas'
 export const DESCRIPCION =
   'Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos. Pregunta en orden al Gestor ' +
   'Normativo, a SUIN-Juriscol y, si se da institucion, a su normograma (CREG, DIAN, UPME, ANH, ANLA o un ' +
-  'regulador sectorial), y para en la primera que tenga resultados. Exige numero o palabras; con tipo, numero y ' +
-  'anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan en resúmenes y ' +
-  'epígrafes, no dentro del articulado: para eso, leer_norma con buscar.'
+  'regulador sectorial), y para en la primera que tenga resultados. Exige numero, palabras o institucion: ' +
+  'con institucion y sin palabras lista lo que publica esa institución, lo más reciente primero; con tipo, ' +
+  'numero y anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan ' +
+  'en resúmenes y epígrafes, no dentro del articulado: para eso, leer_norma con buscar.'
 
 export { ANOTACIONES } from './anotaciones.ts'
 
@@ -66,7 +67,9 @@ export function recorrido(r: Cascada): string {
 
 export async function escribir(p: Params): Promise<string> {
   const { limite, ...resto } = schema.parse(p)
-  if (!resto.numero && !resto.palabras) throw new ArgumentoInvalidoError('Indica numero o palabras: sin uno de los dos no hay qué buscar.')
+  if (!resto.numero && !resto.palabras && !resto.institucion) {
+    throw new ArgumentoInvalidoError('Indica numero, palabras o institucion: sin uno de los tres no hay qué buscar.')
+  }
   const consulta: ConsultaNorma = Object.fromEntries(Object.entries(resto).filter(([, v]) => v !== undefined))
   const r = await enCascada(consulta, limite)
   if (!r.hallazgos.length) {

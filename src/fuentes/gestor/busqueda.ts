@@ -3,13 +3,23 @@ import { sinTildes, tieneTildes } from '../../nucleo/parse/texto.ts'
 import { obtener, poner, TTL_BUSQUEDA_MS } from '../../nucleo/cache.ts'
 import { entero, traer } from './portal.ts'
 import { resolver } from './catalogos.ts'
-import { quitarStopwords } from './terminos.ts'
+import { entidadesDe } from './entidades.ts'
+import { quitarStopwords, terminosSignificativos } from './terminos.ts'
 
 export type Filtros = {
   palabras?: string | undefined
   tipo?: string | number | undefined
   numero?: string | number | undefined
   anio?: string | number | undefined
+  institucion?: string | undefined
+}
+
+type Encontrado = {
+  total: number
+  items: Resultado[]
+  nota?: string | undefined
+  /** La institución con la que se filtró en el portal; sin ella, los resultados no están atribuidos. */
+  institucion?: string | undefined
 }
 
 // Solo cachea resultados no vacíos (un vacío puede ser fallo pasajero) y copia el arreglo porque se muta.
@@ -46,9 +56,54 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
   return { p, notas }
 }
 
-export async function buscar(
-  f: Filtros,
-): Promise<{ total: number; items: Resultado[]; nota?: string | undefined }> {
+// Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos (con «teletrabajo»,
+// «trabajo», «salario» y «decreto»); la entidad se lista sin palabras y el término se filtra aquí.
+function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<string>): Resultado[] {
+  return items.filter((i) => {
+    const heno = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+    return terminos.every((t) => heno.includes(t))
+  })
+}
+
+async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): Promise<Encontrado> {
+  const { p, notas } = await parametros({ ...f, palabras: undefined })
+  const items: Resultado[] = []
+  const vistos = new Set<string>()
+  for (const entidad of entidades) {
+    const q = new URLSearchParams(p)
+    q.set('entidad1', entidad)
+    for (const i of (await consultar(q)).items) {
+      if (vistos.has(i.id)) continue
+      vistos.add(i.id)
+      items.push(i)
+    }
+  }
+  const terminos = f.palabras ? terminosSignificativos(f.palabras) : []
+  const filtrados = terminos.length ? porPalabras(items, terminos) : items
+  if (terminos.length) {
+    notas.push(
+      'El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se ' +
+        'filtraron las palabras en título y resumen.',
+    )
+  }
+  return { total: filtrados.length, items: filtrados, institucion: f.institucion, nota: notas.join(' ') || undefined }
+}
+
+export async function buscar(f: Filtros): Promise<Encontrado> {
+  if (f.institucion && !f.numero) {
+    const entidades = await entidadesDe(f.institucion)
+    if (!entidades.length) {
+      return {
+        total: 0,
+        items: [],
+        nota:
+          `El catálogo del Gestor no tiene una entidad para "${f.institucion}": se omitió este paso en vez de ` +
+          'buscar sin filtro y devolver normas de otra entidad.',
+      }
+    }
+    return buscarPorEntidad(f, entidades)
+  }
+
   const { p, notas } = await parametros(f)
   if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
 

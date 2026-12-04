@@ -26,9 +26,9 @@ export const minagricultura = deListado({
   advertencia:
     'Solo PDF, sin texto articulado: no hay nada que extraer aquí, solo epígrafe y enlace. No publica vigencia. ' +
     'La fecha no viene estructurada: cuando el título del portal no trae un patrón "TIPO NÚMERO DE fecha" ' +
-    'reconocible, "fecha" queda reducida al año. Se combinan leyes, decretos y resoluciones en una sola lista ' +
-    'porque esta herramienta no tiene un parámetro de tipo; dentro de cada categoría van en el orden del portal ' +
-    '(más reciente primero), sin intercalar por fecha entre categorías. Algunas resoluciones enlazan a un ' +
+    'reconocible, "fecha" queda reducida al año. Se combinan leyes, decretos y resoluciones en una sola lista; ' +
+    'con "tipo" se filtra por uno de ellos y, sin "texto", la lista va del año más reciente al más antiguo ' +
+    '(dentro del año, en el orden del portal). Algunas resoluciones enlazan a un ' +
     'SharePoint del Ministerio en vez de a un PDF propio del dominio.',
   paginas: () => RUTAS_AGRO.map((c) => ({ url: `${AGRO}${c.ruta}`, tipo: c.tipo })),
   leer: (p) => {

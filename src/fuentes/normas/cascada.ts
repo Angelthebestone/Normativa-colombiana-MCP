@@ -28,7 +28,12 @@ function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
 
 function pasos(c: ConsultaNorma): FuenteNorma[] {
   const propia = c.institucion ? POR_INSTITUCION.get(c.institucion) : undefined
-  return propia ? [...GENERALES, propia] : [...GENERALES]
+  if (!propia) return [...GENERALES]
+  // Un listado (sin palabras ni número) es lo que publica la institución: manda su normograma.
+  // Medido el 2026-12-04: el Gestor tiene al Ministerio de Trabajo en dos entidades y su circular
+  // más reciente allí es de 2018, mientras el portal del Ministerio publica la de 2026.
+  if (!c.numero && !c.palabras) return [propia, ...GENERALES]
+  return [...GENERALES, propia]
 }
 
 export async function enCascada(consulta: ConsultaNorma, limite: number): Promise<Cascada> {

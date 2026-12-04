@@ -1,4 +1,5 @@
 import { listaJson } from '../../nucleo/parse/json.ts'
+import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import { regulador, type Adaptador, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
@@ -67,15 +68,16 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
       url: h.link ? new URL(h.link, cfg.docsBase).toString() : url,
     }))
 
-    // Se filtra la lista entera antes de paginar para que el total refleje solo_entidad.
+    // Se filtra la lista entera antes de paginar para que el total refleje solo_entidad y el tipo.
     const filtrados = opts.solo_entidad === true ? filtrarSoloEntidad(todos, cfg.tiposDocumento) : todos
+    const delTipo = filtrarPorTipo(filtrados, opts.tipo)
     const nota =
       opts.solo_entidad === true
         ? `solo_entidad=true: se filtraron los actos a los tipos propios de la entidad (${cfg.tiposDocumento.join(', ')}).`
         : undefined
     return {
-      items: enPaginas(filtrados, recorteDe(opts)),
-      total: filtrados.length,
+      items: enPaginas(delTipo, recorteDe(opts)),
+      total: delTipo.length,
       url,
       ...(nota ? { nota } : {}),
     }

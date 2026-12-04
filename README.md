@@ -164,7 +164,7 @@ Al conectarse, el servidor entrega **8 herramientas**, **5 prompts** y sus **ins
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |
-| `buscar_normas` | `tipo`, `numero`, `anio`, `institucion`, `palabras`, `limite` | Busca leyes, decretos, resoluciones, circulares, acuerdos y conceptos en cascada y devuelve una `ref` por resultado |
+| `buscar_normas` | `tipo`, `numero`, `anio`, `institucion`, `palabras`, `limite` | Busca leyes, decretos, resoluciones, circulares, acuerdos y conceptos en cascada, o lista lo que publica una institución, y devuelve una `ref` por resultado |
 | `leer_norma` | `ref`, `cita`, `tipo`, `numero`, `anio`, `institucion`, `articulo`, `buscar`, `seccion`, `desde`, `limite_caracteres` | Lee epígrafe y artículos enteros de una norma, busca dentro del articulado o lee `seccion="considerandos"` o `"historial"` |
 | `buscar_jurisprudencia` | `termino` (obligatorio), `desde`, `hasta`, `tipos`, `limite` | Busca sentencias y autos en la relatoría de la Corte Constitucional (`tipos`: `C`, `T`, `SU`, `A` o `tutela`, `constitucionalidad`, `unificacion`, `auto`) |
 | `buscar_jurisprudencia_suprema` | `texto` (obligatorio), `sala`, `anio`, `magistrado`, `exacto`, `desde`, `limite` | Busca providencias en la Corte Suprema por `sala` (`Tutelas`, `Civil`, `Laboral`, `Penal`) y devuelve las normas que cita y su `ruta` |
@@ -179,6 +179,8 @@ Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian
 
 - **Llamado estructurado.** `buscar_normas` y `leer_norma` comparten los campos `tipo`, `numero`, `anio` e `institucion`. `buscar_diario_oficial` usa también `tipo` y `numero` de la norma publicada y deja el número de edición en `diario`. `leer_norma` acepta además `ref` o una `cita` en texto libre.
 - **Cascada de fuentes.** `buscar_normas` (y `leer_norma` cuando resuelve por cita o identidad) consulta en secuencia el **Gestor Normativo de Función Pública**, **SUIN-Juriscol** y, si se indica `institucion`, el **normograma de la institución**. Se detiene en la primera fuente que devuelve resultados y declara qué fuentes consultó, cuáles respondieron vacío y cuáles fallaron.
+- **La institución manda.** Con `institucion` y sin `numero`, el Gestor se restringe a la entidad de esa institución en su catálogo (o a sus varias entidades, como las dos del Ministerio de Trabajo) y no devuelve normas de otra; si no la tiene, lo dice y sigue con las demás fuentes. Sin `palabras` ni `numero` se listan las normas de la institución: empieza su normograma, del año más reciente al más antiguo, y `tipo` filtra por ley, decreto, circular…
+- **`tipo` filtra en los normogramas.** En las fuentes sectoriales, `tipo` descarta los actos de otro tipo, aunque el portal los rotule en plural («Leyes», «Circulares»).
 - **Epígrafe, artículos enteros y secciones.** `leer_norma` muestra el epígrafe y los artículos enteros desde `desde`. Omite los considerandos por defecto y, cuando superan 600 caracteres, avisa que pueden pedirse con `seccion="considerandos"`. Las reformas anotadas del Gestor se piden con `seccion="historial"`.
 - **Nunca corta un artículo.** El parámetro `limite_caracteres` (por defecto `8000`) es orientativo: el último artículo que empieza dentro del límite se entrega completo aunque lo sobrepase.
 - **Búsqueda interna sin red.** El parámetro `buscar` en `leer_norma` recorre el texto completo de la norma segmentada y guardada en la caché de la sesión (las 32 últimas normas leídas), sin volver a consultar el portal.

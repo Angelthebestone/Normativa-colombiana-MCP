@@ -1,5 +1,10 @@
 import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/consulta.ts'
-import { identidadDeTitulo, normalizarNumero, normalizarTipo } from '../../nucleo/identidad.ts'
+import {
+  filtrarPorTipo,
+  identidadDeTitulo,
+  normalizarNumero,
+  normalizarTipo,
+} from '../../nucleo/identidad.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -104,7 +109,7 @@ export const UPME = fuente({
   async buscar(c, limite) {
     const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite })
     // Nombramientos y encargos van mezclados con la regulación.
-    return { actos: r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)) }
+    return { actos: filtrarPorTipo(r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)), c.tipo) }
   },
 })
 
@@ -124,7 +129,7 @@ export const ANH = fuente({
       epigrafe: d.epigrafe,
       url: d.urlPdf || d.urlFicha,
     }))
-    return { actos }
+    return { actos: filtrarPorTipo(actos, c.tipo) }
   },
 })
 
@@ -148,7 +153,7 @@ export const ANLA = fuente({
         url: e.url,
       }
     })
-    return { actos }
+    return { actos: filtrarPorTipo(actos, c.tipo) }
   },
 })
 
@@ -160,7 +165,7 @@ export const deSectorial = (a: Adaptador): FuenteNorma =>
     origenes: [a.dominioPermitido],
     cobertura: a.advertencia,
     async buscar(c, limite) {
-      const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, limite, pagina: 1 })
+      const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, tipo: c.tipo, limite, pagina: 1 })
       return { actos: r.items, ...(r.nota ? { nota: r.nota } : {}) }
     },
   })

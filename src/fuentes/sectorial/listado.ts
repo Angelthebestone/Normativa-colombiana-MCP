@@ -1,6 +1,7 @@
 import type * as cheerio from 'cheerio/slim'
 
 import { cargar } from '../../nucleo/parse/limpieza.ts'
+import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { claveActo, similitudEpigrafes } from '../../nucleo/deduplicar.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -57,6 +58,10 @@ export const porTexto = (
 export const porAnio = (xs: readonly ActoSectorial[], anio: string | undefined): ActoSectorial[] =>
   anio ? xs.filter((a) => a.anio === anio) : [...xs]
 
+// Los portales agrupan por tipo; un listado sin palabras se ordena por año para que lo más reciente vaya primero.
+export const porAnioDesc = (xs: readonly ActoSectorial[]): ActoSectorial[] =>
+  [...xs].sort((a, b) => (a.anio === b.anio ? 0 : a.anio < b.anio ? 1 : -1))
+
 export const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
 export function fusionar(items: readonly ActoSectorial[]): { items: ActoSectorial[]; fusionadas: number } {
@@ -95,10 +100,12 @@ async function buscarListado(fila: Listado & Metadatos, opts: OpcionesSectorial)
   const leidos = paginas.flatMap((p) => fila.leer(p, opts))
   const { items: unicos, fusionadas } = fila.fusionar === true ? fusionar(leidos) : { items: leidos, fusionadas: 0 }
   const items = fila.filtrar ? fila.filtrar(unicos, opts) : porTexto(unicos, opts.texto, todosLosCampos)
+  const delTipo = filtrarPorTipo(items, opts.tipo)
+  const ordenados = opts.texto ? delTipo : porAnioDesc(delTipo)
 
   const recorte = recorteDe(opts)
-  const mostrados = fila.recorte === 'local' ? enPaginas(items, recorte) : enPaginaServida(items, recorte.limite)
-  const r: Recuento = { coinciden: items.length, mostrados: mostrados.length, fusionadas, paginas }
+  const mostrados = fila.recorte === 'local' ? enPaginas(ordenados, recorte) : enPaginaServida(ordenados, recorte.limite)
+  const r: Recuento = { coinciden: ordenados.length, mostrados: mostrados.length, fusionadas, paginas }
   const total = fila.total ? fila.total(r, opts) : r.coinciden
   const notas = [fila.nota?.(r, opts), fila.aviso ? avisoDeRecorte(r.coinciden, r.mostrados, fila.aviso) : undefined].filter(
     (n): n is string => Boolean(n),

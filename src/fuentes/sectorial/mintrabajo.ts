@@ -1,10 +1,11 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
+import { filtrarPorTipo } from '../../nucleo/identidad.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import { advertenciaPortalRoto } from '../../nucleo/portal-roto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
-import { enPaginaServida, fusionar, porAnio, porTexto, recorteDe, todosLosCampos } from './listado.ts'
+import { enPaginaServida, fusionar, porAnio, porAnioDesc, porTexto, recorteDe, todosLosCampos } from './listado.ts'
 
 const BASE = 'https://www.mintrabajo.gov.co'
 const RUTA = '/web/guest/marco-legal'
@@ -61,18 +62,19 @@ export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectoria
   })
 
   const { items: unicos, fusionadas } = fusionar(items)
-  const xs = porAnio(porTexto(unicos, opts.texto, todosLosCampos), opts.anio)
+  const xs = filtrarPorTipo(porAnio(porTexto(unicos, opts.texto, todosLosCampos), opts.anio), opts.tipo)
+  const ordenados = opts.texto ? xs : porAnioDesc(xs)
   const omitidas = filas.length - items.length
   const { limite } = recorteDe(opts)
   const notas = [
     omitidas > 0 ? `Se omitieron ${omitidas} filas del portal sin enlace de descarga.` : '',
     fusionadas > 0 ? `${fusionadas} duplicado(s) fusionado(s) (la misma norma listada dos veces).` : '',
-    xs.length > limite ? `Coinciden ${xs.length}; se muestran ${limite}. Sube limite para ver más.` : '',
+    ordenados.length > limite ? `Coinciden ${ordenados.length}; se muestran ${limite}. Sube limite para ver más.` : '',
   ].filter(Boolean)
 
   return {
-    items: enPaginaServida(xs, limite),
-    total: xs.length,
+    items: enPaginaServida(ordenados, limite),
+    total: ordenados.length,
     url,
     ...(notas.length ? { nota: notas.join(' ') } : {}),
   }

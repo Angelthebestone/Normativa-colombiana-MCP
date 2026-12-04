@@ -1,4 +1,5 @@
 import { cargar } from '../../nucleo/parse/limpieza.ts'
+import { tipoCompatible } from '../../nucleo/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
 import type { ActoSectorial, OpcionesSectorial, ResultadoSectorial } from '../sectorial.ts'
@@ -183,6 +184,7 @@ async function buscarAntiguo(opts: OpcionesSectorial, anio: number, pedirFn: typ
       if (vistos.has(clave)) return false
       vistos.add(clave)
       if (categoria && !normaliza(d.tipo).includes(categoria)) return false
+      if (opts.tipo && !tipoCompatible(opts.tipo, d.tipo)) return false
       if (palabras.length) {
         const hay = normaliza(`${d.epigrafe} ${d.numero} ${d.archivo}`)
         if (!palabras.every((p) => hay.includes(p))) return false
