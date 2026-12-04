@@ -1,4 +1,5 @@
 import { CanarioError } from '../nucleo/parse/errores.ts'
+import { tipoCompatible } from '../nucleo/identidad.ts'
 import { cargar } from '../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../nucleo/parse/texto.ts'
 import { pedir } from '../nucleo/http.ts'
@@ -27,6 +28,12 @@ type DocumentoAnh = {
 }
 
 export const ES_ADMINISTRATIVO = (categoria: string): boolean => /^administrativo$/i.test(sinTildes(categoria).trim())
+
+/** La clave de `TIPOS` que corresponde al tipo pedido; sin coincidencia, el portal no filtra. */
+export const tipoDe = (tipo: string | undefined): TipoAnh | undefined => {
+  if (!tipo?.trim()) return undefined
+  return (Object.keys(TIPOS) as TipoAnh[]).find((clave) => tipoCompatible(tipo, clave))
+}
 
 export async function buscar(
   opts: {

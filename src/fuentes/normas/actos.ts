@@ -108,9 +108,14 @@ export const UPME = fuente({
   origenes: ['https://docs.upme.gov.co', 'https://www.upme.gov.co'],
   cobertura: 'La UPME publica circulares y resoluciones como PDF, sin estado de vigencia.',
   async buscar(c, limite) {
-    const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite })
+    // El portal no filtra por tipo y pagina: con tipo hay que pedir su tope y recortar aquí.
+    const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite: c.tipo ? upme.TOPE : limite })
     // Nombramientos y encargos van mezclados con la regulación.
-    return { actos: filtrarPorTipo(r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)), c.tipo) }
+    const actos = filtrarPorTipo(
+      r.items.filter((d) => !upme.esActoDePersonal(d.epigrafe)),
+      c.tipo,
+    )
+    return { actos: actos.slice(0, limite) }
   },
 })
 
@@ -121,7 +126,8 @@ export const ANH = fuente({
   origenes: ['https://www.anh.gov.co'],
   cobertura: 'La ANH publica su normativa como PDF, sin estado de vigencia.',
   async buscar(c) {
-    const r = await anh.buscar({ texto: c.palabras, numero: c.numero })
+    const tipo = anh.tipoDe(c.tipo)
+    const r = await anh.buscar({ texto: c.palabras, numero: c.numero, ...(tipo ? { tipo } : {}) })
     // Dos de cada tres filas de la ANH son actos de personal (categoría «Administrativo»).
     const actos = r.items.filter((d) => !anh.ES_ADMINISTRATIVO(d.categoria)).map((d) => ({
       tipo: d.tipo,

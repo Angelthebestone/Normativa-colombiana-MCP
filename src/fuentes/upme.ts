@@ -5,6 +5,9 @@ import { pedir, type Respuesta } from '../nucleo/http.ts'
 
 const API = 'https://www.upme.gov.co/wp-json/wp/v2/circular_resolucion'
 
+// Tope de `per_page` que el REST de la UPME sirve en una respuesta.
+export const TOPE = 50
+
 type DocumentoUpme = {
   titulo: string
   // Número y año reales solo constan en el título; `date` del REST es publicación del portal.
@@ -66,7 +69,7 @@ export async function buscar(
   } = {},
 ): Promise<{ total: number; paginas: number; items: DocumentoUpme[] }> {
   const p = new URLSearchParams({
-    per_page: String(Math.min(Math.max(opts.limite ?? 10, 1), 50)),
+    per_page: String(Math.min(Math.max(opts.limite ?? 10, 1), TOPE)),
     page: String(Math.max(1, Math.trunc(opts.pagina ?? 1))),
   })
   if (opts.texto?.trim()) p.set('search', opts.texto.trim())
