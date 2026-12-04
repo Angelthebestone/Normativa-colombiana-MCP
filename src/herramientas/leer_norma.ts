@@ -78,7 +78,7 @@ export async function escribir(p: Params): Promise<string> {
     const aviso = sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
     return `${aviso}${await leerDelSenado(destino.codigo, destino.articulo)}`
   }
-  const cargada = await cargarNorma(destino.ref, destino.hallazgo?.estado)
+  const cargada = await cargarNorma(destino.ref, destino.hallazgo)
   const cab = cabecera(cargada, destino)
   if (cargada.lectura.sinTexto) return `${cab}\n\n${cargada.lectura.sinTexto}`
   const cuerpo = vista(cargada, {

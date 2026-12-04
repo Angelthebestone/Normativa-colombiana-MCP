@@ -46,6 +46,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Medido
 
+- **La ficha de vigencia de SUIN se pide a la vez que el texto del Gestor** cuando el buscador ya dio tipo, número y año. Son dominios distintos: cada portal recibe las mismas peticiones, al mismo ritmo y una sola en vuelo. Primera consulta (medido el 2026-12-03, SUIN sin conexión): Ley 909 art. 5 de 5.040 a 3.854 ms; art. 191 del Código de Comercio de 6.611 a 3.661 ms.
 - **Velocidad frente a la 1.16.2** (Ley 909 art. 5, 9.246 ms; medido el 2026-12-03 con `npm run medir`): misma sesión 7,4 ms (1.249x), proceso nuevo con caché de disco 112 ms (83x), primera consulta 5.040 ms (1,8x). **La primera consulta no puede llegar a 500x (18,5 ms):** `curl` solo tarda 0,68–0,74 s en la búsqueda del Gestor y 1,38–1,67 s en la página de la norma, unos 2,1 s de suelo sin contar el límite de una petición por segundo. De los 5.040 ms, 3.000 son el plazo de conexión a SUIN, que no acepta TCP desde la red donde se midió.
 
 ## [1.16.2] — 2026-11-19

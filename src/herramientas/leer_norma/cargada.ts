@@ -2,7 +2,7 @@ import { leerRef } from '../../fuentes/normas/registro.ts'
 import type { Lectura } from '../../fuentes/normas/tipos.ts'
 import * as suin from '../../fuentes/suin/index.ts'
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
-import { refATexto, type Identidad, type Ref } from '../../nucleo/consulta.ts'
+import { refATexto, type Hallazgo, type Identidad, type Ref } from '../../nucleo/consulta.ts'
 import { segmentar, type Documento } from '../../nucleo/documento.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
 import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/identidad.ts'
@@ -35,20 +35,25 @@ async function vigenciaSuin(i: Identidad): Promise<string> {
 const tieneFichaSuin = (ref: Ref, i: Identidad | undefined): i is Identidad =>
   ref.fuente === 'gestor' && i !== undefined && esNumeracionNacional(i.tipo) && !i.tipo.startsWith('constitucion')
 
-async function descargar(ref: Ref): Promise<Cargada> {
-  const { lectura, fuente } = await leerRef(ref)
+// Con la identidad del buscador, la ficha de SUIN sale a la vez que el texto: son dominios distintos y el ritmo es por dominio.
+async function descargar(ref: Ref, pista: Identidad | undefined): Promise<Cargada> {
+  const [{ lectura, fuente }, adelantada] = await Promise.all([
+    leerRef(ref),
+    tieneFichaSuin(ref, pista) ? vigenciaSuin(pista) : undefined,
+  ])
   const identidad = identidadDeTitulo(lectura.titulo)
+  const vigencia = adelantada ?? (tieneFichaSuin(ref, identidad) ? await vigenciaSuin(identidad) : undefined)
   return {
     lectura,
     documento: segmentar(lectura.texto),
     fuente: fuente.nombre,
     ...(identidad ? { identidad } : {}),
-    ...(tieneFichaSuin(ref, identidad) ? { vigencia: await vigenciaSuin(identidad) } : {}),
+    ...(vigencia ? { vigencia } : {}),
   }
 }
 
-export async function cargarNorma(ref: Ref, estado: string | undefined): Promise<Cargada> {
+export async function cargarNorma(ref: Ref, hallazgo: Hallazgo | undefined): Promise<Cargada> {
   const clave = refATexto(ref)
-  const previa = guardadas.get(clave) ?? (await descargar(ref))
-  return conservar(guardadas, clave, { ...previa, estado: estado ?? previa.estado }, MAXIMO)
+  const previa = guardadas.get(clave) ?? (await descargar(ref, hallazgo?.identidad))
+  return conservar(guardadas, clave, { ...previa, estado: hallazgo?.estado ?? previa.estado }, MAXIMO)
 }
