@@ -177,6 +177,8 @@ Al conectarse, el servidor entrega **9 herramientas**, **5 prompts** y sus **ins
 
 Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
+Con `cancilleria`, `buscar_normas` devuelve los resultados de su normograma, pero `leer_norma` no descarga el documento: el portal responde 403 con el desafío de Cloudflare y el error da el enlace oficial y la alternativa de buscar la norma por tipo, número y año sin institución.
+
 ### Cómo busca y lee normas
 
 - **Llamado estructurado.** `buscar_normas` y `leer_norma` comparten los campos `tipo`, `numero`, `anio` e `institucion`. `buscar_diario_oficial` usa también `tipo` y `numero` de la norma publicada y deja el número de edición en `diario`. `leer_norma` acepta además `ref` o una `cita` en texto libre.
