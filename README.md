@@ -298,26 +298,28 @@ Estructura del repositorio:
 | --- | --- |
 | `src/index.ts` | Registro de las 9 herramientas y 5 prompts MCP |
 | `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
-| `src/servidor/` | `instrucciones.ts` (texto de `initialize`) y `prompts.ts` |
-| `src/herramientas/` | Un fichero por herramienta, `anotaciones.ts` y subcarpetas `leer_norma/` y `leer_providencia/` |
+| `src/servidor/` | `instrucciones.ts` (texto de `initialize`), `prompts.ts`, `anotaciones.ts` (las anotaciones que comparten las herramientas) y `aviso_version.ts` |
+| `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`buscar_normas/`, `leer_norma/`, `leer_providencia/`, `buscar_jurisprudencia/` y sus tres cortes, `linea_jurisprudencial/`, `buscar_diario_oficial/`) |
 | `src/fuentes/normas/` | Tabla de fuentes, adaptadores de actos y lógica de cascada |
 | `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
 | `src/fuentes/suin/` | Adaptador de SUIN-Juriscol (búsqueda, ficha y documento) |
 | `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
-| `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `cortesuprema.ts`, `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
-| `src/fuentes/sectorial/` | Motores (`listado.ts`, `normograma.ts`, `mintrabajo.ts`, `mintransporte.ts`, `superfinanciera.ts`), `registro.ts` y definiciones en `tabla/` |
-| `src/fuentes/` | Adaptadores directos (`creg.ts`, `anh.ts`, `upme.ts`, `anla.ts`, `normograma.ts`, `senado.ts`, `sectorial.ts`) |
+| `src/fuentes/senado/` | Actos publicados por el Senado |
+| `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `suprema/` (Corte Suprema), `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
+| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los once adaptadores de entidad) y las definiciones de `tabla/` |
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA y grabación |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |
-| `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, PDF y `CanarioError` |
-| `src/nucleo/` | Dominio transversal (`alcance.ts`, `codigos.ts`, `instituciones.ts`, `vacancia.ts`, `fecha.ts`, `ca.ts`, `ca_letsencrypt.ts`) |
+| `src/nucleo/norma/` | La forma del documento normativo: `consulta.ts`, `documento.ts`, `identidad.ts`, `instituciones.ts` y `codigos.ts` |
+| `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, PDF, `normalizar.ts`, `stopwords.ts` y `CanarioError` |
+| `src/nucleo/respuesta/` | Lo que se le contesta al agente: `alcance.ts` (fuentes apagadas), `vacio.ts` (cero resultados) y `portal_roto.ts` |
+| `src/nucleo/fecha.ts` | Fecha de Bogotá; se queda suelto porque lo usan fuentes, herramientas y núcleo |
 | `scripts/` | `construir.ts`, `grabar.ts`, `medir.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-sectorial.ts` |
 | `test/` | `salida.ts` (`npm test`), `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `grabaciones/`, `esperado/`, `fixtures/` |
 
 Notas técnicas para quien modifique el código:
 
-- **Cadenas TLS incompletas.** Varios portales envían su certificado sin el intermedio. `src/nucleo/http/autoridades.ts` descarga el intermedio declarado en la extensión AIA del certificado y lo acepta solo si lo firma una raíz de Node (`cadena_aia.ts`); `src/nucleo/ca.ts` y `src/nucleo/ca_letsencrypt.ts` conservan los intermedios conocidos como respaldo. Nunca se usa `rejectUnauthorized: false` en peticiones de datos.
+- **Cadenas TLS incompletas.** Varios portales envían su certificado sin el intermedio. `src/nucleo/http/autoridades.ts` descarga el intermedio declarado en la extensión AIA del certificado y lo acepta solo si lo firma una raíz de Node (`cadena_aia.ts`). Los intermedios conocidos que trae el propio binario (`respaldo.pem`, junto a `autoridades.ts`) son el respaldo. Nunca se usa `rejectUnauthorized: false` en peticiones de datos.
 - **Códigos HTTP que engañan.** La Corte Suprema responde HTTP 200 con página de mantenimiento ante rutas inexistentes y la Corte Constitucional devuelve el armazón de su SPA en lugar de 404. Los parsers validan la estructura esperada y lanzan `CanarioError` cuando cambia el portal.
 - **Fallo de red distinto de vacío.** `buscar_normas` y `leer_norma` separan las fuentes sin resultados de las fuentes que fallaron, evitando concluir que una norma no existe cuando un portal está caído.
 - **SIC en sede electrónica.** El adaptador de la SIC apunta directo a `sedeelectronica.sic.gov.co`, evitando la redirección desde `www.sic.gov.co`.
