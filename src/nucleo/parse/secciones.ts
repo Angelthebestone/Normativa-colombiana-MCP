@@ -112,9 +112,3 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   for (let i = 0; i < tramos.length - 1; i++) tramos[i]!.hasta = tramos[i + 1]!.desde
   return tramos
 }
-
-export function seccion(texto: string, cual: ClaveTramo, encabezado?: string): string | null {
-  const partes = mapaDeSecciones(texto, encabezado).filter((t) => t.clave === cual)
-  if (!partes.length) return null
-  return partes.map((t) => `--- ${t.etiqueta} ---\n${texto.slice(t.desde, t.hasta).trim()}`).join('\n\n').trim()
-}

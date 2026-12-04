@@ -6,26 +6,6 @@ const normaliza = (s: string): string =>
     .replace(/\s+/g, ' ')
     .trim()
 
-export function deduplicar<T>(items: T[], claveFn: (item: T) => string): { items: T[]; duplicados: number } {
-  const vistos = new Set<string>()
-  const unicos: T[] = []
-  let duplicados = 0
-  for (const item of items) {
-    const clave = normaliza(claveFn(item))
-    if (!clave) {
-      unicos.push(item)
-      continue
-    }
-    if (vistos.has(clave)) {
-      duplicados++
-      continue
-    }
-    vistos.add(clave)
-    unicos.push(item)
-  }
-  return { items: unicos, duplicados }
-}
-
 export const claveActo = (a: { tipo: string; numero: string; anio: string }): string =>
   `${a.tipo}|${a.numero}|${a.anio}`
 
