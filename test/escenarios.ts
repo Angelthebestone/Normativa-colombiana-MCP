@@ -17,5 +17,5 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'c-337-11-decision', herramienta: 'leer_providencia', argumentos: { corte: 'constitucional', cita: 'C-337/11', seccion: 'decision' } },
   { nombre: 't-099-24-buscar', herramienta: 'leer_providencia', argumentos: { corte: 'constitucional', cita: 'T-099/24', buscar: 'debido proceso' } },
   { nombre: 'consejo-radicado', herramienta: 'buscar_jurisprudencia_consejo_estado', argumentos: { radicado: '11001-03-28-000-2022-00132-00' } },
-  { nombre: 'diario-oficial-ley-909', herramienta: 'buscar_diario_oficial', argumentos: { tipo: 'LEY', numero_norma: '909' } },
+  { nombre: 'diario-oficial-ley-909', herramienta: 'buscar_diario_oficial', argumentos: { tipo: 'ley', numero: '909' } },
 ]

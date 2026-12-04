@@ -1,6 +1,6 @@
 Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial). Ninguna otra fuente de este servidor se consultó.
 
-Búsqueda: que contienen una norma de tipo LEY número 909.
+Búsqueda: que contienen una norma de tipo ley número 909.
 
 2 diario(s) con esos filtros; se muestran 2:
 
@@ -9,7 +9,7 @@ Búsqueda: que contienen una norma de tipo LEY número 909.
 
 Son los diarios como los publica la Imprenta; se citan por su número y su fecha («Diario Oficial No. 50.649 del 09/07/2018»). Para ver uno, ábrelo por su número en https://svrpubindc.imprenta.gov.co/diario/index.xhtml.
 
-Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una norma concreta salió, búscala por tipo y número («tipo="LEY", numero_norma="2466"»): eso devuelve el diario que la publicó, no su articulado. El texto se lee con leer_norma en el Gestor Normativo, que puede tardar días en catalogarla.
+Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una norma concreta salió, búscala por tipo y número («tipo="ley", numero="2466"»): eso devuelve el diario que la publicó, no su articulado. El texto se lee con leer_norma en el Gestor Normativo, que puede tardar días en catalogarla.
 El PDF de cada diario —el botón «Ver Diario»— no tiene enlace estable: la URL la firma la sesión del portal y sin su cookie responde 404 (medido), así que no se entrega como citable; y pesa entre 2,8 y 15 MB.
 Y un vacío aquí NO prueba que la norma no exista: prueba que este listado no la muestra.
 
