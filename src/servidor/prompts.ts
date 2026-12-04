@@ -1,6 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
+const mensaje = (texto: string) => ({
+  messages: [{ role: 'user' as const, content: { type: 'text' as const, text: texto } }],
+})
+
 export function registrarPrompts(server: McpServer): void {
   server.registerPrompt(
     'normas-sobre',
@@ -9,19 +13,11 @@ export function registrarPrompts(server: McpServer): void {
       description: 'Busca la normativa aplicable a un tema y explica por qué aplica cada una.',
       argsSchema: { tema: z.string() },
     },
-    ({ tema }) => ({
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text:
-              `¿Qué normas colombianas aplican sobre "${tema}"? Usa buscar_normas con palabras, y para las más ` +
-              `relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace.`,
-          },
-        },
-      ],
-    }),
+    ({ tema }) =>
+      mensaje(
+        `¿Qué normas colombianas aplican sobre "${tema}"? Usa buscar_normas con palabras, y para las más ` +
+          `relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace.`,
+      ),
   )
 
   server.registerPrompt(
@@ -31,20 +27,12 @@ export function registrarPrompts(server: McpServer): void {
       description: 'Revisa el texto en busca de derogatorias y modificaciones.',
       argsSchema: { norma: z.string() },
     },
-    ({ norma }) => ({
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text:
-              `¿"${norma}" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las ` +
-              `marcas de derogatoria o modificación del texto; con seccion="historial" verás las reformas anotadas. ` +
-              `Dime qué encontraste y advierte con claridad si no puedes confirmarlo.`,
-          },
-        },
-      ],
-    }),
+    ({ norma }) =>
+      mensaje(
+        `¿"${norma}" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las ` +
+          `marcas de derogatoria o modificación del texto; con seccion="historial" verás las reformas anotadas. ` +
+          `Dime qué encontraste y advierte con claridad si no puedes confirmarlo.`,
+      ),
   )
 
   server.registerPrompt(
@@ -54,19 +42,11 @@ export function registrarPrompts(server: McpServer): void {
       description: 'Resume una norma sin jerga, para cualquier persona.',
       argsSchema: { norma: z.string() },
     },
-    ({ norma }) => ({
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text:
-              `Explícame "${norma}" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. ` +
-              `Consúltala primero con leer_norma y cita los artículos con su enlace.`,
-          },
-        },
-      ],
-    }),
+    ({ norma }) =>
+      mensaje(
+        `Explícame "${norma}" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. ` +
+          `Consúltala primero con leer_norma y cita los artículos con su enlace.`,
+      ),
   )
 
   server.registerPrompt(
@@ -76,17 +56,10 @@ export function registrarPrompts(server: McpServer): void {
       description: 'Contrasta el alcance de dos normas.',
       argsSchema: { primera: z.string(), segunda: z.string() },
     },
-    ({ primera, segunda }) => ({
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text: `Compara "${primera}" y "${segunda}": qué regula cada una, en qué se solapan y en qué se contradicen. Consulta ambas y cita con enlaces.`,
-          },
-        },
-      ],
-    }),
+    ({ primera, segunda }) =>
+      mensaje(
+        `Compara "${primera}" y "${segunda}": qué regula cada una, en qué se solapan y en qué se contradicen. Consulta ambas y cita con enlaces.`,
+      ),
   )
 
   server.registerPrompt(
@@ -96,23 +69,15 @@ export function registrarPrompts(server: McpServer): void {
       description: 'Haz las preguntas precisas antes de consultar una norma.',
       argsSchema: { consulta: z.string() },
     },
-    ({ consulta }) => ({
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text:
-              `Antes de responder a "${consulta}", si falta algún dato, pregunta lo siguiente:\n` +
-              `1. ¿Qué año de la norma necesitas? (el número solo no identifica la norma: "Decreto 1072" son varios)\n` +
-              `2. ¿Qué jurisdicción aplica? (nacional, sectorial, de una alta corte…)\n` +
-              `3. ¿Qué sector o entidad está involucrado?\n` +
-              `4. ¿Buscas texto, vigencia, historial o jurisprudencia?\n` +
-              `5. ¿Necesitas la norma completa o solo un artículo?\n` +
-              `Haz solo las preguntas que falten; no repitas las que ya estén respondidas. Luego consulta con las herramientas de este MCP.`,
-          },
-        },
-      ],
-    }),
+    ({ consulta }) =>
+      mensaje(
+        `Antes de responder a "${consulta}", si falta algún dato, pregunta lo siguiente:\n` +
+          `1. ¿Qué año de la norma necesitas? (el número solo no identifica la norma: "Decreto 1072" son varios)\n` +
+          `2. ¿Qué jurisdicción aplica? (nacional, sectorial, de una alta corte…)\n` +
+          `3. ¿Qué sector o entidad está involucrado?\n` +
+          `4. ¿Buscas texto, vigencia, historial o jurisprudencia?\n` +
+          `5. ¿Necesitas la norma completa o solo un artículo?\n` +
+          `Haz solo las preguntas que falten; no repitas las que ya estén respondidas. Luego consulta con las herramientas de este MCP.`,
+      ),
   )
 }
