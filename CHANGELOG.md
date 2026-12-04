@@ -37,6 +37,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Corregido
 
+- **El aviso de fuente degradada ya no depende del reloj.** Decía «quedan 294 s» o «se cortan 300 s» según hubieran pasado más o menos de 5 s desde el fallo, y la misma llamada respondía distinto (medido el 2026-12-03 en `npm run test:red`). Ahora anuncia la pausa fija desde el fallo.
 - «Resolución CREG 174 de 2021» daba «No encontré una cita» sin consultar nada.
 - El texto de la CREG abría con el menú del portal y repetía la URL tras cada párrafo; sus epígrafes acababan en «Consultar».
 - La URL de una providencia ya no se repite detrás de cada párrafo: va una sola vez, en la cabecera.
