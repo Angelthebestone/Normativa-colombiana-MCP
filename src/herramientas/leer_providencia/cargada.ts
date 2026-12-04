@@ -198,7 +198,8 @@ export async function cargarProvidencia(p: Resueltas): Promise<Destino> {
     case 'consejo_estado':
       return conCache(`consejo:${p.id}`, () => deConsejo(p))
     case 'sic': {
-      const pedido = p.id.replace(/^sic:/i, '')
+      // El id llega copiado de la respuesta: puede traer espacios alrededor y el prefijo de la ref.
+      const pedido = p.id.trim().replace(/^sic:/i, '').trim()
       return conCache(`sic:${pedido}`, () => deSic(pedido))
     }
     default: {
