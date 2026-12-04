@@ -270,7 +270,7 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 
 La suite del repositorio tiene dos capas sobre el bundle real (`server/index.js`), sin pruebas unitarias aisladas de funciones internas:
 
-- **`npm test`**: compila `server/` y ejecuta `test/salida.ts` con `MODO_RED=reproducir` sobre las respuestas grabadas en `test/grabaciones/` (sin conexión a internet). Comprueba byte a byte la respuesta de `tools/list` y de los 13 escenarios de `test/escenarios.ts` contra `test/esperado/*.txt`.
+- **`npm test`**: compila `server/` y ejecuta `test/salida.ts` con `MODO_RED=reproducir` sobre las respuestas grabadas en `test/grabaciones/` (sin conexión a internet). Comprueba byte a byte la respuesta de `tools/list` y de los escenarios de `test/escenarios.ts` contra `test/esperado/*.txt`.
 - **`npm run test:red`**: compila `server/` y ejecuta `test/red-portales.ts` con los mismos escenarios contra los portales vivos y sin caché. Detecta cambios en los sitios oficiales. `SIN_RED=1 npm run test:red` omite esta capa.
 - **`npm run grabar`**: ejecuta `scripts/grabar.ts` contra los portales vivos y regenera `test/grabaciones/`. Se corre solo cuando un portal cambió de verdad.
 - **`npm run medir`**: ejecuta `scripts/medir.ts` sobre el bundle y los portales vivos, aislando cada escenario en su propia carpeta temporal de caché para medir frío, disco y memoria.

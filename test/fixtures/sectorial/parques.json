@@ -22,44 +22,44 @@
       "resultado": {
         "items": [
           {
-            "tipo": "Ley",
-            "numero": "1755",
-            "anio": "2015",
-            "fecha": "30 de junio de 2015",
-            "epigrafe": "Por medio de la cual se regula el Derecho Fundamental de Petición y se sustituye un título del código de Procedimiento Administrativo y de lo Contencioso Administrativo 30 de junio de 2015",
-            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201755%20DEL%2030%20DE%20JUNIO%20DE%202015.pdf"
+            "tipo": "Circular",
+            "numero": "",
+            "anio": "2026",
+            "fecha": "07/07/2026",
+            "epigrafe": "07/07/2026 la Dirección General – Grupo de Comunicaciones y Educación Ambiental, establece los siguientes lineamientos para la actualización de Contenidos de la Página WEB y la Intranet de Parques Nacionales Naturales de Colombia, en el marco de la implementación del Índice de Transparencia y Acceso a la Información – ITA",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2026/10/Circular-20261000000054-Actualizacion-Contenidos-Pagina-WEB-e-Intranet-1.pdf"
           },
           {
-            "tipo": "Ley",
-            "numero": "1753",
-            "anio": "2015",
-            "fecha": "09 de junio de 2015",
-            "epigrafe": "Por la cual se expide el Plan Nacional de Desarrollo 2014-2018″TODOS POR UN NUEVO PAIS” 09 de junio de 2015",
-            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201753%20DEL%2009%20DE%20JUNIO%20DE%202015.pdf"
+            "tipo": "Circular",
+            "numero": "23002024",
+            "anio": "2026",
+            "fecha": "27/08/2024",
+            "epigrafe": "27/08/2024 Estrategia Nacional de Restauración 2023–2026",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2025/03/concep_240827_013689-LINEAMIENTOS-JURISPRUDENCIALES-PARA-EL-DESARROLLO-DE-ACCIONES-DE-RESTAURACION.pdf"
           },
           {
-            "tipo": "Ley",
-            "numero": "1712",
-            "anio": "2014",
-            "fecha": "06 de marzo de 2014",
-            "epigrafe": "Por medio del cual se crea la ley de transparencia y del derecho de acceso a la información Pública Nacional y se dictan otras disposiciones 06 de marzo de 2014",
-            "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1712_2014.html"
+            "tipo": "Circular",
+            "numero": "2025.",
+            "anio": "2025",
+            "fecha": "24/01/2025",
+            "epigrafe": "24/01/2025 Solicitud de información y gestiones claves",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2025/01/CIRCULAR-ADQUISICION-PREDIAL.pdf"
           },
           {
-            "tipo": "Ley",
-            "numero": "1564",
-            "anio": "2012",
-            "fecha": "12 de julio de 2012",
-            "epigrafe": "Por medio de la cual se expide el Código General del Proceso y se dictan otras disposiciones 12 de julio de 2012 ⚠ Advertencia: el número del epígrafe (1564) no coincide con el del archivo enlazado (1465): http://www.minminas.gov.co/minminas/downloads/UserFiles/File/Coactivos2012/Ley%201465%20de%202012.pdf. Verifica antes de citar.",
-            "url": "http://www.minminas.gov.co/minminas/downloads/UserFiles/File/Coactivos2012/Ley%201465%20de%202012.pdf"
+            "tipo": "Circular",
+            "numero": "20192000006213",
+            "anio": "2025",
+            "fecha": "02/07/2025",
+            "epigrafe": "02/07/2025 Definir los lineamientos para la implementación de capturas de imágenes con RPAS (drones) en las diferentes dependencias, enmarcadas en la articulación de esta tecnología con los procesos y metas de la Entidad.",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2025/07/Circular-20252400000024-julio-3-de-2025-uso-de-UAS-por-parte-de-terceros-dentro-de-las-AP-del-SPNN-2.pdf"
           },
           {
-            "tipo": "Ley",
-            "numero": "1558",
-            "anio": "2012",
-            "fecha": "12 de julio de 2012",
-            "epigrafe": "Por la cual se modifica la ley 300 de 1996 / Ley General de turismo, la ley 1101 de 2006 y se dictan otras disposiciones 12 julio de 2012",
-            "url": "https://old.parquesnacionales.gov.co/portal/wp-content/uploads/2014/03/ley-1558-de-2012.pdf"
+            "tipo": "Circular",
+            "numero": "",
+            "anio": "2025",
+            "fecha": "01/04/2025",
+            "epigrafe": "01/04/2025 Mediante este instrumento normativo, los mapas, capas vectoriales, bases de datos geográficas e información espacial institucional quedan cobijados bajo el esquema CC BY-SA 4.0.",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2026/09/120242400000014_00007.pdf"
           }
         ],
         "total": 77,
@@ -70,52 +70,20 @@
     {
       "consulta": {
         "limite": 5,
-        "texto": "Derecho"
+        "texto": "Dirección"
       },
       "resultado": {
         "items": [
           {
-            "tipo": "Ley",
-            "numero": "1755",
-            "anio": "2015",
-            "fecha": "30 de junio de 2015",
-            "epigrafe": "Por medio de la cual se regula el Derecho Fundamental de Petición y se sustituye un título del código de Procedimiento Administrativo y de lo Contencioso Administrativo 30 de junio de 2015",
-            "url": "http://wp.presidencia.gov.co/sitios/normativa/leyes/Documents/LEY%201755%20DEL%2030%20DE%20JUNIO%20DE%202015.pdf"
-          },
-          {
-            "tipo": "Ley",
-            "numero": "1712",
-            "anio": "2014",
-            "fecha": "06 de marzo de 2014",
-            "epigrafe": "Por medio del cual se crea la ley de transparencia y del derecho de acceso a la información Pública Nacional y se dictan otras disposiciones 06 de marzo de 2014",
-            "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1712_2014.html"
-          },
-          {
-            "tipo": "Decreto",
-            "numero": "1745",
-            "anio": "1995",
-            "fecha": "1995-10-30",
-            "epigrafe": "Por el cual se reglamenta el Capítulo III de la Ley 70 de 1993, se adopta elprocedimiento para el reconocimiento del derecho a la propiedad colectiva de las Tierras de las Comunidades Negras y se dictan otras disposiciones Publicado: 1995-10-30",
-            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2018/07/Decreto-No.-1745-de1995.pdf"
-          },
-          {
             "tipo": "Circular",
-            "numero": "13",
-            "anio": "2024",
-            "fecha": "20/05/2024",
-            "epigrafe": "20/05/2024 Lineamiento en materia de violaciones derechos de las personas defensoras en derechos humanos (DDHH)",
-            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2024/05/Circular-externa-No.-13-del-20-de-mayo-de-2024.pdf"
-          },
-          {
-            "tipo": "Circular",
-            "numero": "001",
-            "anio": "2010",
-            "fecha": "28/03/2010",
-            "epigrafe": "28/03/2010 Garantía del Derecho Fundamental a la Consulta Previa de los Grupos étnicos Nacionales",
-            "url": "https://www.parquesnacionales.gov.co/portal/wp-content/uploads/2014/05/directiva_presidencial_01_de_2010.pdf"
+            "numero": "",
+            "anio": "2026",
+            "fecha": "07/07/2026",
+            "epigrafe": "07/07/2026 la Dirección General – Grupo de Comunicaciones y Educación Ambiental, establece los siguientes lineamientos para la actualización de Contenidos de la Página WEB y la Intranet de Parques Nacionales Naturales de Colombia, en el marco de la implementación del Índice de Transparencia y Acceso a la Información – ITA",
+            "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2026/10/Circular-20261000000054-Actualizacion-Contenidos-Pagina-WEB-e-Intranet-1.pdf"
           }
         ],
-        "total": 5,
+        "total": 1,
         "url": "https://www.parquesnacionales.gov.co/normativas/",
         "nota": "Página estática sin buscador propio: el filtro se aplicó aquí sobre todo lo publicado, no hay más páginas que pedir al portal."
       }

@@ -12,6 +12,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'ley-909-historial', herramienta: 'leer_norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'historial' } },
   { nombre: 'codigo-comercio-191', herramienta: 'leer_norma', argumentos: { cita: 'art. 191 del Código de Comercio' } },
   { nombre: 'teletrabajo', herramienta: 'buscar_normas', argumentos: { palabras: 'teletrabajo' } },
+  { nombre: 'mintrabajo-teletrabajo', herramienta: 'buscar_normas', argumentos: { institucion: 'mintrabajo', palabras: 'teletrabajo' } },
+  { nombre: 'mintrabajo-circular-listado', herramienta: 'buscar_normas', argumentos: { institucion: 'mintrabajo', tipo: 'circular' } },
   { nombre: 'decreto-1625-2016', herramienta: 'buscar_normas', argumentos: { tipo: 'decreto', numero: '1625', anio: '2016' } },
   { nombre: 'constitucional-tutela', herramienta: 'buscar_jurisprudencia', argumentos: { termino: 'teletrabajo', limite: 5 } },
   { nombre: 'c-337-11-decision', herramienta: 'leer_providencia', argumentos: { corte: 'constitucional', cita: 'C-337/11', seccion: 'decision' } },

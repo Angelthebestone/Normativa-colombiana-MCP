@@ -1,0 +1,47 @@
+Fuente: Ministerio del Trabajo
+Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces). Coinciden 126; se muestran 10. Sube limite para ver más.
+
+- Circular 0113 de 2026 — Ministerio del Trabajo
+  DIRECTRICES Y LINEAMIENTOS PARA EL TRÁMITE Y RESPUESTA DE LOS REQUERIMIENTOS DE LOS ENTES DE CONTROL DEL NIVEL CENTRAL
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0113
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0113
+- Circular 0096 de 2026 — Ministerio del Trabajo
+  Orientaciones laborales, de protección social, seguridad y salud en el trabajo y acompañamiento institucional con ocasión de la Situación de Desastre de Carácter Nacional declarada mediante el Decreto 1171 de 2026.
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0096
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0096
+- Circular 0095 de 2026 — Ministerio del Trabajo
+  Directriz temporal sobre contratación, prórrogas contractuales y vinculación de personal del Servicio Nacional de Aprendizaje -SENA-, la Administradora Colombiana de Pensiones - Colpensiones-, la Unidad Administrativa Especial de Organizaciones Solidarias, la Unidad Administrativa Especial del Servicio Público de Empleo, del Fondo de Pensiones Públicas del nivel Nacional, la Superintendencia de Su…
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0095
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0095
+- Circular 0094 de 2026 — Ministerio del Trabajo
+  Directriz temporal sobre contratación, prórrogas contractuales y vinculación de personal en el Ministerio de Trabajo.
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0094
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0094
+- Circular 0093 de 2026 — Ministerio del Trabajo
+  ACTUALIZACIÓN Y PUBLICACIÓN DEL MANUAL DEL INSPECTOR INSPECTORA DEL TRABAJO Y DE LA SEGURIDAD SOCIAL
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0093-de-2026-actualizacion-manual-inspector-e-inspectora
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0093-de-2026-actualizacion-manual-inspector-e-inspectora
+- Circular 0087 de 2026 — Ministerio del Trabajo
+  LINEAMIENTOS PARA LA INSPECCIÓN DE ACTIVIDADES MARÍTIMAS, FLUVIALES y LACUSTRES.
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0087-lineamientos-inspeccion-actividades-maritimas-fluviales
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0087-lineamientos-inspeccion-actividades-maritimas-fluviales
+- Circular 0082 de 2026 — Ministerio del Trabajo
+  LINEAMIENTOS PARA LA PUBLICACIÓN DEL REGLAMENTO INTERNO DE TRABAJO ESTABLECIDO EN EL ARTÍCULO 120 DEL CÓDIGO SUSTANTIVO DEL TRABAJO, MODIFICADO POR EL ARTÍCULO 8 DE LA LEY 2466 DE 2025.
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0082
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0082
+- Circular 0081 de 2026 — Ministerio del Trabajo
+  LINEAMIENTOS PARA PROMOVER EL TRABAJO EN CASAY DEMÁS MODALIDADES DE TRABAJO NO PRESENCIAL DURANTE EL MANTENIMIENTO PROGRAMADO DE LA INFRAESTRUCTURA DE REGASIFICACIÓN DE CARTAGENA (30 DE JULIO AL 3 DE AGOSTO DЕ 2026), COMO MEDIDA PARA COADYUVAR A LA REDUCCIÓN DE LA DEMANDA ENERGÉTICA NACIONAL.
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/0081
+  https://www.mintrabajo.gov.co/documents/d/guest/0081
+- Circular 0037 de 2026 — Ministerio del Trabajo
+  SEGUIMIENTO Y ORIENTACIONES PARA LA IMPLEMENTACIÓN DE LOS PLANES DE FORMALIZACIÓN LABORAL EN INSTITUCIONES DE EDUCACIÓN SUPERIOR ESTATALES U OFICIALES - DECRETO 391 DE 2025. ⚠ Advertencia: el número del epígrafe (0037) no coincide con el del archivo enlazado (037): https://www.mintrabajo.gov.co/documents/d/guest/circular-037-conjunta-del-7-de-julio-2026-seguimiento-y-orientaciones-para-la-implemen…
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-037-conjunta-del-7-de-julio-2026-seguimiento-y-orientaciones-para-la-implementacion-de-los-planes-de-formalizacion-laboral-ies-estatales-y-oficiales
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-037-conjunta-del-7-de-julio-2026-seguimiento-y-orientaciones-para-la-implementacion-de-los-planes-de-formalizacion-laboral-ies-estatales-y-oficiales
+- Circular 0056 de 2026 — Ministerio del Trabajo
+  NUEVO PLAZO DE LA CONVOCATORIA PÚBLICA PARA LA ELECCIÓN DEL REPRESENTANTE DE LOS PENSIONADOS EN EL COMITÉ DIRECTIVO DEL FONDO NACIONAL DE PENSIONES DE LAS ENTIDADES TERRITORIALES -FONPET
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/circular-0056
+  https://www.mintrabajo.gov.co/documents/d/guest/circular-0056
+
+Para leer una: leer_norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

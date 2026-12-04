@@ -23,44 +23,44 @@
       "resultado": {
         "items": [
           {
-            "tipo": "Leyes",
-            "numero": "2466",
-            "anio": "2025",
-            "fecha": "25 de junio de 2025",
-            "epigrafe": "\"Por medio del cual se modifican parcialmente normas laborales y se adopta una reforma laboral para el trabajo decente y digno en Colombia\"",
-            "url": "https://www.mintrabajo.gov.co/documents/d/guest/ley-2466-de-25-de-junio-de-2025-reforma-laboral-para-el-trabajo-decente-y-digno-en-colombia"
+            "tipo": "Decreto",
+            "numero": "1432",
+            "anio": "2026",
+            "fecha": "22/09/2026",
+            "epigrafe": "Por el cual se modifica el artículo 5 del Decreto 661 de 2026 y se establece el régimen de transición aplicable a los contratos sindicales celebrados por entidades del sector público y prestadores de servicios de salud",
+            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-no-1432-del-22-de-septiembre-de-2026-contratos-sindicales-2-"
           },
           {
-            "tipo": "Leyes",
-            "numero": "2381",
-            "anio": "2024",
-            "fecha": "16 de julio de 2024",
-            "epigrafe": "\"Por medio de la cual se establece el sistema de protección social integral para la vejez, invalidez y muerte de origen común, y se dictan otras disposiciones\"",
-            "url": "https://www.mintrabajo.gov.co/documents/d/guest/ley-2381-de-16-de-julio-de-2024-se-establece-el-sistema-de-proteccion-social-integral-para-la-vejez-invalidez-y-muerte-de-origen-comun-y-se-dictan-otras-disposiciones"
+            "tipo": "Decreto",
+            "numero": "1040",
+            "anio": "2026",
+            "fecha": "05/08/2026",
+            "epigrafe": "Por el cual se reglamentan parcialmente el artículo 4, los numerales 15 y 16 del artículo 15, y los artículos 16,17,18 Y 20 de la Ley 2466 de 2025; se desarrollan disposiciones de las Leyes 1010 de 2006,2365 de 2024,1257 de 2008, 248 de 1995 y 2528 de 2025, en materia de acoso, violencia y discriminación en el ámbito laboral; y se adiciona el Capítulo 8 al Título 1 de la Parte 2 del Libro 2 del Decreto 1072 de 2015.",
+            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-no-1040-del-5-de-agosto-de-2026"
           },
           {
-            "tipo": "Leyes",
-            "numero": "2021",
-            "anio": "2021",
-            "fecha": "15 de julio de 2023",
-            "epigrafe": "“Por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones” ⚠ Advertencia: el número del epígrafe (2021) no coincide con el del archivo enlazado (2101): https://www.mintrabajo.gov.co/documents/20147/67254495/UNIFICACION+Ley+2101+de+2021.pdf. Verifica antes de citar.",
-            "url": "https://www.mintrabajo.gov.co/documents/20147/67254495/UNIFICACION+Ley+2101+de+2021.pdf"
+            "tipo": "Decreto",
+            "numero": "1036",
+            "anio": "2026",
+            "fecha": "05/08/2026",
+            "epigrafe": "Por el cual se modifica parcialmente el anexo técnico del Decreto 1477 de 2014, en relación con la dermatofitosis de pie Tinea Pedis",
+            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-no-1036-del-5-de-agosto-de-2026"
           },
           {
-            "tipo": "Leyes",
-            "numero": "2208",
-            "anio": "2022",
-            "fecha": "17 de mayo de 2022",
-            "epigrafe": "“Por medio del cual se establecen incentivos económicos para fortalecer el acceso y las oportunidades en empleo y formación para la probación pospenada y se dictan otras disposiciones - Ley de Segundas Oportunidades”",
-            "url": "https://www.mintrabajo.gov.co/documents/20147/67466765/LEY+2208+DEL+17+DE+MAYO+DE+2022.pdf"
+            "tipo": "Decreto",
+            "numero": "0993",
+            "anio": "2026",
+            "fecha": "04/08/2026",
+            "epigrafe": "Por el cual se adiciona el capítulo 10 al Título 9 de la Parte 2 del Libro 2 del Decreto Único Reglamentario del Sector Trabajo 1072 de 2015 y se reglamenta el sector del trabajo doméstico remunerado.",
+            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-no-0993-del-4-de-agosto-de-2026"
           },
           {
-            "tipo": "Leyes",
-            "numero": "2191",
-            "anio": "2022",
-            "fecha": "6 de enero de 2022",
-            "epigrafe": "“Por medio de la cual se regula la desconexión laboral - ley de desconexión laboral”",
-            "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=177586"
+            "tipo": "Decreto",
+            "numero": "0992",
+            "anio": "2026",
+            "fecha": "04/08/2026",
+            "epigrafe": "\"Por el cual se adiciona el Capítulo 12 al Libro 2, Parte 2, Título 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo y se fijan requisitos para el depósito de los pactos colectivos con el fin de prevenir que sean utilizados para menoscabar el derecho de asociación sindical y de negociación colectiva\"",
+            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-no-0992-del-4-de-agosto-de-2026"
           }
         ],
         "total": 748,
@@ -71,7 +71,7 @@
     {
       "consulta": {
         "limite": 5,
-        "texto": "modifican"
+        "texto": "modifica"
       },
       "resultado": {
         "items": [
@@ -85,6 +85,14 @@
           },
           {
             "tipo": "Leyes",
+            "numero": "2148",
+            "anio": "2021",
+            "fecha": "24 de agosto de 2021",
+            "epigrafe": "“Por medio del cual se modifica el decreto ley 1222 de 1986, el decreto ley 1421 de 1993, la ley 1551 de 2012, y se dictan otras disposiciones”",
+            "url": "https://dapre.presidencia.gov.co/normativa/normativa/LEY%202148%20DEL%2024%20DE%20AGOSTO%20DE%202021.pdf"
+          },
+          {
+            "tipo": "Leyes",
             "numero": "2114",
             "anio": "2021",
             "fecha": "29 de julio 2021",
@@ -93,32 +101,24 @@
           },
           {
             "tipo": "Leyes",
-            "numero": "1846",
+            "numero": "1929",
+            "anio": "2018",
+            "fecha": "27 de julio de 2018",
+            "epigrafe": "“Por medio de la cual se modifica temporal y parcialmente la destinación de un porcentaje de los recursos del fondo de solidaridad de fomento al empleo y protección al cesante, definida en el artículo 6° de la ley 1636 de 2013; y se faculta a las cajas de compensación familiar a destinar recursos para el saneamiento de pasivos en salud y/o el cumplimiento de condiciones financieras aplicables a las EPS”",
+            "url": "https://www.presidencia.gov.co/"
+          },
+          {
+            "tipo": "Leyes",
+            "numero": "1857",
             "anio": "2017",
-            "fecha": "18 de julio de 2017",
-            "epigrafe": "\"Por medio de la cual se modifican los artículos 160 y 161 del Código Sustantivo del Trabajo y se dictan otras disposiciones\"",
-            "url": "https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/30032529"
-          },
-          {
-            "tipo": "Decreto",
-            "numero": "0543",
-            "anio": "2026",
-            "fecha": "29/05/2026",
-            "epigrafe": "Por el cual se modifican los artículos 2.2.14.1.13, 2.2.14.1.22, 2.2.14.1.24, 2.2.14.1.28 y 2.2.14.1.29 y se adicionan un numeral y un parágrafo al artículo 2.2.14.1.24 del Decreto 1833 de 2016, Único Reglamentario del Sistema General de Pensiones, y se reglamenta la actualización del Programa de Subsidio al Aporte en Pensión conforme a la política de extensión de cobertura",
-            "url": "https://www.mintrabajo.gov.co/documents/d/guest/decreto-0543"
-          },
-          {
-            "tipo": "Decreto",
-            "numero": "0720",
-            "anio": "2024",
-            "fecha": "05/06/2024",
-            "epigrafe": "Por la cual se modifican los artículos 2.2.2.5.1 al 2.2.2.5.4 del Decreto 1072 de 2015, Único Reglamento del Sector Trabajo, referente a los permisos sindicales",
-            "url": "https://www.mintrabajo.gov.co/documents/20147/67466765/Comparto+%27DECRETO+0720+DE+5+DE+JUNIO+DE+2024%27+contigo.pdf"
+            "fecha": "26 de julio de 2017",
+            "epigrafe": "\"Por medio de la cual se modifica la Ley 1361 de 2009 para adicionar y complementar las medidas de protección de la familia y se dictan otras disposiciones\"",
+            "url": "https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/30032737"
           }
         ],
-        "total": 29,
+        "total": 114,
         "url": "https://www.mintrabajo.gov.co/web/guest/marco-legal",
-        "nota": "Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces). Coinciden 29; se muestran 5. Sube limite para ver más."
+        "nota": "Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces). Coinciden 114; se muestran 5. Sube limite para ver más."
       }
     }
   ]

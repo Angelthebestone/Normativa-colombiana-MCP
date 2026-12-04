@@ -3,7 +3,7 @@
     {
       "name": "buscar_normas",
       "title": "Buscar normas",
-      "description": "Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos. Pregunta en orden al Gestor Normativo, a SUIN-Juriscol y, si se da institucion, a su normograma (CREG, DIAN, UPME, ANH, ANLA o un regulador sectorial), y para en la primera que tenga resultados. Exige numero o palabras; con tipo, numero y anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan en resúmenes y epígrafes, no dentro del articulado: para eso, leer_norma con buscar.",
+      "description": "Encuentra leyes, decretos, resoluciones, circulares, acuerdos y conceptos. Pregunta en orden al Gestor Normativo, a SUIN-Juriscol y, si se da institucion, a su normograma (CREG, DIAN, UPME, ANH, ANLA o un regulador sectorial), y para en la primera que tenga resultados. Exige numero, palabras o institucion: con institucion y sin palabras lista lo que publica esa institución, lo más reciente primero; con tipo, numero y anio solo devuelve esa norma. Cada resultado trae una ref para leer_norma. Las palabras buscan en resúmenes y epígrafes, no dentro del articulado: para eso, leer_norma con buscar.",
       "inputSchema": {
         "type": "object",
         "properties": {
