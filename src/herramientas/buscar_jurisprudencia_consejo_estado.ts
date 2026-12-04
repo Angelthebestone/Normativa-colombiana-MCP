@@ -29,7 +29,7 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from './anotaciones.ts'
 
-const esquema = z.object({
+export const schema = estricto({
   texto: z
     .string()
     .optional()
@@ -60,9 +60,7 @@ const esquema = z.object({
   limite: z.coerce.number().int().min(1).max(10).default(5).describe('Cuántas mostrar de la página (hasta 10)'),
 })
 
-export const schema = estricto(esquema.shape)
-
-type Params = z.infer<typeof esquema>
+type Params = z.infer<typeof schema>
 
 export async function escribir(p: Params): Promise<string> {
   if (p.radicado && p.texto) {

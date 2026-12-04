@@ -18,7 +18,7 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from './anotaciones.ts'
 
-const esquema = z.object({
+export const schema = estricto({
   tipo: z
     .string()
     .optional()
@@ -36,9 +36,7 @@ const esquema = z.object({
     .describe(`Cuántos diarios mostrar (hasta ${MAXIMO}); el portal los sirve de 10 en 10`),
 })
 
-export const schema = estricto(esquema.shape)
-
-type Params = z.infer<typeof esquema>
+type Params = z.infer<typeof schema>
 
 const hoy = (): string => fechaBogota().split('-').reverse().join('/')
 

@@ -23,14 +23,12 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from './anotaciones.ts'
 
-const esquema = z.object({
+export const schema = estricto({
   sentencia: z.string().describe('Cita de la sentencia, ej. "C-337/11", "T-099/24" o "SU-371/21"'),
   limite: z.coerce.number().int().min(1).max(100).default(20).describe('Cuántas providencias citantes mostrar (hasta 100)'),
 })
 
-export const schema = estricto(esquema.shape)
-
-type Params = z.infer<typeof esquema>
+type Params = z.infer<typeof schema>
 
 type Citaciones = Awaited<ReturnType<typeof corte.citantes>>
 

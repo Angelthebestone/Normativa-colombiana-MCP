@@ -18,7 +18,7 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from './anotaciones.ts'
 
-const esquema = z.object({
+export const schema = estricto({
   texto: z.string().describe('Términos a buscar, ej. "despido sin justa causa"'),
   sala: z.enum(suprema.SALAS).default('Tutelas').describe('Sala de la Corte. Obligatoria: sin ella el buscador no responde.'),
   anio: z.string().regex(/^\d{4}$/).optional().describe('Año de cuatro dígitos'),
@@ -40,9 +40,7 @@ const esquema = z.object({
     .describe('Cuántas mostrar. El buscador entrega páginas de 10 como máximo; para ver más, usa desde.'),
 })
 
-export const schema = estricto(esquema.shape)
-
-type Params = z.infer<typeof esquema>
+type Params = z.infer<typeof schema>
 
 export async function escribir({ texto, sala, anio, magistrado, exacto, desde, limite }: Params): Promise<string> {
   let r = await suprema.buscar({ texto, sala, anio, magistrado, exacto, desde, limite })

@@ -19,7 +19,7 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from './anotaciones.ts'
 
-const esquema = z.object({
+export const schema = estricto({
   termino: z.string().describe('Obligatorio. Términos a buscar en la relatoría, ej. "teletrabajo"'),
   desde: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Fecha inicial AAAA-MM-DD (por defecto 1992-01-01)'),
   hasta: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Fecha final AAAA-MM-DD'),
@@ -36,9 +36,7 @@ const esquema = z.object({
   limite: z.coerce.number().int().min(1).max(100).default(10).describe('Cuántas providencias mostrar (hasta 100)'),
 })
 
-export const schema = estricto(esquema.shape)
-
-type Params = z.infer<typeof esquema>
+type Params = z.infer<typeof schema>
 
 export async function escribir({ termino, desde, hasta, tipos, limite }: Params): Promise<string> {
   const porDefecto: ('C' | 'T' | 'SU')[] = ['C', 'T', 'SU']
