@@ -1,7 +1,7 @@
 // Medido sobre el bundle: registerTool exige ZodObject y con discriminatedUnion publica objeto vacío.
 import { z } from 'zod'
 
-import { SALAS } from '../../fuentes/jurisprudencia/cortesuprema.ts'
+import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { estricto } from '../../nucleo/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 

@@ -7,7 +7,7 @@ import { filtrarPorTipo } from '../../../nucleo/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http.ts'
 import { anioBogota } from '../../../nucleo/fecha.ts'
-import { regulador, type ActoSectorial, type OpcionesSectorial } from '../../sectorial.ts'
+import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 import { avisoDeRecorte, enPaginaServida, porTexto, recorteDe } from '../listado.ts'
 
 const SUPERTRANSPORTE = 'https://www.supertransporte.gov.co'

@@ -3,7 +3,7 @@ import type * as cheerio from 'cheerio/slim'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { mesDe } from '../../../nucleo/fecha.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../../sectorial.ts'
+import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, recorteDe, type Pagina } from '../listado.ts'
 
 // --- SIC (Drupal, tarjetas con filtros por GET) -----------------------------

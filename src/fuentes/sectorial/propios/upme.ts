@@ -1,8 +1,8 @@
 import * as cheerio from 'cheerio/slim'
-import { listaJson } from '../nucleo/parse/json.ts'
-import { colapsarEspacios } from '../nucleo/parse/texto.ts'
-import { pedir, type Respuesta } from '../nucleo/http.ts'
-import { esActoDePersonal } from './sectorial/actos_personal.ts'
+import { listaJson } from '../../../nucleo/parse/json.ts'
+import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { pedir, type Respuesta } from '../../../nucleo/http.ts'
+import { esActoDePersonal } from '../actos_personal.ts'
 
 const API = 'https://www.upme.gov.co/wp-json/wp/v2/circular_resolucion'
 

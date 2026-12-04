@@ -17,7 +17,7 @@ if (!process.argv.includes('--red')) {
   process.exit(0)
 }
 
-const { adaptador } = await import('../src/fuentes/sectorial.ts')
+const { adaptador } = await import('../src/fuentes/sectorial/adaptador.ts')
 await import('../src/fuentes/sectorial/registro.ts')
 const { leerRef } = await import('../src/fuentes/normas/registro.ts')
 

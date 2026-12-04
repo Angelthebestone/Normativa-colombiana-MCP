@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../../sectorial.ts'
+import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, porTexto, recorteDe, type Pagina } from '../listado.ts'
 
 const AGRO = 'https://www.minagricultura.gov.co'

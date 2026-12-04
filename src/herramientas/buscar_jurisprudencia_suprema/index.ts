@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
 import { alcance } from '../../nucleo/alcance.ts'
 import { vacio } from '../../nucleo/vacio.ts'
-import * as suprema from '../../fuentes/jurisprudencia/cortesuprema.ts'
+import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 
 export const TITULO = 'Buscar jurisprudencia de la Corte Suprema de Justicia'
 

@@ -1,7 +1,7 @@
-import { CanarioError } from '../nucleo/parse/errores.ts'
-import { cargar } from '../nucleo/parse/limpieza.ts'
-import { colapsarEspacios, sinTildes } from '../nucleo/parse/texto.ts'
-import { pedir } from '../nucleo/http.ts'
+import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { cargar } from '../../../nucleo/parse/limpieza.ts'
+import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
+import { pedir } from '../../../nucleo/http.ts'
 
 const BASE = 'https://www.anla.gov.co/wanla/eureka/'
 

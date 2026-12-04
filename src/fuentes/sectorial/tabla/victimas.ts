@@ -3,7 +3,7 @@ import type { AnyNode } from 'domhandler'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../../sectorial.ts'
+import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porTexto, recorteDe, type Pagina } from '../listado.ts'
 
 const VICTIMAS = 'https://www.unidadvictimas.gov.co'

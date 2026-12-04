@@ -3,7 +3,7 @@ import type { AnyNode } from 'domhandler'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../../sectorial.ts'
+import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, recorteDe } from '../listado.ts'
 
 const ANT = 'https://www.ant.gov.co'

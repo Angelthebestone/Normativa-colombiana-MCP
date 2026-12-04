@@ -1,8 +1,8 @@
-import { cargar } from '../../nucleo/parse/limpieza.ts'
-import { tipoCompatible } from '../../nucleo/identidad.ts'
-import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http.ts'
-import type { ActoSectorial, OpcionesSectorial, ResultadoSectorial } from '../sectorial.ts'
+import { cargar } from '../../../nucleo/parse/limpieza.ts'
+import { tipoCompatible } from '../../../nucleo/identidad.ts'
+import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
+import { pedir } from '../../../nucleo/http.ts'
+import type { ActoSectorial, OpcionesSectorial, ResultadoSectorial } from '../adaptador.ts'
 
 export const ORIGEN = 'https://mintransporte.gov.co'
 export const TIMEOUT = 90_000

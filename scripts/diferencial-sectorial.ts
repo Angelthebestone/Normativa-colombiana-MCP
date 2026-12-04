@@ -18,16 +18,28 @@
  * byte a byte (latin1), así que la reproducción es exacta. `--grabar` las deja
  * en un directorio temporal, no versionado.
  */
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-import type { OpcionesSectorial } from '../src/fuentes/sectorial.ts'
+import type { OpcionesSectorial } from '../src/fuentes/sectorial/adaptador.ts'
 
 const BASE = join(dirname(fileURLToPath(import.meta.url)), '..', 'test', 'fixtures', 'sectorial')
 const ARCHIVO = join(BASE, 'respuestas.json.gz')
+
+/**
+ * El checkout de `--contra` no tiene por qué ser de esta versión del árbol:
+ * `main` guarda el adaptador en `sectorial.ts` y desde este commit vive en
+ * `sectorial/adaptador.ts`. Se prueban las dos y se dice cuál falta.
+ */
+const entradaSectorial = (raiz: string): string => {
+  const candidatos = ['sectorial/adaptador.ts', 'sectorial.ts'].map((p) => join(raiz, 'src', 'fuentes', p))
+  const encontrado = candidatos.find((p) => existsSync(p))
+  if (!encontrado) throw new Error(`el checkout de --contra no trae el adaptador sectorial: faltan ${candidatos.join(' y ')}`)
+  return encontrado
+}
 
 type Opciones = OpcionesSectorial
 type Acto = { tipo: string; numero: string; anio: string; epigrafe: string }
@@ -83,7 +95,7 @@ process.env['CACHE_DIR'] = 'off' // sin copias de disco: manda la grabación
 process.env['MODO_RED'] = grabar ? 'grabar' : 'reproducir'
 process.env['GRABACIONES'] = grabaciones
 
-const sectorial = await import('../src/fuentes/sectorial.ts')
+const sectorial = await import('../src/fuentes/sectorial/adaptador.ts')
 await import('../src/fuentes/sectorial/registro.ts')
 
 function leerArchivo(): Respuesta[] {
@@ -216,7 +228,7 @@ if (grabar) {
   // ejemplo el de `main`— contra este, sobre las mismas respuestas grabadas. Lo
   // que se imprime es «viejo → nuevo».
   const raiz = resolve(contra)
-  const viejo: Registro = await import(pathToFileURL(join(raiz, 'src', 'fuentes', 'sectorial.ts')).href)
+  const viejo: Registro = await import(pathToFileURL(entradaSectorial(raiz)).href)
   await import(pathToFileURL(join(raiz, 'src', 'fuentes', 'sectorial', 'registro.ts')).href)
   let fallos = 0
 

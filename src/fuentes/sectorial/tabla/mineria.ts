@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../../sectorial.ts'
+import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, recorteDe } from '../listado.ts'
 
 // --- ANM (Drupal, una vista por tipo) ---------------------------------------

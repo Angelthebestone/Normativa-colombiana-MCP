@@ -1,9 +1,9 @@
-import { CanarioError } from '../../nucleo/parse/errores.ts'
-import { tipoCompatible } from '../../nucleo/identidad.ts'
-import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
-import type { ActoSectorial } from '../sectorial.ts'
-import { esActoDePersonal } from './actos_personal.ts'
-import { deListado, porAnio, recorteDe } from './listado.ts'
+import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { tipoCompatible } from '../../../nucleo/identidad.ts'
+import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import type { ActoSectorial } from '../adaptador.ts'
+import { esActoDePersonal } from '../actos_personal.ts'
+import { deListado, porAnio, recorteDe } from '../listado.ts'
 
 const ANSV = 'https://ansv.gov.co'
 

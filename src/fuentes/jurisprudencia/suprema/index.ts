@@ -1,8 +1,8 @@
 // Dos trampas medidas: ruta inventada da 200 con mantenimiento, y sin typeOfQuery devuelve null.
-import { CanarioError } from '../../nucleo/parse/errores.ts'
-import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
-import { quitarStopwords } from '../gestor/index.ts'
-import { pedirJson } from '../../nucleo/http.ts'
+import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
+import { quitarStopwords } from '../../gestor/index.ts'
+import { pedirJson } from '../../../nucleo/http.ts'
 
 const API = 'https://consultaprovidenciasbk.cortesuprema.gov.co/api'
 

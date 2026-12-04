@@ -1,6 +1,6 @@
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
-import * as suprema from '../../fuentes/jurisprudencia/cortesuprema.ts'
+import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { activa, avisoApagada } from '../../nucleo/alcance.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'

@@ -1,10 +1,10 @@
 // Medido el 2026-10-14: tabla de actos desde 2025; catálogo antiguo para 2008-2024.
-import { CanarioError } from '../../nucleo/parse/errores.ts'
-import { tipoCompatible } from '../../nucleo/identidad.ts'
-import { cargar } from '../../nucleo/parse/limpieza.ts'
-import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http.ts'
-import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../sectorial.ts'
+import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { tipoCompatible } from '../../../nucleo/identidad.ts'
+import { cargar } from '../../../nucleo/parse/limpieza.ts'
+import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { pedir } from '../../../nucleo/http.ts'
+import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
 import { buscarAntiguo, normaliza, ORIGEN, palabrasDe, paginar, TIMEOUT } from './mintransporte-catalogo.ts'
 
 const PAGINA = `${ORIGEN}/normatividad/actos/`
