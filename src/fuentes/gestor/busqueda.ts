@@ -103,7 +103,10 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
     }
     return buscarPorEntidad(f, entidades)
   }
+  return buscarSinEntidad(f)
+}
 
+async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   const { p, notas } = await parametros(f)
   if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
 

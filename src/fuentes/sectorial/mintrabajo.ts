@@ -1,3 +1,6 @@
+import type * as cheerio from 'cheerio/slim'
+import type { AnyNode } from 'domhandler'
+
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { filtrarPorTipo } from '../../nucleo/identidad.ts'
@@ -19,20 +22,7 @@ const celda = ($tr: ReturnType<ReturnType<typeof cargar>>, i: number): string =>
   return colapsarEspacios((conLabel.length ? conLabel : $tr.find('td').eq(i)).text())
 }
 
-export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
-  const url = `${BASE}${RUTA}`
-  const r = await pedir(url, 90_000)
-  // Si llega aquí, la página cambió: un vacío se leería como «no hay normativa».
-  if (r.status === 302) throw new CanarioError('la página de normatividad del Mintrabajo redirige (302) a otra ruta')
-  if (r.status !== 200) throw new Error(`El portal del Mintrabajo respondió ${r.status}.`)
-
-  const $ = cargar(r.cuerpo)
-  const filas = $('table tbody tr').filter((_, tr) => {
-    const $tr = $(tr)
-    return $tr.find('td').length >= 5 && /norma|circular|decreto|resoluci[oó]n|ley/i.test(colapsarEspacios($tr.text()))
-  })
-  if (!filas.length) throw new CanarioError('no se encontró ninguna fila de norma en el marco legal')
-
+function leerFilas($: cheerio.CheerioAPI, filas: cheerio.Cheerio<AnyNode>): { items: ActoSectorial[]; omitidas: number } {
   const items: ActoSectorial[] = []
   filas.each((_, tr) => {
     const $tr = $(tr)
@@ -60,11 +50,27 @@ export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectoria
       url: hrefAbsoluto,
     })
   })
+  return { items, omitidas: filas.length - items.length }
+}
 
+async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
+  const url = `${BASE}${RUTA}`
+  const r = await pedir(url, 90_000)
+  // Si llega aquí, la página cambió: un vacío se leería como «no hay normativa».
+  if (r.status === 302) throw new CanarioError('la página de normatividad del Mintrabajo redirige (302) a otra ruta')
+  if (r.status !== 200) throw new Error(`El portal del Mintrabajo respondió ${r.status}.`)
+
+  const $ = cargar(r.cuerpo)
+  const filas = $('table tbody tr').filter((_, tr) => {
+    const $tr = $(tr)
+    return $tr.find('td').length >= 5 && /norma|circular|decreto|resoluci[oó]n|ley/i.test(colapsarEspacios($tr.text()))
+  })
+  if (!filas.length) throw new CanarioError('no se encontró ninguna fila de norma en el marco legal')
+
+  const { items, omitidas } = leerFilas($, filas)
   const { items: unicos, fusionadas } = fusionar(items)
   const xs = filtrarPorTipo(porAnio(porTexto(unicos, opts.texto, todosLosCampos), opts.anio), opts.tipo)
   const ordenados = opts.texto ? xs : porAnioDesc(xs)
-  const omitidas = filas.length - items.length
   const { limite } = recorteDe(opts)
   const notas = [
     omitidas > 0 ? `Se omitieron ${omitidas} filas del portal sin enlace de descarga.` : '',
