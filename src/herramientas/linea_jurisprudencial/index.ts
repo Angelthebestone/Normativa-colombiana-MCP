@@ -1,9 +1,9 @@
 // Medido el 2026-09-28: la ficha pide accion=ver_modal_detalle_providencia; el buscador completo falla (2 vs 12 en C-337/11).
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { alcance } from '../nucleo/alcance.ts'
-import * as corte from '../fuentes/jurisprudencia/corte/index.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { alcance } from '../../nucleo/alcance.ts'
+import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 
 // Medido en C-055/22: el portal topa citaciones en 100.
 const TOPE_PORTAL = 100
@@ -21,7 +21,7 @@ export const DESCRIPCION =
   'buscar_jurisprudencia; para leer o verificar la propia sentencia citada, leer_providencia con corte="constitucional". Solo cubre la ' +
   'Corte Constitucional.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   sentencia: z.string().describe('Cita de la sentencia, ej. "C-337/11", "T-099/24" o "SU-371/21"'),

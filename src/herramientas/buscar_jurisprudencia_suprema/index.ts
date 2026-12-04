@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { alcance } from '../nucleo/alcance.ts'
-import { vacio } from '../nucleo/vacio.ts'
-import * as suprema from '../fuentes/jurisprudencia/cortesuprema.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { alcance } from '../../nucleo/alcance.ts'
+import { vacio } from '../../nucleo/vacio.ts'
+import * as suprema from '../../fuentes/jurisprudencia/cortesuprema.ts'
 
 export const TITULO = 'Buscar jurisprudencia de la Corte Suprema de Justicia'
 
@@ -16,7 +16,7 @@ export const DESCRIPCION =
   'dentro de ella. Si la frase exacta no da nada, se repite sola con OR y la respuesta lo avisa: no pases ' +
   'exacto=false para eso. Busca en el texto completo sin descartar palabras comunes: usa términos distintivos.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   texto: z.string().describe('Términos a buscar, ej. "despido sin justa causa"'),

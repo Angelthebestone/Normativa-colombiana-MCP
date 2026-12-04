@@ -19,7 +19,7 @@ export const DESCRIPCION =
   'va una sola vez, en la cabecera. La providencia leída queda en memoria: otro trozo o una búsqueda en ella no ' +
   'vuelven a la red. Las normas se leen con leer_norma.'
 
-export { ANOTACIONES } from '../anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 const seccion = z
   .enum(CLAVES_TRAMO)

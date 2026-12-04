@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import { enCascada, type Cascada } from '../fuentes/normas/cascada.ts'
-import { refATexto, type ConsultaNorma, type Hallazgo } from '../nucleo/consulta.ts'
-import { estricto } from '../nucleo/normalizar.ts'
-import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
+import { enCascada, type Cascada } from '../../fuentes/normas/cascada.ts'
+import { refATexto, type ConsultaNorma, type Hallazgo } from '../../nucleo/consulta.ts'
+import { estricto } from '../../nucleo/normalizar.ts'
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 
 export const TITULO = 'Buscar normas'
 
@@ -17,7 +17,7 @@ export const DESCRIPCION =
   'una ref para leer_norma. Las palabras buscan en resúmenes y epígrafes, no dentro del articulado: para eso, ' +
   'leer_norma con buscar.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const identificacion = {
   tipo: z.string().optional().describe('"ley", "decreto", "resolución", "acuerdo", "circular", "concepto"…'),

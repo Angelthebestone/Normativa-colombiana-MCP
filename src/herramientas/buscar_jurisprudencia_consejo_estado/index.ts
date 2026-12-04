@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { alcance } from '../nucleo/alcance.ts'
-import { componentes, radicadoOMuere } from '../nucleo/citas/index.ts'
-import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
-import { sinTildes } from '../nucleo/parse/texto.ts'
-import { vacio } from '../nucleo/vacio.ts'
-import * as consejo from '../fuentes/jurisprudencia/consejoestado/index.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { alcance } from '../../nucleo/alcance.ts'
+import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { vacio } from '../../nucleo/vacio.ts'
+import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 
 
 
@@ -27,7 +27,7 @@ export const DESCRIPCION =
   'Con radicado (23 dígitos, con o sin guiones) va directo al proceso: descompone los dígitos y devuelve las ' +
   'providencias TITULADAS de ese radicado, sin paginar.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   texto: z

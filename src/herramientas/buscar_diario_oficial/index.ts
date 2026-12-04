@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../fuentes/diario_oficial/index.ts'
-import { fechaBogota } from '../nucleo/fecha.ts'
-import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
-import { sinTildes } from '../nucleo/parse/texto.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../../fuentes/diario_oficial/index.ts'
+import { fechaBogota } from '../../nucleo/fecha.ts'
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
 
 export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
@@ -16,7 +16,7 @@ export const DESCRIPCION =
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
   'estable: para el texto de una norma usa leer_norma; para buscarla por materia, buscar_normas.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   tipo: z

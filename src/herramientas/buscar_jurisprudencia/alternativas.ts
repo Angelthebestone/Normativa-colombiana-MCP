@@ -1,4 +1,4 @@
-import { sinTildes } from './parse/texto.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
 
 const TESAURO: Record<string, string[]> = {
   cesantias: ['auxilio de cesantía'],

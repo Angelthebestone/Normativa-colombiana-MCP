@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import { alcance } from '../nucleo/alcance.ts'
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { vacio } from '../nucleo/vacio.ts'
-import * as sic from '../fuentes/jurisprudencia/sic/index.ts'
+import { alcance } from '../../nucleo/alcance.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { vacio } from '../../nucleo/vacio.ts'
+import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 
 export const TITULO = 'Buscar jurisprudencia de la SIC'
 
@@ -16,7 +16,7 @@ export const DESCRIPCION =
   'devuelve el texto. Sin texto se listan las más recientes. Que una providencia aparezca aquí NO la hace ' +
   'precedente y no afirma la vigencia de nada: eso se lee en su texto y se contrasta con la fuente.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 const CLAVES_PROCESO = ['consumidor', 'competencia_desleal', 'propiedad_industrial', 'competencia_y_propiedad'] as const
 

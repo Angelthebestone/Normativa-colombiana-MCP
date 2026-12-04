@@ -1,9 +1,9 @@
-import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
-import { cargarProvidencia } from './leer_providencia/cargada.ts'
-import { porCorte, type Parametros, type Resueltas } from './leer_providencia/esquema.ts'
-import { vista } from './leer_providencia/vista.ts'
+import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import { cargarProvidencia } from './cargada.ts'
+import { porCorte, type Parametros, type Resueltas } from './esquema.ts'
+import { vista } from './vista.ts'
 
-export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './leer_providencia/esquema.ts'
+export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './esquema.ts'
 
 function reanudar(r: Resueltas, desde: number): string {
   const args = [`corte="${r.corte}"`]

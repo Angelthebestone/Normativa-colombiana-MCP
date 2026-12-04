@@ -1,13 +1,13 @@
 import { z } from 'zod'
 
-import { refATexto } from '../nucleo/consulta.ts'
-import { estricto, numeroDeArticulo } from '../nucleo/normalizar.ts'
-import { fechasDeFicha, vacanciaDe } from '../nucleo/vacancia.ts'
-import { identificacion } from './buscar_normas.ts'
-import { cargarNorma, type Cargada } from './leer_norma/cargada.ts'
-import { destinoDe, type Destino } from './leer_norma/destino.ts'
-import { leerDelSenado } from './leer_norma/senado.ts'
-import { vista } from './leer_norma/vista.ts'
+import { refATexto } from '../../nucleo/consulta.ts'
+import { estricto, numeroDeArticulo } from '../../nucleo/normalizar.ts'
+import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
+import { identificacion } from '../buscar_normas/index.ts'
+import { cargarNorma, type Cargada } from './cargada.ts'
+import { destinoDe, type Destino } from './destino.ts'
+import { leerDelSenado } from './senado.ts'
+import { vista } from './vista.ts'
 
 export const TITULO = 'Leer una norma'
 
@@ -19,7 +19,7 @@ export const DESCRIPCION =
   'coinciden, las lista y no elige. La vigencia que muestre es la que publica la fuente. Las sentencias no se ' +
   'leen aquí.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   ref: z.string().optional().describe('La ref que devuelve buscar_normas, copiada tal cual'),

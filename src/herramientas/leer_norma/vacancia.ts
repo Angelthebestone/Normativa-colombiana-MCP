@@ -1,7 +1,7 @@
 // Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: solo entrada en vigor diferida (no afirma vigencia).
-import { segmentar } from './documento.ts'
-import { fechaBogota, mesDe } from './fecha.ts'
-import { colapsarEspacios, sinTildes } from './parse/texto.ts'
+import { segmentar } from '../../nucleo/documento.ts'
+import { fechaBogota, mesDe } from '../../nucleo/fecha.ts'
+import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 
 type Vacancia =
   | { readonly tipo: 'rige' }

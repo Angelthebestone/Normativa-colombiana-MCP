@@ -3,7 +3,7 @@ import { parsearCita, rutaDeSentencia, type Cita } from '../../nucleo/citas/inde
 import { codigoDe, equivalencia, type Codigo } from '../../nucleo/codigos.ts'
 import { refATexto, refDeTexto, type ConsultaNorma, type Hallazgo, type Ref } from '../../nucleo/consulta.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { recorrido } from '../buscar_normas.ts'
+import { recorrido } from '../buscar_normas/index.ts'
 
 export type Pedido = {
   readonly ref?: string | undefined

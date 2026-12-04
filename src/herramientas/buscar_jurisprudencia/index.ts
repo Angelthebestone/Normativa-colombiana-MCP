@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../nucleo/normalizar.ts'
-import { alcance } from '../nucleo/alcance.ts'
-import { conAlternativas } from '../nucleo/alternativas.ts'
-import { sinTildes } from '../nucleo/parse/texto.ts'
-import { vacio } from '../nucleo/vacio.ts'
-import * as corte from '../fuentes/jurisprudencia/corte/index.ts'
+import { estricto, limiteDeResultados } from '../../nucleo/normalizar.ts'
+import { alcance } from '../../nucleo/alcance.ts'
+import { conAlternativas } from './alternativas.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { vacio } from '../../nucleo/vacio.ts'
+import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 
 export const TITULO = 'Buscar jurisprudencia de la Corte Constitucional'
 
@@ -17,7 +17,7 @@ export const DESCRIPCION =
   'lo anuncia ("se buscó con el núcleo «X»"). Es la CORTE CONSTITUCIONAL: para la Suprema usa ' +
   'buscar_jurisprudencia_suprema; para el Consejo de Estado, buscar_jurisprudencia_consejo_estado.'
 
-export { ANOTACIONES } from './anotaciones.ts'
+export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 export const schema = estricto({
   termino: z.string().describe('Obligatorio. Términos a buscar en la relatoría, ej. "teletrabajo"'),
