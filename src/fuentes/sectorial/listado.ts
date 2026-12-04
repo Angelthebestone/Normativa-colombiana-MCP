@@ -19,6 +19,7 @@ type Recuento = {
   readonly coinciden: number
   readonly mostrados: number
   readonly fusionadas: number
+  readonly descartados: number
   readonly paginas: readonly Pagina[]
 }
 
@@ -26,6 +27,7 @@ export type Listado = {
   paginas(opts: OpcionesSectorial): ReadonlyArray<Pedido>
   leer(pagina: Pagina, opts: OpcionesSectorial): ActoSectorial[]
   filtrar?(xs: ActoSectorial[], opts: OpcionesSectorial): ActoSectorial[]
+  descartar?(a: ActoSectorial): boolean
   fusionar?: true
   recorte?: 'local'
   aviso?: 'pagina' | 'limite'
@@ -98,14 +100,22 @@ async function buscarListado(fila: Listado & Metadatos, opts: OpcionesSectorial)
   const pedidos = fila.paginas(opts)
   const paginas = await Promise.all(pedidos.map((p) => cargarPagina(p, fila.nombre)))
   const leidos = paginas.flatMap((p) => fila.leer(p, opts))
-  const { items: unicos, fusionadas } = fila.fusionar === true ? fusionar(leidos) : { items: leidos, fusionadas: 0 }
+  const descartar = fila.descartar
+  const utiles = descartar ? leidos.filter((a) => !descartar(a)) : leidos
+  const { items: unicos, fusionadas } = fila.fusionar === true ? fusionar(utiles) : { items: utiles, fusionadas: 0 }
   const items = fila.filtrar ? fila.filtrar(unicos, opts) : porTexto(unicos, opts.texto, todosLosCampos)
   const delTipo = filtrarPorTipo(items, opts.tipo)
   const ordenados = opts.texto ? delTipo : porAnioDesc(delTipo)
 
   const recorte = recorteDe(opts)
   const mostrados = fila.recorte === 'local' ? enPaginas(ordenados, recorte) : enPaginaServida(ordenados, recorte.limite)
-  const r: Recuento = { coinciden: ordenados.length, mostrados: mostrados.length, fusionadas, paginas }
+  const r: Recuento = {
+    coinciden: ordenados.length,
+    mostrados: mostrados.length,
+    fusionadas,
+    descartados: leidos.length - utiles.length,
+    paginas,
+  }
   const total = fila.total ? fila.total(r, opts) : r.coinciden
   const notas = [fila.nota?.(r, opts), fila.aviso ? avisoDeRecorte(r.coinciden, r.mostrados, fila.aviso) : undefined].filter(
     (n): n is string => Boolean(n),

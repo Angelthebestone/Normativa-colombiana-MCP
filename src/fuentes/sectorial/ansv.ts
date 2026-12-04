@@ -2,6 +2,7 @@ import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { tipoCompatible } from '../../nucleo/identidad.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../sectorial.ts'
+import { esActoDePersonal } from './actos_personal.ts'
 import { deListado, porAnio, recorteDe } from './listado.ts'
 
 const ANSV = 'https://ansv.gov.co'
@@ -21,6 +22,13 @@ const rutasDe = (tipo: string | undefined): ReadonlyArray<Ruta> => {
   return r ? [r] : RUTAS
 }
 
+const LISTADOS: Readonly<Record<string, string>> = {
+  Ley: 'leyes',
+  Decreto: 'decretos',
+  Resolución: 'resoluciones',
+  Acuerdo: 'acuerdos',
+}
+
 // El título repite «Tipo número de año:»; el epígrafe empieza tras ese prefijo.
 const epigrafeDe = (titulo: string, numero: string): string => {
   const corte = titulo.indexOf(':')
@@ -37,7 +45,8 @@ export const ansv = deListado({
   tiposDocumento: ['Ley', 'Decreto', 'Resolución', 'Acuerdo'],
   advertencia:
     'Solo cubre los cuatro listados por tipo del portal (leyes, decretos, resoluciones y acuerdos); quedan ' +
-    'fuera sus circulares, conceptos, manuales, proyectos y el normograma consolidado. Los documentos son PDF ' +
+    'fuera sus circulares, conceptos, manuales, proyectos y el normograma consolidado. Los actos de personal ' +
+    '(nombramientos, encargos, licencias) se omiten y la respuesta dice cuántos. Los documentos son PDF ' +
     'o ZIP; cuando una fila enlaza varios archivos se usa el primero y los anexos no se descargan. El tipo, el ' +
     'número y la fecha son los del portal; el año sale de la fecha de expedición. El texto se busca con el ' +
     'filtro del portal y el año se filtra en local: el selector de año del portal solo llega a 2023 aunque ' +
@@ -82,6 +91,7 @@ export const ansv = deListado({
     return items
   },
   filtrar: (xs, o) => porAnio(xs, o.anio),
+  descartar: (a) => esActoDePersonal(a.epigrafe),
   fusionar: true,
   total: ({ paginas }) => {
     const totales = paginas
@@ -89,15 +99,17 @@ export const ansv = deListado({
       .filter((n): n is string => n !== undefined)
     return totales.length ? totales.reduce((suma, n) => suma + Number(n), 0) : undefined
   },
-  nota: ({ paginas, fusionadas }, o) => {
+  nota: ({ paginas, fusionadas, descartados }, o) => {
     const rutas = rutasDe(o.tipo)
-    const listados = rutas.length === 1 ? `${rutas[0]!.tipo.toLowerCase()}s` : 'leyes, decretos, resoluciones y acuerdos'
+    const unica = rutas.length === 1 ? rutas[0] : undefined
+    const listados = unica ? LISTADOS[unica.tipo] ?? unica.tipo.toLowerCase() : 'leyes, decretos, resoluciones y acuerdos'
     return [
       `Se consultaron ${paginas.length === 1 ? 'el listado de' : 'los listados de'} ${listados}. `,
       'El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, ' +
         'pero esta herramienta no expone las páginas siguientes. ',
       o.texto?.trim() ? 'El texto se busca con el filtro del portal (combine). ' : '',
       o.anio ? 'El año se filtra en local sobre las filas descargadas. ' : '',
+      descartados > 0 ? `${descartados} acto(s) de personal omitido(s). ` : '',
       fusionadas > 0 ? `${fusionadas} duplicado(s) fusionado(s). ` : '',
     ].join('')
   },
