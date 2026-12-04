@@ -5,7 +5,6 @@ import { pedirJson } from '../../nucleo/http.ts'
 import { COLECCIONES, INDICE, type RespuestaFichas } from './elasticsearch.ts'
 import { claveSuin, enlaceSuin } from './enlace.ts'
 
-// Estado literal de SUIN sin reducir a booleano.
 // id es visualizacion (el clásico): el id del índice nuevo difiere en 1 para 619 leyes.
 export type Ficha = {
   id: string
@@ -41,7 +40,7 @@ export function fichasDe(json: RespuestaFichas | null | undefined): Ficha[] {
     })
 }
 
-/** Corte corto: la ficha es un complemento, y un portal caído tardaba ~21 s en fallar por el ETIMEDOUT. */
+// Corte corto: la ficha es complemento y un portal caído tardaba ~21 s por ETIMEDOUT.
 const PLAZO_MS = 8_000
 
 export async function fichasPorNumero(
@@ -103,7 +102,6 @@ export async function ficha(
     return { ok: false, razon: 'ficha-caida', detalle: (e as Error).message }
   }
   const f = fichas.find((x) => esLaPedida(x, tipo, numero, anio))
-  // Cachea ficha y «no consta», nunca «ficha-caida».
   const estado: EstadoFicha = f ? { ok: true, ficha: f } : { ok: false, razon: 'no-consta' }
   cacheFichas.set(clave, { estado, ts: Date.now() })
   return estado

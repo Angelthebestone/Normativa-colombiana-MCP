@@ -20,15 +20,11 @@ import { INSTRUCCIONES } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
 
 
-/** Toda respuesta sale fechada y con el descargo. */
 const txt = (s: string) => ({
   content: [{ type: 'text' as const, text: `${s}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}` }],
 })
 
-/**
- * FUENTES ya se validó en `arranque.ts`, el primer import. Lo apagado se dice en las instrucciones: si no, el
- * modelo lee arriba que existe buscar_jurisprudencia y la busca en una lista que no la trae.
- */
+// Lo apagado se dice en las instrucciones para que el modelo no busque herramientas omitidas.
 const off = apagadas()
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
@@ -41,14 +37,7 @@ const server = new McpServer(
   },
 )
 
-/**
- * Una línea JSON por llamada, SIEMPRE a stderr: stdout es el canal JSON-RPC y escribir ahí rompe el protocolo. Los
- * clientes guardan el stderr, así que es lo único que permite saber después qué herramienta se usó, cuánto tardó y
- * cuál falló. Se envuelve `registerTool` una vez y ahí mismo se omiten las herramientas de fuentes apagadas.
- *
- * Los tres `as never` son deliberados: `registerTool` infiere el handler de su `inputSchema` y aquí el esquema aún
- * no se conoce.
- */
+// Registra llamadas a stderr (stdout es JSON-RPC) y omite fuentes apagadas; los `as never` son por inputSchema genérico.
 type Registrar = typeof server.registerTool
 const registrarOriginal = server.registerTool.bind(server) as Registrar
 server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown[]) => unknown) =>
@@ -75,8 +64,6 @@ server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown
     }) as never,
   )) as Registrar
 
-// El formato común (fecha, descargo, aviso de versión, logging) lo pone `txt`;
-// cada módulo solo exporta título, descripción, anotaciones, esquema y el texto puro.
 type HerramientaV2<S extends z.ZodTypeAny> = {
   TITULO: string
   DESCRIPCION: string
@@ -89,7 +76,6 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
   return server.registerTool(
     nombre,
     { title: m.TITULO, description: m.DESCRIPCION, annotations: m.ANOTACIONES, inputSchema: m.schema },
-// Mismo caso de `as never` que en el gancho: el shape del esquema llega en una variable.
     (async (p: z.infer<S>) => txt(await m.escribir(p))) as never,
   )
 }
@@ -103,7 +89,6 @@ registrarHerramienta('linea_jurisprudencial', lineaJurisprudencial)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 registrarHerramienta('leer_providencia', leerProvidencia)
 
-// Los prompts aparecen como comandos en Claude Desktop.
 registrarPrompts(server)
 
 await server.connect(new StdioServerTransport())

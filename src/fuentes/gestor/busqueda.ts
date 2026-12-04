@@ -68,11 +68,9 @@ export async function buscar(
         notas.push('Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.')
       }
     } catch {
-      /* la variante sin tildes es un extra; si falla, seguimos con lo que hay */
     }
   }
 
-  // El portal une los términos con OR: se avisa cuáles faltaron en los resultados.
   if (f.palabras && items.length) {
     const heno = sinTildes(items.map((i) => `${i.titulo} ${i.resumen}`).join(' ')).toLowerCase()
     const ausentes = (p.get('palabras') ?? '')

@@ -2,7 +2,6 @@ import type { Disyuntor } from './disyuntor.ts'
 import { pausa, type Ritmo } from './ritmo.ts'
 import type { Cruda } from './transporte.ts'
 
-/** `Retry-After` puede venir en segundos o como fecha HTTP. */
 function esperaSugerida(cabecera: string): number {
   if (!cabecera) return 0
   const segundos = Number(cabecera)
@@ -19,9 +18,7 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
   const { enCola, vaciarCubo } = ritmo
   const { anotarFallo } = disyuntor
 
-  // Se le hace caso al portal en vez de insistir al mismo ritmo: una espera
-  // (Retry-After, o 2 s si no la da, con techo de 30 s), el cubo vaciado y un
-  // segundo intento. La última respuesta puede seguir siendo 429/503.
+  // Espera Retry-After (o 2 s, tope 30 s) y vacía el cubo antes del segundo intento.
   async function conReintento(url: string, hacer: () => Promise<Cruda>): Promise<Cruda> {
     const host = new URL(url).host
     for (let intento = 0; ; intento++) {
@@ -32,7 +29,6 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
     }
   }
 
-  // Un host que limita no está sano: tres seguidos lo pausan como un 5xx.
   function errorDeCalma(host: string, status: number): Error {
     anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${status}` })
     return new Error(`El portal está limitando las consultas (${status}). Espera un momento y vuelve a intentarlo.`)

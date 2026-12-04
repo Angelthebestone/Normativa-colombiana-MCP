@@ -1,8 +1,4 @@
-/**
- * Ministerio de Transporte: dos fuentes del mismo portal según el año (medido
- * el 2026-10-14). La tabla de actos, con fecha ISO y PDF directo, desde 2025; el
- * catálogo antiguo, una página por año, para 2008–2024.
- */
+// Medido el 2026-10-14: tabla de actos desde 2025; catálogo antiguo para 2008-2024.
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
@@ -11,9 +7,7 @@ import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSe
 import { buscarAntiguo, normaliza, ORIGEN, palabrasDe, paginar, TIMEOUT } from './mintransporte-catalogo.ts'
 
 const PAGINA = `${ORIGEN}/normatividad/actos/`
-/** Desde este año el listado vigente es la tabla de actos; antes, el catálogo antiguo. */
 const ANIO_TABLA = 2025
-/** Fecha ISO de la columna «Fecha de expedición»; de ella sale el año del acto. */
 const FECHA_ISO = /^((?:19|20)\d{2})-\d{2}-\d{2}$/
 
 type FilaActo = { acto: ActoSectorial; tema: string }

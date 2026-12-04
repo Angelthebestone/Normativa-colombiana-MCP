@@ -4,7 +4,6 @@ import { sinTildes } from './parse/texto.ts'
 
 export const normalizarTipo = (t: string): string => sinTildes(t).toLowerCase().replace(/\s+/g, ' ').trim()
 
-/** "0174" → "174"; la CREG escribe "101 072" y "101_072" → "101-72". */
 export const normalizarNumero = (n: string): string =>
   n
     .trim()
@@ -19,7 +18,6 @@ export const tipoCompatible = (pedido: string, hallado: string): boolean => {
   return h === p || h.startsWith(`${p} `)
 }
 
-/** Numeración única en el país: la institución no cambia cuál es. */
 export const esNumeracionNacional = (tipo: string): boolean =>
   /^(ley|decreto|acto legislativo|constitucion)\b/.test(normalizarTipo(tipo))
 
@@ -38,7 +36,6 @@ function esLaNumerada(i: Identidad | undefined, c: ConsultaNorma): boolean {
   return !c.tipo || tipoCompatible(c.tipo, i.tipo)
 }
 
-// Resoluciones, circulares y conceptos se numeran por entidad.
 function esDeLaInstitucion(h: Hallazgo, c: ConsultaNorma): boolean {
   const pedida = c.institucion ? institucionDe(c.institucion) : undefined
   if (!pedida) return true

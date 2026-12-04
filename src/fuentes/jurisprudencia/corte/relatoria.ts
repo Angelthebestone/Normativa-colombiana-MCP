@@ -18,7 +18,6 @@ export async function pedir(url: string): Promise<string> {
   return res.cuerpo
 }
 
-/** Forma de la respuesta de Elasticsearch, tal como la reenvía la relatoría. */
 type FuenteES = {
   prov_id?: string | number
   prov_sentencia?: string
@@ -35,11 +34,7 @@ export type HitES = { _id?: string; _source?: FuenteES }
 type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
 type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits }
 
-/**
- * La relatoría antepone un aviso HTML cuando la búsqueda «flexible» no halla coincidencias: es el canario de «0
- * resultados» del servidor, no un cambio de API. Se compara sin tildes porque esbuild escapa la «ú» en el bundle y
- * el servidor la trae literal.
- */
+// Se compara sin tildes porque esbuild escapa la «ú» en el bundle y el servidor la trae literal.
 function extraerJson(bruto: string): { json: RespuestaES | HitES[] | null; avisoFlexible: boolean } {
   const avisoFlexible = /no fue posible ejecutar b[úu]squedas flexibles/i.test(bruto)
   const inicio = bruto.search(/[{[]/)

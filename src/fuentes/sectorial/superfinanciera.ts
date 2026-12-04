@@ -1,7 +1,3 @@
-/**
- * Superintendencia Financiera: hay que encadenar redirecciones hasta el índice,
- * leer de su tabla el año pedido y juntar las tres tablas de ese año.
- */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
@@ -15,7 +11,6 @@ const INDICE_FINANCIERA = `${FINANCIERA}/publicaciones/20149/`
 type TipoActo = 'Circular Externa' | 'Carta Circular' | 'Resolución'
 const TIPOS_FINANCIERA: readonly TipoActo[] = ['Circular Externa', 'Carta Circular', 'Resolución']
 
-/** `pedir` no sigue redirecciones y el sitio encadena hasta tres (301 y 302). */
 async function pedirSiguiendo(url: string, saltos = 6): ReturnType<typeof pedir> {
   let actual = url
   for (let i = 0; i < saltos; i++) {
@@ -29,7 +24,6 @@ async function pedirSiguiendo(url: string, saltos = 6): ReturnType<typeof pedir>
   throw new Error(`La Superfinanciera encadenó más de ${saltos} redirecciones al pedir ${url}.`)
 }
 
-/** Año → URL del listado de cada tipo, leída de la tabla índice. */
 async function indiceFinanciera(): Promise<Map<string, Record<TipoActo, string>>> {
   const r = await pedirSiguiendo(INDICE_FINANCIERA)
   if (r.status !== 200) throw new Error(`La Superfinanciera respondió ${r.status} al pedir el índice de circulares.`)
@@ -56,7 +50,6 @@ async function indiceFinanciera(): Promise<Map<string, Record<TipoActo, string>>
   return mapa
 }
 
-/** La fecha de cada fila es solo día y mes («Mayo 11»): el año lo aporta la página. */
 async function filasFinanciera(url: string, tipo: TipoActo, anio: string): Promise<ActoSectorial[]> {
   const r = await pedirSiguiendo(url)
   if (r.status !== 200) {

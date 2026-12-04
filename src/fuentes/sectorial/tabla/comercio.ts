@@ -1,4 +1,3 @@
-/** Comercio: la SIC (Drupal, filtros por GET) y la Supersociedades (Liferay, por categoría). */
 import type * as cheerio from 'cheerio/slim'
 
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -11,14 +10,13 @@ import { deListado, porAnio, recorteDe, type Pagina } from '../listado.ts'
 
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 const TAMANO_PAGINA_SIC = 20
-/** Resoluciones: sin palabra clave, la vista la dominan los nombramientos de personal. */
+// Sin palabra clave, la vista la dominan los nombramientos de personal.
 const TIPO_RESOLUCIONES = '177'
 
 const excluida = (tipo: string, epigrafe: string): boolean =>
   /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) ||
   /^proyecto de\b/.test(sinTildes(epigrafe).toLowerCase())
 
-/** Número y año del título; sin número, el año igual sirve. */
 function numeroYAnio(titulo: string): { numero: string; anio: string } {
   const adyacente = titulo.match(/(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i)
   if (adyacente) return { numero: (adyacente[1] ?? '').replace(/\./g, ''), anio: adyacente[2] ?? '' }
@@ -35,8 +33,6 @@ function fechaDe(descripcion: string): string {
 }
 
 function extraerSic($: cheerio.CheerioAPI): ActoSectorial[] {
-  // Sin resultados la vista no pinta tarjetas; si tampoco hay `.view-empty`,
-  // la página cambió de estructura.
   const filas = $('.normas--row')
   if (!filas.length && !$('.view-empty').length) {
     throw new CanarioError('no aparecen ni las tarjetas de resultados ni el aviso de vacío de la SIC')
@@ -79,7 +75,6 @@ export const sic = deListado({
     'estado de trámites de protección al consumidor o de investigaciones de competencia. Los documentos son PDF ' +
     'o XLSX: no hay texto para buscar dentro del articulado, solo la descripción que publica el portal. La fecha ' +
     'se extrae de la descripción cuando la trae ("15 de enero de 2026"); si la fila no la trae, queda vacía.',
-  /** Sin texto se pide solo Resoluciones; con texto, todos los tipos. */
   paginas: (o) => {
     const { pagina } = recorteDe(o)
     const p = new URLSearchParams()
@@ -109,11 +104,9 @@ export const sic = deListado({
 // --- Supersociedades (Liferay, buscador por categoría) ----------------------
 
 const SOCIEDADES = 'https://www.supersociedades.gov.co/web/nuestra-entidad/normativa'
-/** Resoluciones, según el `id` que usa el propio buscador del portal. */
 const CATEGORIA_RESOLUCIONES = '1256464'
 const TAMANO_PAGINA = 20
 
-/** «Resolución 100-026149 de 24 de julio de 2026» → tipo + número. */
 const TITULO = /^(.+?)\s+([\w.-]*\d[\w.-]*)\s+del?\s+.+$/i
 
 const totalSociedades = (p: Pagina | undefined): number | undefined => {

@@ -1,5 +1,4 @@
-// El día de Bogotá, no el de la máquina ni el de UTC: `toISOString()` pasa al día
-// siguiente a las 19:00 de Bogotá. Los timestamps técnicos (logs) siguen en UTC.
+// Día en America/Bogota: toISOString() pasa al día siguiente a las 19:00.
 import { sinTildes } from './parse/texto.ts'
 
 const BOGOTA = new Intl.DateTimeFormat('en-CA', {
@@ -9,7 +8,6 @@ const BOGOTA = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
-/** AAAA-MM-DD en America/Bogota. */
 export const fechaBogota = (instante: Date = new Date()): string => BOGOTA.format(instante)
 
 export const anioBogota = (instante: Date = new Date()): number => Number(fechaBogota(instante).slice(0, 4))
@@ -19,5 +17,4 @@ const MESES: Record<string, number> = {
   octubre: 10, noviembre: 11, diciembre: 12,
 }
 
-/** Mes (1-12) por su nombre en español, con o sin tildes; `undefined` si no es un mes. */
 export const mesDe = (nombre: string): number | undefined => MESES[sinTildes(nombre).trim().toLowerCase()]

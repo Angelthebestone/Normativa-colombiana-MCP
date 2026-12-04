@@ -1,4 +1,3 @@
-/** Ambiente: la página estática /normativas/ de Parques Nacionales, sin buscador ni paginación. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -13,7 +12,6 @@ import { deListado, porAnio, porTexto } from '../listado.ts'
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const URL_NORMATIVAS = `${PARQUES}/normativas/`
 
-/** Los tres paneles cubiertos, con el id real del `<div id="…">` del acordeón. */
 const PANELES: ReadonlyArray<{ id: string; tipo: string }> = [
   { id: 'leyes', tipo: 'Ley' },
   { id: 'decretos', tipo: 'Decreto' },
@@ -46,8 +44,6 @@ function extraerParques($unidad: cheerio.Cheerio<AnyNode>, tipo: string): ActoSe
   const anios = titulo.match(/\b(?:19|20)\d{2}\b/g) ?? textoCompleto.match(/\b(?:19|20)\d{2}\b/g)
   const resto = colapsarEspacios(textoCompleto.replace(titulo, ''))
   const url = href ? new URL(href, PARQUES).toString() : URL_NORMATIVAS
-  // Caso verificado: la fila «Resolución No. 056» enlaza un auto. La
-  // advertencia viaja pegada al epígrafe para que se vea junto al acto.
   const aviso = advertenciaPortalRoto(titulo, url)
   return {
     tipo,

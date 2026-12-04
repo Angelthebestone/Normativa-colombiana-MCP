@@ -34,7 +34,7 @@ export type Opciones = {
   numero?: string | undefined
   desde?: string | undefined
   hasta?: string | undefined
-  /** Solo filtra acompañado de `numeroNorma` (medido el 2026-09-28). */
+  // Medido el 2026-09-28: solo filtra acompañado de numeroNorma.
   tipo?: TipoNorma | undefined
   numeroNorma?: string | undefined
   limite?: number | undefined
@@ -42,6 +42,6 @@ export type Opciones = {
 
 export type Resultado = { items: Diario[]; total: number }
 
-/** Filas por página del portal (medido el 2026-09-28). */
+// Medido el 2026-09-28: filas por página del portal.
 export const POR_PAGINA = 10
 export const MAXIMO = 50

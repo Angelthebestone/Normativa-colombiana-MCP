@@ -19,7 +19,6 @@ type SeccionAnla = keyof typeof SECCIONES
 type EntradaAnla = {
   titulo: string
   cita: string
-  // Cita del resumen con mismo tipo/año y distinto número cuando desmiente al título (Ley 2585 vs 2577).
   desmentida: string
   resumen: string
   url: string
@@ -27,7 +26,6 @@ type EntradaAnla = {
 
 const CITAS = /\b(Ley|Decreto(?:\s*[–—-]?\s*Ley)?|Resoluci[óo]n|Acuerdo|Circular)\s+(\d[\d.]*)\s+de\s+(\d{4})\b/gi
 const UNA_CITA = new RegExp(CITAS.source, 'i')
-/** «Decreto – Ley» y «Decreto Ley» son la misma clase de norma escritas distinto. */
 const clase = (s: string): string => sinTildes(s).toLowerCase().replace(/[^a-z]/g, '')
 
 export async function listar(
@@ -40,7 +38,6 @@ export async function listar(
   if (r.status !== 200) throw new Error(`Eureka (ANLA) respondió ${r.status}.`)
 
   const $ = cargar(r.cuerpo)
-// Dos plantillas Joomla: blog (div.article) y etiquetas (ul.com-tags-tag__category > li).
   const articulos = $('div.article, [itemprop=blogPost], ul.com-tags-tag__category > li')
   if (!articulos.length) {
     throw new CanarioError(

@@ -1,4 +1,3 @@
-/** `buscar_jurisprudencia_consejo_estado`: providencias de SAMAI, con su radicado. */
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -11,7 +10,6 @@ import * as consejo from '../fuentes/jurisprudencia/consejoestado/index.ts'
 
 
 
-/** Radicados ya devueltos de la última búsqueda en el Consejo de Estado, con la página en que salieron. */
 const memoriaCE: { clave: string; paginas: Map<string, number> } = { clave: '', paginas: new Map() }
 
 export const TITULO = 'Buscar jurisprudencia del Consejo de Estado'
@@ -66,7 +64,6 @@ export const schema = estricto(esquema.shape)
 
 type Params = z.infer<typeof esquema>
 
-/** O un término, o un radicado: con los dos no hay forma de saber qué se pidió. */
 export async function escribir(p: Params): Promise<string> {
   if (p.radicado && p.texto) {
     throw new ArgumentoInvalidoError('Usa texto o radicado, no los dos: con los dos no sé cuál buscar.')
@@ -76,10 +73,7 @@ export async function escribir(p: Params): Promise<string> {
   return porTexto({ ...p, texto: p.texto })
 }
 
-/**
- * SAMAI pagina por titulación y no por caso: el mismo radicado sale en la página 1 y otra vez en la 2 con otras
- * tesis, y quien suma páginas cuenta el precedente dos veces. Solo se recuerda la última búsqueda.
- */
+// SAMAI pagina por titulación, no por caso: un radicado se repite en varias páginas.
 function repetidasDe(
   texto: string,
   items: ReadonlyArray<consejo.Providencia>,
@@ -113,8 +107,6 @@ async function porTexto(p: Params & { texto: string }): Promise<string> {
         : 'Prueba con un término más general.'
     )
   }
-  // Sentencia y salvamento, o dos tesis de la misma providencia, llegan como entradas distintas del
-  // mismo radicado: se agrupan para no repetir entera la cabecera del proceso.
   const grupos = agrupar(r.items)
   const documentos = r.items.length
   const radicados = grupos.size
@@ -126,11 +118,9 @@ async function porTexto(p: Params & { texto: string }): Promise<string> {
       (documentos === radicados
         ? `se muestran ${documentos} providencia(s).\n`
         : `se muestran ${documentos} documento(s) de ${radicados} radicado(s).\n`) +
-      // Lo dice la fuente según el modo: el aviso de OR solo acompaña a una búsqueda hecha en OR.
       `${r.nota ? `${r.nota}\n` : ''}\n` +
       fichas(grupos, repetidos) +
       (r.pagina < r.paginas ? `\n\nHay más: repite con pagina=${r.pagina + 1}.` : '') +
-      // Solo cuando hay repetidas: en una página sin ellas el aviso no informa de nada.
       (repetidos.size
         ? `\n\nUNA PROVIDENCIA PUEDE REPETIRSE ENTRE PÁGINAS: ${repetidos.size} de estos ${radicados} radicado(s) ` +
           `ya se devolvieron en páginas anteriores de esta misma búsqueda y van marcados arriba. SAMAI pagina por ` +
@@ -156,7 +146,6 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
   return porRadicado
 }
 
-/** Cabecera del proceso una vez y, debajo, la tesis de cada documento con su token; cómo leerlo se explica en el pie. */
 function fichas(
   grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>,
   repetidos: ReadonlyMap<string, number>,
@@ -189,16 +178,10 @@ function fichas(
   return bloques.join('\n\n')
 }
 
-/**
- * El vacío es legítimo y tiene tres lecturas —solo se titula una parte, el proceso puede existir, y el estado
- * procesal no está aquí—: dichas por separado, cada una se lee como «no existe».
- */
 async function porRadicado(pedido: string): Promise<string> {
   const r = radicadoOMuere(pedido)
   const cab = [`Radicado ${r.formateado}`, componentes(r)].join('\n')
 
-  // La Suprema no está aquí y su buscador no expone el radicado: decirlo evita leer el vacío de SAMAI como
-  // que el proceso no tiene providencias.
   if (r.corporacion === 'corte-suprema') {
     return (
       `${alcance([])}\n\n${cab}\n\nLa Corte Suprema NO permite buscar por radicado: su buscador no expone ese ` +

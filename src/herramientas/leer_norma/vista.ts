@@ -1,4 +1,3 @@
-/** El orden de lectura de una norma: identificación, epígrafe y artículos enteros. Considerandos e historial, solo si se piden. */
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
 import { mencionesDe } from '../../nucleo/citas/menciones.ts'
 import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'
@@ -12,12 +11,11 @@ export type Vista = {
   readonly seccion?: 'considerandos' | 'historial' | undefined
   readonly desde: number
   readonly limite: number
-  /** La ref en texto, para escribir la llamada del trozo siguiente. */
   readonly ref: string
 }
 
 const EPIGRAFE_MAXIMO = 1500
-/** Por debajo de esto no son considerandos, es la fórmula («EL CONGRESO DE COLOMBIA DECRETA»). */
+// Por debajo de esto es la fórmula («EL CONGRESO DE COLOMBIA DECRETA»), no considerandos.
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 
@@ -29,7 +27,6 @@ function listaDeRotulos(bloques: ReadonlyArray<Bloque>): string {
   return `${rotulos.slice(0, ROTULOS_LISTADOS).join(', ')}${resto > 0 ? ` … y ${resto} más (último: ${rotulos.at(-1)})` : ''}`
 }
 
-/** Las anotaciones que la fuente publica aparte para los artículos mostrados. */
 function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bloque>): string[] {
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   return notas
@@ -37,7 +34,6 @@ function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bl
     .map((n) => `Nota de la fuente, ${n.articulo}: ${n.nota}`)
 }
 
-/** Texto de los bloques con las advertencias de vigencia y las remisiones que contienen. */
 function cuerpo(c: Cargada, bloques: ReadonlyArray<Bloque>): string {
   const texto = bloques.map((b) => b.texto).join('\n\n')
   const menciones = mencionesDe(texto, c.identidad)
@@ -95,14 +91,12 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
   return `${cabecera}\n\n${pagina(c, hallados, v, `, buscar="${termino}"`)}`
 }
 
-/** Lo que se pidió y esta combinación no usa: callarlo sería contestar a otra pregunta. */
 function ignorados(v: Vista): string[] {
   if (v.seccion === 'considerandos') return [v.articulo ? 'articulo' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
   const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulo)
   return sobraBuscar ? ['buscar'] : []
 }
 
-/** El contenido que corresponde a lo pedido; considerandos e historial van antes que artículo y búsqueda. */
 function contenido(c: Cargada, v: Vista): string {
   if (v.seccion === 'historial') return notasDeHistorial(c, v)
   if (v.seccion === 'considerandos') {

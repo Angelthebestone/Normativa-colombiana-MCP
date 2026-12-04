@@ -1,8 +1,3 @@
-/**
- * `leer_norma`: de una ref o una cita al texto, en el orden en que se lee.
- *
- * Ejemplo: `{ "cita": "art. 5 de la Ley 1221 de 2008" }`.
- */
 import { z } from 'zod'
 
 import { refATexto } from '../nucleo/consulta.ts'
@@ -46,16 +41,11 @@ type Params = z.input<typeof schema>
 
 const NOMBRE_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
-/** «2017-01-29» → «29 de enero de 2017». */
 const fechaLarga = (iso: string): string => {
   const [a = '', m = '', d = ''] = iso.split('-')
   return `${Number(d)} de ${NOMBRE_MES[Number(m) - 1] ?? ''} de ${a}`
 }
 
-/**
- * La entrada en vigor diferida, si su cláusula la fija para después de hoy: se traslada la cláusula literal y
- * la fecha que resulta. Cuando la norma entra por tramos se avisa solo del tramo pendiente.
- */
 function avisoDeVacancia(c: Cargada): string {
   const v = vacanciaDe(c.lectura.texto, fechasDeFicha(c.lectura.ficha))
   if (v.tipo !== 'aun_no_rige' && v.tipo !== 'aun_no_rige_en_parte') return ''
@@ -63,7 +53,6 @@ function avisoDeVacancia(c: Cargada): string {
   return v.tipo === 'aun_no_rige' ? aviso : `PARTE DE ESTA NORMA ${aviso}`
 }
 
-/** Lo que se muestra antes del texto. */
 function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
   return [
     d.hallazgo?.titulo ?? c.lectura.titulo,

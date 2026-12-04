@@ -1,5 +1,3 @@
-// Los alias van sin tildes y en minúsculas. El `id` es el que viaja en
-// `institucion` y elige el normograma al que se pregunta.
 import { sinTildes } from './parse/texto.ts'
 
 type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }

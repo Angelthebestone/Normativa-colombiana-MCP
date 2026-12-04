@@ -1,12 +1,7 @@
-// La peor llamada torcida no es la que el esquema rechaza, sino la que acepta y
-// significa otra cosa: `articulo: "Art. 6º"` viaja tal cual al portal y no encuentra
-// nada, sin avisar. Medido con `test/llamadas-torcidas.ts`: de 54, 11 se aceptaban
-// mal.
+// Medido con test/llamadas-torcidas.ts (11/54 aceptaban texto inválido silenciosamente).
 import { z } from 'zod'
 
-// Quita el rótulo («art.», «artículo») y el ordinal pegado («6º»). No toca los
-// compuestos con puntos («2.4.1.2.44»), con guion («771-5») ni con letra final
-// («13A»), y si no es texto lo devuelve intacto para que falle el esquema.
+// Quita rótulo («art.», «artículo») y ordinal («6º»); conserva compuestos («2.4.1.2.44», «771-5», «13A»).
 export function numeroDeArticulo(v: unknown): unknown {
   if (typeof v !== 'string') return v
   const limpio = v
@@ -18,10 +13,7 @@ export function numeroDeArticulo(v: unknown): unknown {
   return limpio === '' ? v : limpio
 }
 
-// Zod descarta en silencio lo que no reconoce (`limit` por `limite`): el errorMap
-// conserva el mensaje de zod y añade los campos válidos (medido: 4 llamadas torcidas
-// entraban así). Un `invalid_type` por valor ausente lo levanta el esquema del CAMPO,
-// no el del objeto: el `required_error` va en cada campo, clonando el `_def`.
+// Zod descarta claves desconocidas en silencio; `required_error` va en el campo clonando `_def`.
 function conAviso(campo: string, v: z.ZodTypeAny): z.ZodTypeAny {
   const sobre = v.description ? `: ${v.description.replace(/\.$/, '')}` : ''
   const mapa: z.ZodErrorMap = (issue, ctx) => {
@@ -38,8 +30,7 @@ function conAviso(campo: string, v: z.ZodTypeAny): z.ZodTypeAny {
   return conMapa(v, mapa)
 }
 
-// El `errorMap` va en la HOJA: el de un envoltorio (`.optional()`, `.default()`,
-// `z.preprocess`) no llega al esquema que valida por dentro (medido).
+// El `errorMap` va en la hoja: en envoltorios (.optional(), .default(), preprocess) no llega adentro.
 function conMapa(v: z.ZodTypeAny, mapa: z.ZodErrorMap): z.ZodTypeAny {
   const def = v._def as { innerType?: z.ZodTypeAny; schema?: z.ZodTypeAny }
   const Tipo = v.constructor as new (def: unknown) => z.ZodTypeAny

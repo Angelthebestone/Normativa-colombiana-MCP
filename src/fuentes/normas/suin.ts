@@ -6,12 +6,11 @@ import * as suin from '../suin/index.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
 const TEXTO_MINIMO = 200
-/** SUIN no contesta a veces durante minutos (medido el 2026-12-03): la cascada no espera los 40 s de su buscador. */
+// Medido el 2026-12-03: la cascada no espera los 40 s de su buscador.
 const PLAZO_BUSQUEDA_MS = 8_000
 
 const titulado = (tipo: string): string => tipo.charAt(0) + tipo.slice(1).toLowerCase()
 
-/** «Decreto Ley» es un DECRETO de subtipo DECRETO LEY: gana el que concuerde con lo pedido. */
 function tipoDe(f: suin.Ficha, pedido: string | undefined): string {
   const casaSubtipo = pedido !== undefined && f.subtipo !== '' && tipoCompatible(pedido, f.subtipo)
   return normalizarTipo(casaSubtipo ? f.subtipo : f.tipo)

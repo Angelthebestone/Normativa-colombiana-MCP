@@ -1,4 +1,3 @@
-// "Ley 100 de 1993" y "LEY 100 DE 1993" son el mismo acto con dos enlaces.
 import { sinTildes } from './parse/texto.ts'
 
 const normaliza = (s: string): string =>
@@ -30,7 +29,6 @@ export function deduplicar<T>(items: T[], claveFn: (item: T) => string): { items
 export const claveActo = (a: { tipo: string; numero: string; anio: string }): string =>
   `${a.tipo}|${a.numero}|${a.anio}`
 
-/** Dice sobre multiconjuntos: dos vacíos son iguales (1); uno vacío, nada en común (0). */
 export function dice(A: string[], B: string[]): number {
   if (!A.length && !B.length) return 1
   if (!A.length || !B.length) return 0

@@ -4,7 +4,7 @@ import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
 import { aprenderCadena, autoridades } from './autoridades.ts'
 import { conGrabacion } from './grabacion.ts'
 
-/** esbuild la sustituye desde package.json; sin empaquetar no existe. */
+// esbuild la sustituye desde package.json; sin empaquetar no existe.
 declare const __VERSION__: string | undefined
 export const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'
 
@@ -20,10 +20,7 @@ export type Cruda = {
   cabeceras: Record<string, string>
 }
 
-// `pipeline` y no `pipe`: `pipe` no propaga el error del origen (medido con un
-// servidor que corta a mitad del gzip: el 'error' sin escucha tumbaba el servidor
-// y dejaba la promesa colgada). Separada de `crudo` para probarla sin TLS propio.
-// `tope` cuenta los bytes YA descomprimidos: un gzip de 100 KB da gigas.
+// pipeline propaga error del origen (pipe dejaba promesa colgada en gzip cortado); tope mide bytes descomprimidos.
 export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, tope: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const declarado = Number(res.headers['content-length'])
@@ -59,12 +56,10 @@ export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, t
   })
 }
 
-// Lo más grande medido: 10,7 MB de HTML (`conceptosfp.php` del Gestor) y 15 MB de
-// PDF (el Diario Oficial del 23/09); el triple de margen.
+// Medido: hasta 10,7 MB HTML (conceptosfp) y 15 MB PDF (Diario Oficial); triple de margen.
 export const TOPE_TEXTO = 32 * 1024 * 1024
 export const TOPE_BINARIO = 64 * 1024 * 1024
 
-/** No es un fallo del host: no cuenta para el breaker. */
 export class TopeExcedido extends Error {
   readonly tope: number
   readonly bytes: number
@@ -79,13 +74,9 @@ export class TopeExcedido extends Error {
   }
 }
 
-// Sin el corte de 5 s que Node le pone al socket ocioso: el saludo TLS (0,5–1,9 s
-// medidos el 2026-12-03 contra funcionpublica.gov.co) se paga una vez por sitio.
-// `maxSockets: 1` mantiene una conexión en vuelo por dominio; los sockets libres
-// van desref, así que una conexión ociosa no impide que el proceso termine.
+// Keep-alive sin corte 5 s para amortizar saludo TLS (0,5-1,9 s medido 2026-12-03); unref evita colgar salida.
 const agenteSeguro = new AgenteHttps({ keepAlive: true, maxSockets: 1 })
 
-/** Se crea al primer uso para no cargar `node:http` al arrancar. */
 let agentePlano: InstanceType<typeof import('node:http').Agent> | null = null
 
 async function transporteDe(url: string): Promise<{
@@ -93,15 +84,13 @@ async function transporteDe(url: string): Promise<{
   agent: InstanceType<typeof import('node:http').Agent>
 }> {
   if (!url.startsWith('http:')) return { request: pedirHttps, agent: agenteSeguro }
-  // Import dinámico: uno estático haría que Node cargue `undici` entero al arrancar,
-  // que solo hace falta para el Senado.
+  // Import dinámico para no cargar undici al arrancar (solo Senado lo usa).
   const { Agent, request } = await import('node:http')
   agentePlano ??= new Agent({ keepAlive: true, maxSockets: 1 })
   return { request, agent: agentePlano }
 }
 
-// La conexión TCP más lenta medida fue 0,74 s (curl a funcionpublica.gov.co, 2026-12-03);
-// lexis.minjusticia.gov.co no la acepta nunca desde esta red y antes costaba los 8 s enteros.
+// Medido 2026-12-03: TCP más lenta 0,74 s (funcionpublica); lexis nunca conecta.
 const PLAZO_CONEXION_MS = 3_000
 
 const TOPE_INTERMEDIO = 16 * 1024
@@ -159,8 +148,7 @@ async function pedirUnaVez(
     const req = request(
       url,
       {
-        // Se lee en cada petición: tras aprender un intermedio por AIA, el reintento
-        // necesita la lista nueva o la cadena sigue sin cerrar.
+        // Se lee en cada petición por si aprenderCadena añadió un intermedio por AIA.
         ca: autoridades(),
         agent,
         timeout,

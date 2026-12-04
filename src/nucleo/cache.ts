@@ -10,7 +10,6 @@ function crearCache() {
   return { memoria: crearMemoria(), copias: crearCopias(crearDisco()) }
 }
 
-/** Una sola por proceso: la comparten todas las herramientas. */
 export const cache = crearCache()
 export const { obtener, poner } = cache.memoria
 export const { guardarCopia, obtenerCopia, refrescarCopia } = cache.copias

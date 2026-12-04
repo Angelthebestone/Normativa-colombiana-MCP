@@ -1,4 +1,3 @@
-/** Tierras: la ANT publica toda su normativa en una vista de Drupal 10 con filtros por tipo y título. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -7,11 +6,8 @@ import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
 import { deListado, recorteDe } from '../listado.ts'
 
-// --- ANT (Drupal 10) --------------------------------------------------------
-
 const ANT = 'https://www.ant.gov.co'
 
-/** De «Resolución No. 202610300548606 con Fecha 2026-08-01» saca tipo, número y fecha. */
 function tituloAnt(titulo: string): { tipo: string; numero: string; fecha: string } {
   const tipo = titulo.match(/^\s*([A-ZÁÉÍÓÚÑ][A-Za-záéíóúñ]*(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñ]*)*?)\s*(?:No\.?|N°\.?)?\s*\d/)?.[1]?.trim() ?? 'Resolución'
   return {

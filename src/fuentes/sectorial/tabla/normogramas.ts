@@ -1,4 +1,3 @@
-/** Los tres normogramas de Avance Jurídico: INVIMA, MEN y Supersalud; solo cambian las bases de la API y de los documentos. */
 import { adaptadorNormograma } from '../normograma.ts'
 
 export const invima = adaptadorNormograma({

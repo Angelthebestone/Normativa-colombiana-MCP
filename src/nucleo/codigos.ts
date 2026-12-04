@@ -1,6 +1,3 @@
-// El Gestor no publica el Código Civil: su texto sale de la Secretaría del Senado,
-// y decir "no encontré la cita" ante "art. 946 del Código Civil" sonaría a que la
-// norma no existe.
 import { sinTildes } from './parse/texto.ts'
 
 export type Codigo = {
@@ -8,13 +5,11 @@ export type Codigo = {
   tipo: string
   numero: string
   anio: string
-  /** Se comparan sin tildes y en minúsculas. */
   alias: string[]
-  /** Documento del Senado cuando el Gestor no lo publica: `codigo_civil`. */
   senado?: string
 }
 
-// "CP" y "C.C." quedan fuera: son a la vez otra cosa (Constitución Política; cédula).
+// "CP" y "C.C." quedan fuera por ambigüedad (Constitución Política; cédula).
 export const CODIGOS: Codigo[] = [
   {
     nombre: 'Código Civil',
@@ -97,8 +92,7 @@ export const CODIGOS: Codigo[] = [
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Ordenados de más largo a más corto para que "código de procedimiento penal" gane
-// a "código penal"; el cierre no es \b porque hay alias que acaban en punto.
+// Más largo primero; sin \b final porque hay alias que acaban en punto.
 const RE_ALIAS = new RegExp(
   `\\b(${CODIGOS.flatMap((c) => c.alias)
     .sort((a, b) => b.length - a.length)
@@ -110,7 +104,6 @@ const RE_ALIAS = new RegExp(
 const POR_ALIAS = new Map<string, Codigo>()
 for (const c of CODIGOS) for (const a of c.alias) POR_ALIAS.set(a, c)
 
-/** El índice sirve para comparar con el de una cita explícita: manda la primera. */
 export function codigoCitado(texto: string): { codigo: Codigo; indice: number } | null {
   // `sinTildes` sustituye carácter a carácter: los índices son los del original.
   const m = sinTildes(texto).toLowerCase().match(RE_ALIAS)
@@ -122,8 +115,7 @@ export function codigoCitado(texto: string): { codigo: Codigo; indice: number } 
 export const referencia = (c: Codigo): string =>
   `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero} de ${c.anio}`
 
-// `norma` es la forma oficial (el título del Gestor): `referencia` escribe el tipo
-// con que se BUSCA, que no es el del Estatuto Tributario (Decreto Ley).
+// `norma` es el título del Gestor; `referencia` es como se busca (Estatuto Tributario = Decreto Ley).
 export const equivalencia = (c: Codigo, norma: string): string =>
   `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
 

@@ -1,9 +1,4 @@
-/**
- * Esquema de `leer_providencia`: lo que se publica en `tools/list` y la unión por corte que decide qué combinación
- * existe. Medido sobre el bundle: `registerTool` exige un `ZodObject` en `normalizeObjectSchema` y con
- * `z.discriminatedUnion` publica `{"type":"object","properties":{}}` (ningún parámetro), así que `schema` es un
- * objeto plano y `porCorte` la unión estricta que se aplica antes de salir a la red.
- */
+// Medido sobre el bundle: registerTool exige ZodObject y con discriminatedUnion publica objeto vacío.
 import { z } from 'zod'
 
 import { SALAS } from '../../fuentes/jurisprudencia/cortesuprema.ts'
@@ -25,7 +20,6 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from '../anotaciones.ts'
 
-// Los campos comunes a las tres cortes se definen una vez y los usan los dos esquemas.
 const seccion = z
   .enum(CLAVES_TRAMO)
   .optional()
@@ -57,7 +51,6 @@ const RUTA = z
   .optional()
   .describe('constitucional y suprema: la ruta de la providencia. En suprema es obligatoria, junto con sala')
 
-/** Lo que publica `tools/list`: objeto plano, con cada campo diciendo de qué corte es. */
 export const schema = estricto({
   corte: z.enum(['constitucional', 'suprema', 'consejo_estado']).describe('De qué corte es la providencia'),
   cita: CITA,
@@ -73,7 +66,6 @@ export const schema = estricto({
   ...COMUNES,
 })
 
-/** La combinación que de verdad existe: lo que cada corte exige y lo que le sobra a las demás. */
 export const porCorte = z
   .discriminatedUnion('corte', [
     estricto({ corte: z.literal('constitucional'), cita: CITA, ruta: RUTA, ...COMUNES }),
@@ -97,5 +89,4 @@ export const porCorte = z
   })
 
 export type Parametros = z.input<typeof schema>
-/** Ya validado y con los defaults aplicados. */
 export type Resueltas = z.infer<typeof porCorte>

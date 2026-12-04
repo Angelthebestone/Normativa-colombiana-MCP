@@ -1,4 +1,3 @@
-/** Transporte: la Supertransporte publica las resoluciones por año en WordPress, con paginación solo en cliente. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 

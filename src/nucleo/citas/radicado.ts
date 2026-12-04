@@ -1,10 +1,3 @@
-/**
- * Radicado Judicial Único de 23 dígitos: 5 DANE · 2 especialidad · 2 sala · 3 despacho · 4 año · 5 consecutivo ·
- * 2 instancia. SAMAI lo indexa CON guiones y el radicado se identifica por SUS dígitos, no por su portal.
- *
- * Solo dos parejas de especialidad+sala son de alta corte —`03xx` el Consejo de Estado y `0203` la Suprema,
- * Civil—; atribuir corporación al resto fue un error real (un Juzgado 38 Civil se leyó como Corte Suprema).
- */
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 import { anioBogota } from '../fecha.ts'
 
@@ -25,7 +18,6 @@ export type Radicado = {
   readonly etiqueta: string
 }
 
-/** Departamentos por los 2 primeros dígitos del DANE. */
 const DEPARTAMENTOS: Record<string, string> = {
   '05': 'Antioquia', '08': 'Atlántico', '11': 'Bogotá D.C.', '13': 'Bolívar', '15': 'Boyacá', '17': 'Caldas',
   '18': 'Caquetá', '19': 'Cauca', '20': 'Cesar', '23': 'Córdoba', '25': 'Cundinamarca', '27': 'Chocó',
@@ -35,10 +27,7 @@ const DEPARTAMENTOS: Record<string, string> = {
   '91': 'Amazonas', '94': 'Guainía', '95': 'Guaviare', '97': 'Vaupés', '99': 'Vichada',
 }
 
-/**
- * Corporación y sala por los dígitos 6-9, solo donde los dígitos la fijan. El número al lado es cuántos
- * radicados reales la respaldan (medido el 2026-09-28 en las consultas temáticas de la relatoría de SAMAI).
- */
+// Medido el 2026-09-28 en SAMAI: solo estas parejas 6-9 fijan corporación y sala.
 const POR_PREFIJO: Record<string, { corporacion: Corporacion; etiqueta: string }> = {
   '0315': { corporacion: 'consejo-de-estado', etiqueta: '' }, // 11, repartidos entre seis secciones
   '0325': { corporacion: 'consejo-de-estado', etiqueta: 'Sección Segunda (Subsección B)' }, // 3
@@ -48,10 +37,6 @@ const POR_PREFIJO: Record<string, { corporacion: Corporacion; etiqueta: string }
 
 const LARGO = 23
 
-/**
- * `null` si no son 23 dígitos o el año es imposible: fuera de 1900..año actual + 1, porque los portales
- * publican el año en curso y el siguiente antes de que empiece. O(n) sobre la entrada.
- */
 function parsearRadicado(d: string): Radicado | null {
   const digitos = d.replace(/\D/g, '')
   if (digitos.length !== LARGO) return null
@@ -93,7 +78,6 @@ export function radicadoOMuere(d: string): Radicado {
   )
 }
 
-/** Lo único que los dígitos dicen del proceso. */
 export function componentes(r: Radicado): string {
   const seccion = r.etiqueta ? ` (${r.etiqueta})` : ''
   return (

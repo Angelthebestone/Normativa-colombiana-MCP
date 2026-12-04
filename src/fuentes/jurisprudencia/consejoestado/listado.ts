@@ -3,11 +3,7 @@ import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { BASE, RUTA } from './enlaces.ts'
 import type { Providencia, Titulacion } from './providencia.ts'
 
-/**
- * Cada providencia es una fila del repetidor y sus campos llevan id propio con el mismo índice
- * (`HypRadicado_3`, `LblPonente_3`…). Emparejar por cercanía al bloque de texto fue un error caro: hay diez
- * bloques y siete radicados. Se lee por id o no se lee.
- */
+// Se lee por índice de fila (no por proximidad) porque hay diez bloques y siete radicados.
 export const RAIZ = 'ContentPlaceHolder1_ResultadoBusqueda1_TitulacionesRepeater_'
 
 export function parsear(html: string, limite: number, urlBusqueda: string): { paginas: number; items: Providencia[] } {
@@ -23,10 +19,8 @@ export function parsear(html: string, limite: number, urlBusqueda: string): { pa
     const radicado = campoDe('HypRadicado', n)
     if (!radicado) continue
 
-    // Las titulaciones de ESTA providencia, por su índice, no por proximidad.
     const titulaciones: Titulacion[] = []
-    // `[id*=ProblemaJuridicoLabel]` casa también con SeResuelveProblemaJuridicoLabel, y la respuesta se
-    // colaba en la lista como si fuera otro problema jurídico.
+    // [id*=ProblemaJuridicoLabel] casa también con SeResuelveProblemaJuridicoLabel.
     $(`[id^="${RAIZ}TitulacionProvidenciaTexto1_${n}_"][id*="ProblemaJuridicoLabel"]`).each((_, el) => {
       const idEl = $(el).attr('id') ?? ''
       if (/SeResuelveProblemaJuridicoLabel/.test(idEl)) return
@@ -44,9 +38,7 @@ export function parsear(html: string, limite: number, urlBusqueda: string): { pa
       }
     })
 
-    // El radicado enlaza a la ficha del proceso: es lo que hace citable el resultado.
     const href = $(`[id="${RAIZ}HypRadicado_${n}"]`).first().attr('href') ?? ''
-    // `documentlink_<n>` lleva el MISMO índice que el radicado, y se lee por id por la razón de arriba.
     const token =
       $(`[id="${RAIZ}documentlink_${n}"]`).first().attr('onclick')?.match(/tokenDocumento=([A-Za-z0-9_,.-]+)/)?.[1] ?? ''
     items.push({

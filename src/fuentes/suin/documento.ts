@@ -33,8 +33,7 @@ type RespuestaDocumento = {
   } | null
 }
 
-// En normas el articulado es el último div; en providencias se lee el cuerpo sin barra.
-// Devuelve el espacio tras "Artículo N." ("Artículo 10.Régimen") para el índice de artículos.
+// En normas el articulado es el último div; devuelve espacio tras "Artículo N." para el índice.
 export function documentoDe(json: RespuestaDocumento | null | undefined, id: string): DocumentoSuin {
   const d = json?.data
   if (!d || typeof d.textoHtml !== 'string') throw new CanarioError('el documento de SUIN no trae data.textoHtml')

@@ -1,8 +1,7 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 
-// Los botones «Ver Diario» usan j_idt<k> autogenerado (cambió de 34 a 35, medido el 2026-11-19);
-// enviar uno abre el detalle de esa fila en vez de buscar.
+// Botones «Ver Diario» usan j_idt<k> (cambió 34→35, medido 2026-11-19); enviar uno abre esa fila.
 function esBoton(el: { tagName: string; attribs: Record<string, string> }): boolean {
   if (el.tagName === 'button') return true
   return el.tagName === 'input' && /^(?:submit|button|image|reset)$/i.test(el.attribs['type'] ?? '')

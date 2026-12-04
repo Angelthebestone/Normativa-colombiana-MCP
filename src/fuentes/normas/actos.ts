@@ -1,7 +1,3 @@
-/**
- * Reguladores que publican actos como enlaces (PDF, Word o página): UPME, ANH,
- * ANLA y los del registro sectorial, como fuentes de la cascada.
- */
 import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/consulta.ts'
 import { identidadDeTitulo, normalizarNumero, normalizarTipo } from '../../nucleo/identidad.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
@@ -16,7 +12,6 @@ import { extraerTextoWord } from '../sectorial/word.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
 const TEXTO_MINIMO = 200
-/** Con número, la fuente devuelve todo lo que menciona esas cifras: se pide de más y se filtra después. */
 const CUANTOS_CON_NUMERO = 50
 
 type Acto = {
@@ -50,7 +45,6 @@ function hallazgos(entidad: string, nombre: string, actos: ReadonlyArray<Acto>):
     })
 }
 
-/** El texto de un enlace según su formato; `exigirOrigen` va antes de cualquier petición. */
 async function textoDelEnlace(origen: Origen, url: string): Promise<{ texto: string; sinTexto?: string }> {
   exigirOrigen(origen, url)
   const ruta = url.split(/[?#]/)[0]!.toLowerCase()
@@ -158,7 +152,6 @@ export const ANLA = fuente({
   },
 })
 
-/** Cada regulador del registro sectorial, con su propia advertencia de cobertura. */
 export const deSectorial = (a: Adaptador): FuenteNorma =>
   fuente({
     clave: 'sectorial',

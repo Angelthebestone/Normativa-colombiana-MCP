@@ -36,7 +36,6 @@ function textoAviso(actual: string, nueva: string): string {
 
 interface AvisoVersion {
   iniciar(): void
-  /** '' a partir de la segunda llamada. */
   tomar(): string
 }
 

@@ -1,4 +1,3 @@
-/** Las normas ya leídas y partidas, por ref: buscar dentro de una o pedir el trozo siguiente no vuelve a la red. */
 import { leerRef } from '../../fuentes/normas/registro.ts'
 import type { Lectura } from '../../fuentes/normas/tipos.ts'
 import * as suin from '../../fuentes/suin/index.ts'
@@ -12,21 +11,15 @@ export type Cargada = {
   readonly documento: Documento
   readonly fuente: string
   readonly identidad?: Identidad
-  /** El estado que publica la ficha de SUIN, o por qué no consta. */
   readonly vigencia?: string
-  /** El estado con que la listó la búsqueda (la compilación de la CREG no está en el documento). */
   readonly estado?: string | undefined
 }
 
-/** 32 normas segmentadas: la mayor medida (Decreto 1625 de 2016) ocupa 3,3 millones de caracteres. */
+// Medido: Decreto 1625/2016 ocupa 3,3 M caracteres; el Map en inserción hace de LRU.
 const MAXIMO = 32
-// Estado deliberado de proceso; el orden de inserción del Map hace de LRU.
 const guardadas = new Map<string, Cargada>()
 
-/**
- * El Gestor no publica vigencia; la ficha de SUIN sí. Solo para numeración nacional: una resolución con el
- * mismo número y año puede ser de otra entidad.
- */
+// Solo numeración nacional: una resolución con igual número/año puede ser de otra entidad.
 async function vigenciaSuin(i: Identidad): Promise<string> {
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
   const f = await suin.ficha(i.tipo, i.numero, i.anio)

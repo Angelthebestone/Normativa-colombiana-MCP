@@ -1,5 +1,3 @@
-// Una lista vacía en silencio es indistinguible de "no existe", y en materia
-// legal esa confusión es el peor fallo posible: un parseo roto grita.
 export class CanarioError extends Error {
   constructor(que: string) {
     super(
@@ -18,7 +16,6 @@ export class NoExisteError extends Error {
   }
 }
 
-/** El mensaje dice qué forma vale. */
 export class ArgumentoInvalidoError extends Error {
   constructor(motivo: string) {
     super(motivo)

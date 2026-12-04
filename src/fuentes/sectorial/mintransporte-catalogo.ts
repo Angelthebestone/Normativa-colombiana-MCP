@@ -1,6 +1,3 @@
-/**
- * El catálogo antiguo del Mintransporte (/documentos/…), para los años 2008–2024.
- */
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -8,14 +5,13 @@ import type { ActoSectorial, OpcionesSectorial, ResultadoSectorial } from '../se
 
 export const ORIGEN = 'https://mintransporte.gov.co'
 export const TIMEOUT = 90_000
-/** Tope de peticiones al catálogo antiguo por llamada (incluye la primera página de cada sección). */
 const TOPE_PAGINAS = 8
 const POR_PAGINA = 100
 
 export const normaliza = (s: string): string => sinTildes(s).toLowerCase()
 export const palabrasDe = (texto?: string): string[] => (texto ? normaliza(texto).split(/\s+/).filter(Boolean) : [])
 
-/** Rutas del catálogo antiguo medidas el 2026-10-14, por año. */
+// Medido el 2026-10-14: rutas del catálogo antiguo por año.
 const ANIOS: Record<number, { res?: string; dec?: string; dt?: string }> = {
   2016: { dec: '/documentos/287/2016/' },
   2017: { dec: '/documentos/302/2017/' },
@@ -35,12 +31,9 @@ const ANIOS: Record<number, { res?: string; dec?: string; dt?: string }> = {
     dt: '/documentos/912/resoluciones-direcciones-territoriales-2024/',
   },
 }
-/** Raíz de decretos: 80 decretos de 2008–2022 sin página por año. */
 const RAIZ_DECRETOS = '/documentos/13/decretos/'
-/** «Decretos 2024»: contiene sobre todo resoluciones (2024–2025). */
 const DECRETOS_2024 = '/documentos/910/decretos-2024/'
 
-/** Avisos, notificaciones, certificados, tablas y anexos mezclados en el catálogo. */
 const RUIDO = /notific|certific|aviso|prueba de envio|\btabla\b|anexo|checklist|lista-de|oficio|invitaci|manual|circular|cronograma/i
 const DECRETO = /^\W*decreto/i
 const NUMERO_EPIGRAFE = /^\W*(?:resoluci[oó]n|decreto)\s*(?:n[uú]mero|n[º°o.]|no\.?|n\.?)?\s*[:.]?\s*(\d[\d.]*)/i
@@ -51,7 +44,6 @@ const FECHA_CUALQUIERA = /(\d{2})\/(\d{2})\/(\d{4})/
 
 type Grupo = 'res' | 'dec'
 type Seccion = { nombre: string; ruta: string; grupo: Grupo }
-/** Documento del catálogo antiguo ya leído: fecha ISO y tipo decidido. */
 type Documento = { archivo: string; tipo: string; numero: string; anio: string; fecha: string; epigrafe: string; ruta: string }
 
 function fechaIso(texto: string): string {
@@ -74,7 +66,6 @@ function numeroDe(archivo: string, epigrafe: string): string {
   )
 }
 
-/** Secciones del catálogo antiguo que contienen el año pedido, en orden de lectura. */
 function seccionesDe(anio: number, categoria: string): Seccion[] {
   const quiereRes = !categoria || categoria.includes('resol')
   const quiereDec = !categoria || categoria.includes('decre')
@@ -94,7 +85,6 @@ async function descargar(url: string, pedirFn: typeof pedir): Promise<string> {
   return r.cuerpo
 }
 
-/** Lee una página de año: cada documento es un bloque con `strong.nombre` y campos `strong.title`. */
 function leerPagina(html: string, seccion: Seccion): { docs: Documento[]; paginas: number; ruido: number } {
   const $ = cargar(html)
   let paginas = 1
@@ -132,7 +122,6 @@ function leerPagina(html: string, seccion: Seccion): { docs: Documento[]; pagina
   return { docs, paginas, ruido }
 }
 
-/** Lee las secciones en orden, sin pasar de `TOPE_PAGINAS` peticiones. */
 async function leerCatalogo(
   secciones: Seccion[],
   pedirFn: typeof pedir,

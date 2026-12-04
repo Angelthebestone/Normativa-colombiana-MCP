@@ -3,21 +3,16 @@ import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { BUSCADOR, aProvidencia, pedirJson, type HitES } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
-/**
- * El backend rompe la búsqueda «flexible» con varias palabras (aviso y 0 resultados): reintentar con una sola
- * palabra significativa rescata resultados reales, y se prueban de menor a mayor frecuencia, la más distintiva
- * primero.
- */
+// El backend rompe «flexible» con varias palabras; reintenta por palabras de menor a mayor frecuencia.
 function nucleosDelTermino(termino: string): string[] {
   const palabras = termino.split(' ').filter(Boolean)
   const utiles = palabras.filter((p) => !esStopword(p))
   const candidatas = [...new Set(utiles.length ? utiles : palabras)]
   if (candidatas.length <= 1) return []
-  // La palabra más específica primero.
   return candidatas.sort((a, b) => FRECUENCIA.get(sinTildes(a).toLowerCase())! - FRECUENCIA.get(sinTildes(b).toLowerCase())!)
 }
 
-/** Frecuencia aproximada de cada palabra en la relatoría (medida el 2026-08-06). */
+// Medida el 2026-08-06 en la relatoría.
 const FRECUENCIA = new Map<string, number>([
   ['debido', 36954], ['proceso', 47149], ['inspeccion', 6637], ['policia', 7744], ['querella', 987],
   ['amparo', 30025], ['policivo', 1944], ['mora', 6554], ['policiva', 1944], ['plazo', 17553],
@@ -46,8 +41,6 @@ async function consultar(
 
   const { json, avisoFlexible } = await pedirJson(`${BUSCADOR}?${p}`)
   const hits = Array.isArray(json) ? undefined : json?.data?.hits
-  // El aviso "flexible" es el canario del servidor: antepone HTML y devuelve hits vacíos, así que el 0
-  // NO es palabra final: se reintenta con las palabras del término.
   if (hits && !avisoFlexible) {
     return {
       total: typeof hits.total?.value === 'number' ? hits.total.value : (hits.hits ?? []).length,
@@ -60,7 +53,6 @@ async function consultar(
     throw new Error('La respuesta de la relatoría no trae el bloque de resultados esperado; la API pudo cambiar.')
   }
 
-  // Reintento con cada palabra del término: la frase completa no rindió.
   for (const nucleo of nucleosDelTermino(termino)) {
     const r = await consultar(nucleo, desde, hasta, maxprov)
     if (r.items.length || r.total > 0) return { ...r, nucleo }
@@ -80,8 +72,7 @@ export async function buscar(opts: {
 
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-  // La API no filtra por tipo, así que se pide de más y se recorta aquí; sin esto, pedir 10 tutelas
-  // podía devolver 10 autos.
+  // La API no filtra por tipo, así que se pide de más y se recorta localmente.
   const maxprov = quiere ? Math.min(limite * 10, 300) : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov)

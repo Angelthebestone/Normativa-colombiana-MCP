@@ -15,13 +15,8 @@ export type Providencia = {
 }
 
 
-/** C = constitucionalidad, T = tutela, SU = unificación, A = auto. */
 export type TipoProvidencia = 'C' | 'T' | 'SU' | 'A'
 
-/**
- * Quien pide «tutela» o «auto» no está equivocado: se normaliza al prefijo. Lo desconocido se deja tal cual para
- * que el esquema lo rechace listando los valores válidos.
- */
 const SINONIMOS_TIPO: Record<string, TipoProvidencia> = {
   c: 'C',
   constitucionalidad: 'C',

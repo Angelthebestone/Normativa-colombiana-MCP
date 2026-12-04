@@ -1,4 +1,3 @@
-/** Víctimas: la biblioteca de la Unidad para las Víctimas es WordPress + Elementor, con las trece pestañas en una sola respuesta. */
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
@@ -6,8 +5,6 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
 import { deListado, porTexto, recorteDe, type Pagina } from '../listado.ts'
-
-// --- Unidad para las Víctimas (WordPress + Elementor) -----------------------
 
 const VICTIMAS = 'https://www.unidadvictimas.gov.co'
 const RUTA_VICTIMAS = '/documentos_bibliotec/'

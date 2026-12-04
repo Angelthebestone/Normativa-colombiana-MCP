@@ -1,7 +1,3 @@
-/**
- * `buscar_jurisprudencia_suprema`: providencias de la Corte Suprema por sala. Reutiliza `buscar` de
- * `fuentes/jurisprudencia/cortesuprema.ts`, que es quien habla con su buscador; aquí solo el esquema y la respuesta.
- */
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -51,8 +47,6 @@ type Params = z.infer<typeof esquema>
 export async function escribir({ texto, sala, anio, magistrado, exacto, desde, limite }: Params): Promise<string> {
   let r = await suprema.buscar({ texto, sala, anio, magistrado, exacto, desde, limite })
 
-  // Escalera de precisión: la frase exacta primero y, solo si no devuelve nada, OR diciéndolo. Sin esto,
-  // «no existe esa frase» se lee como «no hay nada sobre esto», y la segunda es falsa.
   let ampliada = false
   if (!r.items.length && exacto && texto.trim().split(/\s+/).length > 1) {
     r = await suprema.buscar({ texto, sala, anio, magistrado, exacto: false, desde, limite })
@@ -67,21 +61,16 @@ export async function escribir({ texto, sala, anio, magistrado, exacto, desde, l
     )
   }
   const fin = desde + r.items.length
-  // El backend une las palabras sueltas con OR, así que su total se acerca al tamaño del corpus de la sala, no
-  // a los resultados pertinentes: darlo como «coinciden» hace creer una precisión que no existe.
   const recuento = r.exacto
     ? `${r.total} providencia(s) contienen la frase exacta`
     : `~${r.total} providencia(s) con alguna de las palabras (el buscador las une con OR, así que este número ` +
       `NO mide pertinencia; repite con exacto=true para contar la frase)`
-  // El índice repite el mismo fallo por cada archivo (.docx, .pdf, grafías del ponente). Callarlo haría creer
-  // que «quedan N» son N documentos nuevos, cuando buena parte son copias.
   const repetidas =
     r.brutos > r.items.length
       ? `\n\nEsta página del buscador traía ${r.brutos} entradas y solo ${r.items.length} providencia(s) distintas: ` +
         `su índice guarda una entrada por ARCHIVO (.docx y .pdf, y a veces el ponente escrito de dos formas). ` +
         `Por eso avanzar con desde rinde menos documentos nuevos de lo que sugiere el total.`
       : ''
-  // Una búsqueda ampliada no puede presentarse como si fuera la que se pidió.
   const aviso = ampliada
     ? `AVISO: la frase exacta "${texto}" no aparece en ninguna providencia de esta sala. Lo que sigue es una ` +
       `búsqueda AMPLIADA, con las palabras unidas por OR, así que puede incluir providencias que solo comparten ` +

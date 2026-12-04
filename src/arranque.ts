@@ -1,5 +1,4 @@
-// Primer import de index.ts: valida FUENTES antes que los módulos que proyectan enums sobre ella
-// y evita que Node vuelque el bundle minificado al stderr.
+// Primer import de index.ts: valida FUENTES antes que los módulos que proyectan enums y oculta el bundle en stderr.
 import { leerFuentes } from './nucleo/alcance.ts'
 
 try {

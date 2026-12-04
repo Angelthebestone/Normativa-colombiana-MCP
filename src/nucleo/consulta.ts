@@ -8,7 +8,6 @@ export type ConsultaNorma = {
   readonly palabras?: string
 }
 
-/** La unión impide pedir a la CREG con el id del Gestor. */
 export type Ref =
   | { readonly fuente: 'gestor'; readonly id: string }
   | { readonly fuente: 'suin'; readonly id: string }
@@ -25,11 +24,9 @@ export type Hallazgo = {
   readonly url: string
   readonly estado?: string
   readonly identidad?: Identidad
-  /** Texto donde la fuente nombra a quien expidió la norma. */
   readonly emisor?: string
 }
 
-/** `gestor:14861`, `creg:docs/x.htm`: la forma que viaja al agente. */
 export function refATexto(ref: Ref): string {
   switch (ref.fuente) {
     case 'gestor':

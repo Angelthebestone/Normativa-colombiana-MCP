@@ -15,7 +15,7 @@ async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-// Abre sesión nueva por llamada: reutilizar ViewState/cookie contamina filtros entre búsquedas (medido el 2026-09-28).
+// Abre sesión nueva por llamada: reutilizar ViewState/cookie contamina filtros (medido el 2026-09-28).
 export async function buscar(opts: Opciones): Promise<Resultado> {
   const r0 = await conReintento(() => pedir(BASE, 60_000))
   if (r0.status !== 200) {

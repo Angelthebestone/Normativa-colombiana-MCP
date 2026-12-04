@@ -1,13 +1,9 @@
 import * as cheerio from 'cheerio/slim'
 
-/** Basura que Word deja incrustada en los documentos viejos (ver Ley 114 de 1913). */
 const LINEA_BASURA =
   /mso-|MsoNormal|X-NONE|Style Definitions|^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
 
-// El portal guardó el HTML de Word sin etiquetas y dejó sus propiedades (autor, CSS).
-// Las providencias de la Corte Suprema abren con siete líneas cortas («CORTE SUPREMA
-// DE JUSTICIA», «Radicación n.° 46498»…) y se descartaban enteras con el radicado:
-// basta que la PRIMERA línea sea reconocible; Word nunca empieza por CORTE.
+// Basta que la primera línea sea reconocible: Word nunca empieza por CORTE.
 const INICIO_REAL =
   /^(LEY|DECRETO|RESOLUCI[ÓO]N|CIRCULAR|ACUERDO|SENTENCIA|CONCEPTO|AUTO|DIRECTIVA|CONSTITUCI[ÓO]N|ACTO|ART[ÍI]CULO|CORTE|SALA|RADICACI[ÓO]N|EL |LA |LOS |POR |REP[ÚU]BLICA|MINISTERIO|DEPARTAMENTO)/i
 
@@ -40,7 +36,6 @@ function limpiarTexto(bruto: string): string {
 
   let t = utiles.join('\n').replace(/\n{3,}/g, '\n\n').trim()
 
-  // El descargo del portal se emite aparte, una vez, no dentro del articulado.
   const m = t.match(DESCARGO)
   if (m && t.indexOf(m[0]) < 400) t = t.slice(t.indexOf(m[0]) + m[0].length).trim()
 
@@ -54,7 +49,6 @@ export function cargar(html: string): cheerio.CheerioAPI {
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|xml|o:p)\b[\s\S]*?<\/\1>/gi, ' ')
   const $ = cheerio.load(limpio)
-  // Los iconos de la interfaz («developer_guide», «search»…) son texto para cheerio.
   $('.material-symbols-outlined').remove()
   return $
 }

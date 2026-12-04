@@ -1,8 +1,3 @@
-/**
- * `buscar_diario_oficial`: qué se publicó y cuándo, por número de diario, rango de fechas o norma que contiene.
- * Cubre el hueco del Gestor (entre la publicación y su catalogación pasan días). Lo que no cubre se declara en
- * cada respuesta: el listado no dice qué normas trae cada diario, y el PDF no tiene enlace estable.
- */
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -45,10 +40,8 @@ export const schema = estricto(esquema.shape)
 
 type Params = z.infer<typeof esquema>
 
-/** Fecha de hoy en Colombia en el formato del portal, para la nota de lo que puede faltar. */
 const hoy = (): string => fechaBogota().split('-').reverse().join('/')
 
-/** Los filtros, en prosa, para que la respuesta diga con qué se buscó. */
 function conQue(p: Params, desde: string | null, hasta: string | null): string {
   const partes: string[] = []
   if (p.diario) partes.push(`número de diario ${p.diario.trim()}`)
@@ -96,7 +89,6 @@ function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hast
   )
 }
 
-/** Lo que esta consulta NO puede hacer creer. Va en todas las respuestas, con resultados o sin ellos. */
 function cierre(): string {
   return (
     `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
@@ -112,7 +104,6 @@ function cierre(): string {
 const noConsultado = (texto: string): string =>
   `Alcance: sin consultar ninguna fuente (la llamada no llegó a salir).\n\n${texto}`
 
-/** «ley», «Resolución», «RESOLUCION» → la clave del portal; uno que no existe se rechaza con la lista. */
 function tipoDelPortal(tipo: string): keyof typeof TIPOS {
   const buscado = sinTildes(tipo).trim().toUpperCase()
   const clave = (Object.keys(TIPOS) as Array<keyof typeof TIPOS>).find((k) => sinTildes(k) === buscado)
@@ -122,8 +113,7 @@ function tipoDelPortal(tipo: string): keyof typeof TIPOS {
 
 export async function escribir(p: Params): Promise<string> {
   const tipo = p.tipo ? tipoDelPortal(p.tipo) : undefined
-  // El número de norma sin tipo no filtra: el portal lo ignora y devuelve la consulta sin filtro (medido:
-  // 2466 sin tipo → los mismos 100 diarios que una búsqueda vacía).
+  // Medido: número sin tipo es ignorado por el portal (devuelve los mismos 100 diarios sin filtro).
   if (p.numero && !p.tipo) {
     return noConsultado(
       `Falta "tipo": el portal ignora "numero" si no va acompañado del tipo de norma, así que la consulta ` +
@@ -172,5 +162,4 @@ export async function escribir(p: Params): Promise<string> {
   return formatear(r, p, { desde, hasta })
 }
 
-/** dd/MM/yyyy comparable como número, solo para saber si el rango está invertido. */
 const anioMesDia = (f: string): number => Number(`${f.slice(6)}${f.slice(3, 5)}${f.slice(0, 2)}`)

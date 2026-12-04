@@ -1,5 +1,3 @@
-// La comparación ignora tildes y mayúsculas: las consultas llegan sin ellas y los
-// portales indexan sin ellas.
 import { sinTildes } from './parse/texto.ts'
 
 const STOPWORDS_ES: ReadonlySet<string> = new Set([

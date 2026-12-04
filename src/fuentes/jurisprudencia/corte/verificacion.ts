@@ -3,13 +3,9 @@ import { parsearCita } from '../../../nucleo/citas/index.ts'
 import { buscar } from './busqueda.ts'
 import type { Providencia } from './providencia.ts'
 
-/** Sin separadores y en mayúsculas: la relatoría guarda `SU.371/21` y quien cita escribe `SU-371/21`. */
 const identidad = (s: string): string => s.replace(/[\s.\-/]/g, '').toUpperCase()
 
-/**
- * La relatoría indexa cada forma distinto: la literal falla en las SU y «C-331 de 2023» encuentra lo que las
- * otras no (medido el 2026-09-28: 20 aciertos contra «no existe»).
- */
+// Medido el 2026-09-28: la relatoría indexa cada forma distinto (20 aciertos extra al sondear variantes).
 function formasDeSondeo(sentencia: string): string[] {
   const literal = sentencia.trim()
   const sinGuion = literal.replace(/-/g, '')
@@ -18,19 +14,12 @@ function formasDeSondeo(sentencia: string): string[] {
   return [...new Set([literal, sinGuion, deAnio].filter(Boolean))]
 }
 
-/**
- * El año de la cita y no el buscador entero: es de TEXTO COMPLETO y sin acotar busca el número dentro de las demás
- * (medido el 2026-10-15: «T-406/92» 51 aciertos y la providencia no está). Con el año exacto aciertan 16 de 16; el
- * peor ruido baja a 12, bajo el tope de 20.
- */
+// Medido el 2026-10-15: acotar al año sube aciertos de 51 ruidos a 16/16.
 function ventanaDe(anio: string | undefined): { desde?: string; hasta?: string } {
   return anio ? { desde: `${anio}-01-01`, hasta: `${Number(anio) + 1}-01-01` } : {}
 }
 
-/**
- * Sin guardarlo, preguntar dos veces por la misma sentencia repite todos los sondeos (medido el 2026-09-29: +2
- * peticiones para C-337/11, +5 para una inexistente). Nunca se guarda `no-medido`: un fallo de red no es un dato.
- */
+// Medido el 2026-09-29: evita repetir sondeos (+2..+5 peticiones); no guarda no-medido.
 const recordar = (clave: string, v: VerificacionSentencia): VerificacionSentencia => {
   poner(clave, v, TTL_BUSQUEDA_MS)
   return v
@@ -39,17 +28,11 @@ const recordar = (clave: string, v: VerificacionSentencia): VerificacionSentenci
 export type VerificacionSentencia = {
   estado: 'existe' | 'no-existe' | 'no-medido'
   providencia?: Providencia
-  /** Los términos sondeados, en orden: la respuesta declara qué se probó. */
   sondeos: string[]
-  /** Obligatorio cuando `estado` es `no-medido`. */
   motivo?: string
 }
 
-/**
- * `no-existe` solo dice que ninguna forma sondeada trajo coincidencia exacta: puede estar sin indexar o transcrita
- * de otra forma. `no-medido` es otra cosa (la fuente falló). Se sondean varias formas porque la relatoría las indexa
- * distinto (medido el 2026-09-16: las C y las T casan con guion, las SU solo sin él).
- */
+// Medido el 2026-09-16: C y T casan con guion, SU solo sin él.
 export async function verificar(sentencia: string): Promise<VerificacionSentencia> {
   const sondeos: string[] = []
   const objetivo = identidad(sentencia)
@@ -71,7 +54,6 @@ export async function verificar(sentencia: string): Promise<VerificacionSentenci
   }
 }
 
-/** Un fallo de fuente sigue siendo error: solo `verificar` lo convierte en estado. */
 export async function porSentencia(sentencia: string): Promise<Providencia | null> {
   const r = await verificar(sentencia)
   if (r.estado === 'no-medido') throw new Error(r.motivo)

@@ -1,8 +1,6 @@
 import { MODO_RED } from './grabacion.ts'
 
-// Ningún portal declara Crawl-delay: 1/s sostenido por dominio es criterio propio,
-// sin ráfaga, porque con varios clientes la ráfaga se repite por cubo. Lo que
-// impide apilar carga sobre un servicio público es serializar por dominio.
+// Sin Crawl-delay declarado: 1/s sostenido por dominio, serializado sin ráfaga.
 const CAPACIDAD = 1
 const RELLENO_MS = 1000
 
@@ -30,7 +28,6 @@ export function crearRitmo() {
     c.fichas -= 1
   }
 
-  // Nunca dos peticiones simultáneas al mismo sitio: cada una espera su ficha.
   async function enCola<T>(host: string, fn: () => Promise<T>): Promise<T> {
     if (MODO_RED.tipo === 'reproducir') return fn()
     const previa = colas.get(host) ?? Promise.resolve()

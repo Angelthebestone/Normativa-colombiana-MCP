@@ -1,11 +1,4 @@
-/**
- * ¿Ya empezó a regir? Solo la entrada en vigor diferida, que se cobra cara si se ignora («regirá seis meses después
- * de su promulgación»). NADA AFIRMA VIGENCIA: `rige` significa «su cláusula ya se cumplió», no «está vigente».
- *
- * Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: la cláusula no es el último artículo (en la Ley 2381 el
- * 95 es «Derogatorias»), una norma puede entrar por tramos y vale un título o una fórmula con la norma como sujeto:
- * «el presente artículo entrará en vigencia…» no es la de la ley, y «perderá vigencia el …» fija un final.
- */
+// Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: solo entrada en vigor diferida (no afirma vigencia).
 import { segmentar } from './documento.ts'
 import { fechaBogota, mesDe } from './fecha.ts'
 import { colapsarEspacios, sinTildes } from './parse/texto.ts'
@@ -18,7 +11,6 @@ type Vacancia =
 
 export type Opciones = { readonly publicacion?: string; readonly expedicion?: string; readonly hoy?: Date }
 
-/** Los números en letras que aparecen en las fechas y plazos medidos. */
 const NUMEROS: Record<string, number> = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
   once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
@@ -28,7 +20,6 @@ const NUMEROS: Record<string, number> = {
   seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900,
 }
 
-/** «seis», «veinticuatro», «dos mil doce», «mil novecientos noventa y tres». */
 function numeroEnLetras(frase: string): number | null {
   const palabras = sinTildes(frase).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((p) => p && p !== 'y')
   if (!palabras.length) return null
@@ -47,7 +38,6 @@ function numeroEnLetras(frase: string): number | null {
   return total + actual
 }
 
-/** «1», «01», «1o.», «dos (2)», «veinticuatro (24)»: el dígito entre paréntesis manda. */
 function numeroDeTexto(txt: string): number | null {
   const par = /\(\s*(\d{1,3})\s*\)/.exec(txt)
   if (par?.[1]) return Number(par[1])
@@ -68,10 +58,8 @@ const isoCanonico = (s: string | undefined): string | undefined => {
 }
 
 const RE_MES = /\bde\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g
-// La palabra entre paréntesis («el dos (2) de julio») o el ordinal del portal («el 1o. de abril»).
 const RE_DIA = /((?:\d{1,2}\s*[°ºo]?\.?)|(?:[a-z]+(?:\s+y\s+[a-z]+)?(?:\s*\(\s*\d{1,2}\s*\))?))[^a-z0-9]*$/
 
-/** El año que sigue al mes: en dígitos o en letras («dos mil catorce (2014)»). */
 function anioTras(cola: string): { anio: number; largo: number } | null {
   const salto = /^\s*(?:,\s*|de(?:l)?(?:\s+ano)?\s*)/.exec(cola)?.[0].length ?? 0
   const resto = cola.slice(salto)
@@ -88,7 +76,6 @@ function anioTras(cola: string): { anio: number; largo: number } | null {
 
 type Hallada = { readonly iso: string; readonly inicio: number; readonly fin: number }
 
-/** La primera fecha absoluta del trozo, en las dos órdenes que publican las fuentes. */
 function fechaEn(trozo: string): Hallada | null {
   const t = sinTildes(trozo).toLowerCase()
   for (const m of t.matchAll(RE_MES)) {
@@ -102,7 +89,7 @@ function fechaEn(trozo: string): Hallada | null {
       const iso = isoDe(anio.anio, mes, dia)
       if (iso) return { iso, inicio: base + (antes?.index ?? 0), fin: m.index + m[0].length + anio.largo }
     }
-    // «Diario Oficial 48489 de julio 12 de 2012»: día y año al revés, como los escribe la ficha.
+    // «Diario Oficial 48489 de julio 12 de 2012»: día y año al revés en ficha.
     const volteada = /^\s*(\d{1,2})\s+de\s+(\d{4})\b/.exec(t.slice(m.index + m[0].length))
     if (volteada?.[1] && volteada[2]) {
       const iso = isoDe(Number(volteada[2]), mes, Number(volteada[1]))
@@ -135,7 +122,6 @@ export function fechasDeFicha(ficha: ReadonlyArray<string>): { publicacion?: str
 
 const VERBO = String.raw`(?:rige|rigen|regir(?:a|an|e|en|ia|ian)?|entrar(?:a|an|on)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|entra(?:n)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|(?:empezar|comenzar|principiar)(?:a|an|o|on)?\s+a\s+regir)`
 const RE_VERBO = new RegExp(String.raw`\b${VERBO}\b`, 'gi')
-/** Prosa sin título: el sujeto tiene que ser la norma misma y empezar oración. */
 const RE_PROPIA = new RegExp(
   String.raw`(?:^|[\n.;:”"'’]\s*)(?:la\s+presente\s+ley|esta\s+ley|el\s+presente\s+codigo|el\s+presente\s+decreto|el\s+presente\s+acto\s+legislativo|el\s+presente\s+estatuto|la\s+presente\s+resolucion|el\s+presente\s+acuerdo|la\s+presente\s+ordenanza|el\s+presente\s+reglamento)\s[^.;:]{0,140}?\b${VERBO}\b`,
   'i',
@@ -145,7 +131,6 @@ const RE_RELATIVA = new RegExp(
   String.raw`(?:\((\d{1,3})\)|(\d{1,3})|(${Object.keys(NUMEROS).join('|')}))\s*(?:\((\d{1,3})\)\s*)?(mes(?:es)?|anos?|dias?)\s*(?:despues\s+de|siguientes?(?:\s+(?:a|al|de))?|contados?\s+a\s+partir\s+de|de)\s+(?:su\s+|la\s+|el\s+)?(publicacion|promulgacion|sancion|expedicion|entrada\s+en\s+vigencia)`,
   'i',
 )
-/** Lo que frena una fecha: no es entrada en vigor sino un vencimiento. */
 const RE_VENCIMIENTO = /(?:hasta|antes\s+de(?:l)?|a\s+mas\s+tardar)\s*(?:el\s+|la\s+|los\s+|las\s+)?$/i
 
 type Clausula =
@@ -154,21 +139,18 @@ type Clausula =
   | { readonly tipo: 'relativa'; readonly plazo: number; readonly unidad: 'meses' | 'dias'; readonly ancla: string }
 type Detectada = { readonly clausula: Clausula; readonly literal: string }
 
-/** La determinación que el texto pone primero tras el verbo, con su cita literal. */
 function clausulasDe(texto: string, plano: string): Detectada[] {
   const salida: Detectada[] = []
   for (const v of plano.matchAll(RE_VERBO)) {
     const ini = v.index
     if (ini === undefined || /\bse\s+$/i.test(plano.slice(Math.max(0, ini - 3), ini))) continue
     const tras = ini + v[0].length
-    // 280 caracteres cubren la determinación más lejana medida («rige a partir del primero (1) de
-    // noviembre de 2023», con el nombre del impuesto delante, ~230).
+    // 280 chars cubren la determinación más lejana medida (~230 chars con nombre de impuesto).
     const ventana = plano.slice(tras, tras + 280)
     const rel = RE_RELATIVA.exec(ventana)
     const inm = RE_INMEDIATA.exec(ventana)
     const fec = fechaEn(ventana)
-    // Gana lo que el texto pone primero: en «rige desde su publicación, salvo el artículo 5, que
-    // rige desde el 1 de enero de 2026» cada verbo se queda con lo suyo.
+    // Gana la primera determinación tras cada verbo (por tramo).
     const opciones: Array<{ pos: number; fin: number; clausula: Clausula }> = []
     if (rel?.index !== undefined) {
       const n = Number(rel[1] ?? rel[2] ?? '') || numeroEnLetras(rel[3] ?? '') || Number(rel[4] ?? '')
@@ -185,7 +167,7 @@ function clausulasDe(texto: string, plano: string): Detectada[] {
     }
     const elegida = opciones.sort((a, b) => a.pos - b.pos)[0]
     if (!elegida) continue
-    // La cita arranca en el inicio de la oración, y en el verbo si el sujeto ocupa más de 200 caracteres.
+    // La cita arranca en la oración, o en el verbo si el sujeto pasa de 200 chars.
     const corte = Math.max(plano.lastIndexOf('.', ini - 1), plano.lastIndexOf(';', ini - 1), plano.lastIndexOf('\n', ini - 1))
     const desde = elegida.fin - (ini - corte) > 200 ? ini : corte + 1
     salida.push({ clausula: elegida.clausula, literal: colapsarEspacios(texto.slice(desde, elegida.fin)) })
@@ -221,17 +203,11 @@ function evaluar(d: Detectada, anclas: Anclas, hoy: string): Evaluada {
   return desde > hoy ? { estado: 'pendiente', desde, literal: d.literal } : { estado: 'cumplida' }
 }
 
-/** Estas notas cierran algunas normas y sí traen la fecha de publicación. */
 function fechaEnNota(texto: string): string | undefined {
   const m = /nota:\s*publicad[oa]\s+en\s+el\s+diario\s+oficial[^\n]{0,140}/i.exec(sinTildes(texto))
   return m?.[0] ? (fechaEn(m[0])?.iso ?? undefined) : undefined
 }
 
-/**
- * Clasifica la entrada en vigor de `texto` a la fecha `hoy`. No hace E/S.
- * Ejemplo: `vacanciaDe('Artículo 5. Vigencia. La presente ley regirá seis (6) meses después de su promulgación.', { publicacion: '2016-07-29', hoy: new Date('2016-12-01') })`
- * devuelve `{ tipo: 'aun_no_rige', desde: '2017-01-29', clausula: 'La presente ley regirá seis (6) meses después de su promulgación' }`.
- */
 export function vacanciaDe(texto: string, opciones: Opciones = {}): Vacancia {
   const hoy = fechaBogota(opciones.hoy ?? new Date())
   const detectadas: Detectada[] = []

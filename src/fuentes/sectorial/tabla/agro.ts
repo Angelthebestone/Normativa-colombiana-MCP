@@ -1,20 +1,15 @@
-/** Agro y sanidad animal: MinAgricultura (TYPO3, listado completo por categoría) e ICA (Kentico, paginado). */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
 import { deListado, porAnio, porTexto, recorteDe, type Pagina } from '../listado.ts'
 
-// --- MinAgricultura (TYPO3) -------------------------------------------------
-
 const AGRO = 'https://www.minagricultura.gov.co'
-/** Una ruta por tipo: el portal publica un listado completo en cada una. */
 const RUTAS_AGRO: ReadonlyArray<{ tipo: string; ruta: string }> = [
   { tipo: 'Ley', ruta: '/normatividad/leyes' },
   { tipo: 'Decreto', ruta: '/normatividad/decretos' },
   { tipo: 'Resolución', ruta: '/normatividad/resoluciones' },
 ]
 
-/** "LEY 2337 DE OCTUBRE DE 2023" → "OCTUBRE DE 2023": si el título no empieza por "TIPO NÚMERO", queda el año. */
 const TIPO_NUM = /^(LEY|DECRETO|RESOLUCI[ÓO]N|ACUERDO)\.?\s*(?:No\.?|N[ÚU]M(?:ERO)?\.?)?\s*[\d.]+\s*/i
 function fechaAgro(titulo: string, anio: string): string {
   const sinCabecera = colapsarEspacios(titulo.replace(TIPO_NUM, ''))
@@ -38,8 +33,7 @@ export const minagricultura = deListado({
   paginas: () => RUTAS_AGRO.map((c) => ({ url: `${AGRO}${c.ruta}`, tipo: c.tipo })),
   leer: (p) => {
     const arts = p.$('article.item_norm')
-    // El buscador (número/año) tiene que seguir ahí aunque no haya filas: si
-    // desaparece, la plantilla cambió y una lista vacía se leería como «no hay».
+    // El buscador sigue ahí sin filas: si desaparece, la plantilla cambió.
     if (!arts.length && !p.cuerpo.includes('cnt_form_search_norm')) {
       throw new CanarioError(`la página ${new URL(p.url).pathname} de MinAgricultura ya no trae su listado de normas`)
     }
@@ -91,8 +85,7 @@ function filasIca(p: Pagina): ActoSectorial[] {
     const m = titulo.match(/(\d[\d.]*)\s+de\s+(\d{4})/i)
     const guion = titulo.indexOf(' - ')
     const epigrafe = (guion >= 0 ? titulo.slice(guion + 3) : titulo).replace(/^["“]+|["”]+$/g, '').trim()
-    // Cortar por «|» no basta: sin separador, «Expedición» se comía la nota de
-    // vigencia y el Diario Oficial. Se captura la fecha por su forma.
+    // Cortar por «|» no basta: sin separador, «Expedición» se comía la nota de vigencia.
     const fecha =
       colapsarEspacios($row.text()).match(
         /Expedici[óo]n:\s*(\d{1,2}\s+de\s+\w+\s+de\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})/i,
@@ -157,8 +150,7 @@ export const ica = deListado({
         '("pagina" no tiene efecto aquí). Sirve para localizar un acto puntual, no para agotar un tema.'
       )
     }
-    // Fuera de rango el portal no avisa: devuelve la página 1 en silencio, así
-    // que manda el marcador del paginador, no el número pedido.
+    // Fuera de rango devuelve página 1 en silencio: manda el marcador activo.
     const activa = colapsarEspacios(paginas[0]?.$('.page-item.active a').first().text() ?? '')
     const { pagina } = recorteDe(o)
     return [

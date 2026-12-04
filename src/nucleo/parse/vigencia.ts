@@ -1,7 +1,4 @@
-// Referencias a documentos que el texto manda consultar y que NO son normas
-// (manuales, protocolos, guías): ninguna fuente los tiene y callarlos haría concluir
-// que el artículo no dice nada. Medido el 2026-09-16 en el Decreto 1066 de 2015,
-// art. 2.4.1.2.44, numeral 1.16 (id 76835). La mayúscula inicial es a propósito.
+// Medido el 2026-09-16 (Decreto 1066/2015, id 76835): remisiones a documentos externos con mayúscula inicial.
 const DOCUMENTO_EXTERNO = /\b(?:Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b[^.;\n]{0,110}/g
 
 function documentosRemitidos(texto: string): string[] {
@@ -9,7 +6,6 @@ function documentosRemitidos(texto: string): string[] {
   const vistos = new Set<string>()
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
     const doc = m[0].replace(/\s+/g, ' ').replace(/[,;:]$/, '').trim()
-    // Si además nombra una norma, se lee con `leer_norma`.
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
     if (doc.length < 12) continue
     vistos.add(doc.length > 120 ? `${doc.slice(0, 119)}…` : doc)
@@ -17,22 +13,14 @@ function documentosRemitidos(texto: string): string[] {
   return [...vistos]
 }
 
-// Erratas verificadas a mano (medido el 2026-09-16 en la SU-371/21: «validas»,
-// «intensión»). El texto se devuelve literal —corregirlo rompería la
-// correspondencia con la fuente—, así que se declara. La lista envejece: ampliarla
-// a ojo vale menos que un corrector sobre el fragmento.
+// Medido el 2026-09-16 en SU-371/21: erratas literales de la fuente.
 const ERRATAS_VERIFICADAS = ['validas', 'intensión']
 
-// Lo que el fragmento puede hacer creer y no es cierto: vigencia incrustada,
-// remisiones externas y erratas. Las tres viajan juntas porque todas las fuentes
-// llaman aquí. La vigencia no es un campo: el Decreto 1083 trae 155 "Modificado
-// por" y 17 "Derogado", y citar un derogado como vigente es el error caro.
 export function advertenciasVigencia(texto: string): string[] {
   const avisos: string[] = []
   const derogado = (texto.match(/\bDerogad[oa]\b/gi) ?? []).length
   const modificado = (texto.match(/\bModificad[oa] por\b/gi) ?? []).length
-  // Las otras dos formas de reforma, las mismas que reconoce `historial`: sin
-  // ellas, el art. 6 de la Ley 1221 de 2008 salía sin una sola advertencia.
+  // Formas activa/constitucional entre paréntesis (p. ej. art. 6 Ley 1221/2008).
   const reformado = (texto.match(/\(\s*(?:Adiciona|Modifica|Deroga|Sustituye|Subroga|Corrige)\b[^)\n]{0,160}\)/gi) ?? []).length
   const constitucional = (texto.match(/\bDeclarad[oa]s?\b(?=[^\n]{0,160}\b(?:C|T|SU)-\s?\d)/gi) ?? []).length
   if (derogado) avisos.push(`El texto mostrado contiene ${derogado} marca(s) de derogatoria. Verifica si el aparte que te interesa sigue vigente.`)

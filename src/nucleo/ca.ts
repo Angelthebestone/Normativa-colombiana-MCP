@@ -1,7 +1,5 @@
-// funcionpublica.gov.co envía el intermedio de Domain Validation en vez de este.
-// curl lo tolera porque su bundle lo trae; Node no. La raíz USERTrust RSA sí viene
-// con Node y vence en 2030. Origen (AIA de su hoja):
-// crt.sectigo.com/SectigoRSAOrganizationValidationSecureServerCA.crt
+// funcionpublica.gov.co envía intermedio DV en vez de este; USERTrust RSA viene con Node (vence 2030).
+// AIA: crt.sectigo.com/SectigoRSAOrganizationValidationSecureServerCA.crt
 export const SECTIGO_OV = `-----BEGIN CERTIFICATE-----
 MIIGGTCCBAGgAwIBAgIQE31TnKp8MamkM3AZaIR6jTANBgkqhkiG9w0BAQwFADCB
 iDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0pl
@@ -38,9 +36,8 @@ idWkvklsQLI+qGu41SWyxP7x09fn1txDAXYw+zuLXfdKiXyaNb78yvBXAfCNP6CH
 MntHWpdLgtJmwsQt6j8k9Kf5qLnjatkYYaA7jBU=
 -----END CERTIFICATE-----`
 
-// sic.gov.co no envía este intermedio («unable to verify the first certificate»).
-// La raíz GlobalSign Root CA - R3 sí viene con Node; vence en 2028. Origen (AIA):
-// secure.globalsign.com/cacert/gsrsaovsslca2018.crt
+// sic.gov.co no envía este intermedio; GlobalSign Root CA - R3 viene con Node (vence 2028).
+// AIA: secure.globalsign.com/cacert/gsrsaovsslca2018.crt
 export const GLOBALSIGN_OV = `-----BEGIN CERTIFICATE-----
 MIIETjCCAzagAwIBAgINAe5fIh38YjvUMzqFVzANBgkqhkiG9w0BAQsFADBMMSAw
 HgYDVQQLExdHbG9iYWxTaWduIFJvb3QgQ0EgLSBSMzETMBEGA1UEChMKR2xvYmFs
@@ -68,10 +65,8 @@ hriSqHKvoflShx8xpfywgVcvzfTO3PYkz6fiNJBonf6q8amaEsybwMbDqKWwIX7e
 SPY=
 -----END CERTIFICATE-----`
 
-// corteconstitucional.gov.co no envía este intermedio; los navegadores completan la
-// cadena por su cuenta y Node responde "unable to verify the first certificate". La
-// raíz Go Daddy Root CA - G2 sí viene con Node; vence en 2031. Origen (AIA):
-// certificates.godaddy.com/repository/gdig2.crt
+// corteconstitucional.gov.co no envía este intermedio; Go Daddy Root CA - G2 viene con Node (vence 2031).
+// AIA: certificates.godaddy.com/repository/gdig2.crt
 export const GODADDY_G2 = `-----BEGIN CERTIFICATE-----
 MIIE0DCCA7igAwIBAgIBBzANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMCVVMx
 EDAOBgNVBAgTB0FyaXpvbmExEzARBgNVBAcTClNjb3R0c2RhbGUxGjAYBgNVBAoT
@@ -101,8 +96,8 @@ GIo/ikGQI31bS/6kA1ibRrLDYGCD+H1QQc7CoZDDu+8CL9IVVO5EFdkKrqeKM+2x
 LXY2JtwE65/3YR8V3Idv7kaWKK2hJn0KCacuBKONvPi8BDAB
 -----END CERTIFICATE-----`
 
-// suin-juriscol.gov.co no envía este intermedio; la raíz Sectigo R46 sí viene con
-// Node. Vence en 2036. Origen (AIA): crt.sectigo.com/SectigoPublicServerAuthenticationCAEVR36.crt
+// suin-juriscol.gov.co no envía este intermedio; Sectigo R46 viene con Node (vence 2036).
+// AIA: crt.sectigo.com/SectigoPublicServerAuthenticationCAEVR36.crt
 export const SECTIGO_EV = `-----BEGIN CERTIFICATE-----
 MIIGSzCCBDOgAwIBAgIQbU98rTNTd8jG4AHd4uLIjjANBgkqhkiG9w0BAQwFADBf
 MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD
@@ -140,10 +135,8 @@ Zhp+tOeOvohq5XxIMCKuetnwcPeBsOzUBzmUPoxQNRVXEYbwV2rS3t2jJ0Zh/Dnn
 O96biaAsEnxbQyu4fvMx6D4J4Zbkc7Zp75T3GE/UjQ==
 -----END CERTIFICATE-----`
 
-// svrpubindc.imprenta.gov.co (Diario Oficial) dejó la cadena rota con la hoja del
-// 2026-10-08; la raíz SSL.com TLS RSA Root CA 2022 sí viene con Node. Esta hoja no
-// declara AIA: sale de repo-certs.ssl.com/repo/certs/SSL.com-TLS-I-RSA-R1.pem y se
-// comprobó contra la conexión viva por serial 26B9FFE4… y SHA-256 BF:BC:39:E9…:69.
+// svrpubindc.imprenta.gov.co (2026-10-08) sin AIA; SSL.com TLS RSA Root CA 2022 viene con Node.
+// Origen: repo-certs.ssl.com/repo/certs/SSL.com-TLS-I-RSA-R1.pem · serial 26B9FFE4… · SHA-256 BF:BC:39:E9…:69.
 export const SSLCOM_TLS_ISSUING_R1 = `-----BEGIN CERTIFICATE-----
 MIIGAjCCA+qgAwIBAgIQJrn/5Flvph4a8hxj1nJ0ijANBgkqhkiG9w0BAQsFADBO
 MQswCQYDVQQGEwJVUzEYMBYGA1UECgwPU1NMIENvcnBvcmF0aW9uMSUwIwYDVQQD
@@ -180,10 +173,8 @@ tqhV11c7AAYo1uqJflCVwoEjkUb1P2381YCDDdnq78XOQWPLYccZoumvkAD5BXj1
 iTZinEPk
 -----END CERTIFICATE-----`
 
-// lexis.minjusticia.gov.co (buscador de SUIN-Juriscol) no envía este intermedio; lo
-// firma la misma raíz R46 que ya viene con Node. Vence en 2036. Origen (AIA):
-// crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt, serial
-// 2C1A3C76E943DDDDFF191B31890AED71, SHA-256 65:42:D1:76…:85:30.
+// lexis.minjusticia.gov.co no envía este intermedio; raíz Sectigo R46 viene con Node (vence 2036).
+// AIA: crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt · serial 2C1A3C76E943DDDDFF191B31890AED71 · SHA-256 65:42:D1:76…:85:30.
 export const SECTIGO_OV_R36 = `-----BEGIN CERTIFICATE-----
 MIIGTDCCBDSgAwIBAgIQLBo8dulD3d3/GRsxiQrtcTANBgkqhkiG9w0BAQwFADBf
 MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD

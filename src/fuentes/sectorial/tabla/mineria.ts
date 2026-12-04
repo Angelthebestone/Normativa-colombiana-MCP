@@ -1,4 +1,3 @@
-/** Minería: la ANM publica cada tipo de acto en su propia vista de Drupal. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../../sectorial.ts'
@@ -8,7 +7,6 @@ import { deListado, recorteDe } from '../listado.ts'
 
 const ANM = 'https://www.anm.gov.co'
 
-/** Una vista de Drupal por tipo de acto, con su formulario de filtros propio. */
 const VISTAS_ANM: ReadonlyArray<{ tipo: string; ruta: string; campoTexto: string; campoAnio?: string }> = [
   { tipo: 'Resolución', ruta: '/resoluciones', campoTexto: 'field_descripcion_value', campoAnio: 'field_ano_value' },
   { tipo: 'Circular', ruta: '/circulares', campoTexto: 'field_descripcion_documento_value' },
@@ -36,8 +34,7 @@ export const anm = deListado({
       const p = new URLSearchParams()
       const texto = o.texto ? limpiarTermino(o.texto) : ''
       if (texto) p.set(v.campoTexto, texto)
-      // Medido: el «filtro de año» de circulares es el campo de vigencia y pedirle
-      // 2015 devuelve CERO filas, así que el año no se le envía.
+      // Medido: el «filtro de año» de circulares es vigencia y devuelve 0 filas.
       if (o.anio && v.campoAnio) p.set(v.campoAnio, o.anio)
       p.set('page', String(pagina - 1)) // el paginador de Drupal empieza en 0
       return { url: `${ANM}${v.ruta}?${p}`, tipo: v.tipo }

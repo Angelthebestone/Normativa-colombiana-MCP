@@ -1,6 +1,3 @@
-// Medido el 2026-09-28 con la C-355/06 (3,4 MB): 627 ms y 1 petición la primera
-// vez, 22 ms y 0 peticiones al reiniciar. `CACHE_DIR=off` apaga el espejo.
-
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -16,7 +13,6 @@ function avisar(accion: string, detalle: Record<string, string>): void {
   process.stderr.write(`${JSON.stringify({ ts: new Date().toISOString(), evento: 'cache_disco', accion, ...detalle })}\n`)
 }
 
-/** `ENOENT` es una consulta nueva, no un fallo: no se registra. */
 const noEsta = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'ENOENT'
 
 export function directorio(): string | null {
@@ -49,7 +45,6 @@ function rutaDelSistema(): string | null {
     return base ? join(base, NOMBRE) : null
   }
   if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', NOMBRE)
-  // El estándar XDG solo admite rutas absolutas: una relativa se ignora.
   const xdg = process.env['XDG_CACHE_HOME']?.trim()
   return join(xdg && isAbsolute(xdg) ? xdg : join(homedir(), '.cache'), NOMBRE)
 }
@@ -71,7 +66,6 @@ function esCopia(x: unknown): x is Copia {
   )
 }
 
-/** Borra `ruta` sin lanzar; devuelve si lo consiguió. */
 function olvidar(ruta: string): boolean {
   try {
     unlinkSync(ruta)
@@ -81,16 +75,13 @@ function olvidar(ruta: string): boolean {
   }
 }
 
-// 500 ficheros y 256 MB: una providencia grande ronda 1,8 MB y una norma 200 KB.
-// Medido el 2026-09-28 con 500 ficheros: readdir 1 ms (cada escritura), stat 36 ms
-// (cada 32), así que entre revisiones caben a lo sumo 32 copias de más.
+// Medido el 2026-09-28 (500 ficheros: readdir 1 ms, stat 36 ms cada 32): hasta 32 copias de más entre barridos.
 const MAX_FICHEROS_EN_DISCO = 500
 const MAX_BYTES_EN_DISCO = 256 * 1024 * 1024
 
 export function crearDisco() {
   let escrituras = 0
 
-  // Un fichero ilegible o truncado se ignora y se borra: la próxima descarga lo repone.
   function leerDeDisco(clave: string): Copia | null {
     const dir = directorio()
     if (!dir) return null
@@ -120,7 +111,6 @@ export function crearDisco() {
     escrituras++
     try {
       const nombres = readdirSync(dir)
-      // Un `.tmp` solo queda de una escritura muerta a medias; se borra.
       for (const n of nombres) if (n.endsWith('.tmp')) olvidar(join(dir, n))
 
       const ficheros = nombres.filter((n) => n.endsWith('.json'))
@@ -156,7 +146,7 @@ export function crearDisco() {
     try {
       mkdirSync(dir, { recursive: true })
       writeFileSync(temporal, JSON.stringify(copia), 'utf8')
-      // El rename es atómico: un cierre a mitad deja el temporal, nunca el JSON bueno.
+      // renameSync es atómico: un cierre a mitad no corrompe el JSON.
       renameSync(temporal, ruta)
     } catch (e) {
       avisar('escribir', { ruta, error: errorDe(e) })

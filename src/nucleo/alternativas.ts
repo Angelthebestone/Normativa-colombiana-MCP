@@ -18,7 +18,6 @@ const TESAURO: Record<string, string[]> = {
   presupuesto: ['presupuesto general de la nación'],
 }
 
-/** Clave sin tildes y en minúsculas; la expansión, como se escribe. */
 const ABREVIATURAS: Record<string, string> = {
   smlmv: 'salario mínimo legal mensual vigente',
   dur: 'decreto único reglamentario',

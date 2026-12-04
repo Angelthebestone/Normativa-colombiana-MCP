@@ -14,8 +14,7 @@ import { completarCadena, leerCertificado, type DescargarIntermedio } from './ca
 const PLAZO_SONDEO_MS = 8_000
 const REINTENTO_POR_HOST_MS = 5 * 60_000
 
-// Respaldo para cuando el intermedio no se puede bajar (una red que bloquea HTTP
-// plano): lo normal es que `aprenderCadena` lo encuentre solo.
+// Respaldo cuando el intermedio no se puede bajar por HTTP plano.
 let vigentes: string[] = [
   ...rootCertificates,
   SECTIGO_OV,
@@ -63,8 +62,7 @@ async function aprender(host: string, puerto: number, descargar: DescargarInterm
 
 const intentos = new Map<string, { resultado: Promise<boolean>; cuando: number }>()
 
-// Un intento por host cada 5 min: un portal que no se deja completar no se sondea
-// en cada llamada, y las simultáneas comparten el intento.
+// Un intento por host cada 5 min; las simultáneas comparten el intento.
 export function aprenderCadena(host: string, puerto: number, descargar: DescargarIntermedio): Promise<boolean> {
   const previo = intentos.get(host)
   if (previo && Date.now() - previo.cuando < REINTENTO_POR_HOST_MS) return previo.resultado

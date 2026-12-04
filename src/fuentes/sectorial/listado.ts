@@ -1,7 +1,3 @@
-/**
- * Motor de los listados HTML sectoriales: pide las páginas que declara el
- * regulador, lee cada acto, filtra en local, fusiona y recorta.
- */
 import type * as cheerio from 'cheerio/slim'
 
 import { cargar } from '../../nucleo/parse/limpieza.ts'
@@ -14,10 +10,8 @@ import { regulador } from '../sectorial.ts'
 const POR_DEFECTO = 20
 const TOPE = 100
 
-/** Una página que hay que pedir y, si la ruta la dedica a un tipo, cuál es. */
 export type Pedido = { readonly url: string; readonly tipo?: string | undefined; readonly timeout?: number | undefined }
 
-/** La página ya cargada: el cuerpo crudo va aparte porque algunos canarios miran el HTML tal cual. */
 export type Pagina = Pedido & { readonly $: cheerio.CheerioAPI; readonly cuerpo: string; readonly tipo: string }
 
 type Recuento = {
@@ -27,29 +21,15 @@ type Recuento = {
   readonly paginas: readonly Pagina[]
 }
 
-/**
- * Una fila de la tabla: los metadatos del regulador y cómo se lee su listado.
- * Lo que no declara toma un valor por defecto, así que añadir un regulador de
- * esta familia es añadir el objeto, sin tocar el motor.
- */
 export type Listado = {
-  /** Páginas de esta consulta, en orden de lectura. */
   paginas(opts: OpcionesSectorial): ReadonlyArray<Pedido>
-  /** Lanza `CanarioError` si la página ya no es la de siempre. */
   leer(pagina: Pagina, opts: OpcionesSectorial): ActoSectorial[]
-  /** Filtro local de lo que el portal no filtró; por defecto, `texto` sobre todos los campos. */
   filtrar?(xs: ActoSectorial[], opts: OpcionesSectorial): ActoSectorial[]
-  /** Marca las filas que el portal lista dos veces con enlaces distintos. */
   fusionar?: true
-  /** 'local' cuando el portal no pagina y el recorte por `pagina` lo hace este motor. */
   recorte?: 'local'
-  /** Consejo del aviso de recorte: el que de verdad sirve para ver más en este portal. */
   aviso?: 'pagina' | 'limite'
-  /** Separador de varias URLs en `url`; por defecto, ' , '. */
   unir?: string
-  /** Total declarado por el portal; por defecto, los que coinciden. `undefined` lo omite. */
   total?(r: Recuento, opts: OpcionesSectorial): number | undefined
-  /** Nota propia del portal, antes del aviso de recorte. */
   nota?(r: Recuento, opts: OpcionesSectorial): string | undefined
 }
 
@@ -60,7 +40,6 @@ export const recorteDe = (o: OpcionesSectorial): Recorte => ({
   limite: Math.min(Math.max(o.limite ?? POR_DEFECTO, 1), TOPE),
 })
 
-/** Recorta un listado que llega entero, porque el portal no pagina por sí mismo. */
 export const enPaginas = (xs: readonly ActoSectorial[], { pagina, limite }: Recorte): ActoSectorial[] =>
   xs.slice((pagina - 1) * limite, pagina * limite)
 
@@ -78,10 +57,8 @@ export const porTexto = (
 export const porAnio = (xs: readonly ActoSectorial[], anio: string | undefined): ActoSectorial[] =>
   anio ? xs.filter((a) => a.anio === anio) : [...xs]
 
-/** Los campos donde mira `texto` cuando el regulador no dice otra cosa. */
 export const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
-/** La misma norma listada dos veces con enlaces distintos, salvo que los epígrafes difieran materialmente. */
 export function fusionar(items: readonly ActoSectorial[]): { items: ActoSectorial[]; fusionadas: number } {
   const unicos: ActoSectorial[] = []
   const vistos = new Map<string, string>()
@@ -106,19 +83,16 @@ export function avisoDeRecorte(total: number, mostrados: number, consejo: 'pagin
     : `Coinciden ${total}; se muestran ${mostrados}. Sube limite para ver más.`
 }
 
-/** La página pedida, cargada y con el cuerpo crudo para los canarios de texto. */
 async function cargarPagina({ url, tipo, timeout = 40_000 }: Pedido, fuente: string): Promise<Pagina> {
   const r = await pedir(url, timeout)
   if (r.status !== 200) throw new Error(`El portal de ${fuente} respondió ${r.status} al pedir ${url}.`)
   return { url, tipo: tipo ?? '', $: cargar(r.cuerpo), cuerpo: r.cuerpo }
 }
 
-/** Corre la fila de un regulador y arma la respuesta con lo que ella declara. */
 async function buscarListado(fila: Listado & Metadatos, opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const pedidos = fila.paginas(opts)
   const paginas = await Promise.all(pedidos.map((p) => cargarPagina(p, fila.nombre)))
   const leidos = paginas.flatMap((p) => fila.leer(p, opts))
-  // La fusión va antes del filtro: las filas repetidas las repite el portal, no la consulta.
   const { items: unicos, fusionadas } = fila.fusionar === true ? fusionar(leidos) : { items: leidos, fusionadas: 0 }
   const items = fila.filtrar ? fila.filtrar(unicos, opts) : porTexto(unicos, opts.texto, todosLosCampos)
 

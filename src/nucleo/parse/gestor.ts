@@ -7,9 +7,7 @@ export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativ
 
 export type Resultado = { id: string; titulo: string; resumen: string; url: string }
 
-// `termino` elige el resumen: una norma trae varios restrictores y el portal no
-// ordena por pertinencia (buscando "teletrabajo", el Decreto 1083 salía resumido
-// como "estándares para la elección de personeros").
+// El portal no ordena por pertinencia: `termino` elige el resumen más cercano.
 function enlacesDeNormas(html: string, termino = ''): Resultado[] {
   const $ = cargar(html)
   const aguja = sinTildes(termino).toLowerCase().trim()
@@ -101,8 +99,7 @@ export function parseNorma(html: string, id: string): Norma {
     titulo,
     fechas,
     temas,
-    // `.descripcion-contenido` deja fuera el aviso legal, que va en un `.alert`
-    // hermano; `col-lg-9` es el respaldo si el portal lo quita.
+    // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
     texto: textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9'),
     url: `${BASE_GESTOR}/norma.php?i=${id}`,
     urlPdf: `${BASE_GESTOR}/norma_pdf.php?i=${id}`,

@@ -3,8 +3,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Cruda } from './transporte.ts'
 
-// `MODO_RED=grabar` guarda cada respuesta en `GRABACIONES`; `reproducir` las sirve
-// sin salir a la red. Sin la variable, la red es la real.
 type ModoRed = { readonly tipo: 'vivo' } | { readonly tipo: 'grabar' | 'reproducir'; readonly dir: string }
 
 function leerModoRed(entorno: NodeJS.ProcessEnv = process.env): ModoRed {
@@ -19,7 +17,6 @@ function leerModoRed(entorno: NodeJS.ProcessEnv = process.env): ModoRed {
 
 export const MODO_RED = leerModoRed()
 
-// Un fallo de red también se graba: reproducirlo debe dar el mismo error que dio el portal.
 type Grabada =
   | { tipo: 'respuesta'; status: number; datos: string; contentType: string; retryAfter: string; cookies: string; cabeceras: Record<string, string> }
   | { tipo: 'fallo'; mensaje: string }

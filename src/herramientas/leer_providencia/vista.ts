@@ -1,8 +1,3 @@
-/**
- * El orden de lectura: bloques enteros en el orden del documento, la parte que se pide y los que contienen unos
- * términos. Cada bloque viaja bajo el rótulo de SU parte: devolver un pasaje sin decir de cuál sale atribuye a la
- * Sala lo que dijo un magistrado a título propio, y ese error no se ve porque el texto es auténtico.
- */
 import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/documento.ts'
 import { mapaDeSecciones, type ClaveTramo, type Tramo } from '../../nucleo/parse/secciones.ts'
 import type { Cargada } from './cargada.ts'
@@ -12,16 +7,12 @@ export type Vista = {
   readonly buscar?: string | undefined
   readonly desde: number
   readonly limite: number
-  /** La llamada que pide el trozo que empieza en `desde`, escrita para copiarla. */
   readonly reanudar: (desde: number) => string
 }
 
 type BloqueDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string }
 
-/**
- * Se parte por renglón, nunca por carácter (un PDF sin líneas en blanco devolvería el documento entero). El umbral
- * es constante y no `limite_caracteres`, para que los índices de bloque no cambien entre llamadas.
- */
+// Constante (no limite_caracteres) para que los índices de bloque no cambien entre llamadas.
 const MAXIMO_BLOQUE = 2_000
 const MITAD_BLOQUE = MAXIMO_BLOQUE / 2
 const TRAMOS_EN_ESTRUCTURA = 10
@@ -69,7 +60,6 @@ function estructura(mapa: ReadonlyArray<Tramo>): string {
   return `Estructura: ${dichos.join(' · ')}${resto > 0 ? ` · … y ${resto} parte(s) más` : ''}`
 }
 
-/** Cada bloque bajo el rótulo de su parte, que se repite solo cuando cambia. */
 function cuerpoDe(bloques: ReadonlyArray<BloqueDeProvidencia>): string {
   const lineas: string[] = []
   let parte = ''
@@ -94,7 +84,6 @@ function pagina(bloques: ReadonlyArray<BloqueDeProvidencia>, v: Vista, contexto:
   const quedan = caracteres(bloques.slice(p.siguiente ?? bloques.length))
   const cabecera = [
     contexto,
-    // El índice es el de la lista que se pagina (los hallazgos, si se busca), no el párrafo del documento.
     `Bloques ${v.desde} a ${v.desde + p.bloques.length - 1} de ${p.total}; ${primero.rotulo} a ${ultimo.rotulo}: ` +
       `${caracteres(p.bloques)} caracteres` +
       (p.siguiente === null ? '; no quedan más.' : `; quedan ${quedan}.`),
@@ -113,7 +102,6 @@ function busqueda(bloques: ReadonlyArray<BloqueDeProvidencia>, v: Vista): string
     )
   }
   const partes = [...new Set(hallados.map((b) => b.etiqueta))]
-  // Que los bloques salgan de partes distintas es donde se atribuye a la mayoría un voto suelto.
   const aviso =
     partes.length > 1
       ? `\n\nATENCIÓN: los bloques salen de ${partes.length} partes de la providencia (${partes.join('; ')}). ` +

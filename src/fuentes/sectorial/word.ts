@@ -1,13 +1,9 @@
-/** Texto de un .docx (ZIP con `word/document.xml`); el .doc binario (OLE2) queda en `sinTexto`. */
 import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../nucleo/http.ts'
 import { exigirOrigen, type Origen } from '../sectorial.ts'
 
 type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }
 
-// --- lector ZIP mínimo ----------------------------------------------------
-
-/** El formato se decide por contenido: las firmas de ZIP y de OLE2 (.doc). */
 const esZip = (b: Uint8Array): boolean =>
   b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04
 const esOle2 = (b: Uint8Array): boolean =>
@@ -16,7 +12,6 @@ const esOle2 = (b: Uint8Array): boolean =>
 const leerAscii = (bytes: Uint8Array, desde: number, largo: number): string =>
   new TextDecoder('latin1').decode(bytes.subarray(desde, desde + largo))
 
-/** Se escanea hacia atrás: el comentario del ZIP puede medir 64 KB y desplazar la firma del final. */
 function finZip(v: DataView, largo: number): { offCentral: number; tamCentral: number } {
   const tope = Math.max(0, largo - 65557)
   for (let i = largo - 22; i >= tope; i--) {
@@ -60,7 +55,6 @@ const inflar = (datos: Uint8Array): Promise<Uint8Array> =>
     inflateRaw(datos, (error, resultado) => (error ? rechazar(error) : resolver(resultado))),
   )
 
-/** Un ZIP roto o sin esa entrada es un documento sin texto, no un fallo del proceso. */
 async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
   try {
     const { datos, metodo } = entradaDocumento(bytes)
@@ -99,9 +93,6 @@ function xmlATexto(xml: string): string {
     .trim()
 }
 
-// --- extracción -----------------------------------------------------------
-
-/** El formato se decide por contenido: ZIP es .docx, OLE2 es .doc. Lanza si el dominio no es el permitido. */
 export async function extraerTextoWord(a: Origen, url: string): Promise<TextoWord> {
   exigirOrigen(a, url)
 

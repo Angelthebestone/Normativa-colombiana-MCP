@@ -1,7 +1,4 @@
-// Dos escalas con el mismo criterio: marcar solo lo que se puede afirmar. Enlace:
-// discordancia entre el número del epígrafe y el del archivo. Dominio: medido el
-// 2026-09-16, SUIN contesta 301 cuyo `Location` es la misma URL y contarlo como
-// «respuesta» esconde que la fuente está caída.
+// Medido el 2026-09-16: SUIN contesta 301 con Location igual a la misma URL.
 import { sinTildes } from './parse/texto.ts'
 import { fechaBogota } from './fecha.ts'
 
@@ -13,15 +10,13 @@ function numeroDelEpigrafe(epigrafe: string): string[] {
   return m ? [m[1]!] : []
 }
 
-// Excluye los años: "ley-2101-2021.pdf" → ["2101"]. Se compara decodificado porque
-// con `%20` el nombre («DECRETO%201227%20DEL…») leía «201227» como un solo número.
+// Se compara decodificado porque `%20` («DECRETO%201227») leía «201227» como un solo número.
 function numeroDelArchivo(url: string): string[] {
   const crudo = url.split(/[?#]/)[0]!.split('/').pop() ?? ''
   let nombre = crudo
   try {
     nombre = decodeURIComponent(crudo)
   } catch {
-    /* un «%» que no es un escape válido: se compara el nombre tal cual */
   }
   return [...nombre.matchAll(/\b(\d{3,6})\b/g)]
     .map((m) => m[1]!)
@@ -41,12 +36,10 @@ export function advertenciaPortalRoto(epigrafe: string, url: string): string | n
 
 type Diagnostico = { roto: boolean; motivo?: string }
 
-/** Páginas que un portal sirve cuando está de mantenimiento o fuera de línea. */
 const MANTENIMIENTO =
   /en mantenimiento|bajo mantenimiento|en construcci[oó]n|fuera de servicio|service unavailable|under maintenance|temporalmente no disponible|sitio no disponible/i
 
-// Un 404 no entra: el documento puede no existir sin que el portal esté roto, y
-// confundir las dos cosas es peor que no detectar nada.
+// Un 404 no entra: el documento puede no existir sin que el portal esté roto.
 export function diagnosticarRespuesta(
   pedida: string,
   status: number,
@@ -62,9 +55,7 @@ export function diagnosticarRespuesta(
     } catch {
       return { roto: false } // un Location que no es URL es del portal, no de su disponibilidad
     }
-    // La barra final NO es bucle: es la redirección canónica de cualquier portal
-    // (Superfinanciera, `/10115974` → `/10115974/`), y contarla armaba la pausa con
-    // tres consultas en paralelo.
+    // La barra final es redirección canónica (Superfinanciera `/10115974` → `/10115974/`), no bucle.
     if (resuelto === new URL(pedida).toString()) return { roto: true, motivo: `${status} que apunta a la misma URL (bucle)` }
     return { roto: false }
   }
@@ -74,8 +65,6 @@ export function diagnosticarRespuesta(
   return { roto: false }
 }
 
-// Sin esto no se sirve la copia: una degradada sin rotular se lee como si viniera
-// de la fuente en vivo.
 export function rotuloCopia(fuente: string, fechaMs: number): string {
   return `AVISO: la fuente ${fuente} no respondió; este texto viene de una copia consultada el ${fechaBogota(new Date(fechaMs))} y puede no reflejar cambios posteriores.`
 }

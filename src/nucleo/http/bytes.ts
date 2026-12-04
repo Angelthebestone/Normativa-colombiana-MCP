@@ -16,8 +16,7 @@ export function crearPedirBytes({
   const { anotarRed } = metricas
   const { conReintento, errorDeCalma } = reintento
 
-  // Para los PDF: `decodificar` los destruye y un `fetch` suelto se salta el ritmo,
-  // los reintentos y la cadena de certificados.
+  // Para los PDF: `decodificar` los destruye y `fetch` suelto salta ritmo y CA.
   async function pedirBytes(
     url: string,
     timeout = 90_000,

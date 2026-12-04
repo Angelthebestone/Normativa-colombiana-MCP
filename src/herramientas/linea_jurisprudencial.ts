@@ -1,8 +1,4 @@
-/**
- * `linea_jurisprudencial`: quién cita una sentencia, según el bloque `citaciones` de su ficha. Medido el 2026-09-28:
- * la ficha pide `accion=ver_modal_detalle_providencia` y esa respuesta trae el bloque; el buscador de texto
- * completo no sirve («C-337/11» devuelve 2 providencias y la ficha registra 12).
- */
+// Medido el 2026-09-28: la ficha pide accion=ver_modal_detalle_providencia; el buscador completo falla (2 vs 12 en C-337/11).
 import { z } from 'zod'
 
 import { estricto } from '../nucleo/normalizar.ts'
@@ -13,7 +9,7 @@ import * as corte from '../fuentes/jurisprudencia/corte/index.ts'
 const BASE = 'https://www.corteconstitucional.gov.co/relatoria'
 const BUSCADOR = `${BASE}/buscador_new/?`
 
-/** El portal topa su relación de citaciones en 100 (medido: C-055/22, total 100). */
+// Medido en C-055/22: el portal topa citaciones en 100.
 const TOPE_PORTAL = 100
 
 export const TITULO = 'Línea jurisprudencial: quién cita una sentencia'
@@ -45,13 +41,11 @@ type CitaRelacionada = {
   tipo: string
   fecha: string
   tema: string
-  /** Ruta de la relatoría; la acepta `leer_providencia` con corte="constitucional". */
   ruta: string
   url: string
 }
 
 type Citaciones = {
-  /** Conteo de la relatoría; `items` puede no traerlas todas. */
   total: number
   items: CitaRelacionada[]
 }
@@ -70,7 +64,6 @@ type RespuestaFicha = {
 
 const texto = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 
-/** A veces el JSON viene precedido de HTML; se extrae el objeto, como en corte.ts. */
 function extraerJson(bruto: string): RespuestaFicha | null {
   const inicio = bruto.search(/[{[]/)
   if (inicio === -1) return null
@@ -83,7 +76,7 @@ function extraerJson(bruto: string): RespuestaFicha | null {
   }
 }
 
-/** Un `prov_id` inexistente no da 404 (devuelve una alerta HTML): la ausencia del bloque se declara «no se pudo leer». */
+// Un prov_id inexistente devuelve alerta HTML (no 404).
 async function citantesDe(provId: string): Promise<Citaciones> {
   const url = `${BUSCADOR}&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`
   let res: Awaited<ReturnType<typeof http>>
@@ -115,7 +108,6 @@ async function citantesDe(provId: string): Promise<Citaciones> {
   return { total: typeof bloque.total?.value === 'number' ? bloque.total.value : items.length, items }
 }
 
-/** SU y C en cabeza, la más reciente primero. Es orden de presentación, no de autoridad. */
 function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
   const rango = (s: string): number => (/^SU/i.test(s) ? 0 : /^C/i.test(s) ? 1 : 2)
   return [...items].sort(
@@ -123,7 +115,6 @@ function ordenarCitantes(items: CitaRelacionada[]): CitaRelacionada[] {
   )
 }
 
-/** Van SIEMPRE: sin ellas la lista se lee como una línea jurisprudencial verificada, y es una relación de citas. */
 const ADVERTENCIAS =
   'Advertencias (siempre, léelas antes de concluir):\n' +
   '- Que una providencia la mencione o la cite NO es que la reitere ni que la respete: se cita también para ' +
@@ -181,7 +172,6 @@ function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number
 export async function escribir({ sentencia, limite }: Params): Promise<string> {
   const v = await corte.verificar(sentencia)
   if (v.estado === 'no-medido') {
-    // El motivo viene del error de la fuente y ya trae su punto; se normaliza para no depender de eso.
     const motivo = (v.motivo ?? 'la fuente no respondió').trim()
     return (
       `${alcance([{ clave: 'corte', detalle: 'falló' }])}\n\n` +

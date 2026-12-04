@@ -1,7 +1,3 @@
-/**
- * Alta de los reguladores sectoriales, en el orden en que los ve quien consulta:
- * primario, secundario y terciario, y al final los transversales.
- */
 import { registrar } from '../sectorial.ts'
 import mintrabajo from './mintrabajo.ts'
 import mintransporte from './mintransporte.ts'

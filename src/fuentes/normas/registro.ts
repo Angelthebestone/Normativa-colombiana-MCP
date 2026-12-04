@@ -1,7 +1,3 @@
-/**
- * La tabla de fuentes de normas: las dos generales, en orden de cascada, y una
- * por institución. El orden de las generales es el de la búsqueda.
- */
 import type { Ref } from '../../nucleo/consulta.ts'
 import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial.ts'
@@ -22,7 +18,6 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
   ...sectorial.adaptadores().map((a): [string, FuenteNorma] => [a.id, deSectorial(a)]),
 ])
 
-/** La fuente que sabe leer una ref. */
 function fuenteDeRef(ref: Ref): FuenteNorma {
   switch (ref.fuente) {
     case 'gestor':

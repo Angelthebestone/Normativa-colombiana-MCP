@@ -1,4 +1,3 @@
-/** De lo que pide el agente (ref, cita libre o identidad) a qué documento hay que leer. */
 import { enCascada } from '../../fuentes/normas/cascada.ts'
 import { parsearCita, rutaDeSentencia, type Cita } from '../../nucleo/citas/index.ts'
 import { codigoDe, equivalencia, type Codigo } from '../../nucleo/codigos.ts'
@@ -30,7 +29,6 @@ export type Destino =
 const CANDIDATAS = 10
 const FORMA = 'Indica ref, una cita ("Ley 909 de 2004", "art. 191 del Código de Comercio") o tipo, numero y anio.'
 
-/** Lo explícito manda sobre lo que se lee en la cita. */
 function consultaDe(p: Pedido, c: Cita | null): ConsultaNorma {
   const campos = {
     tipo: p.tipo ?? c?.tipo,
@@ -85,7 +83,6 @@ async function porCascada(consulta: ConsultaNorma, cita: Cita | null, articulo: 
   }
 }
 
-/** Con `ref` el documento ya está elegido; de la cita solo se usa el artículo. */
 function sobranteConRef(p: Pedido): string[] {
   const sobran = (['tipo', 'numero', 'anio', 'institucion'] as const).filter((k) => p[k] !== undefined)
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
@@ -101,7 +98,6 @@ export async function destinoDe(p: Pedido): Promise<Destino> {
   const consulta = consultaDe(p, cita)
   if (!consulta.numero) throw new ArgumentoInvalidoError(FORMA)
   const codigo = consulta.tipo ? codigoDe(consulta.tipo, consulta.numero, consulta.anio) : undefined
-  // El Código Civil no está en el Gestor ni en SUIN con texto: se lee del Senado.
   if (codigo?.senado) return { clase: 'senado', codigo, articulo }
   return porCascada(consulta, cita, articulo)
 }

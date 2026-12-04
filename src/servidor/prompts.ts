@@ -1,7 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
-/** Los prompts del servidor: aparecen como comandos en Claude Desktop. */
 export function registrarPrompts(server: McpServer): void {
   server.registerPrompt(
     'normas-sobre',
@@ -90,7 +89,6 @@ export function registrarPrompts(server: McpServer): void {
     }),
   )
 
-  // Guía al modelo a aclarar la consulta antes de buscar, para no elegir una norma ambigua.
   server.registerPrompt(
     'aclarar-consulta',
     {

@@ -1,6 +1,4 @@
-// Medido el 2026-09-24: el Gestor no publica ETag ni Last-Modified, y el ETag de
-// IIS cambia según el nodo de la granja que contesta (en la Corte, dos ETag para
-// el mismo archivo), así que If-None-Match falla contra otro nodo.
+// Medido el 2026-09-24: el Gestor no publica ETag/Last-Modified y el ETag de IIS cambia por nodo en la Corte.
 
 import type { Disco } from './disco.ts'
 import type { Copia } from './tipos.ts'
@@ -24,9 +22,7 @@ export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType
 // Sin tope crece sin límite: una norma del Gestor pasa de 900 KB.
 const MAX_COPIAS = 64
 
-// If-Modified-Since va primero: el If-None-Match de la Supersalud no acertó ni
-// una vez y Last-Modified dio 304 en todas (medido el 2026-09-24). No se mandan
-// los dos porque con If-None-Match el servidor ignora la fecha (RFC 9110 §13.1.3).
+// Medido el 2026-09-24: If-Modified-Since va primero (Supersalud da 304) porque con If-None-Match ignora fecha (RFC 9110 §13.1.3).
 export function cabecerasCondicionales(copia: Copia): Record<string, string> {
   const ultima = copia.cabeceras['last-modified']
   if (ultima) return { 'If-Modified-Since': ultima }
@@ -48,7 +44,6 @@ export function crearCopias(disco: Disco) {
     }
   }
 
-  /** Devuelve la copia aunque esté vencida: la degradación la usa. */
   function obtenerCopia(clave: string): Copia | null {
     const enMemoria = copias.get(clave)
     if (enMemoria) return enMemoria

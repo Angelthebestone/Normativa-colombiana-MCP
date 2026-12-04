@@ -3,7 +3,6 @@ type Entrada = { valor: unknown; vence: number }
 export function crearMemoria() {
   const entradas = new Map<string, Entrada>()
 
-  /** Barrido perezoso: la entrada vencida se borra al tocarla. */
   function obtener(clave: string): unknown | null {
     const e = entradas.get(clave)
     if (!e) return null

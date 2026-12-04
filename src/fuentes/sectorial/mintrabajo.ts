@@ -1,8 +1,3 @@
-/**
- * Ministerio del Trabajo: un portlet de Liferay con las 755 filas en una sola
- * página de 1,36 MB (medido en agosto de 2026), sin paginación ni buscador. El
- * número y el año viven juntos en la celda «Norma», con formatos muy distintos.
- */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
@@ -12,15 +7,12 @@ import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSe
 import { enPaginaServida, fusionar, porAnio, porTexto, recorteDe, todosLosCampos } from './listado.ts'
 
 const BASE = 'https://www.mintrabajo.gov.co'
-/** «normatividad» responde 302 aquí; es la página que trae las tablas. */
 const RUTA = '/web/guest/marco-legal'
 
-/** La alternativa `^` rescata los decretos, cuya celda empieza por el número pelado. */
 const NUMERO = /(?:^|\b(?:n[°o]\.?|no\.?|circular|decreto|resoluci[oó]n|ley)\s*)([\d]{2,6})\b/i
 const ANIO = /\b((?:19|20)\d{2})\b/
 const ANIO_TRAS_DE = /\bde\s+((?:19|20)\d{2})\b/i
 
-/** Las páginas por año usan celdas planas; «marco legal» usa `td[data-label]`. */
 const celda = ($tr: ReturnType<ReturnType<typeof cargar>>, i: number): string => {
   const conLabel = $tr.find('td[data-label]').eq(i)
   return colapsarEspacios((conLabel.length ? conLabel : $tr.find('td').eq(i)).text())

@@ -1,7 +1,4 @@
-/**
- * Viaja en el `initialize` y el cliente la pone en contexto: es el único mecanismo que corrige lo que
- * ninguna prueba verifica —que se elija la herramienta correcta—. Corta, porque ocupa contexto siempre.
- */
+// Viaja en initialize para guiar la elección de herramienta; debe ser corta porque ocupa contexto siempre.
 export const INSTRUCCIONES = `Fuentes oficiales de normativa colombiana: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y normogramas de reguladores (CREG, DIAN, UPME, ANH, ANLA y sectoriales).
 
 Qué herramienta usar:

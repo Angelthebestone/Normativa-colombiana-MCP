@@ -1,7 +1,5 @@
-// funcionpublica.gov.co rotó su hoja el 2026-11-06 a Let's Encrypt (YR1) y sigue
-// sirviendo el intermedio viejo de Sectigo: todo el Gestor respondía «unable to
-// verify the first certificate». Origen (AIA): yr1.i.lencr.org, serial
-// A20253F15F2691C05DC1CE13B9BCCA4E, SHA-256 13:94:96:34…:75:8D:3F, vence 2028-09-02.
+// funcionpublica.gov.co (2026-11-06) sirve Sectigo viejo tras rotar a Let's Encrypt YR1 (vence 2028-09-02).
+// AIA: yr1.i.lencr.org · serial A20253F15F2691C05DC1CE13B9BCCA4E · SHA-256 13:94:96:34…:75:8D:3F.
 export const LETSENCRYPT_YR1 = `-----BEGIN CERTIFICATE-----
 MIIE2zCCAsOgAwIBAgIRAKICU/FfJpHAXcHOE7m8yk4wDQYJKoZIhvcNAQELBQAw
 LjELMAkGA1UEBhMCVVMxDTALBgNVBAoTBElTUkcxEDAOBgNVBAMTB1Jvb3QgWVIw
@@ -31,10 +29,8 @@ cjlYVdWfqOw3DIOX6EDNBgAqHarRVxyF9QZdOaXSyPJ0ueD2BYJEBgaCGQ8rAaU/
 Qc123V5LTXDZW4CcsPBDyhy4v+c8hClAyw/IkJlfBqxB9D+/wvIMHgECZ4ptP6o=
 -----END CERTIFICATE-----`
 
-// La raíz nueva de Let's Encrypt, cruzada por "ISRG Root X1" (que Node sí trae):
-// sin ella YR1 no llega a ninguna raíz conocida. Origen (AIA de YR1):
-// yr.i.lencr.org, serial F24B6D17F9D9AD7CB1C9FEA78782699F, SHA-256 07:26:39:D0…:CF:76,
-// vence el 2032-09-02. Solo se completa la cadena: la verificación sigue activa.
+// Raíz YR cruzada por ISRG Root X1 (en Node) para cerrar la cadena de YR1 (vence 2032-09-02).
+// AIA: yr.i.lencr.org · serial F24B6D17F9D9AD7CB1C9FEA78782699F · SHA-256 07:26:39:D0…:CF:76.
 export const LETSENCRYPT_ROOT_YR_CRUZADA = `-----BEGIN CERTIFICATE-----
 MIIF9DCCA9ygAwIBAgIRAPJLbRf52a18scn+p4eCaZ8wDQYJKoZIhvcNAQELBQAw
 TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh

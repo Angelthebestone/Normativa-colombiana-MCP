@@ -13,7 +13,6 @@ function avisar(accion: string, e: unknown): void {
   process.stderr.write(`${JSON.stringify({ ts: new Date().toISOString(), evento: 'veredictos', accion, detalle })}\n`)
 }
 
-/** Los hosts sin conexión, en `sin-conexion.json` junto a la caché; sin caché, nada se guarda. */
 export function memoriaDeVeredictos(): Memoria {
   const dir = directorio()
   if (!dir) return { leer: () => new Map(), guardar: () => {} }

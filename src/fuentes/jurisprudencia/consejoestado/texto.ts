@@ -4,18 +4,12 @@ import { enlaceProvidencia } from './enlaces.ts'
 
 export type TextoProvidencia = { texto: string; paginas: number; urlVisor: string; fichero: string }
 
-/**
- * Texto por el token del buscador: `VerProvidencia.aspx?tokenDocumento=<JWT>` genera una URL firmada (SAS de Azure,
- * una hora) donde está el PDF; la ficha del proceso sí pide anti-robot. El token caduca, así que para citar vale el
- * radicado.
- */
 export async function obtenerTexto(token: string): Promise<TextoProvidencia | null> {
   const urlVisor = enlaceProvidencia(token)
   const r = await pedir(urlVisor, 90_000)
   if (r.status !== 200) return null
 
-  // El visor recibe su configuración en un `init` con JSON literal, y ahí viaja la URL firmada. La URL del
-  // blob que aparece suelta en el HTML va SIN firma y responde 409 PublicAccessNotPermitted.
+  // La URL del blob suelta en el HTML va sin firma (409 PublicAccessNotPermitted); la firmada viene en init.
   const m = r.cuerpo.match(/VerProvidenciaViewer\.init\([^,]+,\s*(\{[\s\S]*?\})\s*\)/)
   if (!m) return null
   let cfg: { url?: string; filename?: string; forceZip?: boolean }
@@ -35,9 +29,7 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   const pdf = await pedirBytes(cfg.url, 120_000)
   if (pdf.status !== 200) return null
 
-  // En diferido: solo esta herramienta lo necesita y son ~200 KB. Es `unpdf` y no @llamaindex/liteparse, el
-  // doble de rápido (417 frente a 884 ms en 36 páginas), porque ese trae un binario NATIVO por plataforma y el
-  // .mcpb viaja sin node_modules: respondía «Failed to load native module for win32-x64» en un directorio limpio.
+  // Diferido (~200 KB); unpdf y no liteparse porque .mcpb viaja sin node_modules (sin binarios nativos).
   const { extractText, getDocumentProxy } = await import('unpdf')
   const doc = await getDocumentProxy(new Uint8Array(pdf.datos))
   const { totalPages, text } = await extractText(doc, { mergePages: true })

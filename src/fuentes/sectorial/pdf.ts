@@ -1,14 +1,9 @@
-/**
- * Texto de un PDF sectorial: casi todos estos reguladores publican PDF y
- * declaran `soportaTexto=false`, pero ~40% de esos PDF son textuales.
- */
 import { avisoSinTexto, pdfEsEscaneo } from '../../nucleo/parse/pdf.ts'
 import { pedirBytes } from '../../nucleo/http.ts'
 import { exigirOrigen, type Origen } from '../sectorial.ts'
 
 type TextoPdf = { texto: string; url: string } | { escaneo: true; url: string }
 
-/** Lanza si el dominio no es el permitido o si la descarga falla; un PDF sin texto devuelve `escaneo`. */
 export async function textoDePdfSectorial(a: Origen, url: string): Promise<TextoPdf> {
   exigirOrigen(a, url)
 

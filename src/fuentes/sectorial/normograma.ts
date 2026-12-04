@@ -1,10 +1,3 @@
-/**
- * Motor de los normogramas de Avance Jurídico: el mismo backend `Buscar.ashx`
- * que sirven el INVIMA, el MEN y la Supersalud. Comparten respuesta JSON,
- * aviso literal de «sin resultados», mapeo a `ActoSectorial` y clausulado de
- * año; lo único propio de cada portal es la base de la API, la de los
- * documentos y si acepta el filtro por año.
- */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http.ts'
@@ -34,15 +27,11 @@ type ConfigNormograma = {
   portal: string
   tiposDocumento: string[]
   advertencia: string
-  /** Base de la API `Buscar.ashx` (p.ej. `https://normograma.info/prueba-invima/buscador/`). */
   apiBase: string
-  /** Base de los documentos, para resolver `link` relativos. */
   docsBase: string
-  /** Si el motor acepta el filtro por año (`(year contains (2024~~2024))`). */
   soportaAnio: boolean
 }
 
-/** La consulta del motor: texto sin tildes y, si el portal lo acepta, el año como clausulado Lucene. */
 function construirConsulta(texto: string | undefined, anio: string | undefined, soportaAnio: boolean): string {
   const partes: string[] = []
   const t = texto ? sinTildes(limpiarTermino(texto)).trim() : ''
@@ -54,7 +43,6 @@ function construirConsulta(texto: string | undefined, anio: string | undefined, 
   return partes.join(' AND ')
 }
 
-/** Monta el adaptador completo para un normograma de Avance Jurídico. */
 export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
   const buscar = async (opts: OpcionesSectorial): Promise<ResultadoSectorial> => {
     const consulta = construirConsulta(opts.texto, opts.anio, cfg.soportaAnio)
@@ -85,10 +73,7 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
       url: h.link ? new URL(h.link, cfg.docsBase).toString() : url,
     }))
 
-    // El normograma mezcla la compilación completa del sector (leyes, decretos
-    // de otros ministerios, sentencias); con solo_entidad se recorta a los tipos
-    // propios. Se filtra la lista ENTERA antes de paginar: filtrar la página la
-    // dejaba corta y el total habría dicho el tamaño de la página.
+    // Se filtra la lista entera antes de paginar para que el total refleje solo_entidad.
     const filtrados = opts.solo_entidad === true ? filtrarSoloEntidad(todos, cfg.tiposDocumento) : todos
     const nota =
       opts.solo_entidad === true

@@ -26,8 +26,7 @@ export async function buscar(
   const url = enlaceBusqueda(q, n - 1, exacto)
   const r = await pedir(url, 120_000)
 
-  // Un 500 de SAMAI es su backend agotando el tiempo ("The wait operation timed out"), no un
-  // cambio de marcado: culpar a la estructura del portal manda a actualizar la extensión en vano.
+  // SAMAI da 500 al agotar timeout, no por cambio de marcado.
   if (r.status >= 500) {
     throw new Error(
       `SAMAI no respondió a tiempo (error ${r.status}): su buscador agota el tiempo con consultas amplias. ` +
@@ -38,8 +37,7 @@ export async function buscar(
 
   const res = parsear(r.cuerpo, Math.min(Math.max(limite, 1), 10), url)
 
-  // Un 200 no prueba nada, así que el canario mira el contenido. Con armazón y sin filas es cero
-  // resultados (medido con «qwertyzzz»: 200, sin rótulo, con `ResultadoBusqueda1`).
+  // Medido («qwertyzzz»): 200 con ResultadoBusqueda1 y sin rótulo es 0 resultados; sin armazón es fallo.
   if (res.paginas < 0) {
     if (/ResultadoBusqueda1/.test(r.cuerpo) && !new RegExp(`${RAIZ}HypRadicado_\\d+"`).test(r.cuerpo)) res.paginas = 0
     else {
@@ -56,8 +54,7 @@ export async function buscar(
     )
   }
 
-  // Escalera de precisión: la frase exacta primero y, solo si no devuelve nada, OR diciendo que se
-  // amplió. Sin esto, "no existe esa frase" se lee como "no hay nada sobre esto", y la segunda es falsa.
+  // Frase exacta primero y OR si no devuelve nada.
   if (!res.items.length && exacto && q.trim().split(/\s+/).length > 1) {
     const urlOr = enlaceBusqueda(q, n - 1, false)
     const r2 = await pedir(urlOr, 120_000)
@@ -85,8 +82,7 @@ export async function buscar(
     }
   }
 
-  // SAMAI une los términos con OR, así que exigir TODOS es un filtro local sobre el texto publicado.
-  // En el modo ampliado (OR) no se exigen todos: la ampliación ya es el aviso.
+  // SAMAI une con OR; en modo exacto se exige todo localmente.
   const { items, exigidos, omitidos } = exacto
     ? contienenTodas(res.items, q)
     : { items: res.items, exigidos: [] as string[], omitidos: 0 }
@@ -102,11 +98,7 @@ export async function buscar(
   return { ...res, items, pagina: n, url, ...(nota ? { nota } : {}), omitidos }
 }
 
-/**
- * `buscar` no sirve aquí: su canario exige `PaginaActualLabel`, que medido el 2026-09-28 no aparece en una consulta
- * por radicado. Este mira el armazón y las filas. SAMAI tokeniza, así que se filtra por identidad; un vacío con
- * armazón no es un fallo: solo titula una parte de los procesos.
- */
+// Medido el 2026-09-28: por radicado no aparece PaginaActualLabel; se valida armazón y filas.
 export async function porRadicado(formateado: string): Promise<{ items: Providencia[]; url: string }> {
   // Una sola página y CON guiones, que es como SAMAI lo indexa: el radicado es una frase, no una consulta.
   const url = enlaceBusqueda(formateado, 0, true)

@@ -1,13 +1,8 @@
-// Tres fallos seguidos (red o 5xx) degradan el host 60 s: las llamadas de ese tramo
-// ni tocan la red. Uno que no acepta la conexión no va a aceptar la siguiente y
-// abre a la primera; uno que responde mal puede ser un tropiezo y necesita tres.
+// Fallo de conexión abre a la primera; 5xx abre tras 3 fallos seguidos (60 s).
 const DEGRADADO_MS = 60_000
 const UMBRAL_FALLOS = 3
-// Un portal sin conexión sigue así minutos, no segundos: el veredicto se guarda en
-// disco para que un proceso nuevo no vuelva a esperar el plazo entero.
 const SIN_CONEXION_MS = 5 * 60_000
 
-/** Dónde sobrevive el veredicto «sin conexión» entre procesos. */
 export type Memoria = {
   readonly leer: () => ReadonlyMap<string, { readonly hasta: number; readonly causa: string }>
   readonly guardar: (vigentes: ReadonlyMap<string, { readonly hasta: number; readonly causa: string }>) => void
@@ -89,8 +84,6 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
 
 export type Disyuntor = ReturnType<typeof crearDisyuntor>
 
-// Distingue la pausa recién armada de la que sigue en curso, y no promete un
-// reintento que nadie hace: pasada la pausa vuelve la siguiente llamada.
 export function errorDegradado(host: string, { reintentaEnMs, causa, recien }: Extract<EstadoHost, { degradado: true }>): Error {
   const quedan = Math.max(1, Math.round(reintentaEnMs / 1000))
   if (recien) {

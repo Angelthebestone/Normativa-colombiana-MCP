@@ -34,7 +34,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     url: string,
     timeout = 60_000,
     accept = 'text/html,*/*',
-    /** Hoy solo la `api-key` que exige el buscador de SUIN. */
     extra: Record<string, string> = {},
     cuerpo?: string,
     opciones: OpcionesPedir = {},
@@ -43,7 +42,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     const esGet = cuerpo === undefined
     anotarUrl(url)
 
-    // La copia se mira antes que el breaker: si está fresca, no hay que hablar con nadie.
     const clave = esGet ? url : `${url} ${cuerpo}`
     const copia = obtenerCopia(clave)
     const desdeCopia = (c: Copia, degradada: boolean, revalidada: boolean): Respuesta => {
@@ -65,11 +63,9 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
     if (copia && Date.now() < copia.vence) return desdeCopia(copia, false, false)
 
-    // Degradar es opt-in: quien sirve la copia es quien tiene que rotularla.
     const degradarO = (): Respuesta | null =>
       copia && opciones.degradarDesdeCopia ? desdeCopia(copia, true, false) : null
 
-    // Las excepciones del breaker no entran al circuito de reintento por 429/503.
     const est = estadoDe(host)
     if (est.degradado) {
       const d = degradarO()
@@ -91,8 +87,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
       throw e
     }
 
-    // 304: la copia sigue vigente, comprobado. Se le pone la fecha de hoy, que es
-    // la que lee el usuario; el cuerpo no cambia.
+    // 304: la copia sigue vigente; se actualiza la fecha para quien la lee.
     if (r.status === 304 && copia) {
       restablecer(host)
       anotarRed(0)
@@ -109,8 +104,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     }
 
     const texto = decodificar(r.datos, r.contentType)
-    // Un portal que se apunta a sí mismo (el 301 de SUIN) o sirve su página de
-    // mantenimiento no responde aunque el código no lo diga: cuenta como un 5xx.
+    // Bucle 301 (SUIN) o página de mantenimiento cuenta como 5xx.
     const diag = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
     if (r.status >= 500 || diag.roto) {
       anotarFallo(host, { tipo: 'respuesta_mala', causa: r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal') })
@@ -126,7 +120,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     anotarRed(r.datos.length)
     const resp: Respuesta = { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
 
-    // Solo documentos: congelar una búsqueda escondería lo publicado después.
     const politica = politicaDeCopia(url, esGet ? 'GET' : 'POST', r.contentType)
     if (politica !== 'ninguna' && r.status === 200) {
       const fecha = Date.now()
@@ -137,9 +130,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     return resp
   }
 
-  // Fusión de peticiones idénticas en vuelo. Medido contra un servidor local: dos
-  // GET simultáneos a la misma URL = 2 golpes; con la fusión, 1. La clave es la
-  // llamada entera (timeout y opciones incluidos) y los POST no se fusionan.
+  // Fusión de GET idénticos en vuelo (POST no se fusionan).
   const enVuelo = new Map<string, Promise<Respuesta>>()
 
   function pedir(
@@ -161,8 +152,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
   async function pedirJson<T>(url: string, cuerpo: unknown, timeout = 40_000): Promise<T> {
     const r = await pedir(url, timeout, 'application/json', {}, JSON.stringify(cuerpo))
-    // La Corte Suprema responde 200 con una página de mantenimiento: se valida el
-    // JSON, no el código HTTP.
+    // Corte Suprema responde 200 con página de mantenimiento: se valida el JSON.
     try {
       return JSON.parse(r.cuerpo) as T
     } catch {

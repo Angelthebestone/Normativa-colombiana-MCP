@@ -41,8 +41,7 @@ type Crudo = {
 
 export const urlDocumento = (link: string): string => `${DOCS}/${link.replace(/^\/+/, '')}`
 
-// El buscador siempre devuelve todo (~3 MB, ~20 s; probados max/top/limite/rows/pagina/start) y no admite tope.
-// TTL 30 min para no congelar normas nuevas; si la red cae al refrescar, sirve la caché obsoleta rotulada.
+// Buscador siempre devuelve todo (~3 MB, ~20 s; max/top/limite/rows/pagina/start no limitan).
 const TTL_CACHE = 30 * 60 * 1000
 type Entrada = { valor: DocDian[]; expira: number }
 const cache = new Map<string, Entrada>()

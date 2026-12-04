@@ -1,8 +1,4 @@
-/**
- * Un encabezado ocupa su propio renglón y va en mayúsculas: sin eso, prosa como «Decisión frente a la cual
- * presentó recurso…» pasaba por encabezado de la decisión. La Suprema escribe además «RESUELVE:» y «ANTECEDENTES
- * RELEVANTES» (medido el 2026-09-24 sobre doce providencias), y los encabezados de voto se parten por renglones.
- */
+// Medido el 2026-09-24 (12 providencias): encabezados a renglón propio en mayúsculas; la Suprema usa RESUELVE: y ANTECEDENTES RELEVANTES.
 export const SECCIONES = {
   antecedentes: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}(?=\n)/,
   consideraciones: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?CONSIDERACIONES[^\n]{0,40}(?=\n)/,
@@ -13,13 +9,10 @@ export const SECCIONES = {
 
 type NombreSeccion = keyof typeof SECCIONES
 
-/** Publica el enum de `leer_providencia`: una sola lista, no dos copias. */
 export const CLAVES_TRAMO = ['encabezado', 'antecedentes', 'consideraciones', 'decision', 'salvamentos', 'aclaraciones', 'notas'] as const
 
 export type ClaveTramo = (typeof CLAVES_TRAMO)[number]
 
-/** Rótulo visible: "de la mayoría" y no a secas, para que se note de quién es lo que se lee. */
-// Los dos `satisfies` exigen rótulo por clave y que toda sección con encabezado esté arriba.
 export const ROTULO_SECCION = {
   encabezado: 'encabezado de la relatoría (tema y síntesis)',
   antecedentes: 'antecedentes',
@@ -30,7 +23,6 @@ export const ROTULO_SECCION = {
   notas: 'notas al pie',
 } as const satisfies Record<ClaveTramo, string> & Record<NombreSeccion, string>
 
-/** Precede al primer encabezado; en la Suprema y el Consejo no hay relatoría, solo partes y proceso. */
 export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
 export type Tramo = { clave: ClaveTramo; etiqueta: string; quien: string; desde: number; hasta: number }
@@ -38,7 +30,6 @@ export type Tramo = { clave: ClaveTramo; etiqueta: string; quien: string; desde:
 const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*(?:\s+(?:Y|E)\s+[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*)*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
 
-/** Degrada a cadena vacía a propósito: el nombre es precisión añadida, no el requisito. */
 function firmanteDelVoto(texto: string, desde: number): string {
   const cola = texto.slice(desde, desde + 400)
   const m = cola.match(/\b(?:DE\s+LA[S]?\s+MAGISTRAD[AO][S]?|DE\s+LOS\s+MAGISTRADOS|DEL\s+MAGISTRAD[AO])\b/i)
@@ -53,7 +44,6 @@ function firmanteDelVoto(texto: string, desde: number): string {
       if (lineas.length && !/\s(?:Y|E)$/i.test(lineas.at(-1)!)) break
       continue
     }
-    // El primer renglón con minúscula ya es otra cosa (tema de la relatoría o prosa).
     if (/[a-záéíóúñü]/.test(linea)) break
     lineas.push(linea)
   }
@@ -61,7 +51,6 @@ function firmanteDelVoto(texto: string, desde: number): string {
   return nombre.length >= 6 && nombre.length <= 90 && NOMBRE_FIRMANTE.test(nombre) ? nombre : ''
 }
 
-/** Forma de la Suprema: versal y "Magistrado" debajo; sin este último, el versal puede ser una parte. */
 function firmanteBajoElEncabezado(cola: string): string {
   const renglones = cola
     .split('\n')
@@ -73,7 +62,6 @@ function firmanteBajoElEncabezado(cola: string): string {
     : ''
 }
 
-/** Último "[1]" a renglón propio del 40 % final y solo con cinco llamadas detrás: sin ambas, se lleva media providencia. */
 function inicioDeNotas(texto: string): number | null {
   const marcas = [...texto.matchAll(/\n\[1\][ \n]/g)].map((m) => m.index).filter((i) => i > texto.length * 0.6)
   if (!marcas.length) return null
@@ -82,7 +70,6 @@ function inicioDeNotas(texto: string): number | null {
   return siguientes >= 5 ? p : null
 }
 
-/** Tramos en orden y sin huecos: cada carácter del documento cae en exactamente uno. */
 export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCION.encabezado): Tramo[] {
   const marcas: { clave: NombreSeccion; desde: number }[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
@@ -126,7 +113,6 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   return tramos
 }
 
-/** "Dame las aclaraciones" quiere decir todas: cada voto se concatena bajo su rótulo. */
 export function seccion(texto: string, cual: ClaveTramo, encabezado?: string): string | null {
   const partes = mapaDeSecciones(texto, encabezado).filter((t) => t.clave === cual)
   if (!partes.length) return null

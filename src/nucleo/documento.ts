@@ -1,13 +1,8 @@
 import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from './parse/articulos.ts'
 import { sinTildes } from './parse/texto.ts'
 
-/** Unidad mínima de lectura: un artículo entero o, si la norma no tiene artículos, un párrafo. */
 export type Bloque = { readonly rotulo: string; readonly texto: string }
 
-/**
- * Una norma partida para leerla en el orden útil: de qué trata, luego el articulado. Los considerandos van
- * aparte porque son la parte larga que nadie pide primero (CREG 174 de 2021: 40.000 caracteres antes del art. 1).
- */
 export type Documento = {
   readonly epigrafe: string
   readonly considerandos: string
@@ -26,11 +21,10 @@ const RE_ENCABEZADO = new RegExp(
   String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO|Art[ií]culo)[ \t]*(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
-// Sin cortar en los anexos, el último artículo se los lleva (Resolución CREG 174 de 2021: 61.000 caracteres).
+// Sin cortar en anexos, el último artículo se los lleva (CREG 174/2021: 61.000 chars).
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|consideraciones|que,? ?\n|el congreso de colombia|decreta|resuelve)/i
 
-/** "695.R" → "695": la inicial del título va pegada al número. */
 const numeroLimpio = (n: string): string =>
   n
     .replace(':', '.')
@@ -38,10 +32,6 @@ const numeroLimpio = (n: string): string =>
     .replace(/\.$/, '')
     .replace(/^0+(?=\d)/, '')
 
-/**
- * Posiciones donde empieza un artículo propio. Un encabezado que una ley modificatoria transcribe («…quedará
- * así: Artículo 217.») no abre artículo: es parte del que lo anuncia. O(n): un solo recorrido.
- */
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
   let anunciados = new Set<string>()
@@ -83,7 +73,6 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
 }
 
-/** Parte el texto plano de una norma. Sin artículos reconocibles, el cuerpo va por párrafos. */
 export function segmentar(texto: string): Documento {
   const inicios = partes(texto)
   if (!inicios.length) {
@@ -97,10 +86,6 @@ export function segmentar(texto: string): Documento {
   return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
 }
 
-/**
- * Bloques enteros desde `desde` hasta `limite` caracteres. El último entra completo aunque pase el límite:
- * un artículo a medias se lee como si dijera algo que no dice.
- */
 export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
   const elegidos: B[] = []
   let usados = 0
@@ -124,7 +109,6 @@ export function buscarBloques<B extends Bloque>(bloques: ReadonlyArray<B>, termi
   })
 }
 
-/** Las normas antiguas escriben «ARTÍCULO 2o.»; el rótulo exacto manda, porque conviven con un «2.» distinto. */
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
   const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
   return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
