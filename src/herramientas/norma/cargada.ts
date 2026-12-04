@@ -6,6 +6,7 @@ import { refATexto, type Hallazgo, type Identidad, type Ref } from '../../nucleo
 import { segmentar, type Documento } from '../../nucleo/norma/documento.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
 import { esNumeracionNacional, identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
+import { aplanar } from '../../nucleo/parse/texto.ts'
 
 export type Cargada = {
   readonly lectura: Lectura
@@ -35,12 +36,16 @@ async function vigenciaSuin(i: Identidad): Promise<string> {
 const tieneFichaSuin = (ref: Ref, i: Identidad | undefined): i is Identidad =>
   ref.fuente === 'gestor' && i !== undefined && esNumeracionNacional(i.tipo) && !i.tipo.startsWith('constitucion')
 
+// Medido el 2026-12-04: `titulo` y `url` son SlicedString de la página; así retienen su HTML (~2,3 MB).
+const aplanarLectura = (l: Lectura): Lectura => ({ ...l, titulo: aplanar(l.titulo), url: aplanar(l.url) })
+
 // Con la identidad del buscador, la ficha de SUIN sale a la vez que el texto: son dominios distintos y el ritmo es por dominio.
 async function descargar(ref: Ref, pista: Identidad | undefined): Promise<Cargada> {
-  const [{ lectura, fuente }, adelantada] = await Promise.all([
+  const [{ lectura: leida, fuente }, adelantada] = await Promise.all([
     leerRef(ref),
     tieneFichaSuin(ref, pista) ? vigenciaSuin(pista) : undefined,
   ])
+  const lectura = aplanarLectura(leida)
   const identidad = identidadDeTitulo(lectura.titulo)
   const vigencia = adelantada ?? (tieneFichaSuin(ref, identidad) ? await vigenciaSuin(identidad) : undefined)
   return {
@@ -55,5 +60,6 @@ async function descargar(ref: Ref, pista: Identidad | undefined): Promise<Cargad
 export async function cargarNorma(ref: Ref, hallazgo: Hallazgo | undefined): Promise<Cargada> {
   const clave = refATexto(ref)
   const previa = guardadas.get(clave) ?? (await descargar(ref, hallazgo?.identidad))
-  return conservar(guardadas, clave, { ...previa, estado: hallazgo?.estado ?? previa.estado }, MAXIMO)
+  const estado = hallazgo?.estado === undefined ? previa.estado : aplanar(hallazgo.estado)
+  return conservar(guardadas, clave, { ...previa, estado }, MAXIMO)
 }
