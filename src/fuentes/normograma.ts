@@ -12,7 +12,6 @@ export type DocDian = {
   tipo: string
   anio: string
   numero: string
-  extracto: string
   link: string
   url: string
 }
@@ -102,7 +101,6 @@ export async function buscar(
     tipo: limpio(d.tipo),
     anio: limpio(d.year),
     numero: limpio(d.numero),
-    extracto: limpio(d.texto),
     link: d.link ?? '',
     url: urlDocumento(d.link ?? ''),
   }))

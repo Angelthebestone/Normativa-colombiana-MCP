@@ -12,7 +12,6 @@ type DocumentoUpme = {
   anio: string
   tipo: string
   epigrafe: string
-  publicado: string
   url: string
 }
 
@@ -49,7 +48,6 @@ function parsearPortal(html: string): DocumentoUpme[] {
       numero: m?.[2] ?? '',
       anio: m?.[3] ?? '',
       epigrafe,
-      publicado: colapsarEspacios($t.find('.bj-badge-fecha').first().text()).slice(0, 10),
       url: $t.find('.bj-btn-consultar').first().attr('href') ?? '',
     })
   })
@@ -66,7 +64,7 @@ export async function buscar(
     pedirPortal?: (url: string) => Promise<{ status: number; cuerpo: string }>
     pedirRest?: (url: string) => Promise<Pick<Respuesta, 'status' | 'cuerpo' | 'cabeceras'>>
   } = {},
-): Promise<{ total: number; paginas: number; items: DocumentoUpme[]; procedencia?: 'rest' | 'portal' }> {
+): Promise<{ total: number; paginas: number; items: DocumentoUpme[] }> {
   const p = new URLSearchParams({
     per_page: String(Math.min(Math.max(opts.limite ?? 10, 1), 50)),
     page: String(Math.max(1, Math.trunc(opts.pagina ?? 1))),
@@ -96,7 +94,6 @@ export async function buscar(
       numero: m?.[2] ?? '',
       anio: m?.[3] ?? '',
       epigrafe: limpiar(c.excerpt?.rendered ?? ''),
-      publicado: (c.date ?? '').slice(0, 10),
       url: c.link ?? '',
     }
   })
@@ -108,9 +105,9 @@ export async function buscar(
       : await pedir(`https://www.upme.gov.co/nosotros/biblioteca-juridica/biblioteca-juridica/?q=${q}`, 40_000)
     if (rp.status === 200) {
       const delPortal = parsearPortal(rp.cuerpo)
-      if (delPortal.length) return { total: delPortal.length, paginas: 1, items: delPortal, procedencia: 'portal' }
+      if (delPortal.length) return { total: delPortal.length, paginas: 1, items: delPortal }
     }
-    return { total: 0, paginas: 0, items: [], procedencia: 'portal' }
+    return { total: 0, paginas: 0, items: [] }
   }
 
   return {

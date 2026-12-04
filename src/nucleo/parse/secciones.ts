@@ -25,7 +25,7 @@ export const ROTULO_SECCION = {
 
 export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
-export type Tramo = { clave: ClaveTramo; etiqueta: string; quien: string; desde: number; hasta: number }
+export type Tramo = { clave: ClaveTramo; etiqueta: string; desde: number; hasta: number }
 
 const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*(?:\s+(?:Y|E)\s+[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*)*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
@@ -87,7 +87,6 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
     const quien = repetible ? firmanteDelVoto(texto, marca.desde) : ''
     tramos.push({
       clave: marca.clave,
-      quien,
       etiqueta: quien ? `${ROTULO_SECCION[marca.clave]} — ${quien}` : ROTULO_SECCION[marca.clave],
       desde: marca.desde,
       hasta: texto.length,
@@ -95,17 +94,17 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   }
 
   if (!tramos.length) {
-    return [{ clave: 'encabezado', etiqueta: encabezado, quien: '', desde: 0, hasta: texto.length }]
+    return [{ clave: 'encabezado', etiqueta: encabezado, desde: 0, hasta: texto.length }]
   }
   if (tramos[0]!.desde > 0) {
-    tramos.unshift({ clave: 'encabezado', etiqueta: encabezado, quien: '', desde: 0, hasta: tramos[0]!.desde })
+    tramos.unshift({ clave: 'encabezado', etiqueta: encabezado, desde: 0, hasta: tramos[0]!.desde })
   }
 
   const notas = inicioDeNotas(texto)
   if (notas !== null) {
     while (tramos.length > 1 && tramos.at(-1)!.desde >= notas) tramos.pop()
     if (notas > tramos.at(-1)!.desde) {
-      tramos.push({ clave: 'notas', etiqueta: ROTULO_SECCION.notas, quien: '', desde: notas, hasta: texto.length })
+      tramos.push({ clave: 'notas', etiqueta: ROTULO_SECCION.notas, desde: notas, hasta: texto.length })
     }
   }
 
