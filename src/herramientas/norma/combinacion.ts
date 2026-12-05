@@ -107,19 +107,21 @@ function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
         `${FORMA_LECTURA}; para buscar por texto libre dentro de ese tema, palabras="${tema}".`,
     )
   }
+  // ANLA va antes del rechazo de los parámetros de lectura: su `desde` no avanza el texto de una norma,
+  // es el salto de página de Eureka.
+  if (r.institucion !== undefined && institucionDe(r.institucion)?.id === 'anla') {
+    const clave = temaAnlaDe(tema)
+    if (clave) return pedidoDeTemaAnla(r, tema, clave)
+    return {
+      clase: 'lista',
+      consulta: { ...consultaDe(r), palabras: tema },
+      limite: r.limite,
+      avisos: [avisoSinSeccionAnla(r, tema)],
+    }
+  }
   const paraLeer = pedidosDeLectura(r)
   if (paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
   if (r.institucion !== undefined) {
-    if (institucionDe(r.institucion)?.id === 'anla') {
-      const clave = temaAnlaDe(tema)
-      if (clave) return pedidoDeTemaAnla(r, tema, clave)
-      return {
-        clase: 'lista',
-        consulta: { ...consultaDe(r), palabras: tema },
-        limite: r.limite,
-        avisos: [avisoSinSeccionAnla(r, tema)],
-      }
-    }
     return {
       clase: 'lista',
       consulta: { ...consultaDe(r), palabras: tema },
