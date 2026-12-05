@@ -1,9 +1,23 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const SERVIDOR = fileURLToPath(new URL('../server/index.js', import.meta.url))
 
-type Respuesta = { result?: { content?: Array<{ text?: string }>; isError?: boolean }; error?: unknown; id?: number }
+type Bloque = { type?: string; text?: string; data?: string; mimeType?: string }
+type Respuesta = { result?: { content?: Bloque[]; isError?: boolean }; error?: unknown; id?: number }
+
+/**
+ * Una imagen de la respuesta se compara por lo que se puede afirmar de ella sin
+ * guardarla: el tipo, los bytes y su sha256. Los PNG del lector son deterministas
+ * (medido el 2026-12-04: el mismo PDF da el mismo sha256), así que una diferencia
+ * de píxeles rompe la prueba.
+ */
+export function serializarImagen(bloque: Bloque): string {
+  const datos = Buffer.from(bloque.data ?? '', 'base64')
+  const sha = createHash('sha256').update(datos).digest('hex')
+  return `[imagen ${bloque.mimeType ?? '?'} ${datos.length} B sha256:${sha}]`
+}
 
 /** Cliente JSON-RPC por stdio contra el bundle real: lo mismo que ve Claude Desktop. */
 export class Cliente {
@@ -50,7 +64,7 @@ export class Cliente {
   async herramienta(name: string, args: Record<string, unknown>): Promise<string> {
     const r = await this.peticion('tools/call', { name, arguments: args })
     if (r.error) return `ERROR JSON-RPC ${JSON.stringify(r.error)}`
-    const texto = r.result?.content?.map((c) => c.text ?? '').join('\n') ?? ''
+    const texto = r.result?.content?.map((c) => (c.type === 'image' ? serializarImagen(c) : (c.text ?? ''))).join('\n') ?? ''
     return r.result?.isError ? `isError\n${texto}` : texto
   }
 
