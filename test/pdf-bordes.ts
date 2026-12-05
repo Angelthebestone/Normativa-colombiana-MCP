@@ -194,10 +194,10 @@ test('los filtros cortan la bomba de descompresión antes de agotar la memoria',
   assert.deepEqual([...blanco.datos], [0xff, 0xff, 0xff])
 })
 
-test('CCITT corta la línea que oscila sin avanzar', () => {
+test('CCITT corta la línea que retrocede', () => {
   // Fila 1 deja cambios en 8, 12, 14 y 100. En la fila 2, V(+3) llega a 11 y el
-  // ciclo 11 → 9 → 11 (dos V(-3)) reinicia `pegados` sin progresar: sin el tope
-  // de cambios, la fila consume todos los bits del flujo antes de rendirse.
+  // ciclo 11 → 9 → 11 (dos V(−3)) reinicia `pegados` sin progresar: el retroceso
+  // delata el flujo dañado antes de que la fila consuma el resto de los bits.
   const bits: number[] = []
   const poner = (codigo: string): void => {
     for (const b of codigo) bits.push(Number(b))
@@ -213,6 +213,35 @@ test('CCITT corta la línea que oscila sin avanzar', () => {
   })
   fallaPdf(
     () => decodificarCcitt(datos, { k: -1, columnas: 100, filas: 2, negroEs1: false, alinearBytes: false }),
-    /cambia más veces que píxeles/,
+    /retrocede/,
+  )
+})
+
+test('CCITT corta la fila que dejó la referencia desordenada', () => {
+  // Una fila con V(−3) corruptos deja la referencia en 8, 12, 11 y 9 en vez de
+  // ordenada. La siguiente `pasar` (0001) salta de 10 a 9 y vuelve a 11 sin
+  // empujar un cambio, así que ni `pegados` ni el tope de cambios la frenaban: la
+  // fila recorría el flujo entero. Ahora el retroceso de a0 la corta.
+  const bits: number[] = []
+  const poner = (codigo: string): void => {
+    for (const b of codigo) bits.push(Number(b))
+  }
+  poner('001'); poner('10011'); poner('011')
+  poner('001'); poner('0111'); poner('0000110111')
+  poner('001'); poner('11011'); poner('0000011'); poner('0000110111')
+  poner('1')
+  poner('1')
+  poner('0000010')
+  poner('0000010')
+  poner('001'); poner('010011'); poner('1011100'); poner('00110101')
+  poner('000011')
+  for (let i = 0; i < 50; i++) { poner('0001'); poner('0001') }
+  const datos = new Uint8Array(Math.ceil(bits.length / 8))
+  bits.forEach((b, i) => {
+    datos[i >> 3] = (datos[i >> 3] ?? 0) | (b << (7 - (i & 7)))
+  })
+  fallaPdf(
+    () => decodificarCcitt(datos, { k: -1, columnas: 100, filas: 3, negroEs1: false, alinearBytes: false }),
+    /retrocede/,
   )
 })

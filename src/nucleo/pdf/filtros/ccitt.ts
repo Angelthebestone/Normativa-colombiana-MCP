@@ -152,6 +152,10 @@ function linea2D(bits: Bits, referencia: ReadonlyArray<number>, columnas: number
     const desde = a0 < 0 ? 0 : a0
     if (modo.tipo === 'pasar') {
       const b2 = referencia[indice + 1] ?? columnas
+      // La T.6 solo avanza: una `pasar` que deja a0 detrás de donde estaba es un flujo dañado, y además
+      // desordenaría la referencia de la fila siguiente, que se busca por bisección. Con a0 no decreciente,
+      // cada fila termina: o avanza (≤ columnas) o suma a `pegados` (≤ 8).
+      if (b2 < a0) throw new PdfIlegibleError('CCITTFaxDecode: la línea retrocede (flujo dañado)')
       if (b2 <= a0) pegados++
       else pegados = 0
       a0 = b2
@@ -164,6 +168,7 @@ function linea2D(bits: Bits, referencia: ReadonlyArray<number>, columnas: number
       a0 = a2
     } else {
       const a1 = Math.min(Math.max(b1 + modo.d, 0), columnas)
+      if (a1 < a0) throw new PdfIlegibleError('CCITTFaxDecode: la línea retrocede (flujo dañado)')
       cambios.push(a1)
       if (a1 <= a0) pegados++
       else pegados = 0
