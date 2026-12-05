@@ -37,16 +37,11 @@ export type Adaptador = {
   dominiosDocumento: readonly string[]
   lectura: ModoLectura
   tiposDocumento: string[]
-  soportaTexto: boolean
-  soportaVigencia: boolean
   advertencia: string
   buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial>
 }
 
-export type Metadatos = Omit<
-  Adaptador,
-  'dominioPermitido' | 'dominiosDocumento' | 'lectura' | 'soportaTexto' | 'soportaVigencia' | 'buscar'
-> & {
+export type Metadatos = Omit<Adaptador, 'dominioPermitido' | 'dominiosDocumento' | 'lectura' | 'buscar'> & {
   readonly dominiosDocumento?: readonly string[]
   readonly lectura?: ModoLectura
 }
@@ -58,8 +53,6 @@ export const regulador = (f: Metadatos & { readonly buscar: Adaptador['buscar'] 
     dominioPermitido: origen,
     dominiosDocumento: f.dominiosDocumento?.length ? f.dominiosDocumento : [origen],
     lectura: f.lectura ?? { modo: 'enlace' },
-    soportaTexto: false,
-    soportaVigencia: false,
   }
 }
 

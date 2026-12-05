@@ -75,8 +75,6 @@ const METADATOS = [
   'portal',
   'dominioPermitido',
   'tiposDocumento',
-  'soportaTexto',
-  'soportaVigencia',
   'advertencia',
 ] as const
 
