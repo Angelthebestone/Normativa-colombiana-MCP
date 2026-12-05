@@ -35,7 +35,7 @@
           },
           "tema": {
             "type": "string",
-            "description": "Lista lo que el Gestor Normativo clasifica en un tema o subtema oficial: \"teletrabajo\", \"prima de servicios\". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista"
+            "description": "Lista normas y conceptos de Función Pública que el Gestor Normativo clasifica en un tema o subtema oficial: \"teletrabajo\", \"prima de servicios\". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista"
           },
           "articulos": {
             "type": "array",

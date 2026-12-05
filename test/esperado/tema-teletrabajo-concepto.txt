@@ -1,0 +1,35 @@
+Lista de normas.
+El Gestor clasifica 9 normas y 44 conceptos en 8 temas y subtemas para «teletrabajo».
+La misma consulta clasifica además 4 providencias; para leerlas usa la herramienta jurisprudencia con tema.
+Se filtró en local por tipo «concepto»: quedan 1 norma y 44 conceptos.
+Se muestran 6 de 45: sube limite para ver los 39 restantes.
+
+Normas
+
+MODALIDADES DE TRABAJO › Teletrabajo
+- Concepto Marco 11 de 2024 Departamento Administrativo de la Función Pública
+  ref: gestor:240016
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=240016
+
+Conceptos (5 de 44)
+
+EMPLEO › Teletrabajo
+- Concepto 313421 de 2024 Departamento Administrativo de la Función Pública
+  ref: gestor:268037
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=268037
+- Concepto 061111 de 2024 Departamento Administrativo de la Función Pública
+  ref: gestor:242676
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=242676
+- Concepto 595041 de 2023 Departamento Administrativo de la Función Pública
+  ref: gestor:240698
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=240698
+- Concepto 582671 de 2023 Departamento Administrativo de la Función Pública
+  ref: gestor:240596
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=240596
+
+EMPLEO PÚBLICO › Teletrabajo
+- Concepto 602731 de 2025 Departamento Administrativo de la Función Pública
+  ref: gestor:278416
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=278416
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

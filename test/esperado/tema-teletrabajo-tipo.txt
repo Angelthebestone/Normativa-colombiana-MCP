@@ -1,8 +1,10 @@
 Lista de normas.
-El Gestor clasifica 9 normas en 4 temas y subtemas para «teletrabajo».
-La misma consulta clasifica además 4 providencias y 44 conceptos; aquí solo se listan las normas.
-Se filtró en local por tipo «ley»: quedan 3.
-Se muestran las 3.
+El Gestor clasifica 9 normas y 44 conceptos en 8 temas y subtemas para «teletrabajo».
+La misma consulta clasifica además 4 providencias; para leerlas usa la herramienta jurisprudencia con tema.
+Se filtró en local por tipo «ley»: quedan 3 normas y 0 conceptos.
+Se muestran los 3.
+
+Normas
 
 PROVISIóN - ENCARGO › Teletrabajo
 - Ley 2191 de 2022 Nivel Nacional

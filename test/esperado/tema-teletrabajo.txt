@@ -1,7 +1,9 @@
 Lista de normas.
-El Gestor clasifica 9 normas en 4 temas y subtemas para «teletrabajo».
-La misma consulta clasifica además 4 providencias y 44 conceptos; aquí solo se listan las normas.
-Se muestran 5 de 9: sube limite para ver las 4 restantes.
+El Gestor clasifica 9 normas y 44 conceptos en 8 temas y subtemas para «teletrabajo».
+La misma consulta clasifica además 4 providencias; para leerlas usa la herramienta jurisprudencia con tema.
+Se muestran 5 de 53: sube limite para ver los 48 restantes.
+
+Normas (5 de 9)
 
 HORARIOS FLEXIBLES › Lineamientos Para Implementación de los Horarios Flexibles, el Teletrabajo y demás Estrategias con Énfasis en el Enfoque de Género y la Corresponsabilidad del Cuidado.
 - Circular Externa 007 de 2023 Departamento Administrativo de la Función Pública
@@ -23,5 +25,9 @@ PROVISIóN - ENCARGO › Teletrabajo
 - Decreto 1083 de 2015 Sector de Función Pública
   ref: gestor:62866
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=62866
+
+Conceptos (0 de 44)
+
+Ninguno entra en el límite; sube limite para verlos.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

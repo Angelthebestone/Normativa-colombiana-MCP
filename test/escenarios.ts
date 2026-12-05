@@ -18,6 +18,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'teletrabajo', herramienta: 'norma', argumentos: { palabras: 'teletrabajo' } },
   { nombre: 'tema-teletrabajo', herramienta: 'norma', argumentos: { tema: 'teletrabajo', limite: 5 } },
   { nombre: 'tema-teletrabajo-tipo', herramienta: 'norma', argumentos: { tema: 'teletrabajo', tipo: 'ley', limite: 5 } },
+  { nombre: 'tema-teletrabajo-concepto', herramienta: 'norma', argumentos: { tema: 'teletrabajo', tipo: 'concepto', limite: 6 } },
   { nombre: 'tema-con-institucion', herramienta: 'norma', argumentos: { tema: 'teletrabajo', institucion: 'mintrabajo' } },
   { nombre: 'tema-sin-resultados', herramienta: 'norma', argumentos: { tema: 'qwertyzzz' } },
   { nombre: 'mintrabajo-teletrabajo', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', palabras: 'teletrabajo' } },
