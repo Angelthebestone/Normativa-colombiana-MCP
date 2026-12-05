@@ -30,6 +30,11 @@ export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T,
   return valor
 }
 
+// Medido el 2026-12-05: la mayor búsqueda del Gestor guardada en las grabaciones ocupa 11,7 KB (32
+// resultados); 128 entradas acotan la memoria a unos pocos MB y cubren una sesión larga.
+const MAXIMO_ENTRADAS = 128
+const TOPE: Tope<Entrada> = { entradas: MAXIMO_ENTRADAS }
+
 export function crearMemoria() {
   const entradas = new Map<string, Entrada>()
 
@@ -40,11 +45,13 @@ export function crearMemoria() {
       entradas.delete(clave)
       return null
     }
-    return e.valor
+    return conservar(entradas, clave, e, TOPE).valor
   }
 
   function poner(clave: string, valor: unknown, ttlMs: number): void {
-    entradas.set(clave, { valor, vence: Date.now() + ttlMs })
+    const ahora = Date.now()
+    for (const [k, e] of entradas) if (ahora > e.vence) entradas.delete(k)
+    conservar(entradas, clave, { valor, vence: ahora + ttlMs }, TOPE)
   }
 
   return { obtener, poner }
