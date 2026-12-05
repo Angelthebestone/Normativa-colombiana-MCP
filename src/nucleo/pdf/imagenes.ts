@@ -53,6 +53,13 @@ function cajaImagen(ctm: Matriz): readonly [number, number, number, number] {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
 }
 
+const matrizDe = (doc: DocumentoPdf, dict: PdfDiccionario): Matriz => {
+  const m = doc.resolver(campo(dict, 'Matrix') ?? { clase: 'nulo' })
+  const valores = m.clase === 'arreglo' ? m.items.map((x) => (x.clase === 'numero' ? x.valor : 0)) : []
+  if (valores.length < 6) return IDENTIDAD
+  return [valores[0] ?? 1, valores[1] ?? 0, valores[2] ?? 0, valores[3] ?? 1, valores[4] ?? 0, valores[5] ?? 0]
+}
+
 function dibujosDe(
   doc: DocumentoPdf,
   datos: Uint8Array,
@@ -79,30 +86,34 @@ function dibujosDe(
     else if (op === 'Q') ctm = pila.pop() ?? ctmInicial
     else if (op === 'cm') ctm = componer(ctm, [numero(0), numero(1), numero(2), numero(3), numero(4), numero(5)])
     else if (op === 'Do') {
-      const nombre = operandos[0]?.clase === 'nombre' ? operandos[0].valor : ''
-      const xobjetos = recursos ? doc.dictDe(campo(recursos, 'XObject')) : undefined
-      const ref = xobjetos ? campo(xobjetos, nombre) : undefined
-      if (ref === undefined) continue
-      const obj = doc.resolver(ref)
-      if (obj.clase !== 'flujo') continue
-      const subtipo = doc.nombre(obj.dict, 'Subtype')
-      if (subtipo === 'Image') {
-        salida.push({ dict: obj.dict, num: obj.num, area: areaDeCaja(cajaImagen(ctm)) })
-        continue
-      }
-      if (subtipo !== 'Form') continue
-      const m = doc.resolver(campo(obj.dict, 'Matrix') ?? { clase: 'nulo' })
-      const valores = m.clase === 'arreglo' ? m.items.map((x) => (x.clase === 'numero' ? x.valor : 0)) : []
-      const matriz: Matriz =
-        valores.length >= 6
-          ? [valores[0] ?? 1, valores[1] ?? 0, valores[2] ?? 0, valores[3] ?? 1, valores[4] ?? 0, valores[5] ?? 0]
-          : IDENTIDAD
-      const propios = doc.dictDe(campo(obj.dict, 'Resources')) ?? recursos
-      salida.push(...dibujosDe(doc, doc.flujo(obj.num), propios, componer(ctm, matriz), profundidad + 1))
+      const dibujo = dibujoDe(doc, operandos, recursos, ctm, profundidad)
+      if (dibujo) salida.push(...dibujo)
     }
     operandos = []
   }
   return salida
+}
+
+/** Lo que dibuja un `Do`: la imagen tal cual o el contenido del formulario, un nivel más abajo. */
+function dibujoDe(
+  doc: DocumentoPdf,
+  operandos: ReadonlyArray<PdfObjeto>,
+  recursos: PdfDiccionario | undefined,
+  ctm: Matriz,
+  profundidad: number,
+): Dibujo[] | undefined {
+  const nombre = operandos[0]?.clase === 'nombre' ? operandos[0].valor : ''
+  const xobjetos = recursos ? doc.dictDe(campo(recursos, 'XObject')) : undefined
+  const ref = xobjetos ? campo(xobjetos, nombre) : undefined
+  if (ref === undefined) return undefined
+  const obj = doc.resolver(ref)
+  if (obj.clase !== 'flujo') return undefined
+  const subtipo = doc.nombre(obj.dict, 'Subtype')
+  if (subtipo === 'Image') return [{ dict: obj.dict, num: obj.num, area: areaDeCaja(cajaImagen(ctm)) }]
+  if (subtipo !== 'Form') return undefined
+  const propios = doc.dictDe(campo(obj.dict, 'Resources')) ?? recursos
+  const dentro = componer(ctm, matrizDe(doc, obj.dict))
+  return dibujosDe(doc, doc.flujo(obj.num), propios, dentro, profundidad + 1)
 }
 
 const canalesDe = (doc: DocumentoPdf, dict: PdfDiccionario): 1 | 3 => {
@@ -177,8 +188,6 @@ function aImagen(doc: DocumentoPdf, dibujo: Dibujo): ImagenPagina | { readonly n
 export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): ImagenesPagina {
   const contenido = doc.contenidoDePagina(pagina.dict)
   const dibujos = contenido.length ? dibujosDe(doc, contenido, pagina.recursos, IDENTIDAD, 0) : []
-  if (process.env['PDF_DEBUG']) process.stderr.write(`DBG imagenes p${pagina.num} dibujos=${dibujos.length} areas=${dibujos.map((d) => d.area).join(',')} pagina=${areaDeCaja(pagina.caja)}
-`)
   const areaPagina = areaDeCaja(pagina.caja) || 1
   const candidatos = dibujos.filter((d) => d.area / areaPagina >= COBERTURA_MINIMA).slice(0, MAXIMO_IMAGENES)
   const imagenes: ImagenPagina[] = []

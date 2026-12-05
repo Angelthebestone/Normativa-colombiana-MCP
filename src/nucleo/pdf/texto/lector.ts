@@ -150,7 +150,8 @@ export class LectorContenido {
     }
   }
 
-  private operadorTexto(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): void {
+  /** Operadores que solo ajustan el estado de texto (fuente, matrices, espaciados). */
+  private ajustarEstado(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): boolean {
     switch (op) {
       case 'Tf': {
         const nombre = ops[0]?.clase === 'nombre' ? ops[0].valor : ''
@@ -160,36 +161,43 @@ export class LectorContenido {
           estado.fuente = this.fuenteDe(recursos, nombre)
           estado.fuentePara = nombre
         }
-        return
+        return true
       }
       case 'Tc':
         estado.espaciadoCaracter = numero(ops, 0)
-        return
+        return true
       case 'Tw':
         estado.espaciadoPalabra = numero(ops, 0)
-        return
+        return true
       case 'Tz':
         estado.escalaHorizontal = numero(ops, 0) / 100
-        return
+        return true
       case 'TL':
         estado.interlineado = numero(ops, 0)
-        return
+        return true
       case 'Ts':
         estado.subida = numero(ops, 0)
-        return
+        return true
       case 'Td':
+      case 'TD': {
+        if (op === 'TD') estado.interlineado = -numero(ops, 1)
         estado.matrizLinea = avanzarMatriz(estado.matrizLinea, numero(ops, 0), numero(ops, 1))
         estado.matrizTexto = estado.matrizLinea
-        return
-      case 'TD':
-        estado.interlineado = -numero(ops, 1)
-        estado.matrizLinea = avanzarMatriz(estado.matrizLinea, numero(ops, 0), numero(ops, 1))
-        estado.matrizTexto = estado.matrizLinea
-        return
+        return true
+      }
       case 'Tm':
         estado.matrizTexto = matrizDe(ops)
         estado.matrizLinea = estado.matrizTexto
-        return
+        return true
+      default:
+        return false
+    }
+  }
+
+  /** Operadores que dibujan texto: `Tj`, `TJ`, `'` y `"`. El salto de línea va en `T*`. */
+  private operadorTexto(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): void {
+    if (this.ajustarEstado(op, ops, estado, recursos)) return
+    switch (op) {
       case 'T*':
         this.retorno(estado)
         return

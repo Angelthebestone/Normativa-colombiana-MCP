@@ -134,7 +134,8 @@ function filtrosCripto(
   longitudPorDefecto: number,
 ): { filtros: Map<string, FiltroCripto>; stm: string; str: string } {
   const filtros = new Map<string, FiltroCripto>()
-  const cf = dictDe(campo(enc, 'CF') === undefined ? undefined : resolver(campo(enc, 'CF')!))
+  const referenciaCf = campo(enc, 'CF')
+  const cf = referenciaCf === undefined ? undefined : dictDe(resolver(referenciaCf))
   if (cf) {
     for (const [nombre, valor] of cf.campos) {
       const dict = dictDe(resolver(valor))

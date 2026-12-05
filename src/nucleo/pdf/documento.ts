@@ -228,8 +228,10 @@ export class DocumentoPdf {
   }
 
   filtros(dict: PdfDiccionario): { nombres: string[]; parms: ReadonlyArray<PdfDiccionario | undefined> } {
-    const f = campo(dict, 'Filter') === undefined ? undefined : this.resolver(campo(dict, 'Filter')!)
-    const p = campo(dict, 'DecodeParms') === undefined ? undefined : this.resolver(campo(dict, 'DecodeParms')!)
+    const filtro = campo(dict, 'Filter')
+    const parms = campo(dict, 'DecodeParms')
+    const f = filtro === undefined ? undefined : this.resolver(filtro)
+    const p = parms === undefined ? undefined : this.resolver(parms)
     return {
       nombres: nombresDe(f),
       parms: parmsDe(p).map((x) => this.dictDe(x)),

@@ -91,81 +91,100 @@ function sumarUnidad(destino: Uint8Array, delta: number): string {
   return utf16(copia)
 }
 
+type Cursor = { readonly t: ReadonlyArray<Token>; i: number }
+
+const esCierre = (c: Cursor): boolean => {
+  const token = c.t[c.i]
+  return token?.tipo === 'corchete' && !token.abre
+}
+
+function siguienteHex(c: Cursor): Uint8Array | undefined {
+  const token = c.t[c.i]
+  if (token?.tipo !== 'hex') return undefined
+  c.i++
+  return token.bytes
+}
+
+/** `beginbfchar`: pares origen → destino hasta que dejen de serlo. */
+function leerBfchar(c: Cursor, mapa: Map<number, string>): void {
+  c.i++
+  for (;;) {
+    const origen = siguienteHex(c)
+    const destino = siguienteHex(c)
+    if (!origen || !destino) return
+    mapa.set(numeroDe(origen), utf16(destino))
+  }
+}
+
+/** `beginbfrange`: tres formas (destino continuo, lista entre corchetes, o identidad). */
+function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
+  let identidad = false
+  c.i++
+  for (;;) {
+    const bajo = siguienteHex(c)
+    const alto = siguienteHex(c)
+    if (!bajo || !alto) return identidad
+    const primero = numeroDe(bajo)
+    const ultimo = numeroDe(alto)
+    if (ultimo < primero || ultimo - primero > 0x10000) return identidad
+    const actual = c.t[c.i]
+    if (actual?.tipo === 'hex') {
+      const destino = siguienteHex(c)
+      if (!destino) return identidad
+      // Un rango que se mapea a sí mismo es la identidad: dos comprobaciones en vez de 65.536 entradas.
+      if (utf16(destino) === utf16(bajo) && sumarUnidad(destino, ultimo - primero) === utf16(alto)) {
+        identidad = true
+        continue
+      }
+      for (let codigo = primero; codigo <= ultimo; codigo++) mapa.set(codigo, sumarUnidad(destino, codigo - primero))
+      continue
+    }
+    if (actual?.tipo === 'corchete' && actual.abre) {
+      c.i++
+      let codigo = primero
+      while (c.t[c.i] !== undefined && !esCierre(c)) {
+        const destino = siguienteHex(c)
+        if (!destino) {
+          c.i++
+          continue
+        }
+        if (codigo <= ultimo) mapa.set(codigo, utf16(destino))
+        codigo++
+      }
+      c.i++
+      continue
+    }
+    throw new PdfIlegibleError('CMap /ToUnicode: bfrange sin destino')
+  }
+}
+
 export function leerToUnicode(datos: Uint8Array): MapaUnicode {
-  const t = tokens(datos)
+  const c: Cursor = { t: tokens(datos), i: 0 }
   const mapa = new Map<number, string>()
   let longitudOrigen: number | undefined
   let identidad = false
-  let i = 0
-  const hex = (): Uint8Array | undefined => {
-    const token = t[i]
-    if (token?.tipo !== 'hex') return undefined
-    i++
-    return token.bytes
-  }
-  while (i < t.length) {
-    const token = t[i]
+  while (c.i < c.t.length) {
+    const token = c.t[c.i]
     if (token?.tipo !== 'palabra') {
-      i++
+      c.i++
       continue
     }
     if (token.valor === 'begincodespacerange') {
-      const bajo = hex()
-      const alto = hex()
+      const bajo = siguienteHex(c)
+      const alto = siguienteHex(c)
       if (bajo && alto && bajo.length === alto.length) longitudOrigen = bajo.length
-      i++
+      c.i++
       continue
     }
     if (token.valor === 'beginbfchar') {
-      i++
-      for (;;) {
-        const origen = hex()
-        const destino = hex()
-        if (!origen || !destino) break
-        mapa.set(numeroDe(origen), utf16(destino))
-      }
+      leerBfchar(c, mapa)
       continue
     }
     if (token.valor === 'beginbfrange') {
-      i++
-      for (;;) {
-        const bajo = hex()
-        const alto = hex()
-        if (!bajo || !alto) break
-        const primero = numeroDe(bajo)
-        const ultimo = numeroDe(alto)
-        if (ultimo < primero || ultimo - primero > 0x10000) break
-        if (t[i]?.tipo === 'hex') {
-          const destino = hex()
-          if (!destino) break
-          // Un rango que se mapea a sí mismo es la identidad: dos comprobaciones en vez de 65.536 entradas.
-          if (utf16(destino) === utf16(bajo) && sumarUnidad(destino, ultimo - primero) === utf16(alto)) {
-            identidad = true
-            continue
-          }
-          for (let c = primero; c <= ultimo; c++) mapa.set(c, sumarUnidad(destino, c - primero))
-          continue
-        }
-        if (t[i]?.tipo === 'corchete' && (t[i] as { abre: boolean }).abre) {
-          i++
-          let c = primero
-          while (i < t.length && !(t[i]?.tipo === 'corchete' && !(t[i] as { abre: boolean }).abre)) {
-            const destino = hex()
-            if (!destino) {
-              i++
-              continue
-            }
-            if (c <= ultimo) mapa.set(c, utf16(destino))
-            c++
-          }
-          i++
-          continue
-        }
-        throw new PdfIlegibleError('CMap /ToUnicode: bfrange sin destino')
-      }
+      if (leerBfrange(c, mapa)) identidad = true
       continue
     }
-    i++
+    c.i++
   }
   return { mapa, longitudOrigen, identidad }
 }
