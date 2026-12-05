@@ -12,10 +12,11 @@ type Listado = {
   readonly conceptos: ReadonlyArray<DocumentoTematico>
 }
 
-const identidad = (d: DocumentoTematico) => identidadDeTitulo(d.titulo)
+const identidad = (d: { readonly titulo: string }) => identidadDeTitulo(d.titulo)
 
-// El filtro es por el título porque la consulta temática del portal no acepta tipo ni año.
-function pasaElFiltro(d: DocumentoTematico, f: Filtro): boolean {
+// El filtro es por el título porque la consulta temática del portal no acepta tipo ni año. Lo usan el tema
+// del Gestor y la sección de Eureka: los dos listados traen el tipo y el año en el título y ninguno filtra.
+export function pasaElFiltro(d: { readonly titulo: string }, f: Filtro): boolean {
   if (f.tipo === undefined && f.anio === undefined) return true
   const i = identidad(d)
   if (!i) return false

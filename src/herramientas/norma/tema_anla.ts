@@ -1,20 +1,13 @@
-import { identidadDeTitulo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { paginaEureka, type EntradaEureka } from '../../fuentes/normas/actos.ts'
+import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 import type { PedidoAnla, Respuesta } from './pedido.ts'
+import { pasaElFiltro } from './tematica.ts'
 
 const RESUMEN_MAXIMO = 260
 
 type Filtro = Pick<PedidoAnla, 'tipo' | 'anio'>
 
 const identidad = (e: EntradaEureka) => identidadDeTitulo(e.cita)
-
-// El filtro es por la cita del título porque Eureka no filtra por tipo ni por año.
-function pasaElFiltro(e: EntradaEureka, f: Filtro): boolean {
-  if (f.tipo === undefined && f.anio === undefined) return true
-  const i = identidad(e)
-  if (!i) return false
-  return (f.tipo === undefined || tipoCompatible(f.tipo, i.tipo)) && (f.anio === undefined || i.anio === f.anio)
-}
 
 // Escrita para poder copiarla: quien lee esto no debería traducir la cita a parámetros.
 function comoPedirla(e: EntradaEureka): string {

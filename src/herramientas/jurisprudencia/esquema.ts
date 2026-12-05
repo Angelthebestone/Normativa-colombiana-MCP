@@ -35,7 +35,7 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
-export const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
+const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
 export const EJEMPLO_LOTE =

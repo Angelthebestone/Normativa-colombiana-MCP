@@ -7,11 +7,11 @@
  * `consultar_por_jerarquia`; lo que cambia es que un tipo que no está en la
  * tabla NO se hace pasar por resolución: se declara que no consta.
  */
-export const NIVELES = ['constitucion', 'ley', 'decreto', 'resolucion', 'concepto', 'jurisprudencia'] as const
+const NIVELES = ['constitucion', 'ley', 'decreto', 'resolucion', 'concepto', 'jurisprudencia'] as const
 
-export type Nivel = (typeof NIVELES)[number]
+type Nivel = (typeof NIVELES)[number]
 
-export const ETIQUETA: Record<Nivel, string> = {
+const ETIQUETA: Record<Nivel, string> = {
   constitucion: 'constitución',
   ley: 'ley',
   decreto: 'decreto',
@@ -53,7 +53,7 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
 
 // El tipo llega a veces con el número de la norma («Sentencia C-337»): se busca la entrada completa y,
 // si no está, la primera palabra.
-export function nivelDe(tipo: string): Nivel | undefined {
+function nivelDe(tipo: string): Nivel | undefined {
   const clave = normalizar(tipo)
   return TIPO_A_NIVEL[clave] ?? TIPO_A_NIVEL[clave.split(' ')[0] ?? '']
 }
@@ -72,7 +72,7 @@ const CARACTER: Record<Nivel, string> = {
     'La jurisprudencia es precedente interpretativo de los tribunales: no es una norma.',
 }
 
-export const caracterDelNivel = (nivel: Nivel): string => CARACTER[nivel]
+const caracterDelNivel = (nivel: Nivel): string => CARACTER[nivel]
 
 /**
  * La línea de la cabecera. Sin tipo no dice nada; con un tipo que la tabla no

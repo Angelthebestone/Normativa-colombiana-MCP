@@ -186,7 +186,7 @@ export type EntradaEureka = {
   readonly url: string
 }
 
-export type PaginaEureka = {
+type PaginaEureka = {
   readonly entradas: ReadonlyArray<EntradaEureka>
   readonly desde: number
   readonly siguiente: number | null

@@ -13,7 +13,7 @@ import { mesDe } from '../fecha.ts'
  */
 export type CitaOficial = { readonly cita: string; readonly faltan: ReadonlyArray<string> }
 
-export type DatosDeCita = {
+type DatosDeCita = {
   readonly titulo: string
   readonly fechas: Readonly<Record<string, string>>
 }
