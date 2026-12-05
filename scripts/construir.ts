@@ -33,7 +33,7 @@
  * esperando a que alguien tomara ese camino.
  */
 import { spawn } from 'node:child_process'
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 // La versión se inyecta desde package.json: escrita a mano en el User-Agent se
@@ -66,7 +66,10 @@ await import('./servidor.js')
 modulo.flushCompileCache?.()
 `
 
-// `server/` está ignorado por git: en un clon nuevo no existe.
+// `server/` está ignorado por git: en un clon nuevo no existe. Se vacía antes de construir
+// porque esbuild no borra lo que ya no genera: al retirar `unpdf` quedaron 1.615.327 B de
+// sus trozos, y `mcpb pack` empaqueta el directorio tal como esté (medido el 2026-12-04).
+rmSync('server', { recursive: true, force: true })
 mkdirSync('server', { recursive: true })
 
 const r = await build({
