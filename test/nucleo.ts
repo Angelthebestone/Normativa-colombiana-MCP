@@ -166,3 +166,21 @@ test('la memoria de búsquedas no crece sin tope', () => {
   assert.equal(memoria.obtener('k999'), 999, 'lo recién guardado se conserva')
   assert.equal(memoria.obtener('k0'), null, 'lo más viejo se desaloja aunque su TTL siga vigente')
 })
+
+test('el disyuntor persistido conserva la pausa que abrió cada host', () => {
+  let guardado = new Map<string, { hasta: number; causa: string }>()
+  const memoria = {
+    leer: () => new Map(guardado),
+    guardar: (vigentes: ReadonlyMap<string, { hasta: number; causa: string }>) => {
+      guardado = new Map(vigentes)
+    },
+  }
+  const antes = crearDisyuntor(memoria)
+  for (let i = 0; i < 3; i++) antes.anotarFallo('lento.test', { tipo: 'respuesta_mala', causa: 'HTTP 500' })
+  antes.anotarFallo('caido.test', { tipo: 'sin_conexion', causa: 'no conectó' })
+
+  const despues = crearDisyuntor(memoria)
+  const caido = despues.estadoDe('caido.test')
+  assert.equal(caido.degradado && caido.pausaMs, 300_000, 'el fallo de conexión sí sobrevive con sus 300 s')
+  assert.equal(despues.estadoDe('lento.test').degradado, false, 'un 5xx de 60 s no revive como 300 s al reiniciar')
+})
