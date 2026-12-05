@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
+import { conservar } from '../src/nucleo/cache/memoria.ts'
 import { crearDisyuntor } from '../src/nucleo/http/disyuntor.ts'
 import { crearReintento } from '../src/nucleo/http/reintento.ts'
 import { crearRitmo } from '../src/nucleo/http/ritmo.ts'
@@ -118,4 +119,24 @@ test('un Retry-After mayor que el plazo no se recorta: se dice y el host queda e
     'una petición posterior no sale mientras la pausa siga vigente',
   )
   assert.equal(llamadas, 1, 'no salió ninguna petición a la red')
+})
+
+test('un valor que no cabe no vacía la caché ni la deja por encima del tope', () => {
+  const guardadas = new Map<string, string>()
+  const tope = { entradas: 64, porPeso: { maximo: 100, medir: (s: string) => s.length } }
+  for (let i = 0; i < 63; i++) conservar(guardadas, `k${i}`, 'x', tope)
+
+  conservar(guardadas, 'grande', 'y'.repeat(150), tope)
+  assert.equal(guardadas.size, 63, 'la página enorme no desaloja las copias que sí cabían')
+  assert.ok(!guardadas.has('grande'), 'lo que no cabe no se guarda en memoria')
+  assert.equal([...guardadas.values()].reduce((suma, v) => suma + v.length, 0), 63)
+
+  conservar(guardadas, 'medio', 'z'.repeat(50), tope)
+  const peso = [...guardadas.values()].reduce((suma, v) => suma + v.length, 0)
+  assert.ok(peso <= 100, `la caché queda en ${peso} caracteres, por encima del tope`)
+  assert.ok(guardadas.has('k13') && guardadas.has('medio'), 'se va lo más viejo, no lo más nuevo')
+  assert.ok(!guardadas.has('k12'), 'k12 era de las más viejas')
+
+  conservar(guardadas, 'medio', 'q'.repeat(150), tope)
+  assert.ok(!guardadas.has('medio'), 'un valor que no cabe no puede dejar el anterior bajo la misma clave')
 })
