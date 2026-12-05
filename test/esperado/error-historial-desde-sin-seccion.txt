@@ -1,0 +1,2 @@
+isError
+«historial_desde» filtra por año las reformas anotadas de una norma y solo se usa con seccion="historial". Pide el historial de la norma, por ejemplo {tipo:"ley", numero:"909", anio:"2004", seccion:"historial", historial_desde:2019}.
