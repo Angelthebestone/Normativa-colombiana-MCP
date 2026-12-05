@@ -3,7 +3,7 @@ import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
 import type { SeccionAnla } from '../../fuentes/normas/actos.ts'
 import type { Lote } from '../lote.ts'
 
-export type Seccion = 'considerandos' | 'historial'
+export type Seccion = 'considerandos' | 'historial' | 'jurisprudencia'
 
 // Por dónde se llega a la norma: la ref que devolvió una lista o una identidad (tipo, número y año),
 // que puede ser además un código conocido por su nombre o por su número.

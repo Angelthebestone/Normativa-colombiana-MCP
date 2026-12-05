@@ -1,5 +1,6 @@
 import { refATexto } from '../../nucleo/norma/consulta.ts'
 import { lineaDeNivel } from '../../nucleo/norma/jerarquia.ts'
+import { providenciasSobre } from './jurisprudencia_suin.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'
 import { destinoDe, type Destino } from './destino.ts'
 import type { PedidoLectura, Respuesta } from './pedido.ts'
@@ -62,6 +63,15 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   }
   const cargada = await cargarNorma(destino.ref, destino.hallazgo)
   const cab = cabecera(cargada, destino)
+  if (p.seccion === 'jurisprudencia') {
+    const sobra = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.desde > 0 ? 'desde' : '']
+    const ignorado = sobra.some(Boolean)
+      ? `Se ignoró ${sobra.filter(Boolean).join(', ')}: seccion="jurisprudencia" lista lo que SUIN registra y no lee el texto.`
+      : ''
+    const providencias = await providenciasSobre(cargada.identidad ?? destino.hallazgo?.identidad)
+    const lineas = [ignorado, providencias].filter(Boolean).join('\n\n')
+    return { clase: 'lectura', texto: `${cab}\n\n${lineas}` }
+  }
   if (cargada.lectura.sinTexto) return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}` }
   const cuerpo = vista(cargada, {
     articulos: p.articulos,
