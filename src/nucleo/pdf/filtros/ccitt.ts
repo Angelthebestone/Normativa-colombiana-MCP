@@ -8,6 +8,10 @@
  */
 import { ImagenNoSoportadaError, PdfIlegibleError } from '../errores.ts'
 import { BLANCAS_RELLENO, BLANCAS_TERMINACION, EXTENDIDAS, NEGRAS_RELLENO, NEGRAS_TERMINACION, type CodigoCarrera } from './ccitt_tablas.ts'
+import { errorDeTope, TOPE_DESCOMPRIDO } from './limites.ts'
+
+/** Cuántos cambios de color más que píxeles se toleran antes de declarar el flujo roto. */
+const CAMBIOS_EXTRA = 16
 
 type OpcionesCcitt = {
   readonly k: number
@@ -166,8 +170,13 @@ function linea2D(bits: Bits, referencia: ReadonlyArray<number>, columnas: number
       a0 = a1
       color = 1 - color
     }
-    // Un flujo corrupto que no avanza no puede colgar el servidor.
+    // Un flujo corrupto que no avanza no puede colgar el servidor, y una línea
+    // no puede cambiar de color más veces que píxeles tiene: el contador de
+    // cambios acota también las regresiones que reinician `pegados`.
     if (pegados > 8) throw new PdfIlegibleError('CCITTFaxDecode: la línea no avanza (flujo dañado)')
+    if (cambios.length > columnas + CAMBIOS_EXTRA) {
+      throw new PdfIlegibleError('CCITTFaxDecode: la línea cambia más veces que píxeles (flujo dañado)')
+    }
   }
   return cambios
 }
@@ -187,6 +196,9 @@ function linea1D(bits: Bits, columnas: number): number[] {
     }
     x = Math.min(x + carreraLeida, columnas)
     cambios.push(x)
+    if (cambios.length > columnas + CAMBIOS_EXTRA) {
+      throw new PdfIlegibleError('CCITTFaxDecode: la línea cambia más veces que píxeles (flujo dañado)')
+    }
     negra = !negra
   }
   return cambios
@@ -200,6 +212,11 @@ export function decodificarCcitt(datos: Uint8Array, o: OpcionesCcitt): MapaBits 
   const porFila = Math.ceil(columnas / 8)
   const filas = Math.max(0, Math.trunc(o.filas))
   if (!filas) throw new PdfIlegibleError('CCITTFaxDecode sin /Rows: no se sabe cuántas filas tiene la imagen')
+  // /Columns y /Rows vienen del PDF y hasta ahora se reservaba lo que pidieran:
+  // 10.000 × 1.000.000 son 1,25 TB. El tope se comprueba antes de reservar.
+  if (!Number.isFinite(porFila * filas) || porFila * filas > TOPE_DESCOMPRIDO) {
+    throw errorDeTope(`CCITTFaxDecode (${columnas} columnas × ${filas} filas)`)
+  }
   const salida = new Uint8Array(porFila * filas)
   const bits = new Bits(datos)
   let anteriores: number[] = []
@@ -208,6 +225,12 @@ export function decodificarCcitt(datos: Uint8Array, o: OpcionesCcitt): MapaBits 
     const cambios = o.k < 0 ? linea2D(bits, anteriores, columnas) : linea1D(bits, columnas)
     pintarFila(salida.subarray(y * porFila, (y + 1) * porFila), cambios, columnas)
     anteriores = cambios
+    // Sin bits, las filas que faltan son blancas: rellenarlas de una vez y no
+    // recorrer /Rows (que el PDF puede declarar enorme) pintando vacío.
+    if (bits.agotado && y + 1 < filas) {
+      salida.fill(0xff, (y + 1) * porFila)
+      break
+    }
   }
   if (o.negroEs1) for (let i = 0; i < salida.length; i++) salida[i] = (salida[i] ?? 0) ^ 0xff
   // Los bits sobrantes del último byte de cada fila no son píxeles: se apagan.

@@ -1,5 +1,6 @@
 /** LZWDecode (ISO 32000-1, §7.4.4), con EarlyChange. */
 import { PdfIlegibleError } from '../errores.ts'
+import { SalidaAcotada } from './limites.ts'
 import { aplicarPredictor, type Predictor } from './predictor.ts'
 
 const LIMPIEZA = 256
@@ -35,7 +36,7 @@ export function lzw(datos: Uint8Array, predictor: Predictor | undefined, earlyCh
     tamano = 9
   }
   reiniciar()
-  const salida: number[] = []
+  const salida = new SalidaAcotada('LZWDecode')
   let anterior: Uint8Array | undefined
   for (;;) {
     const codigo = bits.leer(tamano)
@@ -46,15 +47,16 @@ export function lzw(datos: Uint8Array, predictor: Predictor | undefined, earlyCh
       continue
     }
     if (codigo === FIN) break
+    const conocida = codigo < siguiente ? tabla[codigo] : undefined
     let secuencia: Uint8Array
-    if (codigo < siguiente && tabla[codigo]) {
-      secuencia = tabla[codigo]!
+    if (conocida) {
+      secuencia = conocida
     } else if (codigo === siguiente && anterior) {
       secuencia = Uint8Array.from([...anterior, anterior[0] ?? 0])
     } else {
       throw new PdfIlegibleError(`LZWDecode: código ${codigo} fuera de la tabla`)
     }
-    for (const b of secuencia) salida.push(b)
+    salida.escribir(secuencia)
     if (anterior && siguiente < 4096) {
       tabla[siguiente] = Uint8Array.from([...anterior, secuencia[0] ?? 0])
       siguiente++
@@ -63,6 +65,6 @@ export function lzw(datos: Uint8Array, predictor: Predictor | undefined, earlyCh
     }
     anterior = secuencia
   }
-  const salidaBytes = Uint8Array.from(salida)
+  const salidaBytes = salida.resultado()
   return predictor ? aplicarPredictor(salidaBytes, predictor) : salidaBytes
 }
