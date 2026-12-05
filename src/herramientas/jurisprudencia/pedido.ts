@@ -4,7 +4,9 @@ import type { TipoProvidencia as TipoCorte } from '../../fuentes/jurisprudencia/
 import type { ClaveTramo } from '../../nucleo/parse/secciones.ts'
 import type { Lote } from '../lote.ts'
 
-export type Corte = 'constitucional' | 'suprema' | 'consejo_estado' | 'sic'
+export const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
+
+export type Corte = (typeof CORTES)[number]
 
 // Las claves de FUENTES que hay detrás de cada corte; el Gestor no interviene en esta herramienta.
 export const FUENTE = {

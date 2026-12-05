@@ -5,6 +5,7 @@ import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 import { MAXIMO_POR_LOTE } from '../lote.ts'
 import { CLAVES_PROCESO } from './comun.ts'
+import { CORTES } from './pedido.ts'
 
 export const TITULO = 'Leer una providencia o buscar jurisprudencia'
 
@@ -35,7 +36,6 @@ export const DESCRIPCION =
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
-const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
 export const EJEMPLO_LOTE =
