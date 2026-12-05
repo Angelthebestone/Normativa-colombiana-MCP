@@ -1,5 +1,9 @@
 export { enlaceVisor } from './enlace.ts'
 export {
+  PROCESO_COMPETENCIA_DESLEAL,
+  PROCESO_COMPETENCIA_Y_PROPIEDAD,
+  PROCESO_CONSUMIDOR,
+  PROCESO_PROPIEDAD_INDUSTRIAL,
   type ArchivoSic,
   type ProvidenciaSic,
   type TemaSic,

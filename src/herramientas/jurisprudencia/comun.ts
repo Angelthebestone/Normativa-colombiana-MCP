@@ -1,6 +1,13 @@
 import { normalizarTipo, type TipoProvidencia } from '../../fuentes/jurisprudencia/corte/index.ts'
-import type { TipoProceso } from '../../fuentes/jurisprudencia/sic/index.ts'
-import { ANIO_MAXIMO, ANIO_MINIMO } from '../../fuentes/jurisprudencia/sic/index.ts'
+import {
+  ANIO_MAXIMO,
+  ANIO_MINIMO,
+  PROCESO_COMPETENCIA_DESLEAL,
+  PROCESO_COMPETENCIA_Y_PROPIEDAD,
+  PROCESO_CONSUMIDOR,
+  PROCESO_PROPIEDAD_INDUSTRIAL,
+  type TipoProceso,
+} from '../../fuentes/jurisprudencia/sic/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import type { Crudo } from './esquema.ts'
 import type { Corte, ParamsLectura, SeccionLectura } from './pedido.ts'
@@ -9,12 +16,13 @@ export const CLAVES_PROCESO = ['consumidor', 'competencia_desleal', 'propiedad_i
 
 export type ClaveProceso = (typeof CLAVES_PROCESO)[number]
 
-// Los cuatro literales del índice, con el nombre corto que escribe el agente.
+// Los cuatro literales del índice, con el nombre corto que escribe el agente. Los literales son de
+// la fuente (sic/providencia.ts): aquí solo se les pone clave.
 export const PROCESO: Record<ClaveProceso, TipoProceso> = {
-  consumidor: 'Acción de protección al consumidor',
-  competencia_desleal: 'Proceso por competencia desleal',
-  propiedad_industrial: 'Proceso por infracción de derechos de propiedad industrial',
-  competencia_y_propiedad: 'Proceso por competencia desleal e infracción a derechos de propiedad industrial',
+  consumidor: PROCESO_CONSUMIDOR,
+  competencia_desleal: PROCESO_COMPETENCIA_DESLEAL,
+  propiedad_industrial: PROCESO_PROPIEDAD_INDUSTRIAL,
+  competencia_y_propiedad: PROCESO_COMPETENCIA_Y_PROPIEDAD,
 }
 
 const NOMBRE_CORTE: Record<Corte, string> = {
