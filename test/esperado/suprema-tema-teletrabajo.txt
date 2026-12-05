@@ -1,0 +1,27 @@
+Lista de providencias.
+La Corte Suprema no clasifica por tema: se buscó «teletrabajo» como palabras.
+
+Alcance: consulté Corte Suprema (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+
+191 providencia(s) contienen la frase exacta, sala Tutelas; se muestran 1–3.
+
+Esta página del buscador traía 10 entradas y solo 6 providencia(s) distintas: su índice guarda una entrada por ARCHIVO (.docx y .pdf, y a veces el ponente escrito de dos formas). Por eso avanzar con pagina rinde menos documentos nuevos de lo que sugiere el total.
+
+- STP8730-2024 (SENTENCIA, registrada el 2024-07-15)
+  Ponente: Myriam Ávila Roldán
+  Normas citadas (léelas con norma): Decreto 1069 de 2015 · Decreto 333 de 2021 · Ley 1437 de 2011
+  Texto completo: jurisprudencia con corte="suprema" y sala="Tutelas" y ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx"
+- STC18325-2025 (providencia, registrada el 2025-11-12)
+  Ponente: Francisco Ternera Barrios
+  Normas citadas (léelas con norma): Decreto 2591 de 1991 · Ley 1437 de 2011 · Ley 2306 de 2023
+  Texto completo: jurisprudencia con corte="suprema" y sala="Tutelas" y ruta="/var/www/html/Index/TUTELAS/CIVIL/2025/Dr. Francisco Ternera Barrios/Sentencia/STC18325-2025.docx"
+- STL5845-2024 (SENTENCIA, registrada el 2024-05-21)
+  Ponente: Omar Ángel Mejía Amador
+  Normas citadas (léelas con norma): Decreto 2591 de 1991
+  Texto completo: jurisprudencia con corte="suprema" y sala="Tutelas" y ruta="/var/www/html/Index/TUTELAS/LABORAL/2024/Dr. Omar Ángel Mejía Amador/Sentencias/STL5845-2024.docx"
+
+Quedan 188: repite con pagina=2.
+
+La fecha es la de REGISTRO de la providencia en el índice, no la de la providencia: esa se lee en su texto. Para citar usa el título o la referencia, no esta fecha.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
