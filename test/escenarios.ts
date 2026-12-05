@@ -55,6 +55,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'minciencias-resolucion-0698', herramienta: 'norma', argumentos: { institucion: 'minciencias', palabras: 'resolución 0698', limite: 3 } },
   { nombre: 'minciencias-acuerdo-1992-escaneo', herramienta: 'norma', argumentos: { ref: 'sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf' } },
   { nombre: 'minciencias-acuerdo-1992-pagina-2', herramienta: 'norma', argumentos: { ref: 'sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf', desde: 2 } },
+  { nombre: 'minciencias-acuerdo-1992-fuera', herramienta: 'norma', argumentos: { ref: 'sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf', desde: 6 } },
   { nombre: 'ansv-resolucion-912', herramienta: 'norma', argumentos: { institucion: 'ansv', palabras: 'resolución 912', limite: 3 } },
   { nombre: 'ansv-resoluciones-listado', herramienta: 'norma', argumentos: { institucion: 'ansv', tipo: 'resolución', limite: 3 } },
   { nombre: 'minenergia-retie', herramienta: 'norma', argumentos: { institucion: 'minenergia', palabras: 'RETIE', limite: 3 } },

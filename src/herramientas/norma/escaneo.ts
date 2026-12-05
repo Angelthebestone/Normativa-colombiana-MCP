@@ -85,7 +85,8 @@ export async function leerEscaneo(url: string, desde: number, ref: string): Prom
   const textos = escaneo.paginas.filter((p) => p.texto).map((p) => p.texto)
   const avisos = escaneo.paginas.filter((p) => !p.imagenes.length && !p.texto).map((p) => avisoPagina(url, p))
   const cuerpo = [...textos, ...avisos].join('\n\n')
-  if (!imagenes.length && !cuerpo) return { clase: 'sin_texto' }
+  // Sin páginas por leer no hay aviso que valga: si el desde se pasó del final, eso es lo que hay que decir.
+  if (!imagenes.length && !cuerpo && !escaneo.fueraDeRango) return { clase: 'sin_texto' }
   return {
     clase: 'paginas',
     contenido: { texto: `${cabecera(escaneo, desde, url, ref)}${cuerpo ? `\n\n${cuerpo}` : ''}`, imagenes },
