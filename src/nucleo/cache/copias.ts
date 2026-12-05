@@ -62,12 +62,14 @@ export function crearCopias(disco: Disco) {
   }
 
   function refrescarCopia(clave: string, fecha: number, vence: number): Copia | null {
-    const c = copias.get(clave)
-    if (!c) return null
-    c.fecha = fecha
-    c.vence = vence
-    escribirEnDisco(clave, c) // la fecha nueva también sobrevive al reinicio
-    return c
+    // Pudo desalojarse de memoria mientras se esperaba el 304: la copia sigue en disco y su fecha
+    // nueva también tiene que sobrevivir al reinicio.
+    const previa = copias.get(clave) ?? leerDeDisco(clave)
+    if (!previa) return null
+    const actualizada = { ...previa, fecha, vence }
+    ponerEnMemoria(clave, actualizada)
+    escribirEnDisco(clave, actualizada) // la fecha nueva también sobrevive al reinicio
+    return actualizada
   }
 
   return { obtenerCopia, guardarCopia, refrescarCopia }
