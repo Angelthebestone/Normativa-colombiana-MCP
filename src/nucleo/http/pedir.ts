@@ -7,8 +7,7 @@ import {
   type Copia,
 } from '../cache/index.ts'
 import type { Copias } from '../cache/copias.ts'
-import { diagnosticarRespuesta, rotuloCopia } from '../respuesta/portal_roto.ts'
-import { fechaBogota } from '../fecha.ts'
+import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
 import type { Metricas } from './metricas.ts'
@@ -44,27 +43,15 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
     const clave = esGet ? url : `${url} ${cuerpo}`
     const copia = obtenerCopia(clave)
-    const desdeCopia = (c: Copia, degradada: boolean, revalidada: boolean): Respuesta => {
+    const desdeCopia = (c: Copia): Respuesta => {
       anotarCopia()
-      return {
-        status: c.status,
-        cuerpo: c.cuerpo,
-        cookies: '',
-        cabeceras: c.cabeceras,
-        deCache: true,
-        ...(degradada ? { degradada: true } : {}),
-        ...(revalidada ? { revalidada: true } : {}),
-        fechaCopia: c.fecha,
-        avisoCopia: degradada
-          ? rotuloCopia(host, c.fecha)
-          : `(servido de una copia consultada el ${fechaBogota(new Date(c.fecha))}, sin volver a la fuente)`,
-      }
+      return { status: c.status, cuerpo: c.cuerpo, cookies: '', cabeceras: c.cabeceras }
     }
 
-    if (copia && Date.now() < copia.vence) return desdeCopia(copia, false, false)
+    if (copia && Date.now() < copia.vence) return desdeCopia(copia)
 
     const degradarO = (): Respuesta | null =>
-      copia && opciones.degradarDesdeCopia ? desdeCopia(copia, true, false) : null
+      copia && opciones.degradarDesdeCopia ? desdeCopia(copia) : null
 
     const est = estadoDe(host)
     if (est.degradado) {
@@ -87,13 +74,13 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
       throw e
     }
 
-    // 304: la copia sigue vigente; se actualiza la fecha para quien la lee.
+    // 304: la copia sigue vigente; se actualiza la fecha para quien vuelva a leerla.
     if (r.status === 304 && copia) {
       restablecer(host)
       anotarRed(0)
       const fecha = Date.now()
       refrescarCopia(clave, fecha, fecha + ttlDe(url, copia.cuerpo, fecha, opciones.ttlMs))
-      return desdeCopia({ ...copia, fecha }, false, true)
+      return desdeCopia(copia)
     }
 
     if (pideCalma(r.status)) {
@@ -118,16 +105,14 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     }
 
     anotarRed(r.datos.length)
-    const resp: Respuesta = { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
 
     const politica = politicaDeCopia(url, esGet ? 'GET' : 'POST', r.contentType)
     if (politica !== 'ninguna' && r.status === 200) {
       const fecha = Date.now()
-      if (copia && copia.cuerpo !== texto) resp.cambio = true
       const ttl = politica === 'busqueda' ? TTL_BUSQUEDA_MS : ttlDe(url, texto, fecha, opciones.ttlMs)
       guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
     }
-    return resp
+    return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
   }
 
   // Fusión de GET idénticos en vuelo (POST no se fusionan).

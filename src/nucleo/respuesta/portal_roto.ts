@@ -1,6 +1,5 @@
 // Medido el 2026-09-16: SUIN contesta 301 con Location igual a la misma URL.
 import { sinTildes } from '../parse/texto.ts'
-import { fechaBogota } from '../fecha.ts'
 
 function numeroDelEpigrafe(epigrafe: string): string[] {
   const normal = sinTildes(epigrafe).toLowerCase()
@@ -63,8 +62,4 @@ export function diagnosticarRespuesta(
     return { roto: true, motivo: status === 503 ? '503 del portal' : 'página de mantenimiento' }
   }
   return { roto: false }
-}
-
-export function rotuloCopia(fuente: string, fechaMs: number): string {
-  return `AVISO: la fuente ${fuente} no respondió; este texto viene de una copia consultada el ${fechaBogota(new Date(fechaMs))} y puede no reflejar cambios posteriores.`
 }
