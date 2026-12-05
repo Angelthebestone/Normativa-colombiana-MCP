@@ -122,4 +122,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     herramienta: 'jurisprudencia',
     argumentos: { providencias: [{ corte: 'sic', expediente: '21-266213' }], palabras: 'garantía' },
   },
+  { nombre: 'gestor-mantenimiento', herramienta: 'norma', argumentos: { ref: 'gestor:888888' } },
+  { nombre: 'gestor-mantenimiento-otra-vez', herramienta: 'norma', argumentos: { ref: 'gestor:888888' } },
 ]
