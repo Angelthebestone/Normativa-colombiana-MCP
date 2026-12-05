@@ -140,14 +140,18 @@ function fichaSuprema(x: suprema.Providencia, sala: string): string {
   )
 }
 
+const avisoDeLista = (p: ListaSuprema): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
+
 function sinResultadosSuprema(p: ListaSuprema): Respuesta {
   return {
     clase: 'lista',
-    texto: vacio(
-      `providencias de la sala ${p.sala} sobre "${p.palabras}"`,
-      (p.exacto ? 'Se buscó la frase exacta y también, al no haber nada, uniendo las palabras con OR. ' : '') +
-        'Prueba otra sala (Tutelas, Civil, Laboral, Penal), un término más general o quita el año.',
-    ),
+    texto:
+      avisoDeLista(p) +
+      vacio(
+        `providencias de la sala ${p.sala} sobre "${p.palabras}"`,
+        (p.exacto ? 'Se buscó la frase exacta y también, al no haber nada, uniendo las palabras con OR. ' : '') +
+          'Prueba otra sala (Tutelas, Civil, Laboral, Penal), un término más general o quita el año.',
+      ),
   }
 }
 
@@ -165,7 +169,7 @@ export async function escribirListaSuprema(p: ListaSuprema): Promise<Respuesta> 
   return {
     clase: 'lista',
     texto:
-      `${alcance([{ clave: 'suprema', detalle: `${r.items.length} providencia(s)` }])}\n\n` +
+      `${avisoDeLista(p)}${alcance([{ clave: 'suprema', detalle: `${r.items.length} providencia(s)` }])}\n\n` +
       `${aviso}${recuento}, sala ${p.sala}; se muestran ${desde + 1}–${fin}.${repetidas}\n\n` +
       r.items.map((x) => fichaSuprema(x, p.sala)).join('\n') +
       (fin < r.total ? `\n\nQuedan ${r.total - fin}: repite con pagina=${p.pagina + 1}.` : '') +

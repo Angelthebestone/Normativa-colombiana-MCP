@@ -201,6 +201,8 @@ function avisoDeAlternativa(
   return ''
 }
 
+const avisoDeLista = (p: ListaConstitucional): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
+
 function sinResultadosConstitucional(p: ListaConstitucional, total: number): Respuesta {
   const paginaFuera =
     p.pagina > 1
@@ -209,11 +211,13 @@ function sinResultadosConstitucional(p: ListaConstitucional, total: number): Res
       : ''
   return {
     clase: 'lista',
-    texto: vacio(
-      `providencias sobre "${p.palabras}"`,
-      `Prueba un término más general o revisa el rango de fechas.${paginaFuera}`,
-      alcance([{ clave: 'corte', detalle: '0 providencias' }]),
-    ),
+    texto:
+      avisoDeLista(p) +
+      vacio(
+        `providencias sobre "${p.palabras}"`,
+        `Prueba un término más general o revisa el rango de fechas.${paginaFuera}`,
+        alcance([{ clave: 'corte', detalle: '0 providencias' }]),
+      ),
   }
 }
 
@@ -253,7 +257,7 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
   return {
     clase: 'lista',
     texto:
-      `${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
+      `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
       `${avisoDeAlternativa(p, variantesUsadas, nucleo)}${total} providencia(s) coinciden` +
       `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; se muestran ${items.length}.\n\n` +
       `${items.map((x) => ficha(x, menciona(x))).join('\n')}${avisoDeMenciones(p, nucleo, flojas)}` +
