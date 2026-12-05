@@ -1,10 +1,13 @@
-const CON = 'áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑçÇ'
-const SIN = 'aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnNcC'
+const CON_TILDE = 'áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑçÇ'
+const SIN_TILDE = 'aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnNcC'
 const TILDES: Record<string, string> = {}
-for (let i = 0; i < CON.length; i++) TILDES[CON[i]!] = SIN[i]!
+for (let i = 0; i < CON_TILDE.length; i++) TILDES[CON_TILDE[i]!] = SIN_TILDE[i]!
 
-export const sinTildes = (s: string): string =>
-  s.replace(/[áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑçÇ]/g, (c) => TILDES[c] ?? c)
+// La clase del regex sale del mismo juego de letras: con una segunda lista, añadir una tilde a
+// una sola de las dos dejaba la normalización a medias sin que nada fallara.
+const CON_TILDE_EN = new RegExp(`[${CON_TILDE}]`, 'g')
+
+export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => TILDES[c] ?? c)
 
 export const colapsarEspacios = (s: string): string => s.replace(/\s+/g, ' ').trim()
 
