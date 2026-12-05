@@ -63,6 +63,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'dian-circular-factura', herramienta: 'norma', argumentos: { institucion: 'dian', tipo: 'circular', palabras: 'factura', limite: 3 } },
   { nombre: 'anla-tema-licencia', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental' } },
   { nombre: 'anla-tema-licencia-ley', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental', tipo: 'ley' } },
+  { nombre: 'anla-tema-licencia-pagina-2', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental', desde: 20 } },
   { nombre: 'anla-tema-desconocido', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'qwertyzzz', limite: 3 } },
   { nombre: 'upme-resoluciones', herramienta: 'norma', argumentos: { institucion: 'upme', tipo: 'resolución', limite: 3 } },
   { nombre: 'anh-resoluciones', herramienta: 'norma', argumentos: { institucion: 'anh', tipo: 'resolución', limite: 3 } },

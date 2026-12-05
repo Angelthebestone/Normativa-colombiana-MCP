@@ -1,0 +1,59 @@
+Lista de normas.
+Fuente: ANLA (Eureka)
+Clasificación temática «licencia-ambiental» de Eureka: 20 entrada(s) en esta página. Eureka agrupa temas relacionados con el licenciamiento ambiental —normas, jurisprudencia y cartillas—, no la normativa propia de la ANLA.
+Eureka pagina por su cuenta: «limite» no recorta esta lista y su salto es el único que se puede pedir.
+
+- Decreto Reglamentario 2041 de 2014 – Licencia Ambiental / Solicitud de Licencia Ambiental / Reglamenta la Ley 99 de 1993 en materia de Licencias Ambientales
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"99", anio:"1993"}
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-2041-de-2014-licencia-ambiental-solicitud-de-licencia-ambiental-reglamenta-la-ley-99-de-1993-en-materia-de-licencias-ambientales
+- Decreto Reglamentario 2613 de 2013 – Protocolo de Coordinación Interinstitucional para la Consulta Previa – Consulta Previa – Comunidades Étnicas
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-2613-de-2013-protocolo-de-coordinacion-interinstitucional-para-la-consulta-previa-consulta-previa-comunidades-etnicas
+- Decreto Reglamentario 330 de 2007 – Audiencias Públicas Ambientales (APA) – Derecho a la Participación Ciudadana en Materia Ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-330-de-2007-reglamenta-las-audiencias-publicas-ambientales
+- Decreto Reglamentario 376 de 2020 – Modifica la Estructura de la Autoridad Nacional de Licencias Ambientales (ANLA)
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-376-de-2020-modifica-la-estructura-de-la-autoridad-nacional-de-licencias-ambientales-anla
+- Decreto Reglamentario 3930 de 2010 – Reglamenta las normas referidas a los Usos del Agua, los Residuos Líquidos, Vertimientos – Permiso de Vertimiento
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-3930-de-2010-reglamenta-las-normas-referidas-a-los-usos-del-agua-los-residuos-liquidos-vertimientos-permiso-de-vertimiento
+- Decreto Reglamentario 44 de 2024 – Reservas de Recursos Naturales de Carácter Temporal en el Marco del Ordenamiento Minero-Ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-44-de-2024-ordenamiento-minero-ambiental-principio-de-precaucion
+- Decreto Reglamentario 4741 de 2005 – Gestión Integral de los Residuos o Desechos Peligrosos – Residuos Peligrosos (RESPEL)
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-4741-de-2005-gestion-integral-de-los-residuos-o-desechos-peligrosos-residuos-peligrosos-repsel
+- Decreto Reglamentario 510 de 2024 – Licencia Ambiental – Proyectos del Sector de Infraestructura de Transporte del Modo Terrestre-Férreo
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-510-de-2024-licencia-ambiental-proyectos-del-sector-de-infraestructura-de-transporte-del-modo-terrestre-ferreo
+- Decreto Reglamentario 670 de 2025 – Programa Basura Cero – Servicio Público de Aseo y Tema Ambiental – Residuos Sólidos – Gestión Integral de Residuos Sólidos
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-670-de-2025-programa-basura-cero-servicio-publico-de-aseo-y-tema-ambiental-residuos-solidos-gestion-integral-de-residuos-solidos
+- Decreto Reglamentario 852 de 2024 – Licencia Ambiental – Competencias en cuanto a los Proyectos de Exploración y Uso de Fuentes de Energía Alternativa Virtualmente Contaminantes
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-852-de-2024-licencia-ambiental-competencias-en-cuanto-a-los-proyectos-de-exploracion-y-uso-de-fuentes-de-energia-alternativa-virtualmente-contaminantes
+- Documento Ruta Para la Implementación del Acuerdo de Escazú en Colombia de la CEPAL y el Gobierno de Colombia (2026)
+  https://www.anla.gov.co/wanla/eureka/manuales-guias-y-programas/guias/documento-ruta-para-la-implementacion-del-acuerdo-de-escazu-en-colombia-de-la-cepal-y-el-gobierno-de-colombia-2026
+- Formato Único Nacional de Solicitud de Permiso de Estudio para la Recolección de Especímenes de Especies Silvestres de la Diversidad Biológica con Fines de Elaboración de Estudios Ambientales
+  https://www.anla.gov.co/wanla/eureka/documentos-estrategicos/formatos/formato-unico-nacional-de-solicitud-de-permiso-de-estudio-para-la-recoleccion-de-especimenes-de-especies-silvestres-de-la-diversidad-biologica-con-fines-de-elaboracion-de-estudios-ambientales
+- Guía Procedimiento Administrativo Ambiental Sancionatorio. Ley 1333 de 2009 modificada por la Ley 2387 de 2024
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1333", anio:"2009"}
+  https://www.anla.gov.co/wanla/eureka/manuales-guias-y-programas/guias/guia-procedimiento-administrativo-ambiental-sancionatorio-ley-1333-de-2009-modificada-por-la-ley-2387-de-2024
+- Instructivo Audiencias Públicas Ambientales (APA) – Participación Ciudadana en Materia Ambiental
+  https://www.anla.gov.co/wanla/eureka/gestion-del-conocimiento/cartillas/instructivo-audiencias-publicas-ambientales-apa-participacion-ciudadana-en-materia-ambiental
+- Ley 1185 de 2008 – Modifica y adiciona la Ley 397 de 1997 – Ley General de Cultura – Patrimonio Cultural – Patrimonio Arqueológico – Cultura y Tema Ambiental
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1185", anio:"2008"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1185-de-2008-modifica-y-adiciona-la-ley-397-de-1997-ley-general-de-cultura-patrimonio-cultural-patrimonio-arqueologico-cultura-y-tema-ambiental
+- Ley 1228 de 2008 – Sistema Integral Nacional de Información de Carreteras y tema ambiental
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1228", anio:"2008"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1228-de-2008-sistema-integral-nacional-de-informacion-de-carreteras-y-tema-ambiental
+- Ley 1333 de 2009 – Procedimiento Sancionatorio Ambiental – Infracciones Ambientales – Daño Ambiental – Sanciones Ambientales
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1333", anio:"2009"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1333-de-2009-procedimiento-sancionatorio-ambiental
+- Ley 143 de 1994 – Servicio Público Domiciliario de Electricidad – Recursos Energéticos y temas ambientales
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"143", anio:"1994"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-143-de-1994-servicio-publico-domiciliario-de-electricidad-recursos-energeticos-y-temas-ambientales
+- Ley 1437 de 2011 – Código de Procedimiento Administrativo y de lo Contencioso Administrativo (CPACA)
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1437", anio:"2011"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1437-de-2011-codigo-de-procedimiento-administrativo-y-de-lo-contencioso-administrativo-cpaca
+- Ley 1444 de 2011 – Sector Administrativo de Ambiente y Desarrollo Sostenible – Estructura de la Administración Pública
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1444", anio:"2011"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1444-de-2011-sector-administrativo-de-ambiente-y-desarrollo-sostenible-estructura-de-la-administracion-publica
+
+Hay más: repite con institucion="anla", tema="licencia ambiental" y desde=40.
+
+Esto es la clasificación temática de la ANLA, no su normativa propia: para el texto y la vigencia de cada norma, pídela con norma.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
