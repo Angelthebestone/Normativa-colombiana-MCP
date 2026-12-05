@@ -5,10 +5,15 @@ import { BUSCADOR, aProvidencia, pedirJson } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
 // El backend rompe «flexible» con varias palabras; reintenta por palabras de menor a mayor frecuencia.
+// Una palabra fuera de la tabla se intenta primero (0): lo medido son palabras muy frecuentes (la menor, 495)
+// y la más selectiva es la que puede devolver algo. Sin este respaldo el comparador restaba undefined y
+// devolvía NaN, así que el orden quedaba en el de entrada.
+const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
+
 function nucleosDelTermino(termino: string): string[] {
   const candidatas = [...new Set(sinVacias(termino.split(' ').filter(Boolean)))]
   if (candidatas.length <= 1) return []
-  return candidatas.sort((a, b) => FRECUENCIA.get(sinTildes(a).toLowerCase())! - FRECUENCIA.get(sinTildes(b).toLowerCase())!)
+  return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b))
 }
 
 // Medida el 2026-08-06 en la relatoría.
@@ -59,6 +64,14 @@ async function consultar(
 
   const { json, avisoFlexible } = await pedirJson(`${BUSCADOR}?${p}`)
   const hits = Array.isArray(json) ? undefined : json?.data?.hits
+  // Sin aviso flexible y sin bloque de resultados el portal cambió: no es un vacío.
+  if (!avisoFlexible && !hits) {
+    throw new CanarioError(
+      json === null
+        ? 'la relatoría no devolvió JSON en la búsqueda de providencias'
+        : 'la respuesta de la relatoría no trae data.hits, el bloque de resultados',
+    )
+  }
   if (hits && !avisoFlexible) {
     comprobarPagina(Array.isArray(json) ? null : json, pagina)
     return {
@@ -66,10 +79,6 @@ async function consultar(
       items: (hits.hits ?? []).map(aProvidencia),
       avisoFlexible,
     }
-  }
-  // Sin bloque de resultados no hay nada que leer; con el aviso, el servidor sí respondió y el vacío es legítimo.
-  if (!avisoFlexible && json === null) {
-    throw new Error('La respuesta de la relatoría no trae el bloque de resultados esperado; la API pudo cambiar.')
   }
 
   for (const nucleo of nucleosDelTermino(termino)) {
