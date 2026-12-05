@@ -5,7 +5,7 @@ import { MODO_RED } from './grabacion.ts'
 const CAPACIDAD = 1
 const RELLENO_MS = 1000
 // Una pausa mayor que esto no se duerme dentro de una llamada: se bloquea el host y la respuesta lo dice.
-const ESPERA_MAXIMA_MS = 30_000
+export const ESPERA_MAXIMA_MS = 30_000
 
 export const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 

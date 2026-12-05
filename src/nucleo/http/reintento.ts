@@ -1,9 +1,7 @@
 import type { Disyuntor } from './disyuntor.ts'
-import { pausa, type Ritmo } from './ritmo.ts'
+import { ESPERA_MAXIMA_MS, pausa, type Ritmo } from './ritmo.ts'
 import type { Cruda } from './transporte.ts'
 
-// Se espera Retry-After dentro de la llamada hasta este plazo; más allá se bloquea el host y se dice cuánto pidió.
-const ESPERA_MAXIMA_MS = 30_000
 const ESPERA_POR_DEFECTO_MS = 2_000
 
 // `null` es «no hay cabecera utilizable» (no es lo mismo que un 0 explícito, que autoriza reintentar ya).
