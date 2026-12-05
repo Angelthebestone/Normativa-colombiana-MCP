@@ -6,11 +6,17 @@ const CAPACIDAD = 1
 const RELLENO_MS = 1000
 // Una pausa mayor que esto no se duerme dentro de una llamada: se bloquea el host y la respuesta lo dice.
 export const ESPERA_MAXIMA_MS = 30_000
+// Techo de un bloqueo por host. `Retry-After: 1e306` multiplicado por 1000 desborda a Infinity y una fecha del
+// año 2999 son siglos: sin techo, el host quedaba bloqueado hasta reiniciar el proceso.
+export const BLOQUEO_MAXIMO_MS = 60 * 60_000
+
+/** Lo que pide un `Retry-After`: la espera ya acotada y cómo contarlo en el error. */
+export type Pausa = { readonly ms: number; readonly pedido: string }
 
 export const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 type Cubo = { fichas: number; ultimo: number }
-type Bloqueo = { readonly hasta: number; readonly pedidoMs: number }
+type Bloqueo = { readonly hasta: number; readonly pedido: string }
 
 export function crearRitmo() {
   const cubos = new Map<string, Cubo>()
@@ -22,7 +28,7 @@ export function crearRitmo() {
     const bloqueo = bloqueos.get(host)
     if (!bloqueo) return
     const restante = bloqueo.hasta - Date.now()
-    if (restante > ESPERA_MAXIMA_MS) throw new PortalEnPausaError(host, bloqueo.pedidoMs, restante)
+    if (restante > ESPERA_MAXIMA_MS) throw new PortalEnPausaError(host, bloqueo.pedido, restante)
     if (restante > 0) await pausa(restante)
     // Otra respuesta pudo alargar la pausa mientras se esperaba: solo se borra la que se cumplió.
     if (bloqueos.get(host) === bloqueo) bloqueos.delete(host)
@@ -64,12 +70,14 @@ export function crearRitmo() {
   }
 
   // Se llama dentro de la reserva, antes de soltarla: así la siguiente petición del host ya la encuentra.
-  function bloquear(host: string, esperaMs: number): void {
-    const hasta = Date.now() + esperaMs
+  function bloquear(host: string, pausa: Pausa): void {
+    // El tope se aplica también aquí: ningún valor de fuera puede dejar `hasta` en Infinity ni en NaN.
+    const acotada = Number.isFinite(pausa.ms) ? Math.min(Math.max(0, pausa.ms), BLOQUEO_MAXIMO_MS) : BLOQUEO_MAXIMO_MS
+    const hasta = Date.now() + acotada
     const previo = bloqueos.get(host)
     // Dos avisos seguidos: manda la pausa que vence más tarde.
     if (previo && previo.hasta >= hasta) return
-    bloqueos.set(host, { hasta, pedidoMs: esperaMs })
+    bloqueos.set(host, { hasta, pedido: pausa.pedido })
   }
 
   return { enCola, bloquear }

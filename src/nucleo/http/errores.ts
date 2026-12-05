@@ -14,10 +14,10 @@ export class PortalRotoError extends Error {
  * vigente para el host: las peticiones siguientes tampoco salen antes del plazo.
  */
 export class PortalEnPausaError extends Error {
-  constructor(host: string, pedidoMs: number, restanteMs: number) {
+  constructor(host: string, pedido: string, restanteMs: number) {
     super(
-      `La fuente ${host} pidió una pausa de ${Math.ceil(pedidoMs / 1000)} s (Retry-After); quedan ` +
-        `${Math.ceil(restanteMs / 1000)} s y no se envió la petición para no incumplirla.`,
+      `La fuente ${host} pidió ${pedido}; quedan ${Math.ceil(restanteMs / 1000)} s y no se envió la petición ` +
+        'para no incumplirla.',
     )
     this.name = 'PortalEnPausaError'
   }

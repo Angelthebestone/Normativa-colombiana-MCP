@@ -11,8 +11,9 @@ import { crearCopias } from '../src/nucleo/cache/copias.ts'
 import { conservar, crearMemoria } from '../src/nucleo/cache/memoria.ts'
 import type { Copia } from '../src/nucleo/cache/tipos.ts'
 import { crearDisyuntor } from '../src/nucleo/http/disyuntor.ts'
+import { PortalEnPausaError } from '../src/nucleo/http/errores.ts'
 import { crearReintento } from '../src/nucleo/http/reintento.ts'
-import { crearRitmo } from '../src/nucleo/http/ritmo.ts'
+import { BLOQUEO_MAXIMO_MS, crearRitmo } from '../src/nucleo/http/ritmo.ts'
 import type { Cruda } from '../src/nucleo/http/transporte.ts'
 
 const AHORA = 1_000_000
@@ -121,6 +122,44 @@ test('un Retry-After mayor que el plazo no se recorta: se dice y el host queda e
     'una petición posterior no sale mientras la pausa siga vigente',
   )
   assert.equal(llamadas, 1, 'no salió ninguna petición a la red')
+})
+
+// `Retry-After: 1e306` por 1000 desborda a Infinity y una fecha del año 2999 son siglos: ninguna respuesta,
+// por absurda que sea, puede dejar el host bloqueado de por vida.
+test('una pausa absurda se acota a un plazo que vence', async () => {
+  const cabeceras = ['1e306', '1e15', '999999999999', 'Wed, 31 Dec 2999 23:59:59 GMT']
+  for (const cabecera of cabeceras) {
+    relojSimulado()
+    try {
+      const { conReintento } = crearReintento({ ritmo: crearRitmo(), disyuntor: crearDisyuntor() })
+      const url = 'https://host.test/z'
+      let llamadas = 0
+      const r = await conReintento(url, async () => {
+        llamadas++
+        return cruda(429, cabecera)
+      })
+      assert.equal(r.status, 429)
+      assert.equal(llamadas, 1, `«${cabecera}» no se reintenta dentro de la llamada`)
+
+      const error = await conReintento(url, async () => {
+        llamadas++
+        return cruda(200)
+      }).then(
+        () => null,
+        (e: unknown) => e,
+      )
+      assert.ok(error instanceof PortalEnPausaError, `«${cabecera}» debía dejar el host en pausa`)
+      assert.ok(error.message.includes(cabecera), `el mensaje dice lo que pidió el portal: ${error.message}`)
+      assert.equal(llamadas, 1, `«${cabecera}»: la petición siguiente no sale mientras dura el bloqueo`)
+
+      mock.timers.tick(BLOQUEO_MAXIMO_MS)
+      await asentar()
+      const despues = await conReintento(url, async () => cruda(200))
+      assert.equal(despues.status, 200, `«${cabecera}» dejó el host bloqueado más allá del tope`)
+    } finally {
+      mock.timers.reset()
+    }
+  }
 })
 
 test('un valor que no cabe no vacía la caché ni la deja por encima del tope', () => {
