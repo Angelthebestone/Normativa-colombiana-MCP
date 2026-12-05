@@ -1,10 +1,10 @@
 import { BASE_GESTOR, parseResultados, type Resultado } from '../../nucleo/parse/gestor.ts'
 import { sinTildes, tieneTildes } from '../../nucleo/parse/texto.ts'
 import { obtener, poner, TTL_BUSQUEDA_MS } from '../../nucleo/cache/index.ts'
+import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stopwords.ts'
 import { entero, traer } from './portal.ts'
 import { resolver } from './catalogos.ts'
 import { entidadesDe } from './entidades.ts'
-import { quitarStopwords, terminosSignificativos } from './terminos.ts'
 
 export type Filtros = {
   palabras?: string | undefined

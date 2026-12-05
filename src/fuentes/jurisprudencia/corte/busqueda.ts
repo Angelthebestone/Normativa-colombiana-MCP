@@ -1,14 +1,12 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { esStopword } from '../../../nucleo/parse/stopwords.ts'
+import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { BUSCADOR, aProvidencia, pedirJson } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
 // El backend rompe «flexible» con varias palabras; reintenta por palabras de menor a mayor frecuencia.
 function nucleosDelTermino(termino: string): string[] {
-  const palabras = termino.split(' ').filter(Boolean)
-  const utiles = palabras.filter((p) => !esStopword(p))
-  const candidatas = [...new Set(utiles.length ? utiles : palabras)]
+  const candidatas = [...new Set(sinVacias(termino.split(' ').filter(Boolean)))]
   if (candidatas.length <= 1) return []
   return candidatas.sort((a, b) => FRECUENCIA.get(sinTildes(a).toLowerCase())! - FRECUENCIA.get(sinTildes(b).toLowerCase())!)
 }

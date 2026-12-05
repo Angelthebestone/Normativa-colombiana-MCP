@@ -1,7 +1,7 @@
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { sinTildes } from '../../../nucleo/parse/texto.ts'
-import { terminosSignificativos } from '../../gestor/index.ts'
+import { terminosSignificativos } from '../../../nucleo/parse/stopwords.ts'
 
 export type Titulacion = { problema: string; respuesta: string; nota: string }
 export type Providencia = {
