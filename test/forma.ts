@@ -21,7 +21,8 @@
  * formaDe('Lista de normas.\nFuente: Gestor\n\n- Ley 909 de 2004\n  ref: gestor:14861\n  https://x/1')
  * // { primera: 'Lista de normas.',
  * //   lineas: ['Fuente: <texto>'],
- * //   resultados: [['-', '  ref: <ref>', '  <url>']] }
+ * //   resultados: [['-', '  ref: <ref>', '  <url>']],
+ * //   titulos: ['- Ley 909 de 2004'] }
  * ```
  */
 import assert from 'node:assert/strict'
@@ -36,6 +37,8 @@ export type Forma = {
   readonly lineas: ReadonlyArray<string>
   /** Por resultado: los campos que trae, en orden. */
   readonly resultados: ReadonlyArray<ReadonlyArray<string>>
+  /** La línea de entrada de cada resultado, literal: distingue una lista de N copias del mismo elemento. */
+  readonly titulos: ReadonlyArray<string>
 }
 
 const MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre'
@@ -84,13 +87,28 @@ const AVISO_DEL_DATO: ReadonlyArray<RegExp> = [
 
 const PORTAL_ROTO = /El portal cambió su estructura|CanarioError/
 
+// Un valor crudo de JavaScript en la salida delata un campo que se perdió: no es un dato del portal y se
+// compara tal cual, para que una salida con «undefined» no pase por un texto cualquiera.
+const CRUDO = /^(?:undefined|null|NaN|\[object \S+\])$/
+
+const esUrl = (texto: string): boolean => {
+  try {
+    const url = new URL(texto)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== ''
+  } catch {
+    return false
+  }
+}
+
 /**
  * El valor de un campo es un dato: se conserva la etiqueta y el tipo de valor,
  * no el valor. «Estado: Vigente» pasa a «Estado: <texto>»; el día que el portal
  * publica «Derogado» eso es una noticia, no un cambio de forma.
  */
 function valorDe(valor: string): string {
-  if (/^https?:\/\//.test(valor)) return '<url>'
+  if (esUrl(valor)) return '<url>'
+  const crudo = valor.trim()
+  if (CRUDO.test(crudo)) return crudo
   if (/^[a-z][a-z0-9_-]*:\S/.test(valor)) return '<ref>'
   const normal = normalizarDatos(valor)
   if (normal === '<fecha>') return '<fecha>'
@@ -112,7 +130,17 @@ function lineaDeResultado(linea: string): string {
   const campo = campoDeLinea(linea)
   if (campo !== null) return campo
   const sangria = SANGRIA.exec(linea)?.[0] ?? ''
-  return `${sangria}${linea.trim().startsWith('http') ? '<url>' : '<texto>'}`
+  const valor = linea.trim()
+  const marca = esUrl(valor) ? '<url>' : CRUDO.test(valor) ? valor : '<texto>'
+  return `${sangria}${marca}`
+}
+
+// El título de un resultado es un dato y no se compara, pero un «- undefined» no es un título: se deja
+// escrito para que la comparación lo vea y no lo lea como el marcador de siempre.
+function marcaDeEntrada(linea: string): string {
+  const marca = linea.startsWith('- ') ? '-' : '<n>.'
+  const titulo = linea.replace(ENTRADA, '').trim()
+  return CRUDO.test(titulo) ? `${marca} ${titulo}` : marca
 }
 
 const agregar = (destino: string[], linea: string): void => {
@@ -129,6 +157,7 @@ export function formaDe(texto: string): Forma {
   const primera = lineas.find((l) => l.trim() !== '')?.trim() ?? ''
   const estructura: string[] = []
   const resultados: string[][] = []
+  const titulos: string[] = []
   let bloque: string[] | null = null
   let vistas = 0
 
@@ -140,8 +169,9 @@ export function formaDe(texto: string): Forma {
     vistas += 1
     if (vistas === 1) continue
     if (ENTRADA.test(linea)) {
-      bloque = [linea.startsWith('- ') ? '-' : '<n>.']
+      bloque = [marcaDeEntrada(linea)]
       resultados.push(bloque)
+      titulos.push(linea.trim())
       continue
     }
     if (bloque && /^ {2}/.test(linea)) {
@@ -154,7 +184,7 @@ export function formaDe(texto: string): Forma {
     if (campo !== null) estructura.push(campo)
     else if (esSeccion(linea)) estructura.push(normalizarDatos(linea))
   }
-  return { primera, lineas: estructura, resultados }
+  return { primera, lineas: estructura, resultados, titulos }
 }
 
 // Lecturas cuyo texto publica una ficha que el portal reexporta, no un documento
@@ -208,8 +238,92 @@ function compararForma(nombre: string, esperadoTexto: string, vivoTexto: string)
     throw new Error(`la forma de ${nombre} cambió: la primera línea dice «${esperado.primera}» y llegó «${vivo.primera}»`)
   }
 
+  // Sin una sola línea de estructura ni un resultado no queda forma que comparar: el texto entero es el
+  // contrato, y una respuesta distinta es una salida rota, no un dato nuevo del portal.
+  if (esperado.lineas.length === 0 && esperado.resultados.length === 0) {
+    if (vivoTexto !== esperadoTexto) {
+      throw new Error(
+        `la forma de ${nombre} cambió: el esperado no trae ni estructura ni resultados, así que su texto entero ` +
+          'es el contrato, y la salida viva dice otra cosa',
+      )
+    }
+    return
+  }
+
   comprobarLineas(nombre, esperado, vivo)
   comprobarResultados(nombre, esperado, vivo)
+  comprobarFuentes(nombre, esperado, esperadoTexto, vivoTexto)
+  if (LECTURAS_DE_FICHA.has(nombre)) comprobarCuerpoDeFicha(nombre, esperadoTexto, vivoTexto)
+}
+
+const SIN_CONSULTAR = /^No se pudo consultar: /
+
+/**
+ * Una fuente que ahora no responde añade «No se pudo consultar: …», una línea que la forma ignora porque
+ * aparece y desaparece con la red. Si el esperado no tenía ninguna, el listado sale incompleto y eso no es
+ * un dato nuevo del portal: es el fallo que la prueba no puede tapar.
+ */
+function comprobarFuentes(nombre: string, esperado: Forma, esperadoTexto: string, vivoTexto: string): void {
+  if (!esperado.primera.startsWith('Lista de ')) return
+  if (esperadoTexto.split('\n').some((l) => SIN_CONSULTAR.test(l.trim()))) return
+  const nueva = vivoTexto
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => SIN_CONSULTAR.test(l))
+  if (nueva === undefined) return
+  throw new Error(
+    `la forma de ${nombre} cambió: la salida viva dice «${nueva}» y el esperado no tenía ninguna fuente sin ` +
+      'consultar. No es una noticia del portal: una fuente no respondió y el listado sale incompleto.',
+  )
+}
+
+const PIE = /^Consulta del /
+const IMAGEN = /^\[imagen (\S+) \d+ B sha256:[0-9a-f]{64}\]$/
+
+type Cuerpo = { readonly caracteres: number; readonly imagenes: ReadonlyArray<string> }
+
+/** Lo que queda de una lectura cuando se quitan cabecera, campos, secciones, avisos y pie: el documento. */
+function cuerpoDe(texto: string): Cuerpo {
+  let caracteres = 0
+  const imagenes: string[] = []
+  let vistas = 0
+  for (const linea of texto.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd())) {
+    const limpia = linea.trim()
+    if (!limpia) continue
+    vistas += 1
+    if (vistas === 1 || PIE.test(limpia)) continue
+    const imagen = IMAGEN.exec(limpia)
+    if (imagen) {
+      imagenes.push(imagen[1] ?? '')
+      continue
+    }
+    if (AVISO_DEL_DATO.some((p) => p.test(linea)) || esSeccion(linea) || campoDeLinea(linea) !== null) continue
+    caracteres += limpia.length
+  }
+  return { caracteres, imagenes }
+}
+
+/**
+ * La lectura de una ficha es la única salida viva cuyo cuerpo es el documento entero: si el articulado
+ * desaparece o se queda en basura, las cabeceras y el pie siguen igual y la forma no lo veía. Las imágenes
+ * de un escaneo también son el documento: si dejan de llegar, la lectura ya no es la misma.
+ */
+function comprobarCuerpoDeFicha(nombre: string, esperadoTexto: string, vivoTexto: string): void {
+  const antes = cuerpoDe(esperadoTexto)
+  const ahora = cuerpoDe(vivoTexto)
+  if (ahora.caracteres * 2 < antes.caracteres) {
+    throw new Error(
+      `la forma de ${nombre} cambió: el cuerpo trae ${ahora.caracteres} caracteres y el esperado ${antes.caracteres}. ` +
+        'Perder el texto del documento no es un dato nuevo: el lector dejó de encontrar el articulado.',
+    )
+  }
+  if (ahora.imagenes.join('|') !== antes.imagenes.join('|')) {
+    throw new Error(
+      `la forma de ${nombre} cambió: las imágenes del documento son (${ahora.imagenes.join(', ') || 'ninguna'}) y el ` +
+        `esperado trae (${antes.imagenes.join(', ') || 'ninguna'}). Un escaneo que deja de entregar sus páginas no es ` +
+        'un dato nuevo.',
+    )
+  }
 }
 
 // Búsqueda codiciosa: el primer sitio donde aparece cada línea esperada después
@@ -279,6 +393,28 @@ function comprobarResultados(nombre: string, esperado: Forma, vivo: Forma): void
       `la forma de ${nombre} cambió: el resultado ${i + 1} del esperado trae (${campos.join(' · ')}).${detalle}`,
     )
   }
+  comprobarDuplicados(nombre, esperado, vivo, usados)
+}
+
+/**
+ * N copias del mismo resultado no son una lista: el lector repitió un elemento. Solo se exige diversidad
+ * cuando el esperado la tiene, que es el caso de cualquier listado real.
+ */
+function comprobarDuplicados(
+  nombre: string,
+  esperado: Forma,
+  vivo: Forma,
+  usados: ReadonlySet<number>,
+): void {
+  if (esperado.titulos.length < 2 || new Set(esperado.titulos).size !== esperado.titulos.length) return
+  const suyos = [...usados]
+    .sort((a, b) => a - b)
+    .map((i) => vivo.titulos[i] ?? '')
+  if (suyos.length < 2 || new Set(suyos).size > 1) return
+  throw new Error(
+    `la forma de ${nombre} cambió: los ${suyos.length} resultados llevan el mismo título («${suyos[0] ?? ''}») y el ` +
+      'esperado trae títulos distintos. Un elemento repetido es el lector roto, no una lista.',
+  )
 }
 
 function masParecido(candidatos: ReadonlyArray<ReadonlyArray<string>>, campos: ReadonlyArray<string>): ReadonlyArray<string> {

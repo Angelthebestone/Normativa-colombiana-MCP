@@ -24,7 +24,7 @@ import { avisoPaginasSinTexto } from '../src/nucleo/pdf/ilegibles.ts'
 import './pdf-bordes.ts'
 import { Cliente, sinFecha } from './cliente.ts'
 import { ESCENARIOS } from './escenarios.ts'
-import { compararSalida } from './forma.ts'
+import { compararSalida, formaDe } from './forma.ts'
 
 const ESPERADO = new URL('./esperado/', import.meta.url)
 const actualizar = process.env['ACTUALIZAR'] === '1'
@@ -104,6 +104,57 @@ const conUnaPalabraCambiada = (texto: string): string => texto.replace('Clasific
 const conElPortalRoto = (): string =>
   'Lista de normas.\nEl portal cambió su estructura y esta extensión no pudo leer la respuesta (prueba).'
 
+// N-05.A: una respuesta sin estructura ni resultados no tiene forma que comparar; su texto es el contrato.
+const comoBasuraDondeNoHabiaNada = (): string => 'Lista de normas.\nError: fallo interno total'
+
+// N-05.B: se conservan las líneas de estructura (campos, secciones, pie e imágenes) y se destruye el cuerpo.
+// `esDeEstructura` usa la propia comparación: una línea que `formaDe` extrae es estructura.
+const esDeEstructura = (linea: string): boolean => formaDe(`Lectura de una norma.\n${linea}`).lineas.length > 0
+
+const conElCuerpoDestruido = (texto: string): string => {
+  let primera = true
+  return texto
+    .split('\n')
+    .map((linea) => {
+      const limpia = linea.trim()
+      if (!limpia) return linea
+      if (primera) {
+        primera = false
+        return linea
+      }
+      if (limpia.startsWith('Consulta del ') || limpia.startsWith('[imagen ') || esDeEstructura(linea)) return linea
+      return '«BASURA»'
+    })
+    .join('\n')
+}
+
+// N-05.C: una fuente que deja de responder añade un aviso que la forma ignora.
+const conUnaFuenteCaida = (texto: string): string =>
+  texto.replace(/\n\n/, '\nNo se pudo consultar: gestor (HTTP 500)\n\n')
+
+// N-05.C: los resultados llegan degenerados (`undefined`, una `ref` inventada, una URL sin host).
+const conResultadosDegenerados = (texto: string): string => {
+  const forma = formaDe(texto)
+  const item = ['- undefined', '  basura', '  Estado: undefined', '  ref: roto:0', '  http://'].join('\n')
+  const corte = texto.indexOf('\n- ')
+  const cola = texto.indexOf('\nPara leer una:')
+  const items = Array.from({ length: forma.resultados.length }, () => item).join('\n')
+  return `${texto.slice(0, corte)}\n${items}${texto.slice(cola)}`
+}
+
+// N-05.C: el lector repite el mismo elemento N veces con los campos de siempre: la forma no lo distingue.
+const conResultadosRepetidos = (texto: string): string => {
+  let primero = ''
+  return texto
+    .split('\n')
+    .map((linea) => {
+      if (!linea.startsWith('- ')) return linea
+      primero ||= linea
+      return primero
+    })
+    .join('\n')
+}
+
 // `rompe` es el fragmento del mensaje que delata la causa: cada caso debe fallar
 // por lo suyo, no porque la prueba se rompa por otro lado.
 const CASOS_DE_FORMA: ReadonlyArray<{
@@ -121,6 +172,11 @@ const CASOS_DE_FORMA: ReadonlyArray<{
   { escenario: 'teletrabajo', cambio: 'un resultado pierde su ref', vivo: conUnRefMenos, rompe: /resultado 3 del esperado/ },
   { escenario: 'teletrabajo', cambio: 'el portal deja de entenderse', vivo: conElPortalRoto, rompe: /dejó de entenderse/ },
   { escenario: 'ley-909-art-5', cambio: 'una palabra de un documento de texto fijo', vivo: conUnaPalabraCambiada, rompe: /texto fijo/ },
+  { escenario: 'tema-sin-resultados', cambio: 'la respuesta sin estructura ni resultados llega como basura', vivo: comoBasuraDondeNoHabiaNada, rompe: /texto entero/ },
+  { escenario: 'minenergia-leer-40654', cambio: 'el cuerpo de la lectura se destruye y quedan las cabeceras', vivo: conElCuerpoDestruido, rompe: /el cuerpo trae/ },
+  { escenario: 'creg-resoluciones-2021', cambio: 'una fuente deja de responder y el listado sale incompleto', vivo: conUnaFuenteCaida, rompe: /una fuente no respondió/ },
+  { escenario: 'creg-resoluciones-2021', cambio: 'los resultados llegan degenerados y repetidos', vivo: conResultadosDegenerados, rompe: /resultado 1 del esperado/ },
+  { escenario: 'creg-resoluciones-2021', cambio: 'el lector repite el mismo elemento N veces', vivo: conResultadosRepetidos, rompe: /mismo título/ },
 ]
 
 test('la forma de la salida viva separa un dato nuevo de una forma rota', () => {
