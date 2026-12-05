@@ -1,10 +1,11 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import { escribirConsulta } from '../lote.ts'
 import { escribirListaConsejo } from './consejo.ts'
 import { escribirListaConstitucional } from './constitucional.ts'
 import { escribirCitadaPor } from './citada_por.ts'
 import { validada, type Parametros } from './esquema.ts'
 import { escribirLectura } from './lectura.ts'
-import { FUENTE, type Pedido, type Respuesta } from './pedido.ts'
+import { FUENTE, type Corte, type Pedido, type Respuesta } from './pedido.ts'
 import { escribirListaSic } from './sic.ts'
 import { escribirListaSuprema } from './suprema.ts'
 
@@ -16,6 +17,7 @@ const MODO = {
   lista: 'Lista de providencias.',
   citada_por: 'Lista de providencias que citan una sentencia.',
 } as const
+const EN_LOTE = { singular: 'providencia', plural: 'providencias' } as const
 
 async function escribirPedido(p: Pedido): Promise<Respuesta> {
   switch (p.clase) {
@@ -45,11 +47,20 @@ async function escribirPedido(p: Pedido): Promise<Respuesta> {
   }
 }
 
-export async function escribir(p: Parametros): Promise<string> {
-  const pedido = validada(p)
-  const corte =
-    pedido.clase === 'lectura' ? pedido.via.corte : pedido.clase === 'citada_por' ? 'constitucional' : pedido.corte
+function corteDe(pedido: Pedido): Corte {
+  if (pedido.clase === 'lectura') return pedido.via.corte
+  return pedido.clase === 'citada_por' ? 'constitucional' : pedido.corte
+}
+
+// El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
+// porque el mismo elemento puede acabar en lista de candidatas.
+async function textoDelPedido(pedido: Pedido): Promise<string> {
+  const corte = corteDe(pedido)
   if (!activa(FUENTE[corte])) return `${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`
   const r = await escribirPedido(pedido)
   return `${MODO[r.clase]}\n${r.texto}`
+}
+
+export function escribir(p: Parametros): Promise<string> {
+  return escribirConsulta(validada(p), EN_LOTE, textoDelPedido)
 }

@@ -1,3 +1,4 @@
+import { escribirConsulta } from '../lote.ts'
 import { validada, type Parametros } from './esquema.ts'
 import { escribirLectura } from './lectura.ts'
 import { escribirListado } from './listado.ts'
@@ -8,6 +9,7 @@ export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './esquema.ts'
 
 // La primera línea lo dice porque un listado de candidatas se lee como la norma si nada lo advierte.
 const MODO = { lectura: 'Lectura de una norma.', lista: 'Lista de normas.' } as const
+const EN_LOTE = { singular: 'norma', plural: 'normas' } as const
 
 function escribirPedido(pedido: Pedido): Promise<Respuesta> {
   switch (pedido.clase) {
@@ -24,7 +26,13 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
   }
 }
 
-export async function escribir(p: Parametros): Promise<string> {
-  const r = await escribirPedido(validada(p))
+// El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
+// porque el mismo elemento puede acabar en lista de candidatas.
+async function textoDelPedido(pedido: Pedido): Promise<string> {
+  const r = await escribirPedido(pedido)
   return `${MODO[r.clase]}\n${r.texto}`
+}
+
+export function escribir(p: Parametros): Promise<string> {
+  return escribirConsulta(validada(p), EN_LOTE, textoDelPedido)
 }

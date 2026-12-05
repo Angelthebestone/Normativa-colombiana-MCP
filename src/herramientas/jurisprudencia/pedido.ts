@@ -2,6 +2,7 @@ import type { Sala } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import type { FiltrosSic } from '../../fuentes/jurisprudencia/sic/index.ts'
 import type { TipoProvidencia as TipoCorte } from '../../fuentes/jurisprudencia/corte/index.ts'
 import type { ClaveTramo } from '../../nucleo/parse/secciones.ts'
+import type { Lote } from '../lote.ts'
 
 export type Corte = 'constitucional' | 'suprema' | 'consejo_estado' | 'sic'
 
@@ -91,5 +92,8 @@ export type Pedido =
   | ({ readonly clase: 'lista' } & PedidoLista)
   | { readonly clase: 'lectura'; readonly via: ViaLectura; readonly params: ParamsLectura }
   | { readonly clase: 'citada_por'; readonly sentencia: string; readonly limite: number }
+
+// Lo que pide la llamada: una providencia, una lista o el lote que las pide todas de una vez.
+export type Consulta = Pedido | Lote<Pedido>
 
 export type Respuesta = { readonly clase: 'lista' | 'lectura' | 'citada_por'; readonly texto: string }

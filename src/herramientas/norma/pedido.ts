@@ -1,5 +1,6 @@
 import type { Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
+import type { Lote } from '../lote.ts'
 
 export type Seccion = 'considerandos' | 'historial'
 
@@ -37,5 +38,8 @@ export type Pedido =
   | ({ readonly clase: 'lectura' } & PedidoLectura)
   | ({ readonly clase: 'lista' } & PedidoLista)
   | ({ readonly clase: 'tema' } & PedidoTema)
+
+// Lo que pide la llamada: una norma, una lista o el lote que las pide todas de una vez.
+export type Consulta = Pedido | Lote<Pedido>
 
 export type Respuesta = { readonly clase: 'lectura' | 'lista'; readonly texto: string }

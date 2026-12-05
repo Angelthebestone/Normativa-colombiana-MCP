@@ -4,7 +4,9 @@ import { codigoDe, codigoPorNombre, type Codigo } from '../../nucleo/norma/codig
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
-import type { Pedido, Via } from './pedido.ts'
+import { comprobarLote, elementoDe, MAXIMO_POR_LOTE, type Lote } from '../lote.ts'
+import { etiquetaDe } from './etiqueta.ts'
+import type { Consulta, Pedido, Via } from './pedido.ts'
 
 export const TITULO = 'Leer una norma o buscar normas'
 
@@ -17,11 +19,14 @@ export const DESCRIPCION =
   'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
   'enteros y en ese orden; buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
   '"historial" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la ' +
-  'llamada del trozo siguiente. La primera línea dice si es una lectura o una lista, y la vigencia que ' +
-  'muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
+  `llamada del trozo siguiente. normas pide varias normas en UNA llamada, hasta ${MAXIMO_POR_LOTE}, cada elemento con su ` +
+  'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
+  'igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y ' +
+  'la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
   'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, ' +
   '{tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, ' +
-  '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}.'
+  '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", ' +
+  'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}.'
 
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
@@ -32,8 +37,12 @@ const CARACTERES_MAXIMOS = 40_000
 
 const FORMA_LECTURA = 'por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"'
 const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución"'
+const EJEMPLO_LOTE =
+  '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
-export const schema = estricto({
+// Lo que identifica y acota una norma. Es el mismo objeto en la llamada simple y en cada elemento de un
+// lote: un hecho, un sitio.
+const IDENTIFICACION = {
   tipo: z
     .string()
     .optional()
@@ -55,6 +64,23 @@ export const schema = estricto({
     .string()
     .optional()
     .describe('La ref que devolvió una lista, copiada tal cual: "gestor:14861", "creg:docs/<archivo>.htm"'),
+  articulos: z
+    .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
+    .optional()
+    .describe('Artículos enteros y en este orden: ["5", "6"]. Uno que no exista se dice y los demás salen'),
+  buscar: z.string().optional().describe('Dentro de la norma: los artículos que contienen todas estas palabras'),
+  seccion: z
+    .enum(['considerandos', 'historial'])
+    .optional()
+    .describe('"considerandos" son los motivos; "historial", las reformas anotadas (solo normas del Gestor)'),
+} as const
+
+export const schema = estricto({
+  tipo: IDENTIFICACION.tipo,
+  numero: IDENTIFICACION.numero,
+  anio: IDENTIFICACION.anio,
+  institucion: IDENTIFICACION.institucion,
+  ref: IDENTIFICACION.ref,
   palabras: z
     .string()
     .optional()
@@ -66,15 +92,9 @@ export const schema = estricto({
       'Lista lo que el Gestor Normativo clasifica en un tema o subtema oficial: "teletrabajo", "prima de ' +
         'servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista',
     ),
-  articulos: z
-    .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
-    .optional()
-    .describe('Artículos enteros y en este orden: ["5", "6"]. Uno que no exista se dice y los demás salen'),
-  buscar: z.string().optional().describe('Dentro de la norma: los artículos que contienen todas estas palabras'),
-  seccion: z
-    .enum(['considerandos', 'historial'])
-    .optional()
-    .describe('"considerandos" son los motivos; "historial", las reformas anotadas (solo normas del Gestor)'),
+  articulos: IDENTIFICACION.articulos,
+  buscar: IDENTIFICACION.buscar,
+  seccion: IDENTIFICACION.seccion,
   desde: z.coerce
     .number()
     .int()
@@ -98,10 +118,34 @@ export const schema = estricto({
     .max(50)
     .default(RESULTADOS)
     .describe(`Resultados de una lista (por defecto ${RESULTADOS})`),
+  normas: z
+    .array(estricto(IDENTIFICACION))
+    .optional()
+    .describe(
+      `Varias normas en una llamada, hasta ${MAXIMO_POR_LOTE}; cada elemento lleva su propia identificación ` +
+        `(tipo+numero+anio, ref o el nombre de un código) con articulos, buscar o seccion. Un elemento que ` +
+        `falla sale con su error y los demás se leen igual. No se combina con los demás parámetros salvo ` +
+        `limite y limite_caracteres, que se aplican a cada elemento`,
+    ),
 })
 
 export type Parametros = z.input<typeof schema>
 type Resueltos = z.infer<typeof schema>
+
+// Los parámetros sueltos no se reparten entre los elementos: o van dentro de cada uno o no van.
+const FUERA_DEL_LOTE = [
+  'tipo',
+  'numero',
+  'anio',
+  'institucion',
+  'ref',
+  'palabras',
+  'tema',
+  'articulos',
+  'buscar',
+  'seccion',
+  'desde',
+] as const
 
 function consultaDe(r: Resueltos): ConsultaNorma {
   const campos = { tipo: r.tipo, numero: r.numero, anio: r.anio, institucion: r.institucion, palabras: r.palabras }
@@ -196,8 +240,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
 
 // El esquema publicado es plano porque el SDK no sabe publicar una unión; la combinación se decide aquí,
 // antes de salir a la red, con el ejemplo que sí funciona pegado al motivo.
-export function validada(p: Parametros): Pedido {
-  const r = schema.parse(p)
+function pedidoDe(r: Resueltos): Pedido {
   if (r.tema !== undefined) return pedidoDeTema(r, r.tema)
   const nombrado = porNombre(r)
   if (nombrado && r.numero !== undefined) {
@@ -225,4 +268,30 @@ export function validada(p: Parametros): Pedido {
     )
   }
   return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
+}
+
+// La llamada simple: el parseo y la decisión, también para cada elemento del lote.
+function pedidoSimple(p: Parametros): Pedido {
+  return pedidoDe(schema.parse(p))
+}
+
+function loteDe(r: Resueltos): Lote<Pedido> {
+  const normas = r.normas ?? []
+  const elementos = normas.map((norma) => {
+    const conTope = {
+      ...norma,
+      limite: r.limite,
+      ...(r.limite_caracteres === undefined ? {} : { limite_caracteres: r.limite_caracteres }),
+    }
+    return elementoDe(etiquetaDe(norma), () => pedidoSimple(conTope))
+  })
+  return { clase: 'lote', elementos }
+}
+
+const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.filter((k) => p[k] !== undefined)
+
+export function validada(p: Parametros): Consulta {
+  comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
+  const r = schema.parse(p)
+  return r.normas === undefined ? pedidoDe(r) : loteDe(r)
 }
