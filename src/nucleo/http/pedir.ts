@@ -10,6 +10,7 @@ import type { Copias } from '../cache/copias.ts'
 import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
+import { PortalEnPausaError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
@@ -68,7 +69,10 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
         () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo)
       )
     } catch (e) {
-      if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
+      // Un tope o una pausa pedida por el portal no son fallos de conexión: no abren el disyuntor.
+      if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
+        anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
+      }
       const d = degradarO()
       if (d) return d
       throw e
@@ -84,7 +88,7 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     }
 
     if (pideCalma(r.status)) {
-      const e = errorDeCalma(host, r.status)
+      const e = errorDeCalma(host, r.status, r.retryAfter)
       const d = degradarO()
       if (d) return d
       throw e

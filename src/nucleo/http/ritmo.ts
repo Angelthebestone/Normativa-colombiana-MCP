@@ -1,18 +1,35 @@
+import { PortalEnPausaError } from './errores.ts'
 import { MODO_RED } from './grabacion.ts'
 
 // Sin Crawl-delay declarado: 1/s sostenido por dominio, serializado sin ráfaga.
 const CAPACIDAD = 1
 const RELLENO_MS = 1000
+// Una pausa mayor que esto no se duerme dentro de una llamada: se bloquea el host y la respuesta lo dice.
+const ESPERA_MAXIMA_MS = 30_000
 
 export const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 type Cubo = { fichas: number; ultimo: number }
+type Bloqueo = { readonly hasta: number; readonly pedidoMs: number }
 
 export function crearRitmo() {
   const cubos = new Map<string, Cubo>()
   const colas = new Map<string, Promise<unknown>>()
+  // Un 429/503 con Retry-After frena al host entero, no solo a quien recibió la respuesta.
+  const bloqueos = new Map<string, Bloqueo>()
+
+  async function respetarBloqueo(host: string): Promise<void> {
+    const bloqueo = bloqueos.get(host)
+    if (!bloqueo) return
+    const restante = bloqueo.hasta - Date.now()
+    if (restante > ESPERA_MAXIMA_MS) throw new PortalEnPausaError(host, bloqueo.pedidoMs, restante)
+    if (restante > 0) await pausa(restante)
+    // Otra respuesta pudo alargar la pausa mientras se esperaba: solo se borra la que se cumplió.
+    if (bloqueos.get(host) === bloqueo) bloqueos.delete(host)
+  }
 
   async function ficha(host: string): Promise<void> {
+    await respetarBloqueo(host)
     const c = cubos.get(host) ?? { fichas: CAPACIDAD, ultimo: Date.now() }
     cubos.set(host, c)
 
@@ -28,12 +45,16 @@ export function crearRitmo() {
     c.fichas -= 1
   }
 
-  async function enCola<T>(host: string, fn: () => Promise<T>): Promise<T> {
-    if (MODO_RED.tipo === 'reproducir') return fn()
+  // El reintento va dentro de la misma reserva: mientras se espera Retry-After nadie más del host sale.
+  async function enCola<T>(
+    host: string,
+    fn: (esperarTurno: () => Promise<void>) => Promise<T>,
+  ): Promise<T> {
+    if (MODO_RED.tipo === 'reproducir') return fn(async () => {})
     const previa = colas.get(host) ?? Promise.resolve()
     const tarea = previa.then(async () => {
       await ficha(host)
-      return fn()
+      return fn(() => ficha(host))
     })
     colas.set(
       host,
@@ -42,11 +63,16 @@ export function crearRitmo() {
     return tarea
   }
 
-  function vaciarCubo(host: string): void {
-    cubos.set(host, { fichas: 0, ultimo: Date.now() })
+  // Se llama dentro de la reserva, antes de soltarla: así la siguiente petición del host ya la encuentra.
+  function bloquear(host: string, esperaMs: number): void {
+    const hasta = Date.now() + esperaMs
+    const previo = bloqueos.get(host)
+    // Dos avisos seguidos: manda la pausa que vence más tarde.
+    if (previo && previo.hasta >= hasta) return
+    bloqueos.set(host, { hasta, pedidoMs: esperaMs })
   }
 
-  return { enCola, vaciarCubo }
+  return { enCola, bloquear }
 }
 
 export type Ritmo = ReturnType<typeof crearRitmo>

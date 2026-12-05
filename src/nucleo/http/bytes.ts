@@ -1,4 +1,5 @@
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
+import { PortalEnPausaError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import { crudo, TOPE_BINARIO, TopeExcedido, type Cruda } from './transporte.ts'
@@ -29,11 +30,13 @@ export function crearPedirBytes({
     try {
       r = await conReintento(url, () => crudo(url, timeout, accept, {}, TOPE_BINARIO))
     } catch (e) {
-      // El tope no cuenta: el host respondió, solo que mandó demasiado.
-      if (!(e instanceof TopeExcedido)) anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
+      // El tope no cuenta: el host respondió, solo que mandó demasiado. Una pausa pedida tampoco es un fallo de conexión.
+      if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
+        anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
+      }
       throw e
     }
-    if (pideCalma(r.status)) throw errorDeCalma(host, r.status)
+    if (pideCalma(r.status)) throw errorDeCalma(host, r.status, r.retryAfter)
     if (r.status >= 500) anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
     else restablecer(host)
     anotarRed(r.datos.length)
