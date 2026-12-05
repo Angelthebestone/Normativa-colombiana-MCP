@@ -53,9 +53,13 @@ function ignoradosEnSenado(p: PedidoLectura): string {
   return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
 }
 
-/** Solo un PDF puede tener las páginas escaneadas: las demás fuentes no traen fichero que abrir. */
-const intentarEscaneo = async (url: string, desde: number, ref: string) =>
-  /\.pdf($|[?#])/i.test(url) ? leerEscaneo(url, desde, ref) : ({ clase: 'sin_texto' } as const)
+/**
+ * Solo un PDF puede tener las páginas escaneadas: las demás fuentes no traen fichero que abrir. La URL del
+ * PDF no siempre termina en «.pdf» —el Gestor sirve `norma_pdf.php?i=…`—, así que manda `urlPdf`: si la
+ * lectura encontró el PDF adjunto a la ficha, ese es el fichero que se pagina.
+ */
+const hayPdfQuePaginar = (c: Cargada): boolean =>
+  c.lectura.urlPdf !== undefined || /\.pdf($|[?#])/i.test(c.lectura.url)
 
 function ignoradosEnEscaneo(p: PedidoLectura): string {
   const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : ''].filter(Boolean)
@@ -88,7 +92,9 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
   if (cargada.lectura.sinTexto) {
     const ignorado = ignoradosEnEscaneo(p)
-    const escaneo = await intentarEscaneo(cargada.lectura.url, p.desde, refATexto(destino.ref))
+    const escaneo = hayPdfQuePaginar(cargada)
+      ? await leerEscaneo(urlPdf, p.desde, refATexto(destino.ref))
+      : ({ clase: 'sin_texto' } as const)
     if (escaneo.clase === 'paginas') {
       return {
         clase: 'lectura',

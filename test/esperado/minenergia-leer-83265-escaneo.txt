@@ -1,0 +1,24 @@
+Lectura de una norma.
+Resolución 83265 de 1995 (Ministerio de Minas y Energía)
+Fuente: Ministerio de Minas y Energía
+URL: https://normativame.minenergia.gov.co/normatividad/6037/norma/
+ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/6037/norma/
+Nivel: resolución. Las resoluciones y circulares son actos administrativos de carácter vinculante para sus destinatarios, subordinados a la ley y al decreto.
+Tema: Minas
+Subtema: Por definir
+Entidad: Ministerio de Minas y Energía
+Vigencia (fecha que publica la ficha): 22/12/1995
+Estado (ficha del portal, copiado tal cual): Vigente
+PDF: https://normativame.minenergia.gov.co/info/minergia/media/tmp/37293-Resoluci%C3%B3n-83265-22Dic1995_80457.pdf
+
+Documento escaneado: 5 página(s). Se envían las páginas 1–5 de 5 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
+URL: https://normativame.minenergia.gov.co/info/minergia/media/tmp/37293-Resoluci%C3%B3n-83265-22Dic1995_80457.pdf
+En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
+No quedan páginas por enviar.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
+[imagen image/jpeg 245826 B sha256:7aad8eb99af48279c47db3dd906845a48b91c63267b4d86ec1e81cd68cb559fa]
+[imagen image/jpeg 269668 B sha256:c8e4187edf96ad5645873612e22a0073015ac950f7a7c945a77182c82fc1d585]
+[imagen image/jpeg 267152 B sha256:e2dcb38892e4c72107d900449fbb591266f73b0200a2fe039349e7314fbeb185]
+[imagen image/jpeg 212407 B sha256:fd61f8cc4b3f73c49e8b1f79916339f4da66d6499ddf38f0d9a551da838bddd8]
+[imagen image/jpeg 231122 B sha256:bac1fff3cbac4881a38c28b649d2d7e7c962b9bc0d0379601b6814a193911bbc]

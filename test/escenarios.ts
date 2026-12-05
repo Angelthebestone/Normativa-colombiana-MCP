@@ -70,6 +70,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'minenergia-resoluciones-2024', herramienta: 'norma', argumentos: { institucion: 'minenergia', tipo: 'resolución', anio: '2024', limite: 3 } },
   { nombre: 'minenergia-listado', herramienta: 'norma', argumentos: { institucion: 'minenergia', limite: 3 } },
   { nombre: 'minenergia-leer-40654', herramienta: 'norma', argumentos: { ref: 'sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7940/norma/' } },
+  { nombre: 'minenergia-leer-83265-escaneo', herramienta: 'norma', argumentos: { ref: 'sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/6037/norma/' } },
   { nombre: 'error-minenergia-tipo', herramienta: 'norma', argumentos: { institucion: 'minenergia', tipo: 'zzz' } },
   { nombre: 'dian-circular-factura', herramienta: 'norma', argumentos: { institucion: 'dian', tipo: 'circular', palabras: 'factura', limite: 3 } },
   { nombre: 'anla-tema-licencia', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental' } },

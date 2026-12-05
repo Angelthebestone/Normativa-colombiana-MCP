@@ -159,8 +159,9 @@ export function formaDe(texto: string): Forma {
 
 // Lecturas cuyo texto publica una ficha que el portal reexporta, no un documento
 // cerrado. Medido el 2026-12-05: MinEnergía renombró el PDF de la 40654 al
-// reexportar la ficha, así que sus datos vivos no se comparan byte a byte.
-const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set(['minenergia-leer-40654'])
+// reexportar la ficha, y el de la 83265 pasó de `_18000.pdf` a `_80457.pdf` entre
+// dos peticiones del mismo día, así que sus datos vivos no se comparan byte a byte.
+const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set(['minenergia-leer-40654', 'minenergia-leer-83265-escaneo'])
 
 /**
  * La clase de un escenario por su primera línea: una lectura de un documento de
