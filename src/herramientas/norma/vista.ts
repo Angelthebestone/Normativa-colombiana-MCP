@@ -128,7 +128,9 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
 function ignorados(v: Vista): string[] {
   if (v.seccion === 'considerandos') return [v.articulos.length ? 'articulos' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
   const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulos.length)
-  return sobraBuscar ? ['buscar'] : []
+  // Con artículos o historial se pagina por artículo, no por bloque: `desde` no se usa.
+  const sobraDesde = v.desde > 0 && (v.seccion === 'historial' || v.articulos.length > 0)
+  return [...(sobraBuscar ? ['buscar'] : []), ...(sobraDesde ? ['desde'] : [])]
 }
 
 function contenido(c: Cargada, v: Vista): string {

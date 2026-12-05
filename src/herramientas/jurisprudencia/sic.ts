@@ -3,6 +3,7 @@ import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import {
   aniosDe,
+  avisoSeccionConBuscar,
   limiteDe,
   noAplica,
   paginaDe,
@@ -201,7 +202,13 @@ export async function escribirListaSic(p: ListaSic): Promise<Respuesta> {
     if (unica) {
       return escribirLectura(
         { corte: 'sic', id: unica.id },
-        { seccion: p.seccion, buscar: p.buscar, desde: 0, limiteCaracteres: p.limiteCaracteres, avisos: [] },
+        {
+          seccion: p.seccion,
+          buscar: p.buscar,
+          desde: 0,
+          limiteCaracteres: p.limiteCaracteres,
+          avisos: avisoSeccionConBuscar(p.seccion, p.buscar),
+        },
       )
     }
   }

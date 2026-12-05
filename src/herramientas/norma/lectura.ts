@@ -57,6 +57,13 @@ function ignoradosEnSenado(p: PedidoLectura): string {
 const intentarEscaneo = async (url: string, desde: number, ref: string) =>
   /\.pdf($|[?#])/i.test(url) ? leerEscaneo(url, desde, ref) : ({ clase: 'sin_texto' } as const)
 
+function ignoradosEnEscaneo(p: PedidoLectura): string {
+  const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : ''].filter(Boolean)
+  return sobran.length
+    ? `Se ignoró ${sobran.join(', ')}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
+    : ''
+}
+
 export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   const destino = await destinoDe(p)
   if (destino.clase === 'candidatas') return { clase: 'lista', texto: destino.texto }
@@ -80,12 +87,20 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   // El texto pudo salir de un PDF distinto de la URL de la lectura (Gestor, Minenergia).
   const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
   if (cargada.lectura.sinTexto) {
+    const ignorado = ignoradosEnEscaneo(p)
     const escaneo = await intentarEscaneo(cargada.lectura.url, p.desde, refATexto(destino.ref))
     if (escaneo.clase === 'paginas') {
-      return { clase: 'lectura', texto: `${cab}\n\n${escaneo.contenido.texto}`, imagenes: escaneo.contenido.imagenes }
+      return {
+        clase: 'lectura',
+        texto: `${cab}\n\n${[ignorado, escaneo.contenido.texto].filter(Boolean).join('\n\n')}`,
+        imagenes: escaneo.contenido.imagenes,
+      }
     }
     const motivo = escaneo.clase === 'fallo' ? `\n\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
-    return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}${motivo}` }
+    return {
+      clase: 'lectura',
+      texto: `${cab}\n\n${[ignorado, `${cargada.lectura.sinTexto}${motivo}`].filter(Boolean).join('\n\n')}`,
+    }
   }
   // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
   const sinLeer = cargada.lectura.ilegibles

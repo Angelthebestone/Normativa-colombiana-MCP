@@ -213,6 +213,15 @@ function bloqueDe(valor: string | undefined): number {
 export const seccionDe = (r: Crudo): SeccionLectura | undefined =>
   r.seccion === 'citada_por' ? undefined : r.seccion
 
+/** `buscar` recorre la providencia entera: una `seccion` a la vez no se aplica y se dice. */
+export const avisoSeccionConBuscar = (
+  seccion: SeccionLectura | undefined,
+  buscar: string | undefined,
+): string[] =>
+  seccion !== undefined && buscar !== undefined
+    ? [`Se ignoró seccion="${seccion}": buscar recorre la providencia entera y cada bloque va rotulado con su parte.`]
+    : []
+
 export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLectura {
   if (r.hasta !== undefined) {
     throw new ArgumentoInvalidoError(
@@ -236,10 +245,7 @@ export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLe
         'anio de la sentencia.',
     )
   }
-  const extra =
-    r.buscar !== undefined && r.seccion !== undefined
-      ? [`Se ignoró seccion="${r.seccion}": buscar recorre la providencia entera y cada bloque va rotulado con su parte.`]
-      : []
+  const extra = avisoSeccionConBuscar(r.seccion, r.buscar)
   return {
     ...(r.seccion === undefined ? {} : { seccion: r.seccion }),
     ...(r.buscar === undefined ? {} : { buscar: r.buscar }),
