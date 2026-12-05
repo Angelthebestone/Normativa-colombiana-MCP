@@ -89,8 +89,9 @@ export const schema = estricto({
     .string()
     .optional()
     .describe(
-      'Lista lo que el Gestor Normativo clasifica en un tema o subtema oficial: "teletrabajo", "prima de ' +
-        'servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio filtran la lista',
+      'Lista normas y conceptos de Función Pública que el Gestor Normativo clasifica en un tema o subtema ' +
+        'oficial: "teletrabajo", "prima de servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio ' +
+        'filtran la lista',
     ),
   articulos: IDENTIFICACION.articulos,
   buscar: IDENTIFICACION.buscar,

@@ -19,8 +19,10 @@ export type Tematica = {
   /** Temas y subtemas que anuncia el portal, tengan normas o no. */
   readonly declarados: number
   readonly normas: ReadonlyArray<DocumentoTematico>
+  /** Conceptos de Función Pública: se leen con `norma` por su ref `gestor:<id>`. */
+  readonly conceptos: ReadonlyArray<DocumentoTematico>
+  /** Providencias: solo se cuentan, porque leerlas es la herramienta `jurisprudencia`. */
   readonly jurisprudencia: number
-  readonly conceptos: number
 }
 
 // Medido el 2026-12-04: cada documento del fragmento es una llamada
@@ -67,38 +69,50 @@ function documentosDe($: cheerio.CheerioAPI, celda: cheerio.Cheerio<AnyNode>): D
   return documentos
 }
 
+// Un documento se repite cuando el portal lo clasifica en varios temas: se lista una vez por tema y subtema.
+const clave = (d: DocumentoTematico): string => `${d.tema}\u0000${d.subtema}\u0000${d.id}`
+
+function acumular(
+  destino: DocumentoTematico[],
+  vistos: Set<string>,
+  documentos: ReadonlyArray<DocumentoTematico>,
+): void {
+  for (const d of documentos) {
+    const k = clave(d)
+    if (vistos.has(k)) continue
+    vistos.add(k)
+    destino.push(d)
+  }
+}
+
 function parseTematica(html: string): Tematica {
   const $ = cargar(html)
   const declarados = Number(TEMAS.exec($.root().text())?.[1])
   if (!Number.isInteger(declarados)) {
     throw new CanarioError('no aparece "Número de temas y subtemas encontrados" en la consulta temática')
   }
-  if (declarados === 0) return { declarados, normas: [], jurisprudencia: 0, conceptos: 0 }
+  if (declarados === 0) return { declarados, normas: [], conceptos: [], jurisprudencia: 0 }
   const columnas = columnasDe($)
   const ultima = Math.max(columnas.normas, columnas.jurisprudencia, columnas.conceptos)
   const normas: DocumentoTematico[] = []
-  const vistos = new Set<string>()
+  const conceptos: DocumentoTematico[] = []
+  const normasVistas = new Set<string>()
+  const conceptosVistos = new Set<string>()
   const jurisprudencia = new Set<string>()
-  const conceptos = new Set<string>()
   let filas = 0
   $('tr').each((_, fila) => {
     const celdas = $(fila).children('td')
     if (celdas.length <= ultima) return
     filas++
-    for (const d of documentosDe($, celdas.eq(columnas.normas))) {
-      const clave = `${d.tema}\u0000${d.subtema}\u0000${d.id}`
-      if (vistos.has(clave)) continue
-      vistos.add(clave)
-      normas.push(d)
-    }
+    acumular(normas, normasVistas, documentosDe($, celdas.eq(columnas.normas)))
+    acumular(conceptos, conceptosVistos, documentosDe($, celdas.eq(columnas.conceptos)))
     for (const d of documentosDe($, celdas.eq(columnas.jurisprudencia))) jurisprudencia.add(d.id)
-    for (const d of documentosDe($, celdas.eq(columnas.conceptos))) conceptos.add(d.id)
   })
   if (!filas) throw new CanarioError(`la consulta temática anuncia ${declarados} temas y subtemas pero ninguna fila de resultados`)
-  if (!normas.length && !jurisprudencia.size && !conceptos.size) {
+  if (!normas.length && !conceptos.length && !jurisprudencia.size) {
     throw new CanarioError(`la consulta temática anuncia ${declarados} temas y subtemas pero ninguna fila con id de documento`)
   }
-  return { declarados, normas, jurisprudencia: jurisprudencia.size, conceptos: conceptos.size }
+  return { declarados, normas, conceptos, jurisprudencia: jurisprudencia.size }
 }
 
 export async function tematica(texto: string): Promise<Tematica> {
