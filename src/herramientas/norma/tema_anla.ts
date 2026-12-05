@@ -1,11 +1,9 @@
 import { paginaEureka, type EntradaEureka } from '../../fuentes/normas/actos.ts'
 import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 import type { PedidoAnla, Respuesta } from './pedido.ts'
-import { pasaElFiltro } from './tematica.ts'
+import { filtroTexto, pasaElFiltro } from './tematica.ts'
 
 const RESUMEN_MAXIMO = 260
-
-type Filtro = Pick<PedidoAnla, 'tipo' | 'anio'>
 
 const identidad = (e: EntradaEureka) => identidadDeTitulo(e.cita)
 
@@ -31,12 +29,6 @@ function bloque(e: EntradaEureka): string {
   ]
     .filter(Boolean)
     .join('\n')
-}
-
-function filtroTexto(f: Filtro): string {
-  return [f.tipo === undefined ? '' : `tipo «${f.tipo}»`, f.anio === undefined ? '' : `año «${f.anio}»`]
-    .filter(Boolean)
-    .join(' y ')
 }
 
 function cabecera(p: PedidoAnla, entradas: ReadonlyArray<EntradaEureka>, filtradas: ReadonlyArray<EntradaEureka>): string[] {

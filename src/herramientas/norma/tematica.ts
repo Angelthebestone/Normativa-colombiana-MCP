@@ -25,7 +25,8 @@ export function pasaElFiltro(d: { readonly titulo: string }, f: Filtro): boolean
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`
 
-const filtroTexto = (f: Filtro): string =>
+/** Cómo se describe un filtro local en la respuesta: la usan el tema del Gestor y la sección de Eureka. */
+export const filtroTexto = (f: Filtro): string =>
   [f.tipo === undefined ? '' : `tipo «${f.tipo}»`, f.anio === undefined ? '' : `año «${f.anio}»`]
     .filter(Boolean)
     .join(' y ')
