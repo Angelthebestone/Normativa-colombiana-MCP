@@ -17,6 +17,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'ley-909-historial-desde', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'historial', historial_desde: 2019 } },
   { nombre: 'error-historial-desde-sin-seccion', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', historial_desde: 2019 } },
   { nombre: 'ley-909-historial-sin-cambios-desde', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'historial', historial_desde: 2030 } },
+  { nombre: 'ley-909-jurisprudencia', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'jurisprudencia' } },
+  { nombre: 'ley-909-jurisprudencia-con-articulos', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '909', anio: '2004', seccion: 'jurisprudencia', articulos: ['5'] } },
   { nombre: 'codigo-comercio-191', herramienta: 'norma', argumentos: { tipo: 'código de comercio', articulos: ['191'] } },
   { nombre: 'teletrabajo', herramienta: 'norma', argumentos: { palabras: 'teletrabajo' } },
   { nombre: 'tema-teletrabajo', herramienta: 'norma', argumentos: { tema: 'teletrabajo', limite: 5 } },
