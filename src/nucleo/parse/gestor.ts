@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio/slim'
 import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
-import { sinTildes } from './texto.ts'
+import { paraComparar, sinTildes } from './texto.ts'
 
 export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
 
@@ -10,7 +10,7 @@ export type Resultado = { id: string; titulo: string; resumen: string; url: stri
 // El portal no ordena por pertinencia: `termino` elige el resumen más cercano.
 function enlacesDeNormas(html: string, termino = ''): Resultado[] {
   const $ = cargar(html)
-  const aguja = sinTildes(termino).toLowerCase().trim()
+  const aguja = paraComparar(termino)
   const vistos = new Set<string>()
 
   return $('a[href*="norma.php?i="]')

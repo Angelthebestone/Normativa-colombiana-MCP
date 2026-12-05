@@ -1,7 +1,7 @@
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { paraComparar } from '../../nucleo/parse/texto.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import { limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
@@ -201,7 +201,7 @@ function repetidasDe(
   items: ReadonlyArray<consejo.Providencia>,
   pagina: number,
 ): Map<string, number> {
-  const clave = sinTildes(texto).toLowerCase().trim()
+  const clave = paraComparar(texto)
   if (memoriaCE.clave !== clave) {
     memoriaCE.clave = clave
     memoriaCE.paginas.clear()

@@ -1,7 +1,7 @@
 import { codigoCitado } from '../norma/codigos.ts'
 import { institucionDe, PATRON_INSTITUCION } from '../norma/instituciones.ts'
 import { normalizarNumero } from '../norma/identidad.ts'
-import { sinTildes } from '../parse/texto.ts'
+import { paraComparar, sinTildes } from '../parse/texto.ts'
 
 export type Cita = {
   tipo: string
@@ -37,8 +37,6 @@ const TIPOS: Record<string, number> = {
 }
 
 const NOMBRES_TIPO = Object.keys(TIPOS).sort((a, b) => b.length - a.length).join('|')
-
-const normaliza = (s: string) => sinTildes(s).toLowerCase().trim()
 
 const expandirAnio = (yy: string): string => {
   const n = Number(yy)
@@ -99,7 +97,7 @@ export function parsearCita(original: string): Cita | null {
 
   if (!m) return null
 
-  const tipoTexto = normaliza(m[1]!)
+  const tipoTexto = paraComparar(m[1]!)
   const anioBruto = m[4]
   const institucion = institucionDe(m[2] ?? m[5] ?? '')?.id
   return {
@@ -111,7 +109,7 @@ export function parsearCita(original: string): Cita | null {
   }
 }
 
-export const idTipo = (tipo: string): number | undefined => TIPOS[normaliza(tipo)]
+export const idTipo = (tipo: string): number | undefined => TIPOS[paraComparar(tipo)]
 
 export function rutaDeSentencia(texto: string): string | null {
   const c = parsearCita(texto)

@@ -1,10 +1,4 @@
-import { sinTildes } from '../../nucleo/parse/texto.ts'
-
-const normaliza = (s: string): string =>
-  sinTildes(s)
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
+import { paraComparar } from '../../nucleo/parse/texto.ts'
 
 export const claveActo = (a: { tipo: string; numero: string; anio: string }): string =>
   `${a.tipo}|${a.numero}|${a.anio}`
@@ -26,6 +20,6 @@ export function dice(A: string[], B: string[]): number {
 }
 
 export function similitudEpigrafes(a: string, b: string): number {
-  const palabras = (s: string): string[] => normaliza(s).split(' ').filter(Boolean)
+  const palabras = (s: string): string[] => paraComparar(s).split(' ').filter(Boolean)
   return dice(palabras(a), palabras(b))
 }

@@ -11,6 +11,15 @@ export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => T
 
 export const colapsarEspacios = (s: string): string => s.replace(/\s+/g, ' ').trim()
 
+/**
+ * La forma en la que aquí se comparan dos textos: sin tildes, sin mayúsculas y sin espacios en
+ * los bordes. Todo cotejo entre lo que pide el llamante y lo que publica un portal pasa por aquí.
+ *
+ * @example paraComparar('LEY 909') === paraComparar('ley 909') // true
+ * @example paraComparar('Constitución') // 'constitucion'
+ */
+export const paraComparar = (s: string): string => sinTildes(s).toLowerCase().trim()
+
 export const tieneTildes = (s: string): boolean => sinTildes(s) !== s
 
 // Medido el 2026-10-15 contra funajax.php: el Gestor responde 500 con «?» y «&».
