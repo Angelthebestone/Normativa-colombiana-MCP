@@ -22,6 +22,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'codigo-comercio-191', herramienta: 'norma', argumentos: { tipo: 'código de comercio', articulos: ['191'] } },
   { nombre: 'teletrabajo', herramienta: 'norma', argumentos: { palabras: 'teletrabajo' } },
   { nombre: 'tema-teletrabajo', herramienta: 'norma', argumentos: { tema: 'teletrabajo', limite: 5 } },
+  { nombre: 'tema-prueba-tipo', herramienta: 'norma', argumentos: { tema: 'prueba', tipo: 'ley' } },
   { nombre: 'tema-teletrabajo-tipo', herramienta: 'norma', argumentos: { tema: 'teletrabajo', tipo: 'ley', limite: 5 } },
   { nombre: 'tema-teletrabajo-concepto', herramienta: 'norma', argumentos: { tema: 'teletrabajo', tipo: 'concepto', limite: 6 } },
   { nombre: 'tema-con-institucion', herramienta: 'norma', argumentos: { tema: 'teletrabajo', institucion: 'mintrabajo' } },

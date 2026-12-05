@@ -1,0 +1,14 @@
+Lista de normas.
+El Gestor clasifica 2 normas y 0 conceptos en 1 tema o subtema para «prueba».
+Se filtró en local por tipo «ley»: quedan 1 norma y 0 conceptos.
+El filtro deja fuera 1 documento que no declara tipo y año en el título.
+Se muestran los 1.
+
+Normas
+
+Prueba › Subtema
+- Ley 1 de 2020
+  ref: gestor:111
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=111
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
