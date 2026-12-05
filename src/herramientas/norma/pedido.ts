@@ -1,5 +1,6 @@
 import type { Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
+import type { SeccionAnla } from '../../fuentes/normas/actos.ts'
 import type { Lote } from '../lote.ts'
 
 export type Seccion = 'considerandos' | 'historial'
@@ -35,10 +36,21 @@ export type PedidoTema = {
   readonly anio?: string | undefined
 }
 
+// El tema de ANLA no es un tema del Gestor: es una de las secciones con que Eureka clasifica el
+// licenciamiento ambiental, y el portal pagina esa sección por su cuenta.
+export type PedidoAnla = {
+  readonly tema: string
+  readonly clave: SeccionAnla
+  readonly tipo?: string | undefined
+  readonly anio?: string | undefined
+  readonly desde: number
+}
+
 export type Pedido =
   | ({ readonly clase: 'lectura' } & PedidoLectura)
   | ({ readonly clase: 'lista' } & PedidoLista)
   | ({ readonly clase: 'tema' } & PedidoTema)
+  | ({ readonly clase: 'anla' } & PedidoAnla)
 
 // Lo que pide la llamada: una norma, una lista o el lote que las pide todas de una vez.
 export type Consulta = Pedido | Lote<Pedido>

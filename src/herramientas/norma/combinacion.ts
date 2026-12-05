@@ -1,5 +1,7 @@
+import { TEMAS_ANLA, temaAnlaDe, type SeccionAnla } from '../../fuentes/normas/actos.ts'
 import { codigoDe, codigoPorNombre, type Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
+import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
@@ -63,6 +65,24 @@ function errorSinNormaIdentificada(paraLeer: ReadonlyArray<string>): ArgumentoIn
   )
 }
 
+// ANLA clasifica por tema en Eureka: el tema elige su sección. Lo que no es una sección se busca como
+// palabras, como en los demás normogramas, y se dice cuáles hay.
+function pedidoDeTemaAnla(r: Resueltos, tema: string, clave: SeccionAnla): Pedido {
+  const sobra = pedidosDeLectura(r).filter((x) => x !== 'desde')
+  if (sobra.length) throw errorSinNormaIdentificada(sobra)
+  return { clase: 'anla', tema, clave, tipo: r.tipo, anio: r.anio, desde: r.desde ?? 0 }
+}
+
+function avisoSinSeccionAnla(r: Resueltos, tema: string): string {
+  const sinClasificar = pedidosDeLectura(r).filter((x) => x !== 'desde')
+  if (sinClasificar.length) throw errorSinNormaIdentificada(sinClasificar)
+  const ignorado = (r.desde ?? 0) > 0 ? ' Se ignoró «desde»: esta búsqueda por palabras no pagina por posición.' : ''
+  return (
+    `«${tema}» no es una de las clasificaciones temáticas de Eureka (ANLA): se buscó como palabras en su ` +
+    `normativa ambiental. Temas: ${TEMAS_ANLA.join(', ')}.${ignorado}`
+  )
+}
+
 // tema solo lista: ni identifica una norma ni se combina con palabras. Con una institución sectorial se
 // degrada a palabras porque esos normogramas no tienen la clasificación temática del Gestor.
 function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
@@ -90,6 +110,16 @@ function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
   const paraLeer = pedidosDeLectura(r)
   if (paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
   if (r.institucion !== undefined) {
+    if (institucionDe(r.institucion)?.id === 'anla') {
+      const clave = temaAnlaDe(tema)
+      if (clave) return pedidoDeTemaAnla(r, tema, clave)
+      return {
+        clase: 'lista',
+        consulta: { ...consultaDe(r), palabras: tema },
+        limite: r.limite,
+        avisos: [avisoSinSeccionAnla(r, tema)],
+      }
+    }
     return {
       clase: 'lista',
       consulta: { ...consultaDe(r), palabras: tema },

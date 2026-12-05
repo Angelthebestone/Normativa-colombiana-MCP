@@ -14,7 +14,7 @@ export const SECCIONES = {
   'impacto-ambiental': 'articulos-relacionados-impacto-ambiental',
   'participacion-ciudadana': 'articulos-relacionados-participacion-ciudadana',
 } as const
-type SeccionAnla = keyof typeof SECCIONES
+export type SeccionAnla = keyof typeof SECCIONES
 
 type EntradaAnla = {
   titulo: string

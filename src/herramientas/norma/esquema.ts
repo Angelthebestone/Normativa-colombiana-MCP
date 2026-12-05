@@ -10,7 +10,7 @@ export const DESCRIPCION =
   'varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO ' +
   'lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y ' +
   'anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, ' +
-  'diciéndolo. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
+  'diciéndolo. Con institucion="anla" el tema elige una de las secciones temáticas de Eureka. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
   'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
   'enteros y en ese orden; buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
   '"historial" (reformas anotadas, solo Gestor); con historial, historial_desde (año) deja solo las reformas ' +
@@ -97,7 +97,8 @@ export const schema = estricto({
     .describe(
       'Lista normas y conceptos de Función Pública que el Gestor Normativo clasifica en un tema o subtema ' +
         'oficial: "teletrabajo", "prima de servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio ' +
-        'filtran la lista',
+        'filtran la lista. Con institucion="anla" usa las secciones temáticas de Eureka ("licencia ambiental", ' +
+        '"cambio climatico", "biodiversidad"…), que agrupan también jurisprudencia y cartillas',
     ),
   articulos: IDENTIFICACION.articulos,
   buscar: IDENTIFICACION.buscar,
@@ -108,7 +109,10 @@ export const schema = estricto({
     .int()
     .min(0)
     .optional()
-    .describe('Índice del bloque donde empezar: lo da la respuesta anterior (por defecto 0)'),
+    .describe(
+      'Índice del bloque donde empezar: lo da la respuesta anterior (por defecto 0). Con institucion="anla" y ' +
+        'tema, es el salto de página de Eureka: usa el que da la respuesta',
+    ),
   limite_caracteres: z.coerce
     .number()
     .int()

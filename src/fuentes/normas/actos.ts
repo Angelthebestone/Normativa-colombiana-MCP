@@ -8,8 +8,10 @@ import {
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http/index.ts'
 import * as anh from '../sectorial/propios/anh.ts'
+import type { SeccionAnla } from '../sectorial/propios/anla.ts'
 import * as anla from '../sectorial/propios/anla.ts'
 import * as upme from '../sectorial/propios/upme.ts'
 import { exigirOrigen, type Adaptador, type Origen } from '../sectorial/adaptador.ts'
@@ -164,6 +166,37 @@ export const ANLA = fuente({
     return { actos: filtrarPorTipo(actos, c.tipo) }
   },
 })
+
+// Eureka agrupa la normativa de licenciamiento ambiental por tema; `leyes` es su cajón general.
+// El tema que pide el usuario es una de esas claves, y es la ÚNICA clasificación temática del registro.
+export type { SeccionAnla }
+
+export const TEMAS_ANLA: ReadonlyArray<SeccionAnla> = Object.keys(anla.SECCIONES) as SeccionAnla[]
+
+export const temaAnlaDe = (tema: string): SeccionAnla | undefined => {
+  const clave = sinTildes(tema).toLowerCase().trim().replace(/[\s_]+/g, '-')
+  return TEMAS_ANLA.find((x) => x === clave)
+}
+
+export type EntradaEureka = {
+  readonly titulo: string
+  readonly cita: string
+  readonly desmentida: string
+  readonly resumen: string
+  readonly url: string
+}
+
+export type PaginaEureka = {
+  readonly entradas: ReadonlyArray<EntradaEureka>
+  readonly desde: number
+  readonly siguiente: number | null
+}
+
+/** Una página de una sección de Eureka. El salto lo da el portal: no se calcula. */
+export async function paginaEureka(clave: SeccionAnla, desde: number): Promise<PaginaEureka> {
+  const r = await anla.listar(clave, desde)
+  return { entradas: r.items, desde: r.desde, siguiente: r.siguiente }
+}
 
 export const deSectorial = (a: Adaptador): FuenteNorma => {
   const f = fuente({

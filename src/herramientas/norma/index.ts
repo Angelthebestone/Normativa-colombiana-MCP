@@ -2,6 +2,7 @@ import { escribirConsulta } from '../lote.ts'
 import { validada, type Parametros } from './combinacion.ts'
 import { escribirLectura } from './lectura.ts'
 import { escribirListado } from './listado.ts'
+import { escribirTemaAnla } from './tema_anla.ts'
 import type { Pedido, Respuesta } from './pedido.ts'
 import { escribirTema } from './tematica.ts'
 
@@ -15,6 +16,8 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
   switch (pedido.clase) {
     case 'tema':
       return escribirTema(pedido)
+    case 'anla':
+      return escribirTemaAnla(pedido)
     case 'lista':
       return escribirListado(pedido)
     case 'lectura':
