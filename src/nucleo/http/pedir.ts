@@ -10,7 +10,7 @@ import type { Copias } from '../cache/copias.ts'
 import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
-import { PortalEnPausaError } from './errores.ts'
+import { PortalEnPausaError, PortalRotoError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
@@ -98,15 +98,17 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     // Bucle 301 (SUIN) o página de mantenimiento cuenta como 5xx.
     const diag = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
     if (r.status >= 500 || diag.roto) {
-      anotarFallo(host, { tipo: 'respuesta_mala', causa: r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal') })
-    } else {
-      restablecer(host)
-    }
-    if (r.status >= 500) {
+      anotarFallo(host, {
+        tipo: 'respuesta_mala',
+        causa: r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal'),
+      })
+      // Una página de mantenimiento con 200 tampoco es el documento: ni se devuelve ni se cachea.
       const d = degradarO()
       if (d) return d
-      throw new Error(`El portal respondió ${r.status}.`)
+      if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
+      throw new PortalRotoError(host, diag.motivo ?? 'respuesta rota del portal')
     }
+    restablecer(host)
 
     anotarRed(r.datos.length)
 
