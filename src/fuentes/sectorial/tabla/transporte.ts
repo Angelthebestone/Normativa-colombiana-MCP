@@ -6,14 +6,12 @@ import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
-import { anioBogota } from '../../../nucleo/fecha.ts'
+import { anioBogota, primerAnio } from '../../../nucleo/fecha.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 import { avisoDeRecorte, enPaginaServida, porTexto, recorteDe } from '../listado.ts'
 
 const SUPERTRANSPORTE = 'https://www.supertransporte.gov.co'
 const RUTA_RESOLUCIONES = '/index.php/resoluciones-generales/'
-
-const anioDe = (s: string): string => s.match(/\b(19|20)\d{2}\b/)?.[0] ?? ''
 
 function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   const $n = $(nodo)
@@ -36,7 +34,7 @@ function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): 
   return {
     tipo,
     numero,
-    anio: anioDe(`${titulo} ${fecha}`),
+    anio: primerAnio(`${titulo} ${fecha}`),
     fecha: fecha.replace(/^Fecha de resoluci[oó]n:\s*/i, ''),
     epigrafe,
     url: href.startsWith('http') ? href : new URL(href, SUPERTRANSPORTE).toString(),

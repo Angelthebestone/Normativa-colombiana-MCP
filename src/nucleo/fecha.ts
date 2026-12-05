@@ -12,9 +12,40 @@ export const fechaBogota = (instante: Date = new Date()): string => BOGOTA.forma
 
 export const anioBogota = (instante: Date = new Date()): number => Number(fechaBogota(instante).slice(0, 4))
 
+/** Los meses como los escribe una norma: en minúscula y en el orden del calendario. */
+export const NOMBRES_DE_MES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+] as const
+
+// «setiembre» es variante corriente en los encabezados y las fichas que se citan.
 const MESES: Record<string, number> = {
-  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
-  octubre: 10, noviembre: 11, diciembre: 12,
+  ...Object.fromEntries(NOMBRES_DE_MES.map((nombre, i) => [nombre, i + 1])),
+  setiembre: 9,
 }
 
 export const mesDe = (nombre: string): number | undefined => MESES[sinTildes(nombre).trim().toLowerCase()]
+
+export const esAnio = (valor: string): boolean => /^\d{4}$/.test(valor)
+
+/** El mismo rechazo para todo año mal escrito: el llamante decide con qué clase de error lo lanza. */
+export const mensajeAnioInvalido = (valor: string): string =>
+  `Año inválido: "${valor}". Usa cuatro dígitos, p.ej. "2024".`
+
+/**
+ * El primer año de cuatro dígitos del texto (1900-2099), o "" si no hay. Es el año de una fecha
+ * colombiana: los portales lo escriben en el título, en la ficha o en el nombre del archivo.
+ *
+ * @example primerAnio('Resolución 174 de 2021') // '2021'
+ */
+export const primerAnio = (texto: string): string => /\b((?:19|20)\d{2})\b/.exec(texto)?.[1] ?? ''

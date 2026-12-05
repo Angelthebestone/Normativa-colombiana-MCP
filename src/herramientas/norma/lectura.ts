@@ -1,3 +1,4 @@
+import { NOMBRES_DE_MES } from '../../nucleo/fecha.ts'
 import { refATexto } from '../../nucleo/norma/consulta.ts'
 import { lineaDeNivel } from '../../nucleo/norma/jerarquia.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
@@ -10,11 +11,9 @@ import { leerDelSenado } from './senado.ts'
 import { vista } from './vista.ts'
 import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
 
-const NOMBRE_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-
 const fechaLarga = (iso: string): string => {
   const [a = '', m = '', d = ''] = iso.split('-')
-  return `${Number(d)} de ${NOMBRE_MES[Number(m) - 1] ?? ''} de ${a}`
+  return `${Number(d)} de ${NOMBRES_DE_MES[Number(m) - 1] ?? ''} de ${a}`
 }
 
 function avisoDeVacancia(c: Cargada): string {

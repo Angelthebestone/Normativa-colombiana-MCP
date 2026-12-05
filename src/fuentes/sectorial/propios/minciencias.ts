@@ -1,4 +1,5 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { mensajeAnioInvalido, primerAnio } from '../../../nucleo/fecha.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { pedirJson } from '../../../nucleo/http/index.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -38,7 +39,7 @@ function documentoDe(x: unknown): Documento | null {
   if (!url.startsWith('https://')) return null
   const documentacion = textoOpcional(fuente, 'documentacion')
   const anioCrudo = textoOpcional(fuente, 'anio')
-  const anio = /^\d{4}$/.test(anioCrudo) ? anioCrudo : (/\b((?:19|20)\d{2})\b/.exec(documentacion)?.[1] ?? '')
+  const anio = /^\d{4}$/.test(anioCrudo) ? anioCrudo : primerAnio(documentacion)
   return {
     documentacion,
     tema: textoOpcional(fuente, 'tema'),
@@ -88,7 +89,7 @@ const textoPlano = (s: string): string =>
 function anioDe(opts: OpcionesSectorial): number | undefined {
   const anio = opts.anio?.trim()
   if (!anio) return undefined
-  if (!/^\d{4}$/.test(anio)) throw new Error(`Año inválido: "${opts.anio}". Usa cuatro dígitos, p.ej. "2024".`)
+  if (!/^\d{4}$/.test(anio)) throw new Error(mensajeAnioInvalido(anio))
   return Number(anio)
 }
 

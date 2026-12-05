@@ -5,6 +5,7 @@ import {
   normalizarNumero,
   normalizarTipo,
 } from '../../nucleo/norma/identidad.ts'
+import { primerAnio } from '../../nucleo/fecha.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import type { PaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
@@ -140,7 +141,7 @@ export const ANH = fuente({
     const actos = r.items.filter((d) => !anh.ES_ADMINISTRATIVO(d.categoria)).map((d) => ({
       tipo: d.tipo,
       numero: d.numero,
-      anio: /\b(?:19|20)\d{2}\b/.exec(d.fecha)?.[0] ?? '',
+      anio: primerAnio(d.fecha),
       epigrafe: d.epigrafe,
       url: d.urlPdf || d.urlFicha,
     }))

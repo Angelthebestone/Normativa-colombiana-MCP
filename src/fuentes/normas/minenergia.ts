@@ -1,4 +1,5 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { primerAnio } from '../../nucleo/fecha.ts'
 import { normalizarNumero, normalizarTipo } from '../../nucleo/norma/identidad.ts'
 import minenergia, { leer as leerDocumento } from '../sectorial/propios/minenergia.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
@@ -41,16 +42,12 @@ async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   }
 }
 
-function anioDe(vigencia: string): string {
-  return /\b((?:19|20)\d{2})\b/.exec(vigencia)?.[1] ?? ''
-}
-
 const vacio = (valor: string): string => valor || '(vacío en el portal)'
 
 async function leer(url: string): Promise<Lectura> {
   const d = await leerDocumento(url)
   const { ficha } = d
-  const anio = anioDe(ficha.vigencia) || anioDe(ficha.pdfUrl ?? '')
+  const anio = primerAnio(ficha.vigencia) || primerAnio(ficha.pdfUrl ?? '')
   const titulo = [ficha.tipo, ficha.numero ? normalizarNumero(ficha.numero) : '', anio ? `de ${anio}` : '']
     .filter(Boolean)
     .join(' ')

@@ -1,4 +1,4 @@
-import { mesDe } from '../fecha.ts'
+import { mesDe, NOMBRES_DE_MES } from '../fecha.ts'
 
 /**
  * La cita formal de una norma, compuesta solo con lo que publica su ficha: el
@@ -18,21 +18,6 @@ type DatosDeCita = {
   readonly fechas: Readonly<Record<string, string>>
 }
 
-const MESES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-] as const
-
 /** El encabezado de la norma, si el título trae tipo, número y año: «Resolución 174 de 2021». */
 const RE_TITULO = /^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ]+(?:\s+[A-Za-zÁÉÍÓÚÑáéíóúñ]+)?)\s+(\d[\d.-]*)\s+de\s+(\d{4})/i
 
@@ -44,7 +29,7 @@ const enTitulo = (s: string): string => {
   return t.toLowerCase().replace(/(^|\s)([a-záéíóúñ])/g, (_, espacio: string, letra: string) => `${espacio}${letra.toUpperCase()}`)
 }
 
-const mesNombre = (n: number): string => (n >= 1 && n <= 12 ? MESES[n - 1]! : '')
+const mesNombre = (n: number): string => (n >= 1 && n <= 12 ? NOMBRES_DE_MES[n - 1]! : '')
 
 const diaDelMes = (mes: number, dia: number): string => {
   const nombre = mesNombre(mes)

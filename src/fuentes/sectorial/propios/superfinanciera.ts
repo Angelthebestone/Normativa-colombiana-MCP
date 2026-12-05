@@ -3,7 +3,7 @@ import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
-import { anioBogota } from '../../../nucleo/fecha.ts'
+import { anioBogota, mensajeAnioInvalido } from '../../../nucleo/fecha.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 import { enPaginas, recorteDe } from '../listado.ts'
 
@@ -90,7 +90,7 @@ export default regulador({
     'fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia.',
   async buscar(opts: OpcionesSectorial) {
     const anio = opts.anio?.trim() || String(anioBogota())
-    if (!/^\d{4}$/.test(anio)) throw new Error(`Año inválido: "${anio}". Usa cuatro dígitos, p.ej. "2024".`)
+    if (!/^\d{4}$/.test(anio)) throw new Error(mensajeAnioInvalido(anio))
 
     const mapa = await indiceFinanciera()
     const urls = mapa.get(anio)
