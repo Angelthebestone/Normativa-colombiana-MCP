@@ -7,19 +7,6 @@ import { lzw } from './lzw.ts'
 import { predictorDe } from './predictor.ts'
 import { runLength } from './runlength.ts'
 
-const CONOCIDOS = new Set([
-  'FlateDecode',
-  'Fl',
-  'LZWDecode',
-  'LZW',
-  'ASCIIHexDecode',
-  'AHx',
-  'ASCII85Decode',
-  'A85',
-  'RunLengthDecode',
-  'RL',
-  'Crypt',
-])
 
 /** Decodifica un flujo completo. `DCT`, `JPX` y `JBIG2` se sacan aparte: son imágenes. */
 export function aplicarFiltros(
@@ -65,10 +52,6 @@ export function aplicarFiltros(
     }
   }
   return salida
-}
-
-export function esFiltroDeTexto(filtro: string): boolean {
-  return CONOCIDOS.has(filtro)
 }
 
 export type { MapaBits }

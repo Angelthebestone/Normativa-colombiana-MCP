@@ -6,7 +6,7 @@
 import { Lector } from '../lexico.ts'
 import type { PdfObjeto } from '../tipos.ts'
 
-export type TokenContenido =
+type TokenContenido =
   | { readonly tipo: 'operando'; readonly valor: PdfObjeto }
   | { readonly tipo: 'operador'; readonly valor: string }
 

@@ -9,7 +9,7 @@
 import { ImagenNoSoportadaError, PdfIlegibleError } from '../errores.ts'
 import { BLANCAS_RELLENO, BLANCAS_TERMINACION, EXTENDIDAS, NEGRAS_RELLENO, NEGRAS_TERMINACION, type CodigoCarrera } from './ccitt_tablas.ts'
 
-export type OpcionesCcitt = {
+type OpcionesCcitt = {
   readonly k: number
   readonly columnas: number
   readonly filas: number

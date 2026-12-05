@@ -6,7 +6,7 @@
 import { DocumentoPdf } from '../documento.ts'
 import { textoDePagina } from './extraer.ts'
 
-export type PaginaTexto = {
+type PaginaTexto = {
   readonly num: number
   readonly texto: string
   /** La fuente no mapea algún código: hay caracteres que no se pudieron leer. */
@@ -28,7 +28,7 @@ export function normalizar(texto: string): string {
     .replace(/\n{3,}/g, '\n\n')
 }
 
-export function extraerTexto(doc: DocumentoPdf): TextoPdf {
+function extraerTexto(doc: DocumentoPdf): TextoPdf {
   const paginas = doc.paginas().map((p) => {
     const r = textoDePagina(doc, p)
     return { num: p.num, texto: r.texto, ilegible: r.ilegible }

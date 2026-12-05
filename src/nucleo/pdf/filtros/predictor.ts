@@ -13,8 +13,6 @@ export type Predictor = {
   readonly columns: number
 }
 
-export const SIN_PREDICTOR: Predictor = { predictor: 1, colors: 1, bits: 8, columns: 1 }
-
 export function predictorDe(dict: PdfDiccionario): Predictor {
   return {
     predictor: numeroEn(dict, 'Predictor', 1),

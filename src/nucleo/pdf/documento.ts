@@ -21,7 +21,6 @@ import {
   nombreDe,
   numeroDe,
   type PdfDiccionario,
-  type PdfFlujo,
   type PdfObjeto,
 } from './tipos.ts'
 
@@ -272,8 +271,3 @@ function parmsDe(p: PdfObjeto | undefined): ReadonlyArray<PdfObjeto> {
   return p.items
 }
 
-export function esFlujoDe(doc: DocumentoPdf, obj: PdfObjeto | undefined): PdfFlujo | undefined {
-  if (obj === undefined) return undefined
-  const resuelto = doc.resolver(obj)
-  return esFlujo(resuelto) ? resuelto : undefined
-}

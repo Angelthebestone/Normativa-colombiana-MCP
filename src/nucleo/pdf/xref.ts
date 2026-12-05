@@ -143,7 +143,7 @@ function largoDe(dict: PdfDiccionario): number | undefined {
 
 type Filtros = { readonly nombres: string[]; readonly parms: Array<PdfDiccionario | undefined> }
 
-export function filtrosDe(dict: PdfDiccionario): Filtros {
+function filtrosDe(dict: PdfDiccionario): Filtros {
   const f = campo(dict, 'Filter')
   const p = campo(dict, 'DecodeParms')
   const nombres =

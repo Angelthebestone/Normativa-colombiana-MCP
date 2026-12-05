@@ -6,7 +6,7 @@
 import { PdfIlegibleError } from '../errores.ts'
 import { Lector } from '../lexico.ts'
 
-export type MapaUnicode = {
+type MapaUnicode = {
   readonly mapa: ReadonlyMap<number, string>
   /** Bytes por código de origen si el CMap lo declara (Identity-H: 2). */
   readonly longitudOrigen: number | undefined

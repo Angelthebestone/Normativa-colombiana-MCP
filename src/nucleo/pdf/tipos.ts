@@ -6,13 +6,13 @@
  * descifrados; decodificarlos es cosa de `filtros/` y del documento.
  */
 
-export type PdfNulo = { readonly clase: 'nulo' }
-export type PdfBooleano = { readonly clase: 'booleano'; readonly valor: boolean }
-export type PdfNumero = { readonly clase: 'numero'; readonly valor: number }
+type PdfNulo = { readonly clase: 'nulo' }
+type PdfBooleano = { readonly clase: 'booleano'; readonly valor: boolean }
+type PdfNumero = { readonly clase: 'numero'; readonly valor: number }
 export type PdfNombre = { readonly clase: 'nombre'; readonly valor: string }
-export type PdfCadena = { readonly clase: 'cadena'; readonly bytes: Uint8Array }
-export type PdfReferencia = { readonly clase: 'referencia'; readonly num: number; readonly gen: number }
-export type PdfArreglo = { readonly clase: 'arreglo'; readonly items: ReadonlyArray<PdfObjeto> }
+type PdfCadena = { readonly clase: 'cadena'; readonly bytes: Uint8Array }
+type PdfReferencia = { readonly clase: 'referencia'; readonly num: number; readonly gen: number }
+type PdfArreglo = { readonly clase: 'arreglo'; readonly items: ReadonlyArray<PdfObjeto> }
 export type PdfDiccionario = { readonly clase: 'diccionario'; readonly campos: ReadonlyMap<string, PdfObjeto> }
 
 export type PdfFlujo = {
@@ -49,10 +49,6 @@ export function esFlujo(obj: PdfObjeto): obj is PdfFlujo {
   return obj.clase === 'flujo'
 }
 
-export function esDiccionario(obj: PdfObjeto): obj is PdfDiccionario {
-  return obj.clase === 'diccionario' || obj.clase === 'flujo'
-}
-
 export function dictDe(obj: PdfObjeto | undefined): PdfDiccionario | undefined {
   if (obj === undefined) return undefined
   return obj.clase === 'flujo' ? obj.dict : obj.clase === 'diccionario' ? obj : undefined
@@ -82,15 +78,6 @@ export function bytesDe(obj: PdfObjeto | undefined): Uint8Array | undefined {
   return obj?.clase === 'cadena' ? obj.bytes : undefined
 }
 
-export function referenciaDe(obj: PdfObjeto | undefined): PdfReferencia | undefined {
-  return obj?.clase === 'referencia' ? obj : undefined
-}
-
-/** Nombre de un campo cuyo valor es un nombre, o el valor por defecto. */
-export function nombreEn(dict: PdfDiccionario | undefined, clave: string, porDefecto: string): string {
-  return nombreDe(campo(dict, clave)) ?? porDefecto
-}
-
 /** Número de un campo, o el valor por defecto. */
 export function numeroEn(dict: PdfDiccionario | undefined, clave: string, porDefecto: number): number {
   return numeroDe(campo(dict, clave)) ?? porDefecto
@@ -100,18 +87,3 @@ export function booleanoEn(dict: PdfDiccionario | undefined, clave: string, porD
   return booleanoDe(campo(dict, clave)) ?? porDefecto
 }
 
-/**
- * Texto de una cadena del documento: PDFDocEncoding o UTF-16BE con BOM
- * (ISO 32000-1, §7.9.2.2). No sirve para contenido de página: ahí manda la
- * codificación de la fuente.
- */
-export function textoDeCadena(bytes: Uint8Array): string {
-  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
-    return new TextDecoder('utf-16be').decode(bytes.subarray(2))
-  }
-  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
-    return new TextDecoder('utf-16le').decode(bytes.subarray(2))
-  }
-  // PDFDocEncoding coincide con latin-1 en el rango imprimible que publican los portales.
-  return new TextDecoder('latin1').decode(bytes)
-}

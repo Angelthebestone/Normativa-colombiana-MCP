@@ -18,9 +18,9 @@ import type { BloqueImagen, Contenido } from '../../nucleo/respuesta/contenido.t
  * páginas son 153 KB y ~7.800 tokens en un cliente estándar; 10, el doble. Se
  * queda en 5 y nunca se mandan más de las que quepan en una respuesta.
  */
-export const PAGINAS_POR_LLAMADA = 5
+const PAGINAS_POR_LLAMADA = 5
 
-export type ResultadoEscaneo =
+type ResultadoEscaneo =
   | { readonly clase: 'paginas'; readonly contenido: Contenido }
   /** El PDF no trae ni texto ni imagen que cubra la página: vale el aviso de siempre. */
   | { readonly clase: 'sin_texto' }

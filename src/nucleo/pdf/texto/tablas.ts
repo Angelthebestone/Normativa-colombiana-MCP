@@ -143,7 +143,7 @@ export function esBlanco(unicode: string): boolean {
  * el guion blando) se descartan y los diacríticos combinantes (`\p{Mn}`) no
  * abren ni cierran línea aunque su glifo tenga métrica.
  */
-export type CategoriaChar = {
+type CategoriaChar = {
   readonly espacio: boolean
   readonly marcaInvisible: boolean
   readonly diacritico: boolean

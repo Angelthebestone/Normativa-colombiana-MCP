@@ -11,9 +11,9 @@ import type { FuentePdf } from './fuente.ts'
 import { componer, type Matriz } from './matriz.ts'
 import { categoriaDe } from './tablas.ts'
 
-export type ItemTexto = { readonly str: string; readonly hasEOL: boolean }
+type ItemTexto = { readonly str: string; readonly hasEOL: boolean }
 
-export type EstadoTexto = {
+type EstadoTexto = {
   tamano: number
   escalaHorizontal: number
   espaciadoCaracter: number

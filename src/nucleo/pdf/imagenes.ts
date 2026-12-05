@@ -20,7 +20,7 @@ export type ImagenPagina = {
   readonly alto: number
 }
 
-export type ImagenesPagina = {
+type ImagenesPagina = {
   readonly imagenes: ReadonlyArray<ImagenPagina>
   readonly cubierta: boolean
   readonly noSoportadas: ReadonlyArray<string>

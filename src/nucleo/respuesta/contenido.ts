@@ -4,7 +4,7 @@
  * servidor no hace OCR: solo entrega lo que el documento trae, sin transcribirlo.
  */
 
-export type MimeImagen = 'image/png' | 'image/jpeg'
+type MimeImagen = 'image/png' | 'image/jpeg'
 
 export type BloqueImagen = {
   readonly mimeType: MimeImagen
@@ -20,7 +20,7 @@ export type Contenido = {
 
 export const soloTexto = (texto: string): Contenido => ({ texto, imagenes: [] })
 
-export type BloqueMcp =
+type BloqueMcp =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'image'; readonly data: string; readonly mimeType: MimeImagen }
 

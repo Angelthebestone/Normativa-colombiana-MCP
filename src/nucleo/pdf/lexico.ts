@@ -22,7 +22,7 @@ import {
   type PdfObjeto,
 } from './tipos.ts'
 
-export type DescifrarCadena = (bytes: Uint8Array) => Uint8Array
+type DescifrarCadena = (bytes: Uint8Array) => Uint8Array
 
 const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0x00
 const esDelimitador = (b: number): boolean =>
