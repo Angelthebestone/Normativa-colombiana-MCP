@@ -64,6 +64,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'anla-tema-licencia', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental' } },
   { nombre: 'anla-tema-licencia-ley', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'licencia ambiental', tipo: 'ley' } },
   { nombre: 'anla-tema-desconocido', herramienta: 'norma', argumentos: { institucion: 'anla', tema: 'qwertyzzz', limite: 3 } },
+  { nombre: 'upme-resoluciones', herramienta: 'norma', argumentos: { institucion: 'upme', tipo: 'resolución', limite: 3 } },
+  { nombre: 'anh-resoluciones', herramienta: 'norma', argumentos: { institucion: 'anh', tipo: 'resolución', limite: 3 } },
   { nombre: 'unidadvictimas-informe', herramienta: 'norma', argumentos: { institucion: 'unidadvictimas', tipo: 'informe', limite: 3 } },
   { nombre: 'mineducacion-sin-palabras', herramienta: 'norma', argumentos: { institucion: 'mineducacion' } },
   { nombre: 'mintrabajo-palabras-vacias', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', palabras: 'de la', limite: 3 } },
