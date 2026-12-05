@@ -1,4 +1,5 @@
 import { refATexto } from '../../nucleo/norma/consulta.ts'
+import { lineaDeNivel } from '../../nucleo/norma/jerarquia.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'
 import { destinoDe, type Destino } from './destino.ts'
 import type { PedidoLectura, Respuesta } from './pedido.ts'
@@ -34,6 +35,7 @@ function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
     `URL: ${c.lectura.url}`,
     `ref: ${refATexto(d.ref)}`,
     citaOficial(c),
+    lineaDeNivel(c.identidad?.tipo ?? d.hallazgo?.identidad?.tipo),
     c.estado ? `Estado: ${c.estado}` : '',
     c.vigencia ?? '',
     ...c.lectura.ficha,
@@ -54,7 +56,9 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   if (destino.clase === 'candidatas') return { clase: 'lista', texto: destino.texto }
   if (destino.clase === 'vacio') return { clase: 'lectura', texto: destino.texto }
   if (destino.clase === 'senado') {
-    return { clase: 'lectura', texto: `${ignoradosEnSenado(p)}${await leerDelSenado(destino.codigo, p.articulos)}` }
+    const nivel = lineaDeNivel(destino.codigo.tipo)
+    const texto = await leerDelSenado(destino.codigo, p.articulos)
+    return { clase: 'lectura', texto: `${ignoradosEnSenado(p)}${nivel ? `${nivel}\n` : ''}${texto}` }
   }
   const cargada = await cargarNorma(destino.ref, destino.hallazgo)
   const cab = cabecera(cargada, destino)
