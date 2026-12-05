@@ -169,9 +169,11 @@ Al conectarse, el servidor entrega **3 herramientas**, **5 prompts** y sus **ins
 | `jurisprudencia` | `corte` (obligatorio salvo con `providencias`), `tipo`, `numero`, `anio`, `ruta`, `sala`, `radicado`, `id`, `expediente`, `palabras`, `tema`, `tipo_proceso`, `magistrado`, `exacto`, `seccion`, `buscar`, `desde`, `hasta`, `pagina`, `limite`, `limite_caracteres`, `providencias` | Lista o lee providencias de `constitucional`, `suprema`, `consejo_estado` o `sic`. Con identificación estructurada lee una (Constitucional `tipo`+`numero`+`anio` o `ruta`; Suprema `ruta`+`sala`; Consejo `id` o `radicado`; SIC `id` o `expediente`); con varias coincidencias lista y no elige. Con `palabras` o `tema` solo lista (`tema` es el tesauro de la SIC; en las demás busca palabras y lo dice). `seccion` acota la lectura y `seccion="citada_por"` (solo Constitucional) lista quién cita; `buscar` busca dentro y `desde`/`limite_caracteres` avanzan y acotan. En una lista, `pagina`, `desde`/`hasta`, `sala` y `tipo_proceso` filtran según la corte. Con `providencias`, hasta diez providencias en una llamada, cada una con su corte y su identificación. La primera línea dice si es una lectura o una lista |
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
 
-Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
+Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `minenergia`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
 Con `cancilleria`, `norma` con `palabras` devuelve los resultados de su normograma, pero `norma` con la `ref` no descarga el documento: el portal responde 403 con el desafío de Cloudflare y el error da el enlace oficial y la alternativa de buscar la norma por tipo, número y año sin institución.
+
+Con `minenergia`, `norma` lista el Sistema de Información Normativa del Ministerio (desde 1995) y lee el PDF enlazado en la ficha del acto. Es la única fuente sectorial que publica el `Estado` de la norma (`Vigente`, `Derogada`…): la lectura lo traslada literal desde la ficha, sin deducirlo. El listado pagina de 10 en 10 sin decir el total y, si se combinan `palabras` y `tipo`, el tipo se filtra en local porque el buscador del portal mezcla tipos (medido el 2026-12-04).
 
 ### Cómo busca y lee normas
 
@@ -273,7 +275,7 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 - **Línea jurisprudencial.** `jurisprudencia` con `seccion="citada_por"` y la sentencia (`tipo`+`numero`+`anio`) muestra las providencias citantes registradas en la ficha de la relatoría. Citar una sentencia no implica reiterarla, y el portal limita el bloque a 100 entradas.
 - **Ritmo de consulta.** Máximo una petición por segundo por dominio, sin peticiones simultáneas al mismo sitio y respetando `Retry-After`.
 - **Privacidad.** Las consultas salen directo hacia los portales públicos del Estado colombiano, que registran las peticiones y tu dirección IP. No hay telemetría ni servidores intermedios.
-- **Reguladores sectoriales.** Varios publican PDF o Word. El texto se extrae si el archivo no es un escaneo y no traen estado de vigencia.
+- **Reguladores sectoriales.** Varios publican PDF o Word. El texto se extrae si el archivo no es un escaneo y casi ninguno publica estado de vigencia; cuando la ficha lo trae (Minenergia), se traslada literal y se dice de dónde sale.
 - **DIAN.** La primera consulta al normograma de la DIAN puede tardar alrededor de 20 segundos porque el portal entrega la respuesta completa sin límite en servidor.
 - **Consejo de Estado.** El `id` de una lista (`<radicado>:<guid>`) no caduca: `jurisprudencia` pide a SAMAI un token nuevo cada vez. Para citar se usa el radicado.
 - **Corte Suprema.** `jurisprudencia` exige `ruta` y la misma `sala` con la que apareció en la lista; sin `sala` no se busca ni se lee.
@@ -315,7 +317,7 @@ Estructura del repositorio:
 | `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
 | `src/fuentes/senado/` | Actos publicados por el Senado |
 | `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `suprema/` (Corte Suprema), `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
-| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los once adaptadores de entidad) y las definiciones de `tabla/` |
+| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los doce adaptadores de entidad) y las definiciones de `tabla/` |
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA y grabación |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |

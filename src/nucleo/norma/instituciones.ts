@@ -9,6 +9,7 @@ export const INSTITUCIONES: ReadonlyArray<Institucion> = [
   { id: 'anla', alias: ['anla', 'autoridad nacional de licencias ambientales'] },
   { id: 'dian', alias: ['dian', 'direccion de impuestos y aduanas nacionales'] },
   { id: 'minagricultura', alias: ['minagricultura', 'ministerio de agricultura'] },
+  { id: 'minenergia', alias: ['minenergia', 'ministerio de minas y energia'] },
   { id: 'ica', alias: ['ica', 'instituto colombiano agropecuario'] },
   { id: 'anm', alias: ['anm', 'agencia nacional de mineria'] },
   { id: 'ant', alias: ['ant', 'agencia nacional de tierras'] },

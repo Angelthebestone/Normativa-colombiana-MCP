@@ -56,6 +56,7 @@ const CASOS: ReadonlyArray<{ id: string; consultas: Opciones[]; localTexto?: tru
   { id: 'invima', consultas: [{ texto: 'vacunacion', limite: 5 }] },
   { id: 'minagricultura', consultas: [{ limite: 5 }], localTexto: true },
   { id: 'mineducacion', consultas: [{ texto: 'decreto 1075', limite: 5 }] },
+  { id: 'minenergia', consultas: [{ texto: 'RETIE', limite: 5 }, { tipo: 'resolución', anio: '2024', limite: 5 }] },
   { id: 'mintrabajo', consultas: [{ limite: 5 }], localTexto: true },
   { id: 'mintransporte', consultas: [{ anio: '2025', limite: 5 }, { anio: '2024', categoria: 'Resolucion', limite: 5 }], localTexto: true },
   { id: 'parques', consultas: [{ limite: 5 }], localTexto: true },

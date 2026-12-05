@@ -3,6 +3,7 @@ import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial/adaptador.ts'
 import { ANH, ANLA, deSectorial, UPME } from './actos.ts'
 import { GESTOR } from './gestor.ts'
+import { MINENERGIA } from './minenergia.ts'
 import { CREG, DIAN } from './normogramas.ts'
 import { SUIN } from './suin.ts'
 import type { FuenteNorma, Lectura } from './tipos.ts'
@@ -16,6 +17,8 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
   ['anh', ANH],
   ['anla', ANLA],
   ...sectorial.adaptadores().map((a): [string, FuenteNorma] => [a.id, deSectorial(a)]),
+  // La ficha del portal es la única que trae el Estado y el PDF: el lector genérico no los alcanza.
+  ['minenergia', MINENERGIA],
 ])
 
 function fuenteDeRef(ref: Ref): FuenteNorma {

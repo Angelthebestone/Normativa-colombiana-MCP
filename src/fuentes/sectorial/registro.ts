@@ -1,5 +1,6 @@
 import { registrar } from './adaptador.ts'
 import mintrabajo from './propios/mintrabajo.ts'
+import minenergia from './propios/minenergia.ts'
 import mintransporte from './propios/mintransporte.ts'
 import minciencias from './propios/minciencias.ts'
 import { ansv } from './propios/ansv.ts'
@@ -16,6 +17,7 @@ import { unidadvictimas } from './tabla/victimas.ts'
 registrar(
   // Primario: agropecuario y extractivo
   minagricultura,
+  minenergia,
   ica,
   anm,
   ant,
