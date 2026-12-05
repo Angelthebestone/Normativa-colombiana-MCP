@@ -1,4 +1,5 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import { soloTexto, type Contenido } from '../../nucleo/respuesta/contenido.ts'
 import { escribirConsulta } from '../lote.ts'
 import { escribirListaConsejo } from './consejo.ts'
 import { escribirListaConstitucional } from './constitucional.ts'
@@ -54,13 +55,13 @@ function corteDe(pedido: Pedido): Corte {
 
 // El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
 // porque el mismo elemento puede acabar en lista de candidatas.
-async function textoDelPedido(pedido: Pedido): Promise<string> {
+async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
   const corte = corteDe(pedido)
-  if (!activa(FUENTE[corte])) return `${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`
+  if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)
   const r = await escribirPedido(pedido)
-  return `${MODO[r.clase]}\n${r.texto}`
+  return soloTexto(`${MODO[r.clase]}\n${r.texto}`)
 }
 
-export function escribir(p: Parametros): Promise<string> {
+export function escribir(p: Parametros): Promise<Contenido> {
   return escribirConsulta(validada(p), EN_LOTE, textoDelPedido)
 }

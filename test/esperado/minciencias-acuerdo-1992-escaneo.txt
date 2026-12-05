@@ -1,0 +1,17 @@
+Lectura de una norma.
+Acto de Ministerio de Ciencia, Tecnología e Innovación
+Fuente: Ministerio de Ciencia, Tecnología e Innovación
+URL: https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
+ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
+
+Documento escaneado: 5 página(s). Se envían las páginas 1–5 de 5 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
+URL: https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
+En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
+No quedan páginas por enviar.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
+[imagen image/png 28170 B sha256:5606eab781cb8f877a73c36915b2af732bbfaca0cf728bd6c45b6dd099f8aedc]
+[imagen image/png 31538 B sha256:7531d89ba8d0ce63d1a296610cb6a59cba8836b2f9998a2eaaf2961602efca7d]
+[imagen image/png 34144 B sha256:540461a0a5d2f0e0f7ba1b4be217d55a37545e338ae2d1ea7d00e9ee51c7a983]
+[imagen image/png 35847 B sha256:ab30741060f91d52c9a606b143f61a5a5b12d043ebb9df3ea370c80e6e179764]
+[imagen image/png 14601 B sha256:aae4752b7b93adfc91ff58b556745c3c9081739e1d531e50c07892663af98e98]

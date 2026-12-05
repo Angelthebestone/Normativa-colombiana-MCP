@@ -5,6 +5,7 @@
  * elemento ni cómo se nombra: eso lo sabe cada herramienta.
  */
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
+import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
 
 // Diez elementos del tope por defecto (8000 caracteres) son 80.000 caracteres de respuesta:
 // lo que un modelo lee sin perder el hilo. Más caudal exige otra llamada, no un lote mayor.
@@ -65,9 +66,11 @@ const cabeceraDelLote = (cuantos: number, rotulo: Rotulo): string =>
 async function escribirLote<T>(
   lote: Lote<T>,
   rotulo: Rotulo,
-  asentar: (pedido: T) => Promise<string>,
-): Promise<string> {
+  asentar: (pedido: T) => Promise<Contenido>,
+): Promise<Contenido> {
   const bloques: string[] = []
+  // Las imágenes de un elemento escaneado van detrás del texto del lote entero, en su orden.
+  const imagenes: BloqueImagen[] = []
   let leidas = 0
   let conError = 0
   for (const [indice, elemento] of lote.elementos.entries()) {
@@ -78,7 +81,9 @@ async function escribirLote<T>(
       continue
     }
     try {
-      bloques.push(`${cabecera}\n${await asentar(elemento.pedido)}`)
+      const r = await asentar(elemento.pedido)
+      bloques.push(`${cabecera}\n${r.texto}`)
+      imagenes.push(...r.imagenes)
       leidas += 1
     } catch (e) {
       conError += 1
@@ -86,7 +91,7 @@ async function escribirLote<T>(
     }
   }
   const resumen = `${leidas} ${leidas === 1 ? 'leída' : 'leídas'}, ${conError} con error.`
-  return `${cabeceraDelLote(lote.elementos.length, rotulo)}\n\n${bloques.join('\n\n')}\n\n${resumen}`
+  return { texto: `${cabeceraDelLote(lote.elementos.length, rotulo)}\n\n${bloques.join('\n\n')}\n\n${resumen}`, imagenes }
 }
 
 const esPedidoSimple = <T extends object>(consulta: T | Lote<T>): consulta is T => !('elementos' in consulta)
@@ -95,7 +100,7 @@ const esPedidoSimple = <T extends object>(consulta: T | Lote<T>): consulta is T 
 export function escribirConsulta<T extends object>(
   consulta: T | Lote<T>,
   rotulo: Rotulo,
-  asentar: (pedido: T) => Promise<string>,
-): Promise<string> {
+  asentar: (pedido: T) => Promise<Contenido>,
+): Promise<Contenido> {
   return esPedidoSimple(consulta) ? asentar(consulta) : escribirLote(consulta, rotulo, asentar)
 }

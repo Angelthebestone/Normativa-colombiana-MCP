@@ -1,3 +1,4 @@
+import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
 import { escribirConsulta } from '../lote.ts'
 import { validada, type Parametros } from './combinacion.ts'
 import { escribirLectura } from './lectura.ts'
@@ -30,12 +31,13 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
 }
 
 // El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
-// porque el mismo elemento puede acabar en lista de candidatas.
-async function textoDelPedido(pedido: Pedido): Promise<string> {
+// porque el mismo elemento puede acabar en lista de candidatas; las imágenes de un escaneo del lote se
+// juntan detrás del texto completo, en el orden de sus elementos.
+async function contenidoDelPedido(pedido: Pedido): Promise<Contenido> {
   const r = await escribirPedido(pedido)
-  return `${MODO[r.clase]}\n${r.texto}`
+  return { texto: `${MODO[r.clase]}\n${r.texto}`, imagenes: r.imagenes ?? [] }
 }
 
-export function escribir(p: Parametros): Promise<string> {
-  return escribirConsulta(validada(p), EN_LOTE, textoDelPedido)
+export function escribir(p: Parametros): Promise<Contenido> {
+  return escribirConsulta(validada(p), EN_LOTE, contenidoDelPedido)
 }

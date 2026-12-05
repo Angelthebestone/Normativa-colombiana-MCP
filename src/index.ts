@@ -5,6 +5,7 @@ import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { bloquesMcp, soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
 import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
@@ -15,9 +16,16 @@ import { INSTRUCCIONES } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
 
 
-const txt = (s: string) => ({
-  content: [{ type: 'text' as const, text: `${s}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}` }],
-})
+// El texto cierra con la fecha y el descargo; las imágenes de un escaneo van después, tal cual se leyeron.
+const txt = (s: string | Contenido) => {
+  const c = typeof s === 'string' ? soloTexto(s) : s
+  return {
+    content: bloquesMcp({
+      texto: `${c.texto}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}`,
+      imagenes: c.imagenes,
+    }),
+  }
+}
 
 // Lo apagado se dice en las instrucciones para que el modelo no busque herramientas omitidas.
 const off = apagadas()
@@ -64,7 +72,7 @@ type HerramientaV2<S extends z.ZodTypeAny> = {
   DESCRIPCION: string
   ANOTACIONES: ToolAnnotations
   schema: S
-  escribir: (p: z.infer<S>) => Promise<string>
+  escribir: (p: z.infer<S>) => Promise<string | Contenido>
 }
 
 function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: HerramientaV2<S>) {

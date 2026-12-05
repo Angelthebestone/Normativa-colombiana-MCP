@@ -16,7 +16,9 @@ export const DESCRIPCION =
   '"historial" (reformas anotadas, solo Gestor) o "jurisprudencia" (las providencias que SUIN-Juriscol registra ' +
   'sobre la norma); con historial, historial_desde (año) deja solo las reformas ' +
   'anotadas desde ese año. desde avanza el troceo y la respuesta trae escrita la ' +
-  `llamada del trozo siguiente. normas pide varias normas en UNA llamada, hasta ${MAXIMO_POR_LOTE}, cada elemento con su ` +
+  'llamada del trozo siguiente; en un PDF escaneado desde es la página y las páginas vuelven como ' +
+  'imágenes para que las lea el modelo, sin OCR. normas pide varias normas en UNA llamada, hasta ' +
+  `${MAXIMO_POR_LOTE}, cada elemento con su ` +
   'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
   'igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y ' +
   'la vigencia que muestre es la que publica la fuente. La lectura trae la cita oficial de la norma compuesta ' +
@@ -114,9 +116,9 @@ export const schema = estricto({
     .min(0)
     .optional()
     .describe(
-      'Índice del bloque donde empezar: lo da la respuesta anterior (por defecto 0). Con institucion="anla" y ' +
-        'tema, es el salto de página de Eureka: usa el que da la respuesta',
-    ),
+      'Índice del bloque donde empezar: lo da la respuesta anterior (por defecto 0); en un PDF escaneado ' +
+        'es la PÁGINA, y la respuesta lo dice. Con institucion="anla" y tema, es el salto de página de ' +
+        'Eureka: usa el que da la respuesta',    ),
   limite_caracteres: z.coerce
     .number()
     .int()

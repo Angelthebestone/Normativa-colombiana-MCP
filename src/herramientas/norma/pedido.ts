@@ -1,6 +1,7 @@
 import type { Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
 import type { SeccionAnla } from '../../fuentes/normas/actos.ts'
+import type { BloqueImagen } from '../../nucleo/respuesta/contenido.ts'
 import type { Lote } from '../lote.ts'
 
 export type Seccion = 'considerandos' | 'historial' | 'jurisprudencia'
@@ -55,4 +56,9 @@ export type Pedido =
 // Lo que pide la llamada: una norma, una lista o el lote que las pide todas de una vez.
 export type Consulta = Pedido | Lote<Pedido>
 
-export type Respuesta = { readonly clase: 'lectura' | 'lista'; readonly texto: string }
+// `imagenes` solo viene en la lectura de un PDF escaneado: cada página, como imagen para el modelo.
+export type Respuesta = {
+  readonly clase: 'lectura' | 'lista'
+  readonly texto: string
+  readonly imagenes?: ReadonlyArray<BloqueImagen>
+}

@@ -4,6 +4,7 @@ import { providenciasSobre } from './jurisprudencia_suin.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'
 import { destinoDe, type Destino } from './destino.ts'
 import type { PedidoLectura, Respuesta } from './pedido.ts'
+import { leerEscaneo } from './escaneo.ts'
 import { leerDelSenado } from './senado.ts'
 import { vista } from './vista.ts'
 import { fechasDeFicha, vacanciaDe } from './vacancia.ts'
@@ -52,6 +53,10 @@ function ignoradosEnSenado(p: PedidoLectura): string {
   return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
 }
 
+/** Solo un PDF puede tener las páginas escaneadas: las demás fuentes no traen fichero que abrir. */
+const intentarEscaneo = async (url: string, desde: number, ref: string) =>
+  /\.pdf($|[?#])/i.test(url) ? leerEscaneo(url, desde, ref) : ({ clase: 'sin_texto' } as const)
+
 export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   const destino = await destinoDe(p)
   if (destino.clase === 'candidatas') return { clase: 'lista', texto: destino.texto }
@@ -72,7 +77,14 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     const lineas = [ignorado, providencias].filter(Boolean).join('\n\n')
     return { clase: 'lectura', texto: `${cab}\n\n${lineas}` }
   }
-  if (cargada.lectura.sinTexto) return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}` }
+  if (cargada.lectura.sinTexto) {
+    const escaneo = await intentarEscaneo(cargada.lectura.url, p.desde, refATexto(destino.ref))
+    if (escaneo.clase === 'paginas') {
+      return { clase: 'lectura', texto: `${cab}\n\n${escaneo.contenido.texto}`, imagenes: escaneo.contenido.imagenes }
+    }
+    const motivo = escaneo.clase === 'fallo' ? `\n\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
+    return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}${motivo}` }
+  }
   const cuerpo = vista(cargada, {
     articulos: p.articulos,
     buscar: p.buscar,
