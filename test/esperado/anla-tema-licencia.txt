@@ -1,0 +1,56 @@
+Lista de normas.
+Fuente: ANLA (Eureka)
+Clasificación temática «licencia-ambiental» de Eureka: 20 entrada(s) en esta página. Eureka agrupa temas relacionados con el licenciamiento ambiental —normas, jurisprudencia y cartillas—, no la normativa propia de la ANLA.
+Eureka pagina por su cuenta: «limite» no recorta esta lista y su salto es el único que se puede pedir.
+
+- Ley 2250 de 2022 – Legalización y Formalización Minera
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"2250", anio:"2022"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-2250-de-2022-legalizacion-y-formalizacion-minera
+- Decreto Reglamentario 138 de 2019 – Patrimonio Arqueológico – Programa de Arqueología Preventiva (PAP) – Instituto Colombiano de Antropología e Historia (ICANH)
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-138-de-2019-patrimonio-arqueologico-programa-de-arqueologia-preventiva-pap-instituto-colombiano-de-antropologia-e-historia-icanh
+- Ley 1952 de 2019 – Código General Disciplinario (CGD) y temas ambientales
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1952", anio:"2019"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1952-de-2019-codigo-general-disciplinario-cgd-y-temas-ambientales
+- Sentencia C – 554 de 2007 de la Corte Constitucional – Principio de Rigor Subsidiario
+  https://www.anla.gov.co/wanla/eureka/jurisprudencia/sentencias/sentencia-c-554-de-2007-de-la-corte-constitucional-principio-de-rigor-subsidiario
+- Sentencia SU – 123 de 2018 de la Corte Constitucional – Protección de los Derechos Fundamentales a la Consulta Previa y al Ambiente Sano de la Comunidad Indígena Awá La Cabaña
+  https://www.anla.gov.co/wanla/eureka/jurisprudencia/sentencias/sentencia-su-123-de-2018-de-la-corte-constitucional-proteccion-de-los-derechos-fundamentales-a-la-consulta-previa-y-al-ambiente-sano-de-la-comunidad-indigena-awa-la-cabana
+- Cartilla ABC de la Consulta Previa – Derecho Fundamental a la Consulta Previa – Comunidades Étnicas
+  https://www.anla.gov.co/wanla/eureka/gestion-del-conocimiento/cartillas/cartilla-abc-de-la-consulta-previa-derecho-fundamental-a-la-consulta-previa-comunidades-etnicas
+- Cartilla Ruta de Participación en Procesos Sancionatorios Ambientales – Procedimiento Administrativo Ambiental Sancionatorio y Participación Ciudadana en Materia Ambiental
+  https://www.anla.gov.co/wanla/eureka/gestion-del-conocimiento/cartillas/cartilla-ruta-de-participacion-en-procesos-sancionatorios-ambientales-procedimiento-administrativo-ambiental-sancionatorio-y-participacion-ciudadana-en-materia-ambiental
+- Circular 000006-7 de 2024 – Terceros Intervinientes – Reconocimiento de Terceros Intervinientes durante la Etapa de Control y Seguimiento Ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/circulares-externas/circular-000006-7-de-2024-terceros-intervinientes-reconocimiento-de-terceros-intervinientes-durante-la-etapa-de-control-y-seguimiento-ambiental
+- Circular 003 de 2024 – Estrategia Nacional para el Control de la Minería Ilegal y Contaminación por Mercurio expedida por la Procuraduría General de la Nación (PGN)
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"circular", numero:"3", anio:"2024"}
+  https://www.anla.gov.co/wanla/eureka/normativa/circulares-externas/circular-003-de-2024-estrategia-nacional-para-el-control-de-la-mineria-ilegal-y-contaminacion-por-mercurio-expedida-por-la-procuraduria-general-de-la-nacion-pgn
+- Circular Externa 12 de 2024 – Lineamientos para la Prevención del Daño Antijurídico del litigio en materia de Consulta Previa, con énfasis en Proyectos Mineros y Energéticos
+  https://www.anla.gov.co/wanla/eureka/normativa/circulares-externas/circular-externa-12-de-2024-lineamientos-para-la-prevencion-del-dano-antijuridico-del-litigio-en-materia-de-consulta-previa-con-enfasis-en-proyectos-mineros-y-energeticos
+- Concepto jurídico sobre la no cesión de los procesos sancionatorios ambientales en el marco de la cesión de una licencia ambiental
+  https://www.anla.gov.co/wanla/eureka/conceptos-y-problemas-juridicos/conceptos-juridicos/no-cesion-de-los-procesos-sancionatorios-ambientales-en-el-marco-de-la-cesion-de-una-licencia-ambiental
+- Concepto jurídico sobre proyectos mineros en páramos
+  https://www.anla.gov.co/wanla/eureka/conceptos-y-problemas-juridicos/conceptos-juridicos/concepto-juridico-sobre-proyectos-mineros-en-paramos
+- Decreto – Ley 3570 de 2011 – Ministerio de Ambiente y Desarrollo Sostenible (MADS) y se integra el Sector Administrativo de Ambiente y Desarrollo Sostenible
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"decreto ley", numero:"3570", anio:"2011"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-3570-de-2011-ministerio-de-ambiente-y-desarrollo-sostenible-mads-y-se-integra-el-sector-administrativo-de-ambiente-y-desarrollo-sostenible
+- Decreto – Ley 3573 de 2011 – Autoridad Nacional de Licencias Ambientales (ANLA)
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"decreto ley", numero:"3573", anio:"2011"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-3573-de-2011-autoridad-nacional-de-licencias-ambientales-anla
+- Decreto Reglamentario 1033 de 2025 – Licencia Ambiental Solar con Diseño Optimizado -LASolar – Licencia Ambiental para Proyectos de Generación de Energía Solar
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1033-de-2025-licencia-ambiental-solar-con-diseno-optimizado-lasolar-licencia-ambiental-para-proyectos-de-generacion-de-energia-solar
+- Decreto Reglamentario 1076 de 2015 – Decreto Único Reglamentario del Sector Ambiente y Desarrollo Sostenible
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1076-de-2015-decreto-unico-reglamentario-del-sector-ambiente-y-desarrollo-sostenible
+- Decreto Reglamentario 1186 de 2025 – Licencia Ambiental Eólica con Diseño Optimizado - LAEólica – Licencia Ambiental para Proyectos de Generación de Energía Eólica
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1186-de-2025-licencia-ambiental-eolica-con-diseno-optimizado-laeolica-licencia-ambiental-para-proyectos-de-generacion-de-energia-eolica
+- Decreto Reglamentario 1299 de 2008 – Departamento de Gestión Ambiental (DGA)
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1299-de-2008-departamento-de-gestion-ambiental-dga
+- Decreto Reglamentario 1320 de 1998 – Consulta Previa
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1320-de-1998-consulta-previa
+- Decreto Reglamentario 1585 de 2020 – Diagnóstico Ambiental de Alternativas (DAA) y el trámite de licenciamiento ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/decretos/decreto-reglamentario-1585-de-2020-diagnostico-ambiental-de-alternativas-daa-y-el-tramite-de-licenciamiento-ambiental
+
+Hay más: repite con institucion="anla", tema="licencia ambiental" y desde=20.
+
+Esto es la clasificación temática de la ANLA, no su normativa propia: para el texto y la vigencia de cada norma, pídela con norma.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

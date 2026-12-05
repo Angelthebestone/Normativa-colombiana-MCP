@@ -1,0 +1,19 @@
+Lista de normas.
+Fuente: ANLA (Eureka)
+Clasificación temática «licencia-ambiental» de Eureka: 20 entrada(s) en esta página. Eureka agrupa temas relacionados con el licenciamiento ambiental —normas, jurisprudencia y cartillas—, no la normativa propia de la ANLA.
+Eureka pagina por su cuenta: «limite» no recorta esta lista y su salto es el único que se puede pedir.
+Se filtró en local por tipo «ley»: 2 de 20 entrada(s) de esta página.
+El filtro deja fuera 15 entrada(s) que no declaran tipo y año en el título.
+
+- Ley 2250 de 2022 – Legalización y Formalización Minera
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"2250", anio:"2022"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-2250-de-2022-legalizacion-y-formalizacion-minera
+- Ley 1952 de 2019 – Código General Disciplinario (CGD) y temas ambientales
+  Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1952", anio:"2019"}
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1952-de-2019-codigo-general-disciplinario-cgd-y-temas-ambientales
+
+Hay más: repite con institucion="anla", tema="licencia ambiental" y desde=20.
+
+Esto es la clasificación temática de la ANLA, no su normativa propia: para el texto y la vigencia de cada norma, pídela con norma.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
