@@ -1,0 +1,20 @@
+Lista de normas.
+Fuente: Ministerio de Minas y Energía
+Ministerio de Minas y Energía: El portal no publica el total; se muestran 3.
+
+- Resolución 1946 de 2024 — Ministerio de Minas y Energía
+  Por la cual se ordena el giro de recursos para cubrir subsidios por menores tarifas de energía eléctrica en las Zonas No interconectadas - ZNI, correspondientes a los trimestres segundo, tercero y cuarto de 2020, cuarto de 2021, primero, segundo y tercero de 2022, primero, segundo y tercero de 2023 y, primero, segundo y tercero de 2024
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7220/norma/
+  https://normativame.minenergia.gov.co/normatividad/7220/norma/
+- Resolución 1944 de 2024 — Ministerio de Minas y Energía
+  Por la cual se reconoce y ordena el pago por concepto de subsidios otorgados a usuarios por consumo de GLP en Cilindros para el mes de septiembre de 2024 y saldos correspondientes a los meses de abril, mayo, junio y julio de 2024
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7548/norma/
+  https://normativame.minenergia.gov.co/normatividad/7548/norma/
+- Resolución 1945 de 2024 — Ministerio de Minas y Energía
+  Por la cual se reconoce y ordena el pago por concepto de subsidios otorgados a usuarios por consumo de GLP en Cilindros para el mes de agosto de 2024 y saldos correspondientes a los meses de noviembre, diciembre de 2023 y enero, abril, mayo y junio de 2024
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7545/norma/
+  https://normativame.minenergia.gov.co/normatividad/7545/norma/
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

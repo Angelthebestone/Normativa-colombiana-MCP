@@ -1,0 +1,2 @@
+isError
+Minenergia no publica el tipo "zzz". Usa uno de: Resolución, Decreto, Circular, Acuerdo, Ley, Concepto, Sentencia Judicial, Proyecto de Ley, Acto Legislativo, Convenio, Certificación, Política.

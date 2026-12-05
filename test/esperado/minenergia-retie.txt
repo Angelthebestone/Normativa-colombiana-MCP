@@ -1,0 +1,23 @@
+Lista de normas.
+Fuente: Ministerio de Minas y Energía
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Ministerio de Minas y Energía: El portal no publica el total; se muestran 3.
+
+- Resolución 40346 de 2026 — Ministerio de Minas y Energía
+  Por la cual se modifica la Resolución MME 40159 de 2026, mediante la cual se reglamentan los artículos 2.2.3.2.4.17, 2.2.3.2.4.19. y 2.2.3.2.4.21 del Decreto 1073 de 2015 en lo relacionado con el Programa Colombia Solar
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7770/norma/
+  https://normativame.minenergia.gov.co/normatividad/7770/norma/
+- Resolución 40332 de 2026 — Ministerio de Minas y Energía
+  Por la cual se reglamenta el Registro de Comunidades Energéticas (RCE) y se definen los Criterios de Focalización y Priorización para la selección de proyectos energéticos y la orientación de recursos que beneficien a Comunidades Energéticas y se adoptan otras disposiciones
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7742/norma/
+  https://normativame.minenergia.gov.co/normatividad/7742/norma/
+- Resolución 40284 de 2026 — Ministerio de Minas y Energía
+  Por la cual se modifica el Reglamento Técnico de Instalaciones Eléctricas - RETIE
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7720/norma/
+  https://normativame.minenergia.gov.co/normatividad/7720/norma/
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

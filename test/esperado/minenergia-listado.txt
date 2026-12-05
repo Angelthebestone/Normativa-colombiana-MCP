@@ -1,0 +1,20 @@
+Lista de normas.
+Fuente: Ministerio de Minas y Energía
+Ministerio de Minas y Energía: Sin palabras, tipo ni año se lista desde lo más reciente en el portal (Sistema de Información Normativa del Ministerio de Minas y Energía). El portal no publica el total; se muestran 3.
+
+- Resolución 2242 de 2026 — Ministerio de Minas y Energía
+  Por la cual se actualiza la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7943/norma/
+  https://normativame.minenergia.gov.co/normatividad/7943/norma/
+- Resolución 2238 de 2026 — Ministerio de Minas y Energía
+  Por la cual se termina y se designa la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7942/norma/
+  https://normativame.minenergia.gov.co/normatividad/7942/norma/
+- Resolución 2210 de 2026 — Ministerio de Minas y Energía
+  Por la cual se actualiza la Declaración de Producción de Gas Natural para el período 2026-2035 publicada mediante la Resolución No. 00598 del 11 de mayo de 2026, modificada por las resoluciones No. 01150 del 02 de julio de 2026, No. 01205 del 07 de julio de 2026, No. 01375 del 27 de julio de 2026 y No. 01943 del 30 de octubre de 2026
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7936/norma/
+  https://normativame.minenergia.gov.co/normatividad/7936/norma/
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
