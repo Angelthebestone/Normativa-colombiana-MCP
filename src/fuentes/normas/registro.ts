@@ -10,13 +10,26 @@ import type { FuenteNorma, Lectura } from './tipos.ts'
 
 export const GENERALES: ReadonlyArray<FuenteNorma> = [GESTOR, SUIN]
 
-export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
+// Las que tienen lector propio: su entrada no puede salir del registro sectorial, que solo conoce el
+// adaptador genérico.
+const PROPIAS: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
   ['creg', CREG],
   ['dian', DIAN],
   ['upme', UPME],
   ['anh', ANH],
   ['anla', ANLA],
-  ...sectorial.adaptadores().map((a): [string, FuenteNorma] => [a.id, deSectorial(a)]),
+])
+
+const delRegistro = (): Array<[string, FuenteNorma]> =>
+  // Un adaptador no puede pisar una fuente con lector propio: la precedencia es de la tabla, no del orden.
+  sectorial
+    .adaptadores()
+    .filter((a) => !PROPIAS.has(a.id))
+    .map((a): [string, FuenteNorma] => [a.id, deSectorial(a)])
+
+export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
+  ...PROPIAS,
+  ...delRegistro(),
   // La ficha del portal es la única que trae el Estado y el PDF: el lector genérico no los alcanza.
   ['minenergia', MINENERGIA],
 ])
