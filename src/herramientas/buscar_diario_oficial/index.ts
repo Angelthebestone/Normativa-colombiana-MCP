@@ -16,7 +16,7 @@ export const DESCRIPCION =
   '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
   'estable: para el texto de una norma usa norma con tipo, numero y anio; para buscarla por materia, norma con palabras.'
 
-export { ANOTACIONES } from '../../servidor/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 export const schema = estricto({
   tipo: z

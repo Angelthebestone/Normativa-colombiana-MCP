@@ -34,7 +34,7 @@ export const DESCRIPCION =
   '{corte:"sic", expediente:"21-266213"}, {providencias:[{corte:"constitucional", tipo:"C", numero:"337", ' +
   'anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.'
 
-export { ANOTACIONES } from '../../servidor/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 

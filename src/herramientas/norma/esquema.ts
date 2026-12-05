@@ -29,7 +29,7 @@ export const DESCRIPCION =
   '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", ' +
   'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}.'
 
-export { ANOTACIONES } from '../../servidor/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 const RESULTADOS = 10
 export const CARACTERES = 8000
