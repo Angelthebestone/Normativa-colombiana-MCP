@@ -35,7 +35,7 @@ const TIPOS: ReadonlyArray<{ readonly id: string; readonly nombre: string }> = [
   { id: '12', nombre: 'Política' },
 ]
 
-export const TIPOS_DOCUMENTO: ReadonlyArray<string> = TIPOS.map((t) => t.nombre)
+const TIPOS_DOCUMENTO: ReadonlyArray<string> = TIPOS.map((t) => t.nombre)
 
 const idDeTipo = (tipo: string): string => {
   const hallado = TIPOS.find((t) => tipoCompatible(tipo, t.nombre))
@@ -193,7 +193,7 @@ const pdfDe = ($: ReturnType<typeof cargar>): string | undefined => {
   return /\.pdf$/i.test(new URL(url).pathname) ? url : undefined
 }
 
-export function fichaDe(cuerpo: string, url: string): Ficha {
+function fichaDe(cuerpo: string, url: string): Ficha {
   const $ = cargar(cuerpo)
   const estado = datoDe($, 'Estado')
   const tipo = datoDe($, 'Tipo')
@@ -218,7 +218,7 @@ export function fichaDe(cuerpo: string, url: string): Ficha {
   }
 }
 
-export type LecturaMinenergia = {
+type LecturaMinenergia = {
   readonly ficha: Ficha
   readonly url: string
   readonly texto: string
