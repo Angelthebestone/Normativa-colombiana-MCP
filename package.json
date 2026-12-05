@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src scripts test",
     "inalcanzables": "node scripts/inalcanzables.ts",
-    "check": "npm run typecheck && npm run lint && npm run inalcanzables && npm test",
+    "arquitectura": "node scripts/arquitectura.ts",
+    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && npm test",
     "verificar": "npm run check && npm run test:red",
     "prepublishOnly": "npm run check"
   },
