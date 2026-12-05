@@ -1,4 +1,5 @@
 import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/norma/consulta.ts'
+import type { CitaOficial } from '../../nucleo/norma/cita.ts'
 import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 
 export type Busqueda = {
@@ -16,6 +17,8 @@ export type Lectura = {
   readonly sinTexto?: string
   readonly ficha: ReadonlyArray<string>
   readonly notas?: ReadonlyArray<NotaDeArticulo>
+  /** La cita formal que se puede componer con lo que la fuente publica; sin ficha de fechas, no hay. */
+  readonly cita?: CitaOficial
 }
 
 // El título de estas fuentes trae tipo, número y año; si los trae, son la identidad del hallazgo.

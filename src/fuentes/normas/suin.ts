@@ -1,4 +1,5 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { citaNorma } from '../../nucleo/norma/cita.ts'
 import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { pedirJson } from '../../nucleo/http/index.ts'
@@ -62,7 +63,14 @@ const notas = (d: suin.DocumentoSuin): NotaDeArticulo[] =>
 async function leer(id: string): Promise<Lectura> {
   const d = await suin.documento(id)
   if (!d) throw new Error(`SUIN-Juriscol no tiene un documento con id ${id}. Vuelve a buscarlo con norma.`)
-  const base = { titulo: d.titulo || `Documento ${d.id} de SUIN-Juriscol`, url: d.url, ficha: ficha(d), notas: notas(d) }
+  const cita = citaNorma({ titulo: d.titulo, fechas: d.fechas })
+  const base = {
+    titulo: d.titulo || `Documento ${d.id} de SUIN-Juriscol`,
+    url: d.url,
+    ficha: ficha(d),
+    notas: notas(d),
+    ...(cita ? { cita } : {}),
+  }
   if (d.texto.length >= TEXTO_MINIMO) return { ...base, texto: d.texto }
   return { ...base, texto: '', sinTexto: avisoSinTexto(d.texto.length, d.url) }
 }

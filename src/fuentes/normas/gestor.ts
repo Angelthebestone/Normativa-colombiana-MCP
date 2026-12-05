@@ -1,5 +1,6 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { idTipo } from '../../nucleo/citas/index.ts'
+import { citaNorma } from '../../nucleo/norma/cita.ts'
 import { identidadDeTitulo, normalizarTipo } from '../../nucleo/norma/identidad.ts'
 import { NoExisteError } from '../../nucleo/parse/errores.ts'
 import type { Norma, Resultado } from '../../nucleo/parse/gestor.ts'
@@ -56,7 +57,8 @@ async function leer(id: string): Promise<Lectura> {
     if (!(e instanceof NoExisteError)) throw e
     throw new Error(`El Gestor Normativo no tiene una norma con id ${id}. Vuelve a buscarla con norma.`)
   }
-  const base = { titulo: n.titulo, url: n.url, ficha: ficha(n) }
+  const cita = citaNorma({ titulo: n.titulo, fechas: n.fechas })
+  const base = { titulo: n.titulo, url: n.url, ficha: ficha(n), ...(cita ? { cita } : {}) }
   if (n.texto.length >= TEXTO_MINIMO) return { ...base, texto: n.texto }
   const sinTexto = avisoSinTexto(n.texto.length, n.urlPdf, await gestor.pdfEscaneado(n.id))
   return { ...base, texto: '', sinTexto }

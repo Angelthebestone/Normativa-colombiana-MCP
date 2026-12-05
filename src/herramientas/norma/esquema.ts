@@ -17,7 +17,8 @@ export const DESCRIPCION =
   `llamada del trozo siguiente. normas pide varias normas en UNA llamada, hasta ${MAXIMO_POR_LOTE}, cada elemento con su ` +
   'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
   'igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y ' +
-  'la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
+  'la vigencia que muestre es la que publica la fuente. La lectura trae la cita oficial de la norma compuesta ' +
+  'con lo que publica la ficha, y declara lo que no consta. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
   'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, ' +
   '{tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, ' +
   '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", ' +

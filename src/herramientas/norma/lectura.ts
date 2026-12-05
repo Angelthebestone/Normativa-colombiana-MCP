@@ -20,12 +20,20 @@ function avisoDeVacancia(c: Cargada): string {
   return v.tipo === 'aun_no_rige' ? aviso : `PARTE DE ESTA NORMA ${aviso}`
 }
 
+function citaOficial(c: Cargada): string {
+  const cita = c.lectura.cita
+  if (!cita) return ''
+  const faltan = cita.faltan.length ? ` (no consta en la ficha: ${cita.faltan.join(', ')})` : ''
+  return `Cita oficial: ${cita.cita}${faltan}`
+}
+
 function cabecera(c: Cargada, d: Extract<Destino, { clase: 'ref' }>): string {
   return [
     d.hallazgo?.titulo ?? c.lectura.titulo,
     `Fuente: ${c.fuente}`,
     `URL: ${c.lectura.url}`,
     `ref: ${refATexto(d.ref)}`,
+    citaOficial(c),
     c.estado ? `Estado: ${c.estado}` : '',
     c.vigencia ?? '',
     ...c.lectura.ficha,
