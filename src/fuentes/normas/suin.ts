@@ -1,12 +1,11 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { citaNorma } from '../../nucleo/norma/cita.ts'
 import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
-import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { pedirJson } from '../../nucleo/http/index.ts'
 import * as suin from '../suin/index.ts'
 import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
-const TEXTO_MINIMO = 200
 // Medido el 2026-12-03: la cascada no espera los 40 s de su buscador.
 const PLAZO_BUSQUEDA_MS = 8_000
 
@@ -71,7 +70,7 @@ async function leer(id: string): Promise<Lectura> {
     notas: notas(d),
     ...(cita ? { cita } : {}),
   }
-  if (d.texto.length >= TEXTO_MINIMO) return { ...base, texto: d.texto }
+  if (d.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return { ...base, texto: d.texto }
   return { ...base, texto: '', sinTexto: avisoSinTexto(d.texto.length, d.url) }
 }
 

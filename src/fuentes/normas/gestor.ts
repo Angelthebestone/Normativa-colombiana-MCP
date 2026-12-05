@@ -4,11 +4,10 @@ import { citaNorma } from '../../nucleo/norma/cita.ts'
 import { identidadDeTitulo, normalizarTipo } from '../../nucleo/norma/identidad.ts'
 import { NoExisteError } from '../../nucleo/parse/errores.ts'
 import type { Norma, Resultado } from '../../nucleo/parse/gestor.ts'
-import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import * as gestor from '../gestor/index.ts'
 import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
-const TEXTO_MINIMO = 200
 
 // Con número no se filtra por «decreto»: «Decreto Ley» comparte numeración y perdería el Estatuto Tributario.
 function tipoParaElPortal(c: ConsultaNorma): string | number | undefined {
@@ -59,7 +58,7 @@ async function leer(id: string): Promise<Lectura> {
   }
   const cita = citaNorma({ titulo: n.titulo, fechas: n.fechas })
   const base = { titulo: n.titulo, url: n.url, urlPdf: n.urlPdf, ficha: ficha(n), ...(cita ? { cita } : {}) }
-  if (n.texto.length >= TEXTO_MINIMO) return { ...base, texto: n.texto }
+  if (n.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return { ...base, texto: n.texto }
   const sinTexto = avisoSinTexto(n.texto.length, n.urlPdf, await gestor.pdfEscaneado(n.id))
   return { ...base, texto: '', sinTexto }
 }

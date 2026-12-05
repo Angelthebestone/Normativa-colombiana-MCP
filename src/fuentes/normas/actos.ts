@@ -9,7 +9,7 @@ import { primerAnio } from '../../nucleo/fecha.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import type { PaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
-import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http/index.ts'
 import * as anh from '../sectorial/propios/anh.ts'
@@ -22,7 +22,6 @@ import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/documentos/pdf.t
 import { extraerTextoWord } from '../sectorial/documentos/word.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
 
-const TEXTO_MINIMO = 200
 const CUANTOS_CON_NUMERO = 50
 
 type Acto = {
@@ -76,7 +75,7 @@ async function textoDelEnlace(origen: Origen, url: string): Promise<TextoDelEnla
   const r = await pedir(url, 90_000)
   if (r.status !== 200) throw new Error(`El enlace respondió ${r.status}: no se pudo leer ${url}.`)
   const texto = textoDe(cargar(r.cuerpo), 'body')
-  return texto.length < TEXTO_MINIMO ? { texto: '', sinTexto: avisoSinTexto(texto.length, url) } : { texto }
+  return texto.length < CARACTERES_MINIMOS_DE_TEXTO ? { texto: '', sinTexto: avisoSinTexto(texto.length, url) } : { texto }
 }
 
 async function leerActo(nombre: string, origenes: ReadonlyArray<string>, url: string): Promise<Lectura> {

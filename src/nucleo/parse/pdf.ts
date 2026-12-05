@@ -1,3 +1,9 @@
+/**
+ * Por debajo de esto lo que llega es el membrete del documento (encabezado, firma, pie de
+ * página), no su contenido: las cuatro fuentes que leen PDF y HTML lo tratan como «sin texto».
+ */
+export const CARACTERES_MINIMOS_DE_TEXTO = 200
+
 // Sin fuentes incrustadas y con páginas como imágenes es un escaneo que requiere OCR.
 export function pdfEsEscaneo(pdf: string): boolean {
   if (!pdf.includes('%PDF')) return false

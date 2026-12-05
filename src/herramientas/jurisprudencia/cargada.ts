@@ -5,7 +5,7 @@ import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
-import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { ENCABEZADO_PROVIDENCIA, mapaDeSecciones, ROTULO_SECCION, type Tramo } from '../../nucleo/parse/secciones.ts'
 import { FUENTE, type ViaLectura } from './pedido.ts'
 
@@ -23,8 +23,6 @@ export type Destino = { readonly clase: 'cargada'; readonly prov: Cargada } | { 
 const MAXIMO = 8
 const guardadas = new Map<string, Cargada>()
 
-const TEXTO_MINIMO = 200
-
 const respuesta = (texto: string): Destino => ({ clase: 'respuesta', texto })
 
 async function deCorte(pedido: { ruta: string; rotulo: string }): Promise<Destino> {
@@ -37,7 +35,7 @@ async function deCorte(pedido: { ruta: string; rotulo: string }): Promise<Destin
     throw e
   }
   const cabecera = [`Sentencia ${rotulo}`, 'Fuente: Corte Constitucional', `URL: ${doc.url}`]
-  if (doc.texto.length < TEXTO_MINIMO) return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.url)}`)
+  if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.url)}`)
   return {
     clase: 'cargada',
     prov: {
@@ -57,7 +55,7 @@ async function deSuprema(p: Extract<ViaLectura, { corte: 'suprema' }>): Promise<
     )
   }
   const cabecera = [`Corte Suprema de Justicia, sala ${p.sala}`, 'Fuente: Corte Suprema de Justicia', `Ruta: ${doc.ruta}`]
-  if (doc.texto.length < TEXTO_MINIMO) {
+  if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) {
     return respuesta(
       `${cabecera.join('\n')}\n\nLa Corte Suprema registra esta providencia pero devolvió ${doc.texto.length} ` +
         'caracteres de texto: NO significa que no diga nada. Búscala otra vez en su buscador y ábrela desde ahí.',
@@ -89,7 +87,7 @@ async function deConsejo(p: Extract<ViaLectura, { corte: 'consejo_estado' }>): P
         'que aquí no hay texto que extraer. Ábrela desde la ficha de arriba. Que no haya texto NO dice nada sobre lo que resuelve.',
     )
   }
-  if (doc.texto.length < TEXTO_MINIMO) {
+  if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) {
     return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, prov.url)}`)
   }
   return { clase: 'cargada', prov: { cabecera, texto: doc.texto, encabezado: ENCABEZADO_PROVIDENCIA } }
