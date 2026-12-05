@@ -8,8 +8,6 @@
     "tiposDocumento": [
       "Resolución"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Solo PDF, sin texto articulado. No publica un campo de vigencia, aunque algunas resoluciones traen una nota de \"Observación\" en texto libre que a veces dice qué derogan; no se puede confiar en que esté siempre. El listado por defecto es SOLO \"Resoluciones MSF y RT\" (medidas sanitarias y fitosanitarias, requisitos de importación, emergencias sanitarias): el ICA también publica acuerdos, conceptos jurídicos, resoluciones de carácter administrativo, resoluciones seccionales, resoluciones OVM, un decreto único reglamentario y normas nacionales (leyes/decretos que expide el Congreso o el Gobierno, no el ICA), y ninguna de esas categorías entra en el listado por defecto. Con \"texto\" se usa el buscador del propio portal, que sí cruza todas las categorías pero SIEMPRE limita a un puñado de resultados (medido: 5) y no pagina."
   },
   "casos": [
@@ -52,8 +50,8 @@
             "url": "https://www.ica.gov.co/getattachment/be7fc49a-19c7-4e52-83fa-1d1940f8b112/2026R000022520.aspx"
           }
         ],
-        "nota": "Listado por defecto: solo \"Resoluciones MSF y RT\" (los actos sanitarios/fitosanitarios propios del ICA), una de ~10 categorías del portal. Usa \"texto\" para llegar a las demás vía el buscador del portal.",
-        "url": "https://www.ica.gov.co/normatividad/normas-ica/resoluciones-oficinas-nacionales"
+        "url": "https://www.ica.gov.co/normatividad/normas-ica/resoluciones-oficinas-nacionales",
+        "nota": "Listado por defecto: solo \"Resoluciones MSF y RT\" (los actos sanitarios/fitosanitarios propios del ICA), una de ~10 categorías del portal. Usa \"texto\" para llegar a las demás vía el buscador del portal."
       }
     }
   ]

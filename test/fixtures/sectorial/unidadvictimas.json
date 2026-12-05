@@ -11,8 +11,6 @@
       "Presupuesto",
       "Documento"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento."
   },
   "casos": [

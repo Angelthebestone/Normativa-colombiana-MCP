@@ -11,8 +11,6 @@
       "Resolución",
       "Circular"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre solo lo que el Mintrabajo publica en su marco legal (leyes, decretos, resoluciones y circulares del Ministerio). No cubre conceptos, doctrina, ni la normativa de otras entidades. El enlace de cada fila es de descarga (PDF o acortador): este adaptador NO lee el texto del documento. El número sale de la celda «Norma» del portal y a veces el propio portal lo escribe mal: la fila \"Ley 2021 de 2021\" enlaza el PDF de la Ley 2101 de 2021. Antes de citar un número, ábrelo."
   },
   "casos": [

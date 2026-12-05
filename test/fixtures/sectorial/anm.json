@@ -9,8 +9,6 @@
       "Resolución",
       "Circular"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Solo cubre resoluciones y circulares propias de la ANM, que son las que la entidad expide. No incluye leyes ni decretos (el portal los enlaza, pero son del Congreso y la Presidencia), ni su normograma propio, ni el texto de los actos: son PDF, no texto extraíble. El filtro de año en resoluciones usa la fecha de publicación en el portal, no el año que lleva el número del acto (una \"Resolución 0484 de 2012\" puede figurar publicada en 2013). El filtro de año no se aplica a circulares porque el campo del formulario del portal no filtra por año pese a decir que lo hace. El \"[Vigencia según el portal: …]\" que llevan algunos epígrafes es el texto que la ANM escribió en esa fila, NO una verificación de esta extensión ni una consulta a SUIN: no lo cites como estado de vigencia comprobado."
   },
   "casos": [

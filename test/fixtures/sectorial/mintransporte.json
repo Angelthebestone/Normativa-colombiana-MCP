@@ -10,8 +10,6 @@
       "Decreto",
       "Circular"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre la tabla de actos del portal (2025–2026, 255 filas, medidas el 2026-10-14) y el catálogo antiguo de resoluciones (2020–2024) y decretos (2016–2024) por año, más decretos de 2008–2022 de la raíz de decretos cuando se pide anio ≤ 2022. NO cubre actos de antes de 2016 (salvo decretos de 2008–2015 de la raíz), circulares del catálogo antiguo, proyectos de acto, conceptos jurídicos ni el archivo histórico de DSpace (web.mintransporte.gov.co/jspui, hasta 2018). 2025 se consulta solo en la tabla. «texto» busca en el epígrafe, el número y el nombre del archivo; sin anio solo busca en la tabla. El número es el del acto cuando aparece en el epígrafe; si no, el radicado del archivo. Los enlaces de la tabla son PDF; los del catálogo antiguo apuntan a la página del año porque su descarga exige validación. Este adaptador no lee el contenido de los documentos."
   },
   "casos": [

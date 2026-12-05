@@ -9,8 +9,6 @@
       "Resolución",
       "Circular"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre las resoluciones y circulares que la Supertransporte publica por año en su portal (resoluciones generales y circulares). NO cubre la Biblioteca Jurídica (un iframe a una aplicación con backend de acceso restringido), ni las circulares conjuntas con otras entidades, ni documentos sin listado anual. Los enlaces son PDF: este adaptador no lee el texto del documento."
   },
   "casos": [

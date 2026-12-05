@@ -10,8 +10,6 @@
       "Decreto",
       "Circular"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre solo Leyes, Decretos y Circulares de la página /normativas/. NO cubre el panel de \"Resoluciones\" de esa misma página: son decisiones individuales de registro de Reservas Naturales de la Sociedad Civil, no regulación general, y se verificó al menos un caso donde el título mostrado no corresponde al archivo enlazado. Tampoco cubre el Normograma en PDF, los Conceptos de la Oficina Jurídica ni las sentencias que enlaza la página. Tampoco hay texto de los actos: son enlaces a PDF. `tipo` es el panel en el que la propia entidad puso el documento, no algo deducido del título: hay al menos un caso comprobado (un archivo llamado \"RESOLUCION-HONORARIOS-FIN.pdf\") archivado bajo \"Decretos\". La página es estática y mantenida a mano: no hay buscador ni paginación en el portal — texto, año y página se aplican aquí sobre todo lo que la página trae, y una norma reciente puede no estar si aún no la han añadido."
   },
   "casos": [

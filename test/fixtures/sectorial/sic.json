@@ -11,8 +11,6 @@
       "Ley",
       "Decreto"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre el repositorio de normatividad de la SIC (leyes, decretos, resoluciones, circulares y doctrina que el propio portal indexa allí), pero NO la Circular Única completa como texto navegable —solo sus títulos y anexos sueltos, si el portal los indexa como filas—, ni conceptos/doctrina fuera de ese repositorio, ni el estado de trámites de protección al consumidor o de investigaciones de competencia. Los documentos son PDF o XLSX: no hay texto para buscar dentro del articulado, solo la descripción que publica el portal. La fecha se extrae de la descripción cuando la trae (\"15 de enero de 2026\"); si la fila no la trae, queda vacía."
   },
   "casos": [
@@ -64,8 +62,8 @@
             "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-001-del-18-de-septiembre-de-2025"
           }
         ],
-        "nota": "Página 1 de 8 (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.",
-        "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad?combine=datos+personales&page=0"
+        "url": "https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad?combine=datos+personales&page=0",
+        "nota": "Página 1 de 8 (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental."
       }
     }
   ]

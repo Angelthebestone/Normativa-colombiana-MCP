@@ -10,8 +10,6 @@
       "Carta Circular",
       "Resolución"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Solo cubre Circulares Externas, Cartas Circulares y Resoluciones desde 2005 (antes de eso, nada publicado aquí). No incluye la Circular Básica Jurídica, la Financiera ni la Contable y Financiera: esas son compilaciones vivas que se actualizan por capítulos, no actos individuales con número y fecha propios, y no aparecen en este listado. Los documentos son PDF sin texto extraíble aquí. La \"fecha\" que da el portal por fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia."
   },
   "casos": [

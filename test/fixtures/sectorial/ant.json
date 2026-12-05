@@ -15,8 +15,6 @@
       "Directiva",
       "Manual"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre la normativa que la ANT publica en su sección de normativa (resoluciones ANT, decretos, leyes, circulares, conceptos, sentencias, directivas y manuales relacionados con tierras). Los enlaces son PDF: este adaptador no lee el texto del documento. La búsqueda por texto filtra sobre el título del acto en el portal, no sobre su contenido. No publica vigencia."
   },
   "casos": [

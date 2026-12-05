@@ -8,8 +8,6 @@
     "tiposDocumento": [
       "Resolución"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Solo cubre resoluciones de la Superintendencia de Sociedades (~480 actos). NO cubre leyes, decretos, la Constitución, circulares (externas ni la Circular Básica Jurídica), el Decreto Único Reglamentario Sectorial, ni actas de conciliación. Los documentos son PDF: no hay texto para buscar dentro del articulado, solo el epígrafe que publica el portal. El estado \"Vigente\"/\"Derogada\" es el que declara el propio portal en cada fila, no una verificación de esta extensión."
   },
   "casos": [
@@ -61,8 +59,8 @@
           }
         ],
         "total": 486,
-        "nota": "Solo cubre la categoría \"Resoluciones\" del buscador de normativa. NO incluye leyes, decretos ni Constitución (ya están en el Gestor Normativo de Función Pública), ni circulares, ni el Decreto Único Reglamentario Sectorial: para esas, consulta el portal directamente.",
-        "url": "https://www.supersociedades.gov.co/web/nuestra-entidad/normativa?id=1256464&start=0&end=20"
+        "url": "https://www.supersociedades.gov.co/web/nuestra-entidad/normativa?id=1256464&start=0&end=20",
+        "nota": "Solo cubre la categoría \"Resoluciones\" del buscador de normativa. NO incluye leyes, decretos ni Constitución (ya están en el Gestor Normativo de Función Pública), ni circulares, ni el Decreto Único Reglamentario Sectorial: para esas, consulta el portal directamente."
       }
     }
   ]

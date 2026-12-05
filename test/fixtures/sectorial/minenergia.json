@@ -19,8 +19,6 @@
       "Certificación",
       "Política"
     ],
-    "soportaTexto": false,
-    "soportaVigencia": false,
     "advertencia": "Cubre el Sistema de Información Normativa del Ministerio de Minas y Energía: los actos que el portal publica desde 1995 (resoluciones, decretos, circulares, leyes, acuerdos, conceptos y demás tipos de su formulario). El listado pagina de 10 en 10 y el portal no muestra el total de coincidencias. La columna «Vigencia» trae la fecha de vigencia del acto, no su estado: el «Estado» («Vigente», «Derogada»…) solo consta en la ficha y se traslada literal al leer la norma; esta fuente no deduce vigencia. Con palabras y tipo a la vez el buscador mezcla tipos (medido el 2026-12-04) y el tipo se filtra en local. Los actos de personal reconocibles (nombramientos, encargos, licencias) se omiten y la nota dice cuántos; los demás actos internos del Ministerio no se distinguen. El texto se lee del PDF enlazado en la ficha; si la ficha no lo enlaza o es un escaneo, se dice y se remite a la ficha. Los anexos no se descargan. No cubre los actos de la CREG, la ANH, la UPME ni la ANM, que tienen su fuente propia."
   },
   "casos": [
