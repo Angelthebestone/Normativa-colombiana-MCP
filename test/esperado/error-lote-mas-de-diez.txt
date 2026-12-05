@@ -1,0 +1,2 @@
+isError
+«normas» admite hasta 10 elementos por llamada y llegaron 11: pide los primeros 10 y el resto en otra llamada.

@@ -3,7 +3,7 @@
     {
       "name": "norma",
       "title": "Leer una norma o buscar normas",
-      "description": "Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, diciéndolo. Los códigos van por nombre en tipo (\"código de comercio\", \"código civil\", \"estatuto tributario\") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos enteros y en ese orden; buscar, los que contienen todas las palabras; seccion=\"considerandos\" o \"historial\" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. La primera línea dice si es una lectura o una lista, y la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:\"ley\", numero:\"909\", anio:\"2004\", articulos:[\"5\",\"6\"]}, {tipo:\"código de comercio\", articulos:[\"191\"]}, {tipo:\"resolución\", numero:\"174\", anio:\"2021\", institucion:\"creg\"}, {palabras:\"teletrabajo\"}, {tema:\"teletrabajo\"}, {ref:\"gestor:14861\", buscar:\"carrera administrativa\"}.",
+      "description": "Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, diciéndolo. Los códigos van por nombre en tipo (\"código de comercio\", \"código civil\", \"estatuto tributario\") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos enteros y en ese orden; buscar, los que contienen todas las palabras; seccion=\"considerandos\" o \"historial\" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la llamada del trozo siguiente. normas pide varias normas en UNA llamada, hasta 10, cada elemento con su propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y la vigencia que muestre es la que publica la fuente. Las sentencias no se leen aquí. Ejemplos: {tipo:\"ley\", numero:\"909\", anio:\"2004\", articulos:[\"5\",\"6\"]}, {tipo:\"código de comercio\", articulos:[\"191\"]}, {tipo:\"resolución\", numero:\"174\", anio:\"2021\", institucion:\"creg\"}, {palabras:\"teletrabajo\"}, {tema:\"teletrabajo\"}, {ref:\"gestor:14861\", buscar:\"carrera administrativa\"}, {normas:[{tipo:\"ley\", numero:\"909\", anio:\"2004\", articulos:[\"5\",\"6\"]}, {tipo:\"código de comercio\", articulos:[\"191\"]}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -74,6 +74,57 @@
             "maximum": 50,
             "default": 10,
             "description": "Resultados de una lista (por defecto 10)"
+          },
+          "normas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "description": "\"ley\", \"decreto\", \"resolución\", \"acuerdo\", \"circular\", \"concepto\"… o el NOMBRE de un código: \"código de comercio\", \"código civil\", \"estatuto tributario\""
+                },
+                "numero": {
+                  "type": "string",
+                  "pattern": "^\\d+(?:[-\\s]\\d+)?$",
+                  "description": "Número de la norma, como texto: \"909\", \"101-072\""
+                },
+                "anio": {
+                  "type": "string",
+                  "pattern": "^\\d{4}$",
+                  "description": "Año de cuatro dígitos"
+                },
+                "institucion": {
+                  "type": "string",
+                  "description": "Quién la expidió: \"creg\", \"upme\", \"anh\", \"anla\", \"dian\" o un regulador sectorial (\"sic\", \"ica\"…)"
+                },
+                "ref": {
+                  "type": "string",
+                  "description": "La ref que devolvió una lista, copiada tal cual: \"gestor:14861\", \"creg:docs/<archivo>.htm\""
+                },
+                "articulos": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/properties/articulos/items"
+                  },
+                  "description": "Artículos enteros y en este orden: [\"5\", \"6\"]. Uno que no exista se dice y los demás salen"
+                },
+                "buscar": {
+                  "type": "string",
+                  "description": "Dentro de la norma: los artículos que contienen todas estas palabras"
+                },
+                "seccion": {
+                  "type": "string",
+                  "enum": [
+                    "considerandos",
+                    "historial"
+                  ],
+                  "description": "\"considerandos\" son los motivos; \"historial\", las reformas anotadas (solo normas del Gestor)"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Varias normas en una llamada, hasta 10; cada elemento lleva su propia identificación (tipo+numero+anio, ref o el nombre de un código) con articulos, buscar o seccion. Un elemento que falla sale con su error y los demás se leen igual. No se combina con los demás parámetros salvo limite y limite_caracteres, que se aplican a cada elemento"
           }
         },
         "additionalProperties": false,
@@ -92,7 +143,7 @@
     {
       "name": "jurisprudencia",
       "title": "Leer una providencia o buscar jurisprudencia",
-      "description": "Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. corte es obligatoria. Con identificación estructurada LEE: en la Constitucional, tipo (C, T, SU, A) + numero + anio; en el Consejo, el id de sus listas (o radicado, que devuelve las providencias de ese proceso); en la SIC, el id o el expediente; en la Suprema, la ruta de sus listas y la sala. Con varias coincidencias lista y no elige. Con palabras o tema SOLO lista; tema es el tesauro oficial en la SIC y, donde no hay tesauro, busca las palabras diciéndolo. palabras con identificación, o buscar/seccion sin identificación, se rechazan con el ejemplo que funciona. seccion acota la lectura a una parte (encabezado, antecedentes, consideraciones, decision, salvamentos, aclaraciones, notas); seccion=\"citada_por\" (solo Constitucional) lista quién cita la sentencia en vez de leerla. buscar trae los bloques con todas esas palabras; desde avanza los bloques de la lectura y limite_caracteres la acota. En una lista, desde/hasta filtran por fecha (en la SIC, por año), pagina recorre resultados y sala es obligatoria en la Suprema; un filtro que no aplica a la corte se rechaza, no se ignora. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara. La primera línea dice si es una lectura o una lista, y ninguna afirma vigencia. Las normas se leen con norma. Ejemplos: {corte:\"constitucional\", tipo:\"C\", numero:\"337\", anio:\"2011\", seccion:\"decision\"}, {corte:\"constitucional\", palabras:\"teletrabajo\", desde:\"2024-01-01\", limite:5}, {corte:\"constitucional\", tipo:\"C\", numero:\"337\", anio:\"2011\", seccion:\"citada_por\"}, {corte:\"suprema\", palabras:\"despido sin justa causa\", sala:\"Laboral\"}, {corte:\"consejo_estado\", radicado:\"11001-03-28-000-2022-00132-00\"}, {corte:\"sic\", tema:\"garantía legal\"}, {corte:\"sic\", expediente:\"21-266213\"}.",
+      "description": "Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. corte es obligatoria en la llamada simple; en un lote va en cada elemento. Con identificación estructurada LEE: en la Constitucional, tipo (C, T, SU, A) + numero + anio; en el Consejo, el id de sus listas (o radicado, que devuelve las providencias de ese proceso); en la SIC, el id o el expediente; en la Suprema, la ruta de sus listas y la sala. Con varias coincidencias lista y no elige. Con palabras o tema SOLO lista; tema es el tesauro oficial en la SIC y, donde no hay tesauro, busca las palabras diciéndolo. palabras con identificación, o buscar/seccion sin identificación, se rechazan con el ejemplo que funciona. seccion acota la lectura a una parte (encabezado, antecedentes, consideraciones, decision, salvamentos, aclaraciones, notas); seccion=\"citada_por\" (solo Constitucional) lista quién cita la sentencia en vez de leerla. buscar trae los bloques con todas esas palabras; desde avanza los bloques de la lectura y limite_caracteres la acota. En una lista, desde/hasta filtran por fecha (en la SIC, por año), pagina recorre resultados y sala es obligatoria en la Suprema; un filtro que no aplica a la corte se rechaza, no se ignora. providencias pide varias en UNA llamada, hasta 10, cada elemento con su corte, su identificación y su seccion o buscar: se leen como llamadas aparte, un elemento que falla sale con su error y los demás igual, y limite_caracteres se aplica a cada uno. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara. La primera línea dice si es una lectura o una lista, y ninguna afirma vigencia. Las normas se leen con norma. Ejemplos: {corte:\"constitucional\", tipo:\"C\", numero:\"337\", anio:\"2011\", seccion:\"decision\"}, {corte:\"constitucional\", palabras:\"teletrabajo\", desde:\"2024-01-01\", limite:5}, {corte:\"constitucional\", tipo:\"C\", numero:\"337\", anio:\"2011\", seccion:\"citada_por\"}, {corte:\"suprema\", palabras:\"despido sin justa causa\", sala:\"Laboral\"}, {corte:\"consejo_estado\", radicado:\"11001-03-28-000-2022-00132-00\"}, {corte:\"sic\", tema:\"garantía legal\"}, {corte:\"sic\", expediente:\"21-266213\"}, {providencias:[{corte:\"constitucional\", tipo:\"C\", numero:\"337\", anio:\"2011\", seccion:\"decision\"}, {corte:\"sic\", expediente:\"21-266213\"}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -104,7 +155,7 @@
               "consejo_estado",
               "sic"
             ],
-            "description": "\"constitucional\", \"suprema\", \"consejo_estado\" o \"sic\""
+            "description": "\"constitucional\", \"suprema\", \"consejo_estado\" o \"sic\". Obligatoria salvo con providencias, donde cada elemento lleva la suya"
           },
           "tipo": {
             "type": "string",
@@ -213,11 +264,88 @@
             "minimum": 200,
             "maximum": 40000,
             "description": "Tope del texto de una lectura, de 200 a 40.000: un bloque entra entero aunque lo pase (por defecto 8000)"
+          },
+          "providencias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "corte": {
+                  "type": "string",
+                  "enum": [
+                    "constitucional",
+                    "suprema",
+                    "consejo_estado",
+                    "sic"
+                  ],
+                  "description": "Corte de ESTA providencia"
+                },
+                "tipo": {
+                  "type": "string",
+                  "description": "Tipo de providencia. Constitucional: C, T, SU o A (o tutela, constitucionalidad, unificacion, auto); con numero y anio identifica y sin numero filtra la lista, donde admite varios: \"C,T,SU\". SIC: \"sentencia\" o \"auto\". La Suprema y el Consejo no filtran por tipo."
+                },
+                "numero": {
+                  "type": "string",
+                  "description": "Constitucional: solo el número de la sentencia (\"337\", \"099\"); con tipo y anio lee la C-337/11"
+                },
+                "anio": {
+                  "type": "string",
+                  "pattern": "^\\d{4}$",
+                  "description": "Año de cuatro dígitos. Constitucional: parte de la identificación (tipo+numero+anio). Suprema: filtro de la lista. En la SIC va en desde/hasta."
+                },
+                "ruta": {
+                  "type": "string",
+                  "description": "Constitucional y Suprema: la ruta que devolvió una lista (\"2011/C-337-11.htm\"). En la Suprema exige sala"
+                },
+                "sala": {
+                  "type": "string",
+                  "enum": [
+                    "Tutelas",
+                    "Civil",
+                    "Laboral",
+                    "Penal"
+                  ],
+                  "description": "Suprema: obligatoria, también para leer. La MISMA sala con la que apareció la providencia"
+                },
+                "radicado": {
+                  "type": "string",
+                  "description": "Consejo de Estado: radicado de 23 dígitos, con o sin guiones (11001-03-28-000-2022-00132-00). Devuelve las providencias tituladas de ese proceso; no lee ni pagina"
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Consejo de Estado (<radicado>:<64 hex>) o SIC (el de su lista, con o sin el prefijo \"sic:\"). Lee esa providencia"
+                },
+                "expediente": {
+                  "type": "string",
+                  "description": "SIC: como lo publica la relatoría, \"21-266213\". Si hay UNA providencia la lee; con varias las lista"
+                },
+                "seccion": {
+                  "type": "string",
+                  "enum": [
+                    "encabezado",
+                    "antecedentes",
+                    "consideraciones",
+                    "decision",
+                    "salvamentos",
+                    "aclaraciones",
+                    "notas",
+                    "citada_por"
+                  ],
+                  "description": "Parte de la providencia: \"consideraciones\" es la motivación de la MAYORÍA; \"salvamentos\" y \"aclaraciones\" son votos particulares, que NO son doctrina de la Sala. \"citada_por\" (solo Constitucional) lista quién la cita y no lee"
+                },
+                "buscar": {
+                  "type": "string",
+                  "description": "Dentro de una providencia identificada: bloques que contienen TODAS estas palabras, sin importar tildes ni mayúsculas. Mira la providencia entera e ignora seccion, diciéndolo"
+                }
+              },
+              "required": [
+                "corte"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Varias providencias en una llamada, hasta 10; cada elemento lleva su corte y su identificación, con seccion o buscar. Un elemento que falla sale con su error y los demás se leen igual. No se combina con los demás parámetros salvo limite y limite_caracteres, que se aplican a cada elemento"
           }
         },
-        "required": [
-          "corte"
-        ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },

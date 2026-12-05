@@ -1,0 +1,83 @@
+Lote de 2 normas.
+
+1. Código de Comercio
+Lectura de una norma.
+Decreto 410 de 1971
+Fuente: Gestor Normativo de Función Pública
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41102
+ref: gestor:41102
+Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
+Fecha de Expedición: 27 de marzo de 1971
+Fecha de Entrada en Vigencia: 01 de enero de 1972
+Medio de Publicación: Diario Oficial 33.339 de junio 16 de 1971
+OJO: el portal fecha la entrada en vigencia en 1972 para una norma de 1971. Es su dato; no lo cites como fecha de expedición ni como prueba de que rige.
+PDF: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=41102
+«Código de Comercio» se cita aquí como Decreto 410 de 1971, que es su norma contenedora y lo que hay que escribir en un escrito.
+
+DECRETO 410 DE 1971
+
+(Marzo 27)
+
+Reglamentado parcialmente por el Decreto 1753 de 1991 - Reglamentado por el Decreto 2952 de 1936 - Adicionado por el Artículo 1 Ley 1 de 1980.
+
+"Por el cual se expide el Código de Comercio"
+
+EL PRESIDENTE DE LA REPÚBLICA DE COLOMBIA,
+
+Artículo 1 a Artículo 3 (3 de 2039 bloques)
+
+ARTÍCULO 1. APLICABILIDAD DE LA LEY COMERCIAL. Los comerciantes y los asuntos mercantiles se regirán por las disposiciones de la ley comercial, y los casos no regulados expresamente en ella serán decididos por analogía de sus normas.
+
+ARTÍCULO 2. APLICACIÓN DE LA LEGISLACIÓN CIVIL. En las cuestiones comerciales que no pudieren regularse conforme a la regla anterior, se aplicarán las disposiciones de la legislación civil.
+
+ARTÍCULO 3. AUTORIDAD DE LA COSTUMBRE MERCANTIL - COSTUMBRE LOCAL - COSTUMBRE GENERAL. La costumbre mercantil tendrá la misma autoridad que la ley comercial, siempre que no la contraríe manifiesta o tácitamente y que los hechos constitutivos de la misma sean públicos, uniformes y reiterados en el lugar donde hayan de cumplirse las prestaciones o surgido las relaciones que deban regularse por ella.
+
+En defecto de costumbre local se tendrá en cuenta la general del país, siempre que reúna los requisitos exigidos en el inciso anterior.
+
+Trozo siguiente: norma con ref="gestor:41102", desde=3.
+
+2. Ley 909 de 2004
+Lectura de una norma.
+Ley 909 de 2004
+Fuente: Gestor Normativo de Función Pública
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861
+ref: gestor:14861
+Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
+Fecha de Expedición: 23 de septiembre de 2004
+Fecha de Entrada en Vigencia: 23 de septiembre de 2004
+Medio de Publicación: Diario Oficial 45.680 de septiembre 23 de 2004
+PDF: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=14861
+
+LEY 909 DE 2004
+
+(Septiembre 23)
+
+Por la cual se expiden normas que regulan el empleo público, la carrera administrativa, gerencia pública y se dictan otras disposiciones.
+
+Artículo 1 a Artículo 1 (1 de 58 bloques)
+
+ARTÍCULO 1. Objeto de la ley. La presente ley tiene por objeto la regulación del sistema de empleo público y el establecimiento de los principios básicos que deben regular el ejercicio de la gerencia pública.
+
+Quienes prestan servicios personales remunerados, con vinculación legal y reglamentaria, en los organismos y entidades de la administración pública, conforman la función pública. En desarrollo de sus funciones y en el cumplimiento de sus diferentes cometidos, la función pública asegurará la atención y satisfacción de los intereses generales de la comunidad.
+
+De acuerdo con lo previsto en la Constitución Política y la ley, hacen parte de la función pública los siguientes empleos públicos:
+
+a) Empleos públicos de carrera;
+
+(Ver Art. 2.2.2.1.1, Decreto 1083 de 2015.)
+
+b) Empleos públicos de libre nombramiento y remoción;
+
+c) Empleos de período fijo;
+
+d) Empleos temporales.
+
+(Ver Art. 2.2.1.1.1, Decreto 1083 de 2015.)
+
+Este texto menciona: Decreto 1083 de 2015 (léelas con norma o leer_providencia).
+
+Trozo siguiente: norma con ref="gestor:14861", desde=1.
+
+2 leídas, 0 con error.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

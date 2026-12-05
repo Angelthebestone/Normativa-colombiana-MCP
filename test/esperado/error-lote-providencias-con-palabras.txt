@@ -1,0 +1,2 @@
+isError
+«providencias» pide varios documentos en una llamada y cada elemento lleva su propia identificación: no se combina con «palabras». Usa la llamada de siempre para ese campo, o quita lo que sobra y deja el lote. Ejemplo: {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.

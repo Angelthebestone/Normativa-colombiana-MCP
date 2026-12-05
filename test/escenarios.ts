@@ -61,4 +61,45 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'error-buscar-sin-norma', herramienta: 'norma', argumentos: { buscar: 'excedentes' } },
   { nombre: 'error-articulos-sin-norma', herramienta: 'norma', argumentos: { articulos: ['191'] } },
   { nombre: 'error-sin-nada', herramienta: 'norma', argumentos: {} },
+  {
+    nombre: 'lote-normas',
+    herramienta: 'norma',
+    argumentos: {
+      normas: [
+        { tipo: 'ley', numero: '909', anio: '2004', articulos: ['5', '6'] },
+        { tipo: 'código de comercio', articulos: ['191'] },
+        { ref: 'gestor:999999' },
+      ],
+    },
+  },
+  {
+    nombre: 'lote-providencias',
+    herramienta: 'jurisprudencia',
+    argumentos: {
+      providencias: [
+        { corte: 'constitucional', tipo: 'C', numero: '337', anio: '2011', seccion: 'decision' },
+        { corte: 'sic', expediente: '21-266213' },
+        { corte: 'suprema', numero: '123' },
+      ],
+    },
+  },
+  {
+    nombre: 'lote-limite-por-elemento',
+    herramienta: 'norma',
+    argumentos: {
+      limite_caracteres: 500,
+      normas: [{ tipo: 'código de comercio' }, { tipo: 'ley', numero: '909', anio: '2004' }],
+    },
+  },
+  {
+    nombre: 'error-lote-mas-de-diez',
+    herramienta: 'norma',
+    argumentos: { normas: Array.from({ length: 11 }, () => ({ tipo: 'ley', numero: '909', anio: '2004' })) },
+  },
+  { nombre: 'error-lote-con-palabras', herramienta: 'norma', argumentos: { normas: [{ tipo: 'ley', numero: '909', anio: '2004' }], palabras: 'teletrabajo' } },
+  {
+    nombre: 'error-lote-providencias-con-palabras',
+    herramienta: 'jurisprudencia',
+    argumentos: { providencias: [{ corte: 'sic', expediente: '21-266213' }], palabras: 'garantía' },
+  },
 ]
