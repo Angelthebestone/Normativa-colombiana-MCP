@@ -3,6 +3,7 @@ Resolución 40654 de 2026 (Ministerio de Minas y Energía)
 Fuente: Ministerio de Minas y Energía
 URL: https://normativame.minenergia.gov.co/normatividad/7940/norma/
 ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7940/norma/
+Nivel: resolución. Las resoluciones y circulares son actos administrativos de carácter vinculante para sus destinatarios, subordinados a la ley y al decreto.
 Tema: Hidrocarburos
 Subtema: SIN DEFINIR
 Entidad: Ministerio de Minas y Energía

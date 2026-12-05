@@ -7,6 +7,7 @@ Fuente: Gestor Normativo de Función Pública
 URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41102
 ref: gestor:41102
 Cita oficial: Decreto 410 de 1971 (marzo 27), Diario Oficial No. 33.339 (no consta en la ficha: entidad expedidora)
+Nivel: decreto. Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.
 Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
 Fecha de Expedición: 27 de marzo de 1971
 Fecha de Entrada en Vigencia: 01 de enero de 1972
@@ -44,6 +45,7 @@ Fuente: Gestor Normativo de Función Pública
 URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861
 ref: gestor:14861
 Cita oficial: Ley 909 de 2004 (septiembre 23), Diario Oficial No. 45.680 (no consta en la ficha: entidad expedidora)
+Nivel: ley. Las leyes y los actos legislativos son de carácter vinculante y de rango superior a los decretos y resoluciones.
 Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
 Fecha de Expedición: 23 de septiembre de 2004
 Fecha de Entrada en Vigencia: 23 de septiembre de 2004

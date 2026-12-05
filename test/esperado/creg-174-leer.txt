@@ -3,6 +3,7 @@ Resolución CREG 174 de 2021
 Fuente: Gestor Normativo de la CREG
 URL: https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm
 ref: creg:docs/resolucion_creg_0174_2021.htm
+Nivel: resolución. Las resoluciones y circulares son actos administrativos de carácter vinculante para sus destinatarios, subordinados a la ley y al decreto.
 Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
 No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 3000 ms)
 
