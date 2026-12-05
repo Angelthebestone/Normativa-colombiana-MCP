@@ -195,7 +195,7 @@ Con `minenergia`, `norma` lista el Sistema de Información Normativa del Ministe
 
 `norma` con `normas` y `jurisprudencia` con `providencias` piden hasta **diez** documentos de una vez. Es una lista de **objetos** y no de listas paralelas: emparejar los números con los años por posición falla en silencio en cuanto falta uno.
 
-Cada elemento lleva su propia identificación —`tipo`+`numero`+`anio`, `ref` o el nombre de un código en `norma`; `corte` y su identificación en `jurisprudencia`— y se valida y se lee por el mismo camino que una llamada simple. **Los fallos son por elemento**: uno que no existe, cuyo portal no respondió o cuya combinación es inválida sale con su error en su sitio y los demás se leen igual; nunca se cae el lote entero. Una clave desconocida dentro de un elemento sí rechaza la llamada entera, porque el esquema publicado es estricto: eso es un error de forma, no un documento que falle.
+Cada elemento lleva su propia identificación —`tipo`+`numero`+`anio`, `ref` o el nombre de un código en `norma`; `corte` y su identificación en `jurisprudencia`— y se valida y se lee por el mismo camino que una llamada simple. **Los fallos son por elemento**: uno que no existe, cuyo portal no respondió, cuya combinación es inválida o que trae un valor que su campo no admite (`numero:"MALA"`, `sala:"Inexistente"`) sale con su error en su sitio y los demás se leen igual; nunca se cae el lote entero. Una clave desconocida dentro de un elemento sí rechaza la llamada entera, porque el esquema publicado es estricto: eso es un error de forma, no un documento que falle.
 
 `limite` y `limite_caracteres` se aplican a **cada** elemento y no se reparten: así el texto de cada uno es exactamente el de su llamada simple con esos mismos topes.
 

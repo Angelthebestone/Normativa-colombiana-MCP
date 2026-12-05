@@ -5,7 +5,7 @@ import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
-import { CARACTERES, EJEMPLO_LOTE, schema, type Parametros, type Resueltos } from './esquema.ts'
+import { CARACTERES, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
 import type { Consulta, Pedido, Via } from './pedido.ts'
 
 export type { Parametros } from './esquema.ts'
@@ -191,13 +191,13 @@ function pedidoDe(r: Resueltos): Pedido {
   return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
 }
 
-// La llamada simple: el parseo y la decisión, también para cada elemento del lote.
-function pedidoSimple(p: Parametros): Pedido {
+// La llamada simple: el parseo y la decisión, también para cada elemento del lote. El elemento llega del
+// esquema publicado, que deja pasar sus valores sin juzgarlos: `schema` los valida aquí.
+function pedidoSimple(p: unknown): Pedido {
   return pedidoDe(schema.parse(p))
 }
 
-function loteDe(r: Resueltos): Lote<Pedido> {
-  const normas = r.normas ?? []
+function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pedido> {
   const elementos = normas.map((norma) => {
     const conTope = {
       ...norma,
@@ -213,6 +213,9 @@ const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.f
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  const r = schema.parse(p)
-  return r.normas === undefined ? pedidoDe(r) : loteDe(r)
+  // Los elementos no se validan en el parseo de arriba: cada uno tiene su `elementoDe`, y uno inválido no
+  // puede tumbar a los demás.
+  const { normas, ...resto } = p
+  const r = schema.parse({ ...resto, normas: undefined })
+  return normas === undefined ? pedidoDe(r) : loteDe(normas, r)
 }

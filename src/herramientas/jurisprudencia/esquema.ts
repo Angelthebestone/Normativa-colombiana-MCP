@@ -109,6 +109,8 @@ const CAMPOS = {
     ),
 } as const
 
+const ELEMENTO = estricto({ corte: z.enum(CORTES).describe('Corte de ESTA providencia'), ...CAMPOS })
+
 export const schema = estricto({
   corte: z
     .enum(CORTES)
@@ -195,7 +197,7 @@ export const schema = estricto({
     .optional()
     .describe('Tope del texto de una lectura, de 200 a 40.000: un bloque entra entero aunque lo pase (por defecto 8000)'),
   providencias: z
-    .array(estricto({ corte: z.enum(CORTES).describe('Corte de ESTA providencia'), ...CAMPOS }))
+    .array(ELEMENTO)
     .optional()
     .describe(
       `Varias providencias en una llamada, hasta ${MAXIMO_POR_LOTE}; cada elemento lleva su corte y su ` +
@@ -205,5 +207,35 @@ export const schema = estricto({
     ),
 })
 
-export type Parametros = z.input<typeof schema>
+/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
+const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
+  original.description === undefined ? publicado : publicado.describe(original.description)
+
+// El SDK valida los argumentos contra el esquema publicado ANTES de que la herramienta los vea: con los
+// formatos dentro del elemento, una `sala: "Inexistente"` tumbaba la llamada entera y el aislamiento por
+// elemento de `lote.ts` no llegaba a ejecutarse (medido el 2026-12-05 sobre el bundle: error de argumentos en
+// lugar de un elemento con error). El elemento publicado conserva los campos, sus tipos y sus descripciones;
+// los formatos se comprueban con `schema`, elemento a elemento, dentro de `elementoDe`. Las claves siguen
+// siendo estrictas: una clave desconocida es un error de forma y rechaza la llamada entera.
+const ELEMENTO_PUBLICADO = estricto({
+  corte: sinFormato(ELEMENTO.shape.corte, z.string()),
+  tipo: sinFormato(CAMPOS.tipo, z.string().optional()),
+  numero: sinFormato(CAMPOS.numero, z.string().optional()),
+  anio: sinFormato(CAMPOS.anio, z.coerce.string().optional()),
+  ruta: sinFormato(CAMPOS.ruta, z.string().optional()),
+  sala: sinFormato(CAMPOS.sala, z.string().optional()),
+  radicado: sinFormato(CAMPOS.radicado, z.string().optional()),
+  id: sinFormato(CAMPOS.id, z.string().optional()),
+  expediente: sinFormato(CAMPOS.expediente, z.string().optional()),
+  seccion: sinFormato(CAMPOS.seccion, z.string().optional()),
+  buscar: sinFormato(CAMPOS.buscar, z.string().optional()),
+})
+
+export const esquemaPublicado = estricto({
+  ...schema.shape,
+  providencias: sinFormato(schema.shape.providencias, z.array(ELEMENTO_PUBLICADO).optional()),
+})
+
+export type Parametros = z.infer<typeof esquemaPublicado>
+export type ElementoPublicado = z.infer<typeof ELEMENTO_PUBLICADO>
 export type Crudo = z.infer<typeof schema>

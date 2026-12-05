@@ -93,12 +93,10 @@
                 },
                 "numero": {
                   "type": "string",
-                  "pattern": "^\\d+(?:[-\\s]\\d+)?$",
                   "description": "Número de la norma, como texto: \"909\", \"101-072\""
                 },
                 "anio": {
                   "type": "string",
-                  "pattern": "^\\d{4}$",
                   "description": "Año de cuatro dígitos"
                 },
                 "institucion": {
@@ -112,7 +110,7 @@
                 "articulos": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/properties/articulos/items"
+                    "type": "string"
                   },
                   "description": "Artículos enteros y en este orden: [\"5\", \"6\"]. Uno que no exista se dice y los demás salen"
                 },
@@ -122,17 +120,10 @@
                 },
                 "seccion": {
                   "type": "string",
-                  "enum": [
-                    "considerandos",
-                    "historial",
-                    "jurisprudencia"
-                  ],
                   "description": "\"considerandos\" son los motivos; \"historial\", las reformas anotadas (solo normas del Gestor); \"jurisprudencia\", las providencias que SUIN-Juriscol registra sobre la norma (solo numeración nacional)"
                 },
                 "historial_desde": {
-                  "type": "integer",
-                  "minimum": 1900,
-                  "maximum": 2200,
+                  "type": "number",
                   "description": "Solo con seccion=\"historial\": año desde el cual listar las reformas anotadas. Las notas sin año no se pueden situar y se cuentan aparte. No es «desde», que avanza el troceo del texto"
                 }
               },
@@ -286,12 +277,6 @@
               "properties": {
                 "corte": {
                   "type": "string",
-                  "enum": [
-                    "constitucional",
-                    "suprema",
-                    "consejo_estado",
-                    "sic"
-                  ],
                   "description": "Corte de ESTA providencia"
                 },
                 "tipo": {
@@ -304,7 +289,6 @@
                 },
                 "anio": {
                   "type": "string",
-                  "pattern": "^\\d{4}$",
                   "description": "Año de cuatro dígitos. Constitucional: parte de la identificación (tipo+numero+anio). Suprema: filtro de la lista. En la SIC va en desde/hasta."
                 },
                 "ruta": {
@@ -313,12 +297,6 @@
                 },
                 "sala": {
                   "type": "string",
-                  "enum": [
-                    "Tutelas",
-                    "Civil",
-                    "Laboral",
-                    "Penal"
-                  ],
                   "description": "Suprema: obligatoria, también para leer. La MISMA sala con la que apareció la providencia"
                 },
                 "radicado": {
@@ -335,16 +313,6 @@
                 },
                 "seccion": {
                   "type": "string",
-                  "enum": [
-                    "encabezado",
-                    "antecedentes",
-                    "consideraciones",
-                    "decision",
-                    "salvamentos",
-                    "aclaraciones",
-                    "notas",
-                    "citada_por"
-                  ],
                   "description": "Parte de la providencia: \"consideraciones\" es la motivación de la MAYORÍA; \"salvamentos\" y \"aclaraciones\" son votos particulares, que NO son doctrina de la Sala. \"citada_por\" (solo Constitucional) lista quién la cita y no lee"
                 },
                 "buscar": {

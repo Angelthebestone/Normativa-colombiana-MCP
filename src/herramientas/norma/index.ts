@@ -7,7 +7,7 @@ import { escribirTemaAnla } from './tema_anla.ts'
 import type { Pedido, Respuesta } from './pedido.ts'
 import { escribirTema } from './tematica.ts'
 
-export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './esquema.ts'
+export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
 
 // La primera línea lo dice porque un listado de candidatas se lee como la norma si nada lo advierte.
 const MODO = { lectura: 'Lectura de una norma.', lista: 'Lista de normas.' } as const

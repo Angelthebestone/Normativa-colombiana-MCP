@@ -4,6 +4,7 @@
  * que se escribe una sola vez. Lo que no se comparte es qué identifica a cada
  * elemento ni cómo se nombra: eso lo sabe cada herramienta.
  */
+import { z } from 'zod'
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
 import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
 
@@ -29,11 +30,18 @@ type DefinicionDeLote = {
 
 // La validación de un elemento es pura: puede lanzar por una combinación inválida y aun así
 // el resto se lee. El error se guarda, no se traga: sale en la respuesta, en su elemento.
+// Un ZodError lleva en `issues` el mensaje de cada campo y su `message` es un volcado JSON: se leen los
+// mensajes, que dicen qué campo y qué se esperaba.
+function comoError(e: unknown): Error {
+  if (e instanceof z.ZodError) return new ArgumentoInvalidoError(e.issues.map((i) => i.message).join(' '))
+  return e instanceof Error ? e : new Error(String(e))
+}
+
 export function elementoDe<T>(etiqueta: string, validar: () => T): Elemento<T> {
   try {
     return { clase: 'pedido', etiqueta, pedido: validar() }
   } catch (e) {
-    return { clase: 'error', etiqueta, error: e instanceof Error ? e : new Error(String(e)) }
+    return { clase: 'error', etiqueta, error: comoError(e) }
   }
 }
 

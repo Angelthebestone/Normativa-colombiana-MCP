@@ -1,0 +1,59 @@
+Lote de 3 providencias.
+
+1. SIC, expediente 21-266213, buscar "garantía"
+Lectura de una providencia.
+Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales
+Sentencia del 2022-04-28, expediente 21-266213
+Fuente: relatoría de la SIC
+Visor: https://relatoria.sic.gov.co/visor-relatorias/QkS5IYIBRbWQiLjBLMIU/relatoria
+Estructura: encabezado de la providencia (corporación, partes y proceso) (675 car.) · antecedentes (4324 car.) · consideraciones de la mayoría (24259 car.) · decisión (3540 car.)
+
+12 de los 19 bloques contienen "garantía".
+
+ATENCIÓN: los bloques salen de 3 partes de la providencia (antecedentes; consideraciones de la mayoría; decisión). Cada uno va bajo el rótulo de la suya: solo las consideraciones de la mayoría son doctrina de la Sala.
+Bloques 0 a 0 de 12; Párrafo 2 (parte 1 de 3) a Párrafo 2 (parte 1 de 3): 1977 caracteres; quedan 21623.
+Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", desde=1.
+
+--- antecedentes ---
+
+ANTECEDENTES
+1.
+De la demanda
+1.1.
+Hechos
+1.1.1. A dujo la parte demandante que "adquirió un televisor marca LG de 65\" ref 65ub980t, en el año
+2015, por un precio aproximado de $6.500.000"
+1.1.2. Según lo indicado por la parte actora, las inconformidades presentadas con el producto radican
+en que: "el vendedor no garantiza la disponibilidad de repuestos para la reparación de equipos que
+venden. Esto es, que, debido al uso, el Tv comprado marca LG, sufrió un desperfecto, y que, a pesar de
+buscar reparación en centros técnicos autorizados por la pasiva, pues, su garantía estaba vencida, el
+fabricante no garantizó la existencia de repuestos disponibles".
+1.1.3. Asimismo, señaló que el 11 de junio de 2021, la parte actora elevó reclamación directa y de forma
+ESCRITA ante el demandado requiriendo la efectividad de la garantía.
+1.1.4. Frente a la anterior solicitud, la parte demandada dio contestación a dicha reclamación el 11 de
+JUNIO de 20201, manifestando que se había enviado la solicitud a Ingeniería con el fin de verificar la
+disponibilidad de piezas.
+1.2. Pretensiones
+En consecuencia, la parte demandante solicitó como pretensiones de la demanda, que se declare que el
+demandado vulneró los derechos del consumidor y, en consecuencia, se repare el bien, 0 en su defecto
+se cuente con disponibilidad de repuestos que garanticen la posibilidad de realizar las reparaciones
+que permitan el funcionamiento del producto y en caso de no conseguir los repuestos, se reemplace el
+equipo por uno de similares características.
+2.
+De la defensa
+Dentro de la oportunidad procesal pertinente, el extremo demandado mediante memorial radicado bajo
+consecutivo Nro.21-266213-7 del expediente, dio contestación a la demanda señalando como
+AJ 01-F23 (2019-12-19)
+excepciones de merito las siguientes: 1. RECLAMACION EXTEMPORANEA, POR FUERA DEL
+TÉRMINO ANUNCIADO, VENCIMIENTO DE LA GARANTÍA, EL TÉRMNINO DE LA
+GARANTÍA SERÁ ANUNCIADO POR EL PRODUCTOR o IMPORTADOR, EL TÉRMINO DE
+
+2. Corte Suprema, providencia sin identificar, sala Inexistente
+Error: Invalid enum value. Expected 'Tutelas' | 'Civil' | 'Laboral' | 'Penal', received 'Inexistente'
+
+3. inventada, providencia sin identificar
+Error: Invalid enum value. Expected 'constitucional' | 'suprema' | 'consejo_estado' | 'sic', received 'inventada'
+
+1 leída, 2 con error.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

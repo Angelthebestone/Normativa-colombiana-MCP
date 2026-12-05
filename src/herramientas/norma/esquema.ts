@@ -87,6 +87,8 @@ const IDENTIFICACION = {
     ),
 } as const
 
+const ELEMENTO = estricto(IDENTIFICACION)
+
 export const schema = estricto({
   tipo: IDENTIFICACION.tipo,
   numero: IDENTIFICACION.numero,
@@ -137,7 +139,7 @@ export const schema = estricto({
     .default(RESULTADOS)
     .describe(`Resultados de una lista (por defecto ${RESULTADOS})`),
   normas: z
-    .array(estricto(IDENTIFICACION))
+    .array(ELEMENTO)
     .optional()
     .describe(
       `Varias normas en una llamada, hasta ${MAXIMO_POR_LOTE}; cada elemento lleva su propia identificación ` +
@@ -147,5 +149,33 @@ export const schema = estricto({
     ),
 })
 
-export type Parametros = z.input<typeof schema>
+/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
+const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
+  original.description === undefined ? publicado : publicado.describe(original.description)
+
+// El SDK valida los argumentos contra el esquema publicado ANTES de que la herramienta los vea: con los
+// formatos dentro del elemento, un `numero: "MALA"` tumbaba la llamada entera y el aislamiento por elemento
+// de `lote.ts` no llegaba a ejecutarse (medido el 2026-12-05 sobre el bundle: error de argumentos en lugar de
+// un elemento con error). El elemento publicado conserva los campos, sus tipos y sus descripciones; los
+// formatos se comprueban con `schema`, elemento a elemento, dentro de `elementoDe`. Las claves siguen
+// siendo estrictas: una clave desconocida es un error de forma y rechaza la llamada entera.
+const ELEMENTO_PUBLICADO = estricto({
+  tipo: sinFormato(IDENTIFICACION.tipo, z.string().optional()),
+  numero: sinFormato(IDENTIFICACION.numero, z.coerce.string().optional()),
+  anio: sinFormato(IDENTIFICACION.anio, z.coerce.string().optional()),
+  institucion: sinFormato(IDENTIFICACION.institucion, z.string().optional()),
+  ref: sinFormato(IDENTIFICACION.ref, z.string().optional()),
+  articulos: sinFormato(IDENTIFICACION.articulos, z.array(z.string()).optional()),
+  buscar: sinFormato(IDENTIFICACION.buscar, z.string().optional()),
+  seccion: sinFormato(IDENTIFICACION.seccion, z.string().optional()),
+  historial_desde: sinFormato(IDENTIFICACION.historial_desde, z.coerce.number().optional()),
+})
+
+export const esquemaPublicado = estricto({
+  ...schema.shape,
+  normas: sinFormato(schema.shape.normas, z.array(ELEMENTO_PUBLICADO).optional()),
+})
+
+export type Parametros = z.infer<typeof esquemaPublicado>
+export type ElementoPublicado = z.infer<typeof ELEMENTO_PUBLICADO>
 export type Resueltos = z.infer<typeof schema>

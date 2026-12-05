@@ -1,9 +1,8 @@
-import type { Corte } from './pedido.ts'
-
 // Lo que se pidió, no lo que se encontró: un elemento que falla o que devuelve candidatas también dice
 // qué se le pidió. La corte va siempre porque es la que decide qué identificación aplica.
 type DatosDeLaProvidencia = {
-  readonly corte: Corte
+  /** El texto crudo: un `corte` inválido es un error del elemento y la etiqueta lo repite tal cual. */
+  readonly corte: string
   readonly tipo?: string | undefined
   readonly numero?: string | undefined
   readonly anio?: string | undefined
@@ -16,7 +15,7 @@ type DatosDeLaProvidencia = {
   readonly buscar?: string | undefined
 }
 
-const CORTE: Record<Corte, string> = {
+const CORTE: Readonly<Record<string, string>> = {
   constitucional: 'Constitucional',
   suprema: 'Corte Suprema',
   consejo_estado: 'Consejo de Estado',
@@ -52,5 +51,6 @@ function matices(p: DatosDeLaProvidencia): ReadonlyArray<string> {
 }
 
 export function etiquetaDe(p: DatosDeLaProvidencia): string {
-  return [CORTE[p.corte], identificacion(p), ...matices(p)].join(', ')
+  const corte = CORTE[p.corte] ?? p.corte.trim()
+  return [corte || 'corte sin identificar', identificacion(p), ...matices(p)].join(', ')
 }

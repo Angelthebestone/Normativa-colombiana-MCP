@@ -2,7 +2,7 @@ import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { pedidoConsejo } from './consejo.ts'
 import { pedidoConstitucional } from './constitucional.ts'
-import { EJEMPLO_LOTE, schema, type Crudo, type Parametros } from './esquema.ts'
+import { EJEMPLO_LOTE, schema, type Crudo, type ElementoPublicado, type Parametros } from './esquema.ts'
 import { etiquetaDe } from './etiqueta.ts'
 import type { Consulta, Corte, Pedido } from './pedido.ts'
 import { pedidoSic } from './sic.ts'
@@ -66,15 +66,20 @@ function pedidoDe(r: Crudo, corte: Corte): Pedido {
   }
 }
 
-function loteDe(r: Crudo): Lote<Pedido> {
-  const providencias = r.providencias ?? []
+function loteDe(providencias: ReadonlyArray<ElementoPublicado>, r: Crudo): Lote<Pedido> {
   const elementos = providencias.map((providencia) => {
     const conTope = {
       ...providencia,
       ...(r.limite === undefined ? {} : { limite: r.limite }),
       ...(r.limite_caracteres === undefined ? {} : { limite_caracteres: r.limite_caracteres }),
     }
-    return elementoDe(etiquetaDe(providencia), () => pedidoDe(schema.parse(conTope), providencia.corte))
+    // El elemento llega del esquema publicado, que deja pasar sus valores sin juzgarlos: `schema` los
+    // valida aquí, para que el error salga en su elemento y no tumbe el lote.
+    return elementoDe(etiquetaDe(providencia), () => {
+      const p = schema.parse(conTope)
+      if (p.corte === undefined) throw new ArgumentoInvalidoError(FALTA_CORTE)
+      return pedidoDe(p, p.corte)
+    })
   })
   return { clase: 'lote', elementos }
 }
@@ -83,8 +88,10 @@ const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.f
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'providencias', elementos: p.providencias, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  const r = schema.parse(p)
-  if (r.providencias !== undefined) return loteDe(r)
+  // Los elementos no se validan en el parseo de arriba: cada uno tiene su `elementoDe`.
+  const { providencias, ...resto } = p
+  const r = schema.parse({ ...resto, providencias: undefined })
+  if (providencias !== undefined) return loteDe(providencias, r)
   if (r.corte === undefined) throw new ArgumentoInvalidoError(FALTA_CORTE)
   return pedidoDe(r, r.corte)
 }

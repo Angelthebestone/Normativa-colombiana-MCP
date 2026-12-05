@@ -113,6 +113,30 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     },
   },
   {
+    nombre: 'lote-elemento-invalido',
+    herramienta: 'norma',
+    argumentos: {
+      limite_caracteres: 400,
+      normas: [
+        { tipo: 'ley', numero: '909', anio: '2004' },
+        { tipo: 'ley', numero: 'MALA', anio: '2004' },
+        { tipo: 'ley', numero: '909', anio: '200X' },
+      ],
+    },
+  },
+  {
+    nombre: 'lote-providencias-elemento-invalido',
+    herramienta: 'jurisprudencia',
+    argumentos: {
+      limite_caracteres: 400,
+      providencias: [
+        { corte: 'sic', expediente: '21-266213', buscar: 'garantía' },
+        { corte: 'suprema', sala: 'Inexistente' },
+        { corte: 'inventada' },
+      ],
+    },
+  },
+  {
     nombre: 'lote-limite-por-elemento',
     herramienta: 'norma',
     argumentos: {
