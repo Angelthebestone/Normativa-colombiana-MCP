@@ -7,19 +7,25 @@ export type Tope<T> = {
 }
 
 // El Map en orden de inserción hace de LRU: se reinserta al usar y se poda el más viejo.
-// El valor recién puesto no se poda ni aunque él solo pase el tope: la caché guarda lo más nuevo
-// y así una página enorme no la vacía para quien la vuelve a pedir. Cuesta O(entradas) por uso.
+// Un valor que por sí solo pasa el tope no se guarda en memoria: desalojaría las entradas válidas y la
+// caché quedaría por encima del tope. Quien lo necesita persistente lo escribe fuera (copias.ts, en disco).
+// Cuesta O(entradas) por uso.
 export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T, tope: Tope<T>): T {
+  const { entradas, porPeso } = tope
+  const pesoDe = (v: T): number => (porPeso ? porPeso.medir(v) : 0)
+  if (porPeso && pesoDe(valor) > porPeso.maximo) {
+    guardadas.delete(clave)
+    return valor
+  }
   guardadas.delete(clave)
   guardadas.set(clave, valor)
-  const { entradas, porPeso } = tope
   let peso = 0
-  if (porPeso) for (const v of guardadas.values()) peso += porPeso.medir(v)
+  if (porPeso) for (const v of guardadas.values()) peso += pesoDe(v)
   for (const [vieja, v] of guardadas) {
     if (guardadas.size <= entradas && (!porPeso || peso <= porPeso.maximo)) break
     if (vieja === clave) break
     guardadas.delete(vieja)
-    if (porPeso) peso -= porPeso.medir(v)
+    peso -= pesoDe(v)
   }
   return valor
 }
