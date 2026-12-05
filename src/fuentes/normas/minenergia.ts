@@ -57,8 +57,10 @@ async function leer(url: string): Promise<Lectura> {
   return {
     titulo: `${titulo || 'Acto del Ministerio de Minas y Energía'} (${NOMBRE})`,
     url: d.url,
+    ...(d.urlPdf ? { urlPdf: d.urlPdf } : {}),
     texto: d.texto,
     ...(d.sinTexto ? { sinTexto: d.sinTexto } : {}),
+    ...(d.ilegibles ? { ilegibles: d.ilegibles } : {}),
     ficha: [
       `Tema: ${vacio(ficha.tema)}`,
       `Subtema: ${vacio(ficha.subtema)}`,

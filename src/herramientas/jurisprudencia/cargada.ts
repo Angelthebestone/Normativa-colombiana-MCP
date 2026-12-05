@@ -4,6 +4,7 @@ import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { conservar } from '../../nucleo/cache/memoria.ts'
+import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { ENCABEZADO_PROVIDENCIA, mapaDeSecciones, ROTULO_SECCION, type Tramo } from '../../nucleo/parse/secciones.ts'
 import { FUENTE, type ViaLectura } from './pedido.ts'
@@ -75,10 +76,12 @@ async function deConsejo(p: Extract<ViaLectura, { corte: 'consejo_estado' }>): P
   }
   const { prov, doc } = hallada
   if (!doc) return respuesta(`SAMAI lista la providencia ${p.id} pero su visor no entregó el documento. Ficha: ${prov.url}`)
+  const sinLeer = avisoPaginasSinTexto(doc.ilegibles, () => prov.url)
   const cabecera = [
     `Consejo de Estado — radicado ${prov.radicado}${doc.fichero ? ` — ${doc.fichero}` : ''}`,
     'Fuente: Consejo de Estado (SAMAI)',
     `Ficha del proceso: ${prov.url}`,
+    ...(sinLeer ? [sinLeer] : []),
   ]
   if (!doc.texto.trim()) {
     return respuesta(

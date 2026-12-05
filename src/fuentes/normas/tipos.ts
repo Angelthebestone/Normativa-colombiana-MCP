@@ -1,5 +1,6 @@
 import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/norma/consulta.ts'
 import type { CitaOficial } from '../../nucleo/norma/cita.ts'
+import type { PaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 
 export type Busqueda = {
@@ -15,6 +16,10 @@ export type Lectura = {
   readonly url: string
   readonly texto: string
   readonly sinTexto?: string
+  /** Páginas del PDF con glifos sin mapa de caracteres: se dicen, no se inventan. */
+  readonly ilegibles?: PaginasSinTexto
+  /** El PDF del que salió el texto (o del que se puede sacar), si no es la URL de la lectura. */
+  readonly urlPdf?: string
   readonly ficha: ReadonlyArray<string>
   readonly notas?: ReadonlyArray<NotaDeArticulo>
   /** La cita formal que se puede componer con lo que la fuente publica; sin ficha de fechas, no hay. */

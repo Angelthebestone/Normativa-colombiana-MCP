@@ -1,3 +1,4 @@
+import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -223,6 +224,8 @@ type LecturaMinenergia = {
   readonly url: string
   readonly texto: string
   readonly sinTexto?: string
+  readonly ilegibles?: PaginasSinTexto
+  readonly urlPdf?: string
 }
 
 export async function leer(urlFicha: string): Promise<LecturaMinenergia> {
@@ -241,8 +244,8 @@ export async function leer(urlFicha: string): Promise<LecturaMinenergia> {
     }
   }
   const pdf = await textoDePdfSectorial(ORIGEN, ficha.pdfUrl)
-  if ('escaneo' in pdf) return { ficha, url, texto: '', sinTexto: avisoEscaneo(ficha.pdfUrl) }
-  return { ficha, url, texto: pdf.texto }
+  if ('escaneo' in pdf) return { ficha, url, urlPdf: ficha.pdfUrl, texto: '', sinTexto: avisoEscaneo(ficha.pdfUrl) }
+  return { ficha, url, urlPdf: ficha.pdfUrl, texto: pdf.texto, ilegibles: pdf.ilegibles }
 }
 
 export default regulador({

@@ -1,5 +1,6 @@
 import { refATexto } from '../../nucleo/norma/consulta.ts'
 import { lineaDeNivel } from '../../nucleo/norma/jerarquia.ts'
+import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { providenciasSobre } from './jurisprudencia_suin.ts'
 import { cargarNorma, type Cargada } from './cargada.ts'
 import { destinoDe, type Destino } from './destino.ts'
@@ -77,6 +78,8 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     const lineas = [ignorado, providencias].filter(Boolean).join('\n\n')
     return { clase: 'lectura', texto: `${cab}\n\n${lineas}` }
   }
+  // El texto pudo salir de un PDF distinto de la URL de la lectura (Gestor, Minenergia).
+  const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
   if (cargada.lectura.sinTexto) {
     const escaneo = await intentarEscaneo(cargada.lectura.url, p.desde, refATexto(destino.ref))
     if (escaneo.clase === 'paginas') {
@@ -85,6 +88,9 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     const motivo = escaneo.clase === 'fallo' ? `\n\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
     return { clase: 'lectura', texto: `${cab}\n\n${cargada.lectura.sinTexto}${motivo}` }
   }
+  // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
+  const sinLeer = cargada.lectura.ilegibles
+  const aviso = sinLeer ? avisoPaginasSinTexto(sinLeer, (pagina) => `${urlPdf}#page=${pagina}`) : ''
   const cuerpo = vista(cargada, {
     articulos: p.articulos,
     buscar: p.buscar,
@@ -94,5 +100,5 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     limite: p.limiteCaracteres,
     ref: refATexto(destino.ref),
   })
-  return { clase: 'lectura', texto: `${cab}\n\n${cuerpo}` }
+  return { clase: 'lectura', texto: `${cab}\n\n${[aviso, cuerpo].filter(Boolean).join('\n\n')}` }
 }

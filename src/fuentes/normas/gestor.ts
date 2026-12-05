@@ -58,7 +58,7 @@ async function leer(id: string): Promise<Lectura> {
     throw new Error(`El Gestor Normativo no tiene una norma con id ${id}. Vuelve a buscarla con norma.`)
   }
   const cita = citaNorma({ titulo: n.titulo, fechas: n.fechas })
-  const base = { titulo: n.titulo, url: n.url, ficha: ficha(n), ...(cita ? { cita } : {}) }
+  const base = { titulo: n.titulo, url: n.url, urlPdf: n.urlPdf, ficha: ficha(n), ...(cita ? { cita } : {}) }
   if (n.texto.length >= TEXTO_MINIMO) return { ...base, texto: n.texto }
   const sinTexto = avisoSinTexto(n.texto.length, n.urlPdf, await gestor.pdfEscaneado(n.id))
   return { ...base, texto: '', sinTexto }

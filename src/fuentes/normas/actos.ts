@@ -7,6 +7,7 @@ import {
 } from '../../nucleo/norma/identidad.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
+import type { PaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { avisoSinTexto } from '../../nucleo/parse/pdf.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http/index.ts'
@@ -54,12 +55,16 @@ function hallazgos(entidad: string, nombre: string, actos: ReadonlyArray<Acto>):
     })
 }
 
-async function textoDelEnlace(origen: Origen, url: string): Promise<{ texto: string; sinTexto?: string }> {
+type TextoDelEnlace = { texto: string; sinTexto?: string; ilegibles?: PaginasSinTexto; urlPdf?: string }
+
+async function textoDelEnlace(origen: Origen, url: string): Promise<TextoDelEnlace> {
   exigirOrigen(origen, url)
   const ruta = url.split(/[?#]/)[0]!.toLowerCase()
   if (ruta.endsWith('.pdf')) {
     const r = await textoDePdfSectorial(origen, url)
-    return 'escaneo' in r ? { texto: '', sinTexto: avisoEscaneo(url) } : { texto: r.texto }
+    return 'escaneo' in r
+      ? { texto: '', sinTexto: avisoEscaneo(url), urlPdf: url }
+      : { texto: r.texto, ilegibles: r.ilegibles, urlPdf: url }
   }
   if (/\.(docx?|zip)$/.test(ruta)) {
     const r = await extraerTextoWord(origen, url)
