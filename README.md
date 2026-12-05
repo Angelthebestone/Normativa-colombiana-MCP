@@ -148,7 +148,7 @@ Para desarrollo local o para fijar una versión propia. Requiere **Node 22 o sup
 git clone https://github.com/Angelthebestone/Normativa-colombiana-MCP.git
 cd Normativa-colombiana-MCP
 npm install
-npm run build            # genera server/: index.js, servidor.js y el trozo diferido de unpdf
+npm run build            # genera server/: index.js (lanzador) y servidor.js (bundle)
 ```
 
 Apunta el cliente a `node /ruta/absoluta/a/Normativa-colombiana-MCP/server/index.js`.

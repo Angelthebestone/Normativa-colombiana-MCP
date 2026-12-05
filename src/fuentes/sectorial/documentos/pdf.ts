@@ -1,3 +1,4 @@
+import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { avisoSinTexto, pdfEsEscaneo } from '../../../nucleo/parse/pdf.ts'
 import { pedirBytes } from '../../../nucleo/http/index.ts'
 import { exigirOrigen, type Origen } from '../adaptador.ts'
@@ -14,11 +15,7 @@ export async function textoDePdfSectorial(a: Origen, url: string): Promise<Texto
   // Un PDF con páginas de imagen no tiene texto: afirmar lo contrario sería inventar contenido.
   if (pdfEsEscaneo(bytes.toString('latin1'))) return { escaneo: true, url }
 
-  // Diferido: unpdf pesa ~200 KB y solo lo necesita esta ruta.
-  const { extractText, getDocumentProxy } = await import('unpdf')
-  const doc = await getDocumentProxy(new Uint8Array(bytes))
-  const { text } = await extractText(doc, { mergePages: true })
-  const texto = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+  const texto = textoDePdf(bytes).texto.trim()
   if (!texto) return { escaneo: true, url }
   return { texto, url }
 }

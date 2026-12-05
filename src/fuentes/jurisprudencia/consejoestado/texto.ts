@@ -1,6 +1,7 @@
 import { pedir, pedirBytes } from '../../../nucleo/http/index.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { radicadoOMuere } from '../../../nucleo/citas/index.ts'
+import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { porRadicado } from './busqueda.ts'
 import { enlaceProvidencia } from './enlaces.ts'
 import type { IdProvidencia, Providencia } from './providencia.ts'
@@ -30,12 +31,9 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   const pdf = await pedirBytes(cfg.url, 120_000)
   if (pdf.status !== 200) return null
 
-  // Diferido (~200 KB); unpdf y no liteparse porque .mcpb viaja sin node_modules (sin binarios nativos).
-  const { extractText, getDocumentProxy } = await import('unpdf')
-  const doc = await getDocumentProxy(new Uint8Array(pdf.datos))
-  const { totalPages, text } = await extractText(doc, { mergePages: true })
-  const texto = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
-  return { texto, paginas: totalPages, urlVisor, fichero }
+  // Lector propio (src/nucleo/pdf/): el .mcpb viaja sin node_modules ni binarios nativos.
+  const { texto, totalPaginas } = textoDePdf(pdf.datos)
+  return { texto: texto.trim(), paginas: totalPaginas, urlVisor, fichero }
 }
 
 // El token caduca en una hora; el id no. Se pide un token nuevo buscando el radicado (búsqueda en copia una hora).

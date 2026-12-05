@@ -76,10 +76,17 @@ async function bajarFaltantes(): Promise<void> {
   process.stdout.write(`Descargados ${descargados} de ${manifiesto.length}; ${JSON.stringify(redResumen())}\n`)
 }
 
+type ModuloUnpdf = {
+  readonly extractText: (doc: unknown, opciones: { mergePages: boolean }) => Promise<{ totalPages: number; text: string }>
+  readonly getDocumentProxy: (bytes: Uint8Array) => Promise<unknown>
+}
+
+/** El nombre va en una variable para que `tsc` no exija el paquete: ya no es dependencia. */
+const PAQUETE = 'unpdf'
+
 /** unpdf transfiere el ArrayBuffer que recibe: hay que darle una copia o el original queda vacío. */
 async function textoUnpdf(bytes: Uint8Array): Promise<{ texto: string; paginas: number }> {
-  // Con el paquete ya fuera de package.json, `import` falla: el diferencial usa la base congelada.
-  const { extractText, getDocumentProxy } = await import('unpdf')
+  const { extractText, getDocumentProxy } = (await import(PAQUETE)) as ModuloUnpdf
   const doc = await getDocumentProxy(new Uint8Array(bytes))
   const { totalPages, text } = await extractText(doc, { mergePages: true })
   return { texto: text, paginas: totalPages }
