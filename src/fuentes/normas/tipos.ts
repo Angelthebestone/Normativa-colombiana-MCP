@@ -1,5 +1,5 @@
 import type { ConsultaNorma, Hallazgo, Ref } from '../../nucleo/norma/consulta.ts'
-import type { CitaOficial } from '../../nucleo/norma/cita.ts'
+import type { CitaOficial } from '../../nucleo/norma/cita_oficial.ts'
 import type { PaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 

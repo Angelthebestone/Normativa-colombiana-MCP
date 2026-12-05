@@ -1,5 +1,5 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
-import { citaNorma } from '../../nucleo/norma/cita.ts'
+import { citaNorma } from '../../nucleo/norma/cita_oficial.ts'
 import { normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { pedirJson } from '../../nucleo/http/index.ts'
