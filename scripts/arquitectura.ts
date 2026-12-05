@@ -1,0 +1,147 @@
+/**
+ * La arquitectura de `src/`, comprobada en vez de confiada.
+ *
+ * Dos cosas que ningún otro comando mira:
+ *
+ * 1. **Ciclos de ejecución.** Un ciclo entre módulos que importan valores funciona
+ *    hasta que uno se evalúa antes de estar completo, y entonces falla al arrancar
+ *    el bundle y no en la prueba de la función. `import type` no cuenta: el
+ *    compilador lo borra.
+ * 2. **La dirección de las dependencias**, que es la regla de `AGENTS.md` §3: las
+ *    de dentro no miran hacia fuera, una fuente no importa una herramienta ni otra
+ *    fuente, y una herramienta llega a una fuente solo por su entrada pública,
+ *    nunca por su interior.
+ *
+ * La faceta `fuentes/normas/` es la cara que las herramientas usan para llegar a
+ * varias fuentes, así que sí importa otras fuentes. Hoy toma el interior de
+ * `sectorial/`, porque cada uno de esos portales necesita su buscador propio; esa
+ * lista es corta y explícita para que no crezca sin que alguien lo decida.
+ *
+ * Sale con código 1 si algo se rompe, como `inalcanzables.ts`, para que la puerta
+ * lo detecte.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import ts from 'typescript'
+
+const sep = String.fromCharCode(92)
+const slashes = (p: string): string => p.split(sep).join('/')
+
+const FICHEROS = readdirSync('src', { recursive: true })
+  .map((f) => slashes(join('src', String(f))))
+  .filter((f) => f.endsWith('.ts'))
+
+/** Lo que monta el servidor: puede importar de todo, porque ese es su trabajo. */
+const NUCLEO = 'nucleo'
+const HERRAMIENTAS = 'herramientas'
+const SERVIDOR = 'servidor'
+const FACETA = 'faceta'
+const FUENTE = 'fuente:'
+
+/** La familia de un fichero: es lo que decide qué puede importar. */
+function familia(fichero: string): string {
+  const partes = fichero.split('/')
+  const capa = partes[1]
+  if (capa === NUCLEO) return NUCLEO
+  if (capa === HERRAMIENTAS) return HERRAMIENTAS
+  if (capa === SERVIDOR) return SERVIDOR
+  if (capa === 'fuentes') return partes[2] === 'normas' ? FACETA : `${FUENTE}${partes[2]}`
+  return 'borde'
+}
+
+const esEntrada = (fichero: string): boolean => fichero.endsWith('/index.ts')
+
+/** Las fuentes que la faceta puede tocar, con el motivo de cada una. */
+const FACETA_TOCA: Readonly<Record<string, string>> = {
+  gestor: 'la cascada de normas pide el corpus principal sin pasar por una herramienta',
+  suin: 'la ficha de vigencia se consulta desde la cascada',
+  sectorial: 'cada portal sectorial expone un buscador propio que no cabe en Adaptador',
+}
+
+type Arista = { readonly desde: string; readonly hacia: string; readonly soloTipo: boolean }
+
+const aristas: Arista[] = []
+for (const fichero of FICHEROS) {
+  const fuente = ts.createSourceFile(fichero, readFileSync(fichero, 'utf8'), ts.ScriptTarget.Latest, true)
+  for (const sentencia of fuente.statements) {
+    if (!ts.isImportDeclaration(sentencia)) continue
+    const modulo = sentencia.moduleSpecifier
+    if (!ts.isStringLiteral(modulo)) continue
+    const hacia = resolver(fichero, modulo.text)
+    if (hacia) aristas.push({ desde: fichero, hacia, soloTipo: esSoloTipo(sentencia) })
+  }
+}
+
+function esSoloTipo(sentencia: ts.ImportDeclaration): boolean {
+  const clausula = sentencia.importClause
+  if (!clausula) return false
+  if (clausula.isTypeOnly) return true
+  const enlaces = clausula.namedBindings
+  if (!enlaces || !ts.isNamedImports(enlaces)) return false
+  // `import { type A, type B }` no ejecuta el módulo; `import { A }` sí.
+  return enlaces.elements.length > 0 && enlaces.elements.every((e) => e.isTypeOnly)
+}
+
+function resolver(desde: string, especificador: string): string | undefined {
+  const ruta = especificador.startsWith('.') ? slashes(join(dirname(desde), especificador)) : especificador
+  if (!ruta.startsWith('src/')) return undefined
+  // Estos imports escriben la extensión; el índice de carpeta se acepta por si alguno no.
+  const candidatos = ruta.endsWith('.ts') ? [ruta] : [`${ruta}.ts`, `${ruta}/index.ts`]
+  return candidatos.find((c) => FICHEROS.includes(c))
+}
+
+/** Las aristas que la arquitectura no admite, con el motivo. */
+function prohibida({ desde, hacia }: Arista): string | undefined {
+  const de = familia(desde)
+  const a = familia(hacia)
+  if (de === 'borde' || de === a) return undefined
+  if (de === NUCLEO && a !== NUCLEO) return 'nucleo/ no puede importar de fuera de nucleo/'
+  if (de === HERRAMIENTAS && a === SERVIDOR) return 'una herramienta no puede importar servidor/'
+  if (de === HERRAMIENTAS && a.startsWith(FUENTE) && !esEntrada(hacia)) {
+    return 'una herramienta no importa el interior de una fuente: solo su index.ts'
+  }
+  if (de === SERVIDOR && a !== NUCLEO) return 'servidor/ solo compone el arranque'
+  if (de.startsWith(FUENTE) && a === HERRAMIENTAS) return 'una fuente no puede importar una herramienta'
+  if (de.startsWith(FUENTE) && (a.startsWith(FUENTE) || a === FACETA)) {
+    return 'una fuente no puede importar otra fuente: lo compartido vive en nucleo/'
+  }
+  if (de === FACETA && a.startsWith(FUENTE) && !(a.slice(FUENTE.length) in FACETA_TOCA)) {
+    return `fuentes/normas/ no toca la fuente "${a.slice(FUENTE.length)}": añádela aquí con su motivo`
+  }
+  return undefined
+}
+
+function ciclos(): string[] {
+  // Solo las aristas de ejecución: un ciclo que el compilador borra no cierra nada.
+  const siguiente = new Map<string, string[]>()
+  for (const a of aristas) {
+    if (a.soloTipo) continue
+    siguiente.set(a.desde, [...(siguiente.get(a.desde) ?? []), a.hacia])
+  }
+  const estado = new Map<string, 1 | 2>()
+  const hallados = new Set<string>()
+  const visitar = (nodo: string, camino: readonly string[]): void => {
+    if (estado.get(nodo) === 1) {
+      hallados.add([...camino.slice(camino.indexOf(nodo)), nodo].join(' -> '))
+      return
+    }
+    if (estado.get(nodo) === 2) return
+    estado.set(nodo, 1)
+    for (const m of siguiente.get(nodo) ?? []) visitar(m, [...camino, nodo])
+    estado.set(nodo, 2)
+  }
+  for (const fichero of FICHEROS) visitar(fichero, [])
+  return [...hallados]
+}
+
+const problemas = [
+  ...aristas.map((a) => {
+    const motivo = prohibida(a)
+    return motivo ? `${a.desde} -> ${a.hacia}: ${motivo}` : ''
+  }),
+  ...ciclos().map((ciclo) => `ciclo de ejecución: ${ciclo}`),
+].filter(Boolean)
+
+for (const problema of [...new Set(problemas)].sort()) process.stdout.write(`${problema}\n`)
+process.stdout.write(`${aristas.length} importaciones en ${FICHEROS.length} ficheros\n`)
+process.exitCode = problemas.length ? 1 : 0
