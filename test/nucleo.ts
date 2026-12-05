@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { crearCopias } from '../src/nucleo/cache/copias.ts'
-import { conservar } from '../src/nucleo/cache/memoria.ts'
+import { conservar, crearMemoria } from '../src/nucleo/cache/memoria.ts'
 import type { Copia } from '../src/nucleo/cache/tipos.ts'
 import { crearDisyuntor } from '../src/nucleo/http/disyuntor.ts'
 import { crearReintento } from '../src/nucleo/http/reintento.ts'
@@ -158,4 +158,11 @@ test('refrescar una copia desalojada de memoria actualiza también el disco', ()
   assert.equal(actualizada?.vence, 9999, 'refrescar devuelve la copia nueva aunque estuviera desalojada')
   assert.equal(disco.get('k0')?.vence, 9999, 'la fecha nueva sobrevive al reinicio')
   assert.equal(disco.get('k0')?.fecha, 500)
+})
+
+test('la memoria de búsquedas no crece sin tope', () => {
+  const memoria = crearMemoria()
+  for (let i = 0; i < 1000; i++) memoria.poner(`k${i}`, i, 60_000)
+  assert.equal(memoria.obtener('k999'), 999, 'lo recién guardado se conserva')
+  assert.equal(memoria.obtener('k0'), null, 'lo más viejo se desaloja aunque su TTL siga vigente')
 })
