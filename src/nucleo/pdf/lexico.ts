@@ -24,6 +24,13 @@ import {
 
 type DescifrarCadena = (bytes: Uint8Array) => Uint8Array
 
+/**
+ * Niveles de arreglo o diccionario que se aceptan. Un PDF real no pasa de
+ * 64, y 128 deja sitio sin que la pila del proceso se desborde: sin tope,
+ * 15.000 corchetes anidados lanzan `RangeError` en vez de un error del lector.
+ */
+const PROFUNDIDAD_MAXIMA = 128
+
 const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0x00
 const esDelimitador = (b: number): boolean =>
   b === 0x28 || b === 0x29 || b === 0x3c || b === 0x3e || b === 0x5b || b === 0x5d || b === 0x7b || b === 0x7d || b === 0x2f || b === 0x25
@@ -94,15 +101,18 @@ export class Lector {
     }
   }
 
-  leerObjeto(permitirReferencias = true): PdfObjeto {
+  leerObjeto(permitirReferencias = true, profundidad = 0): PdfObjeto {
+    if (profundidad > PROFUNDIDAD_MAXIMA) {
+      throw new PdfIlegibleError(`el objeto anida más de ${PROFUNDIDAD_MAXIMA} niveles en la posición ${this.pos}`)
+    }
     this.saltarEspacios()
     const b = this.byte
     if (b < 0) throw new PdfIlegibleError(`el fichero termina en la posición ${this.pos} y faltaba un objeto`)
     if (b === 0x2f) return this.leerNombre()
     if (b === 0x28) return cadena(this.descifrarBytes(this.leerCadenaLiteral()))
-    if (b === 0x5b) return this.leerArreglo(permitirReferencias)
+    if (b === 0x5b) return this.leerArreglo(permitirReferencias, profundidad)
     if (b === 0x3c) {
-      if (this.byteEn(this.pos + 1) === 0x3c) return this.leerDiccionario(permitirReferencias)
+      if (this.byteEn(this.pos + 1) === 0x3c) return this.leerDiccionario(permitirReferencias, profundidad)
       return cadena(this.descifrarBytes(this.leerCadenaHex()))
     }
     if (esDigito(b) || b === 0x2b || b === 0x2d || b === 0x2e) return this.leerNumeroOReferencia(permitirReferencias)
@@ -141,7 +151,7 @@ export class Lector {
     return r.bytes
   }
 
-  private leerArreglo(permitirReferencias: boolean): PdfObjeto {
+  private leerArreglo(permitirReferencias: boolean, profundidad: number): PdfObjeto {
     this.pos++
     const items: PdfObjeto[] = []
     for (;;) {
@@ -151,11 +161,11 @@ export class Lector {
         this.pos++
         return arreglo(items)
       }
-      items.push(this.leerObjeto(permitirReferencias))
+      items.push(this.leerObjeto(permitirReferencias, profundidad + 1))
     }
   }
 
-  private leerDiccionario(permitirReferencias: boolean): PdfDiccionario {
+  private leerDiccionario(permitirReferencias: boolean, profundidad: number): PdfDiccionario {
     this.pos += 2
     const campos = new Map<string, PdfObjeto>()
     for (;;) {
@@ -166,7 +176,7 @@ export class Lector {
         return diccionario(campos)
       }
       if (this.byte !== 0x2f) throw new PdfIlegibleError(`esperaba una clave de diccionario en la posición ${this.pos}`)
-      campos.set(this.leerNombre().valor, this.leerObjeto(permitirReferencias))
+      campos.set(this.leerNombre().valor, this.leerObjeto(permitirReferencias, profundidad + 1))
     }
   }
 
