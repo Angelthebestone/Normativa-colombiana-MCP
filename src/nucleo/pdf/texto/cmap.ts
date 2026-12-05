@@ -116,7 +116,7 @@ function leerBfchar(c: Cursor, mapa: Map<number, string>): void {
   }
 }
 
-/** `beginbfrange`: tres formas (destino continuo, lista entre corchetes, o identidad). */
+/** `beginbfrange`: tres formas (destino continuo, lista entre corchetes, o identidad total). */
 function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
   let identidad = false
   c.i++
@@ -131,8 +131,16 @@ function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
     if (actual?.tipo === 'hex') {
       const destino = siguienteHex(c)
       if (!destino) return identidad
-      // Un rango que se mapea a sí mismo es la identidad: dos comprobaciones en vez de 65.536 entradas.
-      if (utf16(destino) === utf16(bajo) && sumarUnidad(destino, ultimo - primero) === utf16(alto)) {
+      // Solo el rango completo 0x0000–0xFFFF se mapea a sí mismo sin guardar
+      // 65.536 entradas. Un rango identidad parcial se expande: tratar todo el
+      // CMap como identidad fabricaba glifos para códigos que no mapea y
+      // pisaba los `bfchar` (un glifo que el PDF sí declara).
+      if (
+        primero === 0 &&
+        ultimo === 0xffff &&
+        utf16(destino) === utf16(bajo) &&
+        sumarUnidad(destino, ultimo - primero) === utf16(alto)
+      ) {
         identidad = true
         continue
       }
@@ -170,10 +178,14 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
       continue
     }
     if (token.valor === 'begincodespacerange') {
+      // La palabra clave va primero: sin avanzar, `siguienteHex` devuelve el
+      // propio token y la longitud del código queda siempre sin declarar.
+      c.i++
       const bajo = siguienteHex(c)
       const alto = siguienteHex(c)
-      if (bajo && alto && bajo.length === alto.length) longitudOrigen = bajo.length
-      c.i++
+      if (bajo && alto && bajo.length === alto.length && bajo.length >= 1 && bajo.length <= 4) {
+        longitudOrigen = bajo.length
+      }
       continue
     }
     if (token.valor === 'beginbfchar') {
@@ -187,4 +199,21 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
     c.i++
   }
   return { mapa, longitudOrigen, identidad }
+}
+
+/**
+ * Texto de un código según su /ToUnicode. El mapa explícito gana siempre al
+ * atajo de identidad: un `bfchar` redefinido no puede desaparecer detrás de un
+ * `bfrange` identidad, y un código que el CMap no mapea devuelve `null` para
+ * que la página se marque ilegible en vez de inventar el carácter.
+ *
+ * ```ts
+ * unicodeDe({ mapa: new Map([[0x41, 'X']]), longitudOrigen: 1, identidad: true }, 0x41) // 'X'
+ * unicodeDe({ mapa: new Map(), longitudOrigen: 2, identidad: false }, 0x41) // null
+ * ```
+ */
+export function unicodeDe(mapaUnicode: MapaUnicode, codigo: number): string | null {
+  const propio = mapaUnicode.mapa.get(codigo)
+  if (propio !== undefined) return propio
+  return mapaUnicode.identidad && codigo >= 0 && codigo <= 0xffff ? String.fromCharCode(codigo) : null
 }

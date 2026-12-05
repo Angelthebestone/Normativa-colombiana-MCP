@@ -6,7 +6,7 @@
 import type { DocumentoPdf } from '../documento.ts'
 import { PdfIlegibleError } from '../errores.ts'
 import { campo, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'
-import { leerToUnicode } from './cmap.ts'
+import { leerToUnicode, unicodeDe } from './cmap.ts'
 import type { Matriz } from './matriz.ts'
 import { tablaDeCodificacion, unicodeDeGlifo } from './tablas.ts'
 
@@ -124,11 +124,8 @@ type ToUnicode = { readonly unicode: (codigo: number) => string | null; readonly
 function decodificador(doc: DocumentoPdf, dict: PdfDiccionario): ToUnicode | null {
   const toUnicode = doc.resolver(campo(dict, 'ToUnicode') ?? { clase: 'nulo' })
   if (toUnicode.clase !== 'flujo') return null
-  const { mapa, longitudOrigen, identidad } = leerToUnicode(doc.flujo(toUnicode.num))
-  return {
-    unicode: (codigo) => (identidad && codigo <= 0xffff ? String.fromCharCode(codigo) : (mapa.get(codigo) ?? null)),
-    longitud: longitudOrigen,
-  }
+  const mapaUnicode = leerToUnicode(doc.flujo(toUnicode.num))
+  return { unicode: (codigo) => unicodeDe(mapaUnicode, codigo), longitud: mapaUnicode.longitudOrigen }
 }
 
 export function cargarFuente(doc: DocumentoPdf, dict: PdfDiccionario): FuentePdf {
