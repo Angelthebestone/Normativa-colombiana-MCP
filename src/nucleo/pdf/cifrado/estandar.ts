@@ -15,7 +15,7 @@ export type Cifrado = {
 }
 
 type Resolver = (obj: PdfObjeto) => PdfObjeto
-type FiltroCripto = { readonly metodo: 'rc4' | 'aes128' | 'aes256' | 'ninguno'; readonly longitud: number }
+type FiltroCripto = { readonly metodo: 'rc4' | 'aes128' | 'aes256' | 'ninguno' }
 
 // Relleno de la contraseña de 32 bytes del algoritmo 2 (§7.6.3.3).
 const RELLENO = Uint8Array.from([
@@ -127,11 +127,15 @@ function clavePorObjeto(clave: Uint8Array, num: number, gen: number, aes: boolea
 /** /Length está en bits; en /CF algunos productores lo escriben en bytes (16 o 32). */
 const longitudDe = (valor: number): number => Math.max(5, Math.min(16, valor < 40 ? valor : Math.trunc(valor / 8)))
 
+/**
+ * Los filtros cripto solo declaran el método. La longitud de la clave es la del
+ * /Encrypt de nivel superior (ISO 32000-1, §7.6.3.3); el /Length de cada /CF
+ * describe el filtro y no la clave con la que se descifra, así que no se lee.
+ */
 function filtrosCripto(
   enc: PdfDiccionario,
   v: number,
   resolver: Resolver,
-  longitudPorDefecto: number,
 ): { filtros: Map<string, FiltroCripto>; stm: string; str: string } {
   const filtros = new Map<string, FiltroCripto>()
   const referenciaCf = campo(enc, 'CF')
@@ -141,15 +145,13 @@ function filtrosCripto(
       const dict = dictDe(resolver(valor))
       if (!dict) continue
       const metodo = nombreDe(campo(dict, 'CFM')) ?? 'V2'
-      const longitud = longitudDe(numeroResuelto(dict, 'Length', resolver, longitudPorDefecto * 8))
       filtros.set(nombre, {
         metodo: metodo === 'AESV2' ? 'aes128' : metodo === 'AESV3' ? 'aes256' : metodo === 'None' ? 'ninguno' : 'rc4',
-        longitud,
       })
     }
   }
   if (v < 4) {
-    filtros.set('RC4', { metodo: 'rc4', longitud: longitudPorDefecto })
+    filtros.set('RC4', { metodo: 'rc4' })
     return { filtros, stm: 'RC4', str: 'RC4' }
   }
   return {
@@ -181,8 +183,8 @@ export function cargarCifrado(enc: PdfDiccionario, id: Uint8Array | undefined, r
       : claveR34(o, numeroResuelto(enc, 'P', resolver, 0), id, r, r === 2 ? 5 : longitud, metadatosCifrados)
   if (r < 5 && !verificarU(r, clave, u, id)) throw new PdfProtegidoError()
 
-  const { filtros, stm, str } = filtrosCripto(enc, v, resolver, longitud)
-  const sino = (nombre: string): FiltroCripto => filtros.get(nombre) ?? { metodo: 'ninguno', longitud }
+  const { filtros, stm, str } = filtrosCripto(enc, v, resolver)
+  const sino = (nombre: string): FiltroCripto => filtros.get(nombre) ?? { metodo: 'ninguno' }
 
   const descifrar = (bytes: Uint8Array, num: number, gen: number, f: FiltroCripto): Uint8Array => {
     if (f.metodo === 'ninguno') return bytes
