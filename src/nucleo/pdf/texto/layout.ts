@@ -95,6 +95,21 @@ export class AcumuladorTexto {
   private ultimos = [' ', ' ']
   private posicionUltimos = 0
   private ilegible = false
+  private fuenteAnterior: { readonly nombre: string; readonly tamano: number } | null = null
+
+  /**
+   * pdf.js cierra el trozo cuando cambia el cuerpo o la fuente entre dos cadenas, y ese
+   * corte fija el alto con que se mide el salto de línea (`height` del trozo). Sin él, un
+   * trozo que empezó en cuerpo grande no ve el salto de una línea de cuerpo pequeño
+   * (medido el 2026-12-04 en la Resolución 40654 de 2026 del Minenergia: «Guerrero Gómez —»
+   * a 9 pt y «red MME» a 6 pt con 8,14 pt de salto; pdf.js corta, nosotros uníamos).
+   */
+  private cerrarSiCambiaLaFuente(e: EstadoTexto, nombreFuente: string): void {
+    const anterior = this.fuenteAnterior
+    this.fuenteAnterior = { nombre: nombreFuente, tamano: e.tamano }
+    if (!anterior) return
+    if (anterior.nombre !== nombreFuente || anterior.tamano !== e.tamano) this.flush()
+  }
 
   get hayIlegible(): boolean {
     return this.ilegible
@@ -264,6 +279,7 @@ export class AcumuladorTexto {
 
   /** Muestra una cadena de la fuente. El espaciado extra es el número de un TJ. */
   mostrar(bytes: Uint8Array, fuente: FuentePdf, e: EstadoTexto, ctm: Matriz, nombreFuente: string, extraSpacing = 0): void {
+    this.cerrarSiCambiaLaFuente(e, nombreFuente)
     this.actualizarEscalaAvance(e, ctm)
     const codigos = fuente.codigos(bytes)
     if (!codigos.length) {
