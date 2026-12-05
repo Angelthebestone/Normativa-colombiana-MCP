@@ -7,7 +7,9 @@
  */
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
+import { crearCopias } from '../src/nucleo/cache/copias.ts'
 import { conservar } from '../src/nucleo/cache/memoria.ts'
+import type { Copia } from '../src/nucleo/cache/tipos.ts'
 import { crearDisyuntor } from '../src/nucleo/http/disyuntor.ts'
 import { crearReintento } from '../src/nucleo/http/reintento.ts'
 import { crearRitmo } from '../src/nucleo/http/ritmo.ts'
@@ -139,4 +141,21 @@ test('un valor que no cabe no vacía la caché ni la deja por encima del tope', 
 
   conservar(guardadas, 'medio', 'q'.repeat(150), tope)
   assert.ok(!guardadas.has('medio'), 'un valor que no cabe no puede dejar el anterior bajo la misma clave')
+})
+
+test('refrescar una copia desalojada de memoria actualiza también el disco', () => {
+  const disco = new Map<string, Copia>()
+  const copias = crearCopias({
+    leerDeDisco: (clave) => disco.get(clave) ?? null,
+    escribirEnDisco: (clave, copia) => {
+      disco.set(clave, copia)
+    },
+  })
+  const copia: Copia = { cuerpo: 'x', status: 200, cabeceras: {}, fecha: 1, vence: 2 }
+  for (let i = 0; i < 65; i++) copias.guardarCopia(`k${i}`, copia)
+
+  const actualizada = copias.refrescarCopia('k0', 500, 9999)
+  assert.equal(actualizada?.vence, 9999, 'refrescar devuelve la copia nueva aunque estuviera desalojada')
+  assert.equal(disco.get('k0')?.vence, 9999, 'la fecha nueva sobrevive al reinicio')
+  assert.equal(disco.get('k0')?.fecha, 500)
 })
