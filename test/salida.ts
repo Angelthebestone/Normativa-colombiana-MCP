@@ -10,7 +10,7 @@
  * PDF trae páginas ilegibles (medido el 2026-12-04), así que no hay escenario que
  * lo muestre.
  * Los casos de `formaDe` también: son la prueba sin red de cómo compara
- * `test/red-portales.ts` la salida viva (ver `test/forma.ts`), con pares construidos desde `esperado/`.
+ * `test/red-portales.ts` la salida viva (ver `test/comparacion.ts`), con pares construidos desde `esperado/`.
  *
  * Regrabar tras un cambio deliberado del portal: `npm run grabar`.
  * Aceptar un cambio deliberado de la salida: `ACTUALIZAR=1 npm test`.
@@ -24,7 +24,8 @@ import { avisoPaginasSinTexto } from '../src/nucleo/pdf/ilegibles.ts'
 import './pdf-bordes.ts'
 import { Cliente, sinFecha } from './cliente.ts'
 import { ESCENARIOS } from './escenarios.ts'
-import { compararSalida, formaDe } from './forma.ts'
+import { compararSalida } from './comparacion.ts'
+import { formaDe } from './forma.ts'
 
 const ESPERADO = new URL('./esperado/', import.meta.url)
 const actualizar = process.env['ACTUALIZAR'] === '1'
