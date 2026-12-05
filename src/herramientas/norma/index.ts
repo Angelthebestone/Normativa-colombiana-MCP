@@ -1,5 +1,5 @@
 import { escribirConsulta } from '../lote.ts'
-import { validada, type Parametros } from './esquema.ts'
+import { validada, type Parametros } from './combinacion.ts'
 import { escribirLectura } from './lectura.ts'
 import { escribirListado } from './listado.ts'
 import type { Pedido, Respuesta } from './pedido.ts'

@@ -1,12 +1,7 @@
 import { z } from 'zod'
 
-import { codigoDe, codigoPorNombre, type Codigo } from '../../nucleo/norma/codigos.ts'
-import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
-import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
-import { comprobarLote, elementoDe, MAXIMO_POR_LOTE, type Lote } from '../lote.ts'
-import { etiquetaDe } from './etiqueta.ts'
-import type { Consulta, Pedido, Via } from './pedido.ts'
+import { MAXIMO_POR_LOTE } from '../lote.ts'
 
 export const TITULO = 'Leer una norma o buscar normas'
 
@@ -31,13 +26,11 @@ export const DESCRIPCION =
 export { ANOTACIONES } from '../../servidor/anotaciones.ts'
 
 const RESULTADOS = 10
-const CARACTERES = 8000
+export const CARACTERES = 8000
 const CARACTERES_MINIMOS = 200
 const CARACTERES_MAXIMOS = 40_000
 
-const FORMA_LECTURA = 'por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"'
-const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución"'
-const EJEMPLO_LOTE =
+export const EJEMPLO_LOTE =
   '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
 // Lo que identifica y acota una norma. Es el mismo objeto en la llamada simple y en cada elemento de un
@@ -131,168 +124,4 @@ export const schema = estricto({
 })
 
 export type Parametros = z.input<typeof schema>
-type Resueltos = z.infer<typeof schema>
-
-// Los parámetros sueltos no se reparten entre los elementos: o van dentro de cada uno o no van.
-const FUERA_DEL_LOTE = [
-  'tipo',
-  'numero',
-  'anio',
-  'institucion',
-  'ref',
-  'palabras',
-  'tema',
-  'articulos',
-  'buscar',
-  'seccion',
-  'desde',
-] as const
-
-function consultaDe(r: Resueltos): ConsultaNorma {
-  const campos = { tipo: r.tipo, numero: r.numero, anio: r.anio, institucion: r.institucion, palabras: r.palabras }
-  return Object.fromEntries(Object.entries(campos).filter(([, v]) => v !== undefined))
-}
-
-// El nombre manda: «código de comercio» identifica la norma sin número ni año.
-function porNombre(r: Resueltos): Codigo | undefined {
-  return r.tipo === undefined ? undefined : codigoPorNombre(r.tipo)
-}
-
-function consultaDelCodigo(r: Resueltos, codigo: Codigo): ConsultaNorma {
-  return {
-    tipo: codigo.tipo,
-    numero: codigo.numero,
-    anio: codigo.anio,
-    ...(r.institucion ? { institucion: r.institucion } : {}),
-  }
-}
-
-function pedidosDeLectura(r: Resueltos): string[] {
-  return [
-    r.buscar ? 'buscar' : '',
-    r.seccion ? 'seccion' : '',
-    r.articulos?.length ? 'articulos' : '',
-    (r.desde ?? 0) > 0 ? 'desde' : '',
-    r.limite_caracteres ? 'limite_caracteres' : '',
-  ].filter(Boolean)
-}
-
-function errorSinNormaIdentificada(paraLeer: ReadonlyArray<string>): ArgumentoInvalidoError {
-  return new ArgumentoInvalidoError(
-    `«${paraLeer.join('», «')}» necesita una norma identificada: tipo+numero+anio o ref, ${FORMA_LECTURA}.`,
-  )
-}
-
-// tema solo lista: ni identifica una norma ni se combina con palabras. Con una institución sectorial se
-// degrada a palabras porque esos normogramas no tienen la clasificación temática del Gestor.
-function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
-  const tema = crudo.trim()
-  if (!tema) {
-    throw new ArgumentoInvalidoError(
-      '«tema» necesita un tema o subtema del Gestor, por ejemplo tema="teletrabajo"; sin él el portal ' +
-        'devolvería su clasificación entera.',
-    )
-  }
-  if (r.palabras !== undefined) {
-    throw new ArgumentoInvalidoError(
-      '«tema» y «palabras» listan de dos formas distintas: «tema» usa la clasificación oficial del Gestor y ' +
-        '«palabras», el buscador de los portales. Usa una sola: quita palabras para listar el tema, o quita ' +
-        `tema para buscar por texto libre, ${FORMA_LISTA}.`,
-    )
-  }
-  const nombrado = porNombre(r)
-  if (r.ref !== undefined || r.numero !== undefined || nombrado) {
-    throw new ArgumentoInvalidoError(
-      '«tema» solo lista la clasificación temática del Gestor y no identifica una norma. Para leerla, ' +
-        `${FORMA_LECTURA}; para buscar por texto libre dentro de ese tema, palabras="${tema}".`,
-    )
-  }
-  const paraLeer = pedidosDeLectura(r)
-  if (paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
-  if (r.institucion !== undefined) {
-    return {
-      clase: 'lista',
-      consulta: { ...consultaDe(r), palabras: tema },
-      limite: r.limite,
-      avisos: [`«${r.institucion}» no clasifica por tema: se buscó «${tema}» como palabras.`],
-    }
-  }
-  return { clase: 'tema', tema, limite: r.limite, tipo: r.tipo, anio: r.anio }
-}
-
-function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
-  const sobran = (['tipo', 'numero', 'anio', 'institucion'] as const).filter((k) => r[k] !== undefined)
-  return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
-}
-
-function lectura(r: Resueltos, via: Via): Pedido {
-  return {
-    clase: 'lectura',
-    via,
-    articulos: r.articulos ?? [],
-    buscar: r.buscar,
-    seccion: r.seccion,
-    desde: r.desde ?? 0,
-    limite: r.limite,
-    limiteCaracteres: r.limite_caracteres ?? CARACTERES,
-    avisos: via.clase === 'ref' ? ignoradosConRef(r) : [],
-  }
-}
-
-// El esquema publicado es plano porque el SDK no sabe publicar una unión; la combinación se decide aquí,
-// antes de salir a la red, con el ejemplo que sí funciona pegado al motivo.
-function pedidoDe(r: Resueltos): Pedido {
-  if (r.tema !== undefined) return pedidoDeTema(r, r.tema)
-  const nombrado = porNombre(r)
-  if (nombrado && r.numero !== undefined) {
-    throw new ArgumentoInvalidoError(
-      `«${nombrado.nombre}» identifica la norma por su nombre y no lleva numero. Para un artículo usa articulos, ` +
-        'por ejemplo articulos=["191"].',
-    )
-  }
-  const codigo = nombrado ?? (r.tipo && r.numero ? codigoDe(r.tipo, r.numero, r.anio) : undefined)
-  const identificada = r.ref !== undefined || r.numero !== undefined || codigo !== undefined
-  if (r.palabras !== undefined && identificada) {
-    throw new ArgumentoInvalidoError(
-      '«palabras» busca en los portales; para buscar dentro de esta norma usa buscar. Quita lo que identifica ' +
-        `la norma para listar por palabras, ${FORMA_LISTA}.`,
-    )
-  }
-  const paraLeer = pedidosDeLectura(r)
-  if (!identificada && paraLeer.length) throw errorSinNormaIdentificada(paraLeer)
-  if (r.ref !== undefined) return lectura(r, { clase: 'ref', ref: r.ref })
-  if (codigo) return lectura(r, { clase: 'identidad', consulta: nombrado ? consultaDelCodigo(r, codigo) : consultaDe(r), codigo })
-  if (r.numero !== undefined) return lectura(r, { clase: 'identidad', consulta: consultaDe(r) })
-  if (!r.palabras && !r.institucion && !r.tipo) {
-    throw new ArgumentoInvalidoError(
-      `Indica qué norma leer o qué listar, ${FORMA_LECTURA}; para listar, ${FORMA_LISTA}.`,
-    )
-  }
-  return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
-}
-
-// La llamada simple: el parseo y la decisión, también para cada elemento del lote.
-function pedidoSimple(p: Parametros): Pedido {
-  return pedidoDe(schema.parse(p))
-}
-
-function loteDe(r: Resueltos): Lote<Pedido> {
-  const normas = r.normas ?? []
-  const elementos = normas.map((norma) => {
-    const conTope = {
-      ...norma,
-      limite: r.limite,
-      ...(r.limite_caracteres === undefined ? {} : { limite_caracteres: r.limite_caracteres }),
-    }
-    return elementoDe(etiquetaDe(norma), () => pedidoSimple(conTope))
-  })
-  return { clase: 'lote', elementos }
-}
-
-const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.filter((k) => p[k] !== undefined)
-
-export function validada(p: Parametros): Consulta {
-  comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  const r = schema.parse(p)
-  return r.normas === undefined ? pedidoDe(r) : loteDe(r)
-}
+export type Resueltos = z.infer<typeof schema>
