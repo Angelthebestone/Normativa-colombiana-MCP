@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/construir.ts",
-    "test": "npm run build && node --test test/salida.ts",
+    "test": "npm run build && node --test test/salida.ts test/nucleo.ts",
     "test:red": "npm run build && node --test test/red-portales.ts",
     "grabar": "npm run build && node scripts/grabar.ts",
     "medir": "npm run build && node scripts/medir.ts",
