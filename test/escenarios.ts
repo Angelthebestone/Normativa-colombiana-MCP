@@ -29,6 +29,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'mintrabajo-teletrabajo', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', palabras: 'teletrabajo' } },
   { nombre: 'mintrabajo-circular-listado', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', tipo: 'circular' } },
   { nombre: 'constitucional-tutela', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', limite: 5 } },
+  { nombre: 'constitucional-json-roto', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'esquemaroto', limite: 5 } },
+  { nombre: 'constitucional-nucleos', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'proceso zzz', limite: 5 } },
   { nombre: 'constitucional-pagina-2', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', pagina: 2, limite: 5 } },
   { nombre: 'c-337-11-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '337', anio: '2011', seccion: 'decision' } },
   { nombre: 't-099-24-buscar', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '099', anio: '2024', buscar: 'debido proceso' } },
