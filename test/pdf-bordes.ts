@@ -180,6 +180,8 @@ test('los filtros cortan la bomba de descompresión antes de agotar la memoria',
   fallaPdf(() => lzw(bombaLzw(TOPE_DESCOMPRIDO + 1), undefined, 1), /LZWDecode.*64 MB/)
   const pares = Math.ceil(TOPE_DESCOMPRIDO / 128) + 1
   fallaPdf(() => runLength(Buffer.alloc(pares * 2, 0x81)), /RunLengthDecode.*64 MB/)
+  // «z» expande 1:4, así que un flujo de 16 MB ya pasa del tope.
+  fallaPdf(() => ascii85(Buffer.alloc(TOPE_DESCOMPRIDO / 4 + 1, 0x7a)), /ASCII85Decode.*64 MB/)
   fallaPdf(
     () => decodificarCcitt(new Uint8Array(0), { k: -1, columnas: 8, filas: 100_000_000, negroEs1: false, alinearBytes: false }),
     /CCITTFaxDecode.*64 MB/,

@@ -55,6 +55,13 @@ export class SalidaAcotada {
     this.largo += bytes.length
   }
 
+  /** Para decodificadores que producen byte a byte: un `number[]` de 64 MB ya ocupa ~512 MB. */
+  escribirByte(byte: number): void {
+    this.reservar(1)
+    this.buffer[this.largo] = byte & 0xff
+    this.largo += 1
+  }
+
   escribirRepetido(byte: number, veces: number): void {
     if (veces <= 0) return
     this.reservar(veces)
