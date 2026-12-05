@@ -23,6 +23,7 @@ const FUERA_DEL_LOTE = [
   'articulos',
   'buscar',
   'seccion',
+  'historial_desde',
   'desde',
 ] as const
 
@@ -49,6 +50,7 @@ function pedidosDeLectura(r: Resueltos): string[] {
   return [
     r.buscar ? 'buscar' : '',
     r.seccion ? 'seccion' : '',
+    r.historial_desde === undefined ? '' : 'historial_desde',
     r.articulos?.length ? 'articulos' : '',
     (r.desde ?? 0) > 0 ? 'desde' : '',
     r.limite_caracteres ? 'limite_caracteres' : '',
@@ -110,6 +112,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
     articulos: r.articulos ?? [],
     buscar: r.buscar,
     seccion: r.seccion,
+    historialDesde: r.historial_desde,
     desde: r.desde ?? 0,
     limite: r.limite,
     limiteCaracteres: r.limite_caracteres ?? CARACTERES,
@@ -120,6 +123,13 @@ function lectura(r: Resueltos, via: Via): Pedido {
 // El esquema publicado es plano porque el SDK no sabe publicar una unión; la combinación se decide aquí,
 // antes de salir a la red, con el ejemplo que sí funciona pegado al motivo.
 function pedidoDe(r: Resueltos): Pedido {
+  if (r.historial_desde !== undefined && r.seccion !== 'historial') {
+    throw new ArgumentoInvalidoError(
+      '«historial_desde» filtra por año las reformas anotadas de una norma y solo se usa con seccion="historial". ' +
+        'Pide el historial de la norma, por ejemplo {tipo:"ley", numero:"909", anio:"2004", seccion:"historial", ' +
+        'historial_desde:2019}.',
+    )
+  }
   if (r.tema !== undefined) return pedidoDeTema(r, r.tema)
   const nombrado = porNombre(r)
   if (nombrado && r.numero !== undefined) {

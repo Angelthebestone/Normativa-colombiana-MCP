@@ -1,4 +1,4 @@
-type Cambio = {
+export type Cambio = {
   accion: string
   norma: string
   anio: string

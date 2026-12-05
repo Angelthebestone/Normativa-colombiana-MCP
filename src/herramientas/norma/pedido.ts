@@ -15,6 +15,7 @@ export type PedidoLectura = {
   readonly articulos: ReadonlyArray<string>
   readonly buscar?: string | undefined
   readonly seccion?: Seccion | undefined
+  readonly historialDesde?: number | undefined
   readonly desde: number
   readonly limite: number
   readonly limiteCaracteres: number

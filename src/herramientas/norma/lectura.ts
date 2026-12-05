@@ -67,6 +67,7 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     articulos: p.articulos,
     buscar: p.buscar,
     seccion: p.seccion,
+    historialDesde: p.historialDesde,
     desde: p.desde,
     limite: p.limiteCaracteres,
     ref: refATexto(destino.ref),

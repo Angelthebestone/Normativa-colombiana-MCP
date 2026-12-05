@@ -13,7 +13,8 @@ export const DESCRIPCION =
   'diciéndolo. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
   'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
   'enteros y en ese orden; buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
-  '"historial" (reformas anotadas, solo Gestor). desde avanza el troceo y la respuesta trae escrita la ' +
+  '"historial" (reformas anotadas, solo Gestor); con historial, historial_desde (año) deja solo las reformas ' +
+  'anotadas desde ese año. desde avanza el troceo y la respuesta trae escrita la ' +
   `llamada del trozo siguiente. normas pide varias normas en UNA llamada, hasta ${MAXIMO_POR_LOTE}, cada elemento con su ` +
   'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
   'igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y ' +
@@ -68,6 +69,16 @@ const IDENTIFICACION = {
     .enum(['considerandos', 'historial'])
     .optional()
     .describe('"considerandos" son los motivos; "historial", las reformas anotadas (solo normas del Gestor)'),
+  historial_desde: z.coerce
+    .number()
+    .int()
+    .min(1900)
+    .max(2200)
+    .optional()
+    .describe(
+      'Solo con seccion="historial": año desde el cual listar las reformas anotadas. Las notas sin año no se ' +
+        'pueden situar y se cuentan aparte. No es «desde», que avanza el troceo del texto',
+    ),
 } as const
 
 export const schema = estricto({
@@ -91,6 +102,7 @@ export const schema = estricto({
   articulos: IDENTIFICACION.articulos,
   buscar: IDENTIFICACION.buscar,
   seccion: IDENTIFICACION.seccion,
+  historial_desde: IDENTIFICACION.historial_desde,
   desde: z.coerce
     .number()
     .int()
