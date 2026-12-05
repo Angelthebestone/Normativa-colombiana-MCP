@@ -25,7 +25,11 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
 
   function persistir(): void {
     const vigentes = new Map<string, { hasta: number; causa: string }>()
-    for (const [host, b] of breakers) if (b.hasta !== null && b.hasta > Date.now()) vigentes.set(host, { hasta: b.hasta, causa: b.ultimo })
+    for (const [host, b] of breakers) {
+      // El fichero es el de fallos de conexión: una pausa de 60 s por 5xx no debe revivir como 300 s.
+      if (b.pausaMs !== SIN_CONEXION_MS) continue
+      if (b.hasta !== null && b.hasta > Date.now()) vigentes.set(host, { hasta: b.hasta, causa: b.ultimo })
+    }
     memoria.guardar(vigentes)
   }
 
