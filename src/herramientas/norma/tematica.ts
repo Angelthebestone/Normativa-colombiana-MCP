@@ -76,7 +76,7 @@ function encabezado(p: PedidoTema, t: Tematica, filtrado: Listado): string[] {
     `Se filtró en local por ${filtroTexto(p)}: quedan ` +
       `${plural(filtrado.normas.length, 'norma', 'normas')} y ${plural(filtrado.conceptos.length, 'concepto', 'conceptos')}.`,
   )
-  const sinIdentidad = [...filtrado.normas, ...filtrado.conceptos].filter((d) => identidad(d) === undefined).length
+  const sinIdentidad = [...t.normas, ...t.conceptos].filter((d) => identidad(d) === undefined).length
   if (sinIdentidad) {
     lineas.push(
       `El filtro deja fuera ${plural(sinIdentidad, 'documento que no declara', 'documentos que no declaran')} ` +
