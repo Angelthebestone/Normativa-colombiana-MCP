@@ -136,3 +136,22 @@ export function unicodeDeGlifo(nombre: string): string | undefined {
 export function esBlanco(unicode: string): boolean {
   return unicode === ' ' || unicode === '\u00a0' || unicode === '\t' || unicode === '\n' || unicode === '\r'
 }
+
+/**
+ * Cómo trata pdf.js cada carácter al armar el texto (su `getCharUnicodeCategory`,
+ * medido el 2026-12-04): `\s` es espacio, las marcas de formato (`\p{Cf}`, p. ej.
+ * el guion blando) se descartan y los diacríticos combinantes (`\p{Mn}`) no
+ * abren ni cierran línea aunque su glifo tenga métrica.
+ */
+export type CategoriaChar = {
+  readonly espacio: boolean
+  readonly marcaInvisible: boolean
+  readonly diacritico: boolean
+}
+
+const CATEGORIA = /^(\s)|(\p{Mn})|(\p{Cf})$/u
+
+export function categoriaDe(unicode: string): CategoriaChar {
+  const m = CATEGORIA.exec(unicode)
+  return { espacio: Boolean(m?.[1]), diacritico: Boolean(m?.[2]), marcaInvisible: Boolean(m?.[3]) }
+}

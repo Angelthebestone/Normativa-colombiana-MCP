@@ -9,7 +9,7 @@
  */
 import type { FuentePdf } from './fuente.ts'
 import { componer, type Matriz } from './matriz.ts'
-import { esBlanco } from './tablas.ts'
+import { categoriaDe } from './tablas.ts'
 
 export type ItemTexto = { readonly str: string; readonly hasEOL: boolean }
 
@@ -51,8 +51,18 @@ type EstadoItem = {
 // esto, «oficial» sale «oﬁcial» y no coincide con lo que veía el usuario.
 const COMPATIBILIDAD = /([ µ;ຳ -  Ωﬀ-ﬄﬆﬠ-זּטּ-לּמּנּסּףּפּצּ-ﮡﮤ-ﮩﮮ-ﮱﯓ-ﯜﯞ-ﯧﯪ-ﯸﯼﯽﰀ-ﱝﱤ-ﳱﳵ-ﴽﶈﷴﷺﷻﹱﹷﹹﹻﹽ]+)|(ﬅ+)/gu
 
+// Los caracteres de control que algunos generadores dejan al cerrar línea no son texto: pdf.js no
+// los emite y un 0x01 en medio de la norma solo rompe la búsqueda literal (medido el 2026-12-04 en
+// la Ley 2208 de 2022 del Mintrabajo).
+const esControl = (caracter: string): boolean => {
+  const codigo = caracter.codePointAt(0) ?? 0
+  // Los tres blancos que sí llevan el texto: tab, LF y CR.
+  return codigo < 0x20 ? codigo !== 0x09 && codigo !== 0x0a && codigo !== 0x0d : codigo === 0x7f
+}
+
 function normalizarUnicode(texto: string): string {
-  return texto.replace(COMPATIBILIDAD, (_todo, rango: string | undefined) => (rango ? rango.normalize('NFKC') : 'ſt'))
+  const limpio = [...texto].filter((caracter) => !esControl(caracter)).join("")
+  return limpio.replace(COMPATIBILIDAD, (_todo, rango: string | undefined) => (rango ? rango.normalize("NFKC") : "ſt"))
 }
 
 const FACTOR_ESPACIO_SEGUIMIENTO = 0.102
@@ -176,15 +186,17 @@ export class AcumuladorTexto {
     return true
   }
 
-  /** Compara la posición del glifo con la última y decide EOL, espacio o nada. */
-  private compararConUltima(ancho: number, e: EstadoTexto, ctm: Matriz): boolean {
-    const t = this.transformActual(e, ctm)
+  /**
+   * Posición del glifo y de la anterior en el eje de lectura: un texto girado compara sus
+   * coordenadas intercambiadas, como pdf.js, para que el salto de línea siga siendo vertical.
+   */
+  private posiciones(t: Matriz): { x: number; y: number; px: number; py: number } | null {
+    const previa = this.v.prevTransform
+    if (!previa) return null
     let x = t[4]
     let y = t[5]
-    if (!this.v.prevTransform) return true
-    let px = this.v.prevTransform[4]
-    let py = this.v.prevTransform[5]
-    if (px === x && py === y) return true
+    let px = previa[4]
+    let py = previa[5]
     let giro = -1
     if (t[0] && t[1] === 0 && t[2] === 0) giro = t[0] > 0 ? 0 : 180
     else if (t[1] && t[0] === 0 && t[3] === 0) giro = t[1] > 0 ? 90 : 270
@@ -200,6 +212,16 @@ export class AcumuladorTexto {
       ;[x, y] = [-y, -x]
       ;[px, py] = [-py, -px]
     }
+    return { x, y, px, py }
+  }
+
+  /** Compara la posición del glifo con la última y decide EOL, espacio o nada. */
+  private compararConUltima(e: EstadoTexto, ctm: Matriz): boolean {
+    const t = this.transformActual(e, ctm)
+    const p = this.posiciones(t)
+    if (!p) return true
+    if (p.px === p.x && p.py === p.y) return true
+    const { x, y, px, py } = p
     const s = (x - px) / this.v.escalaAvance
     const l = y - py
     const signo = Math.sign(this.v.ancho || this.v.totalAncho)
@@ -214,7 +236,12 @@ export class AcumuladorTexto {
       this.appendEOL()
       return true
     }
-    if (s <= signo * this.v.noEsEspacio) this.reiniciarUltimos()
+    // Un espacio ya dibujado no se borra porque la palabra siguiente empiece unas décimas de em
+    // antes o después: muchos generadores posicionan palabra a palabra con `Td` y su métrica no
+    // coincide con la de /Widths (medido el 2026-12-04 en el Decreto 0514 de 2025 del Mintrabajo:
+    // «facultadesconstitucionales», «estructuradopor»). Nunca se inventa un espacio: solo se respeta
+    // el que el PDF dibuja.
+    if (s <= signo * this.v.noEsEspacio && !this.debeAgregarEspacio()) this.reiniciarUltimos()
     if (s <= signo * this.v.minEspacioSeguimiento) {
       if (this.debeAgregarEspacio()) {
         this.reiniciarUltimos()
@@ -232,7 +259,6 @@ export class AcumuladorTexto {
       }
     }
     if (Math.abs(l) > this.v.alto * FACTOR_CORTE_LINEA) this.flush()
-    void ancho
     return true
   }
 
@@ -257,18 +283,30 @@ export class AcumuladorTexto {
         e.matrizTexto = avanzarMatriz(e.matrizTexto, p * e.escalaHorizontal, 0)
         return
       }
-      if (esBlanco(unicode)) {
+      const categoria = categoriaDe(unicode)
+      // pdf.js descarta las marcas de formato (guion blando, ZWSP) sin avanzar: no son texto.
+      if (categoria.marcaInvisible) return
+      if (categoria.espacio) {
         avance += p
         e.matrizTexto = avanzarMatriz(e.matrizTexto, avance * e.escalaHorizontal, 0)
         this.guardarUltimo(' ')
         return
       }
-      this.acumularGlifo(unicode, p, avance, e, ctm, nombreFuente)
+      this.acumularGlifo(unicode, categoria.diacritico ? 0 : p, avance, e, ctm, nombreFuente, categoria.diacritico)
     })
   }
 
-  private acumularGlifo(unicode: string, p: number, avance: number, e: EstadoTexto, ctm: Matriz, nombreFuente: string): void {
-    const aceptado = this.compararConUltima(p, e, ctm)
+  private acumularGlifo(
+    unicode: string,
+    p: number,
+    avance: number,
+    e: EstadoTexto,
+    ctm: Matriz,
+    nombreFuente: string,
+    diacritico = false,
+  ): void {
+    // Un diacrítico combinante pertenece al carácter anterior: no decide espacios ni saltos.
+    const aceptado = diacritico || this.compararConUltima(e, ctm)
     if (!aceptado) {
       e.matrizTexto = avanzarMatriz(e.matrizTexto, p * e.escalaHorizontal, 0)
       return
