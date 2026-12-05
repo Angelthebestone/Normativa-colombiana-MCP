@@ -9,7 +9,11 @@ export function asciiHex(datos: Uint8Array): Uint8Array {
   let alto = 0
   for (let i = 0; i < datos.length; i++) {
     const b = datos[i] ?? 0
-    if (b === 0x3e) return Uint8Array.from(salida)
+    if (b === 0x3e) {
+      // El nibble final antes de «>» también es un byte: se completa con 0 (§7.4.2).
+      if (nibbles % 2 === 1) salida.push(alto << 4)
+      return Uint8Array.from(salida)
+    }
     if (esBlanco(b)) continue
     if (!((b >= 0x30 && b <= 0x39) || (b >= 0x41 && b <= 0x46) || (b >= 0x61 && b <= 0x66))) {
       throw new PdfIlegibleError(`ASCIIHexDecode: «${String.fromCharCode(b)}» no es hexadecimal`)
@@ -45,7 +49,12 @@ export function ascii85(datos: Uint8Array): Uint8Array {
   for (let i = 0; i < datos.length; i++) {
     const b = datos[i] ?? 0
     if (esBlanco(b)) continue
-    if (b === 0x7e) return Uint8Array.from(salida) // «~>»
+    if (b === 0x7e) {
+      // «~>» cierra el flujo: el grupo parcial anterior codifica n−1 bytes y se
+      // pierde si se retorna sin vaciarlo (§7.4.3).
+      cerrar()
+      return Uint8Array.from(salida)
+    }
     if (b === 0x7a && grupo.length === 0) {
       salida.push(0, 0, 0, 0)
       continue
