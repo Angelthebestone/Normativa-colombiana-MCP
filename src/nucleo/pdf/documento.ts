@@ -29,7 +29,7 @@ const CABECERA = /%PDF-\d\.\d/
 export class DocumentoPdf {
   readonly bytes: Uint8Array
   private readonly xref: Xref
-  private readonly catalogo: PdfDiccionario
+  private readonly catalogo: PdfDiccionario | undefined
   private readonly cifrado: Cifrado | undefined
   private readonly cache = new Map<number, PdfObjeto>()
   private readonly enCurso = new Set<number>()
@@ -37,26 +37,35 @@ export class DocumentoPdf {
   private escaneado: Map<number, EntradaXref> | undefined
   private paginasCache: PaginaPdf[] | undefined
 
-  private constructor(bytes: Uint8Array, xref: Xref, trailer: PdfDiccionario, cifrado: Cifrado | undefined) {
+  /** `catalogo` va sin resolver en las instancias de sondeo: solo se usa `resolver` para leer /Encrypt. */
+  private constructor(bytes: Uint8Array, xref: Xref, cifrado: Cifrado | undefined, catalogo: PdfDiccionario | undefined) {
     this.bytes = bytes
     this.xref = xref
     this.cifrado = cifrado
-    const root = dictDe(this.resolver(campo(trailer, 'Root') ?? NULO))
-    if (!root) {
-      throw new PdfIlegibleError('el trailer no apunta a un catálogo (/Root): el PDF está incompleto')
-    }
-    this.catalogo = root
+    this.catalogo = catalogo
   }
 
   static cargar(bytes: Uint8Array): DocumentoPdf {
     const cabecera = Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.byteLength, 1024)).toString('latin1')
     if (!CABECERA.test(cabecera)) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
     const xref = leerXref(bytes)
-    // Sin cifrado se puede resolver /Encrypt con el documento normal; si lo hay,
-    // se descarta esta instancia (su caché guardó cadenas sin descifrar) y se abre otra.
-    const sinCifrar = new DocumentoPdf(bytes, xref, xref.trailer, undefined)
-    const cifrado = sinCifrar.cifradoDe(xref.trailer)
-    return cifrado ? new DocumentoPdf(bytes, xref, xref.trailer, cifrado) : sinCifrar
+    // Primero el cifrado y después /Root. El diccionario /Encrypt no va cifrado
+    // ni dentro de un /ObjStm (ISO 32000-1, §7.6.1 y §7.5.7), así que se lee sin
+    // clave; el catálogo sí puede estar en un /ObjStm cifrado (PDF 1.5+) y hay
+    // que descifrarlo antes de descomprimirlo, o FlateDecode recibe el cifrado.
+    const sonda = new DocumentoPdf(bytes, xref, undefined, undefined)
+    const cifrado = sonda.cifradoDe(xref.trailer)
+    const conClave = cifrado ? new DocumentoPdf(bytes, xref, cifrado, undefined) : sonda
+    return new DocumentoPdf(bytes, xref, cifrado, conClave.resolverCatalogo())
+  }
+
+  /** El catálogo, ya con la clave del documento: un /Root en /ObjStm lo necesita. */
+  private resolverCatalogo(): PdfDiccionario {
+    const root = dictDe(this.resolver(campo(this.xref.trailer, 'Root') ?? NULO))
+    if (!root) {
+      throw new PdfIlegibleError('el trailer no apunta a un catálogo (/Root): el PDF está incompleto')
+    }
+    return root
   }
 
   /** El /Encrypt no va cifrado; /ID[0] es la sal que comparten todos los objetos. */
@@ -74,7 +83,10 @@ export class DocumentoPdf {
   }
 
   paginas(): PaginaPdf[] {
-    if (!this.paginasCache) this.paginasCache = paginasDe(this, this.catalogo)
+    if (!this.paginasCache) {
+      if (!this.catalogo) throw new PdfIlegibleError('el catálogo no se resolvió al abrir el documento')
+      this.paginasCache = paginasDe(this, this.catalogo)
+    }
     return this.paginasCache
   }
 
@@ -253,6 +265,7 @@ export class DocumentoPdf {
   }
 
   get catalog(): PdfDiccionario {
+    if (!this.catalogo) throw new PdfIlegibleError('el catálogo no se resolvió al abrir el documento')
     return this.catalogo
   }
 }
