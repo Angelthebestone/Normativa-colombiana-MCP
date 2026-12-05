@@ -1,0 +1,157 @@
+Lectura de una providencia.
+Se ignoró seccion="decision": buscar recorre la providencia entera y cada bloque va rotulado con su parte.
+
+Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales
+Sentencia del 2022-04-28, expediente 21-266213
+Fuente: relatoría de la SIC
+Visor: https://relatoria.sic.gov.co/visor-relatorias/QkS5IYIBRbWQiLjBLMIU/relatoria
+Estructura: encabezado de la providencia (corporación, partes y proceso) (675 car.) · antecedentes (4324 car.) · consideraciones de la mayoría (24259 car.) · decisión (3540 car.)
+
+12 de los 19 bloques contienen "garantía".
+
+ATENCIÓN: los bloques salen de 3 partes de la providencia (antecedentes; consideraciones de la mayoría; decisión). Cada uno va bajo el rótulo de la suya: solo las consideraciones de la mayoría son doctrina de la Sala.
+Bloques 0 a 4 de 12; Párrafo 2 (parte 1 de 3) a Párrafo 3 (parte 6 de 13): 9822 caracteres; quedan 13778.
+Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", desde=5.
+
+--- antecedentes ---
+
+ANTECEDENTES
+1.
+De la demanda
+1.1.
+Hechos
+1.1.1. A dujo la parte demandante que "adquirió un televisor marca LG de 65\" ref 65ub980t, en el año
+2015, por un precio aproximado de $6.500.000"
+1.1.2. Según lo indicado por la parte actora, las inconformidades presentadas con el producto radican
+en que: "el vendedor no garantiza la disponibilidad de repuestos para la reparación de equipos que
+venden. Esto es, que, debido al uso, el Tv comprado marca LG, sufrió un desperfecto, y que, a pesar de
+buscar reparación en centros técnicos autorizados por la pasiva, pues, su garantía estaba vencida, el
+fabricante no garantizó la existencia de repuestos disponibles".
+1.1.3. Asimismo, señaló que el 11 de junio de 2021, la parte actora elevó reclamación directa y de forma
+ESCRITA ante el demandado requiriendo la efectividad de la garantía.
+1.1.4. Frente a la anterior solicitud, la parte demandada dio contestación a dicha reclamación el 11 de
+JUNIO de 20201, manifestando que se había enviado la solicitud a Ingeniería con el fin de verificar la
+disponibilidad de piezas.
+1.2. Pretensiones
+En consecuencia, la parte demandante solicitó como pretensiones de la demanda, que se declare que el
+demandado vulneró los derechos del consumidor y, en consecuencia, se repare el bien, 0 en su defecto
+se cuente con disponibilidad de repuestos que garanticen la posibilidad de realizar las reparaciones
+que permitan el funcionamiento del producto y en caso de no conseguir los repuestos, se reemplace el
+equipo por uno de similares características.
+2.
+De la defensa
+Dentro de la oportunidad procesal pertinente, el extremo demandado mediante memorial radicado bajo
+consecutivo Nro.21-266213-7 del expediente, dio contestación a la demanda señalando como
+AJ 01-F23 (2019-12-19)
+excepciones de merito las siguientes: 1. RECLAMACION EXTEMPORANEA, POR FUERA DEL
+TÉRMINO ANUNCIADO, VENCIMIENTO DE LA GARANTÍA, EL TÉRMNINO DE LA
+GARANTÍA SERÁ ANUNCIADO POR EL PRODUCTOR o IMPORTADOR, EL TÉRMINO DE
+
+GARANTÍA EMPEZARÁ A CORRER A PARTIR DE LA ENTREGA DEL PRODUCTO AL
+CONSUMIDOR, PRESCRIPCIÓN DEL SUMINISTRO DE REPUESTOS FUERA DEL PERIODO
+DE GARANTÍA LEGALMENTE ANUNCIADO.
+A demás, la pasiva solicitó a la Superintendencia de Industria y Comercio no se accediera a las
+pretensiones de la parte demandante en atención a que el TELEVISOR marca LG, modelo
+65UB980T.DA AWCWLJR, serial 409RMBW8C949 se encuentra fuera del periodo de garantía
+legalmente anunciado desde el mes de junio de 2016 y de conformidad con el certificado de garantía
+entregado al demandante de forma concomitante con el producto, en el mes de junio de 2017 le prescribió
+el suministro de repuestos.
+3.
+De la actuación procesal
+El día 28 de julio de 2021, mediante Auto Nro. 88691 de 2021, esta Dependencia admitió la demanda
+de mínima cuantía interpuesta por la parte demandante, en ejercicio de las facultades Jurisdiccionales
+atribuidas por la Ley 1480 de 2011, providencia que fue notificada debidamente al extremo demandado
+como consta en los consecutivos 21-266213-5 y 6 del expediente, de conformidad con lo establecido en
+el artículo 58, numeral 7 de la Ley 1480 de 2011, que reza:
+"Las comunicaciones y notificaciones que deba hacer la Superintendencia de Industria y Comercio
+podrán realizarse por un medio eficaz que deje constancia del acto de notificación, ya sea de manera
+verbal, telefónica o por escrito, dirigidas al lugar donde se expendió el producto o se celebró el
+contrato, o a la que aparezca en las etiquetas del producto o en las páginas web del expendedor V el
+productor, o a las que obren en los certificados de existencia y representación legal (..)"
+4.
+De las pruebas
+4.1
+Pruebas allegadas por la parte demandante
+La parte demandante aportó y solicitó que se tuvieran como pruebas los documentos obrantes bajo
+consecutivo Nro. 21-266213-0 y 2 del expediente.
+A estos se les concederá el valor probatorio que corresponda bajo las previsiones de los artículos 244,
+
+--- consideraciones de la mayoría ---
+
+es, que la parte demandante adquirió un TELEVISOR marca LG, modelo 65UB980T.DA. AWCWLJR,
+serial 409RMB 8C949.
+La anterior circunstancia da cuenta de la satisfacción del presupuesto de la legitimación por activa de la
+parte demandante, quien es la adquirente del bien objeto de reclamo judicial, como también, de la parte
+pasiva, quien fue el comercializador del producto referido.
+De igual forma, el Despacho estima satisfecho el requisito de reclamación directa hecho por el
+demandante, el cual se anexó al escrito de la demanda, como consta en el consecutivo Nro. 21-266213-
+0 del expediente.
+Así entonces, una vez acreditada la relación de consumo entre las partes, se procederá a estudiar lo
+atinente a la efectiva infracción por la parte demandada a los derechos del consumidor.
+2.
+De la infracción por la parte demandada a los derechos del consumidor
+Con el fin de analizar lo atinente a la infracción a los derechos del accionante en su calidad de
+consumidor, se procederá a estudiar las inconformidades planteadas en la demanda, en relación con
+la
+efectividad de la garantía.
+Efectividad de la garantía y ocurrencia del defecto en el caso concreto.
+En primer lugar, debe mencionarse que el Artículo 7 de la Ley 1480 de 2011, señala que en materia de
+garantía legal es un deber a cargo de todo productory/o proveedor "responder por la calidad, idoneidad,
+seguridad y buen estado V funcionamiento de los productos.'
+Por lo cual, en el marco de la obligación de garantía, los consumidores tienen derecho a obtener
+la
+reparación totalmente gratuita del bien cuando se presente una falla y, en caso de repetirse, podrá obtener
+a su elección una nueva reparación, la devolución total o parcial del precio pagado 0 el cambio del bien
+por otro de la misma especie, similares características o especificaciones técnicas².
+Asimismo, el Art. 11 del Estatuto del consumidor, expone que corresponde a la garantía legal la
+
+obligación de contar con la disponibilidad de repuestos, partes, insumos, y mano de obra capacitada, aún
+después de vencida la garantía, por el término establecido por la autoridad competente, y a falta de este,
+el anunciado por el productor. En caso de que no se haya anunciado el término de disponibilidad de
+repuestos, partes, insumos y mano de obra capacitada, sin perjuicio de las sanciones correspondientes
+por información insuficiente, será el de las condiciones ordinarias y habituales del mercado para
+productos similares. Los costos a los que se refiere este numeral serán asumidos por el consumidor, sin
+perjuicio de lo señalado en el numeral 1 del presente artículo.
+Incluso, dispone el artículo 10 de la Ley 1480 de 2011 que ..para establecer la responsabilidad por
+incumplimiento a las condiciones de idoneidad y calidad, bastará con demostrar el defecto del producto,
+sin perjuicio de las causales de exoneración de responsabilidad
+Frente al caso particular, este Despacho procederá a analizar el término de la garantía del producto objeto
+de litigio y el término de la garantía de disponibilidad de repuestos, partes e insumos y mano de obra del
+producto objeto de litigio, de la siguiente manera:
+I.
+Del término de la garantía DEL PRODUCTO OBJETO DE LITIGIO
+El Estatuto del consumidor define la garantía en su artículo 5, numeral 5, como toda Obligación
+temporal, solidaria a cargo del productory el proveedor, de responder por el buen estado del producto y
+la conformidad de este con las condiciones de idoneidad, calidad y seguridad legalmente exigibles o las
+ofrecidas. La garantía legal no tendrá contraprestación adicional al precio del producto.
+Y es que siendo la garantía una obligación de carácter temporal, esto es, que no es indefinida en el
+tiempo, corresponderá a la autoridad jurisdiccional verificar que para el caso concreto, la efectividad de
+la garantía se haya requerido durante su vigencia, pues, la consecuencia de no haber agotado el requisito
+
+sujetándose a las condiciones de temporalidad previstas para el negocio en cuestión, derivará
+inevitablemente en la inexistencia de obligaciones en cabeza del productor o proveedor respecto de los
+defectos de calidad alegados.
+Por lo anteriory frente al término de garantía legal, el artículo 8° del Estatuto del Consumidor (Ley 1480
+de 2011) dispone:
+"
+El término de la garantía legal será el dispuesto por la ley 0 por la autoridad competente. A
+falta de disposición de obligatorio cumplimiento, será el anunciado por el productor y/o
+proveedor. El término de la garantía legal empezará a correr a partir de la entrega del producto
+al consumidor. De no indicarse el término de garantía, el término será de un año para productos
+nuevos. Tratándose de productos perecederos, el término de la garantía legal será el de la fecha
+de vencimiento 0 expiración. Los productos usados en los que haya expirado el término de la
+garantía legal podrán ser vendidos sin garantía, circunstancia que debe ser informada y
+aceptada por escrito claramente por el consumidor. En caso contrario se entenderá que el
+producto tiene garantía de tres (3) meses.
+"
+De este modo, queda claro que el término de la garantía legal será el dispuesto por la ley o por la
+autoridad de aplicación competente y a falta de éste, será el anunciado por el productor 0 proveedor; de
+igual forma, el conteo de dicho término inicia con la entrega del producto al consumidor por parte del
+proveedor o productor del bien.
+Para lo cual, del examen holístico de lo señalado por las partes y de la revisión de los elementos de
+convicción obrantes dentro del plenario bajo consecutivo Nro. 21-266213-0,2 y 7 del expediente, se
+advierte que los defectos surgidos en el producto objeto de litigio adquirido por el accionante fueron
+reclamados ante la accionada, una vez vencido el término de la garantía del bien, pues, se tiene que el
+término de garantía es de 12 meses contados a partir de la entrega del producto, por ende, si el bien
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
