@@ -67,9 +67,17 @@ export const AVISO_DEL_DATO: ReadonlyArray<RegExp> = [
 // cerrado. Medido el 2026-12-05: MinEnergía renombró el PDF de la 40654 al
 // reexportar la ficha, y el de la 83265 pasó de `_18000.pdf` a `_80457.pdf` entre
 // dos peticiones del mismo día, así que sus datos vivos no se comparan byte a byte.
+// Los normogramas de la DIAN, la CREG y la Supersalud añaden a la ficha el resumen de notas de vigencia, que crece
+// cada vez que se publica una modificación (medido el 2026-12-06: el Decreto 1165/2019 ya lista el 218 de 2026).
 export const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set([
   'minenergia-leer-40654',
   'minenergia-leer-83265-escaneo',
+  'dian-decreto-1165-2019',
+  'dian-resolucion-46-2019',
+  'dian-decreto-1165-notas',
+  'supersalud-leer-con-notas',
+  'creg-174-leer',
+  'creg-174-buscar-en-texto',
 ])
 
 // Un valor crudo de JavaScript en la salida delata un campo que se perdió: no es un dato del portal y se

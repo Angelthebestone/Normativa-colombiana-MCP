@@ -164,4 +164,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comparar-articulo-inexistente', herramienta: 'norma', argumentos: { comparar: true, normas: [{ tipo: 'ley', numero: '909', anio: '2004', articulos: ['5'] }, { tipo: 'ley', numero: '909', anio: '2004', articulos: ['9999'] }] } },
   { nombre: 'error-comparar-sin-normas', herramienta: 'norma', argumentos: { comparar: true } },
   { nombre: 'supersalud-anio-ignorado', herramienta: 'norma', argumentos: { institucion: 'supersalud', palabras: 'salud', anio: '2022', limite: 10 } },
+  { nombre: 'dian-decreto-1165-notas', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1165', anio: '2019', institucion: 'dian', articulos: ['2'] } },
+  { nombre: 'supersalud-leer-con-notas', herramienta: 'norma', argumentos: { ref: 'sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm', limite_caracteres: 3000 } },
 ]
