@@ -1,7 +1,7 @@
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { filtrarPorTipo, normalizarNumero, normalizarTipo } from '../../../nucleo/norma/identidad.ts'
-import { mensajeAnioInvalido } from '../../../nucleo/fecha.ts'
+import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { regulador, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
 import { enPaginaServida, fusionar, porAnio, porAnioDesc, porTexto, recorteDe, todosLosCampos } from '../listado.ts'
@@ -64,12 +64,6 @@ function seccionesDe(tipo: string | undefined): ReadonlyArray<Seccion> {
   if (t.startsWith('resolucion')) return ['resoluciones']
   if (t.startsWith('circular')) return ['circulares']
   throw new ArgumentoInvalidoError(`MinCIT no publica el tipo "${tipo}" en esta fuente. Usa uno de: ${TIPOS.join(', ')}.`)
-}
-
-function anioDe(opts: OpcionesSectorial): string {
-  const anio = opts.anio?.trim() ?? ''
-  if (anio && !/^\d{4}$/.test(anio)) throw new ArgumentoInvalidoError(mensajeAnioInvalido(anio))
-  return anio
 }
 
 function elegir(indice: Indice, anio: string): Eleccion {
@@ -135,7 +129,7 @@ async function pedirPagina(url: string): Promise<string> {
 }
 
 async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
-  const anio = anioDe(opts)
+  const anio = exigirAnio(opts.anio)
   const secciones = seccionesDe(opts.tipo)
   const indices = await Promise.all(
     secciones.map(async (seccion) => {

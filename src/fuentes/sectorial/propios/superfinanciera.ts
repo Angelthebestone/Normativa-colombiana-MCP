@@ -3,7 +3,7 @@ import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
-import { anioBogota, mensajeAnioInvalido } from '../../../nucleo/fecha.ts'
+import { anioBogota, exigirAnio } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 import { enPaginas, recorteDe } from '../listado.ts'
 
@@ -90,8 +90,7 @@ export default regulador({
     'aparecen en este listado. Los documentos son PDF sin texto extraíble aquí. La "fecha" que da el portal por ' +
     'fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia.',
   async buscar(opts: OpcionesSectorial) {
-    const anio = opts.anio?.trim() || String(anioBogota())
-    if (!/^\d{4}$/.test(anio)) throw new Error(mensajeAnioInvalido(anio))
+    const anio = exigirAnio(opts.anio) || String(anioBogota())
 
     const mapa = await indiceFinanciera()
     const urls = mapa.get(anio)

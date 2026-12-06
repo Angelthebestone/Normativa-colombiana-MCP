@@ -1,3 +1,4 @@
+import { exigirAnio } from '../../../nucleo/fecha.ts'
 import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
@@ -48,13 +49,7 @@ const idDeTipo = (tipo: string): string => {
   return hallado.id
 }
 
-const anioDe = (opciones: OpcionesSectorial): string => {
-  const anio = opciones.anio?.trim() ?? ''
-  if (anio && !/^\d{4}$/.test(anio)) {
-    throw new ArgumentoInvalidoError(`Año inválido: "${opciones.anio}". Usa cuatro dígitos, p.ej. "2024".`)
-  }
-  return anio
-}
+const anioDe = (opciones: OpcionesSectorial): string => exigirAnio(opciones.anio)
 
 // Con palabras, `avanzado` mezcla tipos (devuelve OR con el id_tiponorma); el tipo se filtra en local.
 const usaAvanzado = (texto: string, tipo: string): boolean => Boolean(tipo) && !texto

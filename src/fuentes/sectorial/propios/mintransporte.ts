@@ -1,3 +1,4 @@
+import { exigirAnio } from '../../../nucleo/fecha.ts'
 // Medido el 2026-10-14: tabla de actos desde 2025; catálogo antiguo para 2008-2024.
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { tipoCompatible } from '../../../nucleo/norma/identidad.ts'
@@ -68,8 +69,7 @@ async function buscarTabla(opts: OpcionesSectorial, anio: string, pedirFn: typeo
 }
 
 export async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
-  const anio = opts.anio?.trim() ?? ''
-  if (anio && !/^\d{4}$/.test(anio)) throw new Error(`anio debe tener cuatro dígitos (AAAA); llegó «${anio}».`)
+  const anio = exigirAnio(opts.anio)
   if (anio && Number(anio) < ANIO_TABLA) return buscarAntiguo(opts, Number(anio), pedir)
   return buscarTabla(opts, anio, pedir)
 }

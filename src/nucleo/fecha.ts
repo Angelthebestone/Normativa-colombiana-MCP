@@ -1,3 +1,4 @@
+import { ArgumentoInvalidoError } from './parse/errores.ts'
 // Día en America/Bogota: toISOString() pasa al día siguiente a las 19:00.
 import { sinTildes } from './parse/texto.ts'
 
@@ -37,6 +38,13 @@ const MESES: Record<string, number> = {
 export const mesDe = (nombre: string): number | undefined => MESES[sinTildes(nombre).trim().toLowerCase()]
 
 export const esAnio = (valor: string): boolean => /^\d{4}$/.test(valor)
+
+/** El año pedido, sin espacios, o "" si no se pidió; un año mal escrito es un argumento inválido y aborta la cascada. */
+export function exigirAnio(valor: string | undefined): string {
+  const anio = valor?.trim() ?? ''
+  if (anio && !esAnio(anio)) throw new ArgumentoInvalidoError(mensajeAnioInvalido(anio))
+  return anio
+}
 
 /** El mismo rechazo para todo año mal escrito: el llamante decide con qué clase de error lo lanza. */
 export const mensajeAnioInvalido = (valor: string): string =>

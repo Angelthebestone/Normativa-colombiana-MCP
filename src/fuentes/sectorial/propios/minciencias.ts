@@ -1,5 +1,5 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { mensajeAnioInvalido, primerAnio } from '../../../nucleo/fecha.ts'
+import { exigirAnio, primerAnio } from '../../../nucleo/fecha.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { pedirJson } from '../../../nucleo/http/index.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -86,10 +86,8 @@ const textoPlano = (s: string): string =>
   )
 
 function anioDe(opts: OpcionesSectorial): number | undefined {
-  const anio = opts.anio?.trim()
-  if (!anio) return undefined
-  if (!/^\d{4}$/.test(anio)) throw new Error(mensajeAnioInvalido(anio))
-  return Number(anio)
+  const anio = exigirAnio(opts.anio)
+  return anio ? Number(anio) : undefined
 }
 
 async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {

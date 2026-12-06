@@ -6,6 +6,8 @@ export function fechaPortal(s: string): string | null {
   const dia = Number(iso ? iso[3] : dmy![1])
   const mes = Number(iso ? iso[2] : dmy![2])
   const anio = Number(iso ? iso[1] : dmy![3])
-  if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || anio < 1900 || anio > 2200) return null
+  if (mes < 1 || mes > 12 || anio < 1900 || anio > 2200) return null
+  // Día 0 de marzo es el último de febrero: un día que el mes no tiene se rechaza.
+  if (dia < 1 || dia > new Date(Date.UTC(anio, mes, 0)).getUTCDate()) return null
   return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`
 }

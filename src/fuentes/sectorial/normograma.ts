@@ -1,5 +1,5 @@
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { esAnio, mensajeAnioInvalido } from '../../nucleo/fecha.ts'
+import { exigirAnio } from '../../nucleo/fecha.ts'
 import { listaJson } from '../../nucleo/parse/json.ts'
 import { filtrarPorTipo } from '../../nucleo/norma/identidad.ts'
 import { limpiarTermino, sinTildes } from '../../nucleo/parse/texto.ts'
@@ -53,7 +53,7 @@ function construirConsulta(texto: string | undefined, anio: string | undefined, 
   const t = texto ? sinTildes(limpiarTermino(texto)).trim() : ''
   if (t) partes.push(t)
   if (anio) {
-    if (!esAnio(anio)) throw new Error(mensajeAnioInvalido(anio))
+    exigirAnio(anio)
     if (soportaAnio) partes.push(`(year contains (${anio}~~${anio}))`)
   }
   return partes.join(' AND ')
