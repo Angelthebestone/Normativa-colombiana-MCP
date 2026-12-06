@@ -54,7 +54,7 @@ function cabecera(p: PedidoAnla, entradas: ReadonlyArray<EntradaEureka>, filtrad
 export async function escribirTemaAnla(p: PedidoAnla): Promise<Respuesta> {
   const pagina = await paginaEureka(p.clave, p.desde)
   const entradas = pagina.entradas
-  const filtradas = entradas.filter((e) => pasaElFiltro(e, p))
+  const filtradas = entradas.filter((e) => pasaElFiltro({ titulo: e.cita }, p))
   const lineas = cabecera(p, entradas, filtradas)
   if (!filtradas.length) {
     lineas.push(
