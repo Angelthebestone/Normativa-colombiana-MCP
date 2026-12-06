@@ -1,6 +1,6 @@
 import { limpiarTermino, sinTildes } from './texto.ts'
 
-const STOPWORDS_ES: ReadonlySet<string> = new Set([
+const PALABRAS_VACIAS = [
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
   'al', 'del',
   'a', 'ante', 'bajo', 'con', 'contra', 'de', 'desde', 'durante', 'en', 'entre',
@@ -15,7 +15,10 @@ const STOPWORDS_ES: ReadonlySet<string> = new Set([
   'no', 'si', 'ya', 'mas', 'menos', 'muy', 'también', 'solo', 'aun', 'así',
   'es', 'son', 'fue', 'era', 'ser', 'será', 'estar', 'está', 'están', 'han', 'ha', 'he', 'haber',
   'había', 'habrá', 'hay', 'hubo',
-])
+]
+
+// Se consulta sin tildes: el conjunto se guarda sin ellas para que «según» y «también» también casen.
+const STOPWORDS_ES: ReadonlySet<string> = new Set(PALABRAS_VACIAS.map(sinTildes))
 
 const esStopword = (t: string): boolean => STOPWORDS_ES.has(sinTildes(t).toLowerCase())
 
