@@ -1,16 +1,11 @@
 /**
- * La forma de una salida, para la capa de portales vivos: lo que se extrae de un texto para poder
- * compararlo sin mirar los datos que el portal cambia al publicar. La comparación vive en `./comparacion.ts`.
- *
- * Ejemplo (el esperado real está en `test/esperado/teletrabajo.txt`):
- *
- * ```ts
- * formaDe('Lista de normas.\nFuente: Gestor\n\n- Ley 909 de 2004\n  ref: gestor:14861\n  https://x/1')
- * // { primera: 'Lista de normas.',
- * //   lineas: ['Fuente: <texto>'],
- * //   resultados: [['-', '  ref: <ref>', '  <url>']],
- * //   titulos: ['- Ley 909 de 2004'] }
- * ```
+ * La forma de una salida: lo que queda de un texto sin los datos que el portal cambia al publicar.
+ * Ejemplo: `formaDe('Lista de normas.
+Fuente: Gestor
+
+- Ley 909 de 2004
+  ref: gestor:14861
+  https://x/1')`.
  */
 
 export type Forma = {

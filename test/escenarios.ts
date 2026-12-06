@@ -1,9 +1,6 @@
 /**
- * Las llamadas que fijan el contrato del servidor. Corren en orden en UN proceso:
- * las que leen una norma ya leída prueban que se sirve de la caché.
- *
- * `creg-174-leer` va primero porque es la primera llamada que consulta SUIN: el disyuntor abre con su
- * fallo y las siguientes lo declaran degradado, igual que en la suite anterior hacía `creg-174-buscar`.
+ * Las llamadas que fijan el contrato del servidor. Corren en orden en UN proceso: `creg-174-leer` va
+ * primero porque es la primera que consulta SUIN y su fallo abre el disyuntor.
  */
 // `soloGrabacion`: el escenario reproduce un portal averiado con una respuesta grabada a mano
 // (JSON sin `data.hits`, página de mantenimiento con 200). Contra el portal sano no puede

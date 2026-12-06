@@ -1,16 +1,7 @@
 /**
- * La comparación de una salida viva con la esperada, para `test/red-portales.ts`.
- *
- * `npm test` compara byte a byte contra `test/esperado/` porque corre sobre grabaciones; `npm run test:red`
- * no puede: el portal publica datos nuevos sin que su estructura cambie. Medido el 2026-12-05: el Consejo de
- * Estado pasó de 870 a 871 páginas de «nulidad electoral» y MinEnergía renombró el PDF de la ficha 40654 al
- * reexportarla. Con la comparación byte a byte esas dos noticias rompían la prueba y el fallo de verdad —un
- * portal que cambia de forma— se perdía entre el ruido.
- *
- * Se compara la forma que arma `formaDe` (`./forma.ts`): la primera línea, las líneas que construye el
- * servidor y los campos de cada resultado. El texto corrido no entra: un PDF reexportado refluye sin que el
- * portal cambie lo que publica. Un documento de texto fijo —una ley de 2004, una sentencia vieja, un error de
- * argumentos— se sigue comparando byte a byte.
+ * Compara una salida viva con la esperada. Un documento de texto fijo (una ley, una sentencia vieja, un
+ * error de argumentos) byte a byte; el resto por la forma de `formaDe`, porque el portal publica datos
+ * nuevos sin cambiar de estructura (medido el 2026-12-05: el Consejo de Estado pasó de 870 a 871 páginas).
  */
 import assert from 'node:assert/strict'
 import {
