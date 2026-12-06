@@ -3,7 +3,6 @@ import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, recorteDe } from '../listado.ts'
 
-// --- ANM (Drupal, una vista por tipo) ---------------------------------------
 
 const ANM = 'https://www.anm.gov.co'
 

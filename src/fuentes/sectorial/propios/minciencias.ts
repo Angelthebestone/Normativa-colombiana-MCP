@@ -34,8 +34,7 @@ function documentoDe(x: unknown): Documento | null {
   }
   const fuente = x['_source']
   const url = textoOpcional(fuente, 'url')
-  // Medido el 2026-12-04: hay filas sin url y filas con documentacion vacía; ninguna es un cambio de plantilla.
-  // Las que no traen url https no se pueden leer ni enlazar y se omiten (se informa en la nota).
+  // Medido el 2026-12-04: hay filas sin url o con documentación vacía; las que no traen url https se omiten.
   if (!url.startsWith('https://')) return null
   const documentacion = textoOpcional(fuente, 'documentacion')
   const anioCrudo = textoOpcional(fuente, 'anio')

@@ -172,8 +172,7 @@ export const ANLA = fuente({
   },
 })
 
-// Eureka agrupa la normativa de licenciamiento ambiental por tema; `leyes` es su cajón general.
-// El tema que pide el usuario es una de esas claves, y es la ÚNICA clasificación temática del registro.
+// Eureka agrupa la normativa de licenciamiento por tema; `leyes` es su cajón general y la única clasificación temática.
 export type { SeccionAnla }
 
 export const TEMAS_ANLA: ReadonlyArray<SeccionAnla> = Object.keys(anla.SECCIONES) as SeccionAnla[]

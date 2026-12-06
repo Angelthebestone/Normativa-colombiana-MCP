@@ -2,8 +2,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { enlaceVisor } from './enlace.ts'
 import { objetoDe, textoDe, textoOpcional } from './lectura.ts'
 
-// Medido el 2026-12-04: 1.820 documentos, todos con uno de estos cuatro procesos. Cada literal tiene
-// nombre propio porque quien pide `tipo_proceso` por su clave corta los necesita sueltos.
+// Medido el 2026-12-04: 1.820 documentos, todos con uno de estos cuatro procesos; cada literal se usa suelto por su clave.
 export const PROCESO_CONSUMIDOR = 'Acción de protección al consumidor'
 export const PROCESO_COMPETENCIA_DESLEAL = 'Proceso por competencia desleal'
 export const PROCESO_PROPIEDAD_INDUSTRIAL = 'Proceso por infracción de derechos de propiedad industrial'

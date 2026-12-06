@@ -4,10 +4,7 @@ import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { BUSCADOR, aProvidencia, pedirJson } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
-// El backend rompe «flexible» con varias palabras; reintenta por palabras de menor a mayor frecuencia.
-// Una palabra fuera de la tabla se intenta primero (0): lo medido son palabras muy frecuentes (la menor, 495)
-// y la más selectiva es la que puede devolver algo. Sin este respaldo el comparador restaba undefined y
-// devolvía NaN, así que el orden quedaba en el de entrada.
+// El backend rompe «flexible» con varias palabras; se reintenta de menor a mayor frecuencia y una palabra desconocida va primero.
 const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
 
 function nucleosDelTermino(termino: string): string[] {
@@ -102,8 +99,7 @@ export async function buscar(opts: {
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const pagina = Math.max(Math.trunc(opts.pagina ?? 1), 1)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-  // La API no filtra por tipo, así que se pide de más y se recorta localmente. Al paginar, el bloque es fijo:
-  // mezclar tamaños cambia el orden y pierde documentos entre páginas.
+    // La API no filtra por tipo: se pide de más y se recorta local; al paginar, el bloque es fijo o se pierden documentos.
   const maxprov = pagina > 1 ? BLOQUE : quiere ? Math.min(limite * 10, 100) : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov, pagina)

@@ -4,8 +4,7 @@ import type { TipoProceso, TipoProvidencia } from './providencia.ts'
 export const LIMITE_POR_DEFECTO = 10
 // Tope de 20: el listado no pide el texto completo y una página mayor no aporta al agente.
 export const TOPE_LIMITE = 20
-// Medido el 2026-12-04: from=10000&size=20 responde 400 («must be less than or equal to: [10000]»)
-// y from=9980&size=20 responde 200; es el max_result_window por defecto de Elasticsearch.
+// Medido el 2026-12-04: from=10000&size=20 responde 400 y from=9980 responde 200 (max_result_window de Elasticsearch).
 const VENTANA_MAXIMA = 10_000
 export const ANIO_MINIMO = 1900
 export const ANIO_MAXIMO = 2100
@@ -86,10 +85,10 @@ function filtrosElastic(filtros: FiltrosSic): Record<string, unknown>[] {
 }
 
 /**
- * Arma la consulta de Elasticsearch que usa la relatoría de la SIC, sin hacer red.
+ * Arma la consulta de Elasticsearch de la relatoría, sin red.
  *
  * ```ts
- * const consulta = construirConsulta({ texto: 'garantía', tipoProceso: 'Acción de protección al consumidor', limite: 3 })
+ * const consulta = construirConsulta({ texto: 'garantía', limite: 3 })
  * ```
  */
 export function construirConsulta(filtros: FiltrosSic): Record<string, unknown> {

@@ -7,7 +7,6 @@ import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, porTexto } from '../listado.ts'
 
-// --- Parques Nacionales (WPBakery) ------------------------------------------
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const URL_NORMATIVAS = `${PARQUES}/normativas/`

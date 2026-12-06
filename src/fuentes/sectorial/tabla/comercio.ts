@@ -6,7 +6,6 @@ import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, recorteDe, type Pagina } from '../listado.ts'
 
-// --- SIC (Drupal, tarjetas con filtros por GET) -----------------------------
 
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 const TAMANO_PAGINA_SIC = 20
@@ -101,7 +100,6 @@ export const sic = deListado({
   },
 })
 
-// --- Supersociedades (Liferay, buscador por categoría) ----------------------
 
 const SOCIEDADES = 'https://www.supersociedades.gov.co/web/nuestra-entidad/normativa'
 const CATEGORIA_RESOLUCIONES = '1256464'

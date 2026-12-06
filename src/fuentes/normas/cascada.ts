@@ -29,9 +29,7 @@ function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
 function pasos(c: ConsultaNorma): FuenteNorma[] {
   const propia = c.institucion ? POR_INSTITUCION.get(c.institucion) : undefined
   if (!propia) return [...GENERALES]
-  // Un listado (sin palabras ni número) es lo que publica la institución: manda su normograma.
-  // Medido el 2026-12-04: el Gestor tiene al Ministerio de Trabajo en dos entidades y su circular
-  // más reciente allí es de 2018, mientras el portal del Ministerio publica la de 2026.
+  // Un listado manda el normograma de la institución; el Gestor tiene al Mintrabajo duplicado y su circular más reciente es de 2018 (medido el 2026-12-04).
   if (!c.numero && !c.palabras) return [propia, ...GENERALES]
   return [...GENERALES, propia]
 }
@@ -53,8 +51,7 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       r = await fuente.buscar(c, limite)
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
-      // Un argumento inválido de una fuente no es un fallo suyo: reintentarlo en otra sin ese filtro
-      // devolvería normas de otra consulta (el caso medido: SUIN abierto tras un normograma que exige texto).
+      // Un argumento inválido no se reintenta en otra fuente sin ese filtro: devolvería normas de otra consulta.
       if (error instanceof ArgumentoInvalidoError) throw error
       errores.push(error)
       fallos.push(`${fuente.nombre} (${error.message})`)

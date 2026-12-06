@@ -75,8 +75,7 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
   return { p, notas }
 }
 
-// Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos (con «teletrabajo»,
-// «trabajo», «salario» y «decreto»); la entidad se lista sin palabras y el término se filtra aquí.
+// Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos; la entidad se lista sin palabras y se filtra aquí.
 function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<string>): Resultado[] {
   return items.filter((i) => {
     const heno = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()

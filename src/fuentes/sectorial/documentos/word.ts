@@ -64,7 +64,6 @@ async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
   }
 }
 
-// --- XML a texto ----------------------------------------------------------
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 

@@ -73,8 +73,7 @@ async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   // El buscador no filtra por tipo ni por año: sin palabras o número no hay consulta que hacer.
   const porNumero = [c.tipo, c.numero, c.anio ? `de ${c.anio}` : ''].filter(Boolean).join(' ')
   const texto = c.palabras ?? (c.numero ? porNumero : '')
-  // Los trae mezclados («Circulares», «Oficios»…): se piden todas las coincidencias de una vez y el
-  // tipo se aplica antes de recortar a `limite`.
+  // Llegan tipos mezclados: se piden todas las coincidencias y el tipo se aplica antes de recortar a `limite`.
   const pedidos = c.numero || c.tipo ? TODAS_DE_UN_ANIO : limite
   const r = await dian.buscar(sinTildes(texto), pedidos)
   return {

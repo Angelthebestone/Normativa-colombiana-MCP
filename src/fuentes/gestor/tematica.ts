@@ -25,9 +25,7 @@ export type Tematica = {
   readonly jurisprudencia: number
 }
 
-// Medido el 2026-12-04: cada documento del fragmento es una llamada
-// info_restrictor(tema, subtema, título, temsubid, normaid) en el onclick de un enlace. La tabla tiene
-// cuatro columnas (Tema, Normas, Jurisprudencia, Conceptos); las celdas sin documentos no traen llamada.
+// Cada documento es una llamada info_restrictor(...) en el onclick; las celdas sin documentos no la traen (medido el 2026-12-04).
 const FILA = /info_restrictor\('([^']*)','([^']*)','([^']*)',\d+,(\d+)\)/
 const TEMAS = /temas y subtemas encontrados:\s*(\d+)/i
 

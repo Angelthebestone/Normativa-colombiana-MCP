@@ -1,9 +1,7 @@
 import { institucionDe, normalizarNombre } from '../../nucleo/norma/instituciones.ts'
 import { catalogos } from './catalogos.ts'
 
-// El alias de INSTITUCIONES no basta: medido el 2026-12-04 sobre el <select name="entidad1"> de
-// consulta_avanzada.php (89 opciones), el catálogo rotula al mismo ministerio de dos formas
-// («Ministerio de Trabajo» = 57 y «Ministerio del Trabajo» = 2560) y a Agricultura con un nombre más largo.
+// Medido el 2026-12-04: el catálogo rotula al mismo ministerio («Ministerio de Trabajo» 57 / «Ministerio del Trabajo» 2560); el alias no basta.
 const ROTULOS: Readonly<Record<string, ReadonlyArray<string>>> = {
   mintrabajo: ['Ministerio de Trabajo', 'Ministerio del Trabajo'],
   minagricultura: ['Ministerio de Agricultura y Desarrollo Rural'],

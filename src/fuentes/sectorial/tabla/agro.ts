@@ -69,7 +69,6 @@ export const minagricultura = deListado({
   },
 })
 
-// --- ICA (Kentico) ----------------------------------------------------------
 
 const ICA = 'https://www.ica.gov.co'
 const RUTA_ICA = '/normatividad/normas-ica/resoluciones-oficinas-nacionales'

@@ -10,8 +10,7 @@ import type { FuenteNorma, Lectura } from './tipos.ts'
 
 export const GENERALES: ReadonlyArray<FuenteNorma> = [GESTOR, SUIN]
 
-// Las que tienen lector propio: su entrada no puede salir del registro sectorial, que solo conoce el
-// adaptador genérico.
+// Las fuentes con lector propio no pueden salir del registro sectorial, que solo conoce el adaptador genérico.
 const PROPIAS: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
   ['creg', CREG],
   ['dian', DIAN],

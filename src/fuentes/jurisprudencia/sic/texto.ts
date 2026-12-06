@@ -14,11 +14,10 @@ export class NoExisteProvidenciaSic extends Error {
 }
 
 /**
- * Trae el texto completo de una providencia de la SIC, con un elemento por archivo publicado.
+ * Texto completo de una providencia de la SIC, un elemento por archivo publicado.
  *
  * ```ts
  * const { archivos } = await leerPorId('-v3pLqIBhJPyt2Nw3IQu')
- * // archivos: [{ nombre: '...', texto: 'Superintendencia de Industria y Comercio ...' }]
  * ```
  *
  * @throws NoExisteProvidenciaSic si el índice no tiene ese id.
