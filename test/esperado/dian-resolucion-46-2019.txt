@@ -1,0 +1,59 @@
+Lectura de una norma.
+Resolución 46 de 2019 DIAN
+Fuente: Normograma de la DIAN
+URL: https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0046_2019.htm
+ref: dian:resolucion_dian_0046_2019.htm
+Nivel: resolución. Las resoluciones y circulares son actos administrativos de carácter vinculante para sus destinatarios, subordinados a la ley y al decreto.
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+
+RESOLUCIÓN 46 DE 2019
+
+(julio 26)
+
+Diario Oficial No. 51.030 de 30 de julio 2019
+
+DIRECCIÓN DE IMPUESTOS Y ADUANAS NACIONALES
+
+Por la cual se reglamenta el Decreto número 1165 del 2 de julio de 2019.
+
+EL DIRECTOR GENERAL DE LA UNIDAD ADMINISTRATIVA ESPECIAL DIRECCIÓN DE IMPUESTOS Y ADUANAS NACIONALES (DIAN),
+Considerandos: 2793 caracteres, no incluidos. Pídelos con seccion="considerandos".
+
+Artículo 1o a Artículo 2o (2 de 742 bloques)
+Contiene 2 nota(s) de "Modificado por". El texto original pudo haber cambiado.
+
+ARTÍCULO 1o. ÁMBITO DE APLICACIÓN. La presente resolución se aplica en la totalidad del Territorio Aduanero Nacional y regula las relaciones jurídicas que se establecen entre la administración aduanera y quienes intervienen en el ingreso, permanencia, traslado y salida de las mercancías, hacia y desde el Territorio Aduanero Nacional, con sujeción a la Constitución y la ley.
+
+Así mismo, se aplica sin perjuicio de las disposiciones especiales y las resultantes de acuerdos o tratados internacionales a los que haya adherido o adhiera Colombia.
+
+TÍTULO 2.
+
+SISTEMATIZACIÓN DE LOS PROCEDIMIENTOS ADUANEROS.
+
+ARTÍCULO 2o. FALLAS EN LOS SERVICIOS INFORMÁTICOS ELECTRÓNICOS. En cumplimiento del artículo 27 del Decreto número 1165 del 2 de julio de 2019, cuando los usuarios aduaneros no puedan cumplir una obligación o trámite establecido en la normatividad aduanera a través de los servicios informáticos electrónicos, deben reportar el hecho a través de los canales institucionales que disponga la entidad, anexando las imágenes de las pantallas del error y la explicación del problema, en el formato dispuesto para tal fin en la página web de la Unidad Administrativa Especial Dirección de Impuestos y Aduanas Nacionales (DIAN). Cada uno de los usuarios aduaneros recibirá un número de registro de su reporte que incluye la fecha y hora del mismo, en el momento en que se surta el reporte.
+
+Cuando se identifique la ocurrencia de una falla en los servicios informáticos electrónicos a nivel nacional, o en una Dirección Seccional en particular, y esta no se solucione máximo en (2) dos días calendario siguientes a la recepción del reporte de la falla, la Subdirección de Gestión de Tecnología de Información y Telecomunicaciones, o quien haga sus veces, certificará el hecho y lo informará a la Dirección de Gestión o la correspondiente Subdirección responsable del procedimiento o trámite que se soporta en dichos servicios, quien declarará la contingencia y autorizará el trámite manual. Para tal efecto, el usuario aduanero presentará en forma física o a través de medios magnéticos la documentación e información requerida.
+
+Cuando la Subdirección de Gestión de Tecnología de Información y Telecomunicaciones, o quien haga sus veces, informe que en un determinado período no estarán disponibles total o parcialmente los servicios informáticos electrónicos dispuestos para el cumplimiento de las formalidades u obligaciones aduaneras, la Dirección de Gestión o la correspondiente Subdirección responsable del procedimiento o trámite que se soporta en dichos servicios, declarará la contingencia y autorizará el trámite manual.
+
+Cuando al usuario aduanero se le presenten fallas en el servicio informático electrónico, originadas por causas propias del sistema, en la realización de una operación o trámite aduanero, deberá reportar este hecho en la forma establecida en el inciso primero de este artículo. Transcurridos dos (2) días calendario, contados desde la fecha del reporte de la falla y sin solución al problema, el jefe de las Divisiones de Gestión de Control Carga o de la Operación Aduanera o quien haga sus veces en la Dirección Seccional; o la Subdirección de Gestión de Registro Aduanero; o la Subdirección de Gestión Técnica Aduanera; o la Subdirección de Gestión de Comercio Exterior, según el caso, podrá autorizar el trámite manual sin que haya lugar a declarar la contingencia.
+
+<Inciso modificado por el artículo 1 de la Resolución 39 de 2021. El nuevo texto es el siguiente:> Restablecidos los sistemas informáticos, los usuarios deben actualizar la información en éstos, con las operaciones o trámites que tuvieron trámite manual, conforme a la obligación establecida en la normatividad aduanera para los usuarios aduaneros, cuando el sistema esté dispuesto para tal fin.
+
+En los eventos en que se autorice el trámite manual o a través de un mecanismo diferente, el área competente debe justificar y dejar el registro de los antecedentes del caso.
+
+La declaratoria de contingencia y la autorización de trámite manual de que trata el presente artículo, amparará el trámite particular, y los subsiguientes que dependan directamente de este, bien sea que se encuentren en cabeza del usuario aduanero donde se origina el daño u otros intervinientes dentro de la cadena de la operación de comercio exterior.
+
+PARÁGRAFO 1o. La Dirección de Gestión de Aduanas por circunstancias excepcionales debidamente motivadas, podrá mediante acto administrativo, autorizar que se realicen en forma manual las obligaciones o trámites aduaneros que no puedan cumplirse de manera permanente a través de los servicios informáticos electrónicos en una Dirección Seccional específica o a nivel nacional.
+
+PARÁGRAFO 2o. Se podrá autorizar el trámite manual o a través de un mecanismo diferente en un término inferior a los dos (2) días previstos en el presente artículo, cuando el procedimiento esté sometido a términos perentorios o por la naturaleza de la mercancía o por necesidad apremiante debidamente justificada. La autorización será otorgada por el jefe de las Divisiones de Gestión de Control Carga o de la Operación Aduanera o quien haga sus veces en la Dirección Seccional; o la Subdirección de Gestión de Registro Aduanero; o la Subdirección de Gestión Técnica Aduanera; o la Subdirección de Gestión de Comercio Exterior, según sea el caso.
+
+PARÁGRAFO 3o. <Parágrafo modificado por el artículo 1 de la Resolución 39 de 2021. El nuevo texto es el siguiente:> Cuando las fallas del servicio informático electrónico indicadas en los incisos 2 y 3 del presente artículo se presentan para la expedición de certificados de origen, la Subdirección Técnica Aduanera tendrá un término máximo de tres (3) días, para declarar la contingencia, autorizar el trámite manual y notificar a los países miembros del respectivo acuerdo comercial.
+
+PARÁGRAFO 4o. En los eventos en los cuales, por una falla generalizada de los servicios informáticos electrónicos, se vea afectada de manera notoria la prestación del servicio aduanero, la Subdirección de Gestión de Comercio Exterior, podrá autorizar los trámites manuales sin la declaratoria de contingencia, sin perjuicio de que adelante las gestiones necesarias con la Subdirección de Gestión de Tecnología para el restablecimiento del servicio.
+
+Este texto menciona: Resolucion 39 de 2021 (léelas con norma o leer_providencia).
+
+Trozo siguiente: norma con ref="dian:resolucion_dian_0046_2019.htm", desde=2.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

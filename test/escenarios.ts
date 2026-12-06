@@ -156,4 +156,5 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     argumentos: { providencias: [{ corte: 'sic', expediente: '21-266213' }], palabras: 'garantía' },
   },
   { nombre: 'dian-decreto-1165-2019', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1165', anio: '2019', institucion: 'dian', limite_caracteres: 3000 } },
+  { nombre: 'dian-resolucion-46-2019', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '000046', anio: '2019', institucion: 'dian', limite_caracteres: 3000 } },
 ]

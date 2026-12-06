@@ -4,7 +4,7 @@ Fuente: Normograma de la DIAN
 URL: https://normograma.dian.gov.co/dian/compilacion/docs/decreto_1165_2019.htm
 ref: dian:decreto_1165_2019.htm
 Nivel: decreto. Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.
-No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 3000 ms)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 
 DECRETO 1165 DE 2019
 
