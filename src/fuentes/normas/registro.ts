@@ -3,6 +3,7 @@ import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial/adaptador.ts'
 import { ANH, ANLA, deSectorial, UPME } from './actos.ts'
 import { GESTOR } from './gestor.ts'
+import { MINCIT } from './mincit.ts'
 import { MINENERGIA } from './minenergia.ts'
 import { CREG, DIAN } from './normogramas.ts'
 import { SUIN } from './suin.ts'
@@ -31,6 +32,8 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
   ...delRegistro(),
   // La ficha del portal es la única que trae el Estado y el PDF: el lector genérico no los alcanza.
   ['minenergia', MINENERGIA],
+  // El enlace de descarga redirige a /mincit_files: el lector genérico no sigue esa redirección.
+  ['mincit', MINCIT],
 ])
 
 function fuenteDeRef(ref: Ref): FuenteNorma {

@@ -29,7 +29,7 @@ El servidor consulta portales públicos del Estado colombiano:
 - **Consejo de Estado** (SAMAI): providencias tituladas de lo contencioso administrativo, con problema jurídico, respuesta y acceso directo por radicado de 23 dígitos.
 - **Relatoría de la SIC** (sede jurisdiccional): los fallos que la Superintendencia dicta como juez en protección al consumidor, competencia desleal y propiedad industrial (1.820 providencias, 2009–2026). Sus resoluciones y actos administrativos van por los normogramas.
 - **Diario Oficial** (Imprenta Nacional) y **Secretaría del Senado** (Código Civil artículo por artículo).
-- **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, MinAgricultura, ICA, ANM, ANT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
+- **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, MinAgricultura, ICA, ANM, ANT, MinCIT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
 
 Se comunica por **stdio**, por lo que funciona en Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio y clientes hechos con los SDK de MCP.
 
@@ -317,7 +317,7 @@ Estructura del repositorio:
 | `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
 | `src/fuentes/senado/` | Actos publicados por el Senado |
 | `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `suprema/` (Corte Suprema), `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
-| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los doce adaptadores de entidad) y las definiciones de `tabla/` |
+| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los trece adaptadores de entidad) y las definiciones de `tabla/` |
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |

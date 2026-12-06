@@ -3,6 +3,7 @@ import mintrabajo from './propios/mintrabajo.ts'
 import minenergia from './propios/minenergia.ts'
 import mintransporte from './propios/mintransporte.ts'
 import minciencias from './propios/minciencias.ts'
+import mincit from './propios/mincit.ts'
 import { ansv } from './propios/ansv.ts'
 import superfinanciera from './propios/superfinanciera.ts'
 import { ica, minagricultura } from './tabla/agro.ts'
@@ -22,6 +23,7 @@ registrar(
   anm,
   ant,
   // Secundario y terciario: industria, comercio, consumo y servicios
+  mincit,
   supersociedades,
   sic,
   invima,
