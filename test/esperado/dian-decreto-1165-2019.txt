@@ -1,0 +1,54 @@
+Lectura de una norma.
+Decreto 1165 de 2019
+Fuente: Normograma de la DIAN
+URL: https://normograma.dian.gov.co/dian/compilacion/docs/decreto_1165_2019.htm
+ref: dian:decreto_1165_2019.htm
+Nivel: decreto. Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.
+No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 3000 ms)
+
+DECRETO 1165 DE 2019
+
+(julio 2)
+
+Diario Oficial No. 51.002 de 2 de julio de 2019
+
+MINISTERIO DE HACIENDA Y CRÉDITO PÚBLICO
+
+Por el cual se dictan disposiciones relativas al Régimen de Aduanas en desarrollo de la Ley 1609 de 2013.
+
+EL PRESIDENTE DE LA REPÚBLICA DE COLOMBIA,
+Considerandos: 4460 caracteres, no incluidos. Pídelos con seccion="considerandos".
+
+Artículo 1o a Artículo 2o (2 de 785 bloques)
+
+ARTÍCULO 1o. ALCANCE. El presente decreto se aplica en la totalidad del Territorio Aduanero Nacional y regula las relaciones jurídicas que se establecen entre la administración aduanera y quienes intervienen en el ingreso, permanencia, traslado y salida de las mercancías, hacia y desde el Territorio Aduanero Nacional, con sujeción a la Constitución y la ley.
+
+Asimismo, se aplica sin perjuicio de las disposiciones especiales y las resultantes de acuerdos o tratados internacionales a los que haya adherido o adhiera Colombia. Los acuerdos o tratados mencionados comprenden, entre otros, los acuerdos comerciales y los referidos a la protección de la propiedad intelectual.
+
+La potestad aduanera se ejercerá, incluso, en el área demarcada del país vecino donde se cumplan los trámites y controles aduaneros en virtud de acuerdos binacionales fronterizos.
+
+ARTÍCULO 2o. PRINCIPIOS GENERALES. Sin perjuicio de los principios constitucionales y los previstos en el artículo 3o del Código de Procedimiento Administrativo y de lo Contencioso Administrativo, de la Ley 1609 de 2013 y del Código General del Proceso, las disposiciones contenidas en este decreto se aplicarán e interpretarán teniendo en cuenta los siguientes:
+
+1. Principio de eficiencia. En las actuaciones administrativas relativas a la función aduanera siempre prevalecerá el servicio ágil y oportuno para facilitar y dinamizar el comercio exterior, sin perjuicio de que la autoridad aduanera ejerza su control.
+
+2. Principio de favorabilidad. Si antes de la firmeza del acto que decide de fondo la imposición de una sanción o el decomiso entra a regir una norma que favorezca al interesado, la autoridad aduanera la aplicará oficiosamente.
+
+3. Principio de justicia. Todas las actuaciones administrativas relativas a la función aduanera deberán estar presididas por un relevante espíritu de justicia. La administración y/o autoridad aduanera actuará dentro de un marco de legalidad, reconociendo siempre que se trata de un servicio público, y que el Estado no aspira que al obligado aduanero se le exija más de aquello que la misma ley pretende.
+
+4. Principio de prohibición de doble sanción por la misma infracción o aprehensión por el mismo hecho. A nadie se le podrá sancionar dos veces por el mismo hecho, ni se le podrá aprehender más de una vez la mercancía por la misma causal.
+
+5. Principio de seguridad y facilitación en la cadena logística de las operaciones de comercio exterior. Las actuaciones administrativas relativas al control se cumplirán en el marco de un sistema de gestión del riesgo, para promover la seguridad de la cadena logística y facilitar el comercio internacional.
+
+Con tal propósito, se neutralizarán las conductas de carácter fraudulento, de contrabando y lavado de activos. Junto con las demás autoridades de control, se fortalecerá la prevención del riesgo ambiental, de la salud, de la seguridad en fronteras y de la proliferación de armas de destrucción masiva, para cuyos efectos se aplicarán los convenios de cooperación, asistencia mutua y suministro de información celebrados entre aduanas, y entre estas y el sector privado.
+
+6. Principio de tipicidad. En virtud de este principio, para que un hecho u omisión constituya infracción administrativa aduanera, dé lugar a la aprehensión y decomiso de las mercancías o, en general, dé lugar a cualquier tipo de sanción administrativa, dicha infracción, hecho u omisión deberá estar descrita de manera completa, clara e inequívoca en el presente decreto, en la ley, o en los demás decretos que lo establezcan, expresamente.
+
+7. Principio de prohibición de la analogía. No procede la aplicación de sanciones, ni de causales de aprehensión y decomiso, por interpretación analógica o extensiva de las normas.
+
+8. Principio de prevalencia de lo sustancial. Al interpretar las normas aduaneras, el funcionario deberá tener en cuenta que el objeto de los procedimientos administrativos aduaneros es la efectividad del derecho sustancial contenido en este decreto.
+
+Este texto menciona: Ley 1609 de 2013 (léelas con norma o leer_providencia).
+
+Trozo siguiente: norma con ref="dian:decreto_1165_2019.htm", desde=2.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
