@@ -42,12 +42,7 @@ const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
 
 // Multi-fuente no va aquí: siguen activas y omiten solo la apagada.
 const HERRAMIENTA_DE: Record<string, string> = {
-  buscar_jurisprudencia: 'corte',
-  buscar_jurisprudencia_suprema: 'suprema',
-  buscar_jurisprudencia_consejo_estado: 'consejo',
-  buscar_jurisprudencia_sic: 'sic_relatoria',
   buscar_diario_oficial: 'diario',
-  linea_jurisprudencial: 'corte',
 }
 
 export function leerFuentes(valor = process.env['FUENTES'] ?? ''): Set<string> {
