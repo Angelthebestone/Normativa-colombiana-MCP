@@ -39,8 +39,7 @@ const CARACTERES_MAXIMOS = 40_000
 export const EJEMPLO_LOTE =
   '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
-// Lo que identifica y acota una norma. Es el mismo objeto en la llamada simple y en cada elemento de un
-// lote: un hecho, un sitio.
+// Lo que identifica y acota una norma; el mismo objeto en la llamada simple y en cada elemento del lote.
 const IDENTIFICACION = {
   tipo: z
     .string()
@@ -153,12 +152,7 @@ export const schema = estricto({
 const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
   original.description === undefined ? publicado : publicado.describe(original.description)
 
-// El SDK valida los argumentos contra el esquema publicado ANTES de que la herramienta los vea: con los
-// formatos dentro del elemento, un `numero: "MALA"` tumbaba la llamada entera y el aislamiento por elemento
-// de `lote.ts` no llegaba a ejecutarse (medido el 2026-12-05 sobre el bundle: error de argumentos en lugar de
-// un elemento con error). El elemento publicado conserva los campos, sus tipos y sus descripciones; los
-// formatos se comprueban con `schema`, elemento a elemento, dentro de `elementoDe`. Las claves siguen
-// siendo estrictas: una clave desconocida es un error de forma y rechaza la llamada entera.
+// El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({
   tipo: sinFormato(IDENTIFICACION.tipo, z.string().optional()),
   numero: sinFormato(IDENTIFICACION.numero, z.coerce.string().optional()),

@@ -24,8 +24,7 @@ type IdentidadConstitucional = {
   readonly anio: string
 }
 
-// Por dónde se llega a la providencia. La identidad de la Constitucional se guarda para reanudar la
-// lectura con los mismos tres campos con los que se pidió; con la ruta, se reanuda con la ruta.
+// La identidad de la Constitucional se guarda para reanudar la lectura con los mismos tres campos; con ruta, con la ruta.
 export type ViaLectura =
   | {
       readonly corte: 'constitucional'

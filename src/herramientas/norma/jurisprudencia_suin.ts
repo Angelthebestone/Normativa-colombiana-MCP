@@ -6,14 +6,7 @@ import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 const NO_CONSTA = 'No lo concluyas como que ninguna providencia la ha afectado: SUIN anota lo que anota.'
 const LECTURA = 'Para el texto de una, búscala con jurisprudencia por su tipo, número y año.'
 
-/**
- * Las providencias que SUIN-Juriscol registra sobre la norma: la lista de
- * afectaciones por jurisprudencia de su ficha. Se pregunta por la ficha y no por
- * el buscador porque la relación la publica la ficha de ESTA norma; una búsqueda
- * por palabras traería providencias que solo la mencionan.
- *
- * Nada de esto afirma vigencia: es lo que el índice de SUIN anota, copiado.
- */
+/** Providencias que SUIN registra en la ficha de ESTA norma; se copia el índice, sin afirmar vigencia. */
 export async function providenciasSobre(identidad: Identidad | undefined): Promise<string> {
   if (!activa('suin')) return `Providencias en SUIN-Juriscol: ${avisoApagada('suin')}`
   if (!identidad) {

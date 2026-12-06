@@ -1,15 +1,9 @@
-/**
- * Pedir varios documentos en una llamada, para `norma` y `jurisprudencia`. El formato
- * es contrato de las dos herramientas y los escenarios lo comparan byte a byte, así
- * que se escribe una sola vez. Lo que no se comparte es qué identifica a cada
- * elemento ni cómo se nombra: eso lo sabe cada herramienta.
- */
+/** El formato del lote es contrato de `norma` y `jurisprudencia` y los escenarios lo comparan byte a byte. */
 import { z } from 'zod'
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
 import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
 
-// Diez elementos del tope por defecto (8000 caracteres) son 80.000 caracteres de respuesta:
-// lo que un modelo lee sin perder el hilo. Más caudal exige otra llamada, no un lote mayor.
+// Diez elementos son 80.000 caracteres de respuesta: lo que un modelo lee sin perder el hilo.
 export const MAXIMO_POR_LOTE = 10
 
 // Un elemento se valida y se ejecuta solo: su fallo se escribe en su sitio y no tumba el resto.
@@ -28,10 +22,7 @@ type DefinicionDeLote = {
   readonly ejemplo: string
 }
 
-// La validación de un elemento es pura: puede lanzar por una combinación inválida y aun así
-// el resto se lee. El error se guarda, no se traga: sale en la respuesta, en su elemento.
-// Un ZodError lleva en `issues` el mensaje de cada campo y su `message` es un volcado JSON: se leen los
-// mensajes, que dicen qué campo y qué se esperaba.
+// La validación de un elemento puede lanzar y el resto se lee igual; el ZodError se guarda y sale en su elemento.
 function comoError(e: unknown): Error {
   if (e instanceof z.ZodError) return new ArgumentoInvalidoError(e.issues.map((i) => i.message).join(' '))
   return e instanceof Error ? e : new Error(String(e))
@@ -45,8 +36,7 @@ export function elementoDe<T>(etiqueta: string, validar: () => T): Elemento<T> {
   }
 }
 
-// Los elementos llevan su propia identificación; los parámetros sueltos de la llamada simple no se reparten
-// y un elemento no puede tomarlos de arriba: se rechaza antes de salir a la red.
+// Los parámetros sueltos no se reparten a los elementos: se rechaza antes de salir a la red.
 export function comprobarLote({ que, elementos, sobran, ejemplo }: DefinicionDeLote): void {
   if (!Array.isArray(elementos)) return
   if (elementos.length === 0) {

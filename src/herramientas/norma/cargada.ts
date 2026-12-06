@@ -17,10 +17,7 @@ export type Cargada = {
   readonly estado?: string | undefined
 }
 
-// Medido: Decreto 1625/2016 ocupa 3,3 M caracteres.
-// Medido el 2026-12-04: el Código de Comercio son 2,09 M de caracteres y 2,24 MB de heap ya sin el
-// HTML que colgaba del título; 32 entradas así son 72 MB, y del tamaño del Decreto 1625 unos 112 MB.
-// 8 M de caracteres acotan la caché en ≈8,6 MB. El Map en inserción hace de LRU.
+// Medido el 2026-12-04: 8 M de caracteres acotan la caché en ≈8,6 MB; el Map en inserción hace de LRU.
 const MAXIMO = 32
 const MAXIMO_CARACTERES = 8_000_000
 const TOPE: Tope<Cargada> = {

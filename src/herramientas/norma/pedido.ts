@@ -6,8 +6,7 @@ import type { Lote } from '../lote.ts'
 
 export type Seccion = 'considerandos' | 'historial' | 'jurisprudencia'
 
-// Por dónde se llega a la norma: la ref que devolvió una lista o una identidad (tipo, número y año),
-// que puede ser además un código conocido por su nombre o por su número.
+// La ref que devolvió una lista o la identidad (tipo, número y año), que puede ser un código por nombre o número.
 export type Via =
   | { readonly clase: 'ref'; readonly ref: string }
   | { readonly clase: 'identidad'; readonly consulta: ConsultaNorma; readonly codigo?: Codigo }
@@ -37,8 +36,7 @@ export type PedidoTema = {
   readonly anio?: string | undefined
 }
 
-// El tema de ANLA no es un tema del Gestor: es una de las secciones con que Eureka clasifica el
-// licenciamiento ambiental, y el portal pagina esa sección por su cuenta.
+// El tema de ANLA es una sección de Eureka sobre licenciamiento ambiental, y el portal pagina esa sección.
 export type PedidoAnla = {
   readonly tema: string
   readonly clave: SeccionAnla

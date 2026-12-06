@@ -1,5 +1,4 @@
-// Lo que se pidió, no lo que se encontró: un elemento que falla o que devuelve candidatas también dice
-// qué se le pidió. La corte va siempre porque es la que decide qué identificación aplica.
+// Lo que se pidió, no lo que se encontró; la corte va siempre porque decide qué identificación aplica.
 type DatosDeLaProvidencia = {
   /** El texto crudo: un `corte` inválido es un error del elemento y la etiqueta lo repite tal cual. */
   readonly corte: string

@@ -53,8 +53,7 @@ function corteDe(pedido: Pedido): Corte {
   return pedido.clase === 'citada_por' ? 'constitucional' : pedido.corte
 }
 
-// El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
-// porque el mismo elemento puede acabar en lista de candidatas.
+// El texto de una llamada simple con su línea de modo; cada elemento de un lote lleva la suya.
 async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
   const corte = corteDe(pedido)
   if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)

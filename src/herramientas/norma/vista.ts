@@ -62,8 +62,7 @@ function pagina(c: Cargada, bloques: ReadonlyArray<Bloque>, v: Vista, extra: str
 const lineaDeCambio = (x: Cambio): string =>
   `- ${x.accion.toUpperCase()}${x.norma ? ` por ${x.norma} de ${x.anio}` : ''}${x.articulo ? `, artículo ${x.articulo}` : ''}\n  Nota literal: «${x.literal}»`
 
-// Las notas sin año no se pueden situar antes ni después de un año dado: se cuentan aparte en vez de
-// descartarlas como si fueran anteriores al filtro.
+// Las notas sin año se cuentan aparte: no se pueden situar antes ni después de un año dado.
 function cambiosDesde(cambios: ReadonlyArray<Cambio>, donde: string, desde: number): string {
   const conAnio = cambios.filter((x) => x.anio !== '' && Number(x.anio) >= desde)
   const sinAnio = cambios.filter((x) => x.anio === '').length

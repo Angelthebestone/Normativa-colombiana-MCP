@@ -8,8 +8,7 @@ import { limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobra
 import type { Crudo } from './esquema.ts'
 import type { ListaConsejo, Pedido, Respuesta } from './pedido.ts'
 
-// SAMAI pagina por problema jurídico y no por caso; esta memoria evita contar dos veces el mismo radicado entre
-// páginas de la MISMA búsqueda. Es estado de sesión deliberado, acotado a una clave y sin datos de personas.
+// SAMAI pagina por problema jurídico, no por caso: esta memoria evita contar dos veces el mismo radicado en una búsqueda.
 const memoriaCE: { clave: string; paginas: Map<string, number> } = { clave: '', paginas: new Map() }
 
 const SIN_DESTINO =

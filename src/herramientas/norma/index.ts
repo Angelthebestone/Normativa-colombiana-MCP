@@ -30,9 +30,7 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
   }
 }
 
-// El texto de una llamada simple, con su línea de modo delante. Cada elemento de un lote lleva el suyo
-// porque el mismo elemento puede acabar en lista de candidatas; las imágenes de un escaneo del lote se
-// juntan detrás del texto completo, en el orden de sus elementos.
+// El texto de una llamada simple con su línea de modo; en un lote cada elemento lleva la suya y las imágenes van detrás.
 async function contenidoDelPedido(pedido: Pedido): Promise<Contenido> {
   const r = await escribirPedido(pedido)
   return { texto: `${MODO[r.clase]}\n${r.texto}`, imagenes: r.imagenes ?? [] }

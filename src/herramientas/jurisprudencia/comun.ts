@@ -16,8 +16,7 @@ export const CLAVES_PROCESO = ['consumidor', 'competencia_desleal', 'propiedad_i
 
 export type ClaveProceso = (typeof CLAVES_PROCESO)[number]
 
-// Los cuatro literales del índice, con el nombre corto que escribe el agente. Los literales son de
-// la fuente (sic/providencia.ts): aquí solo se les pone clave.
+// Los cuatro literales del índice con el nombre corto que escribe el agente; el literal es de la fuente.
 export const PROCESO: Record<ClaveProceso, TipoProceso> = {
   consumidor: PROCESO_CONSUMIDOR,
   competencia_desleal: PROCESO_COMPETENCIA_DESLEAL,

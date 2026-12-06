@@ -211,12 +211,7 @@ export const schema = estricto({
 const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
   original.description === undefined ? publicado : publicado.describe(original.description)
 
-// El SDK valida los argumentos contra el esquema publicado ANTES de que la herramienta los vea: con los
-// formatos dentro del elemento, una `sala: "Inexistente"` tumbaba la llamada entera y el aislamiento por
-// elemento de `lote.ts` no llegaba a ejecutarse (medido el 2026-12-05 sobre el bundle: error de argumentos en
-// lugar de un elemento con error). El elemento publicado conserva los campos, sus tipos y sus descripciones;
-// los formatos se comprueban con `schema`, elemento a elemento, dentro de `elementoDe`. Las claves siguen
-// siendo estrictas: una clave desconocida es un error de forma y rechaza la llamada entera.
+// El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({
   corte: sinFormato(ELEMENTO.shape.corte, z.string()),
   tipo: sinFormato(CAMPOS.tipo, z.string().optional()),

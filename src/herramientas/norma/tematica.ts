@@ -14,8 +14,7 @@ type Listado = {
 
 const identidad = (d: { readonly titulo: string }) => identidadDeTitulo(d.titulo)
 
-// El filtro es por el título porque la consulta temática del portal no acepta tipo ni año. Lo usan el tema
-// del Gestor y la sección de Eureka: los dos listados traen el tipo y el año en el título y ninguno filtra.
+// El filtro es por título porque la consulta temática no acepta tipo ni año; Gestor y Eureka traen ambos en el título.
 export function pasaElFiltro(d: { readonly titulo: string }, f: Filtro): boolean {
   if (f.tipo === undefined && f.anio === undefined) return true
   const i = identidad(d)
@@ -33,8 +32,7 @@ export const filtroTexto = (f: Filtro): string =>
 
 const total = (l: Listado): number => l.normas.length + l.conceptos.length
 
-// Las providencias no se listan porque se leen con otra herramienta; se cuentan para que el lector sepa que
-// la columna existe y dónde mirarla.
+// Las providencias se cuentan, no se listan: se leen con otra herramienta.
 function providencias(t: Tematica): string {
   if (!t.jurisprudencia) return ''
   return (

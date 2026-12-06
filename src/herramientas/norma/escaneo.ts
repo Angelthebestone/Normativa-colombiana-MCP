@@ -1,23 +1,10 @@
-/**
- * Lectura de un PDF escaneado: las páginas se entregan como imágenes MCP para que
- * las lea el modelo. Aquí no hay OCR; este servidor no transcribe la imagen y no
- * afirma nada sobre su contenido.
- *
- * La fuente ya pidió el PDF una vez para saber que no tenía texto (y lo dice en
- * `sinTexto`); esta ruta lo vuelve a pedir para las imágenes. Son dos peticiones
- * al mismo portal por una lectura de escaneo, medidas el 2026-12-04 sobre el
- * Acuerdo 1 de 1992 de Minciencias (100.596 B, 5 páginas).
- */
+/** Lectura de un PDF escaneado: las páginas van como imágenes MCP; sin OCR ni transcripción. */
 import { pedirBytes } from '../../nucleo/http/index.ts'
 import { escaneoDe, type EscaneoPdf, type PaginaEscaneada } from '../../nucleo/pdf/escaneo.ts'
 import { PdfIlegibleError, PdfProtegidoError } from '../../nucleo/pdf/errores.ts'
 import type { BloqueImagen, Contenido } from '../../nucleo/respuesta/contenido.ts'
 
-/**
- * Medido el 2026-12-04 con los PNG de pdf.js 5 sobre el Acuerdo 1 de 1992: 5
- * páginas son 153 KB y ~7.800 tokens en un cliente estándar; 10, el doble. Se
- * queda en 5 y nunca se mandan más de las que quepan en una respuesta.
- */
+/** Medido el 2026-12-04: 5 páginas son 153 KB y ~7.800 tokens; nunca se mandan más de las que caben en una respuesta. */
 const PAGINAS_POR_LLAMADA = 5
 
 type ResultadoEscaneo =
@@ -46,11 +33,7 @@ const rango = (paginas: ReadonlyArray<PaginaEscaneada>): string => {
   return primera === ultima ? `la página ${primera}` : `las páginas ${primera}–${ultima}`
 }
 
-/**
- * Cabecera de la respuesta: qué páginas van, con qué enlace, con qué llamada se
- * siguen y que `desde` aquí es una página. Nada de esto se deduce: se mide sobre
- * el PDF abierto.
- */
+/** Cabecera de la respuesta: páginas, enlace, llamada siguiente y que `desde` aquí es una página. */
 function cabecera(escaneo: EscaneoPdf, desde: number, url: string, ref: string): string {
   const total = escaneo.totalPaginas
   if (escaneo.fueraDeRango) {

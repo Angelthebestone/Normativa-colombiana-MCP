@@ -53,11 +53,7 @@ function ignoradosEnSenado(p: PedidoLectura): string {
   return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
 }
 
-/**
- * Solo un PDF puede tener las páginas escaneadas: las demás fuentes no traen fichero que abrir. La URL del
- * PDF no siempre termina en «.pdf» —el Gestor sirve `norma_pdf.php?i=…`—, así que manda `urlPdf`: si la
- * lectura encontró el PDF adjunto a la ficha, ese es el fichero que se pagina.
- */
+/** Solo un PDF puede paginarse; manda `urlPdf`, porque la URL no siempre acaba en «.pdf» (`norma_pdf.php?i=…`). */
 const hayPdfQuePaginar = (c: Cargada): boolean =>
   c.lectura.urlPdf !== undefined || /\.pdf($|[?#])/i.test(c.lectura.url)
 

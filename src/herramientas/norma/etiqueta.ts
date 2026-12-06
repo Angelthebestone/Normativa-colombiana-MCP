@@ -1,8 +1,6 @@
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 
-// Lo que se pidió, no lo que se encontró: un elemento que falla o que devuelve candidatas también dice
-// qué se le pidió. Se compone solo con la identificación y los artículos, que es lo que distingue una
-// petición de otra dentro de un lote.
+// La etiqueta dice lo que se pidió, no lo que se encontró: un elemento fallido también debe poder distinguirse.
 type DatosDeLaNorma = {
   readonly tipo?: string | undefined
   readonly numero?: string | undefined

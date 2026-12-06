@@ -65,8 +65,7 @@ function errorSinNormaIdentificada(paraLeer: ReadonlyArray<string>): ArgumentoIn
   )
 }
 
-// ANLA clasifica por tema en Eureka: el tema elige su sección. Lo que no es una sección se busca como
-// palabras, como en los demás normogramas, y se dice cuáles hay.
+// ANLA clasifica por tema en Eureka: el tema elige su sección y lo que no es sección se busca como palabras.
 function pedidoDeTemaAnla(r: Resueltos, tema: string, clave: SeccionAnla): Pedido {
   const sobra = pedidosDeLectura(r).filter((x) => x !== 'desde')
   if (sobra.length) throw errorSinNormaIdentificada(sobra)
@@ -83,8 +82,7 @@ function avisoSinSeccionAnla(r: Resueltos, tema: string): string {
   )
 }
 
-// tema solo lista: ni identifica una norma ni se combina con palabras. Con una institución sectorial se
-// degrada a palabras porque esos normogramas no tienen la clasificación temática del Gestor.
+// tema solo lista; con una institución sectorial se degrada a palabras porque su normograma no tiene esa clasificación.
 function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
   const tema = crudo.trim()
   if (!tema) {
@@ -107,8 +105,7 @@ function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
         `${FORMA_LECTURA}; para buscar por texto libre dentro de ese tema, palabras="${tema}".`,
     )
   }
-  // ANLA va antes del rechazo de los parámetros de lectura: su `desde` no avanza el texto de una norma,
-  // es el salto de página de Eureka.
+  // ANLA va antes del rechazo de los parámetros de lectura: su `desde` es el salto de página de Eureka.
   if (r.institucion !== undefined && institucionDe(r.institucion)?.id === 'anla') {
     const clave = temaAnlaDe(tema)
     if (clave) return pedidoDeTemaAnla(r, tema, clave)
@@ -152,8 +149,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
   }
 }
 
-// El esquema publicado es plano porque el SDK no sabe publicar una unión; la combinación se decide aquí,
-// antes de salir a la red, con el ejemplo que sí funciona pegado al motivo.
+// El esquema publicado es plano porque el SDK no sabe publicar uniones; la combinación se decide aquí, antes de la red.
 function pedidoDe(r: Resueltos): Pedido {
   if (r.historial_desde !== undefined && r.seccion !== 'historial') {
     throw new ArgumentoInvalidoError(
@@ -191,8 +187,7 @@ function pedidoDe(r: Resueltos): Pedido {
   return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
 }
 
-// La llamada simple: el parseo y la decisión, también para cada elemento del lote. El elemento llega del
-// esquema publicado, que deja pasar sus valores sin juzgarlos: `schema` los valida aquí.
+// La llamada simple: el elemento llega del esquema publicado sin juzgar y `schema` lo valida aquí.
 function pedidoSimple(p: unknown): Pedido {
   return pedidoDe(schema.parse(p))
 }
@@ -213,8 +208,7 @@ const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.f
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  // Los elementos no se validan en el parseo de arriba: cada uno tiene su `elementoDe`, y uno inválido no
-  // puede tumbar a los demás.
+  // Cada elemento tiene su `elementoDe`: uno inválido no puede tumbar a los demás.
   const { normas, ...resto } = p
   const r = schema.parse({ ...resto, normas: undefined })
   return normas === undefined ? pedidoDe(r) : loteDe(normas, r)
