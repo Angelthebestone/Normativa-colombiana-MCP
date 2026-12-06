@@ -5,8 +5,8 @@ import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
-import { CARACTERES, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
-import type { Consulta, Pedido, Via } from './pedido.ts'
+import { CARACTERES, EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
+import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
 
 export type { Parametros } from './esquema.ts'
 
@@ -206,10 +206,32 @@ function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pe
 
 const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.filter((k) => p[k] !== undefined)
 
+// «comparar» lee el artículo de dos normas y las confronta: cada lado es una lectura de UN artículo, sin buscar ni sección.
+function ladoComparado(norma: ElementoPublicado, r: Resueltos, cual: 'primera' | 'segunda'): PedidoLectura {
+  const pedido = pedidoSimple({ ...norma, limite: r.limite })
+  if (pedido.clase !== 'lectura' || pedido.articulos.length !== 1 || pedido.buscar || pedido.seccion) {
+    throw new ArgumentoInvalidoError(
+      `En «comparar», la ${cual} norma debe identificar una norma y pedir UN solo artículo en «articulos», sin buscar ni seccion. Ejemplo: ${EJEMPLO_COMPARAR}.`,
+    )
+  }
+  return pedido
+}
+
+function pedidoDeComparacion(normas: ReadonlyArray<ElementoPublicado> | undefined, r: Resueltos): PedidoComparacion {
+  const [primera, segunda, ...sobra] = normas ?? []
+  if (!primera || !segunda || sobra.length) {
+    throw new ArgumentoInvalidoError(
+      `«comparar» confronta el artículo de EXACTAMENTE dos normas y llegaron ${normas?.length ?? 0} en «normas». Ejemplo: ${EJEMPLO_COMPARAR}.`,
+    )
+  }
+  return { a: ladoComparado(primera, r, 'primera'), b: ladoComparado(segunda, r, 'segunda') }
+}
+
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
   // Cada elemento tiene su `elementoDe`: uno inválido no puede tumbar a los demás.
   const { normas, ...resto } = p
   const r = schema.parse({ ...resto, normas: undefined })
+  if (r.comparar) return { clase: 'comparacion', ...pedidoDeComparacion(normas, r) }
   return normas === undefined ? pedidoDe(r) : loteDe(normas, r)
 }

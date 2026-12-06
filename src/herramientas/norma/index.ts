@@ -1,5 +1,6 @@
 import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
 import { escribirConsulta } from '../lote.ts'
+import { escribirComparacion } from './comparacion.ts'
 import { validada, type Parametros } from './combinacion.ts'
 import { escribirLectura } from './lectura.ts'
 import { escribirListado } from './listado.ts'
@@ -10,7 +11,11 @@ import { escribirTema } from './tematica.ts'
 export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
 
 // La primera línea lo dice porque un listado de candidatas se lee como la norma si nada lo advierte.
-const MODO = { lectura: 'Lectura de una norma.', lista: 'Lista de normas.' } as const
+const MODO = {
+  lectura: 'Lectura de una norma.',
+  lista: 'Lista de normas.',
+  comparacion: 'Comparación de dos artículos.',
+} as const
 const EN_LOTE = { singular: 'norma', plural: 'normas' } as const
 
 function escribirPedido(pedido: Pedido): Promise<Respuesta> {
@@ -23,6 +28,8 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
       return escribirListado(pedido)
     case 'lectura':
       return escribirLectura(pedido)
+    case 'comparacion':
+      return escribirComparacion(pedido)
     default: {
       const imposible: never = pedido
       return imposible

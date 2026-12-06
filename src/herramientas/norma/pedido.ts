@@ -45,18 +45,22 @@ export type PedidoAnla = {
   readonly desde: number
 }
 
+// Dos lecturas de un artículo cada una, para marcar lo que cambia entre los dos textos.
+export type PedidoComparacion = { readonly a: PedidoLectura; readonly b: PedidoLectura }
+
 export type Pedido =
   | ({ readonly clase: 'lectura' } & PedidoLectura)
   | ({ readonly clase: 'lista' } & PedidoLista)
   | ({ readonly clase: 'tema' } & PedidoTema)
   | ({ readonly clase: 'anla' } & PedidoAnla)
+  | ({ readonly clase: 'comparacion' } & PedidoComparacion)
 
 // Lo que pide la llamada: una norma, una lista o el lote que las pide todas de una vez.
 export type Consulta = Pedido | Lote<Pedido>
 
 // `imagenes` solo viene en la lectura de un PDF escaneado: cada página, como imagen para el modelo.
 export type Respuesta = {
-  readonly clase: 'lectura' | 'lista'
+  readonly clase: 'lectura' | 'lista' | 'comparacion'
   readonly texto: string
   readonly imagenes?: ReadonlyArray<BloqueImagen>
 }

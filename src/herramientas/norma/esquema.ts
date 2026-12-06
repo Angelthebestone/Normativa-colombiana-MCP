@@ -20,7 +20,9 @@ export const DESCRIPCION =
   'imágenes para que las lea el modelo, sin OCR. normas pide varias normas en UNA llamada, hasta ' +
   `${MAXIMO_POR_LOTE}, cada elemento con su ` +
   'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
-  'igual, y limite_caracteres se aplica a cada uno. La primera línea dice si es una lectura o una lista, y ' +
+  'igual, y limite_caracteres se aplica a cada uno. comparar:true con normas de DOS elementos y UN artículo en ' +
+  'cada uno marca lo que cambia entre los dos textos, por párrafo y por palabra: es una diferencia literal que ' +
+  'no dice cuál prima ni cuál rige. La primera línea dice si es una lectura o una lista, y ' +
   'la vigencia que muestre es la que publica la fuente. La lectura trae la cita oficial de la norma compuesta ' +
   'con lo que publica la ficha, y declara lo que no consta; dice también su nivel en la pirámide normativa, ' +
   'derivado del tipo y nunca de la vigencia. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
@@ -35,6 +37,9 @@ const RESULTADOS = 10
 export const CARACTERES = 8000
 const CARACTERES_MINIMOS = 200
 const CARACTERES_MAXIMOS = 40_000
+
+export const EJEMPLO_COMPARAR =
+  '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
 
 export const EJEMPLO_LOTE =
   '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
@@ -137,6 +142,13 @@ export const schema = estricto({
     .max(50)
     .default(RESULTADOS)
     .describe(`Resultados de una lista (por defecto ${RESULTADOS})`),
+  comparar: z
+    .boolean()
+    .optional()
+    .describe(
+      'Con normas de EXACTAMENTE dos elementos, cada uno con UN artículo en articulos: marca por párrafo y por ' +
+        'palabra lo que cambia entre los dos textos. Es una diferencia literal; no dice cuál norma prima ni cuál rige',
+    ),
   normas: z
     .array(ELEMENTO)
     .optional()
