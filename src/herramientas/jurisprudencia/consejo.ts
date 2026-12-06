@@ -1,7 +1,6 @@
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { paraComparar } from '../../nucleo/parse/texto.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import { limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
@@ -9,7 +8,6 @@ import type { Crudo } from './esquema.ts'
 import type { ListaConsejo, Pedido, Respuesta } from './pedido.ts'
 
 // SAMAI pagina por problema jurídico, no por caso: esta memoria evita contar dos veces el mismo radicado en una búsqueda.
-const memoriaCE: { clave: string; paginas: Map<string, number> } = { clave: '', paginas: new Map() }
 
 const SIN_DESTINO =
   'Indica qué buscar con palabras o tema, un radicado de 23 dígitos o el id de una providencia, por ejemplo ' +
@@ -110,8 +108,6 @@ async function porTexto(p: ListaConsejo & { texto: string }): Promise<Respuesta>
   const { texto, pagina, limite, exacto } = p
   const r = await consejo.buscar(texto, limite, pagina, exacto)
 
-  const repetidos = repetidasDe(texto, r.items, r.pagina)
-
   if (!r.items.length) {
     return {
       clase: 'lista',
@@ -137,12 +133,11 @@ async function porTexto(p: ListaConsejo & { texto: string }): Promise<Respuesta>
         ? `se muestran ${documentos} providencia(s).\n`
         : `se muestran ${documentos} documento(s) de ${radicados} radicado(s).\n`) +
       `${r.nota ? `${r.nota}\n` : ''}\n` +
-      fichas(grupos, repetidos) +
+      fichas(grupos) +
       (r.pagina < r.paginas ? `\n\nHay más: repite con pagina=${r.pagina + 1}.` : '') +
-      (repetidos.size
-        ? `\n\nUNA PROVIDENCIA PUEDE REPETIRSE ENTRE PÁGINAS: ${repetidos.size} de estos ${radicados} radicado(s) ` +
-          `ya se devolvieron en páginas anteriores de esta misma búsqueda y van marcados arriba. SAMAI pagina por ` +
-          `problema jurídico y no por caso, así que ${radicados - repetidos.size} son nuevos.`
+      (r.paginas > 1
+        ? '\n\nUna providencia puede repetirse entre páginas: SAMAI pagina por problema jurídico y no por caso. ' +
+          'No cuentes dos veces un mismo radicado.'
         : '') +
       (conId ? `\n\n${PARA_LEER}` : '') +
       '\n\nLa fecha que se muestra es la del PROCESO, no la de la providencia: esa se lee en su texto. ' +
@@ -162,18 +157,13 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
   return porRadicado
 }
 
-function fichas(
-  grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>,
-  repetidos: ReadonlyMap<string, number>,
-): string {
+function fichas(grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>): string {
   const bloques: string[] = []
-  for (const [radicado, suyos] of grupos) {
+  for (const suyos of grupos.values()) {
     const [primero] = suyos
     if (!primero) continue
-    const yaSalio = repetidos.get(radicado)
     const lineas = [
-      `- ${primero.radicado}${primero.clase ? ` (${primero.clase})` : ''}` +
-        (yaSalio ? ` — REPETIDA: ya salió en la página ${yaSalio} con otras tesis; no la cuentes dos veces` : ''),
+      `- ${primero.radicado}${primero.clase ? ` (${primero.clase})` : ''}`,
       primero.fecha ? `  Fecha del proceso: ${primero.fecha}` : '',
       primero.sala ? `  Sala: ${primero.sala}` : '',
       primero.ponente ? `  Ponente: ${primero.ponente}` : '',
@@ -192,26 +182,6 @@ function fichas(
     bloques.push(lineas.filter(Boolean).join('\n'))
   }
   return bloques.join('\n\n')
-}
-
-// SAMAI pagina por titulación, no por caso: un radicado se repite en varias páginas.
-function repetidasDe(
-  texto: string,
-  items: ReadonlyArray<consejo.Providencia>,
-  pagina: number,
-): Map<string, number> {
-  const clave = paraComparar(texto)
-  if (memoriaCE.clave !== clave) {
-    memoriaCE.clave = clave
-    memoriaCE.paginas.clear()
-  }
-  const repetidos = new Map<string, number>()
-  for (const p of items) {
-    const antes = memoriaCE.paginas.get(p.radicado)
-    if (antes !== undefined && antes !== pagina) repetidos.set(p.radicado, antes)
-    else if (antes === undefined) memoriaCE.paginas.set(p.radicado, pagina)
-  }
-  return repetidos
 }
 
 async function porRadicadoDe(pedido: string): Promise<Respuesta> {
@@ -249,7 +219,7 @@ async function porRadicadoDe(pedido: string): Promise<Respuesta> {
     clase: 'lista',
     texto:
       `${uso}\n\n${cab}\n\n${sinFiltros}\n\n${noFijan}` +
-      `${fichas(agrupar(items), new Map())}\n\n` +
+      `${fichas(agrupar(items))}\n\n` +
       'SAMAI titula una PARTE de sus providencias: que falte un documento aquí no dice que el proceso no lo tenga.' +
       (items.some((x) => x.id) ? `\n\n${PARA_LEER}` : ''),
   }
