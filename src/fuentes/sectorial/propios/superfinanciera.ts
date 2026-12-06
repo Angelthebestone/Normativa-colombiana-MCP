@@ -4,10 +4,11 @@ import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { anioBogota, mensajeAnioInvalido } from '../../../nucleo/fecha.ts'
-import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
+import { exigirOrigen, regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 import { enPaginas, recorteDe } from '../listado.ts'
 
 const FINANCIERA = 'https://www.superfinanciera.gov.co'
+const SUPERFINANCIERA = { nombre: 'Superintendencia Financiera', dominioPermitido: FINANCIERA } as const
 const INDICE_FINANCIERA = `${FINANCIERA}/publicaciones/20149/`
 type TipoActo = 'Circular Externa' | 'Carta Circular' | 'Resolución'
 const TIPOS_FINANCIERA: readonly TipoActo[] = ['Circular Externa', 'Carta Circular', 'Resolución']
@@ -17,7 +18,7 @@ async function pedirSiguiendo(url: string, saltos = 6): ReturnType<typeof pedir>
   for (let i = 0; i < saltos; i++) {
     const r = await pedir(actual, 40_000)
     if (r.status >= 300 && r.status < 400 && r.cabeceras['location']) {
-      actual = new URL(r.cabeceras['location'], actual).toString()
+      actual = exigirOrigen(SUPERFINANCIERA, new URL(r.cabeceras['location'], actual).toString()).toString()
       continue
     }
     return r
