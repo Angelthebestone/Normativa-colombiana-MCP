@@ -5,7 +5,15 @@
  * `creg-174-leer` va primero porque es la primera llamada que consulta SUIN: el disyuntor abre con su
  * fallo y las siguientes lo declaran degradado, igual que en la suite anterior hacía `creg-174-buscar`.
  */
-export type Escenario = { readonly nombre: string; readonly herramienta: string; readonly argumentos: Record<string, unknown> }
+// `soloGrabacion`: el escenario reproduce un portal averiado con una respuesta grabada a mano
+// (JSON sin `data.hits`, página de mantenimiento con 200). Contra el portal sano no puede
+// reproducirse, así que `test:red` lo omite.
+export type Escenario = {
+  readonly nombre: string
+  readonly herramienta: string
+  readonly argumentos: Record<string, unknown>
+  readonly soloGrabacion?: true
+}
 
 export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'creg-174-leer', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg' } },
@@ -32,7 +40,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'mintrabajo-circular-listado', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', tipo: 'circular' } },
   { nombre: 'constitucional-tutela', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', limite: 5 } },
   { nombre: 'constitucional-tema-teletrabajo', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tema: 'teletrabajo', limite: 5 } },
-  { nombre: 'constitucional-json-roto', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'esquemaroto', limite: 5 } },
+  { nombre: 'constitucional-json-roto', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'esquemaroto', limite: 5 }, soloGrabacion: true },
   { nombre: 'constitucional-nucleos', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'proceso zzz', limite: 5 } },
   { nombre: 'constitucional-pagina-2', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', pagina: 2, limite: 5 } },
   { nombre: 'c-337-11-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '337', anio: '2011', seccion: 'decision' } },
@@ -155,6 +163,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     herramienta: 'jurisprudencia',
     argumentos: { providencias: [{ corte: 'sic', expediente: '21-266213' }], palabras: 'garantía' },
   },
-  { nombre: 'gestor-mantenimiento', herramienta: 'norma', argumentos: { ref: 'gestor:888888' } },
-  { nombre: 'gestor-mantenimiento-otra-vez', herramienta: 'norma', argumentos: { ref: 'gestor:888888' } },
+  { nombre: 'gestor-mantenimiento', herramienta: 'norma', argumentos: { ref: 'gestor:888888' }, soloGrabacion: true },
+  { nombre: 'gestor-mantenimiento-otra-vez', herramienta: 'norma', argumentos: { ref: 'gestor:888888' }, soloGrabacion: true },
 ]

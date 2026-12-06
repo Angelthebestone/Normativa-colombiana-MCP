@@ -27,7 +27,7 @@ before(() => (omitir ? undefined : cliente.iniciar()))
 after(() => cliente.cerrar())
 
 for (const e of ESCENARIOS) {
-  test(`RED: ${e.nombre}`, { skip: omitir, timeout: 180_000 }, async () => {
+  test(`RED: ${e.nombre}`, { skip: omitir || (e.soloGrabacion ? 'portal averiado: solo con grabación' : false), timeout: 180_000 }, async () => {
     const esperado = readFileSync(new URL(`./esperado/${e.nombre}.txt`, import.meta.url), 'utf8')
     compararSalida(e.nombre, esperado, sinFecha(await cliente.herramienta(e.herramienta, e.argumentos)))
   })
