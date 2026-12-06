@@ -11,6 +11,8 @@ import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura } from
 
 const COBERTURA_CREG = 'La CREG solo publica aquí resoluciones, por año (desde 1994); no busca dentro del articulado.'
 const TODAS_DE_UN_ANIO = 1000
+// medido el 2026-12-06: «decreto 1165 de 2019» devuelve 1.291 documentos y el decreto es posterior al 1.000.
+const TODAS_LAS_DE_LA_DIAN = Number.MAX_SAFE_INTEGER
 
 function deCreg(x: creg.ResolucionCreg): Hallazgo {
   const numero = x.numero ? normalizarNumero(x.numero) : ''
@@ -74,10 +76,12 @@ async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   const porNumero = [c.tipo, c.numero, c.anio ? `de ${c.anio}` : ''].filter(Boolean).join(' ')
   const texto = c.palabras ?? (c.numero ? porNumero : '')
   // Llegan tipos mezclados: se piden todas las coincidencias y el tipo se aplica antes de recortar a `limite`.
-  const pedidos = c.numero || c.tipo ? TODAS_DE_UN_ANIO : limite
+  const pedidos = c.numero || c.tipo ? TODAS_LAS_DE_LA_DIAN : limite
   const r = await dian.buscar(sinTildes(texto), pedidos)
+  const delTipo = filtrarPorTipo(r.items, c.tipo).map(deDian)
+  const deLaConsulta = c.numero ? delTipo.filter((h) => esDeLaConsulta(h, c)) : delTipo
   return {
-    hallazgos: filtrarPorTipo(r.items, c.tipo).slice(0, limite).map(deDian),
+    hallazgos: deLaConsulta.slice(0, limite),
     cobertura: 'El normograma de la DIAN cubre lo tributario, aduanero y cambiario.',
     ...(r.obsoleta ? { nota: 'La red cayó: se sirvió la búsqueda anterior, ya vencida.' } : {}),
   }
