@@ -13,7 +13,8 @@ import { enPaginaServida, fusionar, porAnio, porAnioDesc, porTexto, recorteDe, t
 const BASE = 'https://www.mintrabajo.gov.co'
 const RUTA = '/web/guest/marco-legal'
 
-const NUMERO = /(?:^|\b(?:n[°o]\.?|no\.?|circular|decreto|resoluci[oó]n|ley)\s*)([\d]{2,6})\b/i
+// Primer grupo de cifras que no sea el año tras «de»: cubre «Ley 9 de 1979» y «Decreto Único 1072 de 2015».
+const NUMERO = /(?<!\bde\s)\b(\d{1,6})\b/i
 const ANIO = /\b((?:19|20)\d{2})\b/
 const ANIO_TRAS_DE = /\bde\s+((?:19|20)\d{2})\b/i
 
