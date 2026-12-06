@@ -152,7 +152,9 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const omitidas = leidas.reduce((n, l) => n + l.omitidas, 0)
   const vacias = leidas.filter((l) => l.vacia).map((l) => `${l.p.seccion}/${l.p.slug}`)
 
-  const { items: unicos, fusionadas } = fusionar(items)
+  // Sin número la clave de fusionar sería solo tipo y año: dos circulares conjuntas de fechas distintas se tomarían por una (medido el 2026-12-06).
+  const { items: numerados, fusionadas } = fusionar(items.filter((a) => a.numero))
+  const unicos = [...numerados, ...items.filter((a) => !a.numero)]
   const xs = filtrarPorTipo(porAnio(porTexto(unicos, agujaDe(opts.texto), todosLosCampos), anio), opts.tipo)
   const ordenados = opts.texto ? xs : porAnioDesc(xs)
   const { limite } = recorteDe(opts)
