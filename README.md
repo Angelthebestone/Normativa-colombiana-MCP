@@ -288,21 +288,18 @@ No. Es un conector hacia fuentes oficiales colombianas. Cada respuesta incluye e
 
 ## Pruebas
 
-La suite del repositorio tiene dos capas sobre el bundle real (`server/index.js`), sin pruebas unitarias aisladas de funciones internas:
+La suite del repositorio es una sola capa sobre el bundle real (`server/index.js`): los escenarios de `test/escenarios.ts` contra los portales vivos. No hay pruebas unitarias de funciones internas ni respuestas grabadas, porque una salida grabada no cambia nunca y no avisa de que un portal cambió.
 
-- **`npm test`**: compila `server/` y ejecuta `test/salida.ts` con `MODO_RED=reproducir` sobre las respuestas grabadas en `test/grabaciones/` (sin conexión a internet). Comprueba byte a byte la respuesta de `tools/list` y de los escenarios de `test/escenarios.ts` contra `test/esperado/*.txt`.
-- **`npm run test:red`**: compila `server/` y ejecuta `test/red-portales.ts` con los mismos escenarios contra los portales vivos y sin caché. Detecta cambios en los sitios oficiales. `SIN_RED=1 npm run test:red` omite esta capa.
-- **`npm run grabar`**: ejecuta `scripts/grabar.ts` contra los portales vivos y regenera `test/grabaciones/`. Se corre solo cuando un portal cambió de verdad.
+- **`npm run test:red`**: compila `server/` y ejecuta `test/red-portales.ts`: cada escenario contra los portales vivos y sin caché, comparado con `test/esperado/` (byte a byte un documento fijo; por forma un listado, un lote o una ficha). Detecta cambios en los sitios oficiales. `ACTUALIZAR=1 npm run test:red` reescribe lo esperado cuando se acepta un cambio del portal; `SIN_RED=1` la omite.
 - **`npm run medir`**: ejecuta `scripts/medir.ts` sobre el bundle y los portales vivos, aislando cada escenario en su propia carpeta temporal de caché para medir frío, disco y memoria.
 
 ## Para desarrolladores
 
 ```bash
 npm install
-npm run check            # typecheck + lint + inalcanzables + npm test (sin red)
+npm run check            # typecheck + lint + arquitectura + inalcanzables (sin red)
 npm run verificar        # check + test:red (contra portales vivos)
 npm run medir            # latencias frío / disco / memoria por escenario
-npm run grabar           # regraba test/grabaciones/ desde portales vivos
 npm run pack             # empaqueta normativa-colombia.mcpb
 ```
 
@@ -321,7 +318,7 @@ Estructura del repositorio:
 | `src/fuentes/senado/` | Actos publicados por el Senado |
 | `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `suprema/` (Corte Suprema), `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
 | `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los doce adaptadores de entidad) y las definiciones de `tabla/` |
-| `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA y grabación |
+| `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |
 | `src/nucleo/norma/` | La forma del documento normativo: `consulta.ts`, `documento.ts`, `identidad.ts`, `instituciones.ts` y `codigos.ts` |
@@ -329,8 +326,8 @@ Estructura del repositorio:
 | `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, detección de PDF escaneado, `normalizar.ts`, `stopwords.ts` y `CanarioError` |
 | `src/nucleo/respuesta/` | Lo que se le contesta al agente: `alcance.ts` (fuentes apagadas), `vacio.ts` (cero resultados), `portal_roto.ts` y `contenido.ts` (texto + imágenes de un escaneo) |
 | `src/nucleo/fecha.ts` | Fecha de Bogotá; se queda suelto porque lo usan fuentes, herramientas y núcleo |
-| `scripts/` | `construir.ts`, `grabar.ts`, `medir.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-sectorial.ts` |
-| `test/` | `salida.ts` (`npm test`), `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `grabaciones/`, `esperado/`, `fixtures/` |
+| `scripts/` | `construir.ts`, `medir.ts`, `arquitectura.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-pdf.ts` |
+| `test/` | `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `comparacion.ts`, `forma.ts`, `esperado/` |
 
 Notas técnicas para quien modifique el código:
 

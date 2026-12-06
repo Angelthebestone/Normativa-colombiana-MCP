@@ -8,12 +8,12 @@ Gracias por el interés. Este proyecto da a Claude y a otros agentes acceso a no
 git clone https://github.com/Angelthebestone/Normativa-colombiana-MCP.git
 cd Normativa-colombiana-MCP
 npm install
-npm run check            # typecheck + lint + código inalcanzable + salida cruda sin red (npm test)
+npm run check            # typecheck + lint + arquitectura + código inalcanzable
 ```
 
 Hace falta Node 22 o superior para ejecutar los scripts en TypeScript nativo sin paso de compilación previo.
 
-`npm run check` y `npm test` corren sin red sobre las respuestas grabadas en `test/grabaciones/`. Para comprobar los mismos escenarios contra los portales reales y sin caché, usa `npm run test:red` (o `npm run verificar`, que corre ambos).
+`npm run check` corre sin red y no ejecuta pruebas. Las pruebas son los escenarios de `test/escenarios.ts` contra los portales reales y sin caché: `npm run test:red` (o `npm run verificar`, que corre ambos). Gastan peticiones a terceros: córrelas por fase, no tras cada cambio.
 
 ## Reglas que no se negocian
 
@@ -37,7 +37,7 @@ Son cuatro y todas nacen de errores reales:
 
 ## Cuando el portal cambia
 
-Es el fallo más probable de este proyecto: los portales no tienen API documentada y cambian su HTML sin avisar. Si `npm run test:red` falla sin cambios en el código, es casi seguro eso. Revisa el diff. Si el cambio es del portal, ejecuta `npm run grabar` y `ACTUALIZAR=1 npm test`, revisa las diferencias generadas y abre un issue o un PR con el mensaje del canario.
+Es el fallo más probable de este proyecto: los portales no tienen API documentada y cambian su HTML sin avisar. Si `npm run test:red` falla sin cambios en el código, es casi seguro eso. Revisa el diff. Si el cambio es del portal, ejecuta `ACTUALIZAR=1 npm run test:red`, revisa las diferencias generadas y abre un issue o un PR con el mensaje del canario.
 
 ## Añadir una fuente
 
