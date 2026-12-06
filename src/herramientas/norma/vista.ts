@@ -44,7 +44,7 @@ function cuerpo(c: Cargada, bloques: ReadonlyArray<Bloque>): string {
     ...avisos,
     '',
     texto,
-    ...(menciones.length ? ['', `Este texto menciona: ${menciones.join('; ')} (léelas con norma o leer_providencia).`] : []),
+    ...(menciones.length ? ['', `Este texto menciona: ${menciones.join('; ')} (léelas con norma o jurisprudencia).`] : []),
   ].join('\n')
 }
 
