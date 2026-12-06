@@ -1,3 +1,8 @@
+import { conservar } from '../cache/memoria.ts'
+
+// Solo cuenta repeticiones: olvidar las URLs más viejas acota la memoria de un proceso largo.
+const MAXIMO_URLS = 2000
+
 export function crearMetricas() {
   let totalPeticiones = 0
   let totalBytes = 0
@@ -16,7 +21,7 @@ export function crearMetricas() {
 
   function anotarUrl(url: string): void {
     const n = (pedidas.get(url) ?? 0) + 1
-    pedidas.set(url, n)
+    conservar(pedidas, url, n, { entradas: MAXIMO_URLS })
     if (n > 1) totalRepetidas += 1
   }
 

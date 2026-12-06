@@ -1,3 +1,4 @@
+import { conservar } from '../../nucleo/cache/memoria.ts'
 import { TTL_BUSQUEDA_MS } from '../../nucleo/cache/index.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
@@ -71,6 +72,7 @@ export type EstadoFicha =
       detalle?: string
     }
 
+const MAXIMO_FICHAS = 256
 const cacheFichas = new Map<string, { estado: EstadoFicha; ts: number }>()
 const TTL_FICHA = 30 * 60 * 1000
 
@@ -103,7 +105,7 @@ export async function ficha(
   }
   const f = fichas.find((x) => esLaPedida(x, tipo, numero, anio))
   const estado: EstadoFicha = f ? { ok: true, ficha: f } : { ok: false, razon: 'no-consta' }
-  cacheFichas.set(clave, { estado, ts: Date.now() })
+  conservar(cacheFichas, clave, { estado, ts: Date.now() }, { entradas: MAXIMO_FICHAS })
   return estado
 }
 

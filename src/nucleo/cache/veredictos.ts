@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Memoria } from '../http/disyuntor.ts'
-import { directorio } from './disco.ts'
+import { ARCHIVO_DE_VEREDICTOS, directorio } from './disco.ts'
 
 type Veredicto = { readonly hasta: number; readonly causa: string }
 
@@ -16,7 +16,7 @@ function avisar(accion: string, e: unknown): void {
 export function memoriaDeVeredictos(): Memoria {
   const dir = directorio()
   if (!dir) return { leer: () => new Map(), guardar: () => {} }
-  const archivo = join(dir, 'sin-conexion.json')
+  const archivo = join(dir, ARCHIVO_DE_VEREDICTOS)
   return {
     leer() {
       try {

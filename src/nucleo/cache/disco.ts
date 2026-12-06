@@ -4,6 +4,9 @@ import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import type { Copia } from './tipos.ts'
 
+// Vive en el mismo directorio que las copias y no es una: la poda por antigüedad no debe borrarlo.
+export const ARCHIVO_DE_VEREDICTOS = 'sin-conexion.json'
+
 const NOMBRE = 'normativa-colombia'
 const APAGADA = /^(?:off|0|false|no)$/i
 
@@ -113,7 +116,7 @@ export function crearDisco() {
       const nombres = readdirSync(dir)
       for (const n of nombres) if (n.endsWith('.tmp')) olvidar(join(dir, n))
 
-      const ficheros = nombres.filter((n) => n.endsWith('.json'))
+      const ficheros = nombres.filter((n) => n.endsWith('.json') && n !== ARCHIVO_DE_VEREDICTOS)
       if (ficheros.length <= MAX_FICHEROS_EN_DISCO && escrituras % 32 !== 0) return
 
       const conTamano = ficheros

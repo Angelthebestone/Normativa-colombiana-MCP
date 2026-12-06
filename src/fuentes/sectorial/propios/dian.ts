@@ -1,5 +1,6 @@
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
+import { conservar } from '../../../nucleo/cache/memoria.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 
 // prueba-dian porque producción da 404/500; el cert no cubre www.normograma.info.
@@ -44,6 +45,8 @@ export const urlDocumento = (link: string): string => `${DOCS}/${link.replace(/^
 // Buscador siempre devuelve todo (~3 MB, ~20 s; max/top/limite/rows/pagina/start no limitan).
 const TTL_CACHE = 30 * 60 * 1000
 type Entrada = { valor: DocDian[]; expira: number }
+// Cada lista pesa ~3 MB: se guardan pocas (medido el 2026-12-06).
+const MAXIMO_LISTAS = 6
 const cache = new Map<string, Entrada>()
 
 export async function buscar(
@@ -83,7 +86,7 @@ export async function buscar(
 
   // Sin resultados el backend devuelve HTTP 200 con texto plano, no JSON.
   if (/no se encontraron resultados/i.test(r.cuerpo)) {
-    cache.set(clave, { valor: [], expira: Date.now() + TTL_CACHE })
+    conservar(cache, clave, { valor: [], expira: Date.now() + TTL_CACHE }, { entradas: MAXIMO_LISTAS })
     return { total: 0, items: [], caducada: Boolean(vencida) }
   }
 
@@ -103,6 +106,6 @@ export async function buscar(
     url: urlDocumento(d.link ?? ''),
   }))
 
-  cache.set(clave, { valor: limpios, expira: Date.now() + TTL_CACHE })
+  conservar(cache, clave, { valor: limpios, expira: Date.now() + TTL_CACHE }, { entradas: MAXIMO_LISTAS })
   return { total: limpios.length, items: limpios.slice(desde, desde + limite), caducada: Boolean(vencida) }
 }
