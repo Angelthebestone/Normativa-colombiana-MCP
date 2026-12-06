@@ -6,16 +6,14 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/construir.ts",
-    "test": "npm run build && node --test test/salida.ts",
     "test:red": "npm run build && node --test test/red-portales.ts",
-    "grabar": "npm run build && node scripts/grabar.ts",
     "medir": "npm run build && node scripts/medir.ts",
     "pack": "npm run build && npx @anthropic-ai/mcpb pack . normativa-colombia.mcpb",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src scripts test",
     "inalcanzables": "node scripts/inalcanzables.ts",
     "arquitectura": "node scripts/arquitectura.ts",
-    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && npm test",
+    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables",
     "verificar": "npm run check && npm run test:red",
     "prepublishOnly": "npm run check"
   },

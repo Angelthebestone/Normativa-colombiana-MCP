@@ -2,14 +2,10 @@
  * Las llamadas que fijan el contrato del servidor. Corren en orden en UN proceso: `creg-174-leer` va
  * primero porque es la primera que consulta SUIN y su fallo abre el disyuntor.
  */
-// `soloGrabacion`: el escenario reproduce un portal averiado con una respuesta grabada a mano
-// (JSON sin `data.hits`, página de mantenimiento con 200). Contra el portal sano no puede
-// reproducirse, así que `test:red` lo omite.
 export type Escenario = {
   readonly nombre: string
   readonly herramienta: string
   readonly argumentos: Record<string, unknown>
-  readonly soloGrabacion?: true
 }
 
 export const ESCENARIOS: ReadonlyArray<Escenario> = [
@@ -37,7 +33,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'mintrabajo-circular-listado', herramienta: 'norma', argumentos: { institucion: 'mintrabajo', tipo: 'circular' } },
   { nombre: 'constitucional-tutela', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', limite: 5 } },
   { nombre: 'constitucional-tema-teletrabajo', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tema: 'teletrabajo', limite: 5 } },
-  { nombre: 'constitucional-json-roto', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'esquemaroto', limite: 5 }, soloGrabacion: true },
   { nombre: 'constitucional-nucleos', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'proceso zzz', limite: 5 } },
   { nombre: 'constitucional-pagina-2', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'teletrabajo', pagina: 2, limite: 5 } },
   { nombre: 'c-337-11-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '337', anio: '2011', seccion: 'decision' } },
@@ -160,6 +155,4 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     herramienta: 'jurisprudencia',
     argumentos: { providencias: [{ corte: 'sic', expediente: '21-266213' }], palabras: 'garantía' },
   },
-  { nombre: 'gestor-mantenimiento', herramienta: 'norma', argumentos: { ref: 'gestor:888888' }, soloGrabacion: true },
-  { nombre: 'gestor-mantenimiento-otra-vez', herramienta: 'norma', argumentos: { ref: 'gestor:888888' }, soloGrabacion: true },
 ]

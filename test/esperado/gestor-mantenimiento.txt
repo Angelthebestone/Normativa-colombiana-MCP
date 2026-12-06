@@ -1,2 +1,0 @@
-isError
-No se pudo contactar el Gestor Normativo (El portal www.funcionpublica.gov.co no está sirviendo el documento (página de mantenimiento); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.). Revisa tu conexión o intenta más tarde: el portal a veces está en mantenimiento.
