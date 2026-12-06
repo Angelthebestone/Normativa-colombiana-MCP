@@ -5,7 +5,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
-**Tres herramientas en vez de diez.** Cambio incompatible.
+**Tres herramientas en vez de 28.** Cambio incompatible.
 
 ### Cambiado
 
