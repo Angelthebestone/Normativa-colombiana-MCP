@@ -1,8 +1,3 @@
-/**
- * Léxico de PDF (ISO 32000-1, §7.2 y §7.3): convierte bytes en los objetos de
- * `tipos.ts`. Es la única parte que conoce la sintaxis; quien lo usa ya no
- * interpreta bytes.
- */
 import { PdfIlegibleError } from './errores.ts'
 import {
   leerCadenaHex as leerCadenaHexCruda,
@@ -24,11 +19,7 @@ import {
 
 type DescifrarCadena = (bytes: Uint8Array) => Uint8Array
 
-/**
- * Niveles de arreglo o diccionario que se aceptan. Un PDF real no pasa de
- * 64, y 128 deja sitio sin que la pila del proceso se desborde: sin tope,
- * 15.000 corchetes anidados lanzan `RangeError` en vez de un error del lector.
- */
+// Niveles de anidamiento: 128 evita que 15.000 corchetes desborden la pila del proceso.
 const PROFUNDIDAD_MAXIMA = 128
 
 const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0x00
@@ -58,7 +49,6 @@ export class Lector {
     return i >= 0 && i < this.bytes.length ? (this.bytes[i] ?? -1) : -1
   }
 
-  /** Espacios y comentarios: `%` hasta el fin de línea. */
   saltarEspacios(): void {
     for (;;) {
       const b = this.byte
@@ -71,7 +61,6 @@ export class Lector {
     }
   }
 
-  /** Palabra regular (operador o palabra clave) sin consumirla. */
   mirarPalabra(): string {
     const inicio = this.pos
     this.saltarEspacios()
@@ -93,7 +82,6 @@ export class Lector {
     return palabra
   }
 
-  /** Consume la palabra esperada o falla diciendo qué halló. */
   exigirPalabra(esperada: string): void {
     const hallada = this.leerPalabra()
     if (hallada !== esperada) {
@@ -220,11 +208,7 @@ export class Lector {
     return Number(this.vista.toString('latin1', inicio, this.pos))
   }
 
-  /**
-   * Flujo tras un diccionario. `largo` viene resuelto por el documento (puede
-   * ser una referencia); si no cuadra con `endstream` se busca el marcador, que
-   * es lo que hacen los lectores con los PDF mal formados que publican portales.
-   */
+  // Si /Length no cuadra con endstream se busca el marcador, como hacen los lectores con PDF mal formados.
   leerFlujo(dict: PdfDiccionario, largo: number | undefined, num: number, gen: number): PdfFlujo {
     this.exigirPalabra('stream')
     // Una sola marca de fin de línea tras «stream» (§7.3.8.1); algunos productores añaden espacios.

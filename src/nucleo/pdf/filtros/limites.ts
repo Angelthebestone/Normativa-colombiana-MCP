@@ -1,15 +1,4 @@
-/**
- * Tope de lo que un filtro puede producir al descomprimir. Un flujo de 100 KB
- * expande a gigabytes (bomba de compresión) y el servidor se queda sin memoria
- * antes de que el portal llegue a responder: el tope se comprueba antes de
- * reservar, no después de fallar.
- *
- * Medido el 2026-12-05 sobre el corpus de `scripts/diferencial-pdf.ts`: el flujo
- * que más descomprime son 14,5 MB (supertransporte-9596.pdf) y el PDF mayor son
- * 24,9 MB (anh-res-0614-2026.pdf). 64 MB es el mismo tope con el que la red corta
- * una descarga (`TOPE_BINARIO`), así que deja 4,4 veces de margen sobre el mayor
- * flujo real y nunca deja pasar más que un fichero entero ya aceptado.
- */
+/** Tope de salida de un filtro: 64 MB (el flujo real mayor mide 14,5 MB, 2026-12-05); se comprueba antes de reservar. */
 import { PdfIlegibleError } from '../errores.ts'
 
 export const TOPE_DESCOMPRIDO = 64 * 1024 * 1024
@@ -22,11 +11,7 @@ export function errorDeTope(que: string): PdfIlegibleError {
   )
 }
 
-/**
- * Salida de un filtro con tope y crecimiento geométrico. Un `number[]` de 64 MB
- * ya ocupa ~512 MB y agota la memoria *antes* de llegar al tope, así que el
- * buffer se escribe como bytes y se comprueba el tamaño al reservar.
- */
+/** Salida con crecimiento geométrico: un `number[]` de 64 MB ya ocupa ~512 MB. */
 export class SalidaAcotada {
   private buffer: Uint8Array
   private largo = 0
@@ -55,7 +40,6 @@ export class SalidaAcotada {
     this.largo += bytes.length
   }
 
-  /** Para decodificadores que producen byte a byte: un `number[]` de 64 MB ya ocupa ~512 MB. */
   escribirByte(byte: number): void {
     this.reservar(1)
     this.buffer[this.largo] = byte & 0xff

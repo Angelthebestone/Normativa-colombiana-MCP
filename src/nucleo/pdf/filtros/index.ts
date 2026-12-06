@@ -1,4 +1,3 @@
-/** Cadena de filtros de un flujo (ISO 32000-1, §7.4). */
 import type { PdfDiccionario } from '../tipos.ts'
 import { ascii85, asciiHex } from './ascii.ts'
 import { decodificarCcitt, type MapaBits } from './ccitt.ts'

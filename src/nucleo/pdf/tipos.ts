@@ -1,10 +1,3 @@
-/**
- * Modelo de los objetos de un PDF (ISO 32000-1, §7.3). Se parsean en la frontera
- * —el fichero que sirve el portal— y el resto del lector trabaja con estas formas.
- *
- * Los flujos llevan sus bytes crudos, tal como están en el fichero y ya
- * descifrados; decodificarlos es cosa de `filtros/` y del documento.
- */
 
 type PdfNulo = { readonly clase: 'nulo' }
 type PdfBooleano = { readonly clase: 'booleano'; readonly valor: boolean }
@@ -78,7 +71,6 @@ export function bytesDe(obj: PdfObjeto | undefined): Uint8Array | undefined {
   return obj?.clase === 'cadena' ? obj.bytes : undefined
 }
 
-/** Número de un campo, o el valor por defecto. */
 export function numeroEn(dict: PdfDiccionario | undefined, clave: string, porDefecto: number): number {
   return numeroDe(campo(dict, clave)) ?? porDefecto
 }

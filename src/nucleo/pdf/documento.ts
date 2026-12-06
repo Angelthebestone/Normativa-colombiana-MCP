@@ -1,8 +1,3 @@
-/**
- * Documento PDF abierto: resuelve referencias, descifra objetos y arma el árbol
- * de páginas. Todo lo que hay por encima trabaja con `PdfObjeto` y ya no ve
- * bytes del fichero.
- */
 import { cargarCifrado, type Cifrado } from './cifrado/estandar.ts'
 import { PdfIlegibleError } from './errores.ts'
 import { aplicarFiltros } from './filtros/index.ts'
@@ -49,17 +44,13 @@ export class DocumentoPdf {
     const cabecera = Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.byteLength, 1024)).toString('latin1')
     if (!CABECERA.test(cabecera)) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
     const xref = leerXref(bytes)
-    // Primero el cifrado y después /Root. El diccionario /Encrypt no va cifrado
-    // ni dentro de un /ObjStm (ISO 32000-1, §7.6.1 y §7.5.7), así que se lee sin
-    // clave; el catálogo sí puede estar en un /ObjStm cifrado (PDF 1.5+) y hay
-    // que descifrarlo antes de descomprimirlo, o FlateDecode recibe el cifrado.
+    // El /Encrypt no va cifrado ni en /ObjStm; el catálogo sí, y se descifra antes de descomprimirlo (ISO 32000-1, §7.6.1).
     const sonda = new DocumentoPdf(bytes, xref, undefined, undefined)
     const cifrado = sonda.cifradoDe(xref.trailer)
     const conClave = cifrado ? new DocumentoPdf(bytes, xref, cifrado, undefined) : sonda
     return new DocumentoPdf(bytes, xref, cifrado, conClave.resolverCatalogo())
   }
 
-  /** El catálogo, ya con la clave del documento: un /Root en /ObjStm lo necesita. */
   private resolverCatalogo(): PdfDiccionario {
     const root = dictDe(this.resolver(campo(this.xref.trailer, 'Root') ?? NULO))
     if (!root) {
@@ -206,7 +197,6 @@ export class DocumentoPdf {
     return obj === undefined ? undefined : dictDe(this.resolver(obj))
   }
 
-  /** Nombre de un campo que puede ser referencia. */
   nombre(campoDe: PdfDiccionario | undefined, clave: string): string | undefined {
     const v = campoDe === undefined ? undefined : campo(campoDe, clave)
     return v === undefined ? undefined : nombreDe(this.resolver(v))
@@ -222,7 +212,6 @@ export class DocumentoPdf {
     return v === undefined ? undefined : booleanoDe(this.resolver(v))
   }
 
-  /** Bytes de un flujo ya descifrados, sin aplicar filtros (una imagen DCT va tal cual). */
   flujoCrudo(num: number): { dict: PdfDiccionario; datos: Uint8Array } {
     const obj = this.objeto(num)
     if (!esFlujo(obj)) throw new PdfIlegibleError(`el objeto ${num} debía ser un flujo y no lo es`)
@@ -231,7 +220,6 @@ export class DocumentoPdf {
     return { dict: obj.dict, datos }
   }
 
-  /** Bytes de un flujo descifrados y decodificados (Flate, LZW, ASCII…). */
   flujo(num: number): Uint8Array {
     const { dict, datos } = this.flujoCrudo(num)
     const filtros = this.filtros(dict)
@@ -249,7 +237,6 @@ export class DocumentoPdf {
     }
   }
 
-  /** Bytes del /Contents de una página (un flujo o la unión de su arreglo). */
   contenidoDePagina(dict: PdfDiccionario): Uint8Array {
     const ref = campo(dict, 'Contents')
     if (ref === undefined) return new Uint8Array(0)

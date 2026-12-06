@@ -1,4 +1,3 @@
-/** Cadenas literales, hexadecimales y nombres de PDF (ISO 32000-1, §7.3.4–7.3.5). */
 import { PdfIlegibleError } from './errores.ts'
 
 const VISTA = new WeakMap<Uint8Array, Buffer>()
@@ -31,7 +30,6 @@ function octal(bytes: Uint8Array, pos: number, primero: number): { valor: number
   return { valor: valor & 0xff, fin: i }
 }
 
-/** Cadena `( … )` con escapes, paréntesis anidados y CR/CRLF del contenido como \n. */
 export function leerCadenaLiteral(bytes: Uint8Array, inicio: number): Trozo {
   if (bytes[inicio] !== 0x28) throw new PdfIlegibleError(`esperaba «(» en la posición ${inicio}`)
   let pos = inicio + 1

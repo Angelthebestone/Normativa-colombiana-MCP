@@ -1,8 +1,3 @@
-/**
- * Predictor de Flate y LZW (ISO 32000-1, tabla 10): PNG (10–15) y TIFF (2).
- * Sin él, los flujos de texto con columnas salen desplazados y el PDF «se lee»
- * con basura, que es peor que no leerlo.
- */
 import { PdfIlegibleError } from '../errores.ts'
 import { numeroEn, type PdfDiccionario } from '../tipos.ts'
 import { TOPE_DESCOMPRIDO } from './limites.ts'
@@ -31,12 +26,7 @@ const paeth = (a: number, b: number, c: number): number => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c
 }
 
-/**
- * Bytes de una fila del predictor. `Columns`, `Colors` y `BitsPerComponent`
- * vienen del /DecodeParms que publica el PDF: un 0 deja el bucle de TIFF sin
- * avance y un negativo revienta la reserva de PNG. Se validan aquí, en la
- * frontera, y el tamaño de fila también se acota antes de reservar.
- */
+/** Fila del predictor: Columns/Colors/BitsPerComponent vienen del PDF y se validan antes de reservar. */
 function bytesPorFila(p: Predictor): number {
   for (const [clave, valor] of [
     ['Columns', p.columns],
@@ -57,7 +47,6 @@ function bytesPorFila(p: Predictor): number {
   return porFila
 }
 
-/** Deshace el filtro por filas del predictor PNG (los cinco tipos de la RFC 2083). */
 function deshacerPng(datos: Uint8Array, p: Predictor, porFila: number): Uint8Array {
   const bpp = Math.max(1, Math.ceil((p.colors * p.bits) / 8))
   const filas = Math.floor(datos.length / (porFila + 1))
@@ -90,7 +79,6 @@ function deshacerPng(datos: Uint8Array, p: Predictor, porFila: number): Uint8Arr
   return salida
 }
 
-/** Predictor TIFF: diferencia horizontal por componente dentro de cada fila. */
 function deshacerTiff(datos: Uint8Array, p: Predictor, porFila: number): Uint8Array {
   const bytesPorComponente = p.bits / 8
   if (bytesPorComponente !== 1 && bytesPorComponente !== 2) {

@@ -1,8 +1,4 @@
-/**
- * Tablas de códigos de carrera de la Recomendación UIT-T T.4 (1D) y T.6 (2D).
- * Se escriben como cadenas binarias y se convierten al cargar: un dígito
- * cambiado aquí se ve en la tabla, no en un decodificador que «casi» funciona.
- */
+/** Tablas de carrera UIT-T T.4 (1D) y T.6 (2D), en binario para poder revisarlas a ojo. */
 
 export type CodigoCarrera = { readonly longitud: number; readonly codigo: number; readonly carrera: number }
 

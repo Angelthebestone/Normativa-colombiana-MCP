@@ -1,4 +1,3 @@
-/** Texto de una página: la entrada pública del lector de contenido. */
 import type { DocumentoPdf, PaginaPdf } from '../documento.ts'
 import { LectorContenido, type ResultadoPagina } from './lector.ts'
 

@@ -1,4 +1,3 @@
-/** FlateDecode con predictor (el filtro de casi todos los PDF). */
 import { constants, inflateRawSync, inflateSync } from 'node:zlib'
 import { PdfIlegibleError } from '../errores.ts'
 import { errorDeTope, TOPE_DESCOMPRIDO } from './limites.ts'
@@ -10,8 +9,7 @@ function excedeElTope(e: unknown): boolean {
 }
 
 export function inflar(datos: Uint8Array): Uint8Array {
-  // Z_SYNC_FLUSH: los PDF del Estado traen flujos truncados y hay que quedarse
-  // con lo que llegó en vez de tirar la página entera.
+  // Z_SYNC_FLUSH: los PDF del Estado traen flujos truncados; se conserva lo que llegó.
   const opciones = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: TOPE_DESCOMPRIDO }
   try {
     return inflateSync(datos, opciones)

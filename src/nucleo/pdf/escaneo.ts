@@ -1,11 +1,4 @@
-/**
- * Páginas de un PDF escaneado tal como se le entregan al modelo: la imagen que
- * cubre cada página, ya en PNG o JPEG, y los datos que la respuesta necesita para
- * decir qué página es y qué no se pudo decodificar.
- *
- * No es reconocimiento de texto: si la página no trae glifos, el único contenido
- * fiable que existe es la imagen, y transcribirla aquí sería inventarla.
- */
+/** Páginas escaneadas entregadas como imagen: el texto que no existe no se transcribe. */
 import { DocumentoPdf } from './documento.ts'
 import { imagenesDePagina, type ImagenPagina } from './imagenes.ts'
 import { textoDePagina } from './texto/extraer.ts'
@@ -13,16 +6,13 @@ import { textoDePagina } from './texto/extraer.ts'
 export type PaginaEscaneada = {
   readonly num: number
   readonly imagenes: ReadonlyArray<ImagenPagina>
-  /** Filtros de imagen que este lector no decodifica (JBIG2, JPX). */
   readonly noSoportadas: ReadonlyArray<string>
-  /** La página tiene glifos: no es un escaneo y su texto se lee como siempre. */
   readonly texto: string
 }
 
 export type EscaneoPdf = {
   readonly totalPaginas: number
   readonly paginas: ReadonlyArray<PaginaEscaneada>
-  /** La página pedida no existe (el `desde` se pasó del final). */
   readonly fueraDeRango: boolean
 }
 

@@ -1,8 +1,3 @@
-/**
- * Recorre el flujo de contenido de una página (y sus formularios /XObject) y
- * entrega el texto por la máquina de `layout.ts`. Aquí solo viven los
- * operadores de texto y el estado gráfico que los posiciona.
- */
 import type { DocumentoPdf, PaginaPdf } from '../documento.ts'
 import { PdfIlegibleError } from '../errores.ts'
 import { arregloDe, bytesDe, campo, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'
@@ -150,7 +145,6 @@ export class LectorContenido {
     }
   }
 
-  /** Operadores que solo ajustan el estado de texto (fuente, matrices, espaciados). */
   private ajustarEstado(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): boolean {
     switch (op) {
       case 'Tf': {
@@ -194,7 +188,6 @@ export class LectorContenido {
     }
   }
 
-  /** Operadores que dibujan texto: `Tj`, `TJ`, `'` y `"`. El salto de línea va en `T*`. */
   private operadorTexto(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): void {
     if (this.ajustarEstado(op, ops, estado, recursos)) return
     switch (op) {

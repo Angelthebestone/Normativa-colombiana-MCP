@@ -1,4 +1,3 @@
-/** AES en CBC tal como lo usa el cifrado estándar de PDF (con relleno PKCS#5 en el flujo). */
 import { createDecipheriv } from 'node:crypto'
 
 const BLOQUE = 16

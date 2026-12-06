@@ -1,9 +1,4 @@
-/**
- * Codificador PNG con la biblioteca estándar (zlib). Un escaneo de 1 bit pesa
- * 16–43 KB por página y se codifica en 5–10 ms (medido el 2026-12-04); el
- * deflado es determinista, así que el SHA-256 de la prueba no cambia entre
- * corridas.
- */
+/** Codificador PNG con zlib; el deflado es determinista para que el SHA-256 de la prueba no cambie. */
 import { deflateSync } from 'node:zlib'
 
 const FIRMA = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -33,7 +28,6 @@ function trozo(tipo: string, datos: Buffer): Buffer {
   return Buffer.concat([largo, cuerpo, crc])
 }
 
-/** Color type de PNG para 1 o 3 canales (gris, RGB). */
 const TIPO_COLOR = { 1: 0, 3: 2 } as const
 
 function cabecera(ancho: number, alto: number, bits: number, canales: 1 | 3): Buffer {
@@ -45,10 +39,6 @@ function cabecera(ancho: number, alto: number, bits: number, canales: 1 | 3): Bu
   return ihdr
 }
 
-/**
- * PNG de 1 bit por píxel desde filas empaquetadas (1 = blanco, 0 = negro), la
- * convención de una imagen /CCITTFaxDecode ya descodificada.
- */
 export function pngDesdeFilas1Bit(filas: Uint8Array, ancho: number, alto: number, porFila: number): Buffer {
   const crudo = Buffer.alloc((porFila + 1) * alto)
   for (let y = 0; y < alto; y++) {
@@ -63,7 +53,6 @@ export function pngDesdeFilas1Bit(filas: Uint8Array, ancho: number, alto: number
   ])
 }
 
-/** PNG en escala de grises de 8 bits desde bytes ya empaquetados por fila. */
 export function pngGris8(filas: Uint8Array, ancho: number, alto: number): Buffer {
   const crudo = Buffer.alloc((ancho + 1) * alto)
   for (let y = 0; y < alto; y++) {
@@ -78,7 +67,6 @@ export function pngGris8(filas: Uint8Array, ancho: number, alto: number): Buffer
   ])
 }
 
-/** PNG RGB de 8 bits desde bytes ya empaquetados por fila (3 por píxel). */
 export function pngRgb8(filas: Uint8Array, ancho: number, alto: number): Buffer {
   const porFila = ancho * 3
   const crudo = Buffer.alloc((porFila + 1) * alto)

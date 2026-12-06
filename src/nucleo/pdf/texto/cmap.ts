@@ -1,8 +1,3 @@
-/**
- * CMap /ToUnicode (ISO 32000-1, §9.10.3): el mapa que dice qué letra es cada
- * código de la fuente. Sin él, un Type0 con Identity-H son números y la página
- * se marca ilegible en vez de inventar texto.
- */
 import { PdfIlegibleError } from '../errores.ts'
 import { Lector } from '../lexico.ts'
 
@@ -77,7 +72,6 @@ const numeroDe = (bytes: Uint8Array): number => {
   return v
 }
 
-/** Suma `delta` a la última unidad UTF-16 del destino de un bfrange. */
 function sumarUnidad(destino: Uint8Array, delta: number): string {
   const copia = Uint8Array.from(destino)
   let resta = delta
@@ -105,7 +99,6 @@ function siguienteHex(c: Cursor): Uint8Array | undefined {
   return token.bytes
 }
 
-/** `beginbfchar`: pares origen → destino hasta que dejen de serlo. */
 function leerBfchar(c: Cursor, mapa: Map<number, string>): void {
   c.i++
   for (;;) {
@@ -116,7 +109,6 @@ function leerBfchar(c: Cursor, mapa: Map<number, string>): void {
   }
 }
 
-/** `beginbfrange`: tres formas (destino continuo, lista entre corchetes, o identidad total). */
 function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
   let identidad = false
   c.i++
@@ -131,10 +123,7 @@ function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
     if (actual?.tipo === 'hex') {
       const destino = siguienteHex(c)
       if (!destino) return identidad
-      // Solo el rango completo 0x0000–0xFFFF se mapea a sí mismo sin guardar
-      // 65.536 entradas. Un rango identidad parcial se expande: tratar todo el
-      // CMap como identidad fabricaba glifos para códigos que no mapea y
-      // pisaba los `bfchar` (un glifo que el PDF sí declara).
+      // Solo 0x0000–0xFFFF completo es identidad; uno parcial se expande o un bfchar declarado desaparecería.
       if (
         primero === 0 &&
         ultimo === 0xffff &&
@@ -178,8 +167,7 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
       continue
     }
     if (token.valor === 'begincodespacerange') {
-      // La palabra clave va primero: sin avanzar, `siguienteHex` devuelve el
-      // propio token y la longitud del código queda siempre sin declarar.
+      // La palabra clave se consume primero: si no, la longitud del código queda sin declarar.
       c.i++
       const bajo = siguienteHex(c)
       const alto = siguienteHex(c)
@@ -202,14 +190,10 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
 }
 
 /**
- * Texto de un código según su /ToUnicode. El mapa explícito gana siempre al
- * atajo de identidad: un `bfchar` redefinido no puede desaparecer detrás de un
- * `bfrange` identidad, y un código que el CMap no mapea devuelve `null` para
- * que la página se marque ilegible en vez de inventar el carácter.
+ * Texto de un código según su /ToUnicode; `null` si el CMap no lo mapea.
  *
  * ```ts
  * unicodeDe({ mapa: new Map([[0x41, 'X']]), longitudOrigen: 1, identidad: true }, 0x41) // 'X'
- * unicodeDe({ mapa: new Map(), longitudOrigen: 2, identidad: false }, 0x41) // null
  * ```
  */
 export function unicodeDe(mapaUnicode: MapaUnicode, codigo: number): string | null {

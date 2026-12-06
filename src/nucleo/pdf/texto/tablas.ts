@@ -1,10 +1,4 @@
-/**
- * Codificaciones simples de PDF y nombres de glifo (Adobe Glyph List, el tramo
- * que usan los documentos en español) a Unicode. Las tablas se derivan de sus
- * reglas al cargar: no hay 256 literales que revisar a ojo.
- */
 
-// --- CP1252 (WinAnsiEncoding), ISO 32000-1 anexo D -------------------------
 
 const WIN_ANSI_ALTO: Record<number, string> = {
   0x80: '€', 0x82: '‚', 0x83: 'ƒ', 0x84: '„', 0x85: '…', 0x86: '†', 0x87: '‡', 0x88: 'ˆ',
@@ -22,7 +16,6 @@ function winAnsi(): Map<number, string> {
   return t
 }
 
-// --- MacRomanEncoding, ISO 32000-1 anexo D --------------------------------
 
 const MAC_ALTO = [
   'ÄÅÇÉÑÖÜá', 'àâäãåçéè', 'êëíìîïñó', 'òôöõúùûü',
@@ -38,7 +31,6 @@ function macRoman(): Map<number, string> {
   return t
 }
 
-// --- StandardEncoding, ISO 32000-1 anexo D --------------------------------
 
 const STANDARD_ALTO: Record<number, string> = {
   0xa1: '¡', 0xa2: '¢', 0xa3: '£', 0xa4: '⁄', 0xa5: '¥', 0xa6: 'ƒ', 0xa7: '§', 0xa8: '¤',
@@ -70,7 +62,6 @@ export function tablaDeCodificacion(nombre: string): Map<number, string> {
   return tabla
 }
 
-// --- Nombres de glifo ------------------------------------------------------
 
 const ACENTOS: Record<string, string> = {
   acute: '\u0301', grave: '\u0300', circumflex: '\u0302', tilde: '\u0303', dieresis: '\u0308',
@@ -121,7 +112,6 @@ for (const [base = '', letra = ''] of [
   }
 }
 
-/** Unicode de un nombre de glifo, o undefined si el nombre no dice nada. */
 export function unicodeDeGlifo(nombre: string): string | undefined {
   const directo = GLIFOS.get(nombre)
   if (directo !== undefined) return directo
@@ -137,12 +127,7 @@ export function esBlanco(unicode: string): boolean {
   return unicode === ' ' || unicode === '\u00a0' || unicode === '\t' || unicode === '\n' || unicode === '\r'
 }
 
-/**
- * Cómo trata pdf.js cada carácter al armar el texto (su `getCharUnicodeCategory`,
- * medido el 2026-12-04): `\s` es espacio, las marcas de formato (`\p{Cf}`, p. ej.
- * el guion blando) se descartan y los diacríticos combinantes (`\p{Mn}`) no
- * abren ni cierran línea aunque su glifo tenga métrica.
- */
+// Como pdf.js: `\s` es espacio, `\p{Cf}` se descarta y `\p{Mn}` no abre ni cierra línea (medido el 2026-12-04).
 type CategoriaChar = {
   readonly espacio: boolean
   readonly marcaInvisible: boolean

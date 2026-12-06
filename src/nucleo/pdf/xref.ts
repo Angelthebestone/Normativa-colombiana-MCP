@@ -1,9 +1,3 @@
-/**
- * Tabla de referencias cruzadas (ISO 32000-1, §7.5.4 y §7.5.8): la clásica, los
- * flujos /XRef, las actualizaciones incrementales (/Prev, /XRefStm) y, si todo
- * eso está roto, la reconstrucción escaneando `N G obj` —que es lo que salva los
- * PDF que publican algunos portales.
- */
 import { PdfIlegibleError } from './errores.ts'
 import { aplicarFiltros } from './filtros/index.ts'
 import { Lector } from './lexico.ts'
@@ -53,9 +47,7 @@ function buscarStartxref(bytes: Uint8Array): number | undefined {
   }
 }
 
-// Las tablas se procesan de la más nueva a la más vieja: la primera entrada gana.
-// Un salto entre flujos (un objeto que se movió en una actualización) se sigue por
-// /Prev y, en los ficheros híbridos, por /XRefStm.
+// La entrada más nueva gana; en híbridos se sigue /Prev y /XRefStm.
 function leerCadena(bytes: Uint8Array, offset: number, entradas: Map<number, EntradaXref>): PdfDiccionario {
   let actual = offset
   let trailer: PdfDiccionario | undefined
@@ -87,9 +79,7 @@ function leerCadena(bytes: Uint8Array, offset: number, entradas: Map<number, Ent
   return trailer
 }
 
-// Se recorre de lo más nuevo a lo más viejo: la primera entrada gana. En un
-// fichero híbrido, la tabla clásica marca libre lo que el flujo /XRef sí trae,
-// y ese flujo se procesa después con `reemplazarLibres`.
+// En híbridos, el flujo /XRef trae lo que la tabla clásica marca libre; se aplica después.
 function agregar(entradas: Map<number, EntradaXref>, num: number, entrada: EntradaXref, reemplazarLibres = false): void {
   const previa = entradas.get(num)
   if (previa === undefined || (reemplazarLibres && previa.clase === 'libre' && entrada.clase !== 'libre')) {
@@ -218,7 +208,6 @@ export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaX
     const inicio = m.index + m[0].length - 3 // posición de «obj»
     const offset = m.index + m[0].indexOf(m[1]!)
     entradas.set(num, { clase: 'offset', offset, gen })
-    // Un `trailer` o un /XRef suelto puede traer /Root y /Encrypt.
     try {
       const lector = new Lector(bytes, inicio)
       lector.exigirPalabra('obj')
@@ -227,7 +216,6 @@ export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaX
         trailers.push(obj)
       }
     } catch {
-      // Un objeto roto no invalida el resto del escaneo.
     }
   }
   for (const m of texto.matchAll(/(?:^|[\r\n\s])trailer\s*<</g)) {
@@ -236,13 +224,11 @@ export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaX
       const obj = lector.leerObjeto()
       if (obj.clase === 'diccionario') trailers.push(obj)
     } catch {
-      // Ídem.
     }
   }
   const campos = new Map<string, PdfObjeto>()
   // El último trailer del fichero es el más nuevo y sus campos ganan.
   for (const t of trailers) for (const [k, v] of t.campos) campos.set(k, v)
-  // Si no quedó /Root, el catálogo escaneado lo da.
   if (!campos.has('Root')) {
     for (const [num] of entradas) {
       const gen = catalogoDe(bytes, entradas.get(num))
@@ -264,7 +250,6 @@ function catalogoDe(bytes: Uint8Array, entrada: EntradaXref | undefined): number
     lector.exigirPalabra('obj')
     const obj = lector.leerObjeto()
     if (obj.clase !== 'diccionario' || nombreDe(campo(obj, 'Type')) !== 'Catalog') return undefined
-    // Devuelve la generación para formar la referencia.
     return entrada.gen
   } catch {
     return undefined

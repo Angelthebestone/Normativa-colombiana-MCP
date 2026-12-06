@@ -1,12 +1,4 @@
-/**
- * Reconstrucción del texto de una página a partir de los glifos y sus
- * posiciones, con los umbrales medidos en pdf.js (no inventados): así los
- * saltos de línea y los espacios caen donde caen hoy para el usuario.
- *
- * Las constantes son las de pdf.js 6 (su `getTextContent`): 0,102 y 0,6 del
- * tamaño de fuente para espacios en el flujo, 0,2 para el espacio negativo y
- * 0,25 del alto para cerrar una línea. Medido el 2026-12-04 contra sus salidas.
- */
+/** Umbrales de pdf.js 6 (0,102 / 0,6 / 0,2 / 0,25) para que los saltos caigan donde caían (medido el 2026-12-04). */
 import type { EstadoItem, EstadoTexto, ItemTexto } from './estado.ts'
 import type { FuentePdf } from './fuente.ts'
 import { avanzarMatriz, componer, type Matriz } from './matriz.ts'
@@ -45,13 +37,7 @@ export class AcumuladorTexto {
   private ilegible = false
   private fuenteAnterior: { readonly nombre: string; readonly tamano: number } | null = null
 
-  /**
-   * pdf.js cierra el trozo cuando cambia el cuerpo o la fuente entre dos cadenas, y ese
-   * corte fija el alto con que se mide el salto de línea (`height` del trozo). Sin él, un
-   * trozo que empezó en cuerpo grande no ve el salto de una línea de cuerpo pequeño
-   * (medido el 2026-12-04 en la Resolución 40654 de 2026 del Minenergia: «Guerrero Gómez —»
-   * a 9 pt y «red MME» a 6 pt con 8,14 pt de salto; pdf.js corta, nosotros uníamos).
-   */
+  // pdf.js cierra el trozo al cambiar cuerpo o fuente, y ese corte fija el alto del salto (medido el 2026-12-04 en el Minenergia 40654).
   private cerrarSiCambiaLaFuente(e: EstadoTexto, nombreFuente: string): void {
     const anterior = this.fuenteAnterior
     this.fuenteAnterior = { nombre: nombreFuente, tamano: e.tamano }
@@ -103,7 +89,6 @@ export class AcumuladorTexto {
     this.v.inicializado = true
   }
 
-  /** pdf.js `updateAdvanceScale`: al cambiar la escala, el ancho acumulado pasa al total. */
   private actualizarEscalaAvance(e: EstadoTexto, ctm: Matriz): void {
     if (!this.v.inicializado) return
     const escala = Math.hypot(ctm[0], ctm[1]) * Math.hypot(e.matrizLinea[0], e.matrizLinea[1])
@@ -149,10 +134,7 @@ export class AcumuladorTexto {
     return true
   }
 
-  /**
-   * Posición del glifo y de la anterior en el eje de lectura: un texto girado compara sus
-   * coordenadas intercambiadas, como pdf.js, para que el salto de línea siga siendo vertical.
-   */
+  /** En texto girado se comparan las coordenadas intercambiadas, como pdf.js. */
   private posiciones(t: Matriz): { x: number; y: number; px: number; py: number } | null {
     const previa = this.v.prevTransform
     if (!previa) return null
@@ -178,7 +160,6 @@ export class AcumuladorTexto {
     return { x, y, px, py }
   }
 
-  /** Compara la posición del glifo con la última y decide EOL, espacio o nada. */
   private compararConUltima(e: EstadoTexto, ctm: Matriz): boolean {
     const t = this.transformActual(e, ctm)
     const p = this.posiciones(t)
@@ -199,11 +180,7 @@ export class AcumuladorTexto {
       this.appendEOL()
       return true
     }
-    // Un espacio ya dibujado no se borra porque la palabra siguiente empiece unas décimas de em
-    // antes o después: muchos generadores posicionan palabra a palabra con `Td` y su métrica no
-    // coincide con la de /Widths (medido el 2026-12-04 en el Decreto 0514 de 2025 del Mintrabajo:
-    // «facultadesconstitucionales», «estructuradopor»). Nunca se inventa un espacio: solo se respeta
-    // el que el PDF dibuja.
+    // Un espacio ya dibujado no se borra por una décima de em; nunca se inventa uno (medido el 2026-12-04 en el Decreto 0514 de 2025).
     if (s <= signo * this.v.noEsEspacio && !this.debeAgregarEspacio()) this.reiniciarUltimos()
     if (s <= signo * this.v.minEspacioSeguimiento) {
       if (this.debeAgregarEspacio()) {
@@ -225,7 +202,6 @@ export class AcumuladorTexto {
     return true
   }
 
-  /** Muestra una cadena de la fuente. El espaciado extra es el número de un TJ. */
   mostrar(bytes: Uint8Array, fuente: FuentePdf, e: EstadoTexto, ctm: Matriz, nombreFuente: string, extraSpacing = 0): void {
     this.cerrarSiCambiaLaFuente(e, nombreFuente)
     this.actualizarEscalaAvance(e, ctm)

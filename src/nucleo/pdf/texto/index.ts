@@ -1,15 +1,10 @@
-/**
- * Texto de un PDF, página a página. La unión imita `extractText(mergePages)`
- * de unpdf —que es lo que veía el usuario— para que el reemplazo no cambie la
- * salida: solo se colapsan espacios y se deja un máximo de una línea en blanco.
- */
+/** La unión imita extractText(mergePages) de unpdf para no cambiar la salida. */
 import { DocumentoPdf } from '../documento.ts'
 import { textoDePagina } from './extraer.ts'
 
 type PaginaTexto = {
   readonly num: number
   readonly texto: string
-  /** La fuente no mapea algún código: hay caracteres que no se pudieron leer. */
   readonly ilegible: boolean
 }
 
@@ -17,7 +12,6 @@ export type TextoPdf = {
   readonly paginas: ReadonlyArray<PaginaTexto>
   readonly totalPaginas: number
   readonly texto: string
-  /** Páginas con códigos sin mapear; el texto que falta no se inventa. */
   readonly ilegibles: ReadonlyArray<number>
 }
 
@@ -41,7 +35,6 @@ function extraerTexto(doc: DocumentoPdf): TextoPdf {
   }
 }
 
-/** El PDF completo: páginas, texto unido y las páginas que quedaron ilegibles. */
 export function textoDePdf(bytes: Uint8Array): TextoPdf {
   return extraerTexto(DocumentoPdf.cargar(bytes))
 }

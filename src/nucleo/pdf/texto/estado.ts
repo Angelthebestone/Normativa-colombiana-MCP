@@ -1,4 +1,3 @@
-/** Estado mutable de la reconstrucción de una página: qué trozo se está armando y con qué métricas. */
 import type { Matriz } from './matriz.ts'
 
 export type ItemTexto = { readonly str: string; readonly hasEOL: boolean }

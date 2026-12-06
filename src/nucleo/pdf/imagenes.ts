@@ -1,9 +1,4 @@
-/**
- * Páginas escaneadas: la imagen que cubre la página se devuelve al modelo como
- * imagen MCP para que la lea él. /DCTDecode viaja tal cual (el JPEG que sirvió
- * el portal); /CCITTFaxDecode se descodifica con `filtros/ccitt.ts` y se
- * empaqueta como PNG de 1 bit. JBIG2 y JPX no se soportan y se dice.
- */
+/** Página escaneada como imagen MCP; JBIG2 y JPX no se soportan y se dice. */
 import type { DocumentoPdf, PaginaPdf } from './documento.ts'
 import { ImagenNoSoportadaError, PdfIlegibleError } from './errores.ts'
 import { aplicarFiltros } from './filtros/index.ts'
@@ -94,7 +89,6 @@ function dibujosDe(
   return salida
 }
 
-/** Lo que dibuja un `Do`: la imagen tal cual o el contenido del formulario, un nivel más abajo. */
 function dibujoDe(
   doc: DocumentoPdf,
   operandos: ReadonlyArray<PdfObjeto>,
@@ -184,7 +178,6 @@ function aImagen(doc: DocumentoPdf, dibujo: Dibujo): ImagenPagina | { readonly n
   return { mimeType: 'image/png', datos: pngGris8(filas, ancho, alto), ancho, alto }
 }
 
-/** Las imágenes que ocupan la página, ya en PNG/JPEG, y las que no se pudieron leer. */
 export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): ImagenesPagina {
   const contenido = doc.contenidoDePagina(pagina.dict)
   const dibujos = contenido.length ? dibujosDe(doc, contenido, pagina.recursos, IDENTIDAD, 0) : []

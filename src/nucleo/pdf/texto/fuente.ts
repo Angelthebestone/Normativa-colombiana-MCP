@@ -1,8 +1,3 @@
-/**
- * Fuente de una página: cómo se parten los bytes en códigos, qué letra es cada
- * código y cuánto avanza. Simple (Type1/TrueType) y Type0/Identity-H con
- * /ToUnicode; las demás codificaciones de Type0 no se adivinan.
- */
 import type { DocumentoPdf } from '../documento.ts'
 import { PdfIlegibleError } from '../errores.ts'
 import { campo, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'

@@ -1,8 +1,3 @@
-/**
- * Cifrado estándar de PDF (ISO 32000-1, §7.6.3) con contraseña de usuario vacía:
- * lo que traen los PDF «protegidos» del Estado, que se abren sin escribir nada.
- * RC4 40/128, AES-128 (V4) y AES-256 (V5/R5 y R6). Sin dependencias: node:crypto.
- */
 import { createCipheriv, createHash } from 'node:crypto'
 import { PdfIlegibleError, PdfProtegidoError } from '../errores.ts'
 import { booleanoEn, bytesDe, campo, dictDe, nombreDe, numeroDe, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'
@@ -17,7 +12,6 @@ export type Cifrado = {
 type Resolver = (obj: PdfObjeto) => PdfObjeto
 type FiltroCripto = { readonly metodo: 'rc4' | 'aes128' | 'aes256' | 'ninguno' }
 
-// Relleno de la contraseña de 32 bytes del algoritmo 2 (§7.6.3.3).
 const RELLENO = Uint8Array.from([
   0x28, 0xbf, 0x4e, 0x5e, 0x4e, 0x75, 0x8a, 0x41, 0x64, 0x00, 0x4e, 0x56, 0xff, 0xfa, 0x01, 0x08,
   0x2e, 0x2e, 0x00, 0xb6, 0xd0, 0x68, 0x3e, 0x80, 0x2f, 0x0c, 0xa9, 0xfe, 0x64, 0x53, 0x69, 0x7a,
@@ -47,7 +41,6 @@ const numeroResuelto = (dict: PdfDiccionario, clave: string, resolver: Resolver,
   return v === undefined ? porDefecto : (numeroDe(resolver(v)) ?? porDefecto)
 }
 
-/** Algoritmo 2: clave de 40 a 128 bits a partir de la contraseña ya rellenada. */
 function claveR34(
   o: Uint8Array,
   p: number,
@@ -75,7 +68,6 @@ function hashR56(password: Uint8Array, salt: Uint8Array, r: number, udata: Uint8
   if (r === 5) return k.subarray(0, 32)
   let e = Buffer.alloc(0)
   let ronda = 0
-  // Al menos 64 vueltas y hasta que el último byte de E deje de crecer.
   while (ronda < 64 || (e[e.length - 1] ?? 0) > ronda - 32) {
     const bloque = Buffer.concat([password, k, udata])
     const k1 = Buffer.alloc(bloque.length * 64)
@@ -112,7 +104,6 @@ function claveAes256(r: number, u: Uint8Array, enc: PdfDiccionario, resolver: Re
   return Buffer.from(aesSinRelleno(intermedia, new Uint8Array(16), ue.subarray(0, 32)))
 }
 
-/** Algoritmo 1: clave propia de cada objeto (RC4 con sal o AES-128). */
 function clavePorObjeto(clave: Uint8Array, num: number, gen: number, aes: boolean): Uint8Array {
   const objeto = Buffer.alloc(aes ? 9 : 5)
   objeto[0] = num & 0xff
@@ -127,11 +118,7 @@ function clavePorObjeto(clave: Uint8Array, num: number, gen: number, aes: boolea
 /** /Length está en bits; en /CF algunos productores lo escriben en bytes (16 o 32). */
 const longitudDe = (valor: number): number => Math.max(5, Math.min(16, valor < 40 ? valor : Math.trunc(valor / 8)))
 
-/**
- * Los filtros cripto solo declaran el método. La longitud de la clave es la del
- * /Encrypt de nivel superior (ISO 32000-1, §7.6.3.3); el /Length de cada /CF
- * describe el filtro y no la clave con la que se descifra, así que no se lee.
- */
+// La clave es la del /Encrypt superior; el /Length de cada /CF no la da (ISO 32000-1, §7.6.3.3).
 function filtrosCripto(
   enc: PdfDiccionario,
   v: number,

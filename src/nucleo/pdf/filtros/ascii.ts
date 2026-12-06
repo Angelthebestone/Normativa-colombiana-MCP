@@ -1,4 +1,3 @@
-/** ASCIIHexDecode y ASCII85Decode (ISO 32000-1, §7.4.2 y §7.4.3). */
 import { PdfIlegibleError } from '../errores.ts'
 import { SalidaAcotada } from './limites.ts'
 
@@ -11,7 +10,6 @@ export function asciiHex(datos: Uint8Array): Uint8Array {
   for (let i = 0; i < datos.length; i++) {
     const b = datos[i] ?? 0
     if (b === 0x3e) {
-      // El nibble final antes de «>» también es un byte: se completa con 0 (§7.4.2).
       if (nibbles % 2 === 1) salida.escribirByte(alto << 4)
       return salida.resultado()
     }
@@ -27,12 +25,10 @@ export function asciiHex(datos: Uint8Array): Uint8Array {
     }
     nibbles++
   }
-  // Un número impar de dígitos se completa con 0 (§7.4.2).
   if (nibbles % 2 === 1) salida.escribirByte(alto << 4)
   return salida.resultado()
 }
 
-/** Base 85: grupos de cinco caracteres con el alfabeto «!»..«u», «z» para ceros y «~>» al final. */
 export function ascii85(datos: Uint8Array): Uint8Array {
   const salida = new SalidaAcotada('ASCII85Decode')
   let grupo: number[] = []
@@ -42,7 +38,6 @@ export function ascii85(datos: Uint8Array): Uint8Array {
     while (grupo.length < 5) grupo.push(84)
     let valor = 0
     for (const c of grupo) valor = valor * 85 + c
-    // Un grupo parcial de n caracteres produce n−1 bytes.
     for (let k = 0; k < n - 1; k++) salida.escribirByte((valor >>> (24 - 8 * k)) & 0xff)
     grupo = []
   }
@@ -50,8 +45,7 @@ export function ascii85(datos: Uint8Array): Uint8Array {
     const b = datos[i] ?? 0
     if (esBlanco(b)) continue
     if (b === 0x7e) {
-      // «~>» cierra el flujo: el grupo parcial anterior codifica n−1 bytes y se
-      // pierde si se retorna sin vaciarlo (§7.4.3).
+      // «~>» cierra el flujo: el grupo parcial anterior se vacía o se pierde (§7.4.3).
       cerrar()
       return salida.resultado()
     }

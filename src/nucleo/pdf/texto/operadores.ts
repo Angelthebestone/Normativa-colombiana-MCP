@@ -1,8 +1,3 @@
-/**
- * Tokenizador de flujos de contenido (ISO 32000-1, §7.8.2): operandos y
- * operadores. Salta las imágenes en línea (`BI … ID … EI`) enteras: sus bytes
- * no son operadores y confundirlos rompe el texto de la página.
- */
 import { Lector } from '../lexico.ts'
 import type { PdfObjeto } from '../tipos.ts'
 
@@ -13,7 +8,6 @@ type TokenContenido =
 const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0
 
 function saltarImagenEnLinea(lector: Lector, vista: Buffer): void {
-  // La cabecera de la imagen (diccionario) termina en la palabra ID.
   for (;;) {
     lector.saltarEspacios()
     if (lector.byte < 0) return
@@ -34,9 +28,7 @@ function saltarImagenEnLinea(lector: Lector, vista: Buffer): void {
     if (!palabra) lector.pos++
     if (palabra === 'EI') return
   }
-  // Un solo blanco separa ID de los datos binarios.
   if (esBlanco(lector.byte)) lector.pos++
-  // EI válido: precedido de blanco y seguido de blanco o final.
   for (let i = lector.pos + 1; i + 1 < vista.length; i++) {
     if (vista[i] !== 0x45 || vista[i + 1] !== 0x49) continue
     const antes = vista[i - 1] ?? 0

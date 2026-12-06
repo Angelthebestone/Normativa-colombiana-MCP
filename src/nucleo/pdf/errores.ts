@@ -1,8 +1,4 @@
-/**
- * Un PDF que no se pudo interpretar. Siempre dice qué se esperaba y qué se halló
- * —o qué hace falta para leerlo—: devolver texto vacío se leería como «la norma
- * no dice nada», que es el peor fallo posible en este servidor.
- */
+/** Un PDF ilegible: el error dice qué se esperaba; nunca se devuelve texto vacío. */
 export class PdfIlegibleError extends Error {
   constructor(motivo: string) {
     super(`No se pudo leer el PDF: ${motivo}`)
@@ -21,7 +17,6 @@ export class PdfProtegidoError extends Error {
   }
 }
 
-/** Una imagen que este lector no sabe pasar a píxeles (JBIG2 o JPX). */
 export class ImagenNoSoportadaError extends Error {
   constructor(filtro: string) {
     super(`La página escaneada usa ${filtro}, que este lector no decodifica.`)

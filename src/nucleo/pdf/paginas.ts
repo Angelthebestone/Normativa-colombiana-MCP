@@ -1,7 +1,3 @@
-/**
- * Árbol de páginas (ISO 32000-1, §7.7.3): hereda /Resources y /MediaBox de los
- * nodos /Pages y devuelve las páginas en el orden del documento.
- */
 import type { DocumentoPdf } from './documento.ts'
 import { PdfIlegibleError } from './errores.ts'
 import { arregloDe, campo, dictDe, type PdfDiccionario } from './tipos.ts'

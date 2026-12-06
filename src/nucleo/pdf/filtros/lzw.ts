@@ -1,4 +1,3 @@
-/** LZWDecode (ISO 32000-1, §7.4.4), con EarlyChange. */
 import { PdfIlegibleError } from '../errores.ts'
 import { SalidaAcotada } from './limites.ts'
 import { aplicarPredictor, type Predictor } from './predictor.ts'

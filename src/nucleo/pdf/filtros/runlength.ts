@@ -1,4 +1,3 @@
-/** RunLengthDecode (ISO 32000-1, §7.4.5). */
 import { SalidaAcotada } from './limites.ts'
 
 export function runLength(datos: Uint8Array): Uint8Array {
