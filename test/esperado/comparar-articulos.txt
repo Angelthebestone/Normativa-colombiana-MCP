@@ -1,0 +1,15 @@
+Comparación de dos artículos.
+A: Artículo 1 de Ley 1581 de 2012
+   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
+   ref: gestor:49981
+B: Artículo 1 de Ley 1266 de 2008
+   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488
+   ref: gestor:34488
+
+0 párrafo(s) iguales y 1 con diferencias.
+
+CAMBIADO: [-Artículo-] {+ARTÍCULO+} 1°. Objeto. La presente ley tiene por objeto desarrollar el derecho constitucional que tienen todas las personas a conocer, actualizar y rectificar las informaciones que se hayan recogido sobre ellas en [-bases-] {+bancos+} de [-datos o archivos,-] {+datos,+} y los demás derechos, libertades y garantías constitucionales {+relacionadas con la recolección, tratamiento y circulación de datos personales+} a que se refiere el artículo 15 de la Constitución [-Política;-] {+Política,+} así como el derecho a la información [-consagrado-] {+establecido+} en el artículo 20 de la [-misma.-] {+Constitución Política, particularmente en relación con la información financiera y crediticia, comercial, de servicios y la proveniente de terceros países.+}
+
+Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice cuál de las dos normas prima ni cuál rige.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

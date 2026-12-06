@@ -1,0 +1,2 @@
+isError
+«comparar» confronta el artículo de EXACTAMENTE dos normas y llegaron 0 en «normas». Ejemplo: {comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}.

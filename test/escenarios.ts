@@ -160,4 +160,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'mincit-decretos-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'decreto', anio: '2020', limite: 5 } },
   { nombre: 'mincit-circulares-conjuntas-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'circular', anio: '2020', palabras: 'conjunta', limite: 20 } },
   { nombre: 'mincit-decreto-1633-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'decreto', numero: '1633', anio: '2020', limite_caracteres: 3000 } },
+  { nombre: 'comparar-articulos', herramienta: 'norma', argumentos: { comparar: true, normas: [{ tipo: 'ley', numero: '1581', anio: '2012', articulos: ['1'] }, { tipo: 'ley', numero: '1266', anio: '2008', articulos: ['1'] }] } },
+  { nombre: 'comparar-articulo-inexistente', herramienta: 'norma', argumentos: { comparar: true, normas: [{ tipo: 'ley', numero: '909', anio: '2004', articulos: ['5'] }, { tipo: 'ley', numero: '909', anio: '2004', articulos: ['9999'] }] } },
+  { nombre: 'error-comparar-sin-normas', herramienta: 'norma', argumentos: { comparar: true } },
 ]

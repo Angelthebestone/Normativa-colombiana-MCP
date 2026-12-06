@@ -27,6 +27,7 @@ const PORTAL_ROTO = /El portal cambió su estructura|CanarioError/
 function clasificar(nombre: string, esperado: string): Clase {
   const primera = (esperado.split('\n').find((l) => l.trim() !== '') ?? '').trim()
   if (primera === 'isError') return 'estable'
+  if (primera.startsWith('Comparación de ')) return 'estable'
   if (!primera.startsWith('Lectura de ')) return 'vivo'
   return LECTURAS_DE_FICHA.has(nombre) ? 'vivo' : 'estable'
 }
