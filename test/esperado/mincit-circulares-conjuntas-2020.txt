@@ -1,0 +1,34 @@
+Lista de normas.
+Fuente: Ministerio de Comercio, Industria y Turismo
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "mincit": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+
+- Circular conjunta 15 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta 015 del 09 de abril de 2020: medidas sanitarias preventivas y de mitigación para los sectores de Comercio, Industria y Turismo, y de Tecnologías de la Información y las Comunicaciones, con medidas específicas para empresas proveedoras del servicio de domicilios, de mensajería y los operadores de plataformas digitales relacionadas.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/8281f834-7d3f-4816-a576-1ac6757fe9c7/Circular-conjunta-015-del-09-de-abril-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/8281f834-7d3f-4816-a576-1ac6757fe9c7/Circular-conjunta-015-del-09-de-abril-de-2020.aspx
+- Circular conjunta externa de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta externa del 10 de noviembre de 2020: medidas para el desarrollo del tercer día sin IVA en el marco de la pandemia Coronavirus COVID-19.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/b49b8625-1403-43e7-8fe0-400a9b742d08/Circular-conjunta-externa-del-10-de-noviembre-de-2.aspx
+  https://www.mincit.gov.co/getattachment/b49b8625-1403-43e7-8fe0-400a9b742d08/Circular-conjunta-externa-del-10-de-noviembre-de-2.aspx
+- Circular conjunta externa de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta externa del 20 de agosto de 2020: protocolo pilotos de bares en el marco del Decreto 1076 de 2020, "por el cual se imparten instrucciones en virtud de la emergencia sanitaria generada por la pandemia del coronavirus COVID-19 y el mantenimiento del orden público".
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/671d34c1-8d0b-43ea-971c-085629ab90a8/Circular-conjunta-externa-del-20-de-agosto-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/671d34c1-8d0b-43ea-971c-085629ab90a8/Circular-conjunta-externa-del-20-de-agosto-de-2020.aspx
+- Circular conjunta de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta del 28 de junio de 2020: medidas para el desarrollo del segundo y tercer día sin IVA en el marco de la pandemia coronavirus COVID-19.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/b2131143-6312-4bb0-91f5-ea5b35b2986d/Circular-conjunta-del-28-de-junio-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/b2131143-6312-4bb0-91f5-ea5b35b2986d/Circular-conjunta-del-28-de-junio-de-2020.aspx
+- Circular conjunta de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta del 18 de junio de 2020: recomendaciones para el desarrollo del día sin IVA en el marco de la pandemia coronavirus COVID-19.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/0a401c42-f674-409f-84de-10169f6ad7bd/Circular-conjunta-del-18-de-junio-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/0a401c42-f674-409f-84de-10169f6ad7bd/Circular-conjunta-del-18-de-junio-de-2020.aspx
+- Circular conjunta de 2020 — Ministerio de Comercio, Industria y Turismo
+  Circular conjunta del 11 de abril de 2020: alcance al Artículo 3 del Decreto 531 del 2020, relacionado con el comercio electrónico.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/520bced0-c36b-442e-8e7f-ea290db3f211/Circular-conjunta-del-11-de-abril-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/520bced0-c36b-442e-8e7f-ea290db3f211/Circular-conjunta-del-11-de-abril-de-2020.aspx
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

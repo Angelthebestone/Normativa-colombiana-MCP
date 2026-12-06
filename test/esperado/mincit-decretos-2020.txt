@@ -1,0 +1,28 @@
+Lista de normas.
+Fuente: Ministerio de Comercio, Industria y Turismo
+Ministerio de Comercio, Industria y Turismo: Coinciden 38; se muestran 5. Sube limite para ver más.
+
+- Decreto 1633 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Decreto 1633 del 14 de diciembre de 2020, «por el cual se prorroga la vigencia del Decreto 2279 de 16 de diciembre de 2019, "por el cual se modifica parcialmente el arancel de aduanas"».
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx
+- Decreto 1371 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Decreto 1371 del 19 de octubre de 2020, “por el cual se adoptan disposiciones transitorias en materia de Sistemas Especiales de Importación - Exportación – SEIEX”.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/e8c8aeef-4df6-448b-922e-6e5bba6a2414/Decreto-1371-del-19-de-octubre-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/e8c8aeef-4df6-448b-922e-6e5bba6a2414/Decreto-1371-del-19-de-octubre-de-2020.aspx
+- Decreto 894 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Decreto 894 del 26 de junio de 2020, "por el cual se modifica parcialmente el arancel de aduanas, el Decreto 272 de 2018 y se deroga el Decreto 1027 de 2018".
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/7d48fb8c-c73c-4e3a-974d-bd5e0c8d1a5b/Decreto-894-del-26-de-junio-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/7d48fb8c-c73c-4e3a-974d-bd5e0c8d1a5b/Decreto-894-del-26-de-junio-de-2020.aspx
+- Decreto 882 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Decreto 882 del 25 de junio de 2020, “por el cual se modifica parcialmente el Arancel de Aduanas para establecer unas tarifas arancelarias y un desdoblamiento y se suspende la aplicación del Sistema Andino de la Franja de Precios para el trigo”.
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/f10be89f-9f54-453d-8351-7821beabbc2c/Decreto-882-del-25-de-junio-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/f10be89f-9f54-453d-8351-7821beabbc2c/Decreto-882-del-25-de-junio-de-2020.aspx
+- Decreto 1796 de 2020 — Ministerio de Comercio, Industria y Turismo
+  Decreto 1796 del 30 de diciembre de 2020, "por el cual se modifica parcialmente el Arancel de aduanas para la importación de bienes clasificados por la subpartida arancelaria 8711.60.00.90".
+  ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/40de442f-a3c8-4e04-b0eb-83cc71f68e8a/Decreto-1796-del-30-de-diciembre-de-2020.aspx
+  https://www.mincit.gov.co/getattachment/40de442f-a3c8-4e04-b0eb-83cc71f68e8a/Decreto-1796-del-30-de-diciembre-de-2020.aspx
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

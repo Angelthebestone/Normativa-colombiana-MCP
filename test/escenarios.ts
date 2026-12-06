@@ -157,4 +157,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   },
   { nombre: 'dian-decreto-1165-2019', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1165', anio: '2019', institucion: 'dian', limite_caracteres: 3000 } },
   { nombre: 'dian-resolucion-46-2019', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '000046', anio: '2019', institucion: 'dian', limite_caracteres: 3000 } },
+  { nombre: 'mincit-decretos-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'decreto', anio: '2020', limite: 5 } },
+  { nombre: 'mincit-circulares-conjuntas-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'circular', anio: '2020', palabras: 'conjunta', limite: 20 } },
+  { nombre: 'mincit-decreto-1633-2020', herramienta: 'norma', argumentos: { institucion: 'mincit', tipo: 'decreto', numero: '1633', anio: '2020', limite_caracteres: 3000 } },
 ]
