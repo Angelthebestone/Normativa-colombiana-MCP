@@ -71,10 +71,14 @@ function deDian(d: dian.DocDian): Hallazgo {
   )
 }
 
+// La consulta que arma «Datos identificadores» en la búsqueda avanzada de la propia DIAN: devuelve solo los documentos cuyo nombre trae
+// el número y el año (medido el 2026-12-06: 1 resultado en 449 B frente a 1.291 en 520 KB con el texto libre).
+const porIdentificacion = (numero: string, anio: string | undefined): string =>
+  `(nombre contains (${[...normalizarNumero(numero).split('-'), ...(anio ? [anio] : [])].join(' AND ')}))`
+
 async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   // El buscador no filtra por tipo ni por año: sin palabras o número no hay consulta que hacer.
-  const porNumero = [c.tipo, c.numero, c.anio ? `de ${c.anio}` : ''].filter(Boolean).join(' ')
-  const texto = c.palabras ?? (c.numero ? porNumero : '')
+  const texto = c.palabras ?? (c.numero ? porIdentificacion(c.numero, c.anio) : '')
   // Llegan tipos mezclados: se piden todas las coincidencias y el tipo se aplica antes de recortar a `limite`.
   const pedidos = c.numero || c.tipo ? TODAS_LAS_DE_LA_DIAN : limite
   const r = await dian.buscar(sinTildes(texto), pedidos)
