@@ -18,9 +18,10 @@ import * as anla from '../sectorial/propios/anla.ts'
 import * as upme from '../sectorial/propios/upme.ts'
 import { exigirOrigen, type Adaptador, type Origen } from '../sectorial/adaptador.ts'
 import { esActoDePersonal } from '../sectorial/actos_personal.ts'
+import { leerDocumentoAvance } from '../sectorial/documentos/avance.ts'
 import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/documentos/pdf.ts'
 import { extraerTextoWord } from '../sectorial/documentos/word.ts'
-import { refDe, type Busqueda, type FuenteNorma, type Lectura } from './tipos.ts'
+import { refDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
 const CUANTOS_CON_NUMERO = 50
 
@@ -55,7 +56,14 @@ function hallazgos(entidad: string, nombre: string, actos: ReadonlyArray<Acto>):
     })
 }
 
-type TextoDelEnlace = { texto: string; sinTexto?: string; ilegibles?: PaginasSinTexto; urlPdf?: string }
+type TextoDelEnlace = {
+  texto: string
+  sinTexto?: string
+  ilegibles?: PaginasSinTexto
+  urlPdf?: string
+  ficha?: ReadonlyArray<string>
+  notas?: ReadonlyArray<NotaDeArticulo>
+}
 
 async function textoDelEnlace(origen: Origen, url: string): Promise<TextoDelEnlace> {
   exigirOrigen(origen, url)
@@ -74,7 +82,9 @@ async function textoDelEnlace(origen: Origen, url: string): Promise<TextoDelEnla
   }
   const r = await pedir(url, 90_000)
   if (r.status !== 200) throw new Error(`El enlace respondió ${r.status}: no se pudo leer ${url}.`)
-  const texto = textoDe(cargar(r.cuerpo), 'body')
+  const avance = await leerDocumentoAvance(url, r.cuerpo)
+  const texto = avance ? avance.texto : textoDe(cargar(r.cuerpo), 'body')
+  if (avance && texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return { texto, ficha: avance.ficha, notas: avance.notas }
   return texto.length < CARACTERES_MINIMOS_DE_TEXTO ? { texto: '', sinTexto: avisoSinTexto(texto.length, url) } : { texto }
 }
 

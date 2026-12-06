@@ -1,5 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { textoAvanceJuridico } from '../../../nucleo/parse/avance_juridico.ts'
+import type { DocumentoAvance } from '../../../nucleo/parse/avance_juridico.ts'
+import { leerDocumentoAvance } from '../documentos/avance.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, paraComparar } from '../../../nucleo/parse/texto.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
@@ -87,7 +88,7 @@ export async function buscar(
   return { total: items.length, items: items.slice(0, limite), pagina }
 }
 
-export async function obtenerTexto(ruta: string): Promise<{ texto: string; url: string }> {
+export async function obtenerTexto(ruta: string): Promise<DocumentoAvance & { url: string }> {
   const limpia = ruta.replace(/^.*?(docs\/)/, '$1').replace(/[^\w./-]/g, '')
   if (!/^docs\/resolucion_creg_[\w.-]+\.htm$/i.test(limpia)) {
     throw new Error(`Ruta de resolución CREG inválida: ${ruta}. Debe ser como "docs/resolucion_creg_101-104_2026.htm".`)
@@ -95,7 +96,7 @@ export async function obtenerTexto(ruta: string): Promise<{ texto: string; url: 
   const url = new URL(limpia, BASE).toString()
   const r = await pedir(url, 60_000)
   if (r.status !== 200) throw new Error(`La CREG respondió ${r.status} para ${limpia}.`)
-  const texto = textoAvanceJuridico(r.cuerpo)
-  if (texto === null) throw new CanarioError(`la resolución CREG ${limpia} no trae .panel-fondo-documento`)
-  return { texto, url }
+  const doc = await leerDocumentoAvance(url, r.cuerpo)
+  if (doc === null) throw new CanarioError(`la resolución CREG ${limpia} no trae .panel-fondo-documento`)
+  return { ...doc, url }
 }

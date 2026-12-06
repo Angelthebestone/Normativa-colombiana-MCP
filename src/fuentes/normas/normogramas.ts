@@ -1,7 +1,7 @@
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { esDeLaConsulta, filtrarPorTipo, normalizarNumero, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { anioBogota } from '../../nucleo/fecha.ts'
-import { textoAvanceJuridico } from '../../nucleo/parse/avance_juridico.ts'
+import { leerDocumentoAvance } from '../sectorial/documentos/avance.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http/index.ts'
@@ -53,7 +53,7 @@ async function leerCreg(ruta: string): Promise<Lectura> {
   const d = await creg.obtenerTexto(ruta)
   const m = /resolucion_creg_([\d_-]+[a-z]?)_(\d{4})\.htm/i.exec(ruta)
   const titulo = m ? `Resolución CREG ${normalizarNumero(m[1]!)} de ${m[2]!}` : ruta
-  return { titulo, url: d.url, texto: d.texto, ficha: [] }
+  return { titulo, url: d.url, texto: d.texto, ficha: d.ficha, notas: d.notas }
 }
 
 export const CREG: FuenteNorma = {
@@ -102,8 +102,9 @@ async function leerDian(link: string): Promise<Lectura> {
   const url = dian.urlDocumento(link)
   const r = await pedir(url, 90_000)
   if (r.status !== 200) throw new Error(`El normograma de la DIAN respondió ${r.status} para "${link}".`)
-  const texto = textoAvanceJuridico(r.cuerpo) ?? textoDe(cargar(r.cuerpo), 'body')
-  return { titulo: tituloDian(link), url, texto, ficha: [] }
+  const doc = await leerDocumentoAvance(url, r.cuerpo)
+  if (!doc) return { titulo: tituloDian(link), url, texto: textoDe(cargar(r.cuerpo), 'body'), ficha: [] }
+  return { titulo: tituloDian(link), url, texto: doc.texto, ficha: doc.ficha, notas: doc.notas }
 }
 
 export const DIAN: FuenteNorma = {
