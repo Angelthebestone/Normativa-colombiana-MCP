@@ -1,12 +1,4 @@
-/**
- * El nivel de una norma en la pirámide normativa, derivado SOLO del tipo que
- * declara su título. La vigencia no entra aquí: una ley derogada sigue siendo
- * una ley, y un concepto vigente no es una norma.
- *
- * La tabla y los caracteres son los de la herramienta retirada
- * `consultar_por_jerarquia`; lo que cambia es que un tipo que no está en la
- * tabla NO se hace pasar por resolución: se declara que no consta.
- */
+/** Nivel en la pirámide derivado solo del tipo del título; un tipo desconocido no se hace pasar por resolución. */
 const NIVELES = ['constitucion', 'ley', 'decreto', 'resolucion', 'concepto', 'jurisprudencia'] as const
 
 type Nivel = (typeof NIVELES)[number]
@@ -51,8 +43,7 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
   auto: 'jurisprudencia',
 }
 
-// El tipo llega a veces con el número de la norma («Sentencia C-337»): se busca la entrada completa y,
-// si no está, la primera palabra.
+// El tipo puede llegar con el número («Sentencia C-337»): se busca la entrada completa y, si no, la primera palabra.
 function nivelDe(tipo: string): Nivel | undefined {
   const clave = normalizar(tipo)
   return TIPO_A_NIVEL[clave] ?? TIPO_A_NIVEL[clave.split(' ')[0] ?? '']
@@ -74,10 +65,7 @@ const CARACTER: Record<Nivel, string> = {
 
 const caracterDelNivel = (nivel: Nivel): string => CARACTER[nivel]
 
-/**
- * La línea de la cabecera. Sin tipo no dice nada; con un tipo que la tabla no
- * ubica lo dice, en vez de asignarle un nivel que no consta.
- */
+/** La línea de la cabecera; sin tipo, o con uno que la tabla no ubica, lo dice en vez de asignar nivel. */
 export function lineaDeNivel(tipo: string | undefined): string {
   if (!tipo) return ''
   const nivel = nivelDe(tipo)

@@ -20,11 +20,9 @@ const STOPWORDS_ES: ReadonlySet<string> = new Set([
 const esStopword = (t: string): boolean => STOPWORDS_ES.has(sinTildes(t).toLowerCase())
 
 /**
- * Las palabras que no son vacías. Si todas lo son se devuelven todas: un buscador con la
- * consulta vacía devuelve su corpus entero.
+ * Las palabras que no son vacías; si todas lo son se devuelven todas.
  *
  * @example sinVacias(['la', 'ley']) // ['ley']
- * @example sinVacias(['la', 'de']) // ['la', 'de']
  */
 export const sinVacias = (palabras: ReadonlyArray<string>): string[] => {
   const utiles = palabras.filter((p) => !esStopword(p))
@@ -38,11 +36,9 @@ export const quitarStopwords = (frase: string): { usadas: string; descartadas: s
 }
 
 /**
- * Las palabras con las que se puede exigir una coincidencia: sin vacías, sin tildes y en
- * minúsculas. Si todas eran vacías devuelve vacío, para que quien llama no exija nada.
+ * Términos con los que se puede exigir coincidencia: sin vacías, sin tildes y en minúsculas.
  *
  * @example terminosSignificativos('la Ley de 2004') // ['ley', '2004']
- * @example terminosSignificativos('de la') // []
  */
 export function terminosSignificativos(frase: string): string[] {
   const { usadas, descartadas } = quitarStopwords(frase)

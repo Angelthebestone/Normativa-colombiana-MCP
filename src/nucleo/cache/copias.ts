@@ -20,13 +20,10 @@ export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType
   return esDocumento ? 'documento' : 'busqueda'
 }
 
-// Medido el 2026-12-04: 33 entradas retenían 17,19 MB y cuatro cuerpos 13,4 MB; con solo el tope de
-// entradas, 64 cuerpos del caso malo pasan de 32 MB. V8 guarda en dos bytes los caracteres fuera de
-// Latin-1, así que 4 M de caracteres son ≈8 MB de heap.
+// Medido el 2026-12-04: con solo el tope de entradas, 64 cuerpos del caso malo pasan de 32 MB; V8 usa dos bytes fuera de Latin-1.
 const MAX_COPIAS = 64
 const MAXIMO_CARACTERES = 4_000_000
-// Lo desalojado sigue en disco si hay CACHE_DIR, así que no sube el ritmo de peticiones; con
-// CACHE_DIR=off solo se pierde la copia en memoria y ese cuerpo se vuelve a pedir.
+// Lo desalojado sigue en disco si hay CACHE_DIR, así que no sube el ritmo; con CACHE_DIR=off solo se pierde la copia en memoria.
 const TOPE: Tope<Copia> = {
   entradas: MAX_COPIAS,
   porPeso: { maximo: MAXIMO_CARACTERES, medir: (c) => c.cuerpo.length },
@@ -62,8 +59,7 @@ export function crearCopias(disco: Disco) {
   }
 
   function refrescarCopia(clave: string, fecha: number, vence: number): Copia | null {
-    // Pudo desalojarse de memoria mientras se esperaba el 304: la copia sigue en disco y su fecha
-    // nueva también tiene que sobrevivir al reinicio.
+    // Pudo desalojarse de memoria durante el 304: la fecha nueva también debe sobrevivir al reinicio.
     const previa = copias.get(clave) ?? leerDeDisco(clave)
     if (!previa) return null
     const actualizada = { ...previa, fecha, vence }

@@ -2,14 +2,10 @@ type Entrada = { valor: unknown; vence: number }
 
 export type Tope<T> = {
   readonly entradas: number
-  /** Lo que ocupa cada valor, sumado para no pasar de `maximo`. */
   readonly porPeso?: { readonly maximo: number; readonly medir: (valor: T) => number } | undefined
 }
 
-// El Map en orden de inserción hace de LRU: se reinserta al usar y se poda el más viejo.
-// Un valor que por sí solo pasa el tope no se guarda en memoria: desalojaría las entradas válidas y la
-// caché quedaría por encima del tope. Quien lo necesita persistente lo escribe fuera (copias.ts, en disco).
-// Cuesta O(entradas) por uso.
+// El Map en orden de inserción hace de LRU (reinsertar al usar); un valor mayor que el tope no se guarda en memoria.
 export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T, tope: Tope<T>): T {
   const { entradas, porPeso } = tope
   const pesoDe = (v: T): number => (porPeso ? porPeso.medir(v) : 0)
@@ -30,8 +26,7 @@ export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T,
   return valor
 }
 
-// Medido el 2026-12-05: la mayor búsqueda del Gestor guardada en las grabaciones ocupa 11,7 KB (32
-// resultados); 128 entradas acotan la memoria a unos pocos MB y cubren una sesión larga.
+// Medido el 2026-12-05: la mayor búsqueda del Gestor son 11,7 KB; 128 entradas acotan la memoria a pocos MB.
 const MAXIMO_ENTRADAS = 128
 const TOPE: Tope<Entrada> = { entradas: MAXIMO_ENTRADAS }
 

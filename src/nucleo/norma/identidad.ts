@@ -11,8 +11,7 @@ export const normalizarNumero = (n: string): string =>
     .map((parte) => parte.replace(/^0+(?=\d)/, ''))
     .join('-')
 
-// El plural es -s tras vocal («decretos») y -es tras d, l, n, r, y, z («leyes», «resoluciones»):
-// «informes» no pierde la -e porque la letra antes de «es» es m. La tilde de «Órdenes» ya la quitó normalizarTipo.
+// El plural es -s tras vocal y -es tras d, l, n, r, y, z; «informes» no pierde la -e porque la letra antes de «es» es m.
 const CONSONANTES_DE_PLURAL_EN_ES = new Set(['d', 'l', 'n', 'r', 'y', 'z'])
 const enSingular = (palabra: string): string => {
   if (!palabra.endsWith('s') || palabra.length < 4) return palabra

@@ -43,8 +43,7 @@ export const mensajeAnioInvalido = (valor: string): string =>
   `Año inválido: "${valor}". Usa cuatro dígitos, p.ej. "2024".`
 
 /**
- * El primer año de cuatro dígitos del texto (1900-2099), o "" si no hay. Es el año de una fecha
- * colombiana: los portales lo escriben en el título, en la ficha o en el nombre del archivo.
+ * El primer año de cuatro dígitos del texto (1900-2099), o "" si no hay.
  *
  * @example primerAnio('Resolución 174 de 2021') // '2021'
  */

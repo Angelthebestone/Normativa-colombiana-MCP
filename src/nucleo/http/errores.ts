@@ -9,10 +9,7 @@ export class PortalRotoError extends Error {
   }
 }
 
-/**
- * El portal pidió una pausa (Retry-After) más larga de la que una llamada puede esperar. La pausa queda
- * vigente para el host: las peticiones siguientes tampoco salen antes del plazo.
- */
+/** El portal pidió una pausa más larga de la que una llamada puede esperar; queda vigente para el host. */
 export class PortalEnPausaError extends Error {
   constructor(host: string, pedido: string, restanteMs: number) {
     super(

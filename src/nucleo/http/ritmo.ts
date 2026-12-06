@@ -6,8 +6,7 @@ const CAPACIDAD = 1
 const RELLENO_MS = 1000
 // Una pausa mayor que esto no se duerme dentro de una llamada: se bloquea el host y la respuesta lo dice.
 export const ESPERA_MAXIMA_MS = 30_000
-// Techo de un bloqueo por host. `Retry-After: 1e306` multiplicado por 1000 desborda a Infinity y una fecha del
-// año 2999 son siglos: sin techo, el host quedaba bloqueado hasta reiniciar el proceso.
+// Techo del bloqueo por host: sin él, `Retry-After: 1e306` o una fecha del año 2999 bloqueaban hasta reiniciar el proceso.
 export const BLOQUEO_MAXIMO_MS = 60 * 60_000
 
 /** Lo que pide un `Retry-After`: la espera ya acotada y cómo contarlo en el error. */

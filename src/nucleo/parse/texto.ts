@@ -3,8 +3,7 @@ const SIN_TILDE = 'aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnNcC'
 const TILDES: Record<string, string> = {}
 for (let i = 0; i < CON_TILDE.length; i++) TILDES[CON_TILDE[i]!] = SIN_TILDE[i]!
 
-// La clase del regex sale del mismo juego de letras: con una segunda lista, añadir una tilde a
-// una sola de las dos dejaba la normalización a medias sin que nada fallara.
+// La clase del regex sale del mismo juego de letras: con dos listas, añadir una tilde a una sola dejaba la normalización a medias sin que nada fallara.
 const CON_TILDE_EN = new RegExp(`[${CON_TILDE}]`, 'g')
 
 export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => TILDES[c] ?? c)
@@ -12,11 +11,9 @@ export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => T
 export const colapsarEspacios = (s: string): string => s.replace(/\s+/g, ' ').trim()
 
 /**
- * La forma en la que aquí se comparan dos textos: sin tildes, sin mayúsculas y sin espacios en
- * los bordes. Todo cotejo entre lo que pide el llamante y lo que publica un portal pasa por aquí.
+ * Forma canónica de comparación: sin tildes, sin mayúsculas y sin espacios en los bordes.
  *
  * @example paraComparar('LEY 909') === paraComparar('ley 909') // true
- * @example paraComparar('Constitución') // 'constitucion'
  */
 export const paraComparar = (s: string): string => sinTildes(s).toLowerCase().trim()
 
@@ -27,10 +24,7 @@ export const limpiarTermino = (s: string): string =>
   s.replace(/["'<>;%\\?&]/g, ' ').replace(/\s+/g, ' ').trim()
 
 /**
- * Copia la cadena para que deje de ser un `SlicedString` que mantiene viva la cadena madre.
- *
- * Medido el 2026-12-04 con V8: el `titulo` de una norma del Gestor es un corte de ~50 caracteres
- * sobre la página HTML entera, así que mientras viva el título vive la página (~2,3 MB).
+ * Copia la cadena para que deje de ser un `SlicedString` que retiene la página entera (~2,3 MB, medido el 2026-12-04).
  *
  * @example aplanar('abc') // 'abc'
  */

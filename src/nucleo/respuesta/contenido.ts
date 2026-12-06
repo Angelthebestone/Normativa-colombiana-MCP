@@ -1,8 +1,4 @@
-/**
- * Lo que devuelve una herramienta al cliente MCP: texto y, cuando la fuente es un
- * PDF escaneado, las páginas como imágenes para que las lea el modelo. Este
- * servidor no hace OCR: solo entrega lo que el documento trae, sin transcribirlo.
- */
+/** Lo que devuelve una herramienta al MCP: texto y, en un PDF escaneado, las páginas como imagen; sin OCR. */
 
 type MimeImagen = 'image/png' | 'image/jpeg'
 
