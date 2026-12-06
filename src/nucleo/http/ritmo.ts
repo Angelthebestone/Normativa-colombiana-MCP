@@ -1,5 +1,4 @@
 import { PortalEnPausaError } from './errores.ts'
-import { MODO_RED } from './grabacion.ts'
 
 // Sin Crawl-delay declarado: 1/s sostenido por dominio, serializado sin ráfaga.
 const CAPACIDAD = 1
@@ -55,7 +54,6 @@ export function crearRitmo() {
     host: string,
     fn: (esperarTurno: () => Promise<void>) => Promise<T>,
   ): Promise<T> {
-    if (MODO_RED.tipo === 'reproducir') return fn(async () => {})
     const previa = colas.get(host) ?? Promise.resolve()
     const tarea = previa.then(async () => {
       await ficha(host)

@@ -2,7 +2,6 @@ import { Agent as AgenteHttps, request as pedirHttps } from 'node:https'
 import { pipeline, type Readable } from 'node:stream'
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
 import { aprenderCadena, autoridades } from './autoridades.ts'
-import { conGrabacion } from './grabacion.ts'
 
 // esbuild la sustituye desde package.json; sin empaquetar no existe.
 declare const __VERSION__: string | undefined
@@ -113,7 +112,7 @@ export function crudo(
   tope: number,
   cuerpo?: string,
 ): Promise<Cruda> {
-  return conGrabacion(url, cuerpo, () => crudoVivo(url, timeout, accept, extra, tope, cuerpo))
+  return crudoVivo(url, timeout, accept, extra, tope, cuerpo)
 }
 
 async function crudoVivo(

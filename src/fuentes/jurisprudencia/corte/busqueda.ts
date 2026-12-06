@@ -56,7 +56,7 @@ async function consultar(
     accion: 'search',
     tipo: 'json',
   })
-  // Pagina 1 es la respuesta de siempre: no se manda el parámetro y se reutilizan las grabaciones.
+  // Pagina 1 es la respuesta de siempre: no se manda el parámetro.
   if (pagina > 1) p.set('pagina', String(pagina))
 
   const { json, avisoFlexible } = await pedirJson(`${BUSCADOR}?${p}`)

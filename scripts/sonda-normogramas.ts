@@ -5,7 +5,7 @@ import type { Ref } from '../src/nucleo/norma/consulta.ts'
 process.env['CACHE_DIR'] = 'off'
 
 if (!process.argv.includes('--red')) {
-  process.stdout.write('Sonda de los portales nuevos sin grabaciones: ejecútala con --red para hacer las peticiones reales.\n')
+  process.stdout.write('Sonda de los portales nuevos: ejecútala con --red para hacer las peticiones reales.\n')
   process.exit(0)
 }
 
