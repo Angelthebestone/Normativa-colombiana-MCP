@@ -1,7 +1,8 @@
 import { Agent as AgenteHttps, request as pedirHttps } from 'node:https'
 import { pipeline, type Readable } from 'node:stream'
-import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
+import { createBrotliDecompress, createGunzip } from 'node:zlib'
 import { aprenderCadena, autoridades } from './autoridades.ts'
+import { descompresorDeflate } from './deflate.ts'
 
 // esbuild la sustituye desde package.json; sin empaquetar no existe.
 declare const __VERSION__: string | undefined
@@ -33,7 +34,7 @@ export function cuerpoDe(res: Readable & { headers: Record<string, unknown> }, t
       enc === 'gzip'
         ? createGunzip()
         : enc === 'deflate'
-          ? createInflate()
+          ? descompresorDeflate()
           : enc === 'br'
             ? createBrotliDecompress()
             : null

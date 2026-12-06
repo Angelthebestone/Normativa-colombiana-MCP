@@ -63,6 +63,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Corregido
 
+- **Un portal que envía `Content-Encoding: deflate` sin cabecera zlib ya se lee.** `www.mincit.gov.co` (IIS) manda deflate crudo y el transporte fallaba con «incorrect header check», que `norma` mostraba como fuente degradada (medido el 2026-12-06). Ahora `deflate` se descomprime con o sin cabecera, según los dos primeros bytes.
 - **La DIAN encuentra una norma por tipo, número y año aunque su buscador devuelva más de mil documentos.** «decreto 1165 de 2019» responde 1.291 documentos (medido el 2026-12-06) y el Estatuto Aduanero quedaba después del tope de 1.000; además se recortaba a `limite` antes de filtrar por número. El resultado era «No encontré», que se lee como «no existe». Ahora se piden todas las del buscador y se filtra antes de recortar.
 - **Un `Retry-After` absurdo ya no bloquea un portal hasta reiniciar el proceso.** `1e306` por 1000 desbordaba a `Infinity` y el bloqueo del host quedaba con `hasta: Infinity`: toda petición posterior respondía `PortalEnPausaError` para siempre, y una fecha del año 2999 hacía lo mismo con siglos. Ahora la pausa se acota a 60 minutos —también al anotar el bloqueo, así que ningún valor de fuera puede dejar un vencimiento no finito— y el error repite la cabecera tal cual: dice lo que pidió el portal, no el tope. Medido el 2026-12-05 con reloj simulado: la petición siguiente entra en pausa y, al vencer los 60 minutos, el host vuelve a salir.
 
