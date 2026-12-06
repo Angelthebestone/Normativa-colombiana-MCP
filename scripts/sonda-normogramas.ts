@@ -1,12 +1,4 @@
-/**
- * Sonda de las fuentes sectoriales nuevas: UNA búsqueda y UNA lectura por portal.
- *
- *   node scripts/sonda-normogramas.ts --red
- *
- * Sin --red no toca la red. Cancillería debe fallar en la lectura con un error
- * tipado: es el comportamiento esperado (Cloudflare), no un fallo de la sonda.
- * Las peticiones pasan por `pedir`, así que respetan 1/s por dominio.
- */
+/** Una búsqueda y una lectura por portal; sin `--red` no toca la red. */
 
 import type { Ref } from '../src/nucleo/norma/consulta.ts'
 

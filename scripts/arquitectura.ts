@@ -1,25 +1,4 @@
-/**
- * La arquitectura de `src/`, comprobada en vez de confiada.
- *
- * Dos cosas que ningún otro comando mira:
- *
- * 1. **Ciclos de ejecución.** Un ciclo entre módulos que importan valores funciona
- *    hasta que uno se evalúa antes de estar completo, y entonces falla al arrancar
- *    el bundle y no en la prueba de la función. `import type` no cuenta: el
- *    compilador lo borra.
- * 2. **La dirección de las dependencias**, que es la regla de `AGENTS.md` §3: las
- *    de dentro no miran hacia fuera, una fuente no importa una herramienta ni otra
- *    fuente, y una herramienta llega a una fuente solo por su entrada pública,
- *    nunca por su interior.
- *
- * La faceta `fuentes/normas/` es la cara que las herramientas usan para llegar a
- * varias fuentes, así que sí importa otras fuentes. Hoy toma el interior de
- * `sectorial/`, porque cada uno de esos portales necesita su buscador propio; esa
- * lista es corta y explícita para que no crezca sin que alguien lo decida.
- *
- * Sale con código 1 si algo se rompe, como `inalcanzables.ts`, para que la puerta
- * lo detecte.
- */
+/** Ciclos de ejecución y dirección de dependencias de `src/`. */
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import ts from 'typescript'

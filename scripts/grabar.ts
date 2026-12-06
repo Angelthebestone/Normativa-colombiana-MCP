@@ -1,11 +1,4 @@
-/**
- * Regraba `test/grabaciones/` contra los portales vivos corriendo los escenarios
- * de `test/escenarios.ts` sobre el bundle. Gasta una pasada de peticiones reales:
- * córrelo solo cuando un portal cambió de verdad.
- *
- * `SOLO=nombre1,nombre2` graba únicamente esos escenarios y no borra las demás
- * grabaciones: para cubrir un escenario nuevo sin repetir la pasada completa.
- */
+/** Regraba las respuestas de los escenarios contra los portales vivos; `SOLO=...` limita la pasada. */
 import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Cliente } from '../test/cliente.ts'

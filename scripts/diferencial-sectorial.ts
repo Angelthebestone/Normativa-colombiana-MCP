@@ -1,23 +1,4 @@
-/**
- * Diferencial de los adaptadores sectoriales (AGENTS.md §10, «Diferencial en
- * reescrituras»).
- *
- * Antes de reescribir los parsers se grabó UNA consulta real por regulador y se
- * guardó la salida de los adaptadores viejos como línea base. Sin argumentos
- * este script reproduce esas respuestas —sin red— y compara la salida actual
- * contra la línea base: cada diferencia es un cambio de comportamiento que hay
- * que justificar o corregir.
- *
- *   node scripts/diferencial-sectorial.ts             # compara (sin red)
- *   node scripts/diferencial-sectorial.ts --contra=DIR # contra el código de otro checkout
- *   node scripts/diferencial-sectorial.ts --grabar    # UNA consulta real por regulador
- *   node scripts/diferencial-sectorial.ts --linea-base  # rehace la línea base
- *
- * Las respuestas de los portales van comprimidas en `respuestas.json.gz`: son
- * 29 MB de HTML y JSON que en git no caben sin comprimir, y el cuerpo se guarda
- * byte a byte (latin1), así que la reproducción es exacta. `--grabar` las deja
- * en un directorio temporal, no versionado.
- */
+/** Compara los adaptadores sectoriales contra la línea base grabada; cada diferencia se justifica o se corrige. */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -29,11 +10,7 @@ import type { OpcionesSectorial } from '../src/fuentes/sectorial/adaptador.ts'
 const BASE = join(dirname(fileURLToPath(import.meta.url)), '..', 'test', 'fixtures', 'sectorial')
 const ARCHIVO = join(BASE, 'respuestas.json.gz')
 
-/**
- * El checkout de `--contra` no tiene por qué ser de esta versión del árbol:
- * `main` guarda el adaptador en `sectorial.ts` y desde este commit vive en
- * `sectorial/adaptador.ts`. Se prueban las dos y se dice cuál falta.
- */
+/** El checkout de `--contra` puede tener el adaptador en `sectorial.ts` o en `sectorial/adaptador.ts`: se prueban las dos. */
 const entradaSectorial = (raiz: string): string => {
   const candidatos = ['sectorial/adaptador.ts', 'sectorial.ts'].map((p) => join(raiz, 'src', 'fuentes', p))
   const encontrado = candidatos.find((p) => existsSync(p))
@@ -124,8 +101,7 @@ function diferencias(a: unknown, b: unknown, ruta: string): string[] {
     return [`${ruta}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`]
   }
   if (Array.isArray(a) !== Array.isArray(b)) return [`${ruta}: lista vs objeto`]
-  // Un campo con `undefined` y un campo ausente son lo mismo en el cable: JSON
-  // los escribe igual, así que contarlos como diferencia sería ruido.
+  // Un campo con `undefined` y uno ausente son lo mismo en el cable: contarlos como diferencia sería ruido.
   const claves = (o: object): string[] => Object.keys(o).filter((k) => Reflect.get(o, k) !== undefined)
   const ka = claves(a)
   const kb = claves(b)
@@ -166,12 +142,7 @@ const reguladorDe = (id: string): Record<string, unknown> => {
 const META = (a: unknown): Record<string, unknown> =>
   Object.fromEntries(METADATOS.map((k) => [k, typeof a === 'object' && a !== null ? Reflect.get(a, k) : undefined]))
 
-/**
- * Consultas que solo tienen sentido comparando dos implementaciones (--contra):
- * no cambian la URL que se pide —la respuesta ya está grabada—, así que solo
- * mueven el filtro local, el recorte y el aviso. Es donde una reescritura se
- * desvía sin que la línea base lo note, porque su caso no lo cubre.
- */
+/** Consultas que solo mueven el filtro local, el recorte y el aviso: donde una reescritura se desvía sin que la línea base lo note. */
 const EXTRA: ReadonlyArray<{ id: string; consultas: Opciones[] }> = [
   { id: 'anm', consultas: [{ limite: 100 }, { pagina: 1, limite: 2 }] },
   { id: 'ant', consultas: [{ limite: 100 }] },
@@ -223,9 +194,7 @@ if (grabar) {
   }
   process.stdout.write(`\nLínea base escrita en ${BASE}\n`)
 } else if (contra) {
-  // Diferencial de reescritura (AGENTS.md §10): el código de otro checkout —por
-  // ejemplo el de `main`— contra este, sobre las mismas respuestas grabadas. Lo
-  // que se imprime es «viejo → nuevo».
+  // Diferencial de reescritura: otro checkout (p. ej. `main`) contra este, sobre las respuestas grabadas; se imprime «viejo → nuevo».
   const raiz = resolve(contra)
   const viejo: Registro = await import(pathToFileURL(entradaSectorial(raiz)).href)
   await import(pathToFileURL(join(raiz, 'src', 'fuentes', 'sectorial', 'registro.ts')).href)
@@ -241,8 +210,7 @@ if (grabar) {
     } else {
       process.stdout.write(`OK  ${etiqueta}\n`)
     }
-    // La segunda consulta de los reguladores que filtran en local reutiliza la
-    // misma respuesta: la palabra sale del resultado viejo y la buscan los dos.
+    // La segunda consulta reutiliza la misma respuesta: la palabra sale del resultado viejo y la buscan los dos.
     const palabra = consulta.texto === undefined ? palabraDe(previo) : ''
     if (palabra) await compara(id, { ...consulta, texto: palabra })
   }

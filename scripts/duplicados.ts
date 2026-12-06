@@ -1,15 +1,4 @@
-/**
- * Funciones de src/ que repiten la misma lógica en ficheros distintos.
- * Compara la secuencia de tokens con identificadores y literales anonimizados:
- * igual = misma estructura con otros nombres; parecida = similitud de Jaccard
- * sobre 5-gramas de tokens ≥ UMBRAL. Solo funciones de MIN_LINEAS o más.
- *
- * Con --bloques N cuenta además los bloques de N tokens que se repiten entre ficheros
- * aunque estén dentro de funciones distintas (estilo jscpd).
- *
- *   node scripts/duplicados.ts [umbral]
- *   node scripts/duplicados.ts --bloques 40
- */
+/** Funciones de src/ con la misma estructura (tokens anonimizados); `--bloques N` busca repeticiones entre ficheros. */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'

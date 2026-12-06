@@ -1,8 +1,4 @@
-/**
- * Lista los ficheros de `src/` que el bundle no alcanza desde `src/index.ts`.
- * Un fichero inalcanzable es código muerto: ningún cliente MCP puede ejecutarlo.
- * Sale con código 1 si hay alguno, para que la puerta lo detecte.
- */
+/** Ficheros de src/ que el bundle no alcanza desde src/index.ts; sale con 1 si hay alguno. */
 
 import { join } from 'node:path'
 import { build, transform } from 'esbuild'
@@ -22,8 +18,7 @@ const alcanzados = new Set(Object.keys(r.metafile.inputs).map((f) => f.replace(/
 const todos = (readdirSync('src', { recursive: true }) as string[])
   .map((f) => join('src', f).replace(/\\/g, '/'))
   .filter((f) => f.endsWith('.ts'))
-// Un fichero solo de tipos desaparece al compilar y nunca figura en el bundle:
-// se distingue porque su transformación a JS queda vacía.
+// Un fichero solo de tipos desaparece al compilar: su transformación a JS queda vacía.
 const soloTipos = async (f: string): Promise<boolean> =>
   (await transform(readFileSync(f, 'utf8'), { loader: 'ts' })).code.replace(/export\s*\{\s*\};?/g, '').trim() === ''
 const candidatos = todos.filter((f) => !alcanzados.has(f))

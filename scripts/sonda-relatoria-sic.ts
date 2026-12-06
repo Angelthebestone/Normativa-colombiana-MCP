@@ -1,10 +1,4 @@
-/**
- * Sonda de la relatoría de la SIC: imprime la consulta de Elasticsearch de tres casos y, con `--red`,
- * hace una búsqueda y una lectura reales. El ritmo de `pedir` separa las dos peticiones al mismo host.
- *
- *   node scripts/sonda-relatoria-sic.ts
- *   node scripts/sonda-relatoria-sic.ts --red
- */
+/** Tres consultas de Elasticsearch de la SIC y, con `--red`, una búsqueda y una lectura reales. */
 import {
   buscar,
   construirConsulta,

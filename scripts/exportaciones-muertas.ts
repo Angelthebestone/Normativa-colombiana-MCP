@@ -1,11 +1,4 @@
-/**
- * Lista los `export` de `src/` que ningún otro fichero del repo nombra.
- *
- * Un nombre exportado que no aparece fuera de su fichero es código que nadie
- * puede ejecutar: se borra. La búsqueda cubre también `scripts/` y `test/`, así
- * que lo que solo usan las pruebas no sale aquí. Sale con código 1 si hay
- * alguno, como `inalcanzables.ts`, para que la puerta lo detecte.
- */
+/** `export` de src/ que nadie nombra fuera de su fichero; sale con 1 si hay alguno. */
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,11 +1,4 @@
-/**
- * Frío contra caliente sobre los escenarios de `test/escenarios.ts`, contra los
- * portales vivos y el bundle real. Por escenario: la llamada en un proceso con la
- * caché de disco vacía y propia del escenario (frío), la misma en un proceso NUEVO sobre esa caché
- * (disco) y repetida en ese proceso (memoria). Gasta una pasada de peticiones reales.
- *
- *   npm run build && node scripts/medir.ts [filtro]
- */
+/** Frío contra caliente sobre los escenarios, contra los portales vivos y el bundle real. */
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

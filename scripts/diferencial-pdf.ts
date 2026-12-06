@@ -1,23 +1,4 @@
-/**
- * Diferencial del lector de PDF: el texto que devuelve `src/nucleo/pdf/` contra el
- * que devolvía `unpdf` para el mismo fichero. La reescritura del lector no puede
- * cambiar lo que lee el usuario, así que cada diferencia se revisa una a una.
- *
- * El corpus son PDF reales de los portales (no se versiona): `CORPUS_PDF` apunta
- * a su carpeta, con `corpus.json` (nombre, fuente y URL de cada uno). La primera
- * pasada con `unpdf` instalado deja su texto congelado en `<nombre>.unpdf.txt` y
- * sus medidas en `<nombre>.unpdf.json`; las siguientes comparan contra eso, así
- * que el diferencial sigue corriendo cuando `unpdf` ya no es dependencia.
- *
- * Uso:
- *   node scripts/diferencial-pdf.ts             # compara y resume
- *   node scripts/diferencial-pdf.ts --regrabar  # rehace la base con unpdf (si está instalado)
- *   node scripts/diferencial-pdf.ts --bajar     # descarga los PDF del manifiesto que falten
- *   node scripts/diferencial-pdf.ts --json      # la tabla en JSON, para pegar en un informe
- *
- * Sale con 1 si el lector propio falla donde unpdf leía, o si devuelve menos
- * caracteres que él en algún PDF: «igual o mejor», nunca menos.
- */
+/** Compara el texto del lector propio contra el de unpdf congelado: «igual o mejor», nunca menos. */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { textoDePdf } from '../src/nucleo/pdf/texto/index.ts'
@@ -244,10 +225,7 @@ if (JSON_SALIDA) {
   imprimir(filas)
 }
 
-/**
- * Diferencias medidas y aceptadas: no son regresiones. Cada entrada dice qué pasa y por qué el
- * lector propio hace lo correcto; el diferencial las imprime aparte y no falla por ellas.
- */
+/** Diferencias medidas y aceptadas: no son regresiones y el diferencial no falla por ellas. */
 const ACEPTADAS: ReadonlyMap<string, string> = new Map([
   [
     'creg-174-2021',
