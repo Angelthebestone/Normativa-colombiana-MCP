@@ -1,7 +1,7 @@
 // En secuencia, no en paralelo, para no gastar peticiones innecesarias.
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
-import { esDeLaConsulta } from '../../nucleo/norma/identidad.ts'
+import { esDeLaConsulta, esDelAnio } from '../../nucleo/norma/identidad.ts'
 import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION } from './registro.ts'
@@ -58,6 +58,11 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       continue
     }
     const hallazgos = r.hallazgos.filter((h) => esDeLaConsulta(h, c))
+    // Varios portales ignoran `anio`: se descarta lo de otro año y se dice cuánto, para que una lista corta no se lea como «no hay más».
+    const deOtroAnio = c.numero ? 0 : r.hallazgos.filter((h) => !esDelAnio(h.identidad, c)).length
+    const sinAnio = c.numero || !c.anio ? 0 : hallazgos.filter((h) => !h.identidad).length
+    if (deOtroAnio) notas.push(`${fuente.nombre}: no filtra por año; se descartaron ${deOtroAnio} resultado(s) que no son de ${c.anio}.`)
+    if (sinAnio) notas.push(`${fuente.nombre}: ${sinAnio} resultado(s) no traen año legible y se muestran sin filtrar por ${c.anio}.`)
     if (r.nota) notas.push(`${fuente.nombre}: ${r.nota}`)
     if (hallazgos.length) return { fuente, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
     sinResultado.push(fuente.nombre)

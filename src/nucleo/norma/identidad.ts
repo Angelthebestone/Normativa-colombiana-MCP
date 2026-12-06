@@ -49,8 +49,11 @@ export function identidadDeTitulo(titulo: string): Identidad | undefined {
   return { tipo: normalizarTipo(m[1]!), numero: normalizarNumero(m[2]!), anio: m[3]! }
 }
 
+// Un hallazgo sin identidad no dice su año: se conserva y no se afirma que sea de otro.
+export const esDelAnio = (i: Identidad | undefined, c: ConsultaNorma): boolean => !c.anio || !i || i.anio === c.anio
+
 function esLaNumerada(i: Identidad | undefined, c: ConsultaNorma): boolean {
-  if (!c.numero) return true
+  if (!c.numero) return esDelAnio(i, c)
   if (!i || normalizarNumero(i.numero) !== normalizarNumero(c.numero)) return false
   if (c.anio && i.anio !== c.anio) return false
   return !c.tipo || tipoCompatible(c.tipo, i.tipo)
