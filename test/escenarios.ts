@@ -163,4 +163,5 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comparar-articulos', herramienta: 'norma', argumentos: { comparar: true, normas: [{ tipo: 'ley', numero: '1581', anio: '2012', articulos: ['1'] }, { tipo: 'ley', numero: '1266', anio: '2008', articulos: ['1'] }] } },
   { nombre: 'comparar-articulo-inexistente', herramienta: 'norma', argumentos: { comparar: true, normas: [{ tipo: 'ley', numero: '909', anio: '2004', articulos: ['5'] }, { tipo: 'ley', numero: '909', anio: '2004', articulos: ['9999'] }] } },
   { nombre: 'error-comparar-sin-normas', herramienta: 'norma', argumentos: { comparar: true } },
+  { nombre: 'supersalud-anio-ignorado', herramienta: 'norma', argumentos: { institucion: 'supersalud', palabras: 'salud', anio: '2022', limite: 10 } },
 ]

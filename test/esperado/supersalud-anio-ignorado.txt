@@ -1,0 +1,15 @@
+Lista de normas.
+Fuente: Superintendencia Nacional de Salud
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "supersalud": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Superintendencia Nacional de Salud: no filtra por año; se descartaron 9 resultado(s) que no son de 2022.
+
+- Resoluciones 1035 de 2022 — Superintendencia Nacional de Salud
+  Por el cual se adopta el Plan Decenal de Salud Pública 2022-2031 con sus capítulos diferenciales: indígena para los pueblos y
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
+  https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
