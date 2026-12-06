@@ -1,4 +1,4 @@
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
@@ -19,7 +19,12 @@ const RUTAS: ReadonlyArray<Ruta> = [
 const rutasDe = (tipo: string | undefined): ReadonlyArray<Ruta> => {
   if (!tipo?.trim()) return RUTAS
   const r = RUTAS.find((x) => tipoCompatible(tipo, x.tipo))
-  return r ? [r] : RUTAS
+  if (!r) {
+    throw new ArgumentoInvalidoError(
+      `La ANSV no publica el tipo "${tipo}" en esta fuente. Usa uno de: ${RUTAS.map((x) => x.tipo).join(', ')}.`,
+    )
+  }
+  return [r]
 }
 
 const LISTADOS: Readonly<Record<string, string>> = {
@@ -100,13 +105,14 @@ export const ansv = deListado({
     return totales.length ? totales.reduce((suma, n) => suma + Number(n), 0) : undefined
   },
   nota: ({ paginas, fusionadas, descartados }, o) => {
+    const { pagina } = recorteDe(o)
     const rutas = rutasDe(o.tipo)
     const unica = rutas.length === 1 ? rutas[0] : undefined
     const listados = unica ? LISTADOS[unica.tipo] ?? unica.tipo.toLowerCase() : 'leyes, decretos, resoluciones y acuerdos'
     return [
       `Se consultaron ${paginas.length === 1 ? 'el listado de' : 'los listados de'} ${listados}. `,
-      'El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, ' +
-        'pero esta herramienta no expone las páginas siguientes. ',
+      `El portal pagina de 10 en 10 y se leyó la página ${pagina} de cada listado: el total es el del portal; ` +
+        'pide pagina para recorrer el resto. ',
       o.texto?.trim() ? 'El texto se busca con el filtro del portal (combine). ' : '',
       o.anio ? 'El año se filtra en local sobre las filas descargadas. ' : '',
       descartados > 0 ? `${descartados} acto(s) de personal omitido(s). ` : '',
