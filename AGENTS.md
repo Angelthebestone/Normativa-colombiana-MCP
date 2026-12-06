@@ -9,7 +9,7 @@ Cuando dos reglas chocan, gana la anterior: **correcto > probado > simple > ráp
 - **Ninguna respuesta afirma vigencia por su cuenta.** Se trasladan las marcas del texto oficial y se dice cuando no consta. Un abogado decide con esto.
 - **Un parseo roto grita, no devuelve vacío.** Si un parser no encuentra lo que espera, lanza `CanarioError`. «Lista vacía» se lee como «no existe la norma», el peor fallo posible aquí.
 - **Nunca se desactiva la verificación TLS en una petición.** Un portal con la cadena incompleta se completa en `src/nucleo/http/autoridades.ts`: lee el intermedio de la extensión AIA de su certificado y lo acepta solo si lo firma una raíz de Node y es una CA (los eslabones aceptados pasan a ser anclas de confianza, así que cada uno se verifica). `src/nucleo/http/respaldo.pem` queda como respaldo, con la procedencia de cada certificado (AIA, serial y huella SHA-256). La única conexión sin verificar es la sonda que lee el certificado: no envía ni recibe datos.
-- **El ritmo de peticiones no sube.** Una por segundo sostenida por dominio, ráfaga de cinco, una sola en vuelo por sitio, `Retry-After` respetado (`src/nucleo/http/`). Más caudal exige explicarlo primero en un issue.
+- **El ritmo de peticiones no sube.** Una por segundo por dominio, sin ráfaga (`CAPACIDAD = 1` en `src/nucleo/http/ritmo.ts`), una sola en vuelo por sitio, `Retry-After` respetado (`src/nucleo/http/`). Más caudal exige explicarlo primero en un issue.
 - **stdout es el protocolo JSON-RPC.** Un byte ajeno rompe a todos los clientes. Se registra con `process.stderr.write`, nunca con `console.*` ni a stdout.
 
 Alcance: normas y jurisprudencia publicadas, no el estado procesal. Nunca prometas cobertura total. Una fuente «caída» casi nunca lo está: antes de declararla caída mide los dos extremos (¿responde desde otra red?, ¿el fallo es de tu entorno o del portal?).
@@ -38,7 +38,7 @@ Toda tarea pasa por estos seis pasos, en orden. Saltarse uno es un defecto del t
 - **Delega por dificultad.** Lo mecánico y bien especificado va al trabajador barato. El diseño transversal y lo ambiguo se queda con el modelo más fuerte. El encargo dice objetivo, ficheros, la comprobación que lo prueba y qué queda fuera.
 - **El orquestador responde del resultado.** Lee el diff del delegado y reejecuta su comprobación. Su «hecho» es una afirmación, no evidencia. Lo que ya encargaste a un subagente no lo implementas en paralelo.
 - **Autor y revisor distintos** en cambios no triviales.
-- **Los tests de red tocan portales reales.** Gastan cortesía con terceros: usa primero los tests sin red y las fixtures, y la red solo para lo que no pueden probar.
+- **Los tests de red tocan portales reales.** Gastan cortesía con terceros: córrelos por fase, no tras cada unidad.
 
 ## 3. ARQUITECTURA
 
@@ -57,7 +57,7 @@ Reglas:
 - **Principios:** SOLID, alta cohesión y bajo acoplamiento, Ley de Deméter (nada de `a.b().c().d()`).
 - **Sin objetos dios ni estado mutable global.** Composición sobre herencia, inmutable por defecto (`readonly`, `as const`, `ReadonlyArray`). Las cachés y el limitador de ritmo son estado deliberado en `nucleo/` y ahí se quedan; ninguna prueba depende de lo que dejó otra.
 - **Un recurso con dueño.** Temporizadores, descargas en vuelo, ficheros temporales y la caché de disco se liberan en el sitio que los crea (`try/finally`, `AbortSignal`, `using` si el objetivo lo admite), no «después, si acaso».
-- **Efectos al borde.** La lógica pura (parsear, normalizar, comparar, clasificar) no hace E/S y se prueba sin red. La E/S vive en el adaptador.
+- **Efectos al borde.** La lógica pura (parsear, normalizar, comparar, clasificar) no hace E/S. La E/S vive en el adaptador.
 
 ## 4. DATOS Y TIPOS
 
@@ -100,22 +100,19 @@ Reglas:
 - **Un arreglo trae una prueba:** la que falló antes del arreglo. **Compruébalo rompiendo el arreglo a propósito una vez**: una prueba que no puede fallar no prueba nada. Una función nueva trae las pruebas de sus comportamientos: camino principal más los errores y bordes alcanzables.
 - **Prefiere el nivel más externo que siga siendo rápido.** Las pruebas hablan con el bundle real por JSON-RPC, como un cliente MCP; por no hacerlo se colaron dos lotes de fallos.
 - **Borrar una prueba es un cambio válido** si duplica otra o se rompe en cada refactor con el comportamiento intacto. El commit dice por qué.
-- **Dos capas, ninguna más:**
-  - **Salida cruda** (`test/salida.ts`, `npm test`): cada escenario de `test/escenarios.ts` corre sobre el bundle con las respuestas de los portales grabadas en `test/grabaciones/` (`MODO_RED=reproducir`, sin red) y su texto se compara byte a byte con `test/esperado/`, igual que `tools/list`. Un comportamiento nuevo se cubre con un escenario nuevo, no con una prueba de su interior.
-  - **Portales vivos** (`test/red-portales.ts`, `npm run test:red`): los mismos escenarios contra los portales, sin caché. Compara byte a byte la salida de un documento de texto fijo —una ley, una sentencia vieja, un error de argumentos— y **la forma** la de un listado, un lote o una ficha: la primera línea, las líneas de estructura con números, fechas y URLs normalizados y los campos de cada resultado (`test/forma.ts`; sus pares corren sin red dentro de `npm test`). Publicar datos nuevos no cambia la forma —medido el 2026-12-05: el Consejo de Estado pasó de 870 a 871 páginas y MinEnergía renombró el PDF de la ficha 40654— y no rompe la prueba; un listado vacío donde había resultados, un campo perdido, otra primera línea o un `CanarioError` sí, y el mensaje dice cuál. La clase la decide la primera línea, así que un escenario nuevo no se clasifica a mano; la excepción son las lecturas cuya ficha el portal reexporta. Un fallo de forma puede ser del portal **o** tuyo: distínguelo reejecutando sobre `main`; si cambió el portal, `npm run grabar` y `ACTUALIZAR=1 npm test`, revisando el diff.
-- **Deterministas.** Sin `sleep`, sin red en `npm test`, sin dependencia del reloj real: una salida que cambia con el tiempo es un bug del servidor, no de la prueba.
+- **Una sola capa: los portales vivos** (`test/red-portales.ts`, `npm run test:red`). Una salida grabada no cambia nunca y no avisa de que un portal cambió, así que no hay pruebas de lógica interna ni grabaciones. Cada escenario de `test/escenarios.ts` corre sobre el bundle contra los portales, sin caché, y se compara con `test/esperado/`: byte a byte la salida de un documento de texto fijo —una ley, una sentencia vieja, un error de argumentos— y **la forma** la de un listado, un lote o una ficha: la primera línea, las líneas de estructura con números, fechas y URLs normalizados y los campos de cada resultado (`test/forma.ts`). Publicar datos nuevos no cambia la forma —medido el 2026-12-05: el Consejo de Estado pasó de 870 a 871 páginas y MinEnergía renombró el PDF de la ficha 40654— y no rompe la prueba; un listado vacío donde había resultados, un campo perdido, otra primera línea o un `CanarioError` sí, y el mensaje dice cuál. La clase la decide la primera línea, así que un escenario nuevo no se clasifica a mano; la excepción son las lecturas cuya ficha el portal reexporta. Un comportamiento nuevo se cubre con un escenario nuevo. Los escenarios corren en orden en un solo proceso y no se acotan a uno suelto: el primero que consulta SUIN abre su disyuntor y cambia el texto de los siguientes (medido el 2026-12-06). Un fallo de forma puede ser del portal **o** tuyo: distínguelo reejecutando sobre `main`; si el cambio del portal se acepta, `ACTUALIZAR=1 npm run test:red` reescribe `test/esperado/` y se revisa el diff.
+- **Deterministas.** Sin `sleep`, sin dependencia del reloj real: una salida que cambia con el tiempo es un bug del servidor, no de la prueba.
 - **Nunca debilites una prueba para que pase.** Una expectativa cambiada se justifica en el mensaje del commit.
 
 ## 8. LA PUERTA
 
-El tiempo de pruebas no debe ser el cuello de botella. Dos niveles, cada uno en su momento.
+Las pruebas consultan portales reales y gastan cortesía con terceros. Dos niveles, cada uno en su momento.
 
 **Comprobación acotada, tras cada unidad.** Solo lo que tocó la unidad:
 
 ```bash
 npx tsc --noEmit                    # tipos de todo el repo
 npx oxlint src scripts test         # lint
-npm test                            # salida cruda de los escenarios, sin red (~1 s)
 ```
 
 Un comportamiento nuevo sin prueba que lo cubra trae una en la misma unidad. Un cambio en `src/nucleo/`, en tipos compartidos o en `src/index.ts` no tiene alcance estrecho: corre la puerta completa.
@@ -123,11 +120,11 @@ Un comportamiento nuevo sin prueba que lo cubra trae una en la misma unidad. Un 
 **Puerta completa, una vez por fase** y siempre antes de un push. Es lo que corre `prepublishOnly`:
 
 ```bash
-npm run check        # tipos, lint, código inalcanzable y npm test
-npm run verificar    # check y los mismos escenarios contra los portales vivos
+npm run check        # tipos, lint, arquitectura y código inalcanzable
+npm run verificar    # check y los escenarios contra los portales vivos (npm run test:red)
 ```
 
-Referencia medida el 2026-12-03 (Node 25.8.1, Windows): `npm test` 14/14 en 1,1 s. `scripts/inalcanzables.ts`, `scripts/exportaciones-muertas.ts` y `scripts/duplicados.ts` miden código muerto y repetido.
+`scripts/inalcanzables.ts`, `scripts/exportaciones-muertas.ts` y `scripts/duplicados.ts` miden código muerto y repetido.
 
 Si la puerta falla al final de una fase, la fase no está hecha. Un lint se arregla, no se silencia: un `// oxlint-disable` necesita comentario con el motivo. Si falla solo por red, informa cuáles y por qué no son tuyas; no las des por buenas sin haber mirado.
 
@@ -148,11 +145,11 @@ La verificación es lo que deja a un agente trabajar solo. Constrúyela con el c
 - **Código antes que prosa.** Cada vez que se corrige a un agente, pregunta en este orden: ¿puede un tipo o un API hacer imposible el error?, ¿puede `tsconfig.json`, oxlint o una prueba fallar con él?, ¿puede ser un punto de la lista de comprobación con su disparador? Una línea de este fichero es el último recurso, porque solo el código es reproducible. El mensaje de una comprobación nombra la causa, no el síntoma.
 - **El código existente es la entrada principal.** Los agentes copian lo que encuentran: un workaround, una ruta obsoleta o un patrón duplicado se vuelve la plantilla del siguiente cambio. Nunca imites un antipatrón porque ya esté ahí. En un módulo que toques, borra el camino muerto en su propio commit o repórtalo; no añadas una copia más.
 - **Prohíbe la trampa, no la avises.** Un API que exige matices y se usa mal dos veces pasa a una regla de lint o a una prueba, con excepción solo en el módulo que la posee.
-- **Ejecuta el cambio, no solo las pruebas.** Sube la escalera solo lo que el cambio necesite: fixtures, luego la herramienta sobre el bundle (`test/cliente.ts`), luego el portal vivo (`npm run test:red`, `npm run medir`). Un arreglo de portal se prueba contra el portal, con la medida antes y después.
+- **Ejecuta el cambio, no solo las pruebas.** Sube la escalera solo lo que el cambio necesite: la herramienta sobre el bundle (`test/cliente.ts`), luego el portal vivo (`npm run test:red`, `npm run medir`). Un arreglo de portal se prueba contra el portal, con la medida antes y después.
 - **Tres rondas, luego un humano.** Tras tres rondas de arreglo fallidas sobre la misma comprobación, para. El informe dice qué comprobación, qué probó cada ronda y por qué falló.
 - **Nunca rodees una prueba inestable.** Sin reintentos hasta verde, sin `sleep`, sin `.skip` para esconderla. Encuentra la causa; si no puedes, bórrala y di por qué en el commit.
-- **Diferencial en reescrituras.** Cuando reescribas un parser o una herramienta, corre el viejo y el nuevo sobre las mismas fixtures y compara la salida. Cada diferencia es un bug o un cambio aprobado, listada en el commit.
-- **Un cambio no edita a su propio juez.** `AGENTS.md`, `CLAUDE.md`, `tsconfig.json`, la configuración de oxlint, los scripts de `package.json`, `test/` (escenarios, grabaciones y salidas esperadas) cambian en su propio commit, sin código de funcionalidad, y el commit dice qué acepta ahora la puerta que antes rechazaba.
+- **Diferencial en reescrituras.** Cuando reescribas un parser o una herramienta, corre el viejo y el nuevo sobre las mismas entradas y compara la salida. Cada diferencia es un bug o un cambio aprobado, listada en el commit.
+- **Un cambio no edita a su propio juez.** `AGENTS.md`, `CLAUDE.md`, `tsconfig.json`, la configuración de oxlint, los scripts de `package.json`, `test/` (escenarios y salidas esperadas) cambian en su propio commit, sin código de funcionalidad, y el commit dice qué acepta ahora la puerta que antes rechazaba.
 - **Los fallos que llegaron a `main` se vuelven regla.** Un bug que llegó a `main`, o un error visto en dos revisiones, se vuelve una prueba o un punto de esta lista con su origen. Una regla sin disparador visible en un diff no es una regla.
 - **Evidencia, no diffs.** La revisión mira artefactos: la respuesta MCP real, el texto que devuelve la herramienta, la salida de `npm run test:red` o `npm run medir`, con la fecha de la medida. «Compila» no prueba nada.
 - **Mide los dos extremos antes de culpar a un portal.** Dos diagnósticos de «portal caído» salieron uno falso y otro invertido. ¿Responde desde `curl` y desde Node? ¿La cadena TLS es la que sirve el portal o la de tu red?
@@ -175,7 +172,7 @@ La verificación es lo que deja a un agente trabajar solo. Constrúyela con el c
 - [ ] Ningún módulo llamado `utils`, `helpers` o `common`. Ficheros de 300 líneas como mucho, funciones de 50.
 - [ ] Sin `console.*`, `debugger` ni `catch` vacío. Los errores son tipados y llevan contexto. Un parseo roto lanza `CanarioError`.
 - [ ] Nada afirma vigencia por su cuenta, no se desactivó TLS, no subió el ritmo de peticiones y nada escribe en stdout.
-- [ ] Las pruebas aseguran comportamiento observable. Añadí solo las que un comportamiento nuevo necesita, y ninguna para cambios que no alteran comportamiento. Una prueba nueva está en el script `test`.
+- [ ] Las pruebas aseguran comportamiento observable. Añadí solo las que un comportamiento nuevo necesita, y ninguna para cambios que no alteran comportamiento. Un escenario nuevo está en `test/escenarios.ts`.
 - [ ] Cada unidad pasó su comprobación acotada. La puerta completa (sección 8) está en verde, o informé por qué cada fallo de red no es mío.
 - [ ] El cambio se ejecutó contra el artefacto real (sección 10) y el commit lleva el trailer `Verified:`.
 - [ ] Ningún fichero «juez» (sección 10) se edita junto con código de funcionalidad.

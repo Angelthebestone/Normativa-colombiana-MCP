@@ -15,7 +15,7 @@
     "arquitectura": "node scripts/arquitectura.ts",
     "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables",
     "verificar": "npm run check && npm run test:red",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run verificar"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
