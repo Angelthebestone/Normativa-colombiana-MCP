@@ -35,7 +35,8 @@ export type VerificacionSentencia = {
 // Medido el 2026-09-16: C y T casan con guion, SU solo sin él.
 export async function verificar(sentencia: string): Promise<VerificacionSentencia> {
   const sondeos: string[] = []
-  const objetivo = identidad(sentencia)
+  // La relatoría escribe «T-099/24» y «C-337/11»: se compara la forma canónica, no lo que escribió quien llama.
+  const objetivo = identidad(parsearCita(sentencia.trim())?.sentencia ?? sentencia)
   const clave = `corte:verificar:${objetivo}`
   const guardado = obtener(clave) as VerificacionSentencia | null
   if (guardado) return guardado
