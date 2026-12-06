@@ -42,11 +42,11 @@ async function buscarCreg(c: ConsultaNorma): Promise<Busqueda> {
   if (c.tipo && !tipoCompatible('resolucion', c.tipo)) return { hallazgos: [], cobertura: COBERTURA_CREG }
   const vigentes = await enCompilacion('vigentes', c)
   const hallazgos = vigentes.length ? vigentes : await enCompilacion('derogadas', c)
-  return {
-    hallazgos,
-    cobertura: COBERTURA_CREG,
-    ...(c.anio ? {} : { nota: `Sin año, la CREG solo se consultó para ${anioBogota()}: indica anio.` }),
-  }
+  const notas = [
+    c.anio ? '' : `Sin año, la CREG solo se consultó para ${anioBogota()}: indica anio.`,
+    vigentes.length && !c.numero ? 'Hay resoluciones vigentes: no se consultaron las derogadas de esa búsqueda.' : '',
+  ].filter(Boolean)
+  return { hallazgos, cobertura: COBERTURA_CREG, ...(notas.length ? { nota: notas.join(' ') } : {}) }
 }
 
 async function leerCreg(ruta: string): Promise<Lectura> {
