@@ -29,3 +29,28 @@ export const limpiarTermino = (s: string): string =>
  * @example aplanar('abc') // 'abc'
  */
 export const aplanar = (s: string): string => (' ' + s).slice(1)
+
+const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+
+/**
+ * Las entidades HTML corrientes (nombradas, decimales y hexadecimales) de un texto; una que no conoce se deja como está.
+ *
+ * @example decodificarEntidades('Resoluci&#243;n &amp; Decreto') // 'Resolución & Decreto'
+ */
+export function decodificarEntidades(s: string): string {
+  return s.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp);/g, (m, e: string) => {
+    if (e.startsWith('#')) {
+      const hex = e[1] === 'x' || e[1] === 'X'
+      const n = Number.parseInt(e.slice(hex ? 2 : 1), hex ? 16 : 10)
+      return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m
+    }
+    return ENTIDADES[e] ?? m
+  })
+}
+
+/**
+ * El texto de un fragmento de HTML suelto (un campo de un JSON del portal): sin etiquetas y con las entidades decodificadas.
+ *
+ * @example textoDeFragmento('<p>Ley&nbsp;1581</p>') // 'Ley 1581'
+ */
+export const textoDeFragmento = (s: string): string => colapsarEspacios(decodificarEntidades(s.replace(/<[^>]+>/g, ' ')))

@@ -2,7 +2,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { exigirAnio, primerAnio } from '../../../nucleo/fecha.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { pedirJson } from '../../../nucleo/http/index.ts'
-import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
 import { enPaginas, fusionar, porAnio, porAnioDesc, recorteDe } from '../listado.ts'
 
@@ -72,18 +72,6 @@ const numeroDe = (documentacion: string): string => {
 }
 
 // El campo "tema" llega con entidades HTML (`&nbsp;`), no con etiquetas.
-const textoPlano = (s: string): string =>
-  colapsarEspacios(
-    s
-      .replace(/<[^>]+>/g, '')
-      .replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)))
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&quot;/gi, '"')
-      .replace(/&apos;/gi, "'")
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>'),
-  )
 
 function anioDe(opts: OpcionesSectorial): number | undefined {
   const anio = exigirAnio(opts.anio)
@@ -112,7 +100,7 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
     numero: numeroDe(d.documentacion),
     anio: d.anio,
     fecha: d.anio,
-    epigrafe: textoPlano(d.tema) || textoPlano(d.documentacion) || 'Sin epígrafe',
+    epigrafe: textoDeFragmento(d.tema) || textoDeFragmento(d.documentacion) || 'Sin epígrafe',
     url: d.url,
   }))
   const delTipo = filtrarPorTipo(porAnio(actos, opts.anio), opts.tipo)

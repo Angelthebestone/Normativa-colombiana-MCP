@@ -1,3 +1,4 @@
+import { decodificarEntidades } from '../../../nucleo/parse/texto.ts'
 import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../../nucleo/http/index.ts'
 import { exigirOrigen, type Origen } from '../adaptador.ts'
@@ -64,19 +65,6 @@ async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
   }
 }
 
-
-const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-function decodificarEntidades(s: string): string {
-  return s.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp);/g, (m, e: string) => {
-    if (e.startsWith('#')) {
-      const hex = e[1] === 'x' || e[1] === 'X'
-      const n = Number.parseInt(e.slice(hex ? 2 : 1), hex ? 16 : 10)
-      return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m
-    }
-    return ENTIDADES[e] ?? m
-  })
-}
 
 function xmlATexto(xml: string): string {
   const conSaltos = xml

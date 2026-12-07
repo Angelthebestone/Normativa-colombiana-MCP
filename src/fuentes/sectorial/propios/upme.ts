@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio/slim'
 import { listaJson } from '../../../nucleo/parse/json.ts'
-import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { colapsarEspacios, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { pedir, type Respuesta } from '../../../nucleo/http/index.ts'
 import { esActoDePersonal } from '../actos_personal.ts'
 
@@ -19,15 +19,6 @@ type DocumentoUpme = {
   url: string
 }
 
-const limpiar = (s: string): string =>
-  s
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&#8220;|&#8221;|&quot;/g, '"')
-    .replace(/&#8217;|&#039;|&apos;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
 
 type Cruda = { title?: { rendered?: string }; excerpt?: { rendered?: string }; date?: string; link?: string }
 
@@ -78,7 +69,7 @@ export async function buscar(
   const crudos = listaJson<Cruda>(r.cuerpo, 'la respuesta de wp-json de la UPME')
 
   const items = crudos.map((c) => {
-    const titulo = limpiar(c.title?.rendered ?? '')
+    const titulo = textoDeFragmento(c.title?.rendered ?? '')
     // Tipo con \S y no \w porque "Resolución" lleva tilde.
     const m = titulo.match(/^(\S+)\s+([\d-]+)\s*(?:de\s+)?(\d{4})?/i)
     return {
@@ -86,7 +77,7 @@ export async function buscar(
       tipo: m?.[1] ?? '',
       numero: m?.[2] ?? '',
       anio: m?.[3] ?? '',
-      epigrafe: limpiar(c.excerpt?.rendered ?? ''),
+      epigrafe: textoDeFragmento(c.excerpt?.rendered ?? ''),
       url: c.link ?? '',
     }
   })

@@ -1,3 +1,4 @@
+import { textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
 import { conservar } from '../../../nucleo/cache/memoria.ts'
@@ -18,16 +19,7 @@ export type DocDian = {
   url: string
 }
 
-const limpio = (s: unknown): string =>
-  typeof s === 'string'
-    ? s
-        .replace(/<[^>]+>/g, '')
-        .replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)))
-        .replace(/&amp;/g, '&')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-    : ''
+const limpio = (s: unknown): string => (typeof s === 'string' ? textoDeFragmento(s) : '')
 
 type Crudo = {
   nombre?: string
