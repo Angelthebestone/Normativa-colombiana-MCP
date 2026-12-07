@@ -9,6 +9,7 @@ git clone https://github.com/Angelthebestone/Normativa-colombiana-MCP.git
 cd Normativa-colombiana-MCP
 npm install
 npm run check            # typecheck + lint + arquitectura + código inalcanzable
+npm run typecheck:rapido  # opcional: tipos con tsrs (port en Rust de TypeScript 7, RC); ~0,5 s frente a 5-50 s de tsc. No sustituye a tsc: la puerta es `npm run check`
 ```
 
 Hace falta Node 22 o superior para ejecutar los scripts en TypeScript nativo sin paso de compilación previo.
