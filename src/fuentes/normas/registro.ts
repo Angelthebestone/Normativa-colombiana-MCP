@@ -43,6 +43,7 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
 function fuenteDeRef(ref: Ref): FuenteNorma {
   switch (ref.fuente) {
     case 'gestor':
+    case 'gestor_anexo':
       return GESTOR
     case 'suin':
       return SUIN

@@ -1,7 +1,8 @@
 import * as cheerio from 'cheerio/slim'
+import { segmentar } from '../norma/documento.ts'
 import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
-import { paraComparar, sinTildes } from './texto.ts'
+import { colapsarEspacios, paraComparar, sinTildes } from './texto.ts'
 
 export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
 
@@ -60,6 +61,9 @@ export function parseResultados(html: string, termino = ''): { total: number; it
   return { total, items }
 }
 
+/** Un archivo que el Gestor enlaza dentro del texto («VER ANEXO 4»); `articulo` es el rótulo del bloque donde aparece, o "" si va antes del primero. */
+export type AnexoEnlazado = { readonly articulo: string; readonly rotulo: string; readonly ruta: string }
+
 export type Norma = {
   id: string
   titulo: string
@@ -68,6 +72,43 @@ export type Norma = {
   texto: string
   url: string
   urlPdf: string
+  anexos: ReadonlyArray<AnexoEnlazado>
+}
+
+// Medido el 2026-12-06 en el Decreto 1625/2016: 14 enlaces `documentos/<archivo>` (13 PDF y 1 DOCX) dentro del articulado.
+const ANEXO = 'div.descripcion-contenido a[href^="documentos/"]'
+const RUTA_DE_ANEXO = /^documentos\/[A-Za-z0-9_.%()+-]+\.(?:pdf|docx?)$/i
+const MARCA_DE_ANEXO = /⟦ANEXO (\d+)⟧/g
+
+type Enlace = { readonly rotulo: string; readonly ruta: string }
+
+function marcarAnexos($: cheerio.CheerioAPI): ReadonlyArray<Enlace> {
+  const enlaces: Enlace[] = []
+  $(ANEXO).each((_, a) => {
+    const ruta = $(a).attr('href') ?? ''
+    if (!RUTA_DE_ANEXO.test(ruta)) return
+    // El texto del enlace a veces es la propia URL: entonces el rótulo es el nombre del archivo.
+    const texto = colapsarEspacios($(a).text())
+    const rotulo = /^https?:/i.test(texto) || !texto ? ruta.slice('documentos/'.length) : texto
+    $(a).after(` ⟦ANEXO ${enlaces.length}⟧`)
+    enlaces.push({ rotulo, ruta })
+  })
+  return enlaces
+}
+
+function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): ReadonlyArray<AnexoEnlazado> {
+  const dueno = new Map<number, string>()
+  for (const b of segmentar(texto).bloques) for (const m of b.texto.matchAll(MARCA_DE_ANEXO)) dueno.set(Number(m[1]), b.rotulo)
+  const vistos = new Set<string>()
+  const anexos: AnexoEnlazado[] = []
+  enlaces.forEach((e, i) => {
+    const articulo = dueno.get(i) ?? ''
+    const clave = `${articulo}|${e.ruta}`
+    if (vistos.has(clave)) return
+    vistos.add(clave)
+    anexos.push({ articulo, ...e })
+  })
+  return anexos
 }
 
 export function parseNorma(html: string, id: string): Norma {
@@ -94,15 +135,18 @@ export function parseNorma(html: string, id: string): Norma {
     else temas.push({ tema, subtema, restrictor: t })
   })
 
+  const enlaces = marcarAnexos($)
+  // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
+  const marcado = textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9')
   return {
     id,
     titulo,
     fechas,
     temas,
-    // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
-    texto: textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9'),
+    texto: marcado.replace(/ ?⟦ANEXO \d+⟧/g, ''),
     url: `${BASE_GESTOR}/norma.php?i=${id}`,
     urlPdf: `${BASE_GESTOR}/norma_pdf.php?i=${id}`,
+    anexos: enlaces.length ? anexosPorArticulo(marcado, enlaces) : [],
   }
 }
 
