@@ -68,6 +68,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 ### Corregido
 
 - **`norma` con número y sin institución termina en la DIAN.** El Gestor no tiene el Decreto 1165/2019, el 2147/2016 ni la Ley 915/2004 (medido el 2026-12-06) y el normograma de la DIAN sí: se consulta al final, solo si el Gestor y SUIN no la dieron, con la consulta por número y año.
+- **Los anexos que el Gestor enlaza en el texto se anuncian y se leen.** El Decreto 1625/2016 enlaza 14 archivos `documentos/*.pdf|docx` dentro del articulado («VER ANEXO 4»; medido el 2026-12-06) y antes solo se veía el texto del enlace. Ahora cada uno sale como nota del artículo donde aparece, con una `ref` nueva (`gestor_anexo:<id>:documentos/<archivo>`) que `norma` lee: PDF con texto, PDF escaneado como imágenes de página y Word. No se descargan hasta pedirlos.
 - **`articulos` acepta el rótulo de un anexo** (`"Anexo 1"`, `"Anexo general"`): la respuesta ya los listaba y no se podían pedir.
 - **La caché distingue las búsquedas con `\b` de verdad**: cinco `\b` de la expresión eran el carácter de retroceso y nunca casaban.
 - **El año pedido se aplica aunque el portal lo ignore.** ANT, Supersalud y DIAN ignoraban `anio` al buscar por palabras (medido el 2026-12-06: «renta» con 2023 devolvía sentencias de 1996 y 2004). La cascada descarta lo de otro año y dice cuánto; lo que no trae año legible se muestra y se avisa.
