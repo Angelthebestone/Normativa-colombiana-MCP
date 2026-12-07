@@ -53,7 +53,7 @@ export function identidadDeTitulo(titulo: string): Identidad | undefined {
 export const esDelAnio = (i: Identidad | undefined, c: ConsultaNorma): boolean => !c.anio || !i || i.anio === c.anio
 
 function esLaNumerada(i: Identidad | undefined, c: ConsultaNorma): boolean {
-  if (!c.numero) return esDelAnio(i, c)
+  if (!c.numero) return esDelAnio(i, c) && (!c.tipo || !i || tipoCompatible(c.tipo, i.tipo))
   if (!i || normalizarNumero(i.numero) !== normalizarNumero(c.numero)) return false
   if (c.anio && i.anio !== c.anio) return false
   return !c.tipo || tipoCompatible(c.tipo, i.tipo)
