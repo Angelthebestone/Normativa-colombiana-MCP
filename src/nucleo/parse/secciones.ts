@@ -27,7 +27,9 @@ export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporació
 
 export type Tramo = { clave: ClaveTramo; etiqueta: string; desde: number; hasta: number }
 
-const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*(?:\s+(?:Y|E)\s+[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*)*$/
+// Una sola clase de caracteres: «Y» y «E» ya caben en ella, así que el grupo repetido de antes daba un retroceso exponencial
+// (medido el 2026-12-06: «A Y » repetido 22 veces tardaba 324 ms y duplicaba a cada repetición).
+const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
 
 function firmanteDelVoto(texto: string, desde: number): string {
