@@ -77,7 +77,11 @@ export function leerAvanceJuridico(html: string, js: string | null): DocumentoAv
     const n = /insRow(\d+)/.exec($(a).attr('href') ?? '')?.[1]
     if (n === undefined) throw new CanarioError(`una caja de notas no dice a qué función de datos corresponde: ${$(a).text().trim()}`)
     encontradas.push({ n: Number(n), etiqueta: colapsarEspacios($(a).text()) })
-    $(a).replaceWith(`<p>⟦NOTA ${n}⟧</p>`)
+    // La marca sustituye a la caja entera si el encabezado va dentro de una, para que `$(CAJA).remove()` no la borre, y lleva un salto
+    // antes: sin él, un encabezado en línea con texto previo dejaría la marca pegada a ese texto y no se reconocería.
+    const $caja = $(a).parents(CAJA).first()
+    const destino = $caja.length ? $caja : $(a)
+    destino.replaceWith(`<p>\n⟦NOTA ${n}⟧</p>`)
   })
   $(`table${CAJA}`).remove()
   $(CAJA).remove()
