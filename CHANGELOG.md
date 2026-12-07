@@ -5,6 +5,8 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [2.0.0] — 2026-12-06
+
 **Tres herramientas en vez de 28.** Cambio incompatible.
 
 ### Cambiado
