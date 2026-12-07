@@ -45,11 +45,15 @@ const expandirAnio = (yy: string): string => {
 
 // El guion es parte del número en el Estatuto Tributario («art. 771-5»).
 const RE_ARTICULO = /\bart(?:[íi]culo|\.)?\s*([\d]+(?:[.-][\d]+)*[A-Za-z]?)/i
-const RE_SENTENCIA = /\b(C|T|SU|A)[\s.-]*(\d{1,4})\s*(?:[/-]|\s+de\s+)\s*(\d{2,4})\b/i
+// La letra va en mayúscula (en minúscula solo con guion, «c-337/11»): con /i, «de 1 a 20 de 2020» se leía como el auto A-020/20.
+// El año son cuatro o dos dígitos exactos: «C-10/202» no es 2102.
+const RE_SENTENCIA = /\b(C|T|SU|Su|A|[cta](?=-)|su(?=-))[\s.-]*(\d{1,4})\s*(?:[/-]|\s+[dD][eE]\s+)\s*(\d{4}|\d{2})\b/
+// Un tipo de documento delante («Resolución A-123 de 2020») la hace un acto administrativo, no una providencia.
+const ANTECEDE_UN_TIPO = /(?:resolucion|circular|decreto|ley|acuerdo|concepto|directiva)(?:\s+n[º°o.]{0,2})?\s*$/i
 // Sin tope de dígitos en número para no partir cifras largas antes del año.
 const EMISOR = String.raw`(?:\s+(?:de\s+(?:la\s+|el\s+)?|del\s+)?(${PATRON_INSTITUCION})\b)`
 const RE_TIPO_NUM = new RegExp(
-  String.raw`\b(${NOMBRES_TIPO})${EMISOR}?\s*(?:n[º°o.]{0,2}\s*)?(\d+(?:-\d+)?)(?:\s*(?:de|del|/)\s*(\d{4}|\d{2}))?${EMISOR}?`,
+  String.raw`\b(${NOMBRES_TIPO})${EMISOR}?\s*(?:n[º°o.]{0,2}\s*)?(\d+(?:-\d+)?)(?:\s*(?:de|del|/)\s*(\d{4}|\d{2})\b)?${EMISOR}?`,
   'i',
 )
 // La CREG numera desde 2020 con dos bloques separados por un espacio: "101 072".
@@ -63,7 +67,7 @@ export function parsearCita(original: string): Cita | null {
   const art = texto.match(RE_ARTICULO)?.[1]
 
   const s = texto.match(RE_SENTENCIA)
-  if (s) {
+  if (s && !ANTECEDE_UN_TIPO.test(texto.slice(0, s.index))) {
     const letra = s[1]!.toUpperCase()
     const num = s[2]!
     const anio = s[3]!.length === 4 ? s[3]! : expandirAnio(s[3]!)
