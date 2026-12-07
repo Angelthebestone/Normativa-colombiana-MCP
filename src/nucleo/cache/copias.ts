@@ -9,7 +9,7 @@ type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
 export const TTL_BUSQUEDA_MS = 3600 * 1000
 
 const NO_ES_DOCUMENTO =
-  /funajax|buscar|buscador|consulta|api[-_/.]|\.ashx|search|q=|&texto=|termino=|palabras=|desde=|&page=|inforestrictor/i
+  /funajax|buscar|buscador|consulta|\bapi[-_/.]|\.ashx|search|\bq=|&texto=|\btermino=|\bpalabras=|\bdesde=|&page=|inforestrictor/i
 const ES_DOCUMENTO = /\.(?:html?|txt)$/i
 
 export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType: string): PoliticaCopia {
