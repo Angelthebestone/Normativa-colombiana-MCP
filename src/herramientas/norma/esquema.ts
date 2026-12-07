@@ -12,12 +12,14 @@ export const DESCRIPCION =
   'anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, ' +
   'diciéndolo. Con institucion="anla" el tema elige una de las secciones temáticas de Eureka. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
   'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
-  'enteros y en ese orden; buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
+  'enteros y en ese orden (un anexo, por su rótulo: "Anexo 1"); buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
   '"historial" (reformas anotadas, solo Gestor) o "jurisprudencia" (las providencias que SUIN-Juriscol registra ' +
   'sobre la norma); con historial, historial_desde (año) deja solo las reformas ' +
   'anotadas desde ese año. desde avanza el troceo y la respuesta trae escrita la ' +
   'llamada del trozo siguiente; en un PDF escaneado desde es la página y las páginas vuelven como ' +
-  'imágenes para que las lea el modelo, sin OCR. normas pide varias normas en UNA llamada, hasta ' +
+  'imágenes para que las lea el modelo, sin OCR. Los normogramas (DIAN, CREG, Supersalud…) traen sus notas de ' +
+  'vigencia, concordancias y doctrina junto a cada artículo, copiadas tal cual; un archivo que el Gestor enlaza como ' +
+  'anexo sale como nota con la ref que lo lee. normas pide varias normas en UNA llamada, hasta ' +
   `${MAXIMO_POR_LOTE}, cada elemento con su ` +
   'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
   'igual, y limite_caracteres se aplica a cada uno. comparar:true con normas de DOS elementos y UN artículo en ' +
@@ -66,11 +68,17 @@ const IDENTIFICACION = {
   ref: z
     .string()
     .optional()
-    .describe('La ref que devolvió una lista, copiada tal cual: "gestor:14861", "creg:docs/<archivo>.htm"'),
+    .describe(
+      'La ref que devolvió una lista o una nota, copiada tal cual: "gestor:14861", "creg:docs/<archivo>.htm", ' +
+        '"gestor_anexo:<id>:documentos/<archivo>.pdf" (un anexo que el Gestor enlaza en el texto)',
+    ),
   articulos: z
     .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
     .optional()
-    .describe('Artículos enteros y en este orden: ["5", "6"]. Uno que no exista se dice y los demás salen'),
+    .describe(
+      'Artículos enteros y en este orden: ["5", "6"]; un anexo con su rótulo: ["Anexo 1"]. Uno que no exista se dice ' +
+        'y los demás salen',
+    ),
   buscar: z.string().optional().describe('Dentro de la norma: los artículos que contienen todas estas palabras'),
   seccion: z
     .enum(['considerandos', 'historial', 'jurisprudencia'])
