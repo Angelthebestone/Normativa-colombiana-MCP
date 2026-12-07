@@ -60,6 +60,8 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
       b.fallos = 0
       b.hasta = null
     }
+    // Una respuesta mala no acorta una pausa por «sin conexión» (300 s, persistida) que sigue abierta.
+    if (tipo === 'respuesta_mala' && b.hasta !== null && b.pausaMs === SIN_CONEXION_MS) return
     b.ultimo = causa
     if (tipo === 'sin_conexion') {
       b.hasta = ahora + SIN_CONEXION_MS
