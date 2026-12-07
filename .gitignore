@@ -39,3 +39,6 @@ command-code-session-6a9ce306.md
 # publica en su propio repositorio: no es parte del servidor MCP.
 plugin/
 CRITICA_SRC.md
+
+# Scripts desechables de una sola vez
+*.tmp.ts
