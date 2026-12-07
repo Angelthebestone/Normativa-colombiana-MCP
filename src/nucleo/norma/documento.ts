@@ -41,6 +41,8 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
+      // El encabezado citado ya se consumió: si quedara anunciado, taparía el artículo propio de igual número que sigue.
+      anunciados.delete(numero)
       continue
     }
     if (anunciados.delete(numero)) continue
