@@ -168,4 +168,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'supersalud-leer-con-notas', herramienta: 'norma', argumentos: { ref: 'sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm', limite_caracteres: 3000 } },
   { nombre: 'dian-respaldo-decreto-2147', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '2147', anio: '2016', limite_caracteres: 1500 } },
   { nombre: 'creg-174-anexo-1', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg', articulos: ['Anexo 1'], limite_caracteres: 1500 } },
+  { nombre: 'gestor-anexos-enlazados', herramienta: 'norma', argumentos: { ref: 'gestor:83233', articulos: ['5.1.3'], limite_caracteres: 1500 } },
+  { nombre: 'gestor-anexo-leer', herramienta: 'norma', argumentos: { ref: 'gestor_anexo:83233:documentos/ANEXO-4.pdf', limite_caracteres: 1500 } },
 ]

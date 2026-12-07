@@ -79,6 +79,8 @@ export const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set([
   'creg-174-leer',
   'creg-174-buscar-en-texto',
   'creg-174-anexo-1',
+  'gestor-anexos-enlazados',
+  'gestor-anexo-leer',
   'dian-respaldo-decreto-2147',
 ])
 

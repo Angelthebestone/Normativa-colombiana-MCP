@@ -1,0 +1,1628 @@
+Lectura de una norma.
+Decreto 1625 de 2016 Materia Tributaria
+Fuente: Gestor Normativo de Función Pública
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=83233
+ref: gestor:83233
+Cita oficial: Decreto 1625 de 2016 (octubre 11) (no consta en la ficha: entidad expedidora, Diario Oficial)
+Nivel: decreto. Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.
+Estado de vigencia: no consta; SUIN-Juriscol no respondió (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.). No es que la norma carezca de estado.
+Fecha de Expedición: 11 de octubre de 2016
+Fecha de Entrada en Vigencia: 10 de febrero de 2022
+Medio de Publicación: (vacío en el portal)
+OJO: el portal fecha la entrada en vigencia en 2022 para una norma de 2016. Es su dato; no lo cites como fecha de expedición ni como prueba de que rige.
+PDF: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=83233
+
+DECRETO 1625 DE 2016
+
+(Octubre 11)
+
+VERSIÓN INTEGRADA CON SUS MODIFICACIONES
+
+Esta versión incorpora las modificaciones introducidas al Decreto Único Reglamentario del Sector Tributario a partir de la fecha de su expedición.
+
+ÚLTIMA FECHA DE ACTUALIZACIÓN: 18 DE MARZO DE 2026
+
+(Sustituido por el Art. 1 Decreto 246 de 2026)
+
+"Por medio del cual se expide el Decreto Único Reglamentario en materia tributaria."
+
+EL PRESIDENTE DE LA REPÚBLICA DE COLOMBIA,
+Considerandos: 4817 caracteres, no incluidos. Pídelos con seccion="considerandos".
+
+Este artículo remite a un documento externo: «Anexo 4 Lista indicativa de las actividades empresariales sujetas al SIMPLE La presente lista indicativa constituye». Esta herramienta NO lo consulta —no está en ninguna de sus fuentes—, así que la regla que ese documento fija no puede leerse aquí. Búscalo aparte antes de concluir que el artículo no dice nada sobre el punto.
+Nota de la fuente, Artículo 5.1.3: Anexo enlazado «VER ANEXO»: léelo con norma y ref="gestor_anexo:83233:documentos/anexo_actividad_economica.pdf" (https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/anexo_actividad_economica.pdf)
+Nota de la fuente, Artículo 5.1.3: Anexo enlazado «VER ANEXO 4»: léelo con norma y ref="gestor_anexo:83233:documentos/ANEXO-4.pdf" (https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf)
+
+ARTÍCULO 5.1.3. Vigencia. El presente decreto rige a partir de la fecha de su publicación.
+
+PUBLÍQUESE Y CÚMPLASE
+
+Dado en Bogotá, D. C., a los 11 días del mes de octubre de 2016.
+
+JUAN MANUEL SANTOS CALDERÓN
+
+EL MINISTRO DE HACIENDA Y CRÉDITO PÚBLICO,
+
+MAURICIO CÁRDENAS SANTAMARÍA.
+
+NOTA: Publicado en el Diario Oficial. N. 50023. 11 de octubre de 2016.
+
+ANEXO No 2
+
+METODOLOGÍA PARA LA DEFINICIÓN DE LAS ZONAS MÁS AFECTADAS POR EL CONFLICTO ARMADO - ZOMAC - Y LISTADO DE MUNICIPIOS
+
+Para la definición técnica de las Zonas Más Afectadas por el Conflicto, en adelante ZOMAC, es necesario determinar cuáles son las variables necesarias para el establecimiento de las zonas efectivamente más afectadas por el conflicto armado en nuestro país.
+
+Si bien la complejidad del problema de violencia en Colombia ha impedido reconocer cuáles son las causas definitivas del conflicto armado interno, existe consenso entre los autores y doctrinantes en que la debilidad y la precariedad del Estado colombiano han promocionado y facilitado el conflicto armado en nuestro país (Uprimmy, 2001; Sánchez, 2007). Por otra parte, también se ha establecido la estrecha relación entre conflicto y pobreza en Colombia, las cuales han estado mediadas por las instituciones existentes y características idiosincráticas de la historia colombiana, como la lucha armada entre los partidos políticos tradicionales, los conflictos agrarios no resueltos y la descentralización ocurrida a finales de los años ochenta y comienzos de los noventa (Restrepo y Aponte, 2009).
+
+Otros autores, en la misma línea, concluyen que un factor fundamental para explicar la violencia es la capacidad estatal, Así, elementos como la falta de participación política, la falta de gobernabilidad, la mala administración de los ingresos provenientes de recursos naturales, y la ausencia del Estado en partes del territorio, facilitan la aparición del conflicto armado (Yaffe, 2011)
+
+En esa medida, es evidente que para determinar cuáles son las zonas más afectadas por el conflicto, y, por ende, el nivel de afectación de conflicto para todos los municipios del país; es necesario considerar variables como el índice de pobreza multidimensional, que refleje el grado de privación de las personas; o el índice de desempeño fiscal, el cual dé cuenta de la debilidad institucional de todos los municipios del país.
+
+En el caso específico de la Ley 1819 de 2016, es importante resaltar que se establecen tratamientos tributarios otorgados especialmente a las ZOMAC, erigiéndose los mismos como mecanismos para fomentar el desarrollo económico de los municipios y cerrar las brechas socioeconómicas que afectan al país. Las variables municipales seleccionadas, no sólo corresponden a indicadores de afectación del conflicto, sino también al grado de vulnerabilidad de los municipios ante este fenómeno.
+
+Esto último, se encuentra ligado a la capacidad institucional de cada municipio para abordar esta problemática y para enfrentar los efectos adversos del conflicto en el desarrollo, así como la articulación de los municipios con los centros y polos de crecimiento económico. En este sentido, para la definición de las ZOMAC se consideraron las siguientes variables a nivel de municipio: i) índice de Pobreza Multidimensional (IPM); ii) índice de Incidencia del Conflicto Armado (IICA); iii) Indicador de desempeño fiscal; iv) distancia a las capitales del departamento; v) aglomeraciones de acuerdo con el sistema de ciudades; vi) categorías de ruralidad; y vii) población. Adicionalmente, fueron considerados los Municipios Priorizados en los Programas de Desarrollo con Enfoque Territorial, en adelante PDET, establecidos con el Decreto 893 de 2017. A continuación, se presenta una descripción de cada una de las variables.
+
+1. El índice de Pobreza Multidimensional (IPM): es un indicador que refleja el grado de privación de las personas en un conjunto de dimensiones. La propuesta metodológica del IPM desarrollada por el Departamento Nacional de Planeación en adelante DNP, y transferida al Departamento Administrativo Nacional de Estadística en adelante DANE en 2012, está conformada por 5 dimensiones y 15 variables: i) condiciones educativas del hogar; ii) condiciones de la niñez y la juventud; iii) salud; iv) trabajo; y v) acceso a los servicios públicos domiciliarios y las condiciones de la vivienda. Según este indicador, una persona es pobre por pobreza multidimensional si cuenta con privaciones en al menos 5 de las variables (33,3% del total de las 15 variables o privaciones).
+
+Para este ejercicio se utiliza el Índice de Pobreza Multidimensional a nivel municipal por las siguientes razones: (i) existe información para todos los municipios existentes en el país en el año 2005; (ii) es la información más reciente con cobertura para todos los municipios que existe; y (iii) da cuenta del nivel de privación al que se enfrentan los hogares en cada uno de los municipios. De esta forma, el IPM permite filtrar los municipios en los que se requiere hacer un mayor esfuerzo en el cierre de brechas socioeconómicas. El Índice se calcula con base en el Censo 2005 del DANE.
+
+2. Índice de desempeño fiscal: medición desarrollada por el DNP, que aproxima el manejo que los alcaldes y gobernadores le dan a sus finanzas públicas. Consiste en un índice sintético compuesto de los siguientes indicadores: i) capacidad de autofinanciamiento en los gastos de funcionamiento; ii) respaldo de la deuda, iii) dependencia del Sistema General de Participaciones (SGP) y del Sistema General de Regalías (SGR); iv) generación de recursos propios; v) magnitud de la inversión; y vi) capacidad de ahorro. Se establecen 5 rangos de clasificación de las entidades territoriales que va de 0 a 100 puntos, estos rangos son: i) Deterioro ( < 40); ii) Riesgo (>= 40 y =60 y = 70 y =80).
+
+Estos rangos agrupan a los municipios de acuerdo con el índice de desempeño logrado en 2015. Para este ejercicio se utiliza el índice de desempeño fiscal en la medida que existe información para todos los municipios del país, y es un indicador de la fortaleza institucional. Lo anterior permite establecer aquellos municipios débiles institucionalmente, lo que determina la vulnerabilidad de los municipios ante el conflicto armado y su capacidad de acción frente al mismo. El año base de este indicador es 2015.
+
+3. Aglomeraciones del Sistema de Ciudades: se definen como "la conjunción de ciudades que comparten ciertas características. En el caso que nos ocupa, las aglomeraciones definidas según la tasa de conmutación de la población trabajadora, entre un municipio y otro, se definen en tomo a un núcleo central o nodo, que atrae población trabajadora de otros municipios cercanos (no necesariamente limítrofes con el nodo, pero sí en un espacio contiguo geográficamente)" (DNP,2012, p.2). Se utilizó el sistema de ciudades en la medida que los municipios que no pertenecen a él indican un bajo nivel de integración a los centros económicos del país, por lo que se debe realizar un mayor esfuerzo en el cierre de brechas socioeconómicas.
+
+4. Índice de Incidencia del Conflicto Armado (IICA): elaborado por el DNP con el objetivo de identificar los municipios según su nivel de afectación por conflicto. Este índice está construido a partir de las siguientes variables: i) acciones armadas; ii) homicidio; iii) secuestro; iv) víctimas de minas antipersonal; v) desplazamiento forzado; y vi) cultivos de coca. El índice se calcula en promedio para el período 2002-2013, tiempo en el cual se dispone de todas las variables que componen el mismo y permite conocer las dinámicas del conflicto. Se definen las siguientes cinco categorías por desviaciones estándar: i) bajo; ii) medio bajo; iii) medio; iv) alto; y v) muy alto. Se utilizó el IICA ya que permite establecer el nivel de afectación de conflicto para todos los municipios del país, a partir de información comparable.
+
+5. Municipios priorizados en los Programas de Desarrollo con Enfoque Territorial (PDET): estos fueron establecidos en el Decreto Ley 893 de 2017. Las zonas PDET responden a una priorización basada en los siguientes criterios: i) los niveles de pobreza, en particular, de pobreza extrema y de necesidades insatisfechas; ii) el grado de afectación derivado del conflicto; iii) la debilidad de la institucionalidad administrativa y de la capacidad de gestión; y iv) la presencia de cultivos de uso ilícito y de otras economías ilegítimas. Los municipios PDET fueron priorizados, entre otros, por su alta afectación por el conflicto y la necesidad de una mayor celeridad en las inversiones, de superar las condiciones que prolongaron el conflicto armado y de garantizar su no repetición.
+
+6. Tiempo en vehículo a la capital de departamento: se construyó una matriz que relaciona la distancia en vehículo desde cada uno de los municipios a la capital departamental. Esto, en la medida en que la lejanía o cercanía con las grandes ciudades (capitales de departamento) denota, de alguna manera, el grado de debilidad institucional, así como la capacidad de reacción frente al conflicto y, por ende, el grado de vulnerabilidad de los respectivos municipios1.
+
+7. Categorías de ruralidad: desarrollada por el DNP y el equipo de la Misión para la Transformación del Campo Colombiano, con el objetivo de reconocer la heterogeneidad de las zonas rurales del país, al involucrar las interacciones entre las ciudades y el campo, para lo cual se establecieron 3 criterios: i) el Sistema de Ciudades; ji) densidad poblacional; y iii) relación de población urbano-rural, que permitió establecer 4 categorías de ruralidad: i) ciudades y aglomeraciones; ii) intermedios, iii) rural; y iv) rural disperso. Esta variable también incide en la vulnerabilidad de los municipios y su debilidad institucional ante el conflicto armado.
+
+8. Población: se tuvo en cuenta la proyección de la población total de los municipios calculada por el DANE para el año 2016. Esto con el propósito de evitar que el beneficio planteado se concentre en su mayor parte en grandes ciudades, que cuentan con facilidades en infraestructura y mejores condiciones de mercado, impidiendo alcanzar el objetivo de cerrar las brechas.
+
+Metodología
+
+Para realizar la elección de las ZOMAC, se procedió a filtrar la totalidad de los municipios para seleccionar los municipios más afectados por el conflicto. La metodología utilizada fue la siguiente:
+
+1. El punto de partida fue identificar los municipios con mayores retos institucionales y socioeconómicos, por lo cual fueron seleccionados los municipios que en el índice de Pobreza Multidimensional (IPM) estuvieran por encima del índice a nivel nacional (49% de la población en situación de pobreza) o que en el indicador de desempeño fiscal se encontraran en las categorías de deterioro, riesgo o vulnerable2.
+
+2. Para evitar que los beneficios en la renta (artículo 237 de la Ley 1819 de 2016) generen distorsiones en las inversiones ya planeadas para ser realizadas en las aglomeraciones urbanas del país (vía traslado de inversiones), al grupo seleccionado en el paso anterior, se restaron aquellos que fueran considerados como centro o parte de una aglomeración (definida por el sistema de ciudades del DNP).
+
+3. Con el fin de identificar los municipios más afectados por el conflicto, se incluyeron aquellos municipios que, dentro del índice de incidencia del conflicto armado (2002 a 2013) se encontraran por encima de la media nacional (medio, alto y muy alto)3,
+
+4. Dado que el Decreto 893 de 2017 establece que "el punto 1.2.5. del Acuerdo Final señala que los PDET serán el mecanismo de ejecución en las zonas priorizadas de los diferentes planes nacionales que se deriven del Acuerdo", y dada la necesidad de implementar con mayor celeridad el Acuerdo Final en las citadas zonas, se agregaron la totalidad de municipios PDET.
+
+5. Finalmente, con el propósito de minimizar la concentración de inversiones en zonas que cuentan con una mayor demanda y de incentivar las nuevas inversiones en vez de un traslado para obtener los tratamientos tributarios especiales, se excluyeron las ciudades de más de 450.000 habitantes y se eliminaron las ciudades (medidas por las categorías de ruralidad de la Misión para la Transformación del Campo) que se encontraran a menos de 60 minutos de la capital del departamento, Esto, siempre y cuando la capital no se encontrara seleccionada en los pasos anteriores. Como resultado fueron seleccionados 344 municipios (Cuadro 1).
+
+Referencias
+
+DNP. (2012). Algunos aspectos del análisis del sistema de ciudades colombiano. Disponible en: https:/Icolaboracion.dnp.gov.co/CDTNivienda%20Agua%20y%2ODesarrollo%20Urbano Izz 2013 Definici%C3%B3n%20Sistema%20de%20Ciudades%20%20Eq uipo%20base. Pdf
+
+Restrepo, J.A. y Aponte, D. (2009). Guerra y violencias en Colombia: herramientas e interpretaciones. Bogotá, Colombia: CERAC, Pontificia Universidad Javeriana.
+
+Sánchez, F. (2007). Las cuentas de la violencia: ensayos económicos sobre el conflicto y el crimen en Colombia. Bogotá, Colombia: Norma.
+
+Uprimny, R. (2001). El laboratorio colombiano: narcotráfico y administración de justicia en Colombia. En B. De Sousa Santos y M. García (Eds.) El caleidoscopio de la justicia colombiana. Bogotá, Colombia: Uniandes, UN, Siglo del Hombre.
+
+Yaffe, L. (2011). Conflicto armado en Colombia: análisis de las causas económicas, sociales e institucionales de la oposición violenta (Tesis doctoral). En: Revista en Ciencias Sociales de la Universidad ICESI No. 8, 187 - 208, julio - diciembre 2011. Cali, Colombia.
+
+Cuadro 1
+
+LISTADO DE MUNICIPIOS ZOMAC
+
+Código DANE
+
+Departamento
+
+Municipio
+
+ANTIOQUIA
+
+ABEJORRAL
+
+ANTIOQUIA
+
+ABRIAQUÍ
+
+ANTIOQUIA
+
+ALEJANDRÍA
+
+ANTIOQUIA
+
+AMALFI
+
+ANTIOQUIA
+
+ANGOSTURA
+
+ANTIOQUIA
+
+ANORÍ
+
+ANTIOQUIA
+
+APARTADÓ
+
+ANTIOQUIA
+
+ARGELIA
+
+ANTIOQUIA
+
+BRICEÑO
+
+ANTIOQUIA
+
+CÁCERES
+
+ANTIOQUIA
+
+CAICEDO
+
+ANTIOQUIA
+
+CAMPAMENTO
+
+ANTIOQUIA
+
+CAREPA
+
+ANTIOQUIA
+
+CAUCASIA
+
+ANTIOQUIA
+
+CHIGORODÓ
+
+ANTIOQUIA
+
+COCORNÁ
+
+ANTIOQUIA
+
+CONCEPCIÓN
+
+ANTIOQUIA
+
+DABEIBA
+
+ANTIOQUIA
+
+EL BAGRE
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+GRANADA
+
+ANTIOQUIA
+
+GUADALUPE
+
+ANTIOQUIA
+
+ITUANGO
+
+ANTIOQUIA
+
+MONTEBELLO
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+MUTATÁ
+
+ANTIOQUIA
+
+NARIÑO
+
+ANTIOQUIA
+
+NECHÍ
+
+ANTIOQUIA
+
+NECOCLÍ
+
+ANTIOQUIA
+
+PUERTO BERRÍO
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+SALGAR
+
+ANTIOQUIA
+
+SAN ANDRÉS DE CUERQUÍA
+
+ANTIOQUIA
+
+SAN CARLOS
+
+ANTIOQUIA
+
+SAN FRANCISCO
+
+ANTIOQUIA
+
+SAN LUIS
+
+ANTIOQUIA
+
+SAN PEDRO DE URABÁ
+
+ANTIOQUIA
+
+SAN RAFAEL
+
+ANTIOQUIA
+
+SANTA FÉ DE ANTIOQUIA
+
+ANTIOQUIA
+
+SANTO DOMINGO
+
+ANTIOQUIA
+
+SEGOVIA
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+TARAZÁ
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+TURBO
+
+ANTIOQUIA
+
+URAMITA
+
+ANTIOQUIA
+
+URRAO
+
+ANTIOQUIA
+
+VALDIVIA
+
+ANTIOQUIA
+
+VEGACHÍ
+
+ANTIOQUIA
+
+VIGÍA DEL FUERTE
+
+ANTIOQUIA
+
+YALÍ
+
+ANTIOQUIA
+
+YARUMAL
+
+ANTIOQUIA
+
+YOLOMBÓ
+
+ANTIOQUIA
+
+ANTIOQUIA
+
+ZARAGOZA
+
+ARAUCA
+
+ARAUCA
+
+ARAUCA
+
+ARAUQUITA
+
+ARAUCA
+
+CRAVO NORTE
+
+ARAUCA
+
+ARAUCA
+
+ARAUCA
+
+SARAVENA
+
+ARAUCA
+
+TAME
+
+BOLÍVAR
+
+ARENAL
+
+BOLÍVAR
+
+CANTAGALLO
+
+BOLÍVAR
+
+CÓRDOBA
+
+BOLÍVAR
+
+EL CARMEN DE BOLÍVAR
+
+BOLÍVAR
+
+EL GUAMO
+
+BOLÍVAR
+
+MARÍA LA BAJA
+
+BOLÍVAR
+
+MONTECRISTO
+
+BOLÍVAR
+
+MORALES
+
+BOLÍVAR
+
+BOLÍVAR
+
+SAN JACINTO
+
+BOLÍVAR
+
+SAN JUAN NEPOMUCENO
+
+BOLÍVAR
+
+SAN PABLO
+
+BOLÍVAR
+
+SANTA ROSA DEL SUR
+
+BOLÍVAR
+
+BOLÍVAR
+
+BOLÍVAR
+
+ZAMBRANO
+
+BOYACÁ
+
+CHIVOR
+
+BOYACÁ
+
+LABRANZAGRANDE
+
+BOYACÁ
+
+PAJARITO
+
+BOYACÁ
+
+PAYA
+
+BOYACÁ
+
+PISBA
+
+CALDAS
+
+ANSERMA
+
+CALDAS
+
+BELALCÁZAR
+
+CALDAS
+
+MARULANDA
+
+CALDAS
+
+NORCASIA
+
+CALDAS
+
+PALESTINA
+
+CALDAS
+
+PENSILVANIA
+
+CALDAS
+
+RIOSUCIO
+
+CALDAS
+
+RISARALDA
+
+CALDAS
+
+SAMANÁ
+
+CAQUETÁ
+
+ALBANIA
+
+CAQUETÁ
+
+BELÉN DE LOS ANDAQUÍES
+
+CAQUETÁ
+
+CARTAGENA DEL CHAIRÁ
+
+CAQUETÁ
+
+CURILLO
+
+CAQUETÁ
+
+EL DONCELLO
+
+CAQUETÁ
+
+EL PAUJÍL
+
+CAQUETÁ
+
+FLORENCIA
+
+CAQUETÁ
+
+LA MONTAÑITA
+
+CAQUETÁ
+
+CAQUETÁ
+
+MORELIA
+
+CAQUETÁ
+
+PUERTO RICO
+
+CAQUETÁ
+
+SAN JOSÉ DEL FRAGUA
+
+CAQUETÁ
+
+SAN VICENTE DEL CAGUÁN
+
+CAQUETÁ
+
+SOLANO
+
+CAQUETÁ
+
+SOLITA
+
+CAQUETÁ
+
+VALPARAISO
+
+CASANARE
+
+AGUAZUL
+
+CASANARE
+
+CHÁMEZA
+
+CASANARE
+
+HATO COROZAL
+
+CASANARE
+
+LA SALINA
+
+CASANARE
+
+MANÍ
+
+CASANARE
+
+CASANARE
+
+PAZ DE ARIPORO
+
+CASANARE
+
+CASANARE
+
+RECETOR
+
+CASANARE
+
+SABANALARGA
+
+CASANARE
+
+SÁCAMA
+
+CASANARE
+
+TAMARA
+
+CASANARE
+
+TAURAMENA
+
+CASANARE
+
+VILLANUEVA
+
+CAUCA
+
+ARGELIA
+
+CAUCA
+
+BALBOA
+
+CAUCA
+
+BUENOS AIRES
+
+CAUCA
+
+CAJIBÍO
+
+CAUCA
+
+CALDONO
+
+CAUCA
+
+CALOTO
+
+CAUCA
+
+CORINTO
+
+CAUCA
+
+EL TAMBO
+
+CAUCA
+
+FLORENCIA
+
+CAUCA
+
+GUAPI
+
+CAUCA
+
+JAMBALÓ
+
+CAUCA
+
+LÓPEZ DE MICAY
+
+CAUCA
+
+MERCADERES
+
+CAUCA
+
+MIRANDA
+
+CAUCA
+
+MORALES
+
+CAUCA
+
+PATÍA
+
+CAUCA
+
+PIAMONTE
+
+CAUCA
+
+PIENDAMÓ
+
+CAUCA
+
+SANTA ROSA
+
+CAUCA
+
+SANTANDER DE QUILICHAO
+
+CAUCA
+
+CAUCA
+
+TIMBIQUÍ
+
+CAUCA
+
+TORIBIO
+
+CESAR
+
+AGUACHICA
+
+CESAR
+
+AGUSTÍN CODAZZI
+
+CESAR
+
+BECERRIL
+
+CESAR
+
+BOSCONIA
+
+CESAR
+
+CHIRIGUANÁ
+
+CESAR
+
+CURUMANÍ
+
+CESAR
+
+EL COPEY
+
+CESAR
+
+LA GLORIA
+
+CESAR
+
+LA JAGUA DE IBIRICO
+
+CESAR
+
+LA PAZ
+
+CESAR
+
+MANAURE BALCÓN DEL CESAR
+
+CESAR
+
+MILITAS
+
+CESAR
+
+PELAYA
+
+CESAR
+
+PUEBLO BELLO
+
+CESAR
+
+SAN DIEGO
+
+CHOCÓ
+
+ACANDÍ
+
+CHOCÓ
+
+BAGADÓ
+
+CHOCÓ
+
+BAJO BAUDÓ
+
+CHOCÓ
+
+BOJAYÁ
+
+CHOCÓ
+
+CARMEN DEL DARIÉN
+
+CHOCÓ
+
+CONDOTO
+
+CHOCÓ
+
+EL CARMEN DE ATRATO
+
+CHOCÓ
+
+EL LITORAL DEL SAN JUAN
+
+CHOCÓ
+
+ISTMINA
+
+CHOCÓ
+
+MEDIO ATRATO
+
+CHOCÓ
+
+MEDIO SAN JUAN
+
+CHOCÓ
+
+NÓVITA
+
+CHOCÓ
+
+QUIBDÓ
+
+CHOCÓ
+
+RIOSUCIO
+
+CHOCÓ
+
+SAN JOSÉ DEL PALMAR
+
+CHOCÓ
+
+CHOCÓ
+
+TADÓ
+
+CHOCÓ
+
+UNGUÍA
+
+CÓRDOBA
+
+MONTELÍBANO
+
+CÓRDOBA
+
+PUERTO LIBERTADOR
+
+CÓRDOBA
+
+SAN JOSÉ DE URÉ
+
+CÓRDOBA
+
+TIERRALTA
+
+CÓRDOBA
+
+VALENCIA
+
+CUNDINAMARCA
+
+CABRERA
+
+CUNDINAMARCA
+
+CHAGUANÍ
+
+CUNDINAMARCA
+
+CUNDINAMARCA
+
+GUAYABAL DE SÍQUlMA
+
+CUNDINAMARCA
+
+GUAYABETAL
+
+CUNDINAMARCA
+
+LA PALMA
+
+CUNDINAMARCA
+
+MEDINA
+
+CUNDINAMARCA
+
+PARATEBUENO
+
+CUNDINAMARCA
+
+CUNDINAMARCA
+
+SILVANIA
+
+CUNDINAMARCA
+
+TOPAlPÍ
+
+CUNDINAMARCA
+
+GUAVIARE
+
+CALAMAR
+
+GUAVIARE
+
+GUAVIARE
+
+MIRAFLORES
+
+GUAVIARE
+
+SAN JOSÉ DEL GUAVIARE
+
+HUILA
+
+ACEVEDO
+
+HUILA
+
+ALGECIRAS
+
+HUILA
+
+BARAYA
+
+HUILA
+
+COLOMBIA
+
+HUILA
+
+HOBO
+
+HUILA
+
+HUILA
+
+LA GUAJIRA
+
+DIBULLA
+
+LA GUAJIRA
+
+LA GUAJIRA
+
+FONSECA
+
+LA GUAJIRA
+
+LA JAGUA DEL PILAR
+
+LA GUAJIRA
+
+MACAO
+
+LA GUAJIRA
+
+RIOHACHA
+
+LA GUAJIRA
+
+SAN JUAN DEL CESAR
+
+LA GUAJIRA
+
+URUMITA
+
+LA GUAJIRA
+
+VILLANUEVA
+
+MAGDALENA
+
+ARACATACA
+
+MAGDALENA
+
+FUNDACIÓN
+
+META
+
+BARRANCA DE UPÍA
+
+META
+
+CUBARRAL
+
+META
+
+EL CALVARIO
+
+META
+
+EL CASTILLO
+
+META
+
+EL DORADO
+
+META
+
+META
+
+GRANADA
+
+META
+
+LA MACARENA
+
+META
+
+LEJANÍAS
+
+META
+
+MAPIRIPÁN
+
+META
+
+MESETAS
+
+META
+
+PUERTO CONCORDIA
+
+META
+
+PUERTO GAITÁN
+
+META
+
+PUERTO LLERAS
+
+META
+
+PUERTO RICO
+
+META
+
+SAN JUAN DE ARAMA
+
+META
+
+SAN JUANITO
+
+META
+
+SAN MARTÍN
+
+META
+
+URIBE
+
+META
+
+VISTAHERMOSA
+
+NARIÑO
+
+BARBACOAS
+
+NARIÑO
+
+CUMBITARA
+
+NARIÑO
+
+EL CHARCO
+
+NARIÑO
+
+NARIÑO
+
+EL ROSARIO
+
+NARIÑO
+
+FRANCISCO PIZARRO
+
+NARIÑO
+
+IPIALES
+
+NARIÑO
+
+LA LLANADA
+
+NARIÑO
+
+LA TOLA
+
+NARIÑO
+
+LEIVA
+
+NARIÑO
+
+LINARES
+
+NARIÑO
+
+LOS ANDES
+
+NARIÑO
+
+MAGÜI
+
+NARIÑO
+
+MALLAMA
+
+NARIÑO
+
+MOSQUERA
+
+NARIÑO
+
+OLAYA HERRERA
+
+NARIÑO
+
+POLICARPA
+
+NARIÑO
+
+NARIÑO
+
+RICAURTE
+
+NARIÑO
+
+ROBERTO PAYÁN
+
+NARIÑO
+
+SAMANIEGO
+
+NARIÑO
+
+SAN ANDRÉS DE TUMACO
+
+NARIÑO
+
+SANTA BÁRBARA
+
+NORTE DE SANTANDER
+
+BUCARASICA
+
+NORTE DE SANTANDER
+
+CONVENCIÓN
+
+NORTE DE SANTANDER
+
+EL CARMEN
+
+NORTE DE SANTANDER
+
+EL TARRA
+
+NORTE DE SANTANDER
+
+EL ZULIA
+
+NORTE DE SANTANDER
+
+HACARÍ
+
+NORTE DE SANTANDER
+
+LA PLAYA
+
+NORTE DE SANTANDER
+
+SAN CALIXTO
+
+NORTE DE SANTANDER
+
+SANTIAGO
+
+NORTE DE SANTANDER
+
+SARDINATA
+
+NORTE DE SANTANDER
+
+TEORAMA
+
+NORTE DE SANTANDER
+
+TIBÚ
+
+PUTUMAYO
+
+MOCOA
+
+PUTUMAYO
+
+PUTUMAYO
+
+PUERTO ASIS
+
+PUTUMAYO
+
+PUERTO CAICEDO
+
+PUTUMAYO
+
+PUERTO GUZMAN
+
+PUTUMAYO
+
+PUERTO LEGUÍZAMO
+
+PUTUMAYO
+
+SAN MIGUEL
+
+PUTUMAYO
+
+VALLE DEL GUAMUEZ
+
+PUTUMAYO
+
+VILLAGARZÉN
+
+GÉNOVA
+
+PIJAO
+
+SALENTO
+
+RISARALDA
+
+BALBOA
+
+RISARALDA
+
+MISTRATÓ
+
+RISARALDA
+
+PUEBLO RICO
+
+RISARALDA
+
+QUINCHÍA
+
+SANTANDER
+
+BOLIVAR
+
+SANTANDER
+
+CHARTA
+
+SANTANDER
+
+EL PLAYON
+
+SANTANDER
+
+LA BELLEZA
+
+SANTANDER
+
+LANDÁZURI
+
+SANTANDER
+
+MATANZA
+
+SANTANDER
+
+SANTANDER
+
+SABANA DE TORRES
+
+SANTANDER
+
+SUCRE
+
+SANTANDER
+
+SURATÁ
+
+SUCRE
+
+CHALAN
+
+SUCRE
+
+COLOSÓ
+
+SUCRE
+
+LOS PALMITOS
+
+SUCRE
+
+MORROA
+
+SUCRE
+
+OVEJAS
+
+SUCRE
+
+PALMITO
+
+SUCRE
+
+SAN ONOFRE
+
+SUCRE
+
+TOLIMA
+
+ALVARADO
+
+TOLIMA
+
+ANZOÁTEGUI
+
+TOLIMA
+
+ATACO
+
+TOLIMA
+
+CAJAMARCA
+
+TOLIMA
+
+CASABLANCA
+
+TOLIMA
+
+CHAPARRAL
+
+TOLIMA
+
+TOLIMA
+
+TOLIMA
+
+LÉRIDA
+
+TOLIMA
+
+TOLIMA
+
+ORTEGA
+
+TOLIMA
+
+PLANADAS
+
+TOLIMA
+
+PRADO
+
+TOLIMA
+
+RIOBLANCO
+
+TOLIMA
+
+RONCESVALLES
+
+TOLIMA
+
+ROVIRA
+
+TOLIMA
+
+SAN ANTONIO
+
+TOLIMA
+
+SANTA ISABEL
+
+TOLIMA
+
+VENADILLO
+
+TOLIMA
+
+VILLAHERMOSA
+
+TOLIMA
+
+VILLARRICA
+
+VALLE DEL CAUCA
+
+ANSERMANUEVO
+
+VALLE DEL CAUCA
+
+ARGELIA
+
+VALLE DEL CAUCA
+
+BOLÍVAR
+
+VALLE DEL CAUCA
+
+BUENAVENTURA
+
+VALLE DEL CAUCA
+
+CAICEDONIA
+
+VALLE DEL CAUCA
+
+CALIMA
+
+VALLE DEL CAUCA
+
+DAGUA
+
+VALLE DEL CAUCA
+
+EL ÁGUILA
+
+VALLE DEL CAUCA
+
+EL CAIRO
+
+VALLE DEL CAUCA
+
+VALLE DEL CAUCA
+
+FLORIDA
+
+VALLE DEL CAUCA
+
+PRADERA
+
+VALLE DEL CAUCA
+
+VALLE DEL CAUCA
+
+ROLDANILLO
+
+VALLE DEL CAUCA
+
+YOTOCO
+
+VAUPÉS
+
+CARURÚ
+
+VICHADA
+
+CUMARIBO
+
+ANEXO No 3
+
+División económica
+
+Descripción división económica
+
+TAMAÑO DE EMPRESA
+
+Microempresa
+
+Pequeña
+
+Mediana
+
+Grande
+
+Agricultura, ganadería, caza y actividades de servicios conexas
+
+Silvicultura y extracción de madera
+
+Pesca y Agricultura
+
+Elaboración de productos alimenticios
+
+Elaboración de bebidas
+
+Elaboración de productos de tabaco
+
+Fabricación de productos textiles
+
+Confección de prendas de vestir
+
+Curtido y recurtido de cueros; fabricación de calzado; fabricación de artículos de viaje, maletas, bolsos de mano y artículos similares, y fabricación de artículos de talabartería y guarnicionería, adobo y teñido de pieles
+
+Transformación de madera y fabricación de productos de madera y de corcho, excepto muebles; fabricación de artículos de cestería y estantería
+
+Fabricación de papel, cartón y productos de papel y cartón
+
+Actividades de impresión y de producción de copias a partir de grabaciones originales
+
+Coquización, fabricación de productos de la refinación del petróleo y actividad de mezcla de combustibles.
+
+Fabricación de sustancias y productos químicos
+
+Fabricación de productos farmacéuticos, sustancias químicas medicinales y productos botánicos de uso farmacéutico.
+
+Fabricación de productos de caucho y de plástico
+
+Fabricación de otros productos minerales no metálicos
+
+Fabricación de productos metalúrgicos básicos
+
+Fabricación de productos elaborados de metal, excepto maquinaria y equipo
+
+Fabricación de productos informáticos, electrónicos y ópticos
+
+Fabricación de aparatos y equipo eléctrico
+
+Fabricación de maquinaria y equipo n.c.p.
+
+Fabricación de vehículos automotores, remolque y semirremolques
+
+Fabricación de otros tipos de equipo de transporte
+
+Fabricación de muebles, colchones y somieres
+
+Otras industrias manufactureras
+
+Instalación, mantenimiento y reparación especializado de maquinaria y equipo
+
+Suministro de electricidad, gas, vapor y aire acondicionado
+
+Captación, tratamiento y distribución de agua
+
+Evacuación y tratamiento de aguas residuales
+
+Recolección, tratamiento y disposición de desechos, recuperación de materiales
+
+Actividades de saneamiento ambiental y otros servicios de gestión de desechos
+
+Construcción de edificios
+
+Obras de ingeniería civil
+
+Actividades especializadas para la construcción de edificios y obras de ingeniería civil
+
+Comercio, mantenimiento y reparación de vehículos automotores y motocicletas, sus partes, piezas y accesorios
+
+Comercio al por mayor y en comisión o por contrata, excepto el comercio de vehículos automotores y motocicletas
+
+Comercio al por menor (incluso el comercio al por menor de combustibles), excepto el de vehículos automotores y motocicletas
+
+Transporte terrestre; transporte de tuberías
+
+Transporte acuático
+
+Transporte aéreo
+
+Almacenamiento y actividades complementarias al transporte
+
+Correo y servicios de mensajería
+
+Alojamiento
+
+Actividades de servicios de comidas y bebidas
+
+Actividades de edición
+
+Actividades cinematográficas, de video y producción de programas de televisión, grabación de sonido y edición de música
+
+Actividades de programación, transmisión lo difusión
+
+Telecomunicaciones
+
+Desarrollo de sistemas informáticos (planificación, análisis, diseño, programación, pruebas), consultoría Informática y actividades relacionadas
+
+Actividades de servicios de Información
+
+Actividades de servicios financieros, excepto las de seguros y de pensiones.
+
+Seguros (incluso al reaseguro) seguros sociales y fondos de pensiones, excepto la seguridad social.
+
+Actividades auxiliares de las actividades de servicios financieros
+
+Actividades inmobiliarias
+
+Actividades jurídicas y de contabilidad.
+
+Actividades de administración empresarial, actividades de consultoría de gestión.
+
+Actividades de arquitectura e ingeniería; ensayos y análisis técnicos
+
+Investigación científica desarrollo
+
+Publicidad y estudios de mercado
+
+Otras actividades profesionales, científicas y técnicas
+
+Actividades veterinarias
+
+Actividades de alquiler y arrendamiento
+
+Actividades de empleo
+
+Actividades de las agencias de viajes, operadores turísticos, servicios de reserva y actividades relacionadas
+
+Actividades de seguridad e investigación privada
+
+Actividades de servicios a edificios y paisajismo (Jardines, zonas. Verdes)
+
+Actividades administrativas y de apoyo de oficina y otras actividades de apoyo a las empresas
+
+Educación
+
+Actividades de atención de la salud humana
+
+Actividades de atención residencial medicalizada
+
+Actividades de asistencia social sin alojamiento
+
+Actividades creativas, artísticas de entretenimiento
+
+Actividades de bibliotecas, archivos, museos y otras actividades culturales
+
+Actividades de juegos de azar y apuestas.
+
+Actividades deportivas y actividades recreativas y de esparcimiento.
+
+Actividades de asociaciones
+
+Mantenimiento y reparación de computadores, efectos personales y enseres domésticos
+
+(Artículo 3, Decreto 1650 de 2017)
+
+NOTAS DE PIE DE PÁGINA
+
+1 La información fue sistematizada tomando la distancia entre el centro de cada cabecera municipal y las cabeceras de las ciudades capitales de departamento.
+
+2 Las categorías del índice de desempeño fiscal son: deterioro, riesgo, vulnerable, sostenible y solvente
+
+3 Las categorías del IICA son: bajo, medio bajo, medio, alto y muy alto
+
+Anexo 4
+
+Lista indicativa de las actividades empresariales sujetas al SIMPLE
+
+La presente lista indicativa constituye un instrumento que desagrega las actividades empresariales establecidas por el artículo 908 del Estatuto Tributario, para efectos de la administración del SIMPLE, que incluye como guía el código y la descripción de la Clasificación de Actividades Económicas - CllU, acogido por la Unidad Administrativa Especial Dirección de Impuestos y Aduanas Nacionales -DIAN, mediante la Resolución N 000139 del 21 de noviembre de 2012, o las normas que la modifiquen o sustituyan, así como un referente de cada uno de los grandes grupos en que se dividen estas actividades.
+
+1. Actividades comerciales, industriales y de servicios.
+
+Numeral 1, artículo 908 del Estatuto Tributario
+
+"Tiendas pequeñas, mini-mercados, micro-mercados y peluquería":
+
+VER ANEXO
+
+(Adicionado por el Decreto 1468 de 2019, Art. 27
+
+VER ANEXO 4
+
+(Adicionado por el Art. 25 del Decreto 1091 de 2020)
+
+Este texto menciona: Ley 1819 de 2016; Decreto 893 de 2017; Decreto ley 893 de 2017; Decreto 1650 de 2017; Resolucion 139 de 2021; Decreto 1468 de 2019; Decreto 1091 de 2020 (léelas con norma o jurisprudencia).
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

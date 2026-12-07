@@ -1,0 +1,328 @@
+Lectura de una norma.
+Anexo ANEXO-4.pdf de la norma gestor:83233
+Fuente: Gestor Normativo de Función Pública
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf
+ref: gestor_anexo:83233:documentos/ANEXO-4.pdf
+Anexo enlazado por el Gestor Normativo en https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=83233
+
+Documento escaneado: 39 página(s). Se envían las páginas 1–5 de 39; la imagen la lee el modelo, este servidor no hace OCR.
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf
+En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
+Para las siguientes: norma con ref="gestor_anexo:83233:documentos/ANEXO-4.pdf" y desde=6 (quedan 34 páginas).
+
+DECRETO DE Página 58 de 96
+1091
+Continuación del Decreto "Por el cual se modifica el Decreto 1625 de 2016, Único Reglamentario en
+Materia Tributaria, se sustituye el capítulo 6 del título 4 de la parte 3 del libro 2 del Decreto 1068 de
+2015, Único Reglamentario del Sector Hacienda y Crédito Público y se reglamentan los artículos 555
+2 Y 903 al 916 del Estatuto Tributario."
+Anexo 4
+Lista indicativa de las actividades empresariales sujetas al SIMPLE
+La presente lista indicativa constituye un instrumento que desagrega las actividades
+empresariales establecidas por el artículo 908 del Estatuto Tributario, para efectos de
+la administración del SIMPLE, que incluye como guía el código y la descripción de la
+Clasificación de Actividades Económicas - CIIU, acogido por la Unidad Administrativa
+Especial Dirección de Impuestos y Aduanas Nacionales -DIAN, mediante la
+Resolución 000139 del 21 de noviembre de 2012, o las normas que la modifiquen o
+sustituyan, así como un referente de cada uno de los grandes grupos en que se
+dividen estas actividades.
+1. Actividades comerciales, industriales y de servicios.
+Numeral 1, artículo 908 del Estatuto Tributarío
+'Tiendas pequeñas, minimercados, micromercados y peluquería":
+Agrup Códi •
+Tipo de ación go
+por CIIUActividad
+Tarifa
+4711Comercial 201
+Descripción Actividad
+Económicá
+Comercio al por menor en
+establecimientos no
+especializados con surtido
+compuesto principalmente
+por alimentos, bebidas o
+tabaco.
+4721 Comercio al por menor de
+productos agrícolas para el
+consumo en
+establecimientos
+especializados.
+Comercial 201
+Comercial 201 4722 Comercio al por menor de
+leche, productos lácteos y
+huevos, en establecimientos
+especializados.
+Comercial 201 4723 Comercio al por menor de
+carnes (incluye aves de
+corral), productos cárnicos,
+pescados y productos de
+mar, en establecimientos
+especializados.
+
+l'
+DECRETO DE Página 59 de 96
+1091
+Continuación del Decreto "Por el cual se modifica el Decreto 1625 de 2016, Único Reglamentario en
+Materia Tributaria, se sustituye el capítulo 6 del título 4 de la parte 3 del libro 2 del Decreto 1068 de
+2015, Único Reglamentario del Sector Hacienda y Crédito Público y se reglamentan los artículos 555
+2 y 903 al 916 del Estatuto Tributario."
+Comercial
+•
+203 4724 Comercio al por menor de
+bebidas y productos del
+tabaco, en establecimientos
+especializados.
+Comercial 201 4729 Comercio al por menor de
+otros productos alimenticios
+n.c.p., en establecimientos
+especializados.
+•
+I
+Servicios 304 9602 Peluquería y otros
+tratamientos de belleza.
+Numeral 2, artículo 908 del Estatuto Tributario
+"Actividades comerciales al por mayor y detal; servicios técnicos y mecánicos en los
+que predomina el factor material sobre el intelectual, los electricistas, los albañiles,
+los servicios de construcción y los talleres mecánicos de vehículos y
+electrodomésticos; actividades industriales, incluidas las de agro-industria, mini
+industria y micro-industria; actividades de telecomunicaciones y las demás
+actividades no incluidas en los siguientes numerales:"
+Tipo de i
+Agrupa Códi Descripción
+Actividad ción Actividadgo
+Económica•
+por CIIU
+Tarifa
+304 0161 Actividades de apoyo a
+la agricultura.
+Servicios
+0162 Actividades de apoyo a
+la ganadería.
+Servicios 304
+0164 Tratamiento de
+semillas para
+propagación.
+Servicios 304
+Servicios de apoyo a la
+silvicultura.
+0240Servicios 304
+Extracción de hulla
+(carbón de piedra).
+0510Industrial 103
+Extracción de carbón
+lignito.
+0520Industrial 103
+Extracción de petróleo
+crudo.
+0610103Industrial
+
+DECRETO DE Página 60 de 96
+lOBl
+Continuación del Decreto "Por el cual se modifica el Decreto 1625 de 2016, Único Reglamentario en
+Materia Tributaria, se sustituye el capítulo 6 del título 4 de la parte 3 del libro 2 del Decreto 1068 de
+2015, Único Reglamentario del Sector Hacienda y Crédito Público y se reglamentan los artículos 555
+2 Y 903 al916 del Estatuto Tributario."
+Industrial 103 0620 Extracción de gas
+natural.
+Industrial 103 0710 Extracción de
+minerales de hierro.
+Industrial 103 0721 Extracción de
+minerales de uranio y
+de torio.
+Industrial 103 0722 Extracción de oro y
+otros metales
+preciosos.
+Industrial 103 0723 Extracción de
+minerales de níquel.
+Industrial 103 0729 Extracción de otros
+minerales metalíferos
+no ferrosos n.c.p.
+Industrial 103 0811 Extracción de piedra,
+arena, arcillas
+comunes, yeso y
+anhidrita.
+Industrial 103 0812 Extracción de arcillas
+de uso industrial,
+caliza, caolín y
+bentonitas.
+Industrial 103 0820 Extracción de
+esmeraldas, piedras
+preciosas y
+sem ipreciosas.
+Industrial 103 0891 Extracción de
+minerales para la
+fabricación de abonos
+y productos químicos.
+Industrial 103 0892 Extracción de ha lita
+(sal).
+Industrial 103 0899 Extracción de otros
+minerales no metálicos
+n.c.p.
+Servicios 304 0910 Actividades de apoyo
+para la extracción de
+petróleo y de gas
+natural.
+
+DECRETO DE Página 61 de 96
+1091
+Continuación del Decreto "Por el cual se modifica el Decreto 1625 de 2016, Único Reglamentario en
+Materia Tributaria, se sustituye el capítulo 6 del título 4 de la parte 3 del libro 2 del Decreto 1068 de
+2015, Único Reglamentario del Sector Hacienda y Crédito Público y se reglamentan los artículos 555
+2 Y 903 al 916 del Estatuto Tributario."
+Servicios
+Industrial
+Industrial
+Industrial
+Industrial
+Industrial
+Industrial
+Industrial
+Servicios
+Industrial
+Industrial
+Industrial
+Industrial
+Industrial
+Industrial
+304
+101
+101
+101
+101
+101
+101
+101
+304
+101
+101
+101
+101
+101
+101
+0990
+1011
+1012
+1020
+1030
+1040
+1051
+1052
+1061
+1062
+1063
+1071
+1072
+1081
+1082
+Actividades de apoyo
+para otras actividades
+de explotación de
+minas y canteras.
+Procesamiento y
+conservación de carne
+y productos cárnicos.
+Procesamiento y
+conservación de
+pescados, crustáceos y
+moluscos.
+Procesamiento y
+conservación de frutas,
+legumbres, hortalizas y
+tubérculos.
+Elaboración de aceites
+y grasas de origen
+vegetal y animal.
+Elaboración de
+productos lácteos.
+Elaboración de
+productos de molinería.
+Elaboración de
+almidones y productos
+derivados del almidón.
+Trilla de café.
+Descafeinado, tostión y
+molienda del café.
+Otros derivados del
+café.
+Elaboración y
+refinación de azúcar.
+Elaboración de panela.
+Elaboración de
+productos de
+panadería.
+Elaboración de cacao,
+chocolate y productos
+de confitería.
+
+DECRETO DE Página 62 de 96
+1091
+Continuación del Decreto "Por el cual se modifica el Decreto 1625 de 2016, Único Reglamentario en
+Materia Tributaria, se sustituye el capítulo 6 del título 4 de la parte 3 del libro 2 del Decreto 1068 de
+2015, Único Reglamentario del Sector Hacienda y Crédito Público y se reglamentan los artículos 555
+2 Y 903 al 916 del Estatuto Tributario."
+Industrial 101
+Industrial 101
+Industrial 101
+Industrial 101
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+Industrial 103
+1083
+1084
+1089
+1090
+1101
+1102
+1103
+1104
+1200
+1311
+1312
+1313
+1391
+Elaboración de
+macarrones, fideos,
+alcuzcuz y productos
+farináceos similares.
+Elaboración de
+comidas y platos
+preparados.
+Elaboración de otros
+productos alimenticios
+n.c.p.
+Elaboración de
+alimentos preparados
+para animales.
+Destilación,
+rectificación y mezcla
+de bebidas alcohólicas.
+Elaboración de bebidas
+fermentadas no
+destiladas.
+Producción de malta,
+elaboración de
+cervezas y otras
+bebidas malteadas.
+Elaboración de bebidas
+no alcohólicas,
+producción de aguas
+minerales y de otras
+aguas embotelladas.
+Elaboración de
+prod uctos de tabaco
+Preparación e hilatura
+de fibras textiles.
+Tejeduría de productos
+textiles.
+Acabado de productos
+textiles.
+Fabricación de tejidos
+de punto y ganchillo.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
