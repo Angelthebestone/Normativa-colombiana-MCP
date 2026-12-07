@@ -21,7 +21,7 @@ function parsearIndice(html: string, archivo: string): Map<string, string> {
   const mapa = new Map<string, string>()
   for (const m of sel.matchAll(new RegExp(OPCION, 'gi'))) {
     const valor = /value\s*=\s*"([^"]*)"/i.exec(m[1] ?? '')?.[1] ?? ''
-    const texto = (m[2] ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
+    const texto = (m[2] ?? '').replace(/<[^<>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
     if (!/^\d+$/.test(texto)) continue // las opciones «TITULO XVII» separan secciones, no son artículos
     const parte = /_pr(\d+)/.exec(valor)?.[1]
     mapa.set(texto, parte ? `${archivo}_pr${parte}.html` : `${archivo}.html`)

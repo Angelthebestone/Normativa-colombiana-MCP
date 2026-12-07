@@ -53,4 +53,4 @@ export function decodificarEntidades(s: string): string {
  *
  * @example textoDeFragmento('<p>Ley&nbsp;1581</p>') // 'Ley 1581'
  */
-export const textoDeFragmento = (s: string): string => colapsarEspacios(decodificarEntidades(s.replace(/<[^>]+>/g, ' ')))
+export const textoDeFragmento = (s: string): string => colapsarEspacios(decodificarEntidades(s.replace(/<[^<>]+>/g, ' ')))

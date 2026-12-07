@@ -73,7 +73,7 @@ function xmlATexto(xml: string): string {
     .replace(/<w:br\b[^>]*\/>/gi, '\n')
     .replace(/<w:tab\b[^>]*\/>/gi, ' ')
     .replace(/<\/w:p>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<[^<>]+>/g, '')
   return decodificarEntidades(conSaltos)
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
