@@ -13,7 +13,7 @@ npm run check            # typecheck + lint + arquitectura + código inalcanzabl
 
 Hace falta Node 22 o superior para ejecutar los scripts en TypeScript nativo sin paso de compilación previo.
 
-`npm run check` corre sin red y no ejecuta pruebas. Las pruebas son los escenarios de `test/escenarios.ts` contra los portales reales y sin caché: `npm run test:red` (o `npm run verificar`, que corre ambos). Gastan peticiones a terceros: córrelas por fase, no tras cada cambio.
+`npm run completitud` (con red) comprueba que la lectura de cada normograma trae lo que la página publica. `npm run check` corre sin red y no ejecuta pruebas. Las pruebas son los escenarios de `test/escenarios.ts` contra los portales reales y sin caché: `npm run test:red` (o `npm run verificar`, que corre ambos). Gastan peticiones a terceros: córrelas por fase, no tras cada cambio.
 
 ## Reglas que no se negocian
 
