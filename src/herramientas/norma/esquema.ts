@@ -6,32 +6,26 @@ import { MAXIMO_POR_LOTE } from '../lote.ts'
 export const TITULO = 'Leer una norma o buscar normas'
 
 export const DESCRIPCION =
-  'Lee una norma o lista normas. Con tipo+numero (y anio) o con ref, si hay UNA coincidencia la lee; con ' +
-  'varias, las lista con su ref y no elige. Con palabras, con tema, o con tipo o institucion sin numero, SOLO ' +
-  'lista. tema es la clasificación oficial del Gestor por tema y subtema y no identifica una norma: tipo y ' +
-  'anio filtran esa lista, y con una institución que no clasifica por tema se busca como palabras, ' +
-  'diciéndolo. Con institucion="anla" el tema elige una de las secciones temáticas de Eureka. Los códigos van por nombre en tipo ("código de comercio", "código civil", "estatuto ' +
-  'tributario") y el Código Civil se lee del Senado artículo por artículo. articulos lee esos artículos ' +
-  'enteros y en ese orden (un anexo, por su rótulo: "Anexo 1"); buscar, los que contienen todas las palabras; seccion="considerandos" o ' +
-  '"historial" (reformas anotadas, solo Gestor) o "jurisprudencia" (las providencias que SUIN-Juriscol registra ' +
-  'sobre la norma); con historial, historial_desde (año) deja solo las reformas ' +
-  'anotadas desde ese año. desde avanza el troceo y la respuesta trae escrita la ' +
-  'llamada del trozo siguiente; en un PDF escaneado desde es la página y las páginas vuelven como ' +
-  'imágenes para que las lea el modelo, sin OCR. Los normogramas (DIAN, CREG, Supersalud…) traen sus notas de ' +
-  'vigencia, concordancias y doctrina junto a cada artículo, copiadas tal cual; un archivo que el Gestor enlaza como ' +
-  'anexo sale como nota con la ref que lo lee. normas pide varias normas en UNA llamada, hasta ' +
-  `${MAXIMO_POR_LOTE}, cada elemento con su ` +
-  'propia identificación: se leen como llamadas aparte, un elemento que falla sale con su error y los demás ' +
-  'igual, y limite_caracteres se aplica a cada uno. comparar:true con normas de DOS elementos y UN artículo en ' +
-  'cada uno marca lo que cambia entre los dos textos, por párrafo y por palabra: es una diferencia literal que ' +
-  'no dice cuál prima ni cuál rige. La primera línea dice si es una lectura o una lista, y ' +
-  'la vigencia que muestre es la que publica la fuente. La lectura trae la cita oficial de la norma compuesta ' +
-  'con lo que publica la ficha, y declara lo que no consta; dice también su nivel en la pirámide normativa, ' +
-  'derivado del tipo y nunca de la vigencia. Las sentencias no se leen aquí. Ejemplos: {tipo:"ley", ' +
-  'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, ' +
-  '{tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, ' +
-  '{tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", ' +
-  'numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}.'
+  'Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado y normogramas de reguladores). Las sentencias van en jurisprudencia; el Diario Oficial, en buscar_diario_oficial.\n' +
+  '\n' +
+  'Modos (la primera línea de la respuesta dice si es una lectura o una lista):\n' +
+  '- LEE: tipo+numero (y anio) o ref, si hay UNA coincidencia. Con varias, las lista con su ref y no elige.\n' +
+  '- SOLO LISTA: palabras, tema, o tipo o institucion sin numero. tema es la clasificación oficial del Gestor y no identifica una norma; donde no hay, se busca como palabras y se dice.\n' +
+  '- Los códigos van por nombre en tipo ("código de comercio", "estatuto tributario"); el Código Civil se lee del Senado artículo por artículo.\n' +
+  '\n' +
+  'Dentro de una norma:\n' +
+  '- articulos: artículos enteros y en ese orden; un anexo, por su rótulo ("Anexo 1").\n' +
+  '- buscar: los artículos que contienen todas las palabras.\n' +
+  '- seccion: "considerandos", "historial" (reformas anotadas, solo Gestor; historial_desde = año) o "jurisprudencia" (providencias que SUIN-Juriscol registra sobre la norma).\n' +
+  '- desde y limite_caracteres: troceo; la respuesta trae escrita la llamada del trozo siguiente. En un PDF escaneado desde es la página y vuelven imágenes para que las lea el modelo, sin OCR.\n' +
+  '\n' +
+  'Varias a la vez:\n' +
+  '- normas: hasta 10, cada una con su identificación; un elemento que falla sale con su error y los demás se leen.\n' +
+  '- comparar:true con dos normas de UN artículo cada una: diferencia literal por párrafo y palabra; no dice cuál prima ni cuál rige.\n' +
+  '\n' +
+  'Qué devuelve: texto plano con enlace oficial y fecha de consulta; la lectura añade la cita oficial, el nivel en la pirámide normativa (derivado del tipo) y lo que la ficha no publica. Nunca afirma vigencia: traslada la que publica la fuente y dice cuando no consta. Los normogramas (DIAN, CREG, Supersalud…) traen notas de vigencia, concordancias y doctrina junto a cada artículo; un archivo que el Gestor enlaza como anexo sale como nota con la ref que lo lee.\n' +
+  '\n' +
+  'Ejemplos: {tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, {tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, {tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 

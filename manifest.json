@@ -44,7 +44,7 @@
   "tools": [
     {
       "name": "norma",
-      "description": "Lee una norma o lista normas."
+      "description": "Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado y normogramas de reguladores)."
     },
     {
       "name": "jurisprudencia",
@@ -52,7 +52,7 @@
     },
     {
       "name": "buscar_diario_oficial",
-      "description": "Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación."
+      "description": "Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación."
     }
   ],
   "prompts": [

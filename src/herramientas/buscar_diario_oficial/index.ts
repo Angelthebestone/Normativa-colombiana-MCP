@@ -9,12 +9,13 @@ import { sinTildes } from '../../nucleo/parse/texto.ts'
 export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
 export const DESCRIPCION =
-  'Diarios Oficiales publicados: número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o ' +
-  'Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, ' +
-  'antes de que el Gestor Normativo lo catalogue. Filtra por número de diario, por rango de fechas y por el tipo ' +
-  'y el número de una norma (encuentra el diario que la publicó: tipo="ley" y numero="2466" devuelve el ' +
-  '53.160). NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace ' +
-  'estable: para el texto de una norma usa norma con tipo, numero y anio; para buscarla por materia, norma con palabras.'
+  'Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, antes de que el Gestor Normativo lo catalogue.\n' +
+  '\n' +
+  'Filtros: diario (un número), desde y hasta (fecha de publicación), o tipo+numero de una norma, que encuentra el diario que la publicó (tipo="ley", numero="2466" devuelve el 53.160). tipo sin numero, o numero sin tipo, se rechaza: el portal no los filtra.\n' +
+  '\n' +
+  'Volumen: sin filtros trae los últimos 100 diarios; el portal los sirve de 10 en 10 y limite (por defecto 20, máximo 50) recorta los más recientes. La respuesta dice cuántos coinciden y cuántos faltan.\n' +
+  '\n' +
+  'Qué devuelve: una lista numerada de texto plano, con la fecha de consulta. NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace estable. Un vacío no prueba que la norma no exista. Para el texto de una norma usa norma con tipo, numero y anio; para buscarla por materia, norma con palabras.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 

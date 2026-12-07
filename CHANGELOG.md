@@ -5,6 +5,10 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Las descripciones de `norma`, `jurisprudencia` y `buscar_diario_oficial` se reescriben en líneas cortas** (modos, dentro de una norma, varias a la vez, qué devuelve), con la herramienta hermana nombrada en cada una. Glama puntuaba `norma` 4,1, `jurisprudencia` 4,8 y `buscar_diario_oficial` 4,7 sobre 5 (2026-12-06) y criticaba el párrafo único encadenado con punto y coma, la falta de enrutamiento a la herramienta hermana y, en el Diario Oficial, el volumen y la paginación sin tratar.
+
 ## [2.0.0] — 2026-12-06
 
 **Tres herramientas en vez de 28.** Cambio incompatible.

@@ -10,29 +10,24 @@ import { CORTES } from './pedido.ts'
 export const TITULO = 'Leer una providencia o buscar jurisprudencia'
 
 export const DESCRIPCION =
-  'Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. ' +
-  'corte es obligatoria en la llamada simple; en un lote va en cada elemento. Con identificación ' +
-  'estructurada LEE: en la Constitucional, tipo (C, T, SU, A) + numero + anio; en el Consejo, el id de sus ' +
-  'listas (o radicado, que devuelve las providencias de ese proceso); en la SIC, el id o el expediente; en ' +
-  'la Suprema, la ruta de sus listas y la sala. Con varias coincidencias lista y no elige. Con palabras o ' +
-  'tema SOLO lista; tema es el tesauro oficial en la SIC y, donde no hay tesauro, busca las palabras ' +
-  'diciéndolo. palabras con identificación, o buscar/seccion sin identificación, se rechazan con el ejemplo ' +
-  'que funciona. seccion acota la lectura a una parte (encabezado, antecedentes, consideraciones, decision, ' +
-  'salvamentos, aclaraciones, notas); seccion="citada_por" (solo Constitucional) lista quién cita la ' +
-  'sentencia en vez de leerla. buscar trae los bloques con todas esas palabras; desde avanza los bloques de ' +
-  'la lectura y limite_caracteres la acota. En una lista, desde/hasta filtran por fecha (en la SIC, por año), ' +
-  'pagina recorre resultados y sala es obligatoria en la Suprema; un filtro que no aplica a la corte se ' +
-  `rechaza, no se ignora. providencias pide varias en UNA llamada, hasta ${MAXIMO_POR_LOTE}, cada elemento con su corte, su ` +
-  'identificación y su seccion o buscar: se leen como llamadas aparte, un elemento que falla sale con su ' +
-  'error y los demás igual, y limite_caracteres se aplica a cada uno. La Constitucional pagina en bloques de ' +
-  '100 y cada salto puede perder el documento del índice 100: la respuesta lo declara. La primera línea dice ' +
-  'si es una lectura o una lista, y ninguna afirma vigencia. Las normas se leen con norma. Ejemplos: {corte:' +
-  '"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"constitucional", ' +
-  'palabras:"teletrabajo", desde:"2024-01-01", limite:5}, {corte:"constitucional", tipo:"C", numero:"337", ' +
-  'anio:"2011", seccion:"citada_por"}, {corte:"suprema", palabras:"despido sin justa causa", sala:"Laboral"}, ' +
-  '{corte:"consejo_estado", radicado:"11001-03-28-000-2022-00132-00"}, {corte:"sic", tema:"garantía legal"}, ' +
-  '{corte:"sic", expediente:"21-266213"}, {providencias:[{corte:"constitucional", tipo:"C", numero:"337", ' +
-  'anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.'
+  'Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. Las normas se leen con norma; el Diario Oficial, con buscar_diario_oficial.\n' +
+  '\n' +
+  'Modos (la primera línea de la respuesta dice si es una lectura o una lista):\n' +
+  '- LEE, con identificación estructurada: Constitucional, tipo (C, T, SU, A)+numero+anio; Consejo de Estado, el id de sus listas o el radicado (devuelve las providencias de ese proceso); SIC, el id o el expediente; Suprema, la ruta de sus listas y la sala. Con varias coincidencias lista y no elige.\n' +
+  '- SOLO LISTA: palabras o tema. tema es el tesauro oficial en la SIC; donde no hay, busca las palabras y lo dice.\n' +
+  '- corte es obligatoria en la llamada simple; en un lote va en cada elemento. Una combinación que no aplica (palabras con identificación, buscar o seccion sin ella, un filtro ajeno a la corte) se rechaza con el ejemplo que funciona, no se ignora.\n' +
+  '\n' +
+  'Dentro de una providencia:\n' +
+  '- seccion: encabezado, antecedentes, consideraciones, decision, salvamentos, aclaraciones o notas; "citada_por" (solo Constitucional) lista quién la cita en vez de leerla.\n' +
+  '- buscar: los bloques con todas esas palabras. desde y limite_caracteres: troceo por bloques.\n' +
+  '\n' +
+  'En una lista: desde y hasta filtran por fecha (en la SIC, por año), pagina recorre resultados y sala es obligatoria en la Suprema. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara.\n' +
+  '\n' +
+  'Varias a la vez: providencias, hasta 10, cada una con su corte, su identificación y su seccion o buscar; un elemento que falla sale con su error y los demás se leen.\n' +
+  '\n' +
+  'Qué devuelve: texto plano con enlace oficial y fecha de consulta. Nunca afirma vigencia; los votos particulares no son doctrina de la Sala y la respuesta lo dice.\n' +
+  '\n' +
+  'Ejemplos: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"constitucional", palabras:"teletrabajo", desde:"2024-01-01", limite:5}, {corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"citada_por"}, {corte:"suprema", palabras:"despido sin justa causa", sala:"Laboral"}, {corte:"consejo_estado", radicado:"11001-03-28-000-2022-00132-00"}, {corte:"sic", tema:"garantía legal"}, {corte:"sic", expediente:"21-266213"}, {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
