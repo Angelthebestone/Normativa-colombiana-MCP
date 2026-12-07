@@ -34,12 +34,7 @@ function textoAviso(actual: string, nueva: string): string {
   )
 }
 
-interface AvisoVersion {
-  iniciar(): void
-  tomar(): string
-}
-
-function crearAvisoVersion(versionActual: string): AvisoVersion {
+function crearAvisoVersion(versionActual: string) {
   let iniciada = false
   let disponible: string | null = null
   return {

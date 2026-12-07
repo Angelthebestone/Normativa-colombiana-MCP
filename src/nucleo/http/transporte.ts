@@ -105,18 +105,7 @@ async function descargarIntermedio(url: URL): Promise<Buffer> {
 const esCadenaIncompleta = (e: unknown): boolean =>
   e instanceof Error && 'code' in e && (e.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' || e.code === 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY')
 
-export function crudo(
-  url: string,
-  timeout: number,
-  accept: string,
-  extra: Record<string, string>,
-  tope: number,
-  cuerpo?: string,
-): Promise<Cruda> {
-  return crudoVivo(url, timeout, accept, extra, tope, cuerpo)
-}
-
-async function crudoVivo(
+export async function crudo(
   url: string,
   timeout: number,
   accept: string,
