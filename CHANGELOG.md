@@ -69,7 +69,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 - **`norma` con número y sin institución termina en la DIAN.** El Gestor no tiene el Decreto 1165/2019, el 2147/2016 ni la Ley 915/2004 (medido el 2026-12-06) y el normograma de la DIAN sí: se consulta al final, solo si el Gestor y SUIN no la dieron, con la consulta por número y año.
 - **`articulos` acepta el rótulo de un anexo** (`"Anexo 1"`, `"Anexo general"`): la respuesta ya los listaba y no se podían pedir.
-- **La caché distingue las búsquedas con `` de verdad**: cinco `` de la expresión eran el carácter de retroceso y nunca casaban.
+- **La caché distingue las búsquedas con `\b` de verdad**: cinco `\b` de la expresión eran el carácter de retroceso y nunca casaban.
 - **El año pedido se aplica aunque el portal lo ignore.** ANT, Supersalud y DIAN ignoraban `anio` al buscar por palabras (medido el 2026-12-06: «renta» con 2023 devolvía sentencias de 1996 y 2004). La cascada descarta lo de otro año y dice cuánto; lo que no trae año legible se muestra y se avisa.
 - **Un año mal escrito aborta la cascada** en MinCiencias, MinTransporte, Superfinanciera y el normograma genérico (antes seguía con el Gestor y SUIN sin ese filtro). `fechaPortal('2024-02-31')` ya no da una fecha imposible al Diario Oficial.
 - **Las palabras vacías con tilde** («según», «también», «así»…) se descartan ahora; antes nunca casaban.
