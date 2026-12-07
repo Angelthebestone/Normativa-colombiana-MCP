@@ -109,7 +109,14 @@ export function buscarBloques<B extends Bloque>(bloques: ReadonlyArray<B>, termi
   })
 }
 
+// Un anexo se pide con su rótulo, «Anexo 3» o «Anexo general»: la respuesta lista esos rótulos junto a los de los artículos.
+function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque | null {
+  const buscado = normalizar(pedido.replace(/\s+/g, ' ').trim())
+  return bloques.find((b) => normalizar(b.rotulo) === buscado) ?? null
+}
+
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
+  if (/^\s*anexo/i.test(numero)) return anexoPorRotulo(bloques, numero)
   const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
   return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
 }
