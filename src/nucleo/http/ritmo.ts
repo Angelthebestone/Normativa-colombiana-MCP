@@ -41,10 +41,13 @@ export function crearRitmo() {
     c.fichas = Math.min(CAPACIDAD, c.fichas + (ahora - c.ultimo) / RELLENO_MS)
     c.ultimo = ahora
 
-    if (c.fichas < 1) {
-      await pausa((1 - c.fichas) * RELLENO_MS)
-      c.fichas = 1
-      c.ultimo = Date.now()
+    // setTimeout puede despertar antes de tiempo (medido el 2026-12-06 en Windows: intervalos de 999,71 ms): se vuelve a medir con el reloj
+    // y se espera lo que falte, así el espaciado mínimo se cumple y no depende del temporizador.
+    while (c.fichas < 1) {
+      await pausa(Math.ceil((1 - c.fichas) * RELLENO_MS))
+      const despues = Date.now()
+      c.fichas = Math.min(CAPACIDAD, c.fichas + (despues - c.ultimo) / RELLENO_MS)
+      c.ultimo = despues
     }
     c.fichas -= 1
   }
