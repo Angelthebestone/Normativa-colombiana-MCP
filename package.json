@@ -1,6 +1,6 @@
 {
   "name": "normativa-colombia-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Servidor MCP de leyes, decretos y jurisprudencia de Colombia: altas cortes, vigencia (SUIN), DIAN y Diario Oficial, para Claude, Cursor y agentes de IA.",
   "license": "Apache-2.0",
   "type": "module",

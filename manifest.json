@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "normativa-colombia",
   "display_name": "Normativa Colombia",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Servidor MCP de leyes, decretos y jurisprudencia de Colombia: altas cortes, vigencia (SUIN), DIAN y Diario Oficial, para Claude, Cursor y agentes de IA.",
   "long_description": "Conecta Claude con fuentes oficiales colombianas: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y los normogramas de la CREG, la DIAN, la UPME, la ANH, la ANLA y reguladores sectoriales.\n\nUna sola búsqueda de normas en cascada y una sola lectura: epígrafe y artículos enteros, búsqueda dentro del texto, considerandos e historial de reformas anotadas.\n\nToda respuesta cita el enlace oficial y la fecha de consulta.\n\nNo sustituye asesoría jurídica: verifica siempre en la fuente antes de tomar una decisión.",
   "author": {

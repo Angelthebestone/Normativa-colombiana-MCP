@@ -3,11 +3,30 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [2.0.1] — 2026-12-06
+
+### Corregido
+
+Dos revisiones independientes del código (corrección y complejidad) dieron estos fallos, todos reproducidos ejecutando antes de arreglarlos.
+
+- **Un artículo citado ya no tapa el artículo propio de igual número** que sigue (`documento.ts`): tras un bloque citado («Artículo 5. …» entre comillas) el número quedaba «anunciado» y el encabezado real se descartaba.
+- **La marca de una nota de normograma no se pierde** si su encabezado va en línea o dentro de una caja (`avance_juridico.ts`).
+- **Sin número, el tipo pedido también filtra los hallazgos** de `norma` (`identidad.ts`): «decreto» de 2020 ya no devuelve una resolución del mismo año.
+- **Una resolución con prefijo `A-123` o «de 1 a 20 de 2020» ya no se lee como auto** (`cita.ts`).
+- **El espaciado de una petición por segundo se mide con el reloj**, no con el temporizador, que puede disparar antes (`ritmo.ts`); y **tres respuestas malas ya no acortan una pausa por «sin conexión»** (`disyuntor.ts`). El ritmo no sube.
+- **Retroceso exponencial en el nombre de un firmante** (`secciones.ts`): «A Y » repetido 22 veces tardaba 324 ms (2026-12-06) y 0,06 ms ahora. Y **quitar etiquetas ya no es cuadrático** con «<» sin cierre: 10.000 «<div » pasaron de 382 ms a 0,2 ms.
 
 ### Cambiado
 
 - **Las descripciones de `norma`, `jurisprudencia` y `buscar_diario_oficial` se reescriben en líneas cortas** (modos, dentro de una norma, varias a la vez, qué devuelve), con la herramienta hermana nombrada en cada una. Glama puntuaba `norma` 4,1, `jurisprudencia` 4,8 y `buscar_diario_oficial` 4,7 sobre 5 (2026-12-06) y criticaba el párrafo único encadenado con punto y coma, la falta de enrutamiento a la herramienta hermana y, en el Diario Oficial, el volumen y la paginación sin tratar.
+- **`npm run typecheck:rapido`** comprueba los tipos con [tsrs](https://github.com/oxc-project/tsrs) 7.1.0-rc.1, un port en Rust de TypeScript 7, como devDependency opcional: no viaja en el paquete ni en el `.mcpb` y no sustituye a `tsc`, que sigue siendo la puerta (`npm run check`). Medido el 2026-12-06 sobre este repo: 0,5-0,8 s frente a 5,5 s de `tsc` 5.9.3 en caliente (hasta 55 s con la máquina cargada), con los mismos tres errores ante errores inyectados. No compila el servidor: el bundle lo hace esbuild en 0,2 s y tsrs emite un JS por fichero, sin empaquetar.
+- Limpieza interna sin cambio de comportamiento: cinco símbolos dejan de exportarse y `sinFormato` deja de estar copiada en dos esquemas.
+
+### Descartado con medida (2026-12-06)
+
+- `textoDe` no es cuadrático: 3,4 MB (C-355/06) cargan en 166 ms y se extraen en 297 ms.
+- `mencionesDe` repetida 44 KB cuesta 42 ms: no compensa memoizar frente a un segundo de pausa entre peticiones.
+- Ningún fichero pasa de 300 líneas, no hay `any` ni `console.*`, y segmentar, paginar y buscarBloques ya son lineales.
 
 ## [2.0.0] — 2026-12-06
 
