@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
-import { MAXIMO_POR_LOTE } from '../lote.ts'
+import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
 export const TITULO = 'Leer una norma o buscar normas'
 
@@ -161,10 +161,6 @@ export const schema = estricto({
         `limite y limite_caracteres, que se aplican a cada elemento`,
     ),
 })
-
-/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
-const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
-  original.description === undefined ? publicado : publicado.describe(original.description)
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({

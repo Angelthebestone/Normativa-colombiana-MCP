@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
-import { MAXIMO_POR_LOTE } from '../lote.ts'
+import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 import { CLAVES_PROCESO } from './comun.ts'
 import { CORTES } from './pedido.ts'
 
@@ -201,10 +201,6 @@ export const schema = estricto({
         `elemento`,
     ),
 })
-
-/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
-const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
-  original.description === undefined ? publicado : publicado.describe(original.description)
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({

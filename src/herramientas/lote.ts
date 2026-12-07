@@ -6,6 +6,10 @@ import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
 // Diez elementos son 80.000 caracteres de respuesta: lo que un modelo lee sin perder el hilo.
 export const MAXIMO_POR_LOTE = 10
 
+/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
+export const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
+  original.description === undefined ? publicado : publicado.describe(original.description)
+
 // Un elemento se valida y se ejecuta solo: su fallo se escribe en su sitio y no tumba el resto.
 type Elemento<T> =
   | { readonly clase: 'pedido'; readonly etiqueta: string; readonly pedido: T }
