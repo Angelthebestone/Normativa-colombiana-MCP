@@ -11,6 +11,10 @@ import type { FuenteNorma, Lectura } from './tipos.ts'
 
 export const GENERALES: ReadonlyArray<FuenteNorma> = [GESTOR, SUIN]
 
+// Última parada de una norma con número y sin institución: el Gestor no tiene el Decreto 1165/2019, el 2147/2016 ni la Ley 915/2004 y la
+// DIAN sí (medido el 2026-12-06). Solo se pide si las generales no la dieron, y con la consulta por número y año, que pesa 449 B.
+export const RESPALDOS: ReadonlyArray<FuenteNorma> = [DIAN]
+
 // Las fuentes con lector propio no pueden salir del registro sectorial, que solo conoce el adaptador genérico.
 const PROPIAS: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
   ['creg', CREG],

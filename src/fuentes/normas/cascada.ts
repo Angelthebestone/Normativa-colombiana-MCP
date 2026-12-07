@@ -4,7 +4,7 @@ import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { esDeLaConsulta, esDelAnio } from '../../nucleo/norma/identidad.ts'
 import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
-import { GENERALES, POR_INSTITUCION } from './registro.ts'
+import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
 import type { Busqueda, FuenteNorma } from './tipos.ts'
 
 export type Cascada = {
@@ -28,7 +28,7 @@ function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
 
 function pasos(c: ConsultaNorma): FuenteNorma[] {
   const propia = c.institucion ? POR_INSTITUCION.get(c.institucion) : undefined
-  if (!propia) return [...GENERALES]
+  if (!propia) return c.numero ? [...GENERALES, ...RESPALDOS] : [...GENERALES]
   // Un listado manda el normograma de la institución; el Gestor tiene al Mintrabajo duplicado y su circular más reciente es de 2018 (medido el 2026-12-04).
   if (!c.numero && !c.palabras) return [propia, ...GENERALES]
   return [...GENERALES, propia]
