@@ -78,6 +78,8 @@ export const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set([
   'supersalud-leer-con-notas',
   'creg-174-leer',
   'creg-174-buscar-en-texto',
+  'creg-174-anexo-1',
+  'dian-respaldo-decreto-2147',
 ])
 
 // Un valor crudo de JavaScript en la salida delata un campo que se perdió: no es un dato del portal y se
