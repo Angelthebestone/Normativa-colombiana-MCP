@@ -61,8 +61,8 @@ export function parseResultados(html: string, termino = ''): { total: number; it
   return { total, items }
 }
 
-/** Un archivo que el Gestor enlaza dentro del texto («VER ANEXO 4»); `articulo` es el rótulo del bloque donde aparece, o "" si va antes del primero. */
-export type AnexoEnlazado = { readonly articulo: string; readonly rotulo: string; readonly ruta: string }
+// Un archivo que el Gestor enlaza dentro del texto («VER ANEXO 4»); `articulo` es el rótulo del bloque donde aparece, o "" si va antes del primero.
+type AnexoEnlazado = { readonly articulo: string; readonly rotulo: string; readonly ruta: string }
 
 export type Norma = {
   id: string

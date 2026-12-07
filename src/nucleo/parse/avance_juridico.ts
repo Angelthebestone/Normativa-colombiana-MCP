@@ -7,7 +7,7 @@ import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
 import { colapsarEspacios } from './texto.ts'
 
-export type NotaDeCaja = { readonly articulo: string; readonly nota: string }
+type NotaDeCaja = { readonly articulo: string; readonly nota: string }
 
 export type DocumentoAvance = {
   readonly texto: string
@@ -26,8 +26,8 @@ const CARACTERES_POR_NOTA = 6000
 /** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. */
 export const traeCajas = (html: string): boolean => cargar(html)(ENCABEZADO).length > 0
 
-/** Las cajas de un documento por número de insRowN: el HTML de cada una, tal como lo inserta la página. */
-export function cajasDelFichero(js: string): ReadonlyMap<number, string> {
+// Las cajas de un documento por número de insRowN: el HTML de cada una, tal como lo inserta la página.
+function cajasDelFichero(js: string): ReadonlyMap<number, string> {
   const cajas = new Map<number, string>()
   let actual: number | undefined
   for (const linea of js.split(/\r?\n/)) {

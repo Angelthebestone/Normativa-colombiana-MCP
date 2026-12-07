@@ -37,7 +37,7 @@ const MESES: Record<string, number> = {
 
 export const mesDe = (nombre: string): number | undefined => MESES[sinTildes(nombre).trim().toLowerCase()]
 
-export const esAnio = (valor: string): boolean => /^\d{4}$/.test(valor)
+const esAnio = (valor: string): boolean => /^\d{4}$/.test(valor)
 
 /** El año pedido, sin espacios, o "" si no se pidió; un año mal escrito es un argumento inválido y aborta la cascada. */
 export function exigirAnio(valor: string | undefined): string {
@@ -47,7 +47,7 @@ export function exigirAnio(valor: string | undefined): string {
 }
 
 /** El mismo rechazo para todo año mal escrito: el llamante decide con qué clase de error lo lanza. */
-export const mensajeAnioInvalido = (valor: string): string =>
+const mensajeAnioInvalido = (valor: string): string =>
   `Año inválido: "${valor}". Usa cuatro dígitos, p.ej. "2024".`
 
 /**
