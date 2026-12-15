@@ -29,7 +29,8 @@ El servidor consulta portales públicos del Estado colombiano:
 - **Consejo de Estado** (SAMAI): providencias tituladas de lo contencioso administrativo, con problema jurídico, respuesta y acceso directo por radicado de 23 dígitos.
 - **Relatoría de la SIC** (sede jurisdiccional): los fallos que la Superintendencia dicta como juez en protección al consumidor, competencia desleal y propiedad industrial (1.820 providencias, 2009–2026). Sus resoluciones y actos administrativos van por los normogramas.
 - **Diario Oficial** (Imprenta Nacional) y **Secretaría del Senado** (Código Civil artículo por artículo).
-- **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, MinAgricultura, ICA, ANM, ANT, MinCIT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
+- **Reguladores y ministerios**: DIAN, CREG, UPME, ANH, ANLA, ANCP-CCE, MinSalud, Supersolidaria, Superservicios, Auditoría General, MinVivienda, SNR, Aerocivil, ICBF, DNDA, CNE, Procuraduría, CNDJ, INPEC, MinAmbiente, JEP, MinDeporte, DIMAR, Fogafín, DNP, SIC Actos y Sanciones, SIC Gaceta PI, MinAgricultura, ICA, ANM, ANT, MinCIT, Supersociedades, SIC, INVIMA, Superfinanciera, Supersalud, Mintrabajo, MinEducación, MinTIC, Cancillería, Minciencias, ANSV, Supertransporte, Mintransporte, Unidad de Víctimas y Parques Nacionales.
+- **Matriz de cobertura de 85 áreas jurídicas (`catalogo://fuentes`)**: el recurso MCP `catalogo://fuentes` se deriva del catálogo único (`src/nucleo/norma/cobertura.ts`) y del registro de fuentes, asignando las 85 áreas a sus fuentes y tipos documentales (o marcando `sin-fuente-publica` con motivo; actualmente las 85 tienen fuente pública registrada). `scripts/cobertura.ts` lo verifica en `npm run check`.
 
 Se comunica por **stdio**, por lo que funciona en Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Continue, LM Studio y clientes hechos con los SDK de MCP.
 
@@ -161,7 +162,7 @@ Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **3 herramientas**, **5 prompts** y sus **instrucciones de uso** en `initialize`.
+Al conectarse, el servidor entrega **3 herramientas**, **4 recursos** (`guia://norma`, `guia://jurisprudencia`, `guia://buscar_diario_oficial` y `catalogo://fuentes`), **5 prompts** y sus **instrucciones de uso** en `initialize`. La superficie pública está acotada y verificada por `npm run check` (`tools/list` ≤ 14.000 caracteres JSON, descripciones ≤ 600 e `instructions` ≤ 2.000); las guías extensas y el catálogo de fuentes se consultan bajo demanda en los recursos sin recargar el arranque.
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |
@@ -169,7 +170,7 @@ Al conectarse, el servidor entrega **3 herramientas**, **5 prompts** y sus **ins
 | `jurisprudencia` | `corte` (obligatorio salvo con `providencias`), `tipo`, `numero`, `anio`, `ruta`, `sala`, `radicado`, `id`, `expediente`, `palabras`, `tema`, `tipo_proceso`, `magistrado`, `exacto`, `seccion`, `buscar`, `desde`, `hasta`, `pagina`, `limite`, `limite_caracteres`, `providencias` | Lista o lee providencias de `constitucional`, `suprema`, `consejo_estado` o `sic`. Con identificación estructurada lee una (Constitucional `tipo`+`numero`+`anio` o `ruta`; Suprema `ruta`+`sala`; Consejo `id` o `radicado`; SIC `id` o `expediente`); con varias coincidencias lista y no elige. Con `palabras` o `tema` solo lista (`tema` es el tesauro de la SIC; en las demás busca palabras y lo dice). `seccion` acota la lectura y `seccion="citada_por"` (solo Constitucional) lista quién cita; `buscar` busca dentro y `desde`/`limite_caracteres` avanzan y acotan. En una lista, `pagina`, `desde`/`hasta`, `sala` y `tipo_proceso` filtran según la corte. Con `providencias`, hasta diez providencias en una llamada, cada una con su corte y su identificación. La primera línea dice si es una lectura o una lista |
 | `buscar_diario_oficial` | `tipo`, `numero`, `diario`, `desde`, `hasta`, `limite` | Lista Diarios Oficiales publicados por la Imprenta Nacional por `diario`, rango de fechas o por `tipo` y `numero` de la norma |
 
-Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `minagricultura`, `minenergia`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
+Los valores aceptados en `institucion` son: `creg`, `upme`, `anh`, `anla`, `dian`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `senado`, `sic_actos`, `sic_gaceta`, `minagricultura`, `minenergia`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas` y `parques`.
 
 Con `cancilleria`, `norma` con `palabras` devuelve los resultados de su normograma, pero `norma` con la `ref` no descarga el documento: el portal responde 403 con el desafío de Cloudflare y el error da el enlace oficial y la alternativa de buscar la norma por tipo, número y año sin institución.
 
@@ -208,7 +209,7 @@ Con `normas` o `providencias` no se combinan los parámetros sueltos ni las list
 
 Si no necesitas ciertas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, campo **Fuentes**). Las herramientas exclusivas de una fuente apagada no se publican y las compartidas la omiten avisándolo.
 
-Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `sectorial`. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
+Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `sic_actos`, `sic_gaceta`, `sectorial`. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
 
 ---
 
@@ -298,7 +299,7 @@ La suite del repositorio es una sola capa sobre el bundle real (`server/index.js
 
 ```bash
 npm install
-npm run check            # typecheck + lint + arquitectura + inalcanzables (sin red)
+npm run check            # typecheck + lint + arquitectura + inalcanzables + build + presupuesto de contexto (sin red)
 npm run verificar        # check + test:red (contra portales vivos)
 npm run medir            # latencias frío / disco / memoria por escenario
 npm run pack             # empaqueta normativa-colombia.mcpb
@@ -308,9 +309,9 @@ Estructura del repositorio:
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `src/index.ts` | Registro de las 3 herramientas y 5 prompts MCP |
+| `src/index.ts` | Registro de las 3 herramientas, 4 recursos y 5 prompts MCP |
 | `src/arranque.ts` | Arranque stdio y cierre limpio del proceso |
-| `src/servidor/` | `instrucciones.ts` (texto de `initialize`), `prompts.ts`, `anotaciones.ts` (las anotaciones que comparten las herramientas) y `aviso_version.ts` |
+| `src/servidor/` | `instrucciones.ts` (texto de `initialize`), `prompts.ts`, `recursos.ts` (guías y catálogo) y `aviso_version.ts` |
 | `src/herramientas/` | Una carpeta por herramienta con `index.ts` de entrada (`norma/`, `jurisprudencia/`, `buscar_diario_oficial/`); `jurisprudencia/` tiene un módulo por corte y la lectura compartida |
 | `src/fuentes/normas/` | Tabla de fuentes, adaptadores de actos y lógica de cascada |
 | `src/fuentes/gestor/` | Adaptador del Gestor Normativo de Función Pública |
@@ -322,12 +323,12 @@ Estructura del repositorio:
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |
-| `src/nucleo/norma/` | La forma del documento normativo: `consulta.ts`, `documento.ts`, `identidad.ts`, `instituciones.ts` y `codigos.ts` |
+| `src/nucleo/norma/` | La forma del documento normativo: `consulta.ts`, `documento.ts`, `identidad.ts`, `instituciones.ts`, `codigos.ts` y `cobertura.ts` (matriz de 85 áreas) |
 | `src/nucleo/pdf/` | Lector de PDF propio, sin dependencias: estructura y xref, filtros (Flate, LZW, ASCII, RunLength, predictor), cifrado, CCITT G3/G4, extracción de texto y páginas escaneadas como imágenes |
 | `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, detección de PDF escaneado, `normalizar.ts`, `stopwords.ts` y `CanarioError` |
 | `src/nucleo/respuesta/` | Lo que se le contesta al agente: `alcance.ts` (fuentes apagadas), `vacio.ts` (cero resultados), `portal_roto.ts` y `contenido.ts` (texto + imágenes de un escaneo) |
 | `src/nucleo/fecha.ts` | Fecha de Bogotá; se queda suelto porque lo usan fuentes, herramientas y núcleo |
-| `scripts/` | `construir.ts`, `medir.ts`, `arquitectura.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-pdf.ts` |
+| `scripts/` | `construir.ts`, `contexto.ts`, `cobertura.ts`, `medir.ts`, `arquitectura.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-pdf.ts` |
 | `test/` | `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `comparacion.ts`, `forma.ts`, `esperado/` |
 
 Notas técnicas para quien modifique el código:
