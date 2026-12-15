@@ -65,6 +65,32 @@ export const parrafos = (texto: string): Bloque[] =>
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
 
+// Los lectores de texto plano no traen párrafos separados por línea en blanco: sin bloques, todo el documento
+// entra como uno solo y `limite_caracteres` deja de paginar.
+export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): string {
+  const bloques: string[] = []
+  let actual: string[] = []
+  let usados = 0
+  const cerrar = (): void => {
+    if (!actual.length) return
+    bloques.push(actual.join('\n'))
+    actual = []
+    usados = 0
+  }
+  for (const linea of lineas) {
+    const limpia = linea.trimEnd()
+    if (!limpia) {
+      cerrar()
+      continue
+    }
+    if (actual.length && usados + limpia.length + 1 > maximo) cerrar()
+    actual.push(limpia)
+    usados += limpia.length + 1
+  }
+  cerrar()
+  return bloques.join('\n\n')
+}
+
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const articulos = iniciosDeArticulo(texto).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const primero = articulos[0]?.pos

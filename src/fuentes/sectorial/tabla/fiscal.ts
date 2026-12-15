@@ -4,7 +4,7 @@ import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/ident
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
@@ -76,7 +76,7 @@ export const fogafin = deListado({
   canario: 'institucion="fogafin", tipo="decreto", palabras="depositos", limite=3',
   paginas: () => [{ url: PORTAL_FOGAFIN }],
   leer: extraerFogafin,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })
@@ -96,7 +96,7 @@ function paginasDnp(tipo: string | undefined): ReadonlyArray<Pedido> {
 
 function extraerDnp(p: Pagina): ActoSectorial[] {
   const enlaces = p.$('a[href^="https://colaboracion.dnp.gov.co/"][href$=".pdf"], a[href^="https://colaboracion.dnp.gov.co/"][href*=".pdf?"]')
-  if (!enlaces.length && p.url !== DNP_DUR) {
+  if (!enlaces.length) {
     throw new CanarioError(`la página del DNP (${p.url}) ya no contiene enlaces PDF en colaboracion.dnp.gov.co`)
   }
   const vistos = new Set<string>()
@@ -148,7 +148,7 @@ export const dnp = deListado({
   canario: 'institucion="dnp", tipo="circular", palabras="0020", limite=3',
   paginas: (o) => paginasDnp(o.tipo),
   leer: extraerDnp,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

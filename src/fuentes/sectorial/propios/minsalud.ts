@@ -1,9 +1,10 @@
 /** Adaptador de Normatividad_Nuevo del Ministerio de Salud y Protección Social (SharePoint OData). */
 import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
-import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
+import { filtrarPorTipo, identidadDeTitulo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
+import { jsonDe } from '../../../nucleo/parse/json.ts'
+import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
 import { porTexto, todosLosCampos } from '../listado.ts'
 
@@ -42,6 +43,19 @@ function actoDe(item: SpItem): ActoSectorial | null {
   }
 }
 
+const TIPOS_ODATA: ReadonlyArray<readonly [string, string]> = [
+  ['Proyecto Resolución', 'Proyecto Resolución'],
+  ['Proyecto Decreto', 'Proyecto Decreto'],
+  ['Proyecto Circular', 'Proyecto Circular'],
+  ['Boletines Jurídicos', 'Boletines Jurídicos'],
+  ['Resolución', 'Resolución'],
+  ['Decreto', 'Decreto'],
+  ['Circular', 'Circular'],
+  ['Acuerdo', 'Acuerdo'],
+  ['Concepto', 'Concepto'],
+  ['Ley', 'Ley'],
+]
+
 function filtroOData(anio?: string, tipo?: string): string {
   const clausulas: string[] = []
   if (anio) {
@@ -49,15 +63,7 @@ function filtroOData(anio?: string, tipo?: string): string {
     clausulas.push(`A_x00f1_o eq '${anio}'`)
   }
   if (tipo) {
-    const t = sinTildes(tipo).trim().toLowerCase()
-    const mapa: Record<string, string> = {
-      resolucion: 'Resolución',
-      decreto: 'Decreto',
-      circular: 'Circular',
-      acuerdo: 'Acuerdo',
-      concepto: 'Conceptos',
-    }
-    const valor = mapa[t]
+    const valor = TIPOS_ODATA.find(([nombre, real]) => tipoCompatible(tipo, nombre) || tipoCompatible(tipo, real))?.[1]
     if (valor) clausulas.push(`Tipo_x0020_de_x0020_Norma eq '${valor}'`)
   }
   return clausulas.join(' and ')
@@ -75,16 +81,17 @@ export default regulador({
     'Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social ' +
     '(resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).',
   limitaciones:
-    'Sin año consulta los 300 actos más recientes del repositorio; con año consulta hasta 300 actos de ese año ' +
-    '(OData no permite buscar texto libre dentro de descripciones en servidor). Algunos PDF son escaneados y se ' +
-    'entregan como imágenes; no publica estado de vigencia.',
+    'Sin año ni palabras consulta solo hasta el límite pedido de los actos más recientes; con palabras revisa hasta ' +
+    '300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica ' +
+    'el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
   advertencia:
-    'Sin año consulta solo los 300 actos más recientes de Normatividad_Nuevo de MinSalud; no afirma vigencia.',
+    'Sin palabras consulta solo hasta el límite pedido de los actos más recientes de Normatividad_Nuevo de MinSalud; no afirma vigencia.',
   canario: 'institucion="minsalud", anio="2024", palabras="salud"',
   async buscar(opts) {
     const filtro = filtroOData(opts.anio, opts.tipo)
+    const top = opts.texto?.trim() ? TOPE_ODATA : Math.min(Math.max((opts.limite ?? 10) * 5, 50), TOPE_ODATA)
     const params = new URLSearchParams({
-      $top: String(TOPE_ODATA),
+      $top: String(top),
       $select: 'Id,Title,Tipo_x0020_de_x0020_Norma,A_x00f1_o,Descripci_x00f3_n,Publicaci_x00f3_n,File/ServerRelativeUrl',
       $expand: 'File',
       $orderby: 'Id desc',
@@ -94,12 +101,7 @@ export default regulador({
     const r = await pedir(url, 30_000, 'application/json;odata=verbose')
     if (r.status !== 200) throw new Error(`El portal de MinSalud respondió ${r.status}.`)
 
-    let parsed: SpRespuesta
-    try {
-      parsed = JSON.parse(r.cuerpo) as SpRespuesta
-    } catch {
-      throw new CanarioError('la API de Normatividad_Nuevo de MinSalud no devolvió JSON válido')
-    }
+    const parsed = jsonDe<SpRespuesta>(r.cuerpo, 'la API de Normatividad_Nuevo de MinSalud')
     const raw = parsed.d?.results
     if (!Array.isArray(raw)) {
       throw new CanarioError('la API de Normatividad_Nuevo de MinSalud no trae el campo d.results')
@@ -109,7 +111,7 @@ export default regulador({
     if (raw.length > 0 && actos.length === 0) {
       throw new CanarioError('la API de Normatividad_Nuevo de MinSalud devolvió filas sin File.ServerRelativeUrl')
     }
-    const filtrados = porTexto(actos, opts.texto, todosLosCampos)
+    const filtrados = porTexto(filtrarPorTipo(actos, opts.tipo), opts.texto, todosLosCampos)
     const limite = opts.limite ?? 10
     return {
       items: filtrados.slice(0, limite),

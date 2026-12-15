@@ -3,7 +3,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const BASE = 'https://www.cne.gov.co'
 const PORTAL = `${BASE}/la-entidad/normatividad`
@@ -16,13 +16,13 @@ const PAGINAS: ReadonlyArray<Pedido> = [
 ]
 
 function paginasPara(tipo: string | undefined): ReadonlyArray<Pedido> {
-  if (!tipo) return PAGINAS.slice(0, 3)
+  if (!tipo) return PAGINAS
   const t = sinTildes(tipo).trim().toLowerCase()
   if (t.startsWith('acuerdo')) return [PAGINAS[0]!]
   if (t.startsWith('circular')) return [PAGINAS[1]!]
   if (t.startsWith('resolucion')) return [PAGINAS[2]!]
   if (t.startsWith('decreto')) return [PAGINAS[3]!]
-  return PAGINAS.slice(0, 3)
+  return PAGINAS
 }
 
 function extraerCne(p: Pagina): ActoSectorial[] {
@@ -74,7 +74,7 @@ export const cne = deListado({
   canario: 'institucion="cne", tipo="acuerdo", palabras="elecciones", limite=3',
   paginas: (o) => paginasPara(o.tipo),
   leer: extraerCne,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

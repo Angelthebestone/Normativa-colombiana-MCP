@@ -4,9 +4,9 @@ import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { exigirOrigen } from '../sectorial/adaptador.ts'
-import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/documentos/pdf.ts'
 import { inpec } from '../sectorial/tabla/penitenciario.ts'
 import { deSectorial } from './actos.ts'
+import { lecturaPdf } from './lectura_pdf.ts'
 import { refDe, type FuenteNorma, type Lectura } from './tipos.ts'
 
 async function resolverDescarga(urlPagina: string): Promise<{ readonly titulo: string; readonly pdfUrl: string }> {
@@ -29,15 +29,7 @@ async function resolverDescarga(urlPagina: string): Promise<{ readonly titulo: s
 async function leer(urlDocumento: string): Promise<Lectura> {
   const url = exigirOrigen(inpec, urlDocumento).toString()
   const { titulo, pdfUrl } = await resolverDescarga(url)
-  const leido = await textoDePdfSectorial(inpec, pdfUrl)
-  return {
-    titulo,
-    url,
-    urlPdf: pdfUrl,
-    ficha: [],
-    texto: 'escaneo' in leido ? '' : leido.texto,
-    ...('escaneo' in leido ? { sinTexto: avisoEscaneo(pdfUrl) } : { ilegibles: leido.ilegibles }),
-  }
+  return lecturaPdf(inpec, { titulo, url, urlPdf: pdfUrl })
 }
 
 export const INPEC: FuenteNorma = {

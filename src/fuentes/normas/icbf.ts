@@ -4,15 +4,19 @@ import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { exigirOrigen } from '../sectorial/adaptador.ts'
-import { avisoEscaneo, textoDePdfSectorial } from '../sectorial/documentos/pdf.ts'
 import { extraerTextoWord } from '../sectorial/documentos/word.ts'
 import icbf from '../sectorial/propios/icbf.ts'
 import { deSectorial } from './actos.ts'
+import { lecturaPdf } from './lectura_pdf.ts'
 import { refDe, type FuenteNorma, type Lectura } from './tipos.ts'
 
 async function leer(urlFicha: string): Promise<Lectura> {
   const url = exigirOrigen(icbf, urlFicha).toString()
-  if (/\.docx?$/i.test(url.split('?')[0] ?? '')) {
+  const ruta = (url.split('?')[0] ?? '').toLowerCase()
+  if (ruta.endsWith('.pdf')) {
+    return lecturaPdf(icbf, { titulo: `Acto del ${icbf.nombre}`, url })
+  }
+  if (/\.docx?$/.test(ruta)) {
     const w = await extraerTextoWord(icbf, url)
     return {
       titulo: `Acto del ${icbf.nombre}`,
@@ -40,15 +44,7 @@ async function leer(urlFicha: string): Promise<Lectura> {
   const docUrl = exigirOrigen(icbf, new URL(descarga, url).toString()).toString()
   const path = (docUrl.split('?')[0] ?? '').toLowerCase()
   if (path.endsWith('.pdf')) {
-    const p = await textoDePdfSectorial(icbf, docUrl)
-    return {
-      titulo,
-      url,
-      urlPdf: docUrl,
-      ficha: [],
-      texto: 'escaneo' in p ? '' : p.texto,
-      ...('escaneo' in p ? { sinTexto: avisoEscaneo(docUrl) } : { ilegibles: p.ilegibles }),
-    }
+    return lecturaPdf(icbf, { titulo, url, urlPdf: docUrl })
   }
   if (/\.docx?$/i.test(path)) {
     const w = await extraerTextoWord(icbf, docUrl)

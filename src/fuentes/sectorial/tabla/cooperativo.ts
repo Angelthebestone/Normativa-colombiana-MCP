@@ -3,7 +3,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const BASE = 'https://www.supersolidaria.gov.co'
 const PORTAL = `${BASE}/es/content/normativa`
@@ -77,7 +77,7 @@ export const supersolidaria = deListado({
   canario: 'institucion="supersolidaria", tipo="circular", limite=3',
   paginas: (o) => paginasPara(o.tipo),
   leer: extraerSupersolidaria,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

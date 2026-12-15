@@ -66,6 +66,9 @@ export const porAnioDesc = (xs: readonly ActoSectorial[]): ActoSectorial[] =>
 
 export const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
+export const filtrarPorTextoYAnio = (xs: readonly ActoSectorial[], o: OpcionesSectorial): ActoSectorial[] =>
+  porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio)
+
 export function fusionar(items: readonly ActoSectorial[]): { items: ActoSectorial[]; fusionadas: number } {
   const unicos: ActoSectorial[] = []
   const vistos = new Map<string, string>()

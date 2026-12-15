@@ -1,5 +1,6 @@
 /** Adaptador de normatividad y conceptos jurídicos de la Auditoría General de la República (Liferay). */
 import { pedir } from '../../../nucleo/http/index.ts'
+import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
@@ -8,7 +9,6 @@ import { porAnio } from '../listado.ts'
 
 const BASE = 'https://www.auditoria.gov.co'
 const PORTAL = `${BASE}/web/guest/auditoria/normatividad/resoluciones`
-const BUSCADOR = `${BASE}/web/guest/auditoria/normatividad/resoluciones`
 const PORTLET = 'com_liferay_document_library_web_portlet_DLPortlet_INSTANCE_Jjx7nXQXAbGp'
 const REPO = '20123'
 const CARPETA_RESOLUCIONES = '119348'
@@ -81,37 +81,40 @@ export default regulador({
   limitaciones:
     'Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 ' +
     'que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). ' +
-    'Sin palabras lista los conceptos recientes de 2026; con palabras usa el buscador de Document Library sobre ' +
-    'resoluciones (la primera página de resultados). No publica estado de vigencia.',
+    'Sin palabras y sin tipo lista los conceptos recientes de 2026; sin palabras y con tipo consulta el buscador de ' +
+    'Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre ' +
+    'resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.',
   advertencia:
     'Cubre resoluciones y conceptos en PDF de la Auditoría General de la República; no afirma vigencia.',
   canario: 'institucion="auditoria", palabras="fiscal", limite=3',
   async buscar(opts) {
     const texto = opts.texto?.trim()
     const soloConceptos = opts.tipo ? sinTildes(opts.tipo).toLowerCase().startsWith('concepto') : false
+    const buscarResoluciones = (Boolean(texto) && !soloConceptos) || (!texto && Boolean(opts.tipo) && !soloConceptos)
     let url: string
-    if (texto && !soloConceptos) {
+    if (buscarResoluciones) {
       const p = new URLSearchParams({
         p_p_id: PORTLET,
         p_p_lifecycle: '0',
         [`_${PORTLET}_mvcRenderCommandName`]: '/document_library/search',
-        [`_${PORTLET}_keywords`]: texto,
+        [`_${PORTLET}_keywords`]: texto ?? '',
         [`_${PORTLET}_repositoryId`]: REPO,
         [`_${PORTLET}_searchFolderId`]: CARPETA_RESOLUCIONES,
       })
-      url = `${BUSCADOR}?${p}`
+      url = `${PORTAL}?${p}`
     } else {
       url = `${BASE}/web/guest/auditoria/normatividad/conceptos-juridicos/-/document_library/h6j3F7UA67se/view/${CARPETA_CONCEPTOS_2026}`
     }
     const r = await pedir(url, 30_000)
     if (r.status !== 200) throw new Error(`El portal de Auditoría General respondió ${r.status}.`)
 
-    let items = extraerFilas(r.cuerpo, url, soloConceptos || !texto)
+    const esConceptos = soloConceptos || (!texto && !opts.tipo)
+    let items = extraerFilas(r.cuerpo, url, esConceptos)
     if (texto && soloConceptos) {
       const aguja = sinTildes(texto).toLowerCase()
       items = items.filter((a) => sinTildes(`${a.tipo} ${a.numero} ${a.anio} ${a.epigrafe}`).toLowerCase().includes(aguja))
     }
-    const filtrados = porAnio(items, opts.anio)
+    const filtrados = porAnio(filtrarPorTipo(items, opts.tipo), opts.anio)
     const limite = opts.limite ?? 10
     return {
       items: filtrados.slice(0, limite),

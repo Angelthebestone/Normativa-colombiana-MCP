@@ -1,65 +1,17 @@
 import { decodificarEntidades } from '../../../nucleo/parse/texto.ts'
-import { inflateRaw } from 'node:zlib'
 import { pedirBytes } from '../../../nucleo/http/index.ts'
 import { exigirOrigen, type Origen } from '../adaptador.ts'
+import { entradasZip, esZip, leerEntradaZip } from './zip.ts'
 
 type TextoWord = { texto: string; url: string } | { sinTexto: true; url: string }
 
-const esZip = (b: Uint8Array): boolean =>
-  b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04
 const esOle2 = (b: Uint8Array): boolean =>
   b.length >= 4 && b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0
 
-const leerAscii = (bytes: Uint8Array, desde: number, largo: number): string =>
-  new TextDecoder('latin1').decode(bytes.subarray(desde, desde + largo))
-
-function finZip(v: DataView, largo: number): { offCentral: number; tamCentral: number } {
-  const tope = Math.max(0, largo - 65557)
-  for (let i = largo - 22; i >= tope; i--) {
-    if (v.getUint32(i, true) === 0x06054b50) {
-      return { offCentral: v.getUint32(i + 16, true), tamCentral: v.getUint32(i + 12, true) }
-    }
-  }
-  throw new Error('el archivo no es un ZIP válido (sin fin de directorio central)')
-}
-
-function entradaDocumento(bytes: Uint8Array): { datos: Uint8Array; metodo: number } {
-  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const { offCentral, tamCentral } = finZip(v, bytes.length)
-  const limite = offCentral + tamCentral
-  let p = offCentral
-  while (p + 46 <= limite) {
-    if (v.getUint32(p, true) !== 0x02014b50) break // no es una entrada del directorio central
-    const nlen = v.getUint16(p + 28, true)
-    const elen = v.getUint16(p + 30, true)
-    const clen = v.getUint16(p + 32, true)
-    if (leerAscii(bytes, p + 46, nlen) === 'word/document.xml') {
-      const metodo = v.getUint16(p + 10, true)
-      if (metodo !== 0 && metodo !== 8) throw new Error(`método de compresión ${metodo} no soportado`)
-      const comprimido = v.getUint32(p + 20, true)
-      const offLocal = v.getUint32(p + 42, true)
-      // Manda el tamaño del directorio central: con data descriptors (bit 3) la cabecera local los pone en cero.
-      if (offLocal + 30 > bytes.length || v.getUint32(offLocal, true) !== 0x04034b50) {
-        throw new Error('cabecera local de la entrada inválida')
-      }
-      const desde = offLocal + 30 + v.getUint16(offLocal + 26, true) + v.getUint16(offLocal + 28, true)
-      if (desde + comprimido > bytes.length) throw new Error('entrada truncada')
-      return { datos: bytes.subarray(desde, desde + comprimido), metodo }
-    }
-    p += 46 + nlen + elen + clen
-  }
-  throw new Error('el ZIP no contiene word/document.xml')
-}
-
-const inflar = (datos: Uint8Array): Promise<Uint8Array> =>
-  new Promise((resolver, rechazar) =>
-    inflateRaw(datos, (error, resultado) => (error ? rechazar(error) : resolver(resultado))),
-  )
-
 async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
   try {
-    const { datos, metodo } = entradaDocumento(bytes)
-    return metodo === 0 ? datos : await inflar(datos)
+    const entrada = entradasZip(bytes).get('word/document.xml')
+    return entrada ? await leerEntradaZip(bytes, entrada) : null
   } catch {
     return null // ZIP roto o sin word/document.xml: no hay texto que extraer
   }

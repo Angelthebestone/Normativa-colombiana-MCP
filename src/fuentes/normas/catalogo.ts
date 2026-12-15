@@ -4,6 +4,22 @@ import { activa, NOMBRE_FUENTE } from '../../nucleo/respuesta/alcance.ts'
 import { adaptadores } from '../sectorial/adaptador.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
 
+const CLAVES_DE_NORMA: ReadonlySet<string> = new Set([
+  ...GENERALES.map((f) => f.clave),
+  ...RESPALDOS.map((f) => f.clave),
+  ...POR_INSTITUCION.keys(),
+  'gestor',
+  'sectorial',
+])
+
+const INVOCACION_FUERA_DE_NORMA: Readonly<Record<string, string>> = {
+  corte: '`jurisprudencia` con `corte="constitucional"`',
+  suprema: '`jurisprudencia` con `corte="suprema"`',
+  consejo: '`jurisprudencia` con `corte="consejo_estado"`',
+  sic_relatoria: '`jurisprudencia` con `corte="sic"`',
+  diario: '`buscar_diario_oficial`',
+}
+
 export function catalogoDeFuentes(): string {
   const lineas: string[] = [
     '# Catálogo de fuentes oficiales',
@@ -30,11 +46,9 @@ export function catalogoDeFuentes(): string {
   lineas.push(
     '',
     '## Jurisprudencia y Diario Oficial',
-    `- ${NOMBRE_FUENTE['corte']} (\`corte\`): \`jurisprudencia\` con \`corte="constitucional"\``,
-    `- ${NOMBRE_FUENTE['suprema']} (\`suprema\`): \`jurisprudencia\` con \`corte="suprema"\``,
-    `- ${NOMBRE_FUENTE['consejo']} (\`consejo\`): \`jurisprudencia\` con \`corte="consejo_estado"\``,
-    `- ${NOMBRE_FUENTE['sic_relatoria']} (\`sic_relatoria\`): \`jurisprudencia\` con \`corte="sic"\``,
-    `- ${NOMBRE_FUENTE['diario']} (\`diario\`): \`buscar_diario_oficial\``,
+    ...Object.entries(NOMBRE_FUENTE)
+      .filter(([clave]) => !CLAVES_DE_NORMA.has(clave))
+      .map(([clave, nombre]) => `- ${nombre} (\`${clave}\`): ${INVOCACION_FUERA_DE_NORMA[clave] ?? `\`${clave}\``}`),
     '',
     `## Cobertura por área jurídica (${COBERTURA.length} áreas)`,
   )
@@ -50,7 +64,7 @@ export function catalogoDeFuentes(): string {
 
   lineas.push('', '## Áreas sin fuente pública dedicada')
   if (sinFuente.length) lineas.push(...sinFuente)
-  else lineas.push('Ninguna: las 85 áreas tienen al menos una fuente pública asignada en el catálogo.')
+  else lineas.push(`Ninguna: las ${COBERTURA.length} áreas tienen al menos una fuente pública asignada en el catálogo.`)
 
   return lineas.join('\n')
 }

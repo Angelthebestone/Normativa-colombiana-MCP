@@ -141,11 +141,13 @@ export function codigoCitado(texto: string): { codigo: Codigo; indice: number } 
 }
 
 export const referencia = (c: Codigo): string =>
-  `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero} de ${c.anio}`
+  c.tipo === 'constitucion' ? c.nombre : `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero} de ${c.anio}`
 
 // `norma` es el título del Gestor; `referencia` es como se busca (Estatuto Tributario = Decreto Ley).
 export const equivalencia = (c: Codigo, norma: string): string =>
-  `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
+  c.tipo === 'constitucion'
+    ? `«${c.nombre}» es la norma de normas y se cita por su nombre; el servidor la lee por artículo en la Secretaría del Senado.`
+    : `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
 
 export const codigoDe = (tipo: string, numero: string, anio: string | undefined): Codigo | undefined =>
   CODIGOS.find(

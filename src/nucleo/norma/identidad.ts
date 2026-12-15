@@ -4,6 +4,25 @@ import { sinTildes } from '../parse/texto.ts'
 
 export const normalizarTipo = (t: string): string => sinTildes(t).toLowerCase().replace(/\s+/g, ' ').trim()
 
+const ACRONIMOS = new Set(['RAC', 'CONPES', 'IA', 'CREG', 'DIAN', 'CGP', 'CPACA'])
+const TIPOS_CON_TILDE: Readonly<Record<string, string>> = {
+  resolucion: 'Resolución',
+  constitucion: 'Constitución',
+  decision: 'Decisión',
+  instruccion: 'Instrucción',
+  notificacion: 'Notificación',
+  declaracion: 'Declaración',
+  citacion: 'Citación',
+}
+
+export const presentarTipo = (tipo: string): string => {
+  const t = tipo.trim()
+  if (!t) return ''
+  if (t === t.toUpperCase()) return ACRONIMOS.has(t) ? t : `${t.charAt(0).toUpperCase()}${t.slice(1).toLowerCase()}`
+  if (t === t.toLowerCase()) return TIPOS_CON_TILDE[t] ?? `${t.charAt(0).toUpperCase()}${t.slice(1)}`
+  return t
+}
+
 export const normalizarNumero = (n: string): string =>
   n
     .trim()

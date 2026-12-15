@@ -2,7 +2,7 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const BASE = 'https://www.derechodeautor.gov.co'
 const PORTAL = `${BASE}/es/normatividad-y-jurisprudencia`
@@ -11,20 +11,17 @@ const URL_CIRCULARES = `${BASE}/es/circulares-0`
 const URL_DIRECTIVAS = `${BASE}/es/normatividad-y-jurisprudencia/directivas/directivas`
 
 function paginasPara(tipo: string | undefined): ReadonlyArray<Pedido> {
-  if (!tipo) {
-    return [
-      { url: URL_RESOLUCIONES, tipo: 'Resolución' },
-      { url: URL_CIRCULARES, tipo: 'Circular' },
-    ]
-  }
+  const todas: ReadonlyArray<Pedido> = [
+    { url: URL_RESOLUCIONES, tipo: 'Resolución' },
+    { url: URL_CIRCULARES, tipo: 'Circular' },
+    { url: URL_DIRECTIVAS, tipo: 'Directiva' },
+  ]
+  if (!tipo) return todas
   const t = sinTildes(tipo).trim().toLowerCase()
   if (t.startsWith('circular')) return [{ url: URL_CIRCULARES, tipo: 'Circular' }]
   if (t.startsWith('directiva')) return [{ url: URL_DIRECTIVAS, tipo: 'Directiva' }]
   if (t.startsWith('resolucion')) return [{ url: URL_RESOLUCIONES, tipo: 'Resolución' }]
-  return [
-    { url: URL_RESOLUCIONES, tipo: 'Resolución' },
-    { url: URL_CIRCULARES, tipo: 'Circular' },
-  ]
+  return todas
 }
 
 function extraerDnda(p: Pagina): ActoSectorial[] {
@@ -81,7 +78,7 @@ export const dnda = deListado({
   canario: 'institucion="dnda", tipo="circular", limite=3',
   paginas: (o) => paginasPara(o.tipo),
   leer: extraerDnda,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

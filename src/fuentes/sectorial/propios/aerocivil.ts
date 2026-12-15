@@ -39,7 +39,7 @@ function extraerAerocivil(html: string): ActoSectorial[] {
   if (!$('form[action*="resultados"]').length) {
     throw new CanarioError('el buscador de normatividad de Aerocivil ya no trae el formulario resultados')
   }
-  const filas = $('table tr').filter((_, tr) => $(tr).find('td').length >= 5)
+  const filas = $('table tr').filter((_, tr) => $(tr).find('td').length >= 6)
   const items: ActoSectorial[] = []
   filas.each((_, tr) => {
     const celdas = $(tr).find('td')
@@ -54,7 +54,7 @@ function extraerAerocivil(html: string): ActoSectorial[] {
     const id = identidadDeTitulo(`${tipoCelda} ${ident}`) ?? identidadDeTitulo(ident)
     const fechaMatch = fechaTxt.match(/(\d{2})\/(\d{2})\/(\d{4})/)
     const fecha = fechaMatch ? `${fechaMatch[3]}-${fechaMatch[2]}-${fechaMatch[1]}` : ''
-    const anio = id?.anio ?? fecha.slice(0, 4) ?? ident.match(/\b((?:19|20)\d{2})\b/)?.[1] ?? ''
+    const anio = id?.anio || fecha.slice(0, 4) || ident.match(/\b((?:19|20)\d{2})\b/)?.[1] || ''
 
     items.push({
       tipo: tipoCelda || id?.tipo || 'Norma',
@@ -65,6 +65,9 @@ function extraerAerocivil(html: string): ActoSectorial[] {
       url: new URL(href, BASE).toString(),
     })
   })
+  if (filas.length > 0 && !items.length) {
+    throw new CanarioError('la tabla de resultados de Aerocivil trae filas pero ninguna con identificación y enlace descargable')
+  }
   return items
 }
 

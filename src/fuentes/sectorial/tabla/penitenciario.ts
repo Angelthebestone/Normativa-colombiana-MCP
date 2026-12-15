@@ -4,7 +4,7 @@ import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/ident
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const BASE = 'https://www.inpec.gov.co'
 const PORTAL = `${BASE}/web/guest/institucion/normativa/resoluciones`
@@ -103,7 +103,7 @@ export const inpec = deListado({
   canario: 'institucion="inpec", palabras="penitenciaria", limite=3',
   paginas: (o) => paginasPara(o.tipo),
   leer: extraerInpec,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

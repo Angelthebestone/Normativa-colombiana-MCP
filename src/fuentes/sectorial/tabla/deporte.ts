@@ -4,7 +4,7 @@ import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/ident
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial, OpcionesSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../listado.ts'
 
 const BASE = 'https://www.mindeporte.gov.co'
 const PREFIJO_RES =
@@ -16,7 +16,8 @@ function paginasMindeporte(o: OpcionesSectorial): ReadonlyArray<Pedido> {
   const anios = o.anio ? [o.anio] : ['2026', '2025']
   const t = o.tipo ? sinTildes(o.tipo).trim().toLowerCase() : ''
   if (t.startsWith('circular')) {
-    return anios.map((a) => ({ url: `${PREFIJO_CIRC}${a}`, tipo: 'Circular' }))
+    const aniosCirc = o.anio ? [o.anio] : [anios[0]!]
+    return aniosCirc.map((a) => ({ url: `${PREFIJO_CIRC}${a}`, tipo: 'Circular' }))
   }
   if (t.startsWith('resolucion')) {
     return anios.map((a) => ({ url: `${PREFIJO_RES}/${a}`, tipo: 'Resolución' }))
@@ -43,7 +44,9 @@ function textoDeTarjeta($a: ReturnType<Pagina['$']>): { titulo: string; epigrafe
 
 function extraerMindeporte(p: Pagina): ActoSectorial[] {
   const enlaces = p.$('a[href*="/files/"][href$=".pdf"], a[href*="/files/"][href*=".pdf?"]')
-  if (!enlaces.length && p.url.includes('/resoluciones/2026')) {
+  const paginaConocida =
+    p.url.endsWith('/resoluciones/2026') || p.url.endsWith('/resoluciones/2025') || p.url.endsWith('circulares-2026')
+  if (!enlaces.length && paginaConocida) {
     throw new CanarioError(`la página de MinDeporte (${p.url}) ya no contiene enlaces PDF en /files/`)
   }
   const vistos = new Set<string>()
@@ -64,7 +67,7 @@ function extraerMindeporte(p: Pagina): ActoSectorial[] {
     const tipoCrudo = m?.[1] ?? p.tipo ?? id?.tipo ?? 'Norma'
     const tipo = sinTildes(tipoCrudo).toLowerCase().startsWith('circular') ? 'Circular' : p.tipo || id?.tipo || 'Resolución'
     const numero = id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : '')
-    const anio = id?.anio ?? primerAnio(titulo) ?? primerAnio(epigrafe) ?? primerAnio(p.url)
+    const anio = id?.anio || primerAnio(titulo) || primerAnio(epigrafe) || primerAnio(p.url)
     items.push({
       tipo,
       numero,
@@ -96,7 +99,7 @@ export const mindeporte = deListado({
   canario: 'institucion="mindeporte", tipo="resolucion", anio="2026", palabras="deporte", limite=3',
   paginas: paginasMindeporte,
   leer: extraerMindeporte,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

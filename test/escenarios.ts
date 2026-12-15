@@ -196,4 +196,25 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'senado-busqueda-parlamentaria', herramienta: 'norma', argumentos: { institucion: 'senado', palabras: 'convivencia', limite: 3 } },
   { nombre: 'sic-actos-datos', herramienta: 'norma', argumentos: { institucion: 'sic_actos', tipo: 'resolución', anio: '2023', palabras: '3619 neogas', limite: 3 } },
   { nombre: 'sic-gaceta-2025', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta', anio: '2025', limite: 3 } },
+  { nombre: 'senado-busqueda-teletrabajo', herramienta: 'norma', argumentos: { institucion: 'senado', palabras: 'teletrabajo', limite: 3 } },
+  { nombre: 'minsalud-tipo-concepto', herramienta: 'norma', argumentos: { institucion: 'minsalud', tipo: 'concepto', limite: 2 } },
+  { nombre: 'minsalud-tipo-ley', herramienta: 'norma', argumentos: { institucion: 'minsalud', tipo: 'ley', limite: 2 } },
+  { nombre: 'auditoria-tipo-resolucion', herramienta: 'norma', argumentos: { institucion: 'auditoria', tipo: 'resolucion', limite: 2 } },
+  { nombre: 'sic-gaceta-palabras', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta', palabras: 'zzzqwerty', limite: 2 } },
+  {
+    nombre: 'sic-gaceta-leer',
+    herramienta: 'norma',
+    argumentos: {
+      ref: 'sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0',
+      limite_caracteres: 200,
+    },
+  },
+  {
+    nombre: 'sic-actos-leer',
+    herramienta: 'norma',
+    argumentos: {
+      ref: 'sectorial:sic_actos:https://buscadoractos.sic.gov.co/sic-actos/_doc/3W6IYIgB4EoKz5XZ6jHm',
+      limite_caracteres: 300,
+    },
+  },
 ]

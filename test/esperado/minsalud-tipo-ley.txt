@@ -1,0 +1,18 @@
+Lista de normas.
+Fuente: Ministerio de Salud y Protección Social
+Ministerio de Salud y Protección Social: Sin año se consultaron los 2 actos más recientes.
+Cobertura de Ministerio de Salud y Protección Social: Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).
+Limitaciones de Ministerio de Salud y Protección Social: Sin año ni palabras consulta solo hasta el límite pedido de los actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
+
+- Ley 2562 de 2025 — Ministerio de Salud y Protección Social
+  Ley 2562 de 2025 — Por medio de la cual se aprueba el «Protocolo facultativo de la Convención sobre los derechos de las personas con discapacidad», adoptado en Nueva York, el 13 de diciembre de 2006
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Ley%202562%20de%202025.pdf
+  https://www.minsalud.gov.co/Normatividad_Nuevo/Ley%202562%20de%202025.pdf
+- Ley 2536 de 2025 — Ministerio de Salud y Protección Social
+  Ley 2536 de 2025 — Por medio de la cual se crean medidas de política pública para la lucha contra el hambre y la inseguridad alimentaria y se dictan otras disposiciones
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Ley%202536%20de%202025.pdf
+  https://www.minsalud.gov.co/Normatividad_Nuevo/Ley%202536%20de%202025.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -41,19 +41,20 @@ const FIJAS: ReadonlyArray<{ archivo: string; tipo: string; numero: string; anio
   },
 ]
 
-function hallazgoDe(archivo: string, titulo: string, tipoDef = 'Ley'): Hallazgo {
+function hallazgoDe(archivo: string, titulo: string, tipoDef = 'Ley', descripcion?: string): Hallazgo {
   const limpio = colapsarEspacios(titulo)
   const id = identidadDeTitulo(limpio)
   const m = /\b(ley|decreto|codigo|estatuto|constitucion|acto legislativo)\s*(?:no\.?\s*)?(\d+)\s+de\s+(\d{4})/i.exec(
     sinTildes(limpio),
   )
-  const anio = id?.anio ?? m?.[3] ?? primerAnio(archivo) ?? primerAnio(limpio)
+  const anio = id?.anio || m?.[3] || primerAnio(archivo) || primerAnio(limpio)
   const numero = id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : '')
   const tipo = id?.tipo ?? (m?.[1] ? m[1] : tipoDef)
+  const resumen = descripcion ? colapsarEspacios(descripcion).replace(/^[-–—\s]+/, '') : ''
   return {
     ref: { fuente: 'senado', archivo },
     titulo: limpio,
-    resumen: 'Secretaría del Senado (HTML sin cifrar)',
+    resumen: resumen || 'Secretaría del Senado (HTML sin cifrar)',
     url: `${BASE_SENADO}/${archivo}.html`,
     emisor: 'Secretaría del Senado',
     ...(numero && anio ? { identidad: { tipo: tipo.toLowerCase(), numero, anio } } : {}),
@@ -70,7 +71,11 @@ async function listarRama(url: string): Promise<Hallazgo[]> {
     const m = /^\.\.\/([a-z0-9_]+)\.html$/i.exec(href)
     if (!m) return
     const titulo = colapsarEspacios($(a).text())
-    if (titulo) salida.push(hallazgoDe(m[1]!, titulo))
+    if (!titulo) return
+    const descripcion = colapsarEspacios(
+      $(a).next('.arbol_doc').text() || $(a).parent().find('.arbol_doc').first().text(),
+    )
+    salida.push(hallazgoDe(m[1]!, titulo, 'Ley', descripcion))
   })
   return salida
 }
@@ -81,7 +86,7 @@ function ramasPara(c: ConsultaNorma): ReadonlyArray<string> {
   if (t.includes('estatuto')) return [`${ARBOL}/18204.html`, `${ARBOL}/7835.html`]
   if (t.includes('codigo')) return [`${ARBOL}/7835.html`]
   if (t.includes('ley')) return [`${ARBOL}/1183.html`, `${ARBOL}/7835.html`]
-  return INDICES.slice(0, 2).map((i) => i.url)
+  return INDICES.map((i) => i.url)
 }
 
 async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
@@ -105,7 +110,7 @@ async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   const aguja = sinTildes((c.palabras ?? '').trim()).toLowerCase()
   const coincidencias = unicos
     .filter((h) => esDeLaConsulta(h, c))
-    .filter((h) => !aguja || sinTildes(`${h.titulo} ${h.url}`).toLowerCase().includes(aguja))
+    .filter((h) => !aguja || sinTildes(`${h.titulo} ${h.resumen ?? ''} ${h.url}`).toLowerCase().includes(aguja))
 
   return {
     hallazgos: coincidencias.slice(0, limite),

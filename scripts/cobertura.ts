@@ -1,6 +1,8 @@
 /** Verifica que las 85 áreas jurídicas estén cubiertas por fuentes registradas o marcadas sin-fuente-publica con motivo. */
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from '../src/fuentes/normas/registro.ts'
+import { adaptadores } from '../src/fuentes/sectorial/adaptador.ts'
 import { COBERTURA } from '../src/nucleo/norma/cobertura.ts'
+import { INSTITUCIONES } from '../src/nucleo/norma/instituciones.ts'
 import { NOMBRE_FUENTE } from '../src/nucleo/respuesta/alcance.ts'
 
 const TOTAL_AREAS = 85
@@ -15,6 +17,13 @@ const registradas = new Set<string>([
 
 const errores: string[] = []
 const vistas = new Set<string>()
+const instituciones = new Set(INSTITUCIONES.map((i) => i.id))
+
+for (const clave of POR_INSTITUCION.keys()) {
+  if (!instituciones.has(clave)) {
+    errores.push(`la fuente "${clave}" está en POR_INSTITUCION pero no en INSTITUCIONES`)
+  }
+}
 
 if (COBERTURA.length !== TOTAL_AREAS) {
   errores.push(`se esperaban ${TOTAL_AREAS} áreas jurídicas y hay ${COBERTURA.length}`)
@@ -47,6 +56,14 @@ for (const entrada of COBERTURA) {
   for (const f of entrada.fuentes) {
     if (!registradas.has(f)) {
       errores.push(`"${entrada.area}": referencia la fuente no registrada "${f}"`)
+    }
+  }
+}
+
+for (const a of adaptadores()) {
+  for (const area of a.areas ?? []) {
+    if (!vistas.has(area)) {
+      errores.push(`el adaptador "${a.id}" declara un área que no está en el catálogo de cobertura: "${area}"`)
     }
   }
 }

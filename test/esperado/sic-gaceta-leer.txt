@@ -1,0 +1,38 @@
+Lectura de una norma.
+Gaceta de la Propiedad Industrial 1055 (.xlsx)
+Fuente: SIC Gaceta de la Propiedad Industrial (SIPI)
+URL: https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
+ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
+Hojas extraídas: 4
+Filas tabulares: 771
+
+|  | REPORTE DETALLADO DE SOLICITUDES
+ |  | Fecha y hora: 13 ene. 2025 03:00:34 a.m.
+ | GACETA | 1055
+ | FECHA DE PUBLICACIÓN | 13 enero 2025
+ | SECCIÓN | Marcas
+ | Expediente No. | Trámite | Fecha de presentación | Naturaleza del Signo | Denominación del Signo | Etiqueta | Clases | Reivindicación de Colores | Prioridad | Estado | Solicitante | Apoderado
+ | SD2025/0000152 | SD Solicitud de Signos Distintivos | 02 ene. 2025 | Nominativa | MI CIELA |  | 35 |  |  | Publicada | MI CIELA COMPANY SAS | SERGIO NICOLAS CUERVO CARMONA
+
+ | SD2024/0134097 | SD Solicitud de Signos Distintivos | 26 dic. 2024 | Mixta | ACG EQUIPOS |  | 7,37 | HEX: #FFFFFF HEX: #FF4C02 HEX: #0437FA HEX: #151617 |  | Publicada | ACG EQUIPOS S.A.S | Paula Andrea Álvarez Cepeda
+ | SD2024/0116469 | SD Solicitud de Signos Distintivos | 08 ene. 2025 | Mixta | RAPIFISH |  | 29,43 | R18 G109 B127 R141 G181 B209 R53 G92 B131 R255 G255 B255 |  | Publicada | carlos william olaya angulo | carlos william olaya angulo
+
+ | SD2025/0000882 | SD Solicitud de Signos Distintivos | 08 ene. 2025 | Mixta | Gob247 |  | 9 | #2933F2 #262626 |  | Publicada | Qubilo SAS | Aura Maria Benavides Avila
+ | SD2024/0133879 | SD Solicitud de Signos Distintivos | 26 dic. 2024 | Nominativa | CORRTREAT |  | 1 |  |  | Publicada | Clariant AG | JUAN CARLOS CUESTA QUINTERO
+ | SD2024/0133802 | SD Solicitud de Signos Distintivos | 26 dic. 2024 | Mixta | MCBLOOM SPA |  | 3,35 |  |  | Publicada | marlly carreño huertas | marlly carreño huertas
+
+ | SD20…
+
+Párrafo 1 a Párrafo 1 (1 de 327 bloques)
+
+|  | REPORTE DETALLADO DE SOLICITUDES
+ |  | Fecha y hora: 13 ene. 2025 03:00:34 a.m.
+ | GACETA | 1055
+ | FECHA DE PUBLICACIÓN | 13 enero 2025
+ | SECCIÓN | Marcas
+ | Expediente No. | Trámite | Fecha de presentación | Naturaleza del Signo | Denominación del Signo | Etiqueta | Clases | Reivindicación de Colores | Prioridad | Estado | Solicitante | Apoderado
+ | SD2025/0000152 | SD Solicitud de Signos Distintivos | 02 ene. 2025 | Nominativa | MI CIELA |  | 35 |  |  | Publicada | MI CIELA COMPANY SAS | SERGIO NICOLAS CUERVO CARMONA
+
+Trozo siguiente: norma con ref="sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0", desde=1.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

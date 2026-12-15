@@ -60,10 +60,23 @@ export const PATRON_INSTITUCION = INSTITUCIONES.flatMap((i) => i.alias)
   .sort((a, b) => b.length - a.length)
   .join('|')
 
-export const institucionDe = (nombre: string): Institucion | undefined =>
-  INSTITUCIONES.find((i) => i.id === normalizarNombre(nombre) || i.alias.includes(normalizarNombre(nombre)))
+export const institucionDe = (nombre: string): Institucion | undefined => {
+  const buscado = normalizarNombre(nombre)
+  return INSTITUCIONES.find((i) => i.id === buscado || i.alias.includes(buscado))
+}
+
+const RE_ALIAS = new Map<string, RegExp>()
+
+const regexAlias = (alias: string): RegExp => {
+  let re = RE_ALIAS.get(alias)
+  if (!re) {
+    re = new RegExp(String.raw`\b${alias}\b`)
+    RE_ALIAS.set(alias, re)
+  }
+  return re
+}
 
 export const nombraInstitucion = (texto: string, i: Institucion): boolean => {
   const heno = normalizarNombre(texto)
-  return i.alias.some((a) => new RegExp(String.raw`\b${a}\b`).test(heno))
+  return i.alias.some((a) => regexAlias(a).test(heno))
 }

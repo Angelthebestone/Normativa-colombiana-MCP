@@ -209,7 +209,7 @@ Con `normas` o `providencias` no se combinan los parámetros sueltos ni las list
 
 Si no necesitas ciertas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, campo **Fuentes**). Las herramientas exclusivas de una fuente apagada no se publican y las compartidas la omiten avisándolo.
 
-Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `sic_actos`, `sic_gaceta`, `sectorial`. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
+Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `sic_actos`, `sic_gaceta`, `sectorial`. En lista positiva, `sectorial` activa el conjunto de reguladores sectoriales, incluidas las claves nuevas; en lista negativa, `-sectorial` apaga ese mismo conjunto. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
 
 ---
 
@@ -319,7 +319,7 @@ Estructura del repositorio:
 | `src/fuentes/diario_oficial/` | Adaptador del Diario Oficial (Imprenta Nacional) |
 | `src/fuentes/senado/` | Actos publicados por el Senado |
 | `src/fuentes/jurisprudencia/` | `corte/` (Corte Constitucional), `suprema/` (Corte Suprema), `consejoestado/` (SAMAI) y `sic/` (relatoría jurisdiccional de la SIC) |
-| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF y Word); `propios/` (los trece adaptadores de entidad) y las definiciones de `tabla/` |
+| `src/fuentes/sectorial/` | `adaptador.ts` y `registro.ts` del registro sectorial; `listado.ts` y `normograma.ts` (motores); `deduplicar.ts`; `actos_personal.ts`; `documentos/` (PDF, Word y ZIP); `propios/` (adaptadores de entidad) y las definiciones de `tabla/` |
 | `src/nucleo/http/` | Transporte HTTP/HTTPS (`keepAlive`, Brotli, `PLAZO_CONEXION_MS`), ritmo, reintentos, disyuntor, autoridades AIA |
 | `src/nucleo/cache/` | Caché en memoria, disco por defecto, TTL por norma, copias HTTP y `veredictos.ts` (`sin-conexion.json`) |
 | `src/nucleo/citas/` | Parser de citas, menciones y radicados de 23 dígitos |
@@ -328,7 +328,7 @@ Estructura del repositorio:
 | `src/nucleo/parse/` | Segmentación de artículos y secciones, limpieza HTML, historial, vigencia, detección de PDF escaneado, `normalizar.ts`, `stopwords.ts` y `CanarioError` |
 | `src/nucleo/respuesta/` | Lo que se le contesta al agente: `alcance.ts` (fuentes apagadas), `vacio.ts` (cero resultados), `portal_roto.ts` y `contenido.ts` (texto + imágenes de un escaneo) |
 | `src/nucleo/fecha.ts` | Fecha de Bogotá; se queda suelto porque lo usan fuentes, herramientas y núcleo |
-| `scripts/` | `construir.ts`, `contexto.ts`, `cobertura.ts`, `medir.ts`, `arquitectura.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-pdf.ts` |
+| `scripts/` | `construir.ts`, `contexto.ts`, `cobertura.ts`, `medir.ts`, `sondear.ts`, `arquitectura.ts`, `inalcanzables.ts`, `exportaciones-muertas.ts`, `duplicados.ts`, `diferencial-pdf.ts` |
 | `test/` | `red-portales.ts` (`npm run test:red`), `escenarios.ts`, `cliente.ts`, `comparacion.ts`, `forma.ts`, `esperado/` |
 
 Notas técnicas para quien modifique el código:

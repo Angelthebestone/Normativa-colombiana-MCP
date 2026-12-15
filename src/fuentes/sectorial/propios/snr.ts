@@ -20,12 +20,12 @@ const SECCIONES: ReadonlyArray<SeccionSnr> = [
 ]
 
 function seccionesPara(tipo: string | undefined): ReadonlyArray<SeccionSnr> {
-  if (!tipo) return SECCIONES.slice(0, 2)
+  if (!tipo) return SECCIONES
   const t = sinTildes(tipo).trim().toLowerCase()
   if (t.includes('instruccion')) return [SECCIONES[0]!]
   if (t.startsWith('circular')) return [SECCIONES[1]!]
   if (t.startsWith('decreto')) return [SECCIONES[2]!]
-  return SECCIONES.slice(0, 2)
+  return SECCIONES
 }
 
 function metadatosSnr(texto: string, tipoBase: string): { tipo: string; numero: string; anio: string } {

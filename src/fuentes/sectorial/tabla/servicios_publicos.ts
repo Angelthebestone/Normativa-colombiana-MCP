@@ -2,7 +2,7 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina } from '../listado.ts'
 
 const BASE = 'https://normograma.superservicios.gov.co/sij/'
 const PORTAL = 'https://normograma.superservicios.gov.co/'
@@ -60,7 +60,7 @@ export const superservicios = deListado({
   canario: 'institucion="superservicios", palabras="acueducto", limite=3',
   paginas: () => [{ url: LISTADO }],
   leer: extraerSuperservicios,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

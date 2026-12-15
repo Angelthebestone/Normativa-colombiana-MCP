@@ -63,7 +63,7 @@ export default regulador({
 
       const id = identidadDeTitulo(encabezado)
       const m = RE_RES_DIMAR.exec(encabezado)
-      const anio = id?.anio ?? primerAnio(encabezado) ?? primerAnio(desc)
+      const anio = id?.anio || primerAnio(encabezado) || primerAnio(desc)
       actos.push({
         tipo: 'Resolución',
         numero: id?.numero ?? (m?.[1] ? normalizarNumero(m[1]) : ''),

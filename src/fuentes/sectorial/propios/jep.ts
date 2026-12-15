@@ -3,6 +3,7 @@ import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
 import { porAnio, porTexto, todosLosCampos } from '../listado.ts'
@@ -64,14 +65,16 @@ export default regulador({
     'Consulta los acuerdos del Órgano de Gobierno de la JEP publicados en su biblioteca oficial SharePoint en PDF, ' +
     'trasladando la marca «Vigente / No vigente» declarada por el portal.',
   limitaciones:
-    'No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año consulta hasta ' +
-    'los 300 acuerdos más recientes y varios PDF son escaneados (se entregan como imágenes).',
+    'No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año ni palabras ' +
+    'consulta hasta el límite pedido de los acuerdos más recientes; con palabras revisa hasta los 300 más recientes y ' +
+    'varios PDF son escaneados (se entregan como imágenes).',
   advertencia:
-    'Cubre acuerdos del Órgano de Gobierno de la JEP (hasta 300 recientes sin año); traslada la marca del portal sin afirmar vigencia propia.',
+    'Cubre acuerdos del Órgano de Gobierno de la JEP (hasta el límite pedido sin año ni palabras; 300 con palabras); traslada la marca del portal sin afirmar vigencia propia.',
   canario: 'institucion="jep", anio="2024", palabras="territoriales", limite=3',
   async buscar(opts) {
+    const top = opts.texto?.trim() ? TOPE_ODATA : Math.min(Math.max((opts.limite ?? 10) * 5, 50), TOPE_ODATA)
     const params = new URLSearchParams({
-      $top: String(TOPE_ODATA),
+      $top: String(top),
       $select: 'Id,Title,Resumen,A_x00f1_o,No,Fecha_x0020_de_x0020_expedici_x00f3_n,Vigente,File/ServerRelativeUrl',
       $expand: 'File',
       $orderby: 'Id desc',
@@ -84,21 +87,15 @@ export default regulador({
     const r = await pedir(url, 30_000, 'application/json;odata=verbose')
     if (r.status !== 200) throw new Error(`El portal de la JEP respondió ${r.status}.`)
 
-    let parsed: SpRespuesta
-    try {
-      parsed = JSON.parse(r.cuerpo) as SpRespuesta
-    } catch {
-      throw new CanarioError('la API SharePoint de la JEP no devolvió JSON válido')
-    }
+    const parsed = jsonDe<SpRespuesta>(r.cuerpo, 'la API SharePoint de la JEP')
     const raw = parsed.d?.results
     if (!Array.isArray(raw)) {
       throw new CanarioError('la API SharePoint de la JEP no trae el campo d.results')
     }
-    if (raw.length > 0 && raw.every((x) => !x.File?.ServerRelativeUrl)) {
-      throw new CanarioError('la API SharePoint de la JEP devolvió filas sin File.ServerRelativeUrl')
-    }
-
     const actos = raw.map(actoDe).filter((a): a is ActoSectorial => a !== null)
+    if (raw.length > 0 && actos.length === 0) {
+      throw new CanarioError('la API SharePoint de la JEP devolvió filas sin File.ServerRelativeUrl en PDF')
+    }
     const filtrados = porAnio(porTexto(actos, opts.texto, todosLosCampos), opts.anio)
     const limite = opts.limite ?? 10
     return {

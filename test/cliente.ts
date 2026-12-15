@@ -5,7 +5,19 @@ import { fileURLToPath } from 'node:url'
 const SERVIDOR = fileURLToPath(new URL('../server/index.js', import.meta.url))
 
 type Bloque = { type?: string; text?: string; data?: string; mimeType?: string }
-type Respuesta = { result?: { content?: Bloque[]; isError?: boolean }; error?: unknown; id?: number }
+type HerramientaLista = { readonly name: string; readonly description?: string }
+type PromptLista = { readonly name: string; readonly description?: string }
+export type Respuesta = {
+  result?: {
+    content?: Bloque[]
+    isError?: boolean
+    instructions?: string
+    tools?: ReadonlyArray<HerramientaLista>
+    prompts?: ReadonlyArray<PromptLista>
+  }
+  error?: unknown
+  id?: number
+}
 
 /**
  * Una imagen de la respuesta se compara por lo que se puede afirmar de ella sin
@@ -22,11 +34,13 @@ export function serializarImagen(bloque: Bloque): string {
 /** Cliente JSON-RPC por stdio contra el bundle real: lo mismo que ve Claude Desktop. */
 export class Cliente {
   private readonly proc: ChildProcessWithoutNullStreams
+  private readonly esperaMs: number
   private buffer = ''
   private siguiente = 1
   private readonly pendientes = new Map<number, (r: Respuesta) => void>()
 
-  constructor(entorno: Record<string, string>) {
+  constructor(entorno: Record<string, string>, esperaMs = 180_000) {
+    this.esperaMs = esperaMs
     this.proc = spawn(process.execPath, [SERVIDOR], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...entorno } })
     this.proc.unref()
     this.proc.stderr.resume()
@@ -47,7 +61,7 @@ export class Cliente {
   peticion(method: string, params: unknown): Promise<Respuesta> {
     const id = this.siguiente++
     return new Promise((ok, fallo) => {
-      const reloj = setTimeout(() => fallo(new Error(`sin respuesta a ${method} tras 180 s`)), 180_000)
+      const reloj = setTimeout(() => fallo(new Error(`sin respuesta a ${method} tras ${this.esperaMs} ms`)), this.esperaMs)
       this.pendientes.set(id, (r) => {
         clearTimeout(reloj)
         ok(r)
@@ -56,8 +70,12 @@ export class Cliente {
     })
   }
 
-  async iniciar(): Promise<void> {
-    await this.peticion('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'pruebas', version: '1' } })
+  notificar(method: string, params?: unknown): void {
+    this.proc.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method, ...(params === undefined ? {} : { params }) })}\n`)
+  }
+
+  async iniciar(): Promise<Respuesta> {
+    return this.peticion('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'pruebas', version: '1' } })
   }
 
   /** El texto crudo de la respuesta, con la marca de error si la herramienta falló. */

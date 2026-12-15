@@ -1,4 +1,6 @@
 import { enCascada, type Cascada } from '../../fuentes/normas/cascada.ts'
+import { claveDeRef } from '../../fuentes/normas/registro.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { equivalencia, type Codigo } from '../../nucleo/norma/codigos.ts'
 import { refATexto, refDeTexto, type Hallazgo, type Ref } from '../../nucleo/norma/consulta.ts'
 import { recorrido } from './listado.ts'
@@ -33,7 +35,17 @@ function candidatas(r: Cascada, unicas: ReadonlyArray<Hallazgo>, limite: number)
 }
 
 export async function destinoDe(p: PedidoLectura): Promise<Destino> {
-  if (p.via.clase === 'ref') return { clase: 'ref', ref: refDeTexto(p.via.ref), avisos: p.avisos }
+  if (p.via.clase === 'ref') {
+    const ref = refDeTexto(p.via.ref)
+    const clave = claveDeRef(ref)
+    if (!activa(clave)) {
+      return {
+        clase: 'vacio',
+        texto: `${avisoApagada(clave)}\n\nNo se consultó la fuente de la ref ${p.via.ref}.`,
+      }
+    }
+    return { clase: 'ref', ref, avisos: p.avisos }
+  }
   const { consulta, codigo } = p.via
   if (codigo?.senado) return { clase: 'senado', codigo }
   const r = await enCascada(consulta, CANDIDATAS)

@@ -1,4 +1,5 @@
 import type { Ref } from '../../nucleo/norma/consulta.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial/adaptador.ts'
 import { ANH, ANLA, deSectorial, UPME } from './actos.ts'
@@ -32,16 +33,7 @@ const PROPIAS: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
   ['anla', ANLA],
 ])
 
-const delRegistro = (): Array<[string, FuenteNorma]> =>
-  // Un adaptador no puede pisar una fuente con lector propio: la precedencia es de la tabla, no del orden.
-  sectorial
-    .adaptadores()
-    .filter((a) => !PROPIAS.has(a.id))
-    .map((a): [string, FuenteNorma] => [a.id, deSectorial(a)])
-
-export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
-  ...PROPIAS,
-  ...delRegistro(),
+const CON_LECTOR_PROPIO: ReadonlyArray<readonly [string, FuenteNorma]> = [
   // La ficha del portal es la única que trae el Estado y el PDF: el lector genérico no los alcanza.
   ['minenergia', MINENERGIA],
   // El enlace de descarga redirige a /mincit_files: el lector genérico no sigue esa redirección.
@@ -62,6 +54,21 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
   ['sic_actos', SIC_ACTOS],
   // Ediciones Excel de la Gaceta de la Propiedad Industrial (SIPI).
   ['sic_gaceta', SIC_GACETA],
+]
+
+const IDS_CON_LECTOR_PROPIO: ReadonlySet<string> = new Set(CON_LECTOR_PROPIO.map(([id]) => id))
+
+const delRegistro = (): Array<[string, FuenteNorma]> =>
+  // Un adaptador no puede pisar una fuente con lector propio: la precedencia es de la tabla, no del orden.
+  sectorial
+    .adaptadores()
+    .filter((a) => !PROPIAS.has(a.id) && !IDS_CON_LECTOR_PROPIO.has(a.id))
+    .map((a): [string, FuenteNorma] => [a.id, deSectorial(a)])
+
+export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string, FuenteNorma>([
+  ...PROPIAS,
+  ...delRegistro(),
+  ...CON_LECTOR_PROPIO,
 ])
 
 function fuenteDeRef(ref: Ref): FuenteNorma {
@@ -89,8 +96,13 @@ function fuenteDeRef(ref: Ref): FuenteNorma {
   }
 }
 
+export function claveDeRef(ref: Ref): string {
+  return fuenteDeRef(ref).clave
+}
+
 export async function leerRef(ref: Ref): Promise<{ lectura: Lectura; fuente: FuenteNorma }> {
   const fuente = fuenteDeRef(ref)
+  if (!activa(fuente.clave)) throw new Error(avisoApagada(fuente.clave))
   if (!fuente.leer) throw new Error(`${fuente.nombre} no publica texto legible.`)
   return { lectura: await fuente.leer(ref), fuente }
 }

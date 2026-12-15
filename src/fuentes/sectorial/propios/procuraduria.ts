@@ -3,6 +3,7 @@ import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
 import { porAnio, porTexto, todosLosCampos } from '../listado.ts'
@@ -86,15 +87,16 @@ export default regulador({
     'Procuraduría General de la Nación vía SharePoint OData.',
   limitaciones:
     'El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la ' +
-    'biblioteca SharePoint (hasta 300 registros recientes por consulta) y los PDF suelen ser escaneados (se devuelven ' +
-    'como imágenes). No afirma estado de vigencia.',
+    'biblioteca SharePoint (hasta el límite pedido sin palabras; hasta 300 registros recientes con palabras) y los PDF ' +
+    'suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.',
   advertencia:
     'Cubre directivas, circulares y resoluciones del repositorio SharePoint de la PGN (PDF frecuentemente escaneados); no afirma vigencia.',
   canario: 'institucion="procuraduria", tipo="directiva", anio="2026", limite=3',
   async buscar(opts) {
     const filtro = filtroOData(opts.anio, opts.tipo)
+    const top = opts.texto?.trim() ? TOPE_ODATA : Math.min(Math.max((opts.limite ?? 10) * 5, 50), TOPE_ODATA)
     const params = new URLSearchParams({
-      $top: String(TOPE_ODATA),
+      $top: String(top),
       $select: 'Id,Created,File/Name,File/ServerRelativeUrl',
       $expand: 'File',
       $orderby: 'Id desc',
@@ -104,21 +106,15 @@ export default regulador({
     const r = await pedir(url, 30_000, 'application/json;odata=verbose')
     if (r.status !== 200) throw new Error(`El portal de la Procuraduría respondió ${r.status}.`)
 
-    let parsed: SpRespuesta
-    try {
-      parsed = JSON.parse(r.cuerpo) as SpRespuesta
-    } catch {
-      throw new CanarioError('la API SharePoint de la Procuraduría no devolvió JSON válido')
-    }
+    const parsed = jsonDe<SpRespuesta>(r.cuerpo, 'la API SharePoint de la Procuraduría')
     const raw = parsed.d?.results
     if (!Array.isArray(raw)) {
       throw new CanarioError('la API SharePoint de la Procuraduría no trae el campo d.results')
     }
-    if (raw.length > 0 && raw.every((x) => !x.File?.ServerRelativeUrl)) {
-      throw new CanarioError('la API SharePoint de la Procuraduría devolvió filas sin File.ServerRelativeUrl')
-    }
-
     const actos = raw.map(actoDe).filter((a): a is ActoSectorial => a !== null)
+    if (raw.length > 0 && actos.length === 0) {
+      throw new CanarioError('la API SharePoint de la Procuraduría devolvió filas sin PDF de directiva, circular o resolución')
+    }
     const filtrados = porAnio(porTexto(actos, opts.texto, todosLosCampos), opts.anio)
     const limite = opts.limite ?? 10
     return {

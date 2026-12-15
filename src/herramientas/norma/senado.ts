@@ -10,7 +10,12 @@ const NOTAS =
   'Las notas de vigencia, modificaciones y jurisprudencia del artículo están en el enlace (son de su editor y no se reproducen).'
 const TACHADOS = 'Lo que va entre ~~ ~~ está tachado en el portal (inexequible o derogado): no lo cites como vigente.'
 
+const esConstitucion = (c: Codigo): boolean => c.tipo === 'constitucion'
+
 async function vigencia(c: Codigo): Promise<string> {
+  if (esConstitucion(c)) {
+    return 'Estado de vigencia: no consta en SUIN-Juriscol (la Constitución Política no tiene ficha en ese índice).'
+  }
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
   const f = await suin.ficha(c.tipo, c.numero, c.anio)
   return f.ok
@@ -22,11 +27,13 @@ export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<str
   const archivo = codigo.senado
   if (!archivo) throw new Error(`El ${codigo.nombre} no se lee de la Secretaría del Senado.`)
   const indice = `${BASE_SENADO}/${archivo}.html`
-  const cabecera = `${referencia(codigo)} — ${codigo.nombre}\n${equivalencia(codigo, referencia(codigo))}`
+  const cabecera = esConstitucion(codigo)
+    ? referencia(codigo)
+    : `${referencia(codigo)} — ${codigo.nombre}\n${equivalencia(codigo, referencia(codigo))}`
   if (!activa('senado')) return `${cabecera}\n${avisoApagada('senado')} Consúltalo en la edición oficial.`
   if (!articulos.length) {
     return (
-      `${cabecera}\nEl ${codigo.nombre} se lee artículo por artículo: indica articulos, por ejemplo ` +
+      `${cabecera}\n«${codigo.nombre}» se lee artículo por artículo: indica articulos, por ejemplo ` +
       `articulos=["946"].\nURL: ${indice}`
     )
   }

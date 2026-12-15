@@ -84,9 +84,9 @@ export function parsearCita(original: string): Cita | null {
 
   // Con código y decreto equivalente, gana la referencia que aparece antes.
   const cod = codigoCitado(texto)
-  // La Constitución se cita por nombre como un código sin estar en CODIGOS; gana la que aparece antes.
+  // La Constitución también está en CODIGOS; cuando ambas coinciden gana la cita por su nombre.
   const con = texto.match(RE_CONSTITUCION)?.index
-  if (con !== undefined && con < (cod?.indice ?? Infinity) && con < (m?.index ?? Infinity)) {
+  if (con !== undefined && con <= (cod?.indice ?? Infinity) && con < (m?.index ?? Infinity)) {
     return { tipo: 'constitucion politica', numero: '1', anio: '1991', articulo: art }
   }
   if (cod && (!m || m.index === undefined || cod.indice < m.index)) {

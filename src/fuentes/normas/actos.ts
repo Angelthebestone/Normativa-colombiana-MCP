@@ -5,6 +5,7 @@ import {
   identidadDeTitulo,
   normalizarNumero,
   normalizarTipo,
+  presentarTipo,
 } from '../../nucleo/norma/identidad.ts'
 import { primerAnio } from '../../nucleo/fecha.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
@@ -45,7 +46,7 @@ function hallazgos(entidad: string, nombre: string, actos: ReadonlyArray<Acto>):
     .filter((a) => a.url)
     .map((a) => {
       const i = identidad(a)
-      const rotulo = a.titulo ?? [a.tipo, a.numero, a.anio ? `de ${a.anio}` : ''].filter(Boolean).join(' ')
+      const rotulo = a.titulo ?? [presentarTipo(a.tipo), a.numero, a.anio ? `de ${a.anio}` : ''].filter(Boolean).join(' ')
       return {
         ref: { fuente: 'sectorial', entidad, url: a.url },
         titulo: `${rotulo} — ${nombre}`,
@@ -225,7 +226,16 @@ export const deSectorial = (a: Adaptador): FuenteNorma => {
     ...(a.limitaciones ? { limitaciones: a.limitaciones } : {}),
     async buscar(c, limite) {
       const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, tipo: c.tipo, limite, pagina: 1 })
-      return { actos: r.items, ...(r.nota ? { nota: r.nota } : {}) }
+      const actos = filtrarPorTipo(r.items, c.tipo)
+      const recorte =
+        r.total !== undefined &&
+        r.total > r.items.length &&
+        actos.length === r.items.length &&
+        !r.nota?.includes('se muestran')
+          ? `Coinciden ${r.total}; se muestran ${r.items.length}. Sube limite para ver más.`
+          : undefined
+      const nota = [r.nota, recorte].filter(Boolean).join(' ') || undefined
+      return { actos, ...(nota ? { nota } : {}) }
     },
   })
   if (a.lectura.modo === 'enlace') return f

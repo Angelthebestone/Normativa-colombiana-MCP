@@ -5,10 +5,20 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
+import { porTexto, todosLosCampos } from '../listado.ts'
 
 const BASE = 'https://sipi.sic.gov.co/sipi'
 const PORTAL = `${BASE}/Extra/Default.aspx`
+const ORIGEN = new URL(PORTAL).origin
 const PREFIJO_XLSX = '\\\\WPFS01\\SwordDocs\\SharedFolder\\Journal\\'
+
+function urlDelPortal(destino: string, base: string): string {
+  const u = new URL(destino, base)
+  if (u.protocol !== 'https:' || u.origin !== ORIGEN) {
+    throw new Error(`SIPI redirigió fuera de su dominio permitido: ${u}.`)
+  }
+  return u.toString()
+}
 
 const DOMINIOS: ReadonlyArray<{ readonly codigo: string; readonly nombre: string; readonly re: RegExp }> = [
   { codigo: '2', nombre: 'Patentes / Trazados', re: /patente|modelo|trazado|invencion/ },
@@ -44,12 +54,12 @@ async function abrirBuscadorGaceta(): Promise<{ url: string; html: string; jar: 
   let r: Respuesta = await pedir(u, 25_000)
   unirCookies(jar, r.cookies)
   for (let i = 0; i < 4 && r.status >= 300 && r.status < 400; i++) {
-    u = new URL(r.cabeceras['location'] ?? PORTAL, u).toString()
+    u = urlDelPortal(r.cabeceras['location'] ?? PORTAL, u)
     r = await pedir(u, 25_000, 'text/html,*/*', cookieHdr(jar))
     unirCookies(jar, r.cookies)
   }
   const $def = cargar(r.cuerpo)
-  const formUrl = new URL($def('form').attr('action') ?? u, u).toString()
+  const formUrl = urlDelPortal($def('form').attr('action') || u, u)
   const f = camposDeFormulario($def)
   f.set('__EVENTTARGET', 'ctl00$MainContent$lnkRegistryActivitySearch')
   f.set('__EVENTARGUMENT', '')
@@ -62,7 +72,7 @@ async function abrirBuscadorGaceta(): Promise<{ url: string; html: string; jar: 
   )
   unirCookies(jar, pub.cookies)
   if (pub.status >= 300 && pub.status < 400) {
-    u = new URL(pub.cabeceras['location'] ?? u, formUrl).toString()
+    u = urlDelPortal(pub.cabeceras['location'] ?? u, formUrl)
     pub = await pedir(u, 25_000, 'text/html,*/*', cookieHdr(jar))
     unirCookies(jar, pub.cookies)
   }
@@ -89,6 +99,7 @@ function extraerGacetas(html: string, dominio: string): ActoSectorial[] {
     throw new CanarioError('SIPI (Gaceta de Propiedad Industrial) ya no devuelve #MainContent_h3NrResults')
   }
   const items: ActoSectorial[] = []
+  const declarados = Number(/(\d+)/.exec(contador)?.[1] ?? Number.NaN)
   $('#MainContent_gvDummies tr').each((_, tr) => {
     const celdas = $(tr).find('td')
     if (celdas.length < 3) return
@@ -108,6 +119,9 @@ function extraerGacetas(html: string, dominio: string): ActoSectorial[] {
       url: docUrl,
     })
   })
+  if (Number.isFinite(declarados) && declarados > 0 && !items.length) {
+    throw new CanarioError('la Gaceta SIPI anuncia resultados pero la tabla no trae filas con número y ruta Excel')
+  }
   return items
 }
 
@@ -124,14 +138,16 @@ export default regulador({
     'Consulta las ediciones publicadas de la Gaceta de la Propiedad Industrial en SIPI (Signos Distintivos, Patentes/' +
     'Trazados y Diseños Industriales) y lee sus cuadros Excel (.xlsx) mediante descarga oficial Save.ashx.',
   limitaciones:
-    'Sin año ni número de gaceta en palabras consulta las ediciones de 2026; cada descarga Excel cubre una edición completa ' +
-    'en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.',
+    'Sin año ni número de gaceta en palabras consulta las ediciones de 2026; con otras palabras filtra en local por ' +
+    'el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel ' +
+    'cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma ' +
+    'vigencia ni concesión definitiva.',
   advertencia: 'Ediciones de la Gaceta de Propiedad Industrial en SIPI (.xlsx); no afirma vigencia.',
   canario: 'institucion="sic_gaceta", anio="2025", limite=3',
   async buscar(opts) {
     const { url, html, jar } = await abrirBuscadorGaceta()
     const $pub = cargar(html)
-    const formUrl = new URL($pub('form').attr('action') ?? url, url).toString()
+    const formUrl = urlDelPortal($pub('form').attr('action') || url, url)
     const f = camposDeFormulario($pub)
     const dom = dominioPara(opts)
     f.set('__EVENTTARGET', 'ctl00$MainContent$lnkbtnJournalSearch')
@@ -158,7 +174,8 @@ export default regulador({
     )
     if (r.status !== 200) throw new Error(`SIPI respondió ${r.status} al buscar la Gaceta.`)
 
-    const items = extraerGacetas(r.cuerpo, dom.nombre)
+    const extraidas = extraerGacetas(r.cuerpo, dom.nombre)
+    const items = numTxt ? extraidas : porTexto(extraidas, opts.texto, todosLosCampos)
     const limite = opts.limite ?? 10
     return {
       items: items.slice(0, limite),

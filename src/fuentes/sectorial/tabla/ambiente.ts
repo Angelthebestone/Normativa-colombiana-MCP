@@ -7,7 +7,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, porAnio, porTexto, type Pagina, type Pedido } from '../listado.ts'
 
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
@@ -135,7 +135,7 @@ function extraerMinambiente(p: Pagina): ActoSectorial[] {
 
     const id = identidadDeTitulo(titulo || epigrafe)
     const m = RE_MADS.exec(titulo || epigrafe)
-    const anio = id?.anio ?? primerAnio(titulo) ?? primerAnio(epigrafe)
+    const anio = id?.anio || primerAnio(titulo) || primerAnio(epigrafe)
     items.push({
       tipo: p.tipo || id?.tipo || 'Norma',
       numero: id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : ''),
@@ -168,7 +168,7 @@ export const minambiente = deListado({
   canario: 'institucion="minambiente", tipo="decreto", anio="2026", limite=3',
   paginas: (o) => paginasMads(o.tipo),
   leer: extraerMinambiente,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })

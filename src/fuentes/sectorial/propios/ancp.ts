@@ -1,9 +1,8 @@
 /** Adaptador de la Relatoría de ANCP - Colombia Compra Eficiente (normativa y conceptos de contratación estatal). */
-import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
+import { sinTildes, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
+import { identidadDeTitulo, presentarTipo } from '../../../nucleo/norma/identidad.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial } from '../adaptador.ts'
 
@@ -20,12 +19,12 @@ type WpItem = {
 }
 
 function actoDe(item: WpItem, esConcepto: boolean): ActoSectorial {
-  const titulo = colapsarEspacios(cargar(item.title?.rendered ?? '').text())
+  const titulo = textoDeFragmento(item.title?.rendered ?? '')
   const link = item.link?.trim() ?? ''
   if (!titulo || !link) {
     throw new CanarioError('la API de Relatoría ANCP-CCE devolvió un elemento sin título ni enlace')
   }
-  const cuerpo = colapsarEspacios(cargar(item.content?.rendered ?? '').text())
+  const cuerpo = textoDeFragmento(item.content?.rendered ?? '')
   if (esConcepto) {
     const m = titulo.match(/^C-(\d+)\s+de\s+(\d{4})/i)
     return {
@@ -38,8 +37,9 @@ function actoDe(item: WpItem, esConcepto: boolean): ActoSectorial {
     }
   }
   const id = identidadDeTitulo(titulo)
+  const tipoTitulo = /^\s*([A-Za-zÁÉÍÓÚáéíóúÑñ]+)/.exec(titulo)?.[1] ?? ''
   return {
-    tipo: id?.tipo ?? (titulo.split(/\s+/)[0] || 'Norma'),
+    tipo: presentarTipo(tipoTitulo || id?.tipo || 'Norma'),
     numero: id?.numero ?? '',
     anio: id?.anio ?? item.date?.slice(0, 4) ?? '',
     fecha: item.date?.slice(0, 10) ?? '',
@@ -55,7 +55,7 @@ async function consultarEndpoint(
 ): Promise<{ items: ActoSectorial[]; total: number; url: string }> {
   const params = new URLSearchParams({
     per_page: String(Math.min(Math.max(perPage, 1), LIMITE_API)),
-    _fields: 'id,date,link,title,content',
+    _fields: 'date,link,title,content',
   })
   if (opts.texto?.trim()) params.set('search', opts.texto.trim())
   const url = `${API}/${endpoint}?${params}`
@@ -103,17 +103,22 @@ export default regulador({
   async buscar(opts) {
     const endpoints = endpointsPara(opts.tipo)
     const porBloque = opts.limite ?? 10
-    const resultados = []
+    const acumulados: ActoSectorial[] = []
+    const urls: string[] = []
+    let total = 0
     for (const ep of endpoints) {
-      resultados.push(await consultarEndpoint(ep, opts, porBloque))
+      const faltan = porBloque - acumulados.length
+      if (faltan <= 0) break
+      const r = await consultarEndpoint(ep, opts, opts.anio ? porBloque : faltan)
+      urls.push(r.url)
+      const delAnio = opts.anio ? r.items.filter((a) => a.anio === opts.anio) : r.items
+      acumulados.push(...delAnio)
+      total += opts.anio ? delAnio.length : r.total
     }
-    const items = resultados.flatMap((r) => r.items)
-    const filtrados = opts.anio ? items.filter((a) => a.anio === opts.anio) : items
-    const total = resultados.reduce((s, r) => s + r.total, 0)
     return {
-      items: filtrados.slice(0, porBloque),
+      items: acumulados.slice(0, porBloque),
       total,
-      url: resultados.map((r) => r.url).join(' , '),
+      url: urls.join(' , '),
     }
   },
 })

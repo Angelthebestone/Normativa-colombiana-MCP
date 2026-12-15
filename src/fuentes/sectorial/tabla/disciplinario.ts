@@ -4,7 +4,7 @@ import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto, todosLosCampos, type Pagina } from '../listado.ts'
+import { deListado, filtrarPorTextoYAnio, type Pagina } from '../listado.ts'
 
 const BASE = 'https://www.cndj.gov.co'
 const PORTAL = `${BASE}/web/comision-nacional-de-disciplina-judicial/normatividad`
@@ -78,7 +78,7 @@ export const cndj = deListado({
   canario: 'institucion="cndj", tipo="acuerdo", palabras="reglamento", limite=3',
   paginas: () => [{ url: PORTAL }],
   leer: extraerCndj,
-  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  filtrar: filtrarPorTextoYAnio,
   recorte: 'local',
   aviso: 'limite',
 })
