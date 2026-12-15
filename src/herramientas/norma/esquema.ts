@@ -6,26 +6,10 @@ import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 export const TITULO = 'Leer una norma o buscar normas'
 
 export const DESCRIPCION =
-  'Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado y normogramas de reguladores). Las sentencias van en jurisprudencia; el Diario Oficial, en buscar_diario_oficial.\n' +
-  '\n' +
-  'Modos (la primera línea de la respuesta dice si es una lectura o una lista):\n' +
-  '- LEE: tipo+numero (y anio) o ref, si hay UNA coincidencia. Con varias, las lista con su ref y no elige.\n' +
-  '- SOLO LISTA: palabras, tema, o tipo o institucion sin numero. tema es la clasificación oficial del Gestor y no identifica una norma; donde no hay, se busca como palabras y se dice.\n' +
-  '- Los códigos van por nombre en tipo ("código de comercio", "estatuto tributario"); el Código Civil se lee del Senado artículo por artículo.\n' +
-  '\n' +
-  'Dentro de una norma:\n' +
-  '- articulos: artículos enteros y en ese orden; un anexo, por su rótulo ("Anexo 1").\n' +
-  '- buscar: los artículos que contienen todas las palabras.\n' +
-  '- seccion: "considerandos", "historial" (reformas anotadas, solo Gestor; historial_desde = año) o "jurisprudencia" (providencias que SUIN-Juriscol registra sobre la norma).\n' +
-  '- desde y limite_caracteres: troceo; la respuesta trae escrita la llamada del trozo siguiente. En un PDF escaneado desde es la página y vuelven imágenes para que las lea el modelo, sin OCR.\n' +
-  '\n' +
-  'Varias a la vez:\n' +
-  '- normas: hasta 10, cada una con su identificación; un elemento que falla sale con su error y los demás se leen.\n' +
-  '- comparar:true con dos normas de UN artículo cada una: diferencia literal por párrafo y palabra; no dice cuál prima ni cuál rige.\n' +
-  '\n' +
-  'Qué devuelve: texto plano con enlace oficial y fecha de consulta; la lectura añade la cita oficial, el nivel en la pirámide normativa (derivado del tipo) y lo que la ficha no publica. Nunca afirma vigencia: traslada la que publica la fuente y dice cuando no consta. Los normogramas (DIAN, CREG, Supersalud…) traen notas de vigencia, concordancias y doctrina junto a cada artículo; un archivo que el Gestor enlaza como anexo sale como nota con la ref que lo lee.\n' +
-  '\n' +
-  'Ejemplos: {tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}, {tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}, {palabras:"teletrabajo"}, {tema:"teletrabajo"}, {ref:"gestor:14861", buscar:"carrera administrativa"}, {normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}.'
+  'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. ' +
+  'Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. ' +
+  'articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos. ' +
+  'Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
@@ -45,52 +29,37 @@ const IDENTIFICACION = {
   tipo: z
     .string()
     .optional()
-    .describe(
-      '"ley", "decreto", "resolución", "acuerdo", "circular", "concepto"… o el NOMBRE de un código: ' +
-        '"código de comercio", "código civil", "estatuto tributario"',
-    ),
+    .describe('Tipo ("ley", "decreto", "resolución"…) o nombre de código ("código civil", "código de comercio")'),
   numero: z.coerce
     .string()
     .regex(/^\d+(?:[-\s]\d+)?$/)
     .optional()
-    .describe('Número de la norma, como texto: "909", "101-072"'),
-  anio: z.coerce.string().regex(/^\d{4}$/).optional().describe('Año de cuatro dígitos'),
+    .describe('Número de la norma, ej. "909" o "101-072"'),
+  anio: z.coerce.string().regex(/^\d{4}$/).optional().describe('Año de 4 dígitos'),
   institucion: z
     .string()
     .optional()
-    .describe('Quién la expidió: "creg", "upme", "anh", "anla", "dian" o un regulador sectorial ("sic", "ica"…)'),
+    .describe('Clave del regulador ("creg", "dian", "sic"…; ver catalogo://fuentes)'),
   ref: z
     .string()
     .optional()
-    .describe(
-      'La ref que devolvió una lista o una nota, copiada tal cual: "gestor:14861", "creg:docs/<archivo>.htm", ' +
-        '"gestor_anexo:<id>:documentos/<archivo>.pdf" (un anexo que el Gestor enlaza en el texto)',
-    ),
+    .describe('Identificador de lista o nota ("gestor:14861", "gestor_anexo:…")'),
   articulos: z
     .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
     .optional()
-    .describe(
-      'Artículos enteros y en este orden: ["5", "6"]; un anexo con su rótulo: ["Anexo 1"]. Uno que no exista se dice ' +
-        'y los demás salen',
-    ),
-  buscar: z.string().optional().describe('Dentro de la norma: los artículos que contienen todas estas palabras'),
+    .describe('Artículos en orden (["5", "6"]) o anexo (["Anexo 1"]). Solo lectura'),
+  buscar: z.string().optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
   seccion: z
     .enum(['considerandos', 'historial', 'jurisprudencia'])
     .optional()
-    .describe(
-      '"considerandos" son los motivos; "historial", las reformas anotadas (solo normas del Gestor); ' +
-        '"jurisprudencia", las providencias que SUIN-Juriscol registra sobre la norma (solo numeración nacional)',
-    ),
+    .describe('"considerandos", "historial" (Gestor) o "jurisprudencia" (SUIN). Solo lectura'),
   historial_desde: z.coerce
     .number()
     .int()
     .min(1900)
     .max(2200)
     .optional()
-    .describe(
-      'Solo con seccion="historial": año desde el cual listar las reformas anotadas. Las notas sin año no se ' +
-        'pueden situar y se cuentan aparte. No es «desde», que avanza el troceo del texto',
-    ),
+    .describe('Solo con seccion="historial": año inicial de reformas anotadas'),
 } as const
 
 const ELEMENTO = estricto(IDENTIFICACION)
@@ -104,16 +73,11 @@ export const schema = estricto({
   palabras: z
     .string()
     .optional()
-    .describe('Busca en los portales por términos distintivos; evita frases largas. Solo lista'),
+    .describe('Texto en títulos/resúmenes (no articulado). Solo lista; no se combina con numero ni ref'),
   tema: z
     .string()
     .optional()
-    .describe(
-      'Lista normas y conceptos de Función Pública que el Gestor Normativo clasifica en un tema o subtema ' +
-        'oficial: "teletrabajo", "prima de servicios". Sin tildes ni mayúsculas. Solo lista; tipo y anio ' +
-        'filtran la lista. Con institucion="anla" usa las secciones temáticas de Eureka ("licencia ambiental", ' +
-        '"cambio climatico", "biodiversidad"…), que agrupan también jurisprudencia y cartillas',
-    ),
+    .describe('Tema oficial del Gestor (o sección de Eureka con institucion="anla"). Solo lista'),
   articulos: IDENTIFICACION.articulos,
   buscar: IDENTIFICACION.buscar,
   seccion: IDENTIFICACION.seccion,
@@ -123,43 +87,29 @@ export const schema = estricto({
     .int()
     .min(0)
     .optional()
-    .describe(
-      'Índice del bloque donde empezar: lo da la respuesta anterior (por defecto 0); en un PDF escaneado ' +
-        'es la PÁGINA, y la respuesta lo dice. Con institucion="anla" y tema, es el salto de página de ' +
-        'Eureka: usa el que da la respuesta',    ),
+    .describe('Bloque inicial en lectura (página en escaneo; salto en anla+tema). Defecto 0'),
   limite_caracteres: z.coerce
     .number()
     .int()
     .min(CARACTERES_MINIMOS)
     .max(CARACTERES_MAXIMOS)
     .optional()
-    .describe(
-      `Tope orientativo del texto devuelto, de ${CARACTERES_MINIMOS} a 40.000: un artículo nunca se corta ` +
-        '(por defecto 8000)',
-    ),
+    .describe(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES})`),
   limite: z.coerce
     .number()
     .int()
     .min(1)
     .max(50)
     .default(RESULTADOS)
-    .describe(`Resultados de una lista (por defecto ${RESULTADOS})`),
+    .describe(`Resultados de lista (1-50, defecto ${RESULTADOS})`),
   comparar: z
     .boolean()
     .optional()
-    .describe(
-      'Con normas de EXACTAMENTE dos elementos, cada uno con UN artículo en articulos: marca por párrafo y por ' +
-        'palabra lo que cambia entre los dos textos. Es una diferencia literal; no dice cuál norma prima ni cuál rige',
-    ),
+    .describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
   normas: z
     .array(ELEMENTO)
     .optional()
-    .describe(
-      `Varias normas en una llamada, hasta ${MAXIMO_POR_LOTE}; cada elemento lleva su propia identificación ` +
-        `(tipo+numero+anio, ref o el nombre de un código) con articulos, buscar o seccion. Un elemento que ` +
-        `falla sale con su error y los demás se leen igual. No se combina con los demás parámetros salvo ` +
-        `limite y limite_caracteres, que se aplican a cada elemento`,
-    ),
+    .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; no se combina salvo limite y limite_caracteres`),
 })
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).

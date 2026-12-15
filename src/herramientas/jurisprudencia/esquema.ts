@@ -10,24 +10,11 @@ import { CORTES } from './pedido.ts'
 export const TITULO = 'Leer una providencia o buscar jurisprudencia'
 
 export const DESCRIPCION =
-  'Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. Las normas se leen con norma; el Diario Oficial, con buscar_diario_oficial.\n' +
-  '\n' +
-  'Modos (la primera línea de la respuesta dice si es una lectura o una lista):\n' +
-  '- LEE, con identificación estructurada: Constitucional, tipo (C, T, SU, A)+numero+anio; Consejo de Estado, el id de sus listas o el radicado (devuelve las providencias de ese proceso); SIC, el id o el expediente; Suprema, la ruta de sus listas y la sala. Con varias coincidencias lista y no elige.\n' +
-  '- SOLO LISTA: palabras o tema. tema es el tesauro oficial en la SIC; donde no hay, busca las palabras y lo dice.\n' +
-  '- corte es obligatoria en la llamada simple; en un lote va en cada elemento. Una combinación que no aplica (palabras con identificación, buscar o seccion sin ella, un filtro ajeno a la corte) se rechaza con el ejemplo que funciona, no se ignora.\n' +
-  '\n' +
-  'Dentro de una providencia:\n' +
-  '- seccion: encabezado, antecedentes, consideraciones, decision, salvamentos, aclaraciones o notas; "citada_por" (solo Constitucional) lista quién la cita en vez de leerla.\n' +
-  '- buscar: los bloques con todas esas palabras. desde y limite_caracteres: troceo por bloques.\n' +
-  '\n' +
-  'En una lista: desde y hasta filtran por fecha (en la SIC, por año), pagina recorre resultados y sala es obligatoria en la Suprema. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara.\n' +
-  '\n' +
-  'Varias a la vez: providencias, hasta 10, cada una con su corte, su identificación y su seccion o buscar; un elemento que falla sale con su error y los demás se leen.\n' +
-  '\n' +
-  'Qué devuelve: texto plano con enlace oficial y fecha de consulta. Nunca afirma vigencia; los votos particulares no son doctrina de la Sala y la respuesta lo dice.\n' +
-  '\n' +
-  'Ejemplos: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"constitucional", palabras:"teletrabajo", desde:"2024-01-01", limite:5}, {corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"citada_por"}, {corte:"suprema", palabras:"despido sin justa causa", sala:"Laboral"}, {corte:"consejo_estado", radicado:"11001-03-28-000-2022-00132-00"}, {corte:"sic", tema:"garantía legal"}, {corte:"sic", expediente:"21-266213"}, {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.'
+  'Lista o lee providencias de Corte Constitucional, Suprema, Consejo de Estado y SIC; normas van en norma y Diario Oficial en buscar_diario_oficial. ' +
+  'corte es obligatoria (salvo en providencias). ' +
+  'Lee por tipo+numero+anio o ruta (Constitucional), ruta+sala (Suprema), id o radicado (Consejo), id o expediente (SIC); palabras o tema solo listan. ' +
+  'seccion, buscar y desde/limite_caracteres acotan lectura; seccion="citada_por" (Constitucional) lista citantes; providencias (hasta 10) lee en lote. ' +
+  'Devuelve texto con enlace y fecha sin afirmar vigencia. Más en guia://jurisprudencia.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
@@ -42,66 +29,44 @@ const CAMPOS = {
   tipo: z
     .string()
     .optional()
-    .describe(
-      'Tipo de providencia. Constitucional: C, T, SU o A (o tutela, constitucionalidad, unificacion, auto); ' +
-        'con numero y anio identifica y sin numero filtra la lista, donde admite varios: "C,T,SU". SIC: ' +
-        '"sentencia" o "auto". La Suprema y el Consejo no filtran por tipo.',
-    ),
+    .describe('Constitucional: C, T, SU, A (o "C,T,SU" sin numero). SIC: sentencia o auto'),
   numero: z
     .string()
     .optional()
-    .describe('Constitucional: solo el número de la sentencia ("337", "099"); con tipo y anio lee la C-337/11'),
+    .describe('Constitucional: número de la sentencia ("337", "099")'),
   anio: z.coerce
     .string()
     .regex(/^\d{4}$/)
     .optional()
-    .describe(
-      'Año de cuatro dígitos. Constitucional: parte de la identificación (tipo+numero+anio). Suprema: filtro ' +
-        'de la lista. En la SIC va en desde/hasta.',
-    ),
+    .describe('Año de 4 dígitos (identificación Constitucional; filtro Suprema)'),
   ruta: z
     .string()
     .optional()
-    .describe(
-      'Constitucional y Suprema: la ruta que devolvió una lista ("2011/C-337-11.htm"). En la Suprema exige sala',
-    ),
+    .describe('Constitucional y Suprema (exige sala): ruta de una lista'),
   sala: z
     .enum(SALAS)
     .optional()
-    .describe('Suprema: obligatoria, también para leer. La MISMA sala con la que apareció la providencia'),
+    .describe('Suprema: obligatoria para buscar y leer; misma sala de la lista'),
   radicado: z
     .string()
     .optional()
-    .describe(
-      'Consejo de Estado: radicado de 23 dígitos, con o sin guiones (11001-03-28-000-2022-00132-00). Devuelve ' +
-        'las providencias tituladas de ese proceso; no lee ni pagina',
-    ),
+    .describe('Consejo de Estado: radicado de 23 dígitos; lista providencias tituladas del proceso'),
   id: z
     .string()
     .optional()
-    .describe(
-      'Consejo de Estado (<radicado>:<64 hex>) o SIC (el de su lista, con o sin el prefijo "sic:"). Lee esa ' +
-        'providencia',
-    ),
+    .describe('Consejo de Estado o SIC: id de una lista para leer esa providencia'),
   expediente: z
     .string()
     .optional()
-    .describe('SIC: como lo publica la relatoría, "21-266213". Si hay UNA providencia la lee; con varias las lista'),
+    .describe('SIC: expediente ("21-266213"); lee si hay una o lista si hay varias'),
   seccion: z
     .enum(SECCIONES)
     .optional()
-    .describe(
-      'Parte de la providencia: "consideraciones" es la motivación de la MAYORÍA; "salvamentos" y ' +
-        '"aclaraciones" son votos particulares, que NO son doctrina de la Sala. "citada_por" (solo ' +
-        'Constitucional) lista quién la cita y no lee',
-    ),
+    .describe('Parte de la providencia (salvamentos/aclaraciones son votos particulares); "citada_por" solo Constitucional'),
   buscar: z
     .string()
     .optional()
-    .describe(
-      'Dentro de una providencia identificada: bloques que contienen TODAS estas palabras, sin importar tildes ' +
-        'ni mayúsculas. Mira la providencia entera e ignora seccion, diciéndolo',
-    ),
+    .describe('Solo en lectura: bloques con todas estas palabras (ignora seccion)'),
 } as const
 
 const ELEMENTO = estricto({ corte: z.enum(CORTES).describe('Corte de ESTA providencia'), ...CAMPOS })
@@ -110,10 +75,7 @@ export const schema = estricto({
   corte: z
     .enum(CORTES)
     .optional()
-    .describe(
-      '"constitucional", "suprema", "consejo_estado" o "sic". Obligatoria salvo con providencias, donde cada ' +
-        'elemento lleva la suya',
-    ),
+    .describe('Obligatoria salvo en providencias'),
   tipo: CAMPOS.tipo,
   numero: CAMPOS.numero,
   anio: CAMPOS.anio,
@@ -125,81 +87,54 @@ export const schema = estricto({
   palabras: z
     .string()
     .optional()
-    .describe(
-      'Texto libre para el buscador de la corte; solo lista y no se combina con la identificación. Entre ' +
-        'comillas pide frase exacta en la Suprema y el Consejo; la Constitucional y la SIC buscan por palabras',
-    ),
+    .describe('Texto libre. Solo lista; no se combina con identificación ni tema'),
   tema: z
     .string()
     .optional()
-    .describe(
-      'Lista por la clasificación oficial. En la SIC es su tesauro (categoría, descriptor y restrictor); en ' +
-        'las demás no hay tesauro y se busca como palabras, diciéndolo. No se combina con palabras',
-    ),
+    .describe('Tesauro en SIC; palabras en las demás. Solo lista; no se combina con palabras'),
   tipo_proceso: z
     .enum(CLAVES_PROCESO)
     .optional()
-    .describe(
-      'SIC: consumidor; competencia_desleal; propiedad_industrial; competencia_y_propiedad (las dos últimas en ' +
-        'un mismo proceso)',
-    ),
-  magistrado: z.string().optional().describe('Suprema: nombre del magistrado ponente'),
+    .describe('Solo SIC: tipo de proceso'),
+  magistrado: z.string().optional().describe('Solo Suprema: magistrado ponente'),
   exacto: z
     .boolean()
     .optional()
-    .describe(
-      'Suprema y Consejo: frase exacta (activado). Si no aparece, se amplía sola a OR y la respuesta lo avisa; ' +
-        'no lo pongas en false para eso.',
-    ),
+    .describe('Suprema y Consejo: frase exacta (activa por defecto)'),
   seccion: CAMPOS.seccion,
   buscar: CAMPOS.buscar,
   desde: z.coerce
     .string()
     .optional()
-    .describe(
-      'En una lista: fecha inicial AAAA-MM-DD (en la SIC, año AAAA). En una lectura: índice del bloque donde ' +
-        'empezar, un entero desde 0 (lo da la respuesta anterior)',
-    ),
+    .describe('Lista: fecha AAAA-MM-DD (año AAAA en SIC). Lectura: índice de bloque inicial'),
   hasta: z.coerce
     .string()
     .optional()
-    .describe('En una lista: fecha final AAAA-MM-DD, inclusiva (en la SIC, año AAAA). No se usa en una lectura'),
+    .describe('Solo lista: fecha final AAAA-MM-DD (año AAAA en SIC)'),
   pagina: z.coerce
     .number()
     .int()
     .min(1)
     .optional()
-    .describe(
-      'Página de resultados, desde 1. Constitucional: bloques de 100 (limite solo recorta el bloque y cada ' +
-        'salto puede perder el documento del índice 100). Consejo: páginas de ~10 de SAMAI. SIC: from/size. ' +
-        'Suprema: bloque de limite (máx. 10)',
-    ),
+    .describe('Solo lista: página desde 1 (Constitucional en bloques de 100)'),
   limite: z.coerce
     .number()
     .int()
     .min(1)
     .max(100)
     .optional()
-    .describe(
-      'Resultados de una lista. Máximo por corte: Constitucional 100, Suprema 10, Consejo 10, SIC 20. En una ' +
-        'lectura no se usa: usa limite_caracteres',
-    ),
+    .describe('Solo lista: máximo por corte (Constitucional 100, Suprema 10, Consejo 10, SIC 20)'),
   limite_caracteres: z.coerce
     .number()
     .int()
     .min(200)
     .max(40_000)
     .optional()
-    .describe('Tope del texto de una lectura, de 200 a 40.000: un bloque entra entero aunque lo pase (por defecto 8000)'),
+    .describe('Solo lectura: tope orientativo de texto (200-40.000, defecto 8000)'),
   providencias: z
     .array(ELEMENTO)
     .optional()
-    .describe(
-      `Varias providencias en una llamada, hasta ${MAXIMO_POR_LOTE}; cada elemento lleva su corte y su ` +
-        `identificación, con seccion o buscar. Un elemento que falla sale con su error y los demás se leen ` +
-        `igual. No se combina con los demás parámetros salvo limite y limite_caracteres, que se aplican a cada ` +
-        `elemento`,
-    ),
+    .describe(`Hasta ${MAXIMO_POR_LOTE} providencias con corte e identificación; sin parámetros sueltos salvo limite y limite_caracteres`),
 })
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).

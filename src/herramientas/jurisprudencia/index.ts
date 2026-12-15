@@ -11,6 +11,7 @@ import { escribirListaSic } from './sic.ts'
 import { escribirListaSuprema } from './suprema.ts'
 
 export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
+export { GUIA } from './guia.ts'
 
 // La primera línea lo dice porque un listado de candidatas se lee como la providencia si nada lo advierte.
 const MODO = {

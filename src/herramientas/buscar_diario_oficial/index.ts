@@ -6,29 +6,24 @@ import { fechaBogota } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 
+export { GUIA } from './guia.ts'
+
 export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
 export const DESCRIPCION =
-  'Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, antes de que el Gestor Normativo lo catalogue.\n' +
-  '\n' +
-  'Filtros: diario (un número), desde y hasta (fecha de publicación), o tipo+numero de una norma, que encuentra el diario que la publicó (tipo="ley", numero="2466" devuelve el 53.160). tipo sin numero, o numero sin tipo, se rechaza: el portal no los filtra.\n' +
-  '\n' +
-  'Volumen: sin filtros trae los últimos 100 diarios; el portal los sirve de 10 en 10 y limite (por defecto 20, máximo 50) recorta los más recientes. La respuesta dice cuántos coinciden y cuántos faltan.\n' +
-  '\n' +
-  'Qué devuelve: una lista numerada de texto plano, con la fecha de consulta. NO dice qué normas contiene cada diario ni trae su texto, y el PDF del diario no tiene enlace estable. Un vacío no prueba que la norma no exista. Para el texto de una norma usa norma con tipo, numero y anio; para buscarla por materia, norma con palabras.'
+  'Lista Diarios Oficiales publicados por la Imprenta Nacional (número, tipo de edición y fecha). ' +
+  'Filtra por diario, desde/hasta o tipo+numero de norma (exige ambos; sin filtros trae los últimos 100, limite hasta 50). ' +
+  'Devuelve lista en texto plano con fecha sin articulado ni enlace estable al PDF; para texto de normas usa norma y para sentencias jurisprudencia. Más en guia://buscar_diario_oficial.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 export const schema = estricto({
-  tipo: z
-    .string()
-    .optional()
-    .describe('Tipo de la norma que se busca: "ley", "decreto", "resolución"…; filtra junto con numero'),
-  numero: z.string().optional().describe('Número de la norma, sin el año (ej. "2466"); exige tipo'),
-  diario: z.string().optional().describe('Número del diario, ej. "53.640"; identifica uno solo'),
-  desde: z.string().optional().describe('Fecha de publicación inicial, "2026-09-01" o "01/09/2026"'),
-  hasta: z.string().optional().describe('Fecha de publicación final, "2026-09-30" o "30/09/2026"'),
-  limite: limiteDeResultados(MAXIMO, 20, `Cuántos diarios mostrar (hasta ${MAXIMO}); el portal los sirve de 10 en 10`),
+  tipo: z.string().optional().describe('Tipo de norma ("ley", "decreto"…); exige numero'),
+  numero: z.string().optional().describe('Número de norma sin año ("2466"); exige tipo'),
+  diario: z.string().optional().describe('Número del diario ("53.640")'),
+  desde: z.string().optional().describe('Fecha inicial ("2026-09-01" o "01/09/2026")'),
+  hasta: z.string().optional().describe('Fecha final ("2026-09-30" o "30/09/2026")'),
+  limite: limiteDeResultados(MAXIMO, 20, `Resultados a mostrar (hasta ${MAXIMO}, defecto 20)`),
 })
 
 type Params = z.infer<typeof schema>

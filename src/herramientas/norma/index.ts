@@ -9,6 +9,7 @@ import type { Pedido, Respuesta } from './pedido.ts'
 import { escribirTema } from './tematica.ts'
 
 export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
+export { GUIA } from './guia.ts'
 
 // La primera línea lo dice porque un listado de candidatas se lee como la norma si nada lo advierte.
 const MODO = {
