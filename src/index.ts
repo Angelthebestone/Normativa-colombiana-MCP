@@ -14,6 +14,8 @@ import { avisoVersion, iniciarAvisoVersion } from './servidor/aviso_version.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
 import { INSTRUCCIONES } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
+import { registrarRecursos } from './servidor/recursos.ts'
+import { catalogoDeFuentes } from './fuentes/normas/catalogo.ts'
 
 
 // El texto cierra con la fecha y el descargo; las imágenes de un escaneo van después, tal cual se leyeron.
@@ -88,6 +90,36 @@ registrarHerramienta('jurisprudencia', jurisprudencia)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 
 registrarPrompts(server)
+registrarRecursos(server, [
+  {
+    nombre: 'guia-norma',
+    uri: 'guia://norma',
+    titulo: 'Guía de uso de norma',
+    descripcion: 'Modos, códigos, secciones, lote, comparación y ejemplos de norma.',
+    texto: () => norma.GUIA,
+  },
+  {
+    nombre: 'guia-jurisprudencia',
+    uri: 'guia://jurisprudencia',
+    titulo: 'Guía de uso de jurisprudencia',
+    descripcion: 'Cortes, identificaciones, secciones, citada_por, filtros y ejemplos.',
+    texto: () => jurisprudencia.GUIA,
+  },
+  {
+    nombre: 'guia-buscar-diario-oficial',
+    uri: 'guia://buscar_diario_oficial',
+    titulo: 'Guía de uso de buscar_diario_oficial',
+    descripcion: 'Filtros, volumen y alcance de la consulta del Diario Oficial.',
+    texto: () => buscarDiarioOficial.GUIA,
+  },
+  {
+    nombre: 'catalogo-fuentes',
+    uri: 'catalogo://fuentes',
+    titulo: 'Catálogo de fuentes oficiales',
+    descripcion: 'Fuentes activas, claves de institucion y herramientas asociadas.',
+    texto: catalogoDeFuentes,
+  },
+])
 
 await server.connect(new StdioServerTransport())
 iniciarAvisoVersion()

@@ -2,11 +2,19 @@ import type { Ref } from '../../nucleo/norma/consulta.ts'
 import '../sectorial/registro.ts'
 import * as sectorial from '../sectorial/adaptador.ts'
 import { ANH, ANLA, deSectorial, UPME } from './actos.ts'
+import { ANCP } from './ancp.ts'
+import { CNE } from './cne.ts'
+import { CNDJ } from './cndj.ts'
+import { ICBF } from './icbf.ts'
+import { INPEC } from './inpec.ts'
+import { SIC_ACTOS } from './sic_actos.ts'
+import { SIC_GACETA } from './sic_gaceta.ts'
 import { GESTOR } from './gestor.ts'
 import { MINCIT } from './mincit.ts'
 import { MINENERGIA } from './minenergia.ts'
 import { CREG, DIAN } from './normogramas.ts'
 import { SUIN } from './suin.ts'
+import { SENADO } from './senado.ts'
 import type { FuenteNorma, Lectura } from './tipos.ts'
 
 export const GENERALES: ReadonlyArray<FuenteNorma> = [GESTOR, SUIN]
@@ -38,6 +46,22 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map<string,
   ['minenergia', MINENERGIA],
   // El enlace de descarga redirige a /mincit_files: el lector genérico no sigue esa redirección.
   ['mincit', MINCIT],
+  // Lee el contenido limpio desde WP REST API en vez de extraer la barra de botones del HTML.
+  ['ancp', ANCP],
+  // Sigue el enlace de descarga (.docx / .pdf) dentro de la ficha del Normograma ICBF.
+  ['icbf', ICBF],
+  // Lee descargas PhocaDownload (?download=...) del CNE como PDF directamente.
+  ['cne', CNE],
+  // Lee rutas Liferay /documents/d/... de la CNDJ como PDF directamente.
+  ['cndj', CNDJ],
+  // Sigue el enlace de descarga /documents/ desde la ficha Liferay view_file del INPEC.
+  ['inpec', INPEC],
+  // Colecciones parlamentarias y códigos en secretariasenado.gov.co (misma clave `senado`).
+  ['senado', SENADO],
+  // Actos y sanciones desde buscadoractos.sic.gov.co (texto completo directo de ES).
+  ['sic_actos', SIC_ACTOS],
+  // Ediciones Excel de la Gaceta de la Propiedad Industrial (SIPI).
+  ['sic_gaceta', SIC_GACETA],
 ])
 
 function fuenteDeRef(ref: Ref): FuenteNorma {
@@ -51,6 +75,8 @@ function fuenteDeRef(ref: Ref): FuenteNorma {
       return CREG
     case 'dian':
       return DIAN
+    case 'senado':
+      return SENADO
     case 'sectorial': {
       const f = POR_INSTITUCION.get(ref.entidad)
       if (!f) throw new Error(`No hay una fuente "${ref.entidad}". Instituciones: ${[...POR_INSTITUCION.keys()].join(', ')}.`)
