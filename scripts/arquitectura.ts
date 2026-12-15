@@ -34,6 +34,7 @@ const esEntrada = (fichero: string): boolean => fichero.endsWith('/index.ts')
 const FACETA_TOCA: Readonly<Record<string, string>> = {
   gestor: 'la cascada de normas pide el corpus principal sin pasar por una herramienta',
   suin: 'la ficha de vigencia se consulta desde la cascada',
+  senado: 'las colecciones parlamentarias del Senado responden por institución sin abrir nueva herramienta',
   sectorial: 'cada portal sectorial expone un buscador propio que no cabe en Adaptador',
 }
 
