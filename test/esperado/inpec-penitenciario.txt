@@ -1,0 +1,16 @@
+Lista de normas.
+Fuente: Instituto Nacional Penitenciario y Carcelario (INPEC)
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "inpec": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Cobertura de Instituto Nacional Penitenciario y Carcelario (INPEC): Consulta las resoluciones administrativas y actos de ejecución penitenciaria, el repositorio de salud penitenciaria (leyes, decretos y protocolos) y acuerdos del INPEC en su biblioteca Liferay.
+Limitaciones de Instituto Nacional Penitenciario y Carcelario (INPEC): Cubre únicamente las colecciones públicas activas en el portal Liferay del INPEC (Actos Administrativos, Resoluciones destacadas, Salud Penitenciaria y Acuerdos); varios PDF son escaneados (se entregan como imágenes). No afirma vigencia.
+
+- Decreto 3595 de 2016 — Instituto Nacional Penitenciario y Carcelario (INPEC)
+  decreto 3595 2016 modelo de atencion en salud penitenciaria
+  ref: sectorial:inpec:https://www.inpec.gov.co/web/guest/normatividad-salud-penitenciaria/-/document_library/ywxp/view_file/126482
+  https://www.inpec.gov.co/web/guest/normatividad-salud-penitenciaria/-/document_library/ywxp/view_file/126482
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

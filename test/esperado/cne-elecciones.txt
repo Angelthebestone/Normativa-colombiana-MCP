@@ -1,0 +1,25 @@
+Lista de normas.
+Fuente: Consejo Nacional Electoral (CNE)
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Consejo Nacional Electoral (CNE): Coinciden 6; se muestran 3. Sube limite para ver más.
+Cobertura de Consejo Nacional Electoral (CNE): Consulta los acuerdos, circulares, resoluciones de orden nacional y decretos publicados en las colecciones PhocaDownload del Consejo Nacional Electoral (CNE) en PDF.
+Limitaciones de Consejo Nacional Electoral (CNE): Las resoluciones CNE recientes de 2024 alojadas en SharePoint externo no se incluyen aquí (solo las colecciones directas del portal). Varios PDF son escaneados y se devuelven como imágenes; no publica estado de vigencia.
+
+- Acuerdo de 2019 — Consejo Nacional Electoral (CNE)
+  Acuerdo para garantizar elecciones en paz, libres, transparentes e incluyentes, 2019, entre el CNE, Departamento del Cesar y Municipio de Valledupar
+  ref: sectorial:cne:https://www.cne.gov.co/acuerdos-cne?download=6023:acuerdo-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-el-departamento-del-cesar-y-el-municipio-de-valledupar
+  https://www.cne.gov.co/acuerdos-cne?download=6023:acuerdo-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-el-departamento-del-cesar-y-el-municipio-de-valledupar
+- Acuerdo de 2019 — Consejo Nacional Electoral (CNE)
+  Acuerdo para garantizar elecciones en paz, libres, transparentes e incluyentes, 2019, entre el CNE, Gobernación de Boyacá y Alcaldía de Tunja.
+  ref: sectorial:cne:https://www.cne.gov.co/acuerdos-cne?download=6021:acuerdo-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-gobernacion-de-boyaca-y-alcaldia-de-tunja
+  https://www.cne.gov.co/acuerdos-cne?download=6021:acuerdo-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-gobernacion-de-boyaca-y-alcaldia-de-tunja
+- Acuerdo de 2019 — Consejo Nacional Electoral (CNE)
+  Acuerdo para garantizar elecciones en paz, libres, transparentes e incluyentes, 2019, entre el CNE, Gobernación del Quindío y Alcaldía de Armenia.
+  ref: sectorial:cne:https://www.cne.gov.co/acuerdos-cne?download=6019:acuerdo-de-cooperacion-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-gobernacion-del-quindio-y-alcaldia-de-armenia
+  https://www.cne.gov.co/acuerdos-cne?download=6019:acuerdo-de-cooperacion-para-garantizar-elecciones-en-paz-libres-transparentes-e-incluyentes-2019-entre-el-cne-gobernacion-del-quindio-y-alcaldia-de-armenia
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,21 @@
+Lista de normas.
+Fuente: Procuraduría General de la Nación
+Cobertura de Procuraduría General de la Nación: Consulta las directivas, circulares y resoluciones publicadas en el repositorio oficial Documents de la Procuraduría General de la Nación vía SharePoint OData.
+Limitaciones de Procuraduría General de la Nación: El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (hasta 300 registros recientes por consulta) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.
+
+- Directiva 021 de 2026 — Procuraduría General de la Nación
+  DIRECTIVA 021 DEL 07 DICIEMBBRE DE 2026
+  ref: sectorial:procuraduria:https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20021%20DEL%2007%20DICIEMBBRE%20DE%202026.pdf
+  https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20021%20DEL%2007%20DICIEMBBRE%20DE%202026.pdf
+- Directiva 022 de 2026 — Procuraduría General de la Nación
+  DIRECTIVA 022 DEL 09 DE DICIEMBRE DE 2026 autenticidad titulos academicos
+  ref: sectorial:procuraduria:https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20022%20DEL%2009%20DE%20DICIEMBRE%20DE%202026_autenticidad%20titulos%20academicos.pdf
+  https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20022%20DEL%2009%20DE%20DICIEMBRE%20DE%202026_autenticidad%20titulos%20academicos.pdf
+- Directiva 018 de 2026 — Procuraduría General de la Nación
+  DIRECTIVA 018 DEL 28 OCTUBRE DE 2026
+  ref: sectorial:procuraduria:https://www.procuraduria.gov.co/Documents/2026/10.%20octubre/DIRECTIVA%20018%20DEL%2028%20OCTUBRE%20DE%202026.pdf
+  https://www.procuraduria.gov.co/Documents/2026/10.%20octubre/DIRECTIVA%20018%20DEL%2028%20OCTUBRE%20DE%202026.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

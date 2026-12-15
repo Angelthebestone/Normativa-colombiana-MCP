@@ -1,0 +1,24 @@
+Lista de normas.
+Fuente: SIC Actos y Sanciones
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "sic_actos": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Cobertura de SIC Actos y Sanciones: Consulta las resoluciones administrativas sancionatorias, recursos y sentencias indexados en el Buscador de Actos Administrativos de la SIC (protección de datos personales, consumidor, competencia, cámaras y metrología legal), con texto completo.
+Limitaciones de SIC Actos y Sanciones: Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. No afirma firmeza ni vigencia.
+
+- Resolución 3619 de 2023 — SIC Actos y Sanciones
+  GRUPO DE TRABAJO DE INVESTIGACIONES ADMINISTRATIVAS DE PROTECCIÓN DE DATOS PERSONALES — RESUELVE RECURSO DE APELACION: CONFIRMA — Rad. 22-60828
+  ref: sectorial:sic_actos:https://buscadoractos.sic.gov.co/sic-actos/_doc/3W6IYIgB4EoKz5XZ6jHm
+  https://buscadoractos.sic.gov.co/sic-actos/_doc/3W6IYIgB4EoKz5XZ6jHm
+- Resolución 23619 de 2023 — SIC Actos y Sanciones
+  DIRECCIÓN DE INVESTIGACIONES PARA EL CONTROL Y VERIFICACIÓN DE REGLAMENTOS TÉCNICOS Y METROLOGÍA LEGAL — PRUEBAS: CORRE TRASLADO PARA ALEGAR CONCLUSION — Rad. 21-334423
+  ref: sectorial:sic_actos:https://buscadoractos.sic.gov.co/sic-actos/_doc/aW7UOogB4EoKz5XZjSN7
+  https://buscadoractos.sic.gov.co/sic-actos/_doc/aW7UOogB4EoKz5XZjSN7
+- Resolución 81511 de 2023 — SIC Actos y Sanciones
+  DIRECCIÓN DE INVESTIGACIONES PARA EL CONTROL Y VERIFICACIÓN DE REGLAMENTOS TÉCNICOS Y METROLOGÍA LEGAL — INVESTIGACION: ARCHIVA / ARCHIVO — Rad. 21-240191
+  ref: sectorial:sic_actos:https://buscadoractos.sic.gov.co/sic-actos/_doc/she_o40BFfOGNlNyxPK8
+  https://buscadoractos.sic.gov.co/sic-actos/_doc/she_o40BFfOGNlNyxPK8
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

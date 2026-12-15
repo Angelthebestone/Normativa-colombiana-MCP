@@ -1,0 +1,24 @@
+Lista de normas.
+Fuente: Auditoría General de la República
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "auditoria": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Cobertura de Auditoría General de la República: Consulta las resoluciones (orgánicas, reglamentarias y ordinarias), circulares y conceptos jurídicos de la Auditoría General de la República en su biblioteca documental pública (PDF).
+Limitaciones de Auditoría General de la República: Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Sin palabras lista los conceptos recientes de 2026; con palabras usa el buscador de Document Library sobre resoluciones (la primera página de resultados). No publica estado de vigencia.
+
+- Resolución 007 de 2021 — Auditoría General de la República
+  AGR_Res_Organica_007_2021 (Guía de Auditoría en el Marco Constitucional y Legal de Vigilanc...)
+  ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/962109/AGR_Res_Organica_007_2021+%28Gu%C3%ADa+de+Auditor%C3%ADa+en+el+Marco+Constitucional+y+Legal+de+Vigilanc...%29.pdf/eaa30f20-a49e-a7d2-810e-021d3b8dfbd8?t=1636069498957&download=true
+  https://www.auditoria.gov.co/documents/20123/962109/AGR_Res_Organica_007_2021+%28Gu%C3%ADa+de+Auditor%C3%ADa+en+el+Marco+Constitucional+y+Legal+de+Vigilanc...%29.pdf/eaa30f20-a49e-a7d2-810e-021d3b8dfbd8?t=1636069498957&download=true
+- Resolución 006 de 2021 — Auditoría General de la República
+  AGR_Res_Reglamentaria_006_2021 (Reanudan los términos dentro de las actuaciones administrativas en los procesos fiscales de indagaciones preliminares)
+  ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/966398/AGR_Res_Reglamentaria_006_2021+%28Reanudan+los+t%C3%A9rminos+dentro+de+las+actuaciones+administrativas+en+los+procesos+fiscales+de+indagaciones+preliminares%29.pdf/6f596753-9a84-214e-a2de-c5fee2690360?t=1622562603225&download=true
+  https://www.auditoria.gov.co/documents/20123/966398/AGR_Res_Reglamentaria_006_2021+%28Reanudan+los+t%C3%A9rminos+dentro+de+las+actuaciones+administrativas+en+los+procesos+fiscales+de+indagaciones+preliminares%29.pdf/6f596753-9a84-214e-a2de-c5fee2690360?t=1622562603225&download=true
+- Resolución 008 de 2023 — Auditoría General de la República
+  Res_Orgánica_008_2023 Por la cual se incorpora a la Controlaría Municipal de Sabaneta, como sujeto de vigilancia y control fiscal de la AGR
+  ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/1945944/Res_Org%C3%A1nica_008_2023+Por+la+cual+se+incorpora+a+la+Controlar%C3%ADa+Municipal+de+Sabaneta%2C+como+sujeto+de+vigilancia+y+control+fiscal+de+la+AGR.pdf/d7feb881-7e2e-f438-139e-e71d08bf9418?t=1692288820208&download=true
+  https://www.auditoria.gov.co/documents/20123/1945944/Res_Org%C3%A1nica_008_2023+Por+la+cual+se+incorpora+a+la+Controlar%C3%ADa+Municipal+de+Sabaneta%2C+como+sujeto+de+vigilancia+y+control+fiscal+de+la+AGR.pdf/d7feb881-7e2e-f438-139e-e71d08bf9418?t=1692288820208&download=true
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

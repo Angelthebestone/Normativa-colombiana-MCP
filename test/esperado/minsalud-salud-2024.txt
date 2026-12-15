@@ -1,0 +1,24 @@
+Lista de normas.
+Fuente: Ministerio de Salud y Protección Social
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Cobertura de Ministerio de Salud y Protección Social: Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).
+Limitaciones de Ministerio de Salud y Protección Social: Sin año consulta los 300 actos más recientes del repositorio; con año consulta hasta 300 actos de ese año (OData no permite buscar texto libre dentro de descripciones en servidor). Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
+
+- Concepto 2024423001661752 de 2024 — Ministerio de Salud y Protección Social
+  Concepto Jurídico 2024423001661752 de 2024.docx — Solicitud de aclaración sobre la obligatoriedad de afiliación de cónyuges de personas cotizantes en regímenes especiales de salud en el marco del artículo 165 de la Ley 2294 de 2023 - Plan Nacional de Desarrollo.
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%202024423001661752%20de%202024.docx.pdf
+  https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%202024423001661752%20de%202024.docx.pdf
+- Concepto 2024423000238212 de 2024 — Ministerio de Salud y Protección Social
+  Concepto Jurídico 2024423000238212 de 2024 — Solicitud de aclaración normativa sobre la elección del segundo delegado del sector científico de la salud ante la Junta Directiva de una ESE.
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%202024423000238212%20de%202024.pdf
+  https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%202024423000238212%20de%202024.pdf
+- Concepto 202442401787692 de 2024 — Ministerio de Salud y Protección Social
+  Concepto Jurídico 202442401787692 de 2024 — Lineamientos para la prevención de la corrupción en el sector salud. Radicado No. 202442401787692
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%20202442401787692%20de%202024.pdf
+  https://www.minsalud.gov.co/Normatividad_Nuevo/Concepto%20Jur%C3%ADdico%20202442401787692%20de%202024.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

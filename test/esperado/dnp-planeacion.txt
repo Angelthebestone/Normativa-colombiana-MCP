@@ -1,0 +1,16 @@
+Lista de normas.
+Fuente: Departamento Nacional de Planeación (DNP)
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Cobertura de Departamento Nacional de Planeación (DNP): Consulta las leyes del Plan Nacional de Desarrollo, estructura del DNP, circulares y resoluciones internas y los actos compilados del Decreto Único Reglamentario 1082 de 2015 alojados en colaboracion.dnp.gov.co.
+Limitaciones de Departamento Nacional de Planeación (DNP): Sin tipo="decreto" no descarga el compendio de DUR 1082/2015 (3,4 MB) para mantener latencia baja; enlaces heredados en HTTP de Presidencia quedan fuera por seguridad TLS y no consulta documentos CONPES del aplicativo SisCONPES. No afirma vigencia.
+
+- Circular 20-8 de 2025 — Departamento Nacional de Planeación (DNP)
+  Circular 0020-8 del 16 de septiembre de 2025
+  ref: sectorial:dnp:https://colaboracion.dnp.gov.co/CDT/Normatividad/Normatividad-DNP/Circulares/circular-0020-8-2025.pdf
+  https://colaboracion.dnp.gov.co/CDT/Normatividad/Normatividad-DNP/Circulares/circular-0020-8-2025.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

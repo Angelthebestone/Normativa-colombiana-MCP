@@ -1,0 +1,24 @@
+Lista de normas.
+Fuente: Aeronáutica Civil (Aerocivil)
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "aerocivil": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Cobertura de Aeronáutica Civil (Aerocivil): Consulta el buscador público de normatividad aeronáutica de la Aerocivil (RAC, resoluciones, circulares, directivas, decretos y leyes aplicables al sector aéreo) con fecha de entrada en vigencia y epígrafe.
+Limitaciones de Aeronáutica Civil (Aerocivil): La búsqueda devuelve la primera página de resultados y filtra el año en local. El portal redirige las descargas de PDF (loader.php?lFuncion=validar) a una validación interactiva que responde 403 en peticiones automáticas (medido el 2026-12-15): norma entrega los metadatos y el enlace oficial para abrir en el navegador.
+
+- Resolución 2919 de 2026 — Aeronáutica Civil (Aerocivil)
+  Resolución 02919 de 2026 (Dirección General) Por medio de la cual se adopta la Política para la Gestión Integral del Riesgo de la Unidad Administrativa Especial de Aeronáutica Civil, se derogan las Resoluciones No. 04076 de 2019 y No. 04388 de 2019 y se dictan otras disposiciones
+  ref: sectorial:aerocivil:https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32584&pdf=1
+  https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32584&pdf=1
+- Resolución 2477 de 2026 — Aeronáutica Civil (Aerocivil)
+  Resolución 02477 de 2026 (Dirección de Autoridad a los Servicios Aeroportuarios) Por la cual se establecen tos sectores de las áreas de influencia de los aeródromos de la ciudad de Mocoa en los que es necesario tramitar ante la Unidad Administrativa Especial de Aeronáutica Civil la Evaluación de Obstáculos por Altura, interferencias radioeléctricas y usos del suelo.
+  ref: sectorial:aerocivil:https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32581&pdf=1
+  https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32581&pdf=1
+- Resolución 2538 de 2026 — Aeronáutica Civil (Aerocivil)
+  Resolución 02538 de 2026 (Secretaria General) Por la cual se adopta el instrur;tivo de uso, asignación y control del parque automotor del nivel central de Bogotá de la aeronáutica civil
+  ref: sectorial:aerocivil:https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32578&pdf=1
+  https://www.aerocivil.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=visorpdf&id=32578&pdf=1
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

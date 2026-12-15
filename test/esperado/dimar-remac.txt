@@ -1,0 +1,24 @@
+Lista de normas.
+Fuente: Dirección General Marítima (DIMAR)
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "dimar": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Cobertura de Dirección General Marítima (DIMAR): Consulta las resoluciones generales de la Dirección General Marítima (DIMAR), incluidas las incorporaciones y modificaciones al Reglamento Marítimo Colombiano (REMAC), en PDF con texto seleccionable.
+Limitaciones de Dirección General Marítima (DIMAR): Cubre únicamente resoluciones publicadas en /normatividad/Resolución (de 20 en 20 por página, filtrando en servidor por año y palabra clave combine); leyes y decretos marítimos externos no figuran aquí y no afirma vigencia.
+
+- Resolución 1351 de 2026 — Dirección General Marítima (DIMAR)
+  Resolución N° 1351 de 2026
+  ref: sectorial:dimar:https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-1351-de-2026.pdf
+  https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-1351-de-2026.pdf
+- Resolución 1354 de 2026 — Dirección General Marítima (DIMAR)
+  Resolución N° 1354 de 2026
+  ref: sectorial:dimar:https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-1354-de-2026.pdf
+  https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-1354-de-2026.pdf
+- Resolución 1333 de 2026 — Dirección General Marítima (DIMAR)
+  Resolución N° 1333 de 2026
+  ref: sectorial:dimar:https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-No-1333-2026.pdf
+  https://www.dimar.mil.co/sites/default/files/normatividad/PDFA-Resolucion-No-1333-2026.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
