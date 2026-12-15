@@ -88,6 +88,34 @@ export const CODIGOS: Codigo[] = [
     anio: '1989',
     alias: ['estatuto tributario'],
   },
+  {
+    nombre: 'Constitución Política de Colombia',
+    tipo: 'constitucion',
+    numero: '1',
+    anio: '1991',
+    alias: ['constitucion politica', 'constitucion politica de colombia', 'constitucion de 1991'],
+    senado: 'constitucion_politica_1991',
+  },
+  {
+    nombre: 'Reglamento del Congreso',
+    tipo: 'ley',
+    numero: '5',
+    anio: '1992',
+    alias: ['reglamento del congreso', 'estatuto del congreso'],
+    senado: 'ley_0005_1992',
+  },
+  {
+    nombre: 'Código Nacional de Seguridad y Convivencia Ciudadana',
+    tipo: 'ley',
+    numero: '1801',
+    anio: '2016',
+    alias: [
+      'codigo nacional de seguridad y convivencia ciudadana',
+      'codigo de policia',
+      'codigo nacional de policia',
+    ],
+    senado: 'ley_1801_2016',
+  },
 ]
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

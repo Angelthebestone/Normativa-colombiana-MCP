@@ -1,3 +1,4 @@
+import { NOMBRE_FUENTE } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/norma/consulta.ts'
 import {
   filtrarPorTipo,
@@ -68,7 +69,7 @@ type TextoDelEnlace = {
 async function textoDelEnlace(origen: Origen, url: string): Promise<TextoDelEnlace> {
   exigirOrigen(origen, url)
   const ruta = url.split(/[?#]/)[0]!.toLowerCase()
-  if (ruta.endsWith('.pdf')) {
+  if (/\.pdf(?:$|\/)/i.test(ruta)) {
     const r = await textoDePdfSectorial(origen, url)
     return 'escaneo' in r
       ? { texto: '', sinTexto: avisoEscaneo(url), urlPdf: url }
@@ -101,6 +102,7 @@ type Definicion = {
   readonly origenes: ReadonlyArray<string>
   buscar(c: ConsultaNorma, limite: number): Promise<{ actos: ReadonlyArray<Acto>; nota?: string }>
   readonly cobertura: string
+  readonly limitaciones?: string
 }
 
 function fuente(d: Definicion): FuenteNorma {
@@ -112,6 +114,7 @@ function fuente(d: Definicion): FuenteNorma {
       return {
         hallazgos: hallazgos(d.entidad, d.nombre, r.actos),
         cobertura: d.cobertura,
+        ...(d.limitaciones ? { limitaciones: d.limitaciones } : {}),
         ...(r.nota ? { nota: r.nota } : {}),
       }
     },
@@ -214,11 +217,12 @@ export async function paginaEureka(clave: SeccionAnla, desde: number): Promise<P
 
 export const deSectorial = (a: Adaptador): FuenteNorma => {
   const f = fuente({
-    clave: 'sectorial',
+    clave: a.id in NOMBRE_FUENTE ? a.id : 'sectorial',
     entidad: a.id,
     nombre: a.nombre,
     origenes: a.dominiosDocumento,
-    cobertura: a.advertencia,
+    cobertura: a.cobertura ?? a.advertencia,
+    ...(a.limitaciones ? { limitaciones: a.limitaciones } : {}),
     async buscar(c, limite) {
       const r = await a.buscar({ texto: c.numero ?? c.palabras, anio: c.anio, tipo: c.tipo, limite, pagina: 1 })
       return { actos: r.items, ...(r.nota ? { nota: r.nota } : {}) }

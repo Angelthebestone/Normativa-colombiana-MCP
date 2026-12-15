@@ -16,6 +16,28 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   anh: 'ANH',
   upme: 'UPME',
   anla: 'ANLA',
+  ancp: 'ANCP - Colombia Compra Eficiente',
+  minsalud: 'MinSalud',
+  supersolidaria: 'Supersolidaria',
+  superservicios: 'Superservicios',
+  auditoria: 'Auditoría General de la República',
+  minvivienda: 'MinVivienda',
+  snr: 'SNR',
+  aerocivil: 'Aerocivil',
+  icbf: 'ICBF',
+  dnda: 'DNDA',
+  cne: 'CNE',
+  procuraduria: 'Procuraduría',
+  cndj: 'CNDJ',
+  inpec: 'INPEC',
+  minambiente: 'MinAmbiente',
+  jep: 'JEP',
+  mindeporte: 'MinDeporte',
+  dimar: 'DIMAR',
+  fogafin: 'Fogafín',
+  dnp: 'DNP',
+  sic_actos: 'SIC Actos y Sanciones',
+  sic_gaceta: 'SIC Gaceta PI',
   sectorial: 'reguladores sectoriales',
 }
 
@@ -37,6 +59,31 @@ export function alcance(consultadas: (string | Uso)[], off: readonly string[] = 
     (desactivadas.length ? ` Desactivadas en esta instalación, no consultadas: ${desactivadas.join(', ')}.` : '')
   )
 }
+
+const CLAVES_SECTORIALES: ReadonlySet<string> = new Set([
+  'ancp',
+  'minsalud',
+  'supersolidaria',
+  'superservicios',
+  'auditoria',
+  'minvivienda',
+  'snr',
+  'aerocivil',
+  'icbf',
+  'dnda',
+  'cne',
+  'procuraduria',
+  'cndj',
+  'inpec',
+  'minambiente',
+  'jep',
+  'mindeporte',
+  'dimar',
+  'fogafin',
+  'dnp',
+  'sic_actos',
+  'sic_gaceta',
+])
 
 const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
 
@@ -68,7 +115,10 @@ export function leerFuentes(valor = process.env['FUENTES'] ?? ''): Set<string> {
         `Las claves son: ${APAGABLES.join(', ')}.`,
     )
   }
-  const activas = negativas.length ? APAGABLES.filter((k) => !claves.includes(k)) : claves
+  const apagandoSectorial = negativas.length > 0 && claves.includes('sectorial')
+  const activas = negativas.length
+    ? APAGABLES.filter((k) => !claves.includes(k) && !(apagandoSectorial && CLAVES_SECTORIALES.has(k)))
+    : claves
   return new Set(['gestor', ...activas])
 }
 

@@ -64,9 +64,13 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
     if (deOtroAnio) notas.push(`${fuente.nombre}: no filtra por año; se descartaron ${deOtroAnio} resultado(s) que no son de ${c.anio}.`)
     if (sinAnio) notas.push(`${fuente.nombre}: ${sinAnio} resultado(s) no traen año legible y se muestran sin filtrar por ${c.anio}.`)
     if (r.nota) notas.push(`${fuente.nombre}: ${r.nota}`)
+    if (r.limitaciones) {
+      if (r.cobertura) notas.push(`Cobertura de ${fuente.nombre}: ${r.cobertura}`)
+      notas.push(`Limitaciones de ${fuente.nombre}: ${r.limitaciones}`)
+    }
     if (hallazgos.length) return { fuente, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
     sinResultado.push(fuente.nombre)
-    if (r.cobertura && c.institucion) notas.push(`Qué no cubre ${fuente.nombre}: ${r.cobertura}`)
+    if (r.cobertura && !r.limitaciones && c.institucion) notas.push(`Qué no cubre ${fuente.nombre}: ${r.cobertura}`)
   }
   const roto = errores.find((e) => e instanceof CanarioError)
   if (roto) throw roto

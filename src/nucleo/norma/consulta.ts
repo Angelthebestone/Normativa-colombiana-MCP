@@ -14,6 +14,7 @@ export type Ref =
   | { readonly fuente: 'suin'; readonly id: string }
   | { readonly fuente: 'creg'; readonly ruta: string }
   | { readonly fuente: 'dian'; readonly link: string }
+  | { readonly fuente: 'senado'; readonly archivo: string }
   | { readonly fuente: 'sectorial'; readonly entidad: string; readonly url: string }
 
 export type Identidad = { readonly tipo: string; readonly numero: string; readonly anio: string }
@@ -39,6 +40,8 @@ export function refATexto(ref: Ref): string {
       return `creg:${ref.ruta}`
     case 'dian':
       return `dian:${ref.link}`
+    case 'senado':
+      return `senado:${ref.archivo}`
     case 'sectorial':
       return `sectorial:${ref.entidad}:${ref.url}`
     default: {
@@ -60,12 +63,13 @@ export function refDeTexto(texto: string): Ref {
   if (fuente === 'gestor_anexo' && anexo) return { fuente, id: anexo[1]!, ruta: anexo[2]! }
   if (fuente === 'creg' && /^docs\/[\w.-]+$/.test(valor)) return { fuente, ruta: valor }
   if (fuente === 'dian' && /^(?!.*\.\.)\w[\w./-]*$/.test(valor)) return { fuente, link: valor }
+  if (fuente === 'senado' && /^[a-z0-9_]+$/i.test(valor)) return { fuente, archivo: valor }
   if (fuente === 'sectorial') {
     const [entidad, ...url] = valor.split(':')
     if (entidad && url.length) return { fuente, entidad, url: url.join(':') }
   }
   throw new ArgumentoInvalidoError(
     `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, gestor_anexo:<id>:documentos/<archivo>.pdf, suin:<id>, creg:docs/<archivo>.htm, ` +
-      `dian:<archivo>.htm, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
+      `dian:<archivo>.htm, senado:<archivo>, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
   )
 }

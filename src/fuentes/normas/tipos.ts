@@ -7,6 +7,7 @@ export type Busqueda = {
   readonly hallazgos: ReadonlyArray<Hallazgo>
   readonly nota?: string
   readonly cobertura?: string
+  readonly limitaciones?: string
 }
 
 export type NotaDeArticulo = { readonly articulo: string; readonly nota: string }

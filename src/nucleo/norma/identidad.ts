@@ -62,7 +62,7 @@ function esLaNumerada(i: Identidad | undefined, c: ConsultaNorma): boolean {
 function esDeLaInstitucion(h: Hallazgo, c: ConsultaNorma): boolean {
   const pedida = c.institucion ? institucionDe(c.institucion) : undefined
   if (!pedida) return true
-  if (h.ref.fuente === 'creg' || h.ref.fuente === 'dian' || h.ref.fuente === 'sectorial') return true
+  if (h.ref.fuente === 'creg' || h.ref.fuente === 'dian' || h.ref.fuente === 'sectorial' || h.ref.fuente === 'senado') return true
   if (h.identidad && esNumeracionNacional(h.identidad.tipo)) return true
   return nombraInstitucion(h.emisor ?? h.titulo, pedida)
 }

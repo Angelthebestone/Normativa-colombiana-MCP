@@ -156,3 +156,28 @@ export async function articulo(archivo: string, numero: string): Promise<Resulta
     tachados: extraido.tachados,
   }
 }
+
+export type ResultadoDocumento =
+  | { ok: true; archivo: string; texto: string; url: string; actualizacion: string; tachados: boolean }
+  | { ok: false; razon: 'no-respondio' | 'formato'; detalle: string }
+
+/** Lee la portada HTML de un código o ley del Senado cuando se accede por `ref: senado:<archivo>`. */
+export async function documento(archivo: string): Promise<ResultadoDocumento> {
+  const url = `${BASE_SENADO}/${archivo}.html`
+  const r = await pedirHtml(url)
+  if ('fallo' in r) return { ok: false, razon: 'no-respondio', detalle: `${url}: ${r.fallo}` }
+  if (r.status !== 200) return { ok: false, razon: 'no-respondio', detalle: `la norma respondió ${r.status} en ${url}` }
+  const $ = cargar(r.cuerpo)
+  $('select, script, style, header, footer, nav').remove()
+  const cuerpo = $.html()
+  const limpio = limpiar(cuerpo)
+  if (!limpio.texto) throw new CanarioError(`la página del Senado (${url}) llegó vacía tras limpiar`)
+  return {
+    ok: true,
+    archivo,
+    texto: limpio.texto,
+    url,
+    actualizacion: fechaDeActualizacion(r.cuerpo),
+    tachados: limpio.tachados,
+  }
+}

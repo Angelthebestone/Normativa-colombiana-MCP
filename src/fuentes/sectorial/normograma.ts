@@ -46,6 +46,10 @@ type ConfigNormograma = {
   docsBase: string
   soportaAnio: boolean
   lectura?: ModoLectura
+  cobertura?: string
+  limitaciones?: string
+  areas?: readonly string[]
+  canario?: string
 }
 
 function construirConsulta(texto: string | undefined, anio: string | undefined, soportaAnio: boolean): string {
@@ -101,6 +105,10 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
     tiposDocumento: cfg.tiposDocumento,
     advertencia: cfg.advertencia,
     ...(cfg.lectura ? { lectura: cfg.lectura } : {}),
+    ...(cfg.cobertura ? { cobertura: cfg.cobertura } : {}),
+    ...(cfg.limitaciones ? { limitaciones: cfg.limitaciones } : {}),
+    ...(cfg.areas ? { areas: cfg.areas } : {}),
+    ...(cfg.canario ? { canario: cfg.canario } : {}),
     buscar,
   })
 }
