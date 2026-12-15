@@ -1,11 +1,13 @@
 import type * as cheerio from 'cheerio/slim'
 import type { AnyNode } from 'domhandler'
 
+import { primerAnio } from '../../../nucleo/fecha.ts'
+import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
+import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
-import { deListado, porAnio, porTexto } from '../listado.ts'
+import { deListado, porAnio, porTexto, todosLosCampos, type Pagina, type Pedido } from '../listado.ts'
 
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
@@ -90,4 +92,83 @@ export const parques = deListado({
   recorte: 'local',
   nota: () =>
     'Página estática sin buscador propio: el filtro se aplicó aquí sobre todo lo publicado, no hay más páginas que pedir al portal.',
+})
+
+const MINAMBIENTE = 'https://www.minambiente.gov.co'
+const PAGINAS_MADS: ReadonlyArray<Pedido> = [
+  { url: `${MINAMBIENTE}/normativa/resoluciones/`, tipo: 'Resolución' },
+  { url: `${MINAMBIENTE}/normativa/decretos/`, tipo: 'Decreto' },
+  { url: `${MINAMBIENTE}/normativa/circulares/`, tipo: 'Circular' },
+  { url: `${MINAMBIENTE}/normativa/leyes/`, tipo: 'Ley' },
+]
+
+function paginasMads(tipo: string | undefined): ReadonlyArray<Pedido> {
+  if (!tipo) return PAGINAS_MADS
+  const t = sinTildes(tipo).trim().toLowerCase()
+  if (t.startsWith('resolucion')) return [PAGINAS_MADS[0]!]
+  if (t.startsWith('decreto')) return [PAGINAS_MADS[1]!]
+  if (t.startsWith('circular')) return [PAGINAS_MADS[2]!]
+  if (t.startsWith('ley')) return [PAGINAS_MADS[3]!]
+  return PAGINAS_MADS
+}
+
+const RE_MADS = /^(resoluci[oó]n|decreto|circular|ley)\s+(?:n(?:o|°|º)?\.?\s*)?(\d+(?:[-_]\d+)?)\b/i
+
+function extraerMinambiente(p: Pagina): ActoSectorial[] {
+  const enlaces = p.$('a.url-archivo[href]')
+  if (!enlaces.length) {
+    throw new CanarioError(`la página de MinAmbiente (${p.url}) ya no contiene enlaces a.url-archivo`)
+  }
+  const vistos = new Set<string>()
+  const items: ActoSectorial[] = []
+  enlaces.each((_, el) => {
+    const $a = p.$(el)
+    const href = $a.attr('href')?.trim() ?? ''
+    if (!href || !/\.pdf$/i.test(href.split('?')[0] ?? '')) return
+    const url = new URL(href, MINAMBIENTE).toString()
+    if (vistos.has(url)) return
+    vistos.add(url)
+
+    const titulo = colapsarEspacios($a.attr('title') ?? $a.attr('aria-label') ?? $a.text())
+    const epigrafe = colapsarEspacios($a.closest('.row').text()) || titulo
+    if (!epigrafe) return
+
+    const id = identidadDeTitulo(titulo || epigrafe)
+    const m = RE_MADS.exec(titulo || epigrafe)
+    const anio = id?.anio ?? primerAnio(titulo) ?? primerAnio(epigrafe)
+    items.push({
+      tipo: p.tipo || id?.tipo || 'Norma',
+      numero: id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : ''),
+      anio,
+      fecha: anio,
+      epigrafe,
+      url,
+    })
+  })
+  return items
+}
+
+export const minambiente = deListado({
+  id: 'minambiente',
+  nombre: 'Ministerio de Ambiente y Desarrollo Sostenible',
+  sector: 'derecho ambiental, licencias, cambio climático y recursos naturales',
+  portal: `${MINAMBIENTE}/normativa/`,
+  acceso: 'publico',
+  tiposDocumento: ['Resolución', 'Decreto', 'Circular', 'Ley'],
+  areas: ['Derecho Ambiental'],
+  cobertura:
+    'Consulta las resoluciones, decretos, circulares y leyes publicados en la sección oficial /normativa/ del ' +
+    'Ministerio de Ambiente y Desarrollo Sostenible en PDF.',
+  limitaciones:
+    'Cubre las colecciones públicas de /normativa/ (resoluciones, decretos, circulares y leyes) en PDF; los anexos ' +
+    'empaquetados en .zip y el boletín de conceptos están excluidos y algunos PDF son escaneados (se devuelven como ' +
+    'imágenes). No afirma vigencia.',
+  advertencia:
+    'Cubre las colecciones públicas en PDF de /normativa/ de MinAmbiente (excluye .zip); no afirma vigencia.',
+  canario: 'institucion="minambiente", tipo="decreto", anio="2026", limite=3',
+  paginas: (o) => paginasMads(o.tipo),
+  leer: extraerMinambiente,
+  filtrar: (xs, o) => porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio),
+  recorte: 'local',
+  aviso: 'limite',
 })
