@@ -3,7 +3,7 @@
  * El usuario nunca escribe SoQL: `$where`, `$select` y `$order` salen de este fichero, no de la llamada.
  */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
-import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
+import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
 // Vista canónica: «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15. `432e-zwh4` («SECOP II
@@ -43,22 +43,36 @@ const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
 const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
 
 const PALABRAS_POR_NOMBRE = 6
-const LETRAS_MINIMAS = 3
+const LETRAS_MINIMAS = 2
+const LETRAS_COMODIN = 3
+const SIGLA_CON_PUNTOS = /(?<![\p{L}\p{N}])((?:\p{L}\.)+\p{L})(?![\p{L}\p{N}])/gu
 
 /** Cada palabra significativa casa por separado, así el orden y las vacías del nombre escrito no cuentan. */
 function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
-  const largas = nombre.toUpperCase().split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= LETRAS_MINIMAS)
-  const palabras = sinVacias(largas)
+  // Une siglas con puntos («E.S.E.» → «ESE») antes de partir y las protege de stopwords (p. ej. «ese»).
+  const siglas = new Set<string>()
+  const normalizado = nombre.toUpperCase().replace(SIGLA_CON_PUNTOS, (sigla) => {
+    const unida = sigla.replace(/\./g, '')
+    siglas.add(unida)
+    return unida
+  })
+  const candidatas = normalizado.split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= LETRAS_MINIMAS)
+  const vacias = new Set(quitarStopwords(candidatas.join(' ')).descartadas)
+  const utiles = candidatas.filter((p) => siglas.has(p) || !vacias.has(p))
+  const palabras = utiles.length ? utiles : candidatas
   return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
 }
 
 // LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»: vocales y N valen cualquier letra. Las
-// consonantes que quedan bastan para casar palabras de 3 o más letras (medido el 2026-12-15).
-const comodines = (palabra: string): string => palabra.replace(/[%_]/g, '').replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_')
+// consonantes bastan para palabras de 3+ letras; las de 2 entran literales porque con `_` casan con casi todo (2026-12-16).
+const patronLike = (palabra: string): string => {
+  const limpia = palabra.replace(/[%_]/g, '')
+  return limpia.length >= LETRAS_COMODIN ? limpia.replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_') : limpia
+}
 
 const contiene = (columna: string, nombre: string): string =>
   palabrasDeNombre(nombre)
-    .map((p) => `upper(${columna}) like ${literal(`%${comodines(p)}%`)}`)
+    .map((p) => `upper(${columna}) like ${literal(`%${patronLike(p)}%`)}`)
     .join(' AND ')
 
 /** La base, la base con el DV calculado y, si el usuario escribió otro DV, también ese: SECOP guarda ambas formas. */
