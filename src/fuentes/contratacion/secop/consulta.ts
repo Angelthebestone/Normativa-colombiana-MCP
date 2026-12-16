@@ -9,12 +9,12 @@ import type { FiltroContratos } from '../tipos.ts'
 // Vista canónica: «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15. `432e-zwh4` («SECOP II
 // CONTRATACION ABIERTA», 54.743 filas) es un subconjunto: su contrato CO1.PCCNTR.4274569 está aquí y no al revés.
 export const RECURSO = 'jbjy-vk9h'
-export const HOST = 'www.datos.gov.co'
-export const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
+const HOST = 'www.datos.gov.co'
+const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
 export const URL_CONJUNTO = `https://${HOST}/d/${RECURSO}`
 
 /** Las columnas que se leen; ninguna trae cédulas, cuentas bancarias ni datos de representantes. */
-export const COLUMNAS = [
+const COLUMNAS = [
   'id_contrato',
   'nombre_entidad',
   'nit_entidad',

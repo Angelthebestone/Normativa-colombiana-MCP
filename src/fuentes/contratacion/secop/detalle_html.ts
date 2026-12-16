@@ -5,12 +5,12 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { DocumentoContrato } from '../tipos.ts'
+import { PATRON_ID_SECOP } from './campos.ts'
 import { ID_CONTRATO } from './mapeo.ts'
 
 const TABLA_DOCUMENTOS = '#grdContractDocument'
 const ANCLAS_DESCARGA = 'a[onclick*="DownloadFinalDocument"]'
 const TABLA_VERSION = /grdContractVersionsGrid/i
-const ID_VERSION = /CO1\.[A-Z0-9]+\.\d+/
 const FICHA_DETALLE =
   'https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index' +
   '?UniqueIdentifier={id}&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true'
@@ -84,7 +84,7 @@ export function documentosDe(html: string): ReadonlyArray<DocumentoContrato> {
       .map((__, l) => colapsarEspacios($(l).text()))
       .get()
       .find(Boolean)
-    const versionId = ID_VERSION.exec(colapsarEspacios(fila.text()))?.[0]
+    const versionId = PATRON_ID_SECOP.exec(colapsarEspacios(fila.text()))?.[0]
     const esFilaVersion =
       TABLA_VERSION.test($a.closest('table').attr('id') ?? '') || (versionId?.includes('CTRMOD') ?? false)
 

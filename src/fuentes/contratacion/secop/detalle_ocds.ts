@@ -3,15 +3,13 @@
  * Recibe el JSON parseado y el contrato base de Socrata; lo ausente o «No Definido» se omite y la forma inesperada lanza `CanarioError`.
  */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { Contrato, DetalleContrato, ItemProceso, Monto, TransaccionContrato } from '../tipos.ts'
+import { esUrlOportunidadSecop, esUrlSecop, fechaDe, limpiar, montoDeValor, PATRON_ID_SECOP, texto } from './campos.ts'
 
 const FUENTE = 'API pública OCDS de ANCP-CCE (apiocds.colombiacompra.gov.co)'
 const URL_RELEASE = 'https://apiocds.colombiacompra.gov.co/apiCCE-2.0/rest/release/id'
 // El endpoint /release/id pide el proceso de compra (proceso_de_compra de Socrata, p. ej. CO1.BDOS.6888276).
-const PROCESO_VALIDO = /^CO1\.[A-Z0-9]+\.\d+$/
-// La API OCDS usa «No Definido» como ausencia, igual que la vista Socrata (medido en CO1.BDOS.6888276 el 2026-12-16).
-const AUSENCIA = /^no\s+definid[oa]$/i
+const PROCESO_VALIDO = new RegExp(`^${PATRON_ID_SECOP.source}$`)
 
 export const esProcesoOcdsValido = (p: unknown): p is string => typeof p === 'string' && PROCESO_VALIDO.test(p)
 
@@ -28,23 +26,9 @@ type Entidad = NonNullable<DetalleContrato['entidad']>
 
 const esReg = (v: unknown): v is Reg => typeof v === 'object' && v !== null && !Array.isArray(v)
 const numero = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
-const fechaDe = (v: unknown): string | undefined => texto(v)?.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
 const objeto = (r: Reg | undefined, k: string): Reg | undefined => { const v = r?.[k]; return esReg(v) ? v : undefined }
 const arreglo = (r: Reg | undefined, k: string): unknown[] => { const v = r?.[k]; return Array.isArray(v) ? v : [] }
 const rolesDe = (p: Reg): ReadonlyArray<string> => arreglo(p, 'roles').map(texto).filter((r): r is string => r !== undefined)
-
-// exactOptionalPropertyTypes no admite `undefined` explícito en un campo opcional.
-function limpiar<T extends object>(campos: { [K in keyof T]-?: T[K] | undefined }): T | undefined {
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(campos)) if (v !== undefined) out[k] = v
-  return Object.keys(out).length ? (out as T) : undefined
-}
-
-function texto(v: unknown): string | undefined {
-  if (typeof v !== 'string') return undefined
-  const t = colapsarEspacios(v)
-  return t && !AUSENCIA.test(t) ? t : undefined
-}
 
 // numberOfTenderers y quantity pueden llegar como número; el tipo de salida los publica como texto.
 function textoONumero(v: unknown): string | undefined {
@@ -56,8 +40,7 @@ function montoDe(v: unknown): Monto | undefined {
   if (!esReg(v)) return undefined
   const amount = numero(v['amount'])
   if (amount === undefined) return undefined
-  const moneda = texto(v['currency'])
-  return { valor: String(amount), ...(moneda ? { moneda } : {}) }
+  return montoDeValor(amount, texto(v['currency']))
 }
 
 function planeacionDe(release: Reg): Planeacion | undefined {
@@ -169,7 +152,7 @@ function medidasDe(medidas: unknown, moneda?: string): ReadonlyArray<readonly [s
     const amount = numero(valor)
     if (amount === undefined) continue
     const etiqueta = ETIQUETAS_MEDIDAS[clave] ?? clave
-    pares.push([etiqueta, { valor: String(amount), ...(moneda ? { moneda } : {}) }])
+    pares.push([etiqueta, montoDeValor(amount, moneda)])
   }
   return pares.length ? pares : undefined
 }
@@ -182,7 +165,7 @@ function transaccionesDe(impl: Reg | undefined, moneda?: string): ReadonlyArray<
     const pagador = texto(objeto(t, 'payer')?.['name'])
     const tx = limpiar<TransaccionContrato>({
       fecha,
-      valor: amount !== undefined ? { valor: String(amount), ...(moneda ? { moneda } : {}) } : undefined,
+      valor: amount !== undefined ? montoDeValor(amount, moneda) : undefined,
       pagador,
     })
     if (tx) out.push(tx)
@@ -220,29 +203,13 @@ function entidadDe(release: Reg, buyerId: string | undefined): Entidad | undefin
   })
 }
 
-// La URL del proceso solo es válida si es la ficha de oportunidad pública en el host oficial de SECOP II.
-function urlValida(url: unknown, oportunidad: boolean): url is string {
-  if (typeof url !== 'string') return false
-  let u: URL
-  try {
-    u = new URL(url)
-  } catch {
-    return false
-  }
-  if (u.protocol !== 'https:') return false
-  if (oportunidad) {
-    return u.hostname === 'community.secop.gov.co' && u.pathname === '/Public/Tendering/OpportunityDetail/Index'
-  }
-  return u.hostname === 'secop.gov.co' || u.hostname.endsWith('.secop.gov.co')
-}
-
 function expedienteDe(tender: Reg | undefined, base: Contrato): string | undefined {
   const docs = arreglo(tender, 'documents').filter(esReg)
   const urlProceso = docs.find((d) => texto(d['title']) === 'URLProceso')
   const url = texto(urlProceso?.['url'])
-  if (urlValida(url, true)) return url
+  if (esUrlOportunidadSecop(url)) return url
   // La fila Socrata ya trae el enlace oficial; sirve de referer y expediente si la OCDS no publica el del proceso.
-  if (urlValida(base.enlace, false)) return base.enlace
+  if (esUrlSecop(base.enlace)) return base.enlace
   return undefined
 }
 
