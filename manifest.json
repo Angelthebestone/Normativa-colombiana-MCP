@@ -53,6 +53,10 @@
     {
       "name": "buscar_diario_oficial",
       "description": "Lista Diarios Oficiales publicados por la Imprenta Nacional (número, tipo de edición y fecha)."
+    },
+    {
+      "name": "contratacion",
+      "description": "Busca contratos estatales publicados en SECOP II (datos.gov.co) y lee su ficha."
     }
   ],
   "prompts": [

@@ -1,4 +1,4 @@
-// Fallo de conexión abre a la primera; 5xx abre tras 3 fallos seguidos (60 s).
+// Fallo de conexión abre tras el único reintento (reintento.ts); 5xx abre tras 3 fallos seguidos (60 s).
 const DEGRADADO_MS = 60_000
 const UMBRAL_FALLOS = 3
 const SIN_CONEXION_MS = 5 * 60_000

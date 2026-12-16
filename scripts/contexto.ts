@@ -1,7 +1,8 @@
 /** Mide el tamaño de la superficie pública del servidor (`server/index.js`) en caracteres. */
 import { Cliente } from '../test/cliente.ts'
 
-const LIMITE_TOOLS_LIST = 14_000
+const LIMITE_TOOLS_LIST = 20_000
+const MAXIMO_HERRAMIENTAS = 7
 const LIMITE_DESCRIPCION = 600
 const LIMITE_INSTRUCTIONS = 2_000
 const ESPERA_MS = 30_000
@@ -48,7 +49,7 @@ async function medirServidor(): Promise<Medidas> {
 
 const m = await medirServidor()
 process.stdout.write(
-  `tools/list: ${m.toolsList} | descripción máx: ${m.descripcionMaxima} | instructions: ${m.instructions} | prompts/list: ${m.promptsList}\n`,
+  `herramientas: ${m.porHerramienta.length} | tools/list: ${m.toolsList} | descripción máx: ${m.descripcionMaxima} | instructions: ${m.instructions} | prompts/list: ${m.promptsList}\n`,
 )
 for (const h of m.porHerramienta) {
   process.stdout.write(`  ${h.nombre}: total ${h.total}, descripción ${h.descripcion}\n`)
@@ -57,6 +58,9 @@ for (const h of m.porHerramienta) {
 const fallos: string[] = []
 if (m.toolsList > LIMITE_TOOLS_LIST) {
   fallos.push(`tools/list supera el límite de ${LIMITE_TOOLS_LIST} caracteres (medido: ${m.toolsList})`)
+}
+if (m.porHerramienta.length > MAXIMO_HERRAMIENTAS) {
+  fallos.push(`hay ${m.porHerramienta.length} herramientas registradas; el máximo es ${MAXIMO_HERRAMIENTAS}`)
 }
 for (const h of m.porHerramienta) {
   if (h.descripcion > LIMITE_DESCRIPCION) {

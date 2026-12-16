@@ -70,6 +70,8 @@ function loteDe(providencias: ReadonlyArray<ElementoPublicado>, r: Crudo): Lote<
       ...providencia,
       ...(r.limite === undefined ? {} : { limite: r.limite }),
       ...(r.limite_caracteres === undefined ? {} : { limite_caracteres: r.limite_caracteres }),
+      ...(r.notas === undefined ? {} : { notas: r.notas }),
+      ...(r.cabecera === undefined ? {} : { cabecera: r.cabecera }),
     }
     // El elemento llega del esquema publicado sin juzgar: `schema` lo valida aquí para que el error salga en su elemento.
     return elementoDe(etiquetaDe(providencia), () => {

@@ -37,10 +37,23 @@ function fechaDeCita(valor: string): string {
   return mes === undefined ? '' : diaDelMes(mes, Number(palabras[1]))
 }
 
+// Medido el 2026-12-15: el Gestor la titula «Constitución Política 1 de 1991 Asamblea Nacional Constituyente»,
+// con fecha «enero 1»; se cita por su nombre, sin número ni esa fecha.
+const CONSTITUCION = /^constituci[oó]n pol[ií]tica\b/i
+const NOMBRE_CONSTITUCION = 'Constitución Política de Colombia'
+
+/**
+ * El nombre con que se cita la norma: la Constitución por su nombre; el resto, el título de la fuente.
+ *
+ * @example nombreCanonico('Constitución Política 1 de 1991 Asamblea Nacional Constituyente') // 'Constitución Política de Colombia'
+ */
+export const nombreCanonico = (titulo: string): string => (CONSTITUCION.test(titulo.trim()) ? NOMBRE_CONSTITUCION : titulo)
+
 /** «Ley 909 de 2004 (septiembre 23), Diario Oficial No. 45.680»; `null` sin título: sin norma no hay cita. */
 export function citaNorma(datos: DatosDeCita): CitaOficial | null {
   const titulo = datos.titulo.replace(/\s+/g, ' ').trim()
   if (!titulo) return null
+  if (CONSTITUCION.test(titulo)) return { cita: NOMBRE_CONSTITUCION, faltan: [] }
 
   const m = RE_TITULO.exec(titulo)
   const identificador = m ? `${enTitulo(m[1]!)} ${m[2]!} de ${m[3]!}` : titulo

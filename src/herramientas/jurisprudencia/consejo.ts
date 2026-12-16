@@ -19,7 +19,7 @@ function lecturaDe(r: Crudo, id: string): Pedido {
   const avisos = puestos(r, ['radicado']).map(
     () => 'Se usó id y se ignoró radicado: el id ya identifica la providencia dentro del proceso.',
   )
-  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', 'seccion', 'buscar', 'desde', 'limite_caracteres'])
+  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
   if (sueltos.length) {
     noAplica(
       sueltos,

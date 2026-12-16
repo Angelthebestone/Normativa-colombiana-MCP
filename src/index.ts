@@ -4,19 +4,26 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
-import { apagadas, DESCARGO, herramientaActiva, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { apagadas, DESCARGO, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
 import { bloquesMcp, soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
+import * as contratacion from './herramientas/contratacion/index.ts'
 import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
 import { redResumen, VERSION } from './nucleo/http/index.ts'
 import { avisoVersion, iniciarAvisoVersion } from './servidor/aviso_version.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
-import { INSTRUCCIONES } from './servidor/instrucciones.ts'
+import { instrucciones } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
-import { registrarRecursos } from './servidor/recursos.ts'
-import { catalogoDeFuentes } from './fuentes/normas/catalogo.ts'
+import { registrarRecursos, type RecursoTexto } from './servidor/recursos.ts'
+import { catalogoDeFuentes, herramientaActiva, HERRAMIENTAS_ACTIVAS, lineasDeOmision, validarAlArrancar } from './catalogo.ts'
 
+try {
+  validarAlArrancar()
+} catch (e) {
+  process.stderr.write(`normativa-colombia no arranca: ${(e as Error).message}\n`)
+  process.exit(1)
+}
 
 // El texto cierra con la fecha y el descargo; las imágenes de un escaneo van después, tal cual se leyeron.
 const txt = (s: string | Contenido) => {
@@ -30,15 +37,14 @@ const txt = (s: string | Contenido) => {
 }
 
 // Lo apagado se dice en las instrucciones para que el modelo no busque herramientas omitidas.
-const off = apagadas()
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
   {
-    instructions: off.length
-      ? `${INSTRUCCIONES}\n\nEn esta instalación el operador DESACTIVÓ: ${off.map((k) => NOMBRE_FUENTE[k]).join(', ')}. ` +
-        `Sus herramientas no existen aquí y ninguna otra las consulta. Que no aparezcan resultados de ellas no dice ` +
-        `nada sobre lo que publican: dilo así si la pregunta las necesita.`
-      : INSTRUCCIONES,
+    instructions: instrucciones({
+      activas: HERRAMIENTAS_ACTIVAS,
+      omitidas: lineasDeOmision(),
+      apagadas: apagadas().map((k) => NOMBRE_FUENTE[k] ?? k),
+    }),
   },
 )
 
@@ -88,10 +94,13 @@ function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herrami
 registrarHerramienta('norma', norma)
 registrarHerramienta('jurisprudencia', jurisprudencia)
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
+registrarHerramienta('contratacion', contratacion)
 
 registrarPrompts(server)
-registrarRecursos(server, [
+// Una guía por herramienta registrada: la de un dominio apagado no se anuncia.
+const GUIAS: ReadonlyArray<RecursoTexto & { readonly herramienta: string }> = [
   {
+    herramienta: 'norma',
     nombre: 'guia-norma',
     uri: 'guia://norma',
     titulo: 'Guía de uso de norma',
@@ -99,6 +108,7 @@ registrarRecursos(server, [
     texto: () => norma.GUIA,
   },
   {
+    herramienta: 'jurisprudencia',
     nombre: 'guia-jurisprudencia',
     uri: 'guia://jurisprudencia',
     titulo: 'Guía de uso de jurisprudencia',
@@ -106,6 +116,7 @@ registrarRecursos(server, [
     texto: () => jurisprudencia.GUIA,
   },
   {
+    herramienta: 'buscar_diario_oficial',
     nombre: 'guia-buscar-diario-oficial',
     uri: 'guia://buscar_diario_oficial',
     titulo: 'Guía de uso de buscar_diario_oficial',
@@ -113,10 +124,22 @@ registrarRecursos(server, [
     texto: () => buscarDiarioOficial.GUIA,
   },
   {
+    herramienta: 'contratacion',
+    nombre: 'guia-contratacion',
+    uri: 'guia://contratacion',
+    titulo: 'Guía de uso de contratacion',
+    descripcion: 'Modos, filtros, NIT, paginación, ejemplos y límites de SECOP II.',
+    texto: () => contratacion.GUIA,
+  },
+]
+
+registrarRecursos(server, [
+  ...GUIAS.filter((g) => herramientaActiva(g.herramienta)),
+  {
     nombre: 'catalogo-fuentes',
     uri: 'catalogo://fuentes',
     titulo: 'Catálogo de fuentes oficiales',
-    descripcion: 'Fuentes activas, claves de institucion y herramientas asociadas.',
+    descripcion: 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.',
     texto: catalogoDeFuentes,
   },
 ])

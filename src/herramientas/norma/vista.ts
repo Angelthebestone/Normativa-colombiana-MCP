@@ -1,8 +1,10 @@
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
-import { mencionesDe } from '../../nucleo/citas/menciones.ts'
-import { articuloPorNumero, buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, buscarBloques, numeralesQueFaltan, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
+import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
+import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
+import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import type { Cargada } from './cargada.ts'
 import type { Seccion } from './pedido.ts'
 
@@ -14,12 +16,24 @@ export type Vista = {
   readonly desde: number
   readonly limite: number
   readonly ref: string
+  readonly notas: Notas
+  /** Con cabecera se muestra el epígrafe aunque se pidan artículos. */
+  readonly cabecera: boolean
+  readonly exacto: boolean
 }
+
+/** Un bloque ya compacto: `texto` es lo que mide `limite_caracteres`; `ver` y `original` no cuentan. */
+type Compacto = Bloque & { readonly ver: string; readonly original: string }
+
+const compacto = (b: Bloque, notas: Notas): Compacto => ({ rotulo: b.rotulo, original: b.texto, ...compactar(b.texto, notas) })
 
 const EPIGRAFE_MAXIMO = 1500
 // Por debajo de esto es la fórmula («EL CONGRESO DE COLOMBIA DECRETA»), no considerandos.
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
+const SUGERIDOS = 5
+// Tope de `limite_caracteres` en el esquema: lo que se ofrece cuando un artículo no cabe.
+const LIMITE_MAXIMO = 40_000
 
 const recortar = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max)}…` : s)
 
@@ -36,19 +50,57 @@ function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bl
     .map((n) => `Nota de la fuente, ${n.articulo}: ${n.nota}`)
 }
 
-function cuerpo(c: Cargada, bloques: ReadonlyArray<Bloque>): string {
-  const texto = bloques.map((b) => b.texto).join('\n\n')
-  const menciones = mencionesDe(texto, c.identidad)
-  const avisos = [...advertenciasVigencia(texto), ...notasDe(c.lectura.notas ?? [], bloques)]
+// Las marcas de vigencia se cuentan sobre el texto con sus notas: «Modificado por» no es una nota `Ver`.
+// El portal a veces publica un artículo sin uno de sus numerales; no se inventa: se dice y se remite al PDF.
+function numeracionIncompleta(b: Compacto): string[] {
+  const faltan = numeralesQueFaltan(b.original)
+  if (!faltan.length) return []
+  const cuales = faltan.map((n) => `numeral ${n}`).join(', ')
   return [
-    ...avisos,
-    '',
-    texto,
-    ...(menciones.length ? ['', `Este texto menciona: ${menciones.join('; ')} (léelas con norma o jurisprudencia).`] : []),
-  ].join('\n')
+    `ATENCIÓN: en el ${b.rotulo} la numeración salta y falta el ${cuales}: no está en el texto de la fuente (puede haberse derogado u omitido al publicar). ` +
+      'Contrástalo con el PDF oficial o con SUIN-Juriscol antes de citarlo.',
+  ]
 }
 
-function pagina(c: Cargada, bloques: ReadonlyArray<Bloque>, v: Vista, extra: string): string {
+// Las imágenes del portal (tablas, fórmulas) se marcan al parsear; aquí se avisa una vez por artículo con el PDF.
+function imagenesOmitidas(b: Compacto, pdf: string | undefined): string[] {
+  const n = b.original.split(IMAGEN_NO_REPRODUCIDA).length - 1
+  if (!n) return []
+  return [
+    `ATENCIÓN: el ${b.rotulo} contiene ${n} tabla(s), fórmula(s) o gráfico(s) como imagen, que no se reproducen en ` +
+      `texto; cada una va marcada con su enlace${pdf ? ` y el documento completo está en ${pdf}` : ''}.`,
+  ]
+}
+
+// Medido el 2026-12-15 en el art. 240 del Estatuto Tributario: el portal publica «(21D)» y «(3UD)» donde la
+// norma define «(ID)» y «(UD)»: un símbolo (Σ) dañado al convertir. Se marca; no se adivina el valor.
+function simbolosDanados(b: Compacto): string[] {
+  // La «I» de la sigla también llega como «1»: «(21D)» es Σ + «ID».
+  const sigla = (m: RegExpMatchArray): string => `(${(m[2] ?? '').replace(/1/g, 'I')})`
+  const candidatos = [...b.original.matchAll(/\((\d)([A-Z1][A-Z]{1,3})\)/g)]
+  // UTF-8 leído como Latin-1 en el origen («(UDÂ£», mismo artículo): se cita la secuencia, no se repara.
+  const mojibake = [...b.original.matchAll(/\S{0,4}[ÂÃ][\u0080-¿]/g)].map((m) => m[0])
+  const danados = [...new Set([...candidatos.filter((m) => b.original.includes(sigla(m))).map((m) => m[0]), ...mojibake])]
+  if (!danados.length) return []
+  return [
+    `ATENCIÓN: en el ${b.rotulo}, ${danados.join(', ')} son secuencias dañadas en la fuente (un símbolo como Σ o ≤ ` +
+      'mal convertido): no son cifras ni texto válido. Contrástalo con el PDF.',
+  ]
+}
+
+function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>): string {
+  const avisos = [
+    ...advertenciasVigencia(bloques.map((b) => b.original).join('\n')),
+    ...notasDe(c.lectura.notas ?? [], bloques),
+    ...bloques.flatMap(numeracionIncompleta),
+    ...bloques.flatMap((b) => avisosDeJerarquia(c.identidad?.tipo, b.original).map((a) => `${b.rotulo} — ${a}`)),
+    ...bloques.flatMap((b) => imagenesOmitidas(b, c.lectura.urlPdf)),
+    ...bloques.flatMap(simbolosDanados),
+  ]
+  return [...avisos, ...bloques.flatMap((b) => [b.texto, b.ver])].filter(Boolean).join('\n')
+}
+
+function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, extra: string): string {
   const p = paginar(bloques, v.desde, v.limite)
   if (!p.bloques.length) return `desde=${v.desde} está más allá del final: hay ${p.total} bloques (desde=0 a ${p.total - 1}).`
   const sigue =
@@ -56,7 +108,7 @@ function pagina(c: Cargada, bloques: ReadonlyArray<Bloque>, v: Vista, extra: str
       ? 'No quedan más.'
       : `Trozo siguiente: norma con ref="${v.ref}"${extra}, desde=${p.siguiente}.`
   const rango = `${p.bloques[0]!.rotulo} a ${p.bloques.at(-1)!.rotulo} (${p.bloques.length} de ${p.total} bloques)`
-  return `${rango}\n${cuerpo(c, p.bloques)}\n\n${sigue}`
+  return `${rango}\n${cuerpo(c, p.bloques)}\n${sigue}`
 }
 
 const lineaDeCambio = (x: Cambio): string =>
@@ -105,23 +157,53 @@ function notasDeHistorial(c: Cargada, v: Vista): string {
     .join('\n\n')
 }
 
-function articuloPedido(c: Cargada, numero: string): string {
-  const bloque = articuloPorNumero(c.documento.bloques, numero)
-  if (!bloque) return `No encontré el artículo ${numero}. Bloques de esta norma: ${listaDeRotulos(c.documento.bloques)}.`
-  return cuerpo(c, [bloque])
+const numeroDe = (b: Bloque): string => b.rotulo.replace(/^Artículo\s+/i, '')
+
+/**
+ * Para un artículo que no está: los vecinos por prefijo («2.4.1.9.*») en vez de una lista de 40 rótulos.
+ * Es aproximado y lo dice. O(n·k) sobre los bloques, con k niveles del número pedido (pocos).
+ */
+function sugerencia(bloques: ReadonlyArray<Bloque>, numero: string): string {
+  const partes = numero.split('.')
+  for (let n = partes.length - 1; n > 0; n--) {
+    const prefijo = `${partes.slice(0, n).join('.')}.`
+    const vecinos = bloques.filter((b) => numeroDe(b).startsWith(prefijo))
+    if (!vecinos.length) continue
+    const muestra = vecinos.slice(0, SUGERIDOS).map(numeroDe).join(', ')
+    const resto = vecinos.length > SUGERIDOS ? ` … ${numeroDe(vecinos.at(-1)!)}` : ''
+    return `Cercanos (aproximado, por prefijo ${prefijo}*): ${vecinos.length} artículo(s): ${muestra}${resto}.`
+  }
+  const primero = bloques[0]
+  return primero ? `Esta norma tiene ${bloques.length} bloques, de «${primero.rotulo}» a «${bloques.at(-1)!.rotulo}».` : ''
 }
 
-function articulosPedidos(c: Cargada, numeros: ReadonlyArray<string>): string {
-  return numeros.map((n) => articuloPedido(c, n)).join('\n\n')
+function articuloPedido(c: Cargada, numero: string, v: Vista): string {
+  const bloque = articuloPorNumero(c.documento.bloques, numero)
+  if (!bloque) return `No encontré el artículo ${numero}. ${sugerencia(c.documento.bloques, numero)}`
+  const b = compacto(bloque, v.notas)
+  const excede =
+    b.texto.length > v.limite
+      ? `El ${b.rotulo} mide ${b.texto.length} caracteres; supera limite_caracteres=${v.limite} y se entrega entero ` +
+        `(un artículo no se parte). Sube limite_caracteres hasta ${LIMITE_MAXIMO} si lo necesitas.`
+      : ''
+  return [excede, cuerpo(c, [b])].filter(Boolean).join('\n')
+}
+
+function articulosPedidos(c: Cargada, numeros: ReadonlyArray<string>, v: Vista): string {
+  return numeros.map((n) => articuloPedido(c, n, v)).join('\n')
 }
 
 function busqueda(c: Cargada, termino: string, v: Vista): string {
-  const hallados = buscarBloques(c.documento.bloques, termino)
+  const hallados = buscarBloques(
+    c.documento.bloques.map((b) => compacto(b, v.notas)),
+    termino,
+    { exacto: v.exacto },
+  )
   if (!hallados.length) {
-    return `Ningún artículo contiene "${termino}" (todos los términos, sobre ${c.documento.bloques.length} bloques). La búsqueda es literal: prueba otra forma de la palabra.`
+    return `Ningún artículo contiene "${termino}" (todos los términos, sobre ${c.documento.bloques.length} bloques). Compara palabras completas sin palabras vacías${v.exacto ? ' (frase literal con exacto)' : ''}: prueba otra forma de la palabra.`
   }
   const cabecera = `${hallados.length} bloque(s) contienen "${termino}": ${listaDeRotulos(hallados)}.`
-  return `${cabecera}\n\n${pagina(c, hallados, v, `, buscar="${termino}"`)}`
+  return `${cabecera}\n${pagina(c, hallados, v, `, buscar="${termino}"${v.exacto ? ', exacto=true' : ''}`)}`
 }
 
 function ignorados(v: Vista): string[] {
@@ -135,21 +217,29 @@ function ignorados(v: Vista): string[] {
 function contenido(c: Cargada, v: Vista): string {
   if (v.seccion === 'historial') return notasDeHistorial(c, v)
   if (v.seccion === 'considerandos') {
-    const bloques = parrafos(c.documento.considerandos)
+    const bloques = parrafos(c.documento.considerandos).map((b) => compacto(b, v.notas))
     return bloques.length ? pagina(c, bloques, v, ', seccion="considerandos"') : 'No se reconocieron considerandos en esta norma.'
   }
-  if (v.articulos.length) return articulosPedidos(c, v.articulos)
+  if (v.articulos.length) return articulosPedidos(c, v.articulos, v)
   if (v.buscar) return busqueda(c, v.buscar, v)
-  return pagina(c, c.documento.bloques, v, '')
+  return pagina(
+    c,
+    c.documento.bloques.map((b) => compacto(b, v.notas)),
+    v,
+    '',
+  )
 }
 
 export function vista(c: Cargada, v: Vista): string {
   const { epigrafe, considerandos } = c.documento
+  // El epígrafe abre la norma leída desde el principio; con artículos, búsqueda o sección el texto va primero.
+  const alInicio = v.cabecera || (!v.articulos.length && !v.buscar && !v.seccion && v.desde === 0)
   const aviso =
-    v.seccion !== 'considerandos' && considerandos.length >= CONSIDERANDOS_MINIMOS
+    alInicio && v.seccion !== 'considerandos' && considerandos.length >= CONSIDERANDOS_MINIMOS
       ? `\nConsiderandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`
       : ''
   const sobran = ignorados(v)
   const ignorado = sobran.length ? `\nSe ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.` : ''
-  return `${recortar(epigrafe, EPIGRAFE_MAXIMO)}${aviso}${ignorado}\n\n${contenido(c, v)}`
+  const epigrafeVisible = alInicio ? compactar(recortar(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto : ''
+  return [`${epigrafeVisible}${aviso}${ignorado}`.trim(), contenido(c, v)].filter(Boolean).join('\n')
 }

@@ -13,7 +13,7 @@ export type Cargada = {
   readonly documento: Documento
   readonly fuente: string
   readonly identidad?: Identidad
-  readonly vigencia?: string
+  readonly vigencia?: Vigencia
   readonly estado?: string | undefined
 }
 
@@ -26,17 +26,32 @@ const TOPE: Tope<Cargada> = {
 }
 const guardadas = new Map<string, Cargada>()
 
+/** La línea de vigencia en las dos formas: la completa va con `cabecera: true`, la compacta por defecto. */
+export type Vigencia = { readonly completa: string; readonly compacta: string }
+
 // Solo numeración nacional: una resolución con igual número/año puede ser de otra entidad.
-async function vigenciaSuin(i: Identidad): Promise<string> {
-  if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
+async function vigenciaSuin(i: Identidad): Promise<Vigencia> {
+  if (!activa('suin')) {
+    return { completa: `Estado de vigencia: ${avisoApagada('suin')}`, compacta: 'Vigencia: no consta (SUIN desactivada por FUENTES).' }
+  }
   const f = await suin.ficha(i.tipo, i.numero, i.anio)
   if (f.ok) {
-    return `Estado de vigencia según SUIN-Juriscol (ficha consultada hoy): ${f.ficha.estado || 'SUIN no publica el estado de esta norma'} — ${f.ficha.url}`
+    const linea = `Estado de vigencia según SUIN-Juriscol (ficha consultada hoy): ${f.ficha.estado || 'SUIN no publica el estado de esta norma'} — ${f.ficha.url}`
+    return { completa: linea, compacta: linea }
   }
   return f.razon === 'no-consta'
-    ? 'Estado de vigencia: no consta (SUIN-Juriscol no tiene ficha de esta norma). No concluyas que rige ni que está derogada.'
-    : `Estado de vigencia: no consta; SUIN-Juriscol no respondió (${f.detalle}). No es que la norma carezca de estado.`
+    ? {
+        completa: 'Estado de vigencia: no consta (SUIN-Juriscol no tiene ficha de esta norma). No concluyas que rige ni que está derogada.',
+        compacta: 'Vigencia: no consta (SUIN-Juriscol no tiene ficha de esta norma).',
+      }
+    : {
+        completa: `Estado de vigencia: no consta; SUIN-Juriscol no respondió (${f.detalle}). No es que la norma carezca de estado.`,
+        compacta: VIGENCIA_SIN_SUIN,
+      }
 }
+
+/** El aviso fijo de SUIN caído: una línea, una vez por respuesta (el lote quita las repeticiones). */
+export const VIGENCIA_SIN_SUIN = 'Vigencia: no consta (SUIN no disponible).'
 
 const tieneFichaSuin = (ref: Ref, i: Identidad | undefined): i is Identidad =>
   ref.fuente === 'gestor' && i !== undefined && esNumeracionNacional(i.tipo) && !i.tipo.startsWith('constitucion')

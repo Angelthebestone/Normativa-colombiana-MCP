@@ -47,7 +47,7 @@ function lecturaDe(r: Crudo, id: string): Pedido {
     )
   }
   const avisos = r.expediente === undefined ? [] : ['Se usó id y se ignoró expediente: el id ya identifica la providencia.']
-  const sueltos = sobrantes(r, ['corte', 'id', 'expediente', 'seccion', 'buscar', 'desde', 'limite_caracteres'])
+  const sueltos = sobrantes(r, ['corte', 'id', 'expediente', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
   if (sueltos.length) {
     noAplica(
       sueltos,
@@ -207,6 +207,9 @@ export async function escribirListaSic(p: ListaSic): Promise<Respuesta> {
           buscar: p.buscar,
           desde: 0,
           limiteCaracteres: p.limiteCaracteres,
+          notas: 'resumen',
+          cabecera: false,
+          exacto: false,
           avisos: avisoSeccionConBuscar(p.seccion, p.buscar),
         },
       )

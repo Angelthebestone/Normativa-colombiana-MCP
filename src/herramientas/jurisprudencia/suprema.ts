@@ -14,7 +14,7 @@ function lecturaDe(r: Crudo, ruta: string): Pedido {
   if (r.sala === undefined) {
     throw new ArgumentoInvalidoError(`Con corte="suprema" la lectura exige la sala, la misma con la que apareció. ${SIN_SALA}`)
   }
-  const sueltos = sobrantes(r, ['corte', 'ruta', 'sala', 'seccion', 'buscar', 'desde', 'limite_caracteres'])
+  const sueltos = sobrantes(r, ['corte', 'ruta', 'sala', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
   if (sueltos.length) {
     noAplica(
       sueltos,

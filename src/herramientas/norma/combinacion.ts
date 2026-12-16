@@ -6,6 +6,7 @@ import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
 import { CARACTERES, EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
+import { NOTAS, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
 
 export type { Parametros } from './esquema.ts'
@@ -56,6 +57,9 @@ function pedidosDeLectura(r: Resueltos): string[] {
     r.articulos?.length ? 'articulos' : '',
     (r.desde ?? 0) > 0 ? 'desde' : '',
     r.limite_caracteres ? 'limite_caracteres' : '',
+    r.notas ? 'notas' : '',
+    r.cabecera === undefined ? '' : 'cabecera',
+    r.exacto === undefined ? '' : 'exacto',
   ].filter(Boolean)
 }
 
@@ -134,6 +138,9 @@ function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
 }
 
+// El enum publicado es de texto; aquí se estrecha a la unión del dominio.
+const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
+
 function lectura(r: Resueltos, via: Via): Pedido {
   return {
     clase: 'lectura',
@@ -145,6 +152,9 @@ function lectura(r: Resueltos, via: Via): Pedido {
     desde: r.desde ?? 0,
     limite: r.limite,
     limiteCaracteres: r.limite_caracteres ?? CARACTERES,
+    notas: notasDe(r.notas),
+    cabecera: r.cabecera ?? false,
+    exacto: r.exacto ?? false,
     avisos: via.clase === 'ref' ? ignoradosConRef(r) : [],
   }
 }
@@ -198,6 +208,9 @@ function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pe
       ...norma,
       limite: r.limite,
       ...(r.limite_caracteres === undefined ? {} : { limite_caracteres: r.limite_caracteres }),
+      ...(r.notas === undefined ? {} : { notas: r.notas }),
+      ...(r.cabecera === undefined ? {} : { cabecera: r.cabecera }),
+      ...(r.exacto === undefined ? {} : { exacto: r.exacto }),
     }
     return elementoDe(etiquetaDe(norma), () => pedidoSimple(conTope))
   })

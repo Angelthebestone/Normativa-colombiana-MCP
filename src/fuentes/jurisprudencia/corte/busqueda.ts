@@ -7,11 +7,21 @@ import { prefijo, type Providencia, type TipoProvidencia } from './providencia.t
 // El backend rompe «flexible» con varias palabras; se reintenta de menor a mayor frecuencia y una palabra desconocida va primero.
 const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
 
+// Sin frecuencia medida, la palabra más larga suele ser la más rara («extraordinario» antes que «riesgo»).
 function nucleosDelTermino(termino: string): string[] {
-  const candidatas = [...new Set(sinVacias(termino.split(' ').filter(Boolean)))]
+  const minusculas = termino.split(' ').filter(Boolean).map((p) => p.toLowerCase())
+  const candidatas = [...new Set(sinVacias(minusculas))]
   if (candidatas.length <= 1) return []
-  return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b))
+  return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b) || b.length - a.length)
 }
+
+/**
+ * Medido el 2026-12-15: «esquema de protección Unidad Nacional de Protección riesgo extraordinario» se reducía a
+ * «esquema» y devolvía 1229 providencias. Se consultan hasta tres núcleos (una petición cada uno, al ritmo de
+ * siempre) y van primero las providencias que aparecen en más consultas; a igual cuenta, el orden de la más rara.
+ */
+const MAXIMO_NUCLEOS = 3
+
 
 // Medida el 2026-08-06 en la relatoría.
 const FRECUENCIA = new Map<string, number>([
@@ -45,7 +55,7 @@ async function consultar(
   hasta: string | undefined,
   maxprov: number,
   pagina: number,
-): Promise<{ total: number; items: Providencia[]; avisoFlexible: boolean; nucleo?: string }> {
+): Promise<Consulta> {
   const p = new URLSearchParams({
     searchOption: 'texto',
     fini: desde ?? '1992-01-01',
@@ -78,11 +88,41 @@ async function consultar(
     }
   }
 
-  for (const nucleo of nucleosDelTermino(termino)) {
-    const r = await consultar(nucleo, desde, hasta, maxprov, pagina)
-    if (r.items.length || r.total > 0) return { ...r, nucleo }
+  return combinarNucleos(nucleosDelTermino(termino), { desde, hasta, pagina, avisoFlexible })
+}
+
+type Consulta = {
+  total: number
+  items: Providencia[]
+  avisoFlexible: boolean
+  /** Términos consultados cuando la frase no se indexa, del más raro al más común. */
+  nucleos?: string[]
+  /** Cuántas de las providencias traídas aparecen en todas las consultas de núcleos. */
+  enTodos?: number
+}
+
+// Cada núcleo pide un bloque entero: con `limite` pequeño la intersección de tres listas cortas sale vacía. O(k·n).
+async function combinarNucleos(
+  candidatos: ReadonlyArray<string>,
+  o: { desde: string | undefined; hasta: string | undefined; pagina: number; avisoFlexible: boolean },
+): Promise<Consulta> {
+  const usados: string[] = []
+  const cuentas = new Map<string, { p: Providencia; n: number; orden: number }>()
+  let total = 0
+  for (const nucleo of candidatos.slice(0, MAXIMO_NUCLEOS)) {
+    const r = await consultar(nucleo, o.desde, o.hasta, BLOQUE, o.pagina)
+    if (!r.items.length) continue
+    usados.push(nucleo)
+    total = total || r.total
+    for (const p of r.items) {
+      const previa = cuentas.get(p.ruta)
+      cuentas.set(p.ruta, { p, n: (previa?.n ?? 0) + 1, orden: previa?.orden ?? cuentas.size })
+    }
   }
-  return { total: 0, items: [], avisoFlexible }
+  if (!usados.length) return { total: 0, items: [], avisoFlexible: o.avisoFlexible }
+  const ordenadas = [...cuentas.values()].sort((a, b) => b.n - a.n || a.orden - b.orden)
+  const enTodos = ordenadas.filter((c) => c.n === usados.length).length
+  return { total, items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
 }
 
 export async function buscar(opts: {
@@ -92,7 +132,7 @@ export async function buscar(opts: {
   limite?: number | undefined
   tipos?: TipoProvidencia[] | undefined
   pagina?: number | undefined
-}): Promise<{ total: number; items: Providencia[]; nucleo?: string; pagina: number }> {
+}): Promise<{ total: number; items: Providencia[]; nucleos?: string[]; enTodos?: number; pagina: number }> {
   const termino = limpiarTermino(opts.termino)
   if (!termino) throw new Error('Indica un término para buscar jurisprudencia.')
 
@@ -104,5 +144,6 @@ export async function buscar(opts: {
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov, pagina)
   const todas = quiere ? r.items.filter((x) => quiere.has(prefijo(x))) : r.items
-  return { total: r.total, items: todas.slice(0, limite), pagina, ...(r.nucleo !== undefined ? { nucleo: r.nucleo } : {}) }
+  const combinada = r.nucleos ? { nucleos: r.nucleos, enTodos: r.enTodos ?? 0 } : {}
+  return { total: r.total, items: todas.slice(0, limite), pagina, ...combinada }
 }
