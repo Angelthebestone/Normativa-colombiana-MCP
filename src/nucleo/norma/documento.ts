@@ -177,19 +177,29 @@ const NUMERAL = /^\s*(\d{1,2})\.\s/
 
 /**
  * Numerales que faltan en la numeración de un bloque: el `k` cuyo anterior inmediato es `k-1` y el siguiente
- * `k+1`, o el 1 cuando la lista abre en 2 seguido de 3. Medido el 2026-12-15: el Gestor publica el artículo 40
- * de la Constitución sin el numeral 1 («Elegir y ser elegido»); no está en su HTML, así que aquí solo se detecta
- * y `completarDelSenado` lo sustituye cuando hay copia. Mirar solo saltos de uno evita confundir listas que
- * reinician. O(n) en líneas.
+ * `k+1`, y el 1 solo cuando la lista se abre en este bloque —hay un texto introductorio con dos puntos antes
+ * del primer numeral— y ese primer numeral es el 2 seguido del 3. Sin esa introducción el bloque continúa una
+ * lista abierta en el bloque anterior: arranca en «2.» porque el 1 quedó antes, no porque la fuente lo perdiera.
+ * Medido el 2026-12-15: el Gestor publica el artículo 40 de la Constitución sin el numeral 1 («Elegir y ser
+ * elegido»); no está en su HTML, así que aquí solo se detecta y `completarDelSenado` lo sustituye cuando hay
+ * copia. Mirar solo saltos de uno evita confundir listas que reinician. O(n) en líneas.
  *
  * @example numeralesQueFaltan('puede:\n2. Tomar parte\n3. Constituir') // [1]
+ * @example numeralesQueFaltan('2. Tomar parte\n3. Constituir') // []: continuación, el 1 está en el bloque anterior
  */
 export function numeralesQueFaltan(texto: string): number[] {
-  const numeros = texto.split('\n').flatMap((l) => {
+  const lineas = texto.split('\n')
+  const numeros: number[] = []
+  let primeraLineaNumeral = -1
+  lineas.forEach((l, i) => {
     const m = NUMERAL.exec(l)
-    return m ? [Number(m[1])] : []
+    if (!m) return
+    numeros.push(Number(m[1]))
+    if (primeraLineaNumeral === -1) primeraLineaNumeral = i
   })
-  const alInicio = numeros[0] === 2 && numeros[1] === 3 ? [1] : []
+  const introduccion = primeraLineaNumeral > 0 ? lineas.slice(0, primeraLineaNumeral).join('\n') : ''
+  // Sin dos puntos que introduzcan la lista, el «2.» continúa la del bloque anterior: el 1 no se perdió aquí.
+  const alInicio = numeros[0] === 2 && numeros[1] === 3 && /:/.test(introduccion) ? [1] : []
   const saltos = numeros.slice(1).flatMap((n, i) => {
     const previo = numeros[i] ?? n
     return n - previo === 2 ? [previo + 1] : []
