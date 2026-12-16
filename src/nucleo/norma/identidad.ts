@@ -92,13 +92,23 @@ export const esDeLaConsulta = (h: Hallazgo, c: ConsultaNorma): boolean =>
 // «Diario Oficial No. 53.012 del 30 de diciembre de 2025», «Diario Oficial 53012 de 2025»: el año de la publicación.
 const PUBLICACION = /Diario Oficial[^\n]{0,60}?\b(?:de|del)\b[^\n]{0,30}?\b((?:19|20)\d{2})\b/gi
 
+// Donde acaba el encabezado: desde aquí el texto cita otras normas y sus publicaciones, no la propia.
+const FIN_DE_ENCABEZADO = /^\s*(?:CONSIDERANDO|Considerando|Que\b|ART[IÍ]CULO|Art[ií]culo\s+\d|DECRETA|RESUELVE|ACUERDA|EL CONGRESO)/
+
+const encabezado = (texto: string): string => {
+  const renglones = texto.slice(0, 3000).split('\n')
+  const fin = renglones.findIndex((r) => FIN_DE_ENCABEZADO.test(r))
+  return (fin === -1 ? renglones : renglones.slice(0, fin)).join('\n')
+}
+
 /**
  * «OJO» si la fuente dice que la norma se publicó en el Diario Oficial un año ANTES del de su expedición: es un dato
- * incoherente de la fuente, no una conclusión. Solo mira la ficha y el comienzo del texto. O(n).
+ * incoherente de la fuente, no una conclusión. Solo mira la ficha y el encabezado del texto, antes de considerandos
+ * y articulado.
  *
- * @example publicacionIncoherente('2026', 'Diario Oficial No. 53.012 del 30 de diciembre de 2025') // 'OJO: …'
+ * @example publicacionIncoherente('2026', [], 'Diario Oficial No. 53.012 del 30 de diciembre de 2025') // 'OJO: …'
  */
-export function publicacionIncoherente(anio: string | undefined, texto: string): string {
+export function publicacionIncoherente(anio: string | undefined, ficha: ReadonlyArray<string>, texto: string): string {
   const propio = Number(anio)
   if (!propio) return ''
   // Un renglón que cita otra norma («la Ley 100 de 1993, publicada en el Diario Oficial…») habla de esa otra.
@@ -106,8 +116,7 @@ export function publicacionIncoherente(anio: string | undefined, texto: string):
     [...renglon.matchAll(/\b(?:ley|decreto|resoluci[oó]n|acuerdo|circular)\s+[\d.-]+\s+de\s+(\d{4})/gi)].some(
       (m) => Number(m[1]) !== propio,
     )
-  const anterior = texto
-    .split('\n')
+  const anterior = [...ficha, ...encabezado(texto).split('\n')]
     .filter((r) => !deOtra(r))
     .flatMap((r) => [...r.matchAll(PUBLICACION)].map((m) => Number(m[1])))
     .find((a) => a < propio)

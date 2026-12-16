@@ -65,7 +65,7 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
 /** Lo que no puede faltar aunque no se pida la cabecera: vacancia, vigencia publicada, estado y fallos. */
 function avisosCriticos(c: Cargada, d: DestinoRef): string {
   const vigencia = c.vigencia?.compacta
-  const fechas = publicacionIncoherente(c.identidad?.anio, [...c.lectura.ficha, c.lectura.texto.slice(0, 3000)].join('\n'))
+  const fechas = publicacionIncoherente(c.identidad?.anio, c.lectura.ficha, c.lectura.texto)
   return [avisoDeVacancia(c), fechas, c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
     .filter(Boolean)
     .join('\n')
