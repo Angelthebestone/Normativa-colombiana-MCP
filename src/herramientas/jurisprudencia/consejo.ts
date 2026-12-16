@@ -3,7 +3,7 @@ import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import { limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
+import { CAMPOS_DE_LECTURA, limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
 import type { Crudo } from './esquema.ts'
 import type { ListaConsejo, Pedido, Respuesta } from './pedido.ts'
 
@@ -19,7 +19,7 @@ function lecturaDe(r: Crudo, id: string): Pedido {
   const avisos = puestos(r, ['radicado']).map(
     () => 'Se usó id y se ignoró radicado: el id ya identifica la providencia dentro del proceso.',
   )
-  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', ...CAMPOS_DE_LECTURA])
   if (sueltos.length) {
     noAplica(
       sueltos,

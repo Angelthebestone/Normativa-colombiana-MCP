@@ -7,6 +7,7 @@ import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import { conAlternativas } from './alternativas.ts'
 import { pedidoCitadaPor } from './citada_por.ts'
 import {
+  CAMPOS_DE_LECTURA,
   anioDe,
   limiteDe,
   noAplica,
@@ -145,7 +146,7 @@ export function pedidoConstitucional(r: Crudo): Pedido {
   }
   const via = identidadDe(r)
   if (via) {
-    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', ...CAMPOS_DE_LECTURA])
     if (sueltos.length) {
       noAplica(
         sueltos,

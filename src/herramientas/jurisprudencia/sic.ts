@@ -2,6 +2,7 @@ import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import {
+  CAMPOS_DE_LECTURA,
   aniosDe,
   avisoSeccionConBuscar,
   limiteDe,
@@ -47,7 +48,7 @@ function lecturaDe(r: Crudo, id: string): Pedido {
     )
   }
   const avisos = r.expediente === undefined ? [] : ['Se usó id y se ignoró expediente: el id ya identifica la providencia.']
-  const sueltos = sobrantes(r, ['corte', 'id', 'expediente', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+  const sueltos = sobrantes(r, ['corte', 'id', 'expediente', ...CAMPOS_DE_LECTURA])
   if (sueltos.length) {
     noAplica(
       sueltos,
