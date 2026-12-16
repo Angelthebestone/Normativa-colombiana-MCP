@@ -3,6 +3,37 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.2.0] — sin publicar
+
+Cambio OpenSpec `dominio-contratacion-2-2`. Falta cerrar la fase (escenarios y canario de SECOP, regresiones y regeneración de `test/esperado/`, tareas 7.1-7.5) y sondear los actos legislativos (tarea 9.3) antes de etiquetar.
+
+### Añadido
+
+- **Herramienta `contratacion` (dominio `contratacion`).** Busca contratos estatales publicados en SECOP II por `palabras`, `entidad` o `contratista` (nombre o NIT), con `desde`/`hasta` sobre la fecha de firma, `fuente`, `limite` (1-10, defecto 5) y `pagina`, y lee la ficha de un resultado con su `ref`. Ejemplo: `contratacion({entidad:"890.201.222-0", palabras:"interventoría"})`. Los argumentos fuera de modo (`ref` con filtros, `limite` en una ficha) se rechazan sin consultar el portal. La respuesta no pasa de 8.000 caracteres, atribuye los datos a SECOP/ANCP-CCE con enlace oficial y fecha, y distingue resultados, vacío, fallo y fuente desactivada; no se presenta como certificado ni como estado procesal o de ejecución.
+- **Fuente `secop`.** API Socrata pública de `datos.gov.co`. Sondeado el 2026-12-15: los recursos `jbjy-vk9h` («SECOP II - Contratos Electrónicos») y `432e-zwh4` («SECOP II CONTRATACION ABIERTA») respondieron HTTP 200 JSON sin credenciales; `432e-zwh4` es un subconjunto de `jbjy-vk9h`, que queda como vista canónica y única consultada. Consulta acotada a columnas y host permitidos, canario de esquema (`CanarioError` con la fuente y el campo) y NIT normalizado en la frontera (se buscan la base y la base con dígito de verificación, porque SECOP guarda ambas). Limitaciones conocidas: el valor sale sin columna de moneda, SECOP I y la Tienda Virtual no están, y no se muestran cédulas ni datos personales de representantes. Apagable con `FUENTES=-secop`.
+- **Variable `DOMINIOS`** (campo **Dominios** en Claude Desktop) con la sintaxis de `FUENTES`: lista positiva o negada, error al mezclar formas y error con las claves válidas (`jurisprudencia`, `diario`, `contratacion`; `norma` no se apaga). Una herramienta cuyo dominio está apagado, o cuyas fuentes están todas apagadas, no se registra y las instrucciones lo dicen.
+- **Catálogo único de fuentes por dominio.** Cada fuente declara `clave`, `nombre`, `dominio`, `acceso` (solo `publico`), `portal`, `cobertura`, `limitaciones` y `capacidades`; `catalogo://fuentes` se deriva de ahí. `scripts/catalogo.ts` entra en `npm run check` y rechaza claves repetidas, campos vacíos o un acceso distinto de `publico`.
+- **Recurso `guia://contratacion`** con modos, filtros, NIT, paginación, ejemplos y límites de SECOP.
+- **`notas`, `cabecera` y `exacto`.** En lecturas de `norma` y `jurisprudencia`, `notas` elige `resumen` (defecto), `completas` o `ninguna` y `cabecera:true` restaura la cabecera extensa; en `norma`, `exacto:true` hace que `buscar` busque la frase literal.
+
+### Cambiado
+
+- **Presupuesto de la superficie pública.** `tools/list` sube a un techo de 20.000 caracteres y 7 herramientas (antes 14.000), con 600 por descripción y 2.000 en `instructions`. Medido el 2026-12-16 sobre el bundle con `node scripts/contexto.ts`: 4 herramientas, `tools/list` 12.707, descripción más larga 575 e `instructions` 1.521.
+- **Salida compacta por defecto en `norma` y `jurisprudencia`.** Párrafos de un salto, saltos duros de la relatoría unidos (salvo numerales y literales), remisiones `(Ver …)` agrupadas en una línea `Ver:` por tipo y año («Leyes 1436, 1438 y 1474 de 2011; Sentencias C-221/92»), sin el bloque duplicado `Este texto menciona:`. El texto va primero y cierra una línea de procedencia; la cabecera extensa queda para `cabecera:true`. Las marcas de modificación del texto se conservan.
+- **Avisos una sola vez.** La advertencia de SUIN sale una vez por respuesta y nunca para la Constitución; el alcance de `jurisprudencia` y `citada_por` se reduce a la corte consultada; el cierre de `buscar_diario_oficial` queda en una línea y la explicación extensa vive en `guia://buscar_diario_oficial`.
+- **`limite_caracteres` mide solo el texto normativo** (no notas, cabecera ni avisos). Un artículo que por sí solo lo supera se entrega entero con el aviso «El artículo mide N caracteres; supera limite_caracteres=M», y un artículo inexistente sugiere prefijos en vez de listar decenas de rótulos.
+- **Conexión de SUIN.** La conexión TCP tiene todo el plazo de la petición en vez de un corte propio de 3 s (medido el 2026-12-15: SUIN tardó 4 s en aceptar la conexión de la ficha, con plazo de 8 s), y un fallo de conexión se reintenta una vez respetando el ritmo antes de abrir la pausa persistida de 300 s. El ritmo no sube y TLS no cambia.
+
+### Corregido
+
+- **Artículo 40 de la Constitución en el Gestor:** el Gestor publica el artículo sin el numeral 1 («Elegir y ser elegido»); la lectura completa ese artículo desde la Secretaría del Senado y el numeral aparece antes de los incisos adicionados.
+- **Jerarquía incompatible:** una nota que atribuye la reforma a una norma de rango inferior al de la reformada (Decreto 027 de 2023 sobre los artículos 40 y 107 de la Constitución) lleva un «OJO» y conserva la nota original, sin falso positivo cuando una ley modifica una ley.
+- **Secciones de relatorías antiguas:** `seccion="consideraciones"` funciona en la T-719 de 2003 y los antecedentes del Consejo de Estado se separan del encabezado.
+- **Tablas, imágenes y fórmulas omitidas:** la lectura avisa con enlace al PDF (artículo 240 del Estatuto Tributario) y marca las secuencias de codificación dañadas.
+- **Nivel y citas:** el decreto ley y el decreto legislativo tienen nivel de ley; la Constitución se cita con su denominación canónica; las resoluciones CREG conservan los ceros significativos (`101-072`, no `101-72`); `comparar` ignora las notas del editor.
+- **Concordancias y avisos:** «no mencionan» en concordancias, el total de relatoría frente al tope del portal en `citada_por`, fechas de publicación incoherentes marcadas con «OJO» y marcas de OCR dañado.
+- **Relevancia de búsqueda:** `palabras` en el Gestor prioriza las normas con todas las palabras significativas y anuncia cuando el portal amplía con OR; la Corte Constitucional consulta 2-3 términos clave en secuencia (una petición por segundo) cuando el portal reduce la consulta a una palabra; `buscar` ignora palabras vacías y compara palabras completas («ser elegido» ya no casa dentro de «elegidos»).
+
 ## [2.1.0] — 2026-12-15
 
 ### Corregido

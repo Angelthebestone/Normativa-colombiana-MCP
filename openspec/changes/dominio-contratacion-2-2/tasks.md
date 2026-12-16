@@ -4,7 +4,7 @@
 
 - [x] 1.1 Actualizar `scripts/contexto.ts`: techo de 20.000 caracteres para `tools/list`, máximo de 7 herramientas registradas, 600 por descripción y 2.000 para `instructions`; verificar con `npm run build && node scripts/contexto.ts` que informa el número de herramientas y falla al superar cada límite (probar temporalmente un límite con una herramienta o descripción extra y revertir).
 - [x] 1.2 Actualizar `src/servidor/instrucciones.ts` y `src/servidor/recursos.ts` para que el catálogo y las guías por dominio se anuncien como `guia://<dominio>` y `catalogo://fuentes` se derive del catálogo; verificar con `resources/list` y `resources/read` contra el bundle que las cuatro guías de 2.1 siguen respondiendo y que `resources/list` solo muestra título y descripción corta.
-- [ ] 1.3 Añadir a `README.md`, `manifest.json` y `CHANGELOG.md` la entrada de 2.2.0 con el nuevo presupuesto, los controles y la herramienta `contratacion`; verificar que `npm run build` sincroniza el manifiesto y que `npm run check` queda en verde.
+- [x] 1.3 Añadir a `README.md`, `manifest.json` y `CHANGELOG.md` la entrada de 2.2.0 con el nuevo presupuesto, los controles y la herramienta `contratacion`; verificar que `npm run build` sincroniza el manifiesto y que `npm run check` queda en verde.
 
 ## 2. Tipos, descriptores y catálogo
 
@@ -37,7 +37,7 @@
 
 - [x] 6.1 Registrar `contratacion` en `src/index.ts`, añadir su dominio a la validación de `DOMINIOS`/`FUENTES` y a `instructions`; verificar con el bundle que `tools/list` pasa a cuatro herramientas y que `DOMINIOS=-contratacion` o `FUENTES=-secop` la omiten y las instrucciones lo dicen.
 - [x] 6.2 Añadir `guia://contratacion` a `src/servidor/recursos.ts` y actualizar `catalogo://fuentes`; verificar con `resources/list` y `resources/read` que la guía aparece solo cuando el dominio está activo y que el catálogo lista `secop` con su dominio, cobertura, limitaciones y capacidades.
-- [ ] 6.3 Actualizar `README.md`, `manifest.json` y `CHANGELOG.md` con la herramienta, la fuente, los límites y el ejemplo de uso; verificar que `npm run build` sincroniza el manifiesto y que `npm run check` está en verde.
+- [x] 6.3 Actualizar `README.md`, `manifest.json` y `CHANGELOG.md` con la herramienta, la fuente, los límites y el ejemplo de uso; verificar que `npm run build` sincroniza el manifiesto y que `npm run check` está en verde.
 
 ## 7. Pruebas, canario y cierre de 2.2
 
@@ -53,7 +53,7 @@
 - [x] 8.2 Añadir `notas` (`resumen`/`completas`/`ninguna`) y `cabecera` (booleano, defecto `false`) a los esquemas y vías de lectura de `norma` y `jurisprudencia`; retirar el bloque `Este texto menciona:` y conservar las marcas de modificación; verificar con cliente que la salida por defecto compacta, `completas` restaura las notas literales, `ninguna` las omite y el parámetro se rechaza en listados.
 - [x] 8.3 Compactar cabecera y avisos: por defecto texto primero y una línea final de procedencia; paginación con cabecera de una línea; aviso de SUIN una vez por respuesta y ausente en la Constitución; alcance de `jurisprudencia`/`citada_por` reducido a la corte consultada; cierre de `buscar_diario_oficial` a una línea con el texto extenso en `guia://buscar_diario_oficial`; verificar con cliente y `resources/read` que no hay repeticiones y que las advertencias críticas permanecen.
 - [x] 8.4 Respetar `limite_caracteres` en la lectura: medir solo texto normativo, no sumar notas/cabecera/avisos al cupo, avisar `El artículo mide N caracteres; supera limite_caracteres=M` cuando un artículo indivisible lo supera y sugerir prefijos para artículos inexistentes en vez de 40 rótulos; verificar con art. 29 de la Constitución a 3000, art. 240 del Estatuto Tributario a 3000 y `2.4.1.9.99`.
-- [ ] 8.5 Actualizar las guías, `README.md`, `manifest.json` y `CHANGELOG.md` con el formato compacto, `notas`, `cabecera`, `exacto` y el recurso de explicación del Diario Oficial; verificar que `npm run build` sincroniza el manifiesto y que las guías describen los mismos defectos y ejemplos que la salida.
+- [x] 8.5 Actualizar las guías, `README.md`, `manifest.json` y `CHANGELOG.md` con el formato compacto, `notas`, `cabecera`, `exacto` y el recurso de explicación del Diario Oficial; verificar que `npm run build` sincroniza el manifiesto y que las guías describen los mismos defectos y ejemplos que la salida.
 
 ## 9. Correcciones de lectura e integridad
 

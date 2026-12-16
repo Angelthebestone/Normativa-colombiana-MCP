@@ -4,7 +4,7 @@
   "display_name": "Normativa Colombia",
   "version": "2.1.0",
   "description": "Servidor MCP de leyes, decretos y jurisprudencia de Colombia: altas cortes, vigencia (SUIN), DIAN y Diario Oficial, para Claude, Cursor y agentes de IA.",
-  "long_description": "Conecta Claude con fuentes oficiales colombianas: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y los normogramas de la CREG, la DIAN, la UPME, la ANH, la ANLA y reguladores sectoriales.\n\nUna sola búsqueda de normas en cascada y una sola lectura: epígrafe y artículos enteros, búsqueda dentro del texto, considerandos e historial de reformas anotadas.\n\nToda respuesta cita el enlace oficial y la fecha de consulta.\n\nNo sustituye asesoría jurídica: verifica siempre en la fuente antes de tomar una decisión.",
+  "long_description": "Conecta Claude con fuentes oficiales colombianas: Gestor Normativo de Función Pública, SUIN-Juriscol, Corte Constitucional, Corte Suprema, Consejo de Estado, Diario Oficial y los normogramas de la CREG, la DIAN, la UPME, la ANH, la ANLA y reguladores sectoriales, más los contratos estatales publicados en SECOP II (datos.gov.co).\n\nUna sola búsqueda de normas en cascada y una sola lectura: epígrafe y artículos enteros, búsqueda dentro del texto, considerandos e historial de reformas anotadas, en una salida compacta que agrupa las notas del editor en una línea «Ver:».\n\nToda respuesta cita el enlace oficial y la fecha de consulta.\n\nNo sustituye asesoría jurídica: verifica siempre en la fuente antes de tomar una decisión.",
   "author": {
     "name": "Angel Peña",
     "email": "adavidpena@uts.edu.co",
@@ -28,7 +28,8 @@
         "${__dirname}/server/index.js"
       ],
       "env": {
-        "FUENTES": "${user_config.fuentes}"
+        "FUENTES": "${user_config.fuentes}",
+        "DOMINIOS": "${user_config.dominios}"
       }
     }
   },
@@ -36,7 +37,14 @@
     "fuentes": {
       "type": "string",
       "title": "Fuentes",
-      "description": "Vacío: todas. Para quitar algunas: \"-creg,-anh,-upme,-anla,-sectorial\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo va siempre). Claves: corte, suprema, consejo, sic_relatoria, dian, suin, senado, diario, creg, anh, upme, anla, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta, sectorial. sic_relatoria son los fallos jurisdiccionales de la SIC; sus resoluciones son el regulador sectorial «sic». Una fuente quitada no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
+      "description": "Vacío: todas. Para quitar algunas: \"-creg,-anh,-upme,-anla,-sectorial\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo va siempre). Claves: corte, suprema, consejo, sic_relatoria, dian, suin, senado, diario, creg, anh, upme, anla, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta, sectorial, secop. sic_relatoria son los fallos jurisdiccionales de la SIC; sus resoluciones son el regulador sectorial «sic». Una fuente quitada no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
+      "required": false,
+      "default": ""
+    },
+    "dominios": {
+      "type": "string",
+      "title": "Dominios",
+      "description": "Vacío: todos. Para quitar herramientas enteras: \"-contratacion\" o \"-jurisprudencia,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma va siempre). Claves: jurisprudencia, diario, contratacion. Un dominio quitado no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
       "required": false,
       "default": ""
     }
