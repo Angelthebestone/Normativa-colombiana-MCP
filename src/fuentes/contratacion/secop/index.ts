@@ -23,8 +23,10 @@ function sinRepetidos(contratos: ReadonlyArray<Contrato>): { unicos: Contrato[];
 }
 
 async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
-  const { unicos, repetidos } = sinRepetidos(await filas(urlDeBusqueda(filtro)))
-  return { contratos: unicos.slice(0, filtro.limite), hayMas: unicos.length > filtro.limite, repetidos }
+  const crudas = await filas(urlDeBusqueda(filtro))
+  const { unicos, repetidos } = sinRepetidos(crudas)
+  // Se pidieron limite + 1 filas: si llegaron todas hay otra página, aunque una repetida deje menos únicas.
+  return { contratos: unicos.slice(0, filtro.limite), hayMas: crudas.length > filtro.limite, repetidos }
 }
 
 async function leer(id: string): Promise<Contrato | undefined> {
