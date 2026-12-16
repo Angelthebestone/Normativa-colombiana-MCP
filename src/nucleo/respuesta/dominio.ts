@@ -66,11 +66,18 @@ const avisoDeRecorte = (total: number, quedan: number, pagina: number): string =
 /** Quita elementos del final hasta caber en el tope, aviso incluido: nunca se recorta en silencio. */
 function acotar(partes: { cabeza: string; elementos: ReadonlyArray<string>; cola: string }, pagina: number): string {
   const total = partes.elementos.length
-  const unir = (k: number): string =>
-    [partes.cabeza, ...partes.elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), partes.cola].join('\n\n')
+  const prefijo = [0]
+  for (const e of partes.elementos) prefijo.push((prefijo.at(-1) ?? 0) + e.length)
+  // Longitud exacta del texto con k elementos: prefijo O(1) más el aviso y los separadores.
+  const largoDe = (k: number): number => {
+    const conAviso = k < total
+    const cuantos = 2 + k + (conAviso ? 1 : 0)
+    const aviso = conAviso ? avisoDeRecorte(total, k, pagina).length : 0
+    return partes.cabeza.length + partes.cola.length + (prefijo[k] ?? 0) + aviso + (cuantos - 1) * 2
+  }
   let k = total
-  while (k > 0 && unir(k).length > TOPE_DOMINIO) k -= 1
-  return unir(k)
+  while (k > 0 && largoDe(k) > TOPE_DOMINIO) k -= 1
+  return [partes.cabeza, ...partes.elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), partes.cola].join('\n\n')
 }
 
 /** El listado de una búsqueda de dominio; si fallan todas las fuentes, lo dice en la segunda línea. */
