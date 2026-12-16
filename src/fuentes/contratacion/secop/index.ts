@@ -6,8 +6,7 @@ import { URL_CONJUNTO, urlDeBusqueda, urlDeFicha } from './consulta.ts'
 import { detallar } from './detalle.ts'
 import { contratoDe, filasDe, ID_CONTRATO } from './mapeo.ts'
 
-// Medido el 2026-12-15: con $q, 0,5–1 s; por NIT ordenado por fecha y sin caché del portal, 5–22 s y una vez
-// más de 30 s. Ordenar por :id baja a 0,6 s pero mezcla años, y la API v3 de la web exige token: se descartaron.
+// Por NIT ordenado por fecha, 5–22 s y una vez más de 30 s (medido el 2026-12-15); ordenar por :id mezcla años y la API v3 exige token.
 const PLAZO_MS = 60_000
 
 async function filas(url: string): Promise<ReadonlyArray<Contrato>> {

@@ -48,8 +48,7 @@ function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bl
     .map((n) => `Nota de la fuente, ${n.articulo}: ${n.nota}`)
 }
 
-// Las marcas de vigencia se cuentan sobre el texto con sus notas: «Modificado por» no es una nota `Ver`.
-// El portal a veces publica un artículo sin uno de sus numerales; no se inventa: se dice y se remite al PDF.
+// El portal a veces publica un artículo sin uno de sus numerales: se dice y se remite al PDF, no se inventa.
 function numeracionIncompleta(b: Compacto): string[] {
   const faltan = numeralesQueFaltan(b.original)
   if (!faltan.length) return []
@@ -69,8 +68,7 @@ function imagenesOmitidas(b: Compacto, pdf: string | undefined): string[] {
   ]
 }
 
-// Medido el 2026-12-15 en el art. 240 del Estatuto Tributario: el portal publica «(21D)» y «(3UD)» donde la
-// norma define «(ID)» y «(UD)»: un símbolo (Σ) dañado al convertir. Se marca; no se adivina el valor.
+// El art. 240 del E.T. trae «(21D)» y «(3UD)» por «(ID)» y «(UD)», símbolo dañado (medido el 2026-12-15): se marca, no se adivina.
 function simbolosDanados(b: Compacto): string[] {
   // La «I» de la sigla también llega como «1»: «(21D)» es Σ + «ID».
   const sigla = (m: RegExpMatchArray): string => `(${(m[2] ?? '').replace(/1/g, 'I')})`
@@ -195,10 +193,7 @@ function notasDeHistorial(c: Cargada, v: Vista): string {
 
 const numeroDe = (b: Bloque): string => numeroDeRotulo(b.rotulo)
 
-/**
- * Para un artículo que no está: los vecinos por prefijo («2.4.1.9.*») en vez de una lista de 40 rótulos.
- * Es aproximado y lo dice. O(n·k) sobre los bloques, con k niveles del número pedido (pocos).
- */
+/** Vecinos por prefijo («2.4.1.9.*») en vez de 40 rótulos; es aproximado y lo dice. O(n·k), k niveles del número pedido. */
 function sugerencia(bloques: ReadonlyArray<Bloque>, numero: string): string {
   const partes = numero.split('.')
   for (let n = partes.length - 1; n > 0; n--) {

@@ -55,8 +55,7 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
   auto: 'jurisprudencia',
 }
 
-// El tipo puede llegar con el número («Sentencia C-337», «Decreto Ley 2106»): manda el prefijo más largo que
-// sea un tipo conocido. O(p) en las palabras del tipo.
+// El tipo puede llegar con número («Decreto Ley 2106»): manda el prefijo más largo que sea un tipo conocido. O(p).
 function nivelDe(tipo: string): Nivel | undefined {
   const palabras = normalizar(tipo).split(' ')
   for (let k = palabras.length; k > 0; k -= 1) {
@@ -101,23 +100,13 @@ export function lineaDeNivel(tipo: string | undefined): string {
 const NOTA_DE_REFORMA =
   /\([^()]*?\b(?:modificad|adicionad|sustituid|derogad|subrogad)[oa]s?\b[^()]*?\bpor\b[^()]*?\b(decreto(?:\s+(?:ley|legislativo))?|resoluci[oó]n|circular|acuerdo|ley|acto\s+legislativo)\s+(\d[\d.-]*)\s+de\s+(\d{4})/gi
 
-/**
- * Hasta qué rango puede reformar quien reforma. El acto legislativo reforma la Constitución. Un «Decreto» a secas
- * puede ser decreto ley (2106 de 2019, 19 de 2012 reforman el Estatuto Tributario, medido el 2026-12-15) y la
- * nota no lo distingue: se le concede rango de ley para no acusar en falso.
- */
+/** Un «Decreto» a secas puede ser decreto ley (el 2106/2019 reforma el E.T., medido el 2026-12-15): rango de ley para no acusar en falso. */
 function alcanceDeReforma(tipo: string, nivel: Nivel): Nivel {
   if (/acto\s+legislativo/i.test(tipo)) return 'constitucion'
   return nivel === 'decreto' ? 'ley' : nivel
 }
 
-/**
- * Avisos «OJO» cuando una nota de la fuente atribuye la reforma a una norma de rango inferior al de la reformada
- * (medido el 2026-12-15: el Gestor anota el Decreto 027 de 2023 adicionando incisos a los artículos 40 y 107 de la
- * Constitución). La nota se conserva tal cual; el aviso no decide cuál rige. O(n) sobre el texto.
- *
- * @example avisosDeJerarquia('Constitución Política', '(Inciso ADICIONADO por el Art. 1 del Decreto 027 de 2023)')
- */
+/** «OJO» si la nota atribuye la reforma a una norma inferior (Decreto 027/2023 a la C.P., medido el 2026-12-15); no decide cuál rige. O(n). */
 export function avisosDeJerarquia(tipo: string | undefined, texto: string): string[] {
   const propio = tipo ? nivelDe(tipo) : undefined
   if (!propio) return []

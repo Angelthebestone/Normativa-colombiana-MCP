@@ -50,8 +50,7 @@ const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
 ])
 
 const esFalloDeConexion = (e: unknown): boolean => {
-  // La respuesta ya había empezado: el corte o la espera son del intercambio, no un host inalcanzable, y repetir
-  // la petición duplicaría una búsqueda lenta (SECOP, 60 s). Solo reintentan fallos antes de esa fase.
+  // La respuesta ya empezó: repetir duplicaría una búsqueda lenta (SECOP, 60 s); solo se reintentan fallos anteriores.
   if (e instanceof RespuestaNoCompletada) return false
   return (
     e instanceof ConexionNoAceptada ||
@@ -71,8 +70,7 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
         try {
           r = await hacer()
         } catch (e) {
-          // Un fallo de conexión aislado se reintenta una vez, en su turno del ritmo; si persiste, quien llama
-          // abre la pausa del host. Medido el 2026-12-15: SUIN falló una conexión y quedó 300 s sin consultarse.
+          // Un fallo de conexión aislado se reintenta una vez: SUIN falló una y quedó 300 s sin consultarse (medido el 2026-12-15).
           if (intento > 0 || !esFalloDeConexion(e)) throw e
           await esperarTurno()
           continue

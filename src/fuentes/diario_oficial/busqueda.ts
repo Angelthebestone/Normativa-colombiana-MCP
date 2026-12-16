@@ -3,8 +3,7 @@ import { leerFormulario, viewStateDe } from './formulario.ts'
 import { BASE, MAXIMO, POR_PAGINA, TIPOS, type Opciones, type Resultado } from './portal.ts'
 import { leerPagina, leerParcial } from './tabla.ts'
 
-// La Imprenta corta respuestas a mitad del cuerpo y la segunda vez responde; los fallos de conexión ya los
-// reintenta el núcleo y un plazo agotado repetiría una espera de 60 s.
+// La Imprenta corta respuestas a mitad del cuerpo y a la segunda responde; un plazo agotado no se repite: serían otros 60 s.
 async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()

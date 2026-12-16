@@ -1,6 +1,4 @@
-/**
- * Parseo puro de la ficha pública de detalle de contrato de SECOP II (HTML) a documentos descargables.
- */
+/** Parseo puro de la ficha HTML de contrato de SECOP II a documentos descargables. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -48,17 +46,13 @@ function esTextoDeAccion(texto: string): boolean {
 }
 
 function idDeOnclick(onclick: string): string | undefined {
-  // El id es el único literal JS de solo dígitos; el mkey contiguo lleva letras, '_' y '-', no es solo dígitos.
-  // Vale para `'documentId=' + '707014015'` y para `'id=' + '707014015'` (DocumentDisplay/Detail).
+  // El id es el único literal JS de solo dígitos (`'documentId=' + '…'` o `'id=' + '…'`); el mkey contiguo lleva letras.
   return /['"](\d{5,})['"]/.exec(onclick)?.[1]
 }
 
 const rutaDescarga = (id: string): string => RUTA_DESCARGA.replace('{id}', encodeURIComponent(id))
 
-/**
- * Extrae los documentos de la ficha: anclas DownloadFinalDocument, id numérico y nombre no vacío.
- * Si la tabla de documentos no existe en una página que no es desafío, lanza CanarioError (cambió la estructura).
- */
+/** Sin tabla de documentos en una página que no es desafío, lanza CanarioError: cambió la estructura. */
 export function documentosDe(html: string): ReadonlyArray<DocumentoContrato> {
   const $ = cargar(html)
   if (!$(TABLA_DOCUMENTOS).length) {

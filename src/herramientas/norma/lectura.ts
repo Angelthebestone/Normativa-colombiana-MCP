@@ -56,8 +56,7 @@ function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
     .join('\n')
 }
 
-// El detalle del disyuntor es ruido en la lectura compacta: va con cabecera: true. Si la línea de vigencia ya dice
-// que SUIN no está, no se repite.
+// El detalle del disyuntor es ruido en la lectura compacta y no se repite si la vigencia ya dice que SUIN no está.
 function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   const fallo = /^No se pudo consultar: ([^(]+?)\s*\(/.exec(aviso)
   if (!fallo) return aviso

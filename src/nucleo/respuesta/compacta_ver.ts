@@ -1,7 +1,4 @@
-/**
- * La línea `Ver:` de la lectura compacta: remisiones agrupadas por tipo y año, sin repetir y en el orden en
- * que aparecen. «Leyes 1436, 1438 y 1474 de 2011; Ley 5 de 1992 (arts. 230, 231 y 232); Sentencias C-221/92».
- */
+/** Línea `Ver:`: remisiones agrupadas por tipo y año, sin repetir y en orden de aparición. */
 
 export type Remision =
   | { readonly clase: 'norma'; readonly tipo: string; readonly numero: string; readonly anio: string; readonly articulos: ReadonlyArray<string> }

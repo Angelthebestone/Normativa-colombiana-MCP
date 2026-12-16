@@ -101,13 +101,7 @@ const encabezado = (texto: string): string => {
   return (fin === -1 ? renglones : renglones.slice(0, fin)).join('\n')
 }
 
-/**
- * «OJO» si la fuente dice que la norma se publicó en el Diario Oficial un año ANTES del de su expedición: es un dato
- * incoherente de la fuente, no una conclusión. Solo mira la ficha y el encabezado del texto, antes de considerandos
- * y articulado.
- *
- * @example publicacionIncoherente('2026', [], 'Diario Oficial No. 53.012 del 30 de diciembre de 2025') // 'OJO: …'
- */
+/** «OJO» si la fuente publica en el Diario Oficial un año antes de la expedición: dato incoherente de la fuente, no conclusión. */
 export function publicacionIncoherente(anio: string | undefined, ficha: ReadonlyArray<string>, texto: string): string {
   const propio = Number(anio)
   if (!propio) return ''

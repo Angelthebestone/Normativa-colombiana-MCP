@@ -1,7 +1,4 @@
-/**
- * El formato común de las herramientas de dominio: modo y fuentes en la primera línea, conteos, listado
- * corto con `ref`, una sección por fuente que distingue vacío, fallo y desactivación, y tope de caracteres.
- */
+/** Formato común de las herramientas de dominio: cada fuente distingue vacío, fallo y desactivación. */
 
 // Decisión de diseño, no medida: lo que un modelo lee de una vez sin perder el hilo.
 const TOPE_DOMINIO = 8_000
@@ -101,10 +98,7 @@ type Campo = readonly [string, string]
 const recortarA = (valor: string, tope: number): string =>
   valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
 
-/**
- * El tope de caracteres que deja cada campo: el mayor con el que la ficha cabe. Búsqueda binaria sobre el tope,
- * O(c · log L) con c campos y L el campo más largo. Si ni con todos vacíos cabe, 0: el pie manda sobre el tope.
- */
+/** Mayor tope por campo con el que la ficha cabe: búsqueda binaria O(c·log L). Si ni vacíos cabe, 0: el pie manda. */
 function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
   const largoCon = (tope: number): number => campos.reduce((t, [etiqueta, valor]) => t + etiqueta.length + 3 + recortarA(valor, tope).length, fijo)
   let bajo = 0

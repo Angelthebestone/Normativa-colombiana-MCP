@@ -96,12 +96,7 @@ type Consulta = {
   enTodos?: number
 }
 
-/**
- * Medido el 2026-12-15: «esquema de protección Unidad Nacional de Protección riesgo extraordinario» se reducía a
- * «esquema» y devolvía 1229 providencias. Se consultan hasta MAXIMO_NUCLEOS núcleos y van primero las providencias
- * que aparecen en más consultas; a igual cuenta, el orden de la más rara. Cada núcleo pide un bloque entero: con
- * `limite` pequeño la intersección de tres listas cortas sale vacía. O(k·n).
- */
+/** Una consulta larga se reducía a «esquema» y daba 1229 providencias (medido el 2026-12-15): se cruzan núcleos de bloque entero. O(k·n). */
 async function combinarNucleos(
   candidatos: ReadonlyArray<string>,
   o: { desde: string | undefined; hasta: string | undefined; pagina: number; avisoFlexible: boolean },

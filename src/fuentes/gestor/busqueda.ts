@@ -85,11 +85,7 @@ function porPalabras(items: ReadonlyArray<ConHeno>, terminos: ReadonlyArray<stri
   return items.filter(({ heno }) => terminos.every((t) => heno.includes(t))).map(({ item }) => item)
 }
 
-/**
- * El portal une las palabras con OR y ordena a su manera: medido el 2026-12-15, «protección defensores derechos
- * humanos» encabezaba con la Ley 2244 de 2022. Se ordena primero lo que contiene más palabras significativas en
- * título y resumen (estable: a igual cuenta manda el orden del portal) y se dice. O(n·m).
- */
+/** El portal une con OR y ordena a su manera (medido el 2026-12-15): se reordena, estable, por palabras en título y resumen. O(n·m). */
 function porCoincidencias(
   items: ReadonlyArray<ConHeno>,
   terminos: ReadonlyArray<string>,
@@ -152,8 +148,7 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
   return buscarSinEntidad(f)
 }
 
-// El catálogo de tipos del Gestor identifica «Acto Legislativo» con tipdoc=2 (medido el 2026-12-16 en
-// consulta_avanzada.php); es el mismo id de la tabla de citas.
+// El Gestor identifica «Acto Legislativo» con tipdoc=2, el id de la tabla de citas (medido el 2026-12-16 en consulta_avanzada.php).
 const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
 
 // Se compara el `tipdoc` ya resuelto, no el texto de quien llama: cubre id, nombre, mayúsculas y tildes.
@@ -161,8 +156,7 @@ const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === T
 
 type Pagina = Awaited<ReturnType<typeof consultar>>
 
-// `nrodoc` compara texto exacto y solo los actos legislativos se guardan con número de dos dígitos: `nrodoc=1` devuelve
-// 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874; el 02/2023 es el 213791).
+// `nrodoc` compara texto exacto: `nrodoc=1` da 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874).
 async function conCeroSiHaceFalta(p: URLSearchParams, palabras: string, r: Pagina): Promise<{ p: URLSearchParams; r: Pagina }> {
   const nro = p.get('nrodoc')
   if (r.items.length || !esActoLegislativo(p) || !nro || nro.length !== 1) return { p, r }

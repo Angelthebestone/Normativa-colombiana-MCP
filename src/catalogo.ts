@@ -1,7 +1,4 @@
-/**
- * Composición del catálogo único: junta los descriptores de cada dominio, los valida al arrancar y decide
- * qué herramientas se registran.
- */
+/** Catálogo único: valida los descriptores de cada dominio al arrancar y decide qué herramientas se registran. */
 import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
 import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'

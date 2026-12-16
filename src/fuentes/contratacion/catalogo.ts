@@ -1,6 +1,4 @@
-/**
- * Catálogo del dominio `contratacion`: la única puerta de la herramienta hacia el portal SECOP II.
- */
+/** Catálogo del dominio `contratacion`: la única puerta de la herramienta hacia SECOP II. */
 import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import { SECOP } from './secop/index.ts'
 

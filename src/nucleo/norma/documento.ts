@@ -66,8 +66,7 @@ export const parrafos = (texto: string): Bloque[] =>
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
 
-// Los lectores de texto plano no traen párrafos separados por línea en blanco: sin bloques, todo el documento
-// entra como uno solo y `limite_caracteres` deja de paginar.
+// Sin bloques, un texto plano sin líneas en blanco entra como uno solo y `limite_caracteres` deja de paginar.
 export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): string {
   const bloques: string[] = []
   let actual: string[] = []
@@ -137,12 +136,7 @@ const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<![a-z0-9])${es
 // Las palabras vacías no se exigen: impedían hallar una frase dicha con otros artículos o preposiciones.
 const palabrasDeBusqueda = (termino: string): string[] => sinVacias(normalizar(termino).split(/[^a-z0-9]+/).filter(Boolean))
 
-/**
- * Bloques que contienen todas las palabras significativas como palabras completas o, con `exacto`, la frase
- * literal (palabras vacías incluidas). O(n·m) sobre n bloques y m palabras.
- *
- * @example buscarBloques(bloques, 'ser elegido') // no casa «elegidos»
- */
+/** Palabras completas o, con `exacto`, frase literal. O(n·m). @example buscarBloques(bloques, 'ser elegido') // no casa «elegidos» */
 export function buscarBloques<B extends Bloque>(
   bloques: ReadonlyArray<B>,
   termino: string,
@@ -174,15 +168,7 @@ export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string
 
 const NUMERAL = /^\s*(\d{1,2})\.\s/
 
-/**
- * Numerales que faltan en la numeración de un bloque: el `k` cuyo anterior inmediato es `k-1` y el siguiente
- * `k+1`, y el 1 solo cuando la lista se abre en este bloque —hay un texto introductorio con dos puntos antes
- * del primer numeral— y ese primer numeral es el 2 seguido del 3. El Gestor publica el art. 40 de la Constitución
- * sin el numeral 1 (medido el 2026-12-15). Solo saltos de uno: una lista que reinicia no falta. O(n) en líneas.
- *
- * @example numeralesQueFaltan('puede:\n2. Tomar parte\n3. Constituir') // [1]
- * @example numeralesQueFaltan('2. Tomar parte\n3. Constituir') // []: continuación, el 1 está en el bloque anterior
- */
+/** Saltos de uno; el 1 solo si la lista abre aquí: el Gestor omite el del art. 40 C.P. (medido el 2026-12-15). O(n). */
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')
   const numeros: number[] = []

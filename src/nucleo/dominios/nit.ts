@@ -50,10 +50,7 @@ function nitDe(campo: string, valor: string): Nit {
   return (dv === undefined ? base : `${base}-${dv}`) as Nit
 }
 
-/**
- * Lee `entidad` o `contratista`: dígitos con puntuación son un NIT; texto con letras, un nombre.
- * @example filtroDeIdentidad('entidad', '890.201.222-0') // { clase: 'nit', nit: '890201222-0' }
- */
+/** NIT si son dígitos con puntuación; nombre si hay letras. @example filtroDeIdentidad('entidad', '890.201.222-0') // nit '890201222-0' */
 export function filtroDeIdentidad(campo: string, valor: string): FiltroIdentidad {
   const limpio = valor.trim().replace(/\s+/g, ' ')
   if (/^(nit\.?\s*)?[\d.\s-]+$/i.test(limpio)) return { clase: 'nit', nit: nitDe(campo, limpio) }

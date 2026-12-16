@@ -1,7 +1,4 @@
-/**
- * `DOMINIOS` y la regla que decide si una herramienta se registra: dominio activo y al menos una de sus
- * fuentes activa en `FUENTES`. Una herramienta apagada no se registra: el cliente no carga su esquema.
- */
+/** Una herramienta se registra solo con su dominio y alguna fuente activos en `FUENTES`: apagada, el cliente no carga su esquema. */
 import { activa } from '../respuesta/alcance.ts'
 import { leerLista, type DefinicionLista } from './lista.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type Dominio } from './tipos.ts'

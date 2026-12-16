@@ -1,7 +1,4 @@
-/**
- * Mapeo puro del release OCDS de ANCP-CCE al expediente ampliado (`DetalleContrato`), sin E/S.
- * Recibe el JSON parseado y el contrato base de Socrata; lo ausente o «No Definido» se omite y la forma inesperada lanza `CanarioError`.
- */
+/** Mapeo puro del release OCDS a `DetalleContrato`: lo ausente o «No Definido» se omite; la forma inesperada lanza `CanarioError`. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import type { Contrato, DetalleContrato, ItemProceso, Monto, TransaccionContrato } from '../tipos.ts'
 import { esUrlOportunidadSecop, esUrlSecop, fechaDe, limpiar, montoDeValor, PATRON_ID_SECOP, texto } from './campos.ts'
@@ -213,10 +210,7 @@ function expedienteDe(tender: Reg | undefined, base: Contrato): string | undefin
   return undefined
 }
 
-/**
- * Convierte el paquete `{ releases: [...] }` de la API OCDS en el detalle del contrato base.
- * Exige el contrato con `awardID === base.id`: sin él, el release no es del contrato pedido o cambió el campo.
- */
+/** Exige el contrato con `awardID === base.id`: sin él, el release no es del contrato pedido o el campo cambió. */
 export function mapearRelease(json: unknown, base: Contrato): Omit<DetalleContrato, 'documentos'> {
   if (!esReg(json)) throw new CanarioError(`${FUENTE}: la respuesta no es un objeto JSON.`)
   const releases = arreglo(json, 'releases')

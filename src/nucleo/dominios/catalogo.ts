@@ -3,10 +3,7 @@ import type { DescriptorFuente } from './tipos.ts'
 
 const CAMPOS_TEXTO = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] as const
 
-/**
- * Lo que impide registrar el catálogo: claves repetidas, campos vacíos, sin capacidades o claves no registradas.
- * `registradas` son las claves que el servidor sabe activar o apagar con FUENTES. O(n) con un Set.
- */
+/** `registradas` son las claves que el servidor sabe activar o apagar con FUENTES. O(n) con un Set. */
 export function erroresDeCatalogo(
   descriptores: ReadonlyArray<DescriptorFuente>,
   registradas: ReadonlySet<string>,

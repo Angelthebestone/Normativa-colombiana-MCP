@@ -50,10 +50,7 @@ export const NOMBRE_FUENTE: Record<string, string> = {
 
 type Uso = { clave: string; detalle?: string }
 
-/**
- * La línea de alcance de una respuesta de jurisprudencia: solo la corte consultada. Las fuentes no consultadas
- * están en `guia://jurisprudencia` y en `catalogo://fuentes`, para no repetirlas en cada respuesta.
- */
+/** Solo la corte consultada: las demás están en `guia://jurisprudencia` y `catalogo://fuentes`, para no repetirlas. */
 export function alcance(consultadas: (string | Uso)[]): string {
   const usadas = consultadas.map((c) => (typeof c === 'string' ? { clave: c } : c))
   const si = usadas

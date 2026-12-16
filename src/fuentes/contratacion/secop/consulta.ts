@@ -1,13 +1,9 @@
-/**
- * La consulta Socrata que arma el adaptador: columnas fijas, filtros generados aquí y valores escapados.
- * El usuario nunca escribe SoQL: `$where`, `$select` y `$order` salen de este fichero, no de la llamada.
- */
+/** Consulta Socrata con columnas fijas y valores escapados: el usuario nunca escribe SoQL; `$where`, `$select` y `$order` salen de aquí. */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
 import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
-// Vista canónica: «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15. `432e-zwh4` («SECOP II
-// CONTRATACION ABIERTA», 54.743 filas) es un subconjunto: su contrato CO1.PCCNTR.4274569 está aquí y no al revés.
+// «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15; `432e-zwh4` (54.743 filas) es un subconjunto suyo.
 export const RECURSO = 'jbjy-vk9h'
 const HOST = 'www.datos.gov.co'
 const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
@@ -63,8 +59,7 @@ function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
   return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
 }
 
-// LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»: vocales y N valen cualquier letra. Las
-// consonantes bastan para palabras de 3+ letras; las de 2 entran literales porque con `_` casan con casi todo (2026-12-16).
+// LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»; 2 letras van literales: con `_` casan con casi todo (2026-12-16).
 const patronLike = (palabra: string): string => {
   const limpia = palabra.replace(/[%_]/g, '')
   return limpia.length >= LETRAS_COMODIN ? limpia.replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_') : limpia
@@ -105,10 +100,7 @@ function clausulas(f: FiltroContratos): string[] {
   ]
 }
 
-/**
- * `$q` usa el índice de texto del portal, que no distingue tildes: con el nombre dentro, el LIKE corre sobre pocas filas.
- * Sin él, un LIKE recorre 5,7 millones de filas: 14–20 s y a veces más de 30 s (medido el 2026-12-15).
- */
+/** Sin `$q` (índice sin tildes) el LIKE recorre 5,7 millones de filas: 14–20 s y a veces más de 30 s (medido el 2026-12-15). */
 function textoIndexado(f: FiltroContratos): string {
   const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
   return [f.palabras ?? '', ...nombres].join(' ').trim()

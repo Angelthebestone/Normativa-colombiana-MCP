@@ -11,8 +11,7 @@ export { GUIA } from './guia.ts'
 
 const cabecera = { clave: SECOP.descriptor.clave, nombre: SECOP.descriptor.nombre }
 
-// Un fallo de la fuente se devuelve como sección «fallo», no como excepción: el escritor común lo presenta
-// como un portal que falló y no como un vacío, para que quien llama no lo confunda con «no hay contratos».
+// Un fallo de la fuente va como sección «fallo», no como excepción, para que no se lea como «no hay contratos».
 async function consultar(filtro: FiltroContratos): Promise<ResultadoFuente> {
   try {
     const r = await SECOP.buscar(filtro)

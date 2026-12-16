@@ -14,13 +14,7 @@ type Ajustes = {
   readonly limite: number
 }
 
-/**
- * Los argumentos que el «Trozo siguiente» repite para que la lectura siga con los mismos ajustes; `buscar` va
- * escapado como JSON para que unas comillas no rompan la llamada sugerida.
- *
- * @example argumentosDeReanudacion({ buscar: 'a"b', exacto: true, notas: 'ninguna', cabecera: false, limite: 3000 })
- * // ['buscar="a\\"b"', 'exacto=true', 'notas="ninguna"', 'limite_caracteres=3000']
- */
+/** `buscar` va escapado como JSON para que unas comillas no rompan la llamada sugerida. */
 export function argumentosDeReanudacion(a: Ajustes): ReadonlyArray<string> {
   return [
     ...(a.buscar ? [`buscar=${JSON.stringify(a.buscar)}`] : []),

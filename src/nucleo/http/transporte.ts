@@ -90,17 +90,10 @@ async function transporteDe(url: string): Promise<{
   return { request, agent: agentePlano }
 }
 
-/**
- * La conexión TCP no llegó a abrirse dentro del plazo de la petición: es el fallo que se reintenta una vez antes
- * de pausar el host. La conexión tiene todo el plazo de la petición porque SUIN tarda en aceptarla: 4 s para la
- * ficha con un plazo de 8 s, medido el 2026-12-15.
- */
+/** Conexión TCP no abierta en el plazo; se reintenta una vez. SUIN tarda en aceptar: 4 s con plazo de 8 s (medido el 2026-12-15). */
 export class ConexionNoAceptada extends Error {}
 
-/**
- * El host respondió pero la respuesta no se completó (timeout de lectura o corte a mitad): no se reintenta,
- * porque repetiría una petición lenta que ya llegó al portal, ni abre la pausa persistida de 300 s.
- */
+/** No se reintenta (repetiría una petición lenta que ya llegó al portal) ni abre la pausa persistida de 300 s. */
 export class RespuestaNoCompletada extends Error {
   /** `corte`: el portal cerró a mitad del cuerpo; `plazo`: se agotó el tiempo esperando el resto. */
   readonly causa: 'corte' | 'plazo'

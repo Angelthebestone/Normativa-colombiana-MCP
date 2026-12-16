@@ -1,6 +1,4 @@
-/**
- * Expediente ampliado de SECOP II (`detallado: true`): pide la API OCDS oficial y la ficha HTML pública.
- */
+/** Expediente ampliado de SECOP II (`detallado: true`): API OCDS oficial más la ficha HTML pública. */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import type { Contrato, DetalleContrato, DocumentosExpediente } from '../tipos.ts'
@@ -12,8 +10,7 @@ const PLAZO_FICHA_MS = 45_000
 const ACEPTAR_JSON = 'application/json'
 const ACEPTAR_HTML = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 const REFERER_DEFECTO = 'https://community.secop.gov.co/'
-// Medido el 2026-12-16: sin cabeceras de navegador ni Referer la ficha pública puede responder 403 del WAF de Azure;
-// con UA de navegador, Accept-Language y Referer responde 200 (~199 KB) sin cookie. No se resuelve CAPTCHA/WAF.
+// Sin UA de navegador, Accept-Language y Referer la ficha responde 403 del WAF de Azure; con ellos, 200 sin cookie (medido el 2026-12-16).
 const UA_NAVEGADOR =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 

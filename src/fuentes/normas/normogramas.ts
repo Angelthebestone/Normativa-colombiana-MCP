@@ -14,9 +14,7 @@ const TODAS_DE_UN_ANIO = 1000
 // medido el 2026-12-06: «decreto 1165 de 2019» devuelve 1.291 documentos y el decreto es posterior al 1.000.
 const TODAS_LAS_DE_LA_DIAN = Number.MAX_SAFE_INTEGER
 
-// Medido el 2026-12-15: el índice y el fichero dicen «101-72», pero el documento y los epígrafes de la CREG escriben
-// «101 072» y «101 024»: la serie con prefijo lleva el consecutivo a tres cifras. Solo se muestra así; la identidad
-// sigue normalizada para que «101-072» y «101-72» encuentren lo mismo.
+// La CREG escribe «101 072» donde índice y fichero dicen «101-72» (medido el 2026-12-15): solo se muestra así; la identidad sigue normalizada.
 const conCerosCreg = (numero: string): string => numero.replace(/^(\d+)-(\d{1,2})$/, (_, p: string, n: string) => `${p}-${n.padStart(3, '0')}`)
 
 function deCreg(x: creg.ResolucionCreg): Hallazgo {
@@ -76,8 +74,7 @@ function deDian(d: dian.DocDian): Hallazgo {
   )
 }
 
-// La consulta que arma «Datos identificadores» en la búsqueda avanzada de la propia DIAN: devuelve solo los documentos cuyo nombre trae
-// el número y el año (medido el 2026-12-06: 1 resultado en 449 B frente a 1.291 en 520 KB con el texto libre).
+// Consulta «Datos identificadores» de la DIAN: 1 resultado en 449 B frente a 1.291 en 520 KB con texto libre (medido el 2026-12-06).
 const porIdentificacion = (numero: string, anio: string | undefined): string =>
   `(nombre contains (${[...normalizarNumero(numero).split('-'), ...(anio ? [anio] : [])].join(' AND ')}))`
 
