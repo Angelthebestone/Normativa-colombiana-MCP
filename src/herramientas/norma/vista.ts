@@ -1,5 +1,5 @@
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
-import { articuloPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, paginar, parrafos, type Bloque, type Pagina } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
@@ -106,8 +106,7 @@ function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>): string {
   return [...avisos, ...bloques.flatMap((b) => [b.texto, b.ver])].filter(Boolean).join('\n')
 }
 
-function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, extra: string): string {
-  const p = paginar(bloques, v.desde, v.limite)
+function formatearPagina(c: Cargada, p: Pagina<Compacto>, v: Vista, extra: string): string {
   if (!p.bloques.length) return `desde=${v.desde} está más allá del final: hay ${p.total} bloques (desde=0 a ${p.total - 1}).`
   const sigue =
     p.siguiente === null
@@ -115,6 +114,32 @@ function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, extra: s
       : `Trozo siguiente: norma con ref="${v.ref}"${extra}, desde=${p.siguiente}.`
   const rango = `${p.bloques[0]!.rotulo} a ${p.bloques.at(-1)!.rotulo} (${p.bloques.length} de ${p.total} bloques)`
   return `${rango}\n${cuerpo(c, p.bloques)}\n${sigue}`
+}
+
+// `paginar` decide el trozo por el largo del texto ya compactado; las longitudes crudas no sirven porque compactar
+// cambia ese largo y entrarían otros bloques. Se compacta cada bloque al ser incluido y los índices (`desde`,
+// `siguiente`, `total`) son los del arreglo de entrada, cuya longitud es la misma que la de los bloques compactados.
+function paginaPerezosa(c: Cargada, crudos: ReadonlyArray<Bloque>, v: Vista, extra: string): string {
+  const elegidos: Compacto[] = []
+  let usados = 0
+  let i = v.desde
+  while (i < crudos.length && (elegidos.length === 0 || usados < v.limite)) {
+    const b = compacto(crudos[i]!, v.notas)
+    elegidos.push(b)
+    usados += b.texto.length
+    i++
+  }
+  const p: Pagina<Compacto> = {
+    bloques: elegidos,
+    desde: v.desde,
+    siguiente: i < crudos.length ? i : null,
+    total: crudos.length,
+  }
+  return formatearPagina(c, p, v, extra)
+}
+
+function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, extra: string): string {
+  return formatearPagina(c, paginar(bloques, v.desde, v.limite), v, extra)
 }
 
 const lineaDeCambio = (x: Cambio): string =>
@@ -223,17 +248,14 @@ function ignorados(v: Vista): string[] {
 function contenido(c: Cargada, v: Vista): string {
   if (v.seccion === 'historial') return notasDeHistorial(c, v)
   if (v.seccion === 'considerandos') {
-    const bloques = parrafos(c.documento.considerandos).map((b) => compacto(b, v.notas))
-    return bloques.length ? pagina(c, bloques, v, ', seccion="considerandos"') : 'No se reconocieron considerandos en esta norma.'
+    const considerandos = parrafos(c.documento.considerandos)
+    return considerandos.length
+      ? paginaPerezosa(c, considerandos, v, ', seccion="considerandos"')
+      : 'No se reconocieron considerandos en esta norma.'
   }
   if (v.articulos.length) return articulosPedidos(c, v.articulos, v)
   if (v.buscar) return busqueda(c, v.buscar, v)
-  return pagina(
-    c,
-    c.documento.bloques.map((b) => compacto(b, v.notas)),
-    v,
-    '',
-  )
+  return paginaPerezosa(c, c.documento.bloques, v, '')
 }
 
 export function vista(c: Cargada, v: Vista): string {
