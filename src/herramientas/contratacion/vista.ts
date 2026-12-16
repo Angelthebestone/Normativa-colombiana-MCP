@@ -51,8 +51,8 @@ export function elementoDe(c: Contrato, descriptor: DescriptorFuente, conjunto: 
   }
 }
 
-type CampoCrudo = readonly [string, string | undefined]
-type Campo = readonly [string, string]
+export type CampoCrudo = readonly [string, string | undefined]
+export type Campo = readonly [string, string]
 
 export function camposBase(c: Contrato, descriptor: DescriptorFuente, conjunto: string): CampoCrudo[] {
   return [

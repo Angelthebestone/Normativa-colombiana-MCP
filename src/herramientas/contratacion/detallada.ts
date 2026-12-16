@@ -8,15 +8,12 @@ import type {
   Monto,
   TransaccionContrato,
 } from '../../fuentes/contratacion/catalogo.ts'
-import { camposBase, enlaceDe, pieBase, separarCampos, valorLegible } from './vista.ts'
+import { camposBase, enlaceDe, pieBase, separarCampos, valorLegible, type Campo, type CampoCrudo } from './vista.ts'
 
 // La capa ampliada sale del expediente original (OCDS/ficha pública), no de datos.gov.co: su procedencia y sus límites se dicen aparte.
 const ADVERTENCIA_AMPLIADA =
   'Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; ' +
   'no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.'
-
-type CampoCrudo = readonly [string, string | undefined]
-type Campo = readonly [string, string]
 
 function montoTexto(m: Monto | undefined): string | undefined {
   if (!m || !m.valor) return undefined
@@ -24,9 +21,8 @@ function montoTexto(m: Monto | undefined): string | undefined {
   return m.moneda ? `${numero} ${m.moneda}` : numero
 }
 
-// La capa original puede traer cadenas vacías donde no hay dato; la base ya las normaliza en el adaptador.
 function definidos(campos: ReadonlyArray<CampoCrudo>): Campo[] {
-  return campos.filter((e): e is Campo => e[1] !== undefined && e[1].trim() !== '')
+  return campos.filter((e): e is Campo => e[1] !== undefined)
 }
 
 function planeacionDe(p: DetalleContrato['planeacion']): Campo[] {
@@ -44,10 +40,8 @@ function planeacionDe(p: DetalleContrato['planeacion']): Campo[] {
 
 function itemsCampo(items: ReadonlyArray<ItemProceso>): Campo {
   const lineas = items.map((it) => {
-    const cantidad = [it.cantidad, it.unidad].filter((x): x is string => !!x && x.trim() !== '').join(' ')
-    const partes = [it.descripcion?.trim() || 'Ítem', cantidad, montoTexto(it.valorUnitario)].filter(
-      (x): x is string => !!x && x.trim() !== '',
-    )
+    const cantidad = [it.cantidad, it.unidad].filter((x) => x !== undefined).join(' ') || undefined
+    const partes = [it.descripcion ?? 'Ítem', cantidad, montoTexto(it.valorUnitario)].filter((x) => x !== undefined)
     return partes.join(' — ')
   })
   return ['Proceso — ítems', lineas.filter((l) => l !== '').join('\n')]
@@ -55,7 +49,7 @@ function itemsCampo(items: ReadonlyArray<ItemProceso>): Campo {
 
 function procesoDe(pr: DetalleContrato['proceso']): Campo[] {
   if (!pr) return []
-  const estado = [pr.estado, pr.estadoDetalle].filter((x): x is string => !!x && x.trim() !== '').join(' — ')
+  const estado = [pr.estado, pr.estadoDetalle].filter((x) => x !== undefined).join(' — ') || undefined
   const items = pr.items?.length ? [itemsCampo(pr.items)] : []
   return [
     ...definidos([
@@ -99,10 +93,9 @@ function adjudicacionDe(ad: DetalleContrato['adjudicacion']): Campo[] {
 function contratoDe(c: Contrato, co: DetalleContrato['contrato']): Campo[] {
   if (!co) return []
   // Las fechas del original solo aportan si la base no las tenía o si difieren; si son iguales, la ficha base ya las muestra.
-  const fechaFirma =
-    co.fechaFirma && (c.fechaFirma === undefined || c.fechaFirma !== co.fechaFirma) ? co.fechaFirma : undefined
-  const inicio = co.inicio && (c.fechaInicio === undefined || c.fechaInicio !== co.inicio) ? co.inicio : undefined
-  const fin = co.fin && (c.fechaFin === undefined || c.fechaFin !== co.fin) ? co.fin : undefined
+  const fechaFirma = co.fechaFirma && co.fechaFirma !== c.fechaFirma ? co.fechaFirma : undefined
+  const inicio = co.inicio && co.inicio !== c.fechaInicio ? co.inicio : undefined
+  const fin = co.fin && co.fin !== c.fechaFin ? co.fin : undefined
   return definidos([
     ['Contrato — referencia en SECOP II original', co.referencia],
     ['Contrato — estado OCDS', co.estado],
@@ -115,11 +108,7 @@ function contratoDe(c: Contrato, co: DetalleContrato['contrato']): Campo[] {
 
 function transaccionesCampo(trans: ReadonlyArray<TransaccionContrato>): Campo {
   const lineas = trans
-    .map((t) =>
-      [t.fecha, montoTexto(t.valor), t.pagador]
-        .filter((x): x is string => !!x && x.trim() !== '')
-        .join(' — '),
-    )
+    .map((t) => [t.fecha, montoTexto(t.valor), t.pagador].filter((x) => x !== undefined).join(' — '))
     .filter((l) => l !== '')
   return ['Ejecución — transacciones', lineas.join('\n')]
 }
@@ -151,7 +140,7 @@ function entidadDe(en: DetalleContrato['entidad']): Campo[] {
     en.orden ? `Orden: ${en.orden}` : undefined,
     en.nivel ? `Nivel: ${en.nivel}` : undefined,
     en.rama ? `Rama: ${en.rama}` : undefined,
-  ].filter((x): x is string => !!x && x.trim() !== '')
+  ].filter((x) => x !== undefined)
   return definidos([['Entidad — caracterización', partes.length ? partes.join(' · ') : undefined]])
 }
 
