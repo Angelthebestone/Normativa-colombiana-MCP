@@ -234,8 +234,18 @@ function pedidoDeComparacion(normas: ReadonlyArray<ElementoPublicado> | undefine
       `«comparar» confronta el artículo de EXACTAMENTE dos normas y llegaron ${normas?.length ?? 0} en «normas». Ejemplo: ${EJEMPLO_COMPARAR}.`,
     )
   }
+  const sobranAlComparar = SIN_EFECTO_AL_COMPARAR.filter((k) => r[k] !== undefined)
+  if (sobranAlComparar.length) {
+    throw new ArgumentoInvalidoError(
+      `«comparar» no admite «${sobranAlComparar.join('», «')}»: compara siempre el texto normativo entero de un artículo, sin notas ni cabecera. ` +
+        `Quítalos, o lee cada norma por separado con ellos. Ejemplo: ${EJEMPLO_COMPARAR}.`,
+    )
+  }
   return { a: ladoComparado(primera, r, 'primera'), b: ladoComparado(segunda, r, 'segunda') }
 }
+
+// La comparación quita notas y cabecera y no busca ni pagina: estos parámetros no cambiarían nada.
+const SIN_EFECTO_AL_COMPARAR = ['notas', 'cabecera', 'exacto', 'limite_caracteres'] as const
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
