@@ -1,5 +1,5 @@
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
-import { articuloPorNumero, buscarBloques, numeralesQueFaltan, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
@@ -157,7 +157,7 @@ function notasDeHistorial(c: Cargada, v: Vista): string {
     .join('\n\n')
 }
 
-const numeroDe = (b: Bloque): string => b.rotulo.replace(/^Artículo\s+/i, '')
+const numeroDe = (b: Bloque): string => numeroDeRotulo(b.rotulo)
 
 /**
  * Para un artículo que no está: los vecinos por prefijo («2.4.1.9.*») en vez de una lista de 40 rótulos.

@@ -164,6 +164,9 @@ function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque 
   return bloques.find((b) => normalizar(b.rotulo) === buscado) ?? null
 }
 
+/** «Artículo 2.4.1» → «2.4.1»: el número tal como lo piden `articulos` y el Senado. */
+export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
+
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
   if (/^\s*anexo/i.test(numero)) return anexoPorRotulo(bloques, numero)
   const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
