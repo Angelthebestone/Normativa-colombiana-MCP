@@ -35,7 +35,9 @@ function enlace(fila: Fila): string | undefined {
   if (!url) return undefined
   try {
     const { protocol, hostname } = new URL(url)
-    return protocol === 'https:' && hostname.endsWith('secop.gov.co') ? url : undefined
+    return protocol === 'https:' && (hostname === 'secop.gov.co' || hostname.endsWith('.secop.gov.co'))
+      ? url
+      : undefined
   } catch {
     return undefined
   }
