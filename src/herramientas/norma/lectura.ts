@@ -105,6 +105,8 @@ function ignoradosEnEscaneo(p: PedidoLectura): string {
     : ''
 }
 
+const SIN_PAGINAS = { clase: 'sin_texto' } as const
+
 export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   const destino = await destinoDe(p)
   if (destino.clase === 'candidatas') return { clase: 'lista', texto: destino.texto }
@@ -126,20 +128,15 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   }
   // El texto pudo salir de un PDF distinto de la URL de la lectura (Gestor, Minenergia).
   const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
-  if (cargada.lectura.sinTexto) {
+  const sinTexto = cargada.lectura.sinTexto
+  if (sinTexto) {
     const ignorado = ignoradosEnEscaneo(p)
-    const escaneo = hayPdfQuePaginar(cargada)
-      ? await leerEscaneo(urlPdf, p.desde, refATexto(destino.ref))
-      : ({ clase: 'sin_texto' } as const)
+    const escaneo = hayPdfQuePaginar(cargada) ? await leerEscaneo(urlPdf, p.desde, refATexto(destino.ref)) : SIN_PAGINAS
     if (escaneo.clase === 'paginas') {
-      return {
-        clase: 'lectura',
-        texto: armar([ignorado, escaneo.contenido.texto]),
-        imagenes: escaneo.contenido.imagenes,
-      }
+      return { clase: 'lectura', texto: armar([ignorado, escaneo.contenido.texto]), imagenes: escaneo.contenido.imagenes }
     }
     const motivo = escaneo.clase === 'fallo' ? `\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
-    return { clase: 'lectura', texto: armar([ignorado, `${cargada.lectura.sinTexto}${motivo}`]) }
+    return { clase: 'lectura', texto: armar([ignorado, `${sinTexto}${motivo}`]) }
   }
   // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
   const sinLeer = cargada.lectura.ilegibles

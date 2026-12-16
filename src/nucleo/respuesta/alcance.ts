@@ -73,9 +73,9 @@ const DEFINICION_FUENTES: DefinicionLista = {
   ejemplos: { positivo: 'corte,suin', negado: '-creg,-anh' },
 }
 
-const CACHE_FUENTES = new Map<string, Set<string>>()
+const CACHE_FUENTES = new Map<string, ReadonlySet<string>>()
 
-export function leerFuentes(valor = process.env['FUENTES'] ?? ''): Set<string> {
+export function leerFuentes(valor = process.env['FUENTES'] ?? ''): ReadonlySet<string> {
   const cacheado = CACHE_FUENTES.get(valor)
   if (cacheado) return cacheado
   const lista = leerLista(valor, DEFINICION_FUENTES)
