@@ -17,9 +17,9 @@ export type Pagina<B extends Bloque = Bloque> = {
   readonly total: number
 }
 
-// El `:` es una errata medida en el Decreto 1625 de 2016 («ARTÍCULO 1:6.1.22.3.»).
+// `:` es errata del Decreto 1625/2016; el Gestor pone «ARTICULO» y «2-…» en renglones distintos en el 2591/1991 (2026-12-16).
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO|Art[ií]culo)[ \t]*(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s*|Art[ií]culo[ \t]*)(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 // Sin cortar en anexos, el último artículo se los lleva (CREG 174/2021: 61.000 chars).
