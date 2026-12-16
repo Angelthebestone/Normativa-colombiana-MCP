@@ -13,7 +13,7 @@ export type FiltroIdentidad =
 const PESOS_DV = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71] as const
 const DIGITOS_MINIMOS = 6
 const DIGITOS_MAXIMOS = 15
-// Un nombre de tres letras casa con medio registro de SECOP (5,7 millones de filas el 2026-12-15): no es un filtro.
+// Con tres letras un nombre casa con demasiadas de los 5,7 millones de filas de SECOP (2026-12-15): no filtra.
 const LETRAS_MINIMAS_NOMBRE = 4
 const LARGO_MAXIMO_NOMBRE = 120
 

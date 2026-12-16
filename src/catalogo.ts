@@ -18,7 +18,6 @@ export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
   ...DESCRIPTORES_CONTRATACION,
 ]
 
-/** Lo que el servidor sabe encender o apagar: las claves de FUENTES y las de `institucion`. */
 export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set([
   ...Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'sectorial'),
   ...clavesDeInstitucion(),

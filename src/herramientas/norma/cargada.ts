@@ -26,7 +26,6 @@ const TOPE: Tope<Cargada> = {
 }
 const guardadas = new Map<string, Cargada>()
 
-/** La línea de vigencia en las dos formas: la completa va con `cabecera: true`, la compacta por defecto. */
 export type Vigencia = { readonly completa: string; readonly compacta: string }
 
 // Solo numeración nacional: una resolución con igual número/año puede ser de otra entidad.
@@ -50,7 +49,7 @@ async function vigenciaSuin(i: Identidad): Promise<Vigencia> {
       }
 }
 
-/** El aviso fijo de SUIN caído: una línea, una vez por respuesta (el lote quita las repeticiones). */
+// Texto fijo a propósito: `unaVez` quita las repeticiones del lote comparando el renglón exacto.
 export const VIGENCIA_SIN_SUIN = 'Vigencia: no consta (SUIN no disponible).'
 
 const tieneFichaSuin = (ref: Ref, i: Identidad | undefined): i is Identidad =>

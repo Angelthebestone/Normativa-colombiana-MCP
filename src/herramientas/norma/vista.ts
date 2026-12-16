@@ -18,7 +18,6 @@ export type Vista = {
   readonly limite: number
   readonly ref: string
   readonly notas: Notas
-  /** Con cabecera se muestra el epígrafe aunque se pidan artículos. */
   readonly cabecera: boolean
   readonly exacto: boolean
 }
@@ -61,7 +60,6 @@ function numeracionIncompleta(b: Compacto): string[] {
   ]
 }
 
-// Las imágenes del portal (tablas, fórmulas) se marcan al parsear; aquí se avisa una vez por artículo con el PDF.
 function imagenesOmitidas(b: Compacto, pdf: string | undefined): string[] {
   const n = b.original.split(IMAGEN_NO_REPRODUCIDA).length - 1
   if (!n) return []
@@ -231,7 +229,6 @@ function contenido(c: Cargada, v: Vista): string {
 
 export function vista(c: Cargada, v: Vista): string {
   const { epigrafe, considerandos } = c.documento
-  // El epígrafe abre la norma leída desde el principio; con artículos, búsqueda o sección el texto va primero.
   const alInicio = v.cabecera || (!v.articulos.length && !v.buscar && !v.seccion && v.desde === 0)
   const aviso =
     alInicio && v.seccion !== 'considerandos' && considerandos.length >= CONSIDERANDOS_MINIMOS

@@ -92,8 +92,8 @@ async function transporteDe(url: string): Promise<{
 
 /**
  * La conexión TCP no llegó a abrirse dentro del plazo de la petición: es el fallo que se reintenta una vez antes
- * de pausar el host. Medido el 2026-12-15: SUIN tardó 4 s en aceptar la conexión de la ficha (plazo de 8 s) y un
- * corte propio a 3 s lo daba por caído; ahora la conexión tiene todo el plazo de la petición.
+ * de pausar el host. La conexión tiene todo el plazo de la petición porque SUIN tarda en aceptarla: 4 s para la
+ * ficha con un plazo de 8 s, medido el 2026-12-15.
  */
 export class ConexionNoAceptada extends Error {}
 

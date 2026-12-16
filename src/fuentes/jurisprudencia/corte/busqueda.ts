@@ -7,7 +7,7 @@ import { prefijo, type Providencia, type TipoProvidencia } from './providencia.t
 // El backend rompe «flexible» con varias palabras; se reintenta de menor a mayor frecuencia y una palabra desconocida va primero.
 const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
 
-// Sin frecuencia medida, la palabra más larga suele ser la más rara («extraordinario» antes que «riesgo»).
+// Heurística sin medir para las palabras fuera de FRECUENCIA: a igual frecuencia, la más larga va primero.
 function nucleosDelTermino(termino: string): string[] {
   const minusculas = termino.split(' ').filter(Boolean).map((p) => p.toLowerCase())
   const candidatas = [...new Set(sinVacias(minusculas))]
@@ -15,13 +15,8 @@ function nucleosDelTermino(termino: string): string[] {
   return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b) || b.length - a.length)
 }
 
-/**
- * Medido el 2026-12-15: «esquema de protección Unidad Nacional de Protección riesgo extraordinario» se reducía a
- * «esquema» y devolvía 1229 providencias. Se consultan hasta tres núcleos (una petición cada uno, al ritmo de
- * siempre) y van primero las providencias que aparecen en más consultas; a igual cuenta, el orden de la más rara.
- */
+// Cada núcleo es una petición más al ritmo de siempre, alrededor de 1 s.
 const MAXIMO_NUCLEOS = 3
-
 
 // Medida el 2026-08-06 en la relatoría.
 const FRECUENCIA = new Map<string, number>([
@@ -101,7 +96,12 @@ type Consulta = {
   enTodos?: number
 }
 
-// Cada núcleo pide un bloque entero: con `limite` pequeño la intersección de tres listas cortas sale vacía. O(k·n).
+/**
+ * Medido el 2026-12-15: «esquema de protección Unidad Nacional de Protección riesgo extraordinario» se reducía a
+ * «esquema» y devolvía 1229 providencias. Se consultan hasta MAXIMO_NUCLEOS núcleos y van primero las providencias
+ * que aparecen en más consultas; a igual cuenta, el orden de la más rara. Cada núcleo pide un bloque entero: con
+ * `limite` pequeño la intersección de tres listas cortas sale vacía. O(k·n).
+ */
 async function combinarNucleos(
   candidatos: ReadonlyArray<string>,
   o: { desde: string | undefined; hasta: string | undefined; pagina: number; avisoFlexible: boolean },

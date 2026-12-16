@@ -40,7 +40,6 @@ export const COLUMNAS = [
 // `nulls` al final: con DESC Socrata pone primero los contratos sin fecha de firma (medido el 2026-12-15).
 const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
 
-/** Literal SoQL entre comillas simples. */
 const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
 
 const PALABRAS_POR_NOMBRE = 6

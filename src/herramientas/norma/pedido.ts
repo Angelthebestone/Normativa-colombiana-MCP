@@ -24,7 +24,6 @@ export type PedidoLectura = {
   readonly notas: Notas
   /** Con `false` (defecto) el texto va primero y la procedencia en una línea final. */
   readonly cabecera: boolean
-  /** Con `buscar`: frase literal en vez de palabras significativas sueltas. */
   readonly exacto: boolean
   readonly avisos: ReadonlyArray<string>
 }

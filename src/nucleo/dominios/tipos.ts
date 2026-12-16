@@ -1,6 +1,6 @@
 /** La forma de un dominio y de las fuentes que lo alimentan; datos puros, sin E/S ni fuentes concretas. */
 
-/** Los dominios del plan 2.2–2.5; en 2.2 solo los de `DOMINIOS_REGISTRADOS` tienen herramienta. */
+/** Los dominios previstos; solo los de `DOMINIOS_REGISTRADOS` tienen herramienta. */
 export type Dominio = 'norma' | 'jurisprudencia' | 'diario' | 'contratacion' | 'empresa' | 'persona' | 'datos'
 
 /** Solo `publico` entra al catálogo: credenciales, captcha o ficheros locales no son fuentes de este servidor. */

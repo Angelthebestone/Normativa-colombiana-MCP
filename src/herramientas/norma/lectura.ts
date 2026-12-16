@@ -53,8 +53,8 @@ function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
     .join('\n')
 }
 
-// «No se pudo consultar: SUIN-Juriscol (La fuente … 300 s …)» → «No se pudo consultar: SUIN-Juriscol.»; el detalle
-// va con cabecera: true. Si la línea de vigencia ya dice que SUIN no está, no se repite.
+// El detalle del disyuntor es ruido en la lectura compacta: va con cabecera: true. Si la línea de vigencia ya dice
+// que SUIN no está, no se repite.
 function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   const fallo = /^No se pudo consultar: ([^(]+?)\s*\(/.exec(aviso)
   if (!fallo) return aviso
@@ -74,7 +74,6 @@ function avisosCriticos(c: Cargada, d: DestinoRef): string {
 const procedencia = (c: Cargada, d: DestinoRef): string =>
   `${nombreCanonico(d.hallazgo?.titulo ?? c.lectura.titulo)} — ${c.fuente} — ${c.lectura.url} — ref: ${refATexto(d.ref)}`
 
-/** Por defecto el texto va primero y la procedencia cierra en una línea; con cabecera, el bloque de antes. */
 function componer(c: Cargada, d: DestinoRef, completa: boolean, partes: ReadonlyArray<string>): string {
   const cuerpo = partes.filter(Boolean).join('\n')
   if (completa) return `${cabeceraCompleta(c, d)}\n${cuerpo}`

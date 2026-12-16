@@ -85,14 +85,12 @@ function deAdaptador(a: Adaptador): DescriptorFuente {
   })
 }
 
-/** Una entrada por clave: las propias primero y luego cada institución con adaptador, sin repetir. */
 export function descriptoresDeNorma(): ReadonlyArray<DescriptorFuente> {
   const propias = new Set(PROPIAS.map((d) => d.clave))
   const instituciones = adaptadores().filter((a) => POR_INSTITUCION.has(a.id) && !propias.has(a.id))
   return [...PROPIAS, ...instituciones.map(deAdaptador)]
 }
 
-/** Las claves que `norma` sabe activar: las de FUENTES y las de `institucion`. */
 export const clavesDeInstitucion = (): ReadonlyArray<string> => [...POR_INSTITUCION.keys()]
 
 /** La matriz de áreas no es una fuente: acompaña al catálogo para decir qué fuente cubre cada área. */

@@ -178,8 +178,9 @@ const NUMERAL = /^\s*(\d{1,2})\.\s/
 /**
  * Numerales que faltan en la numeración de un bloque: el `k` cuyo anterior inmediato es `k-1` y el siguiente
  * `k+1`, o el 1 cuando la lista abre en 2 seguido de 3. Medido el 2026-12-15: el Gestor publica el artículo 40
- * de la Constitución sin el numeral 1 («Elegir y ser elegido»); no está en su HTML, así que no se puede
- * recuperar, solo avisar. Mirar solo saltos de uno evita confundir listas que reinician. O(n) en líneas.
+ * de la Constitución sin el numeral 1 («Elegir y ser elegido»); no está en su HTML, así que aquí solo se detecta
+ * y `completarDelSenado` lo sustituye cuando hay copia. Mirar solo saltos de uno evita confundir listas que
+ * reinician. O(n) en líneas.
  *
  * @example numeralesQueFaltan('puede:\n2. Tomar parte\n3. Constituir') // [1]
  */
