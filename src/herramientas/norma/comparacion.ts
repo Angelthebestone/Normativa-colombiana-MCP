@@ -52,7 +52,6 @@ const AVISO =
 // ellas («Nota: Declarado EXEQUIBLE…», «C-951 de 2014» partido en su propia línea, «Jurisprudencia Vigencia») y
 // salían 10 diferencias. Ninguna es texto normativo.
 const NOTA_DE_EDITOR = [
-  /^\(.*\)$/,
   /^nota\b/i,
   /^(?:jurisprudencia\s+)?vigencia$|^notas?\s+(?:de\s+vigencia|del\s+editor)$|^concordancias$|^legislaci[oó]n\s+anterior$/i,
   /^(?:art[ií]culo|inciso|numeral|par[aá]grafo|literal|aparte)s?\b.{0,40}\b(?:declarad|modificad|adicionad|derogad|subrogad|sustituid)[oa]s?\b/i,
