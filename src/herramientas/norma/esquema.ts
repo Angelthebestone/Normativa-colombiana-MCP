@@ -17,7 +17,7 @@ export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 const RESULTADOS = 10
 export const CARACTERES = 8000
 const CARACTERES_MINIMOS = 200
-const CARACTERES_MAXIMOS = 40_000
+export const CARACTERES_MAXIMOS = 40_000
 
 export const EJEMPLO_COMPARAR =
   '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'

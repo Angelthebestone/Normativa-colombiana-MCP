@@ -5,6 +5,7 @@ import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
+import { CARACTERES_MAXIMOS } from './esquema.ts'
 import type { Cargada } from './cargada.ts'
 import type { Seccion } from './pedido.ts'
 
@@ -32,8 +33,6 @@ const EPIGRAFE_MAXIMO = 1500
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 const SUGERIDOS = 5
-// Tope de `limite_caracteres` en el esquema: lo que se ofrece cuando un artículo no cabe.
-const LIMITE_MAXIMO = 40_000
 
 const recortar = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max)}…` : s)
 
@@ -184,7 +183,7 @@ function articuloPedido(c: Cargada, numero: string, v: Vista): string {
   const excede =
     b.texto.length > v.limite
       ? `El ${b.rotulo} mide ${b.texto.length} caracteres; supera limite_caracteres=${v.limite} y se entrega entero ` +
-        `(un artículo no se parte). Sube limite_caracteres hasta ${LIMITE_MAXIMO} si lo necesitas.`
+        `(un artículo no se parte). Sube limite_caracteres hasta ${CARACTERES_MAXIMOS} si lo necesitas.`
       : ''
   return [excede, cuerpo(c, [b])].filter(Boolean).join('\n')
 }
