@@ -69,9 +69,14 @@ function sentenciasDe(contenido: string): Remision | undefined {
 const articulo = (texto: string): string =>
   sinPunto(texto.replace(/^Arts?\.?\s*/i, '')).replace(/\bNum\.\s*/gi, 'num. ')
 
+// El editor escribe «ley» o «Ley»: el tipo se agrupa y se pluraliza con mayúscula inicial en cada palabra.
+// Solo sube la inicial: «CREG» o «DIAN» dentro del tipo no se tocan.
+const tipoDe = (tipo: string): string =>
+  tipo.replace(/(^|\s)(\p{Ll})/gu, (_m, espacio: string, letra: string) => `${espacio}${letra.toUpperCase()}`)
+
 function normaDe(nombre: string, articulos: ReadonlyArray<string>): Remision {
   const m = /^(.+?)\s+(\d+[A-Za-z]?)\s+de\s+(\d{4})$/.exec(sinPunto(nombre))
-  if (m) return { clase: 'norma', tipo: m[1]!, numero: m[2]!, anio: m[3]!, articulos }
+  if (m) return { clase: 'norma', tipo: tipoDe(m[1]!), numero: m[2]!, anio: m[3]!, articulos }
   return { clase: 'nombre', nombre: sinPunto(nombre), articulos }
 }
 
@@ -80,9 +85,10 @@ function remisionDe(contenido: string): Remision {
   const limpio = sinPunto(contenido.replace(/\s+/g, ' ')).replace(/^el\s+/i, '')
   const sentencias = sentenciasDe(limpio)
   if (sentencias) return sentencias
-  // «art. 2.2.1.3.1, Decreto 1083 de 2015»: el artículo va delante de la norma.
-  const delante = /^(Arts?\.\s*[^,]+),\s*(.+\d{4})$/i.exec(limpio)
-  if (delante) return normaDe(delante[2]!, [articulo(delante[1]!)])
+  // «art. 2.2.1.3.1, Decreto 1083 de 2015» o «Arts. 1, 2 y 3, Ley 100 de 1993»: los artículos van delante de la norma,
+  // que es lo que sigue a la última coma.
+  const delante = /^(Arts?\.\s*.+),\s*([^\d,][^,]*\d{4})$/i.exec(limpio)
+  if (delante) return normaDe(delante[2]!, articulo(delante[1]!).split(/\s*,\s*|\s+y\s+/))
   const [nombre = '', ...arts] = limpio.split(/\s*;\s*/)
   if (arts.some((a) => !/^Arts?\.?/i.test(a))) return { clase: 'literal', texto: limpio }
   const r = normaDe(nombre, arts.map(articulo))
