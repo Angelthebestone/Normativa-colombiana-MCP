@@ -10,11 +10,11 @@ import type { Copias } from '../cache/copias.ts'
 import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
-import { PortalEnPausaError, PortalRotoError } from './errores.ts'
+import { PortalRotoError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
-import { pideCalma, type Reintento } from './reintento.ts'
+import { falloDe, pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
-import { crudo, RespuestaNoCompletada, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
+import { crudo, TOPE_TEXTO, type Cruda } from './transporte.ts'
 
 type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
 
@@ -69,13 +69,8 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
         () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo)
       )
     } catch (e) {
-      const causa = e instanceof Error ? e.message : String(e)
-      if (e instanceof RespuestaNoCompletada) {
-        anotarFallo(host, { tipo: 'respuesta_mala', causa })
-      } else if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        // El tope y la pausa pedida por el portal no son fallos de conexión.
-        anotarFallo(host, { tipo: 'sin_conexion', causa })
-      }
+      const fallo = falloDe(e)
+      if (fallo) anotarFallo(host, fallo)
       const d = degradarO()
       if (d) return d
       throw e

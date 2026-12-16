@@ -1,6 +1,15 @@
-import type { Disyuntor } from './disyuntor.ts'
+import type { Disyuntor, Fallo } from './disyuntor.ts'
+import { PortalEnPausaError } from './errores.ts'
 import { BLOQUEO_MAXIMO_MS, ESPERA_MAXIMA_MS, pausa, type Pausa, type Ritmo } from './ritmo.ts'
-import { ConexionNoAceptada, RespuestaNoCompletada, type Cruda } from './transporte.ts'
+import { ConexionNoAceptada, RespuestaNoCompletada, TopeExcedido, type Cruda } from './transporte.ts'
+
+/** Qué anota el disyuntor por una petición que lanzó: el tope y la pausa pedida por el portal no son fallos. */
+export function falloDe(e: unknown): Fallo | undefined {
+  const causa = e instanceof Error ? e.message : String(e)
+  if (e instanceof RespuestaNoCompletada) return { tipo: 'respuesta_mala', causa }
+  if (e instanceof TopeExcedido || e instanceof PortalEnPausaError) return undefined
+  return { tipo: 'sin_conexion', causa }
+}
 
 const SEGUNDOS_EN_MS = 1_000
 // Sin cabecera (o con una que no se entiende) se espera esto antes de reintentar una vez.

@@ -1,8 +1,7 @@
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
-import { PortalEnPausaError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
-import { pideCalma, type Reintento } from './reintento.ts'
-import { crudo, RespuestaNoCompletada, TOPE_BINARIO, TopeExcedido, type Cruda } from './transporte.ts'
+import { falloDe, pideCalma, type Reintento } from './reintento.ts'
+import { crudo, TOPE_BINARIO, type Cruda } from './transporte.ts'
 
 export function crearPedirBytes({
   disyuntor,
@@ -30,13 +29,8 @@ export function crearPedirBytes({
     try {
       r = await conReintento(url, () => crudo(url, timeout, accept, {}, TOPE_BINARIO))
     } catch (e) {
-      const causa = e instanceof Error ? e.message : String(e)
-      if (e instanceof RespuestaNoCompletada) {
-        anotarFallo(host, { tipo: 'respuesta_mala', causa })
-      } else if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        // El tope y la pausa pedida por el portal no son fallos de conexión.
-        anotarFallo(host, { tipo: 'sin_conexion', causa })
-      }
+      const fallo = falloDe(e)
+      if (fallo) anotarFallo(host, fallo)
       throw e
     }
     if (pideCalma(r.status)) throw errorDeCalma(host, r.status, r.retryAfter)
