@@ -62,7 +62,7 @@ export function citaNorma(datos: DatosDeCita): CitaOficial | null {
   const expedicion = fechaDeCita(datos.fechas['Fecha de Expedición'] ?? '')
   if (!expedicion) faltan.push('fecha de expedición')
 
-  const diario = /Diario Oficial\s+([\d.]+)/i.exec(datos.fechas['Medio de Publicación'] ?? '')?.[1] ?? ''
+  const diario = /Diario Oficial\s+(?:No\.?|N[°º]\.?|N\.)?\s*(\d[\d.]*)/i.exec(datos.fechas['Medio de Publicación'] ?? '')?.[1] ?? ''
   if (!diario) faltan.push('Diario Oficial')
 
   const partes = [
