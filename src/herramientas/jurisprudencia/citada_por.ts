@@ -94,8 +94,14 @@ function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number
   const mostradas = ordenarCitantes(cit.items).slice(0, limite)
   const faltan = Math.max(0, cit.total - mostradas.length)
   const recorte = faltan > 0 ? ` Quedan ${faltan}: repite con limite=${Math.min(cit.total, TOPE_PORTAL)}.` : ''
+  // Dos cifras distintas: lo que cuenta la relatoría y lo máximo que el portal entrega en una relación.
   const tope =
-    cit.total >= TOPE_PORTAL ? ` El portal topa su relación en ${TOPE_PORTAL}: puede haber más citantes que no se listan.` : ''
+    cit.total > TOPE_PORTAL
+      ? ` ${cit.total} es el total que cuenta la relatoría; ${TOPE_PORTAL} es lo máximo que entrega su relación, así que ` +
+        `${cit.total - TOPE_PORTAL} citante(s) no se pueden listar aquí.`
+      : cit.total === TOPE_PORTAL
+        ? ` ${TOPE_PORTAL} es también lo máximo que entrega la relación del portal: puede haber más citantes que no cuenta.`
+        : ''
   const recuento =
     `La relatoría registra ${cit.total} providencia(s) que la citan; se muestran ${mostradas.length}, con las SU y ` +
     `las C en cabeza y, dentro de cada grupo, la más reciente primero.${recorte}${tope}`

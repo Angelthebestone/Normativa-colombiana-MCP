@@ -42,19 +42,18 @@ function conQue(p: Params, desde: string | null, hasta: string | null): string {
 function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hasta: string | null }): string {
   const filtros = conQue(p, fechas.desde, fechas.hasta)
   const cabecera =
-    'Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial). ' +
-    'Ninguna otra fuente de este servidor se consultó.\n\n' +
+    'Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial).\n' +
     `Búsqueda: ${filtros}.`
 
   if (!r.total) {
     return (
-      `${cabecera}\n\n` +
+      `${cabecera}\n` +
       `La consulta pública no lista ningún diario con esos filtros. Eso NO significa que la norma no se haya ` +
-      `publicado: los filtros del portal son exactos y el listado solo cubre lo que la Imprenta ya publicó.\n\n` +
+      `publicado: los filtros del portal son exactos y el listado solo cubre lo que la Imprenta ya publicó.\n` +
       `Qué comprobar: que el número de diario o de norma no traiga el año, que las fechas sean las de ` +
       `publicación (no las de expedición) y que el rango no esté invertido. Un diario aparece el mismo día de su ` +
-      `publicación o el siguiente; hoy es ${hoy()}.\n\n` +
-      cierre()
+      `publicación o el siguiente; hoy es ${hoy()}.\n` +
+      CIERRE
     )
   }
 
@@ -64,30 +63,20 @@ function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hast
     .join('\n')
 
   return (
-    `${cabecera}\n\n` +
+    `${cabecera}\n` +
     `${r.total} diario(s) con esos filtros; se muestran ${mostrados}` +
-    `${mostrados < r.total ? ` (los ${mostrados} más recientes: el portal los sirve de 10 en 10)` : ''}:\n\n` +
-    `${listado}\n\n` +
-    (mostrados < r.total
-      ? `Faltan ${r.total - mostrados}. Sube "limite" (hasta ${MAXIMO}) o afina los filtros.\n\n`
-      : '') +
-    `Son los diarios como los publica la Imprenta; se citan por su número y su fecha («Diario Oficial No. ` +
-    `${r.items[0]!.numero} del ${r.items[0]!.fecha}»). Para ver uno, ábrelo por su número en ${BASE}.\n\n` +
-    cierre()
+    `${mostrados < r.total ? ` (los ${mostrados} más recientes: el portal los sirve de 10 en 10)` : ''}:\n` +
+    `${listado}\n` +
+    (mostrados < r.total ? `Faltan ${r.total - mostrados}. Sube "limite" (hasta ${MAXIMO}) o afina los filtros.\n` : '') +
+    `Cita: «Diario Oficial No. ${r.items[0]!.numero} del ${r.items[0]!.fecha}»; ábrelo por su número en ${BASE}. ` +
+    CIERRE
   )
 }
 
-function cierre(): string {
-  return (
-    `Qué NO dice esto: el listado no dice QUÉ normas contiene cada diario ni trae su texto. Para saber si una ` +
-    `norma concreta salió, búscala por tipo y número («tipo="ley", numero="2466"»): eso devuelve el diario ` +
-    `que la publicó, no su articulado. El texto se lee con norma en el Gestor Normativo, que puede ` +
-    `tardar días en catalogarla.\n` +
-    `El PDF de cada diario —el botón «Ver Diario»— no tiene enlace estable: la URL la firma la sesión del portal ` +
-    `y sin su cookie responde 404 (medido), así que no se entrega como citable; y pesa entre 2,8 y 15 MB.\n` +
-    `Y un vacío aquí NO prueba que la norma no exista: prueba que este listado no la muestra.`
-  )
-}
+// Una línea por respuesta; lo que no dice el listado y por qué el PDF no es citable está en la guía.
+const CIERRE =
+  'No dice qué normas contiene cada diario ni trae texto ni PDF citable, y un vacío no prueba que la norma no exista ' +
+  '(guia://buscar_diario_oficial).'
 
 const noConsultado = (texto: string): string =>
   `Alcance: sin consultar ninguna fuente (la llamada no llegó a salir).\n\n${texto}`

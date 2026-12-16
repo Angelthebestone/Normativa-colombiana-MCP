@@ -111,6 +111,20 @@ function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): Reado
   return anexos
 }
 
+/** Marca de una imagen del texto (tabla, fórmula o gráfico) que no tiene equivalente en texto plano. */
+export const IMAGEN_NO_REPRODUCIDA = '[Imagen no reproducida en texto'
+
+// Medido el 2026-12-15: el art. 240 del Estatuto Tributario trae sus tablas y fórmulas como <img> («ley-2277-2013-
+// tabla3.jpg»); sin marca el texto quedaba en «así:» seguido de la explicación de una tabla ausente.
+function marcarImagenes($: cheerio.CheerioAPI): void {
+  $('div.descripcion-contenido img, div.col-lg-9 img').each((_, img) => {
+    const src = $(img).attr('src') ?? ''
+    if (!src) return
+    const url = new URL(src, `${BASE_GESTOR}/`).toString()
+    $(img).replaceWith(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${url}]`)
+  })
+}
+
 export function parseNorma(html: string, id: string): Norma {
   const $ = cargar(html)
   const titulo = $('h2.titulo-norma').text().trim()
@@ -136,6 +150,7 @@ export function parseNorma(html: string, id: string): Norma {
   })
 
   const enlaces = marcarAnexos($)
+  marcarImagenes($)
   // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
   const marcado = textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9')
   return {

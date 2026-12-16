@@ -90,8 +90,12 @@ async function transporteDe(url: string): Promise<{
   return { request, agent: agentePlano }
 }
 
-// Medido 2026-12-03: TCP más lenta 0,74 s (funcionpublica); lexis nunca conecta.
-const PLAZO_CONEXION_MS = 3_000
+/**
+ * La conexión TCP no llegó a abrirse dentro del plazo de la petición: es el fallo que se reintenta una vez antes
+ * de pausar el host. Medido el 2026-12-15: SUIN tardó 4 s en aceptar la conexión de la ficha (plazo de 8 s) y un
+ * corte propio a 3 s lo daba por caído; ahora la conexión tiene todo el plazo de la petición.
+ */
+export class ConexionNoAceptada extends Error {}
 
 const TOPE_INTERMEDIO = 16 * 1024
 const PLAZO_INTERMEDIO_MS = 10_000
@@ -170,13 +174,13 @@ async function pedirUnaVez(
         )
       },
     )
-    req.on('timeout', () => req.destroy(new Error(`tiempo de espera agotado tras ${timeout} ms`)))
-    req.on('socket', (socket) => {
-      if (!socket.connecting) return
-      const reloj = setTimeout(() => req.destroy(new Error(`no aceptó la conexión en ${PLAZO_CONEXION_MS} ms`)), PLAZO_CONEXION_MS)
-      socket.once('connect', () => clearTimeout(reloj))
-      socket.once('close', () => clearTimeout(reloj))
-    })
+    req.on('timeout', () =>
+      req.destroy(
+        req.socket?.connecting
+          ? new ConexionNoAceptada(`no aceptó la conexión en ${timeout} ms`)
+          : new Error(`tiempo de espera agotado tras ${timeout} ms`),
+      ),
+    )
     req.on('error', reject)
     if (cuerpo !== undefined) req.write(cuerpo)
     req.end()

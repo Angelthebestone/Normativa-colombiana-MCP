@@ -14,11 +14,16 @@ const TODAS_DE_UN_ANIO = 1000
 // medido el 2026-12-06: «decreto 1165 de 2019» devuelve 1.291 documentos y el decreto es posterior al 1.000.
 const TODAS_LAS_DE_LA_DIAN = Number.MAX_SAFE_INTEGER
 
+// Medido el 2026-12-15: el índice y el fichero dicen «101-72», pero el documento y los epígrafes de la CREG escriben
+// «101 072» y «101 024»: la serie con prefijo lleva el consecutivo a tres cifras. Solo se muestra así; la identidad
+// sigue normalizada para que «101-072» y «101-72» encuentren lo mismo.
+const conCerosCreg = (numero: string): string => numero.replace(/^(\d+)-(\d{1,2})$/, (_, p: string, n: string) => `${p}-${n.padStart(3, '0')}`)
+
 function deCreg(x: creg.ResolucionCreg): Hallazgo {
   const numero = x.numero ? normalizarNumero(x.numero) : ''
   return {
     ref: { fuente: 'creg', ruta: x.ruta },
-    titulo: numero ? `Resolución CREG ${numero} de ${x.anio}` : x.ruta,
+    titulo: numero ? `Resolución CREG ${conCerosCreg(numero)} de ${x.anio}` : x.ruta,
     resumen: x.epigrafe,
     url: x.url,
     estado: x.estadoSegunCompilacion,

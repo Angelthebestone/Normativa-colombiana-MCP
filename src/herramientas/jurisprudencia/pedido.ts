@@ -1,3 +1,4 @@
+import type { Notas } from '../../nucleo/respuesta/compacta.ts'
 import type { Sala } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import type { FiltrosSic } from '../../fuentes/jurisprudencia/sic/index.ts'
 import type { TipoProvidencia as TipoCorte } from '../../fuentes/jurisprudencia/corte/index.ts'
@@ -41,6 +42,11 @@ export type ParamsLectura = {
   readonly buscar?: string | undefined
   readonly desde: number
   readonly limiteCaracteres: number
+  readonly notas: Notas
+  /** Con `false` (defecto) el texto va primero y la procedencia en una línea final. */
+  readonly cabecera: boolean
+  /** Con `buscar`: frase literal en vez de palabras significativas sueltas. */
+  readonly exacto: boolean
   readonly avisos: ReadonlyArray<string>
 }
 

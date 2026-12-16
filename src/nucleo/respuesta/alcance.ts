@@ -1,3 +1,5 @@
+import { leerLista, type DefinicionLista, type Lista } from '../dominios/lista.ts'
+
 export const DESCARGO =
   'Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.'
 
@@ -43,37 +45,32 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   anla: 'ANLA',
   ...SECTORIALES,
   sectorial: 'reguladores sectoriales',
+  secop: 'SECOP II (Colombia Compra Eficiente)',
 }
 
 type Uso = { clave: string; detalle?: string }
 
-export function alcance(consultadas: (string | Uso)[], off: readonly string[] = apagadas()): string {
+/**
+ * La línea de alcance de una respuesta de jurisprudencia: solo la corte consultada. La lista de las fuentes NO
+ * consultadas (37 en 2.1) se repetía en cada respuesta; vive en `guia://jurisprudencia` y en `catalogo://fuentes`.
+ */
+export function alcance(consultadas: (string | Uso)[]): string {
   const usadas = consultadas.map((c) => (typeof c === 'string' ? { clave: c } : c))
-  const vistas = new Set(usadas.map((u) => u.clave))
   const si = usadas
     .map((u) => `${NOMBRE_FUENTE[u.clave] ?? u.clave}${u.detalle ? ` (${u.detalle})` : ''}`)
     .join(', ')
-  const sectorialConsultada = [...vistas].some((clave) => CLAVES_SECTORIALES.has(clave))
-  const fuera = Object.entries(NOMBRE_FUENTE).filter(
-    ([clave]) => !vistas.has(clave) && !CLAVES_SECTORIALES.has(clave) && !(clave === 'sectorial' && sectorialConsultada),
-  )
-  const no = fuera.filter(([clave]) => !off.includes(clave)).map(([, nombre]) => nombre)
-  const desactivadas = fuera.filter(([clave]) => off.includes(clave)).map(([, nombre]) => nombre)
-
-  return (
-    (usadas.length ? `Alcance: consulté ${si}.` : 'Alcance: sin consultar ninguna fuente.') +
-    (no.length ? ` NO consulté ${no.join(', ')}.` : '') +
-    (desactivadas.length ? ` Desactivadas en esta instalación, no consultadas: ${desactivadas.join(', ')}.` : '')
-  )
+  return usadas.length ? `Alcance: consulté ${si}.` : 'Alcance: sin consultar ninguna fuente.'
 }
 
 const CLAVES_SECTORIALES: ReadonlySet<string> = new Set(Object.keys(SECTORIALES))
 
 const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
 
-// Multi-fuente no va aquí: siguen activas y omiten solo la apagada.
-const HERRAMIENTA_DE: Record<string, string> = {
-  buscar_diario_oficial: 'diario',
+const DEFINICION_FUENTES: DefinicionLista = {
+  variable: 'FUENTES',
+  elegibles: APAGABLES,
+  fija: { clave: 'gestor', motivo: 'El Gestor Normativo no se puede apagar: es el corpus principal.' },
+  ejemplos: { positivo: 'corte,suin', negado: '-creg,-anh' },
 }
 
 const CACHE_FUENTES = new Map<string, Set<string>>()
@@ -81,51 +78,29 @@ const CACHE_FUENTES = new Map<string, Set<string>>()
 export function leerFuentes(valor = process.env['FUENTES'] ?? ''): Set<string> {
   const cacheado = CACHE_FUENTES.get(valor)
   if (cacheado) return cacheado
-  const fichas = valor
-    .split(/[\s,;]+/)
-    .map((t) => t.trim().toLowerCase())
-    .filter(Boolean)
-  if (!fichas.length) {
-    const todas = new Set(Object.keys(NOMBRE_FUENTE))
-    CACHE_FUENTES.set(valor, todas)
-    return todas
-  }
-
-  const negativas = fichas.filter((t) => t.startsWith('-'))
-  if (negativas.length && negativas.length !== fichas.length) {
-    throw new Error(
-      `FUENTES="${valor}" mezcla fuentes que se quieren con fuentes que se quitan (-clave). Usa una forma: ` +
-        `"corte,suin" (solo esas, más el Gestor) o "-creg,-anh" (todas menos esas).`,
-    )
-  }
-  const claves = fichas.map((t) => t.replace(/^-/, ''))
-  const malas = claves.filter((c) => !APAGABLES.includes(c))
-  if (malas.length) {
-    const gestor = malas.includes('gestor') ? ' El Gestor Normativo no se puede apagar: es el corpus principal.' : ''
-    throw new Error(
-      `FUENTES="${valor}": ${malas.map((m) => `"${m}"`).join(', ')} no es una fuente que se pueda elegir.${gestor} ` +
-        `Las claves son: ${APAGABLES.join(', ')}.`,
-    )
-  }
-  const apagandoSectorial = negativas.length > 0 && claves.includes('sectorial')
-  const activas = negativas.length
-    ? APAGABLES.filter((k) => !claves.includes(k) && !(apagandoSectorial && CLAVES_SECTORIALES.has(k)))
-    : [...new Set(claves.flatMap((c) => (c === 'sectorial' ? [c, ...CLAVES_SECTORIALES] : [c])))]
-  const resultado = new Set(['gestor', ...activas])
+  const lista = leerLista(valor, DEFINICION_FUENTES)
+  const resultado = new Set(['gestor', ...(lista ? activasDe(lista) : APAGABLES)])
   CACHE_FUENTES.set(valor, resultado)
   return resultado
 }
 
+// `sectorial` agrupa a los reguladores: quitarla los quita todos y pedirla los pide todos.
+function activasDe({ negada, claves }: Lista): string[] {
+  if (negada) {
+    const sinSectoriales = claves.includes('sectorial')
+    return APAGABLES.filter((k) => !claves.includes(k) && !(sinSectoriales && CLAVES_SECTORIALES.has(k)))
+  }
+  return [...new Set(claves.flatMap((c) => (c === 'sectorial' ? [c, ...CLAVES_SECTORIALES] : [c])))]
+}
+
 export const activa = (clave: string): boolean => leerFuentes().has(clave)
+
+/** Las instituciones sin clave propia en FUENTES se encienden y apagan con `sectorial`. */
+export const activaComoFuente = (clave: string): boolean => activa(clave in NOMBRE_FUENTE ? clave : 'sectorial')
 
 export const apagadas = (): string[] => {
   const on = leerFuentes()
   return APAGABLES.filter((k) => !on.has(k))
-}
-
-export function herramientaActiva(nombre: string): boolean {
-  const f = HERRAMIENTA_DE[nombre]
-  return f === undefined || activa(f)
 }
 
 export function avisoApagada(clave: string): string {

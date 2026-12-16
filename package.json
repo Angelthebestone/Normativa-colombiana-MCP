@@ -16,7 +16,7 @@
     "inalcanzables": "node scripts/inalcanzables.ts",
     "arquitectura": "node scripts/arquitectura.ts",
     "cobertura": "node scripts/cobertura.ts",
-    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && npm run cobertura && npm run build && node scripts/contexto.ts",
+    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && npm run cobertura && node scripts/catalogo.ts && npm run build && node scripts/contexto.ts",
     "verificar": "npm run check && npm run test:red",
     "prepublishOnly": "npm run verificar"
   },

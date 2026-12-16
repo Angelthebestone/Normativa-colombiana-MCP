@@ -1,6 +1,6 @@
 import type { Disyuntor } from './disyuntor.ts'
 import { BLOQUEO_MAXIMO_MS, ESPERA_MAXIMA_MS, pausa, type Pausa, type Ritmo } from './ritmo.ts'
-import type { Cruda } from './transporte.ts'
+import { ConexionNoAceptada, type Cruda } from './transporte.ts'
 
 const SEGUNDOS_EN_MS = 1_000
 // Sin cabecera (o con una que no se entiende) se espera esto antes de reintentar una vez.
@@ -29,6 +29,20 @@ function pausaDe(segundos: number, cabecera: string): Pausa {
 
 export const pideCalma = (status: number): boolean => status === 429 || status === 503
 
+// Errores de red de Node que dicen que la conexión no llegó a servir: no son una respuesta del portal.
+const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ETIMEDOUT',
+  'EAI_AGAIN',
+  'ENOTFOUND',
+])
+
+const esFalloDeConexion = (e: unknown): boolean =>
+  e instanceof ConexionNoAceptada || (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code)))
+
 export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: Disyuntor }) {
   const { enCola, bloquear } = ritmo
   const { anotarFallo } = disyuntor
@@ -37,7 +51,16 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
     const host = new URL(url).host
     return enCola(host, async (esperarTurno) => {
       for (let intento = 0; ; intento++) {
-        const r = await hacer()
+        let r: Cruda
+        try {
+          r = await hacer()
+        } catch (e) {
+          // Un fallo de conexión aislado se reintenta una vez, en su turno del ritmo; si persiste, quien llama
+          // abre la pausa del host. Medido el 2026-12-15: SUIN falló una conexión y quedó 300 s sin consultarse.
+          if (intento > 0 || !esFalloDeConexion(e)) throw e
+          await esperarTurno()
+          continue
+        }
         if (!pideCalma(r.status)) return r
         const pedido = esperaDe(r.retryAfter) ?? ESPERA_POR_DEFECTO
         // La pausa vale para todas las peticiones al host, no solo para esta, y se anota dentro de la reserva.

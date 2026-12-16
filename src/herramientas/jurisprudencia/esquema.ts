@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
+import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 import { CLAVES_PROCESO } from './comun.ts'
 import { CORTES } from './pedido.ts'
@@ -131,6 +132,11 @@ export const schema = estricto({
     .max(40_000)
     .optional()
     .describe('Solo lectura: tope orientativo de texto (200-40.000, defecto 8000)'),
+  notas: z
+    .enum(NOTAS as [string, ...string[]])
+    .optional()
+    .describe('Solo lectura: "resumen" (defecto, línea Ver:), "completas" o "ninguna"'),
+  cabecera: z.boolean().optional().describe('Solo lectura: true añade la cabecera y la estructura de partes'),
   providencias: z
     .array(ELEMENTO)
     .optional()

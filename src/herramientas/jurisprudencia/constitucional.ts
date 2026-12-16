@@ -145,7 +145,7 @@ export function pedidoConstitucional(r: Crudo): Pedido {
   }
   const via = identidadDe(r)
   if (via) {
-    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', 'seccion', 'buscar', 'desde', 'limite_caracteres'])
+    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
     if (sueltos.length) {
       noAplica(
         sueltos,
@@ -187,7 +187,7 @@ function ficha(p: corte.Providencia, menciona: boolean): string {
 function avisoDeAlternativa(
   p: ListaConstitucional,
   variantesUsadas: ReadonlyArray<string>,
-  nucleo: string | undefined,
+  r: { readonly nucleos?: ReadonlyArray<string>; readonly enTodos?: number } | undefined,
 ): string {
   if (variantesUsadas.length) {
     return (
@@ -195,10 +195,14 @@ function avisoDeAlternativa(
       'Verifica que sea lo que buscabas.\n\n'
     )
   }
-  if (nucleo && nucleo !== p.palabras) {
-    return `La relatoría no indexa la frase completa; se buscó con el núcleo «${nucleo}». Verifica que sea lo que buscabas.\n\n`
-  }
-  return ''
+  const nucleos = r?.nucleos ?? []
+  if (!nucleos.length) return ''
+  const todas = nucleos.length > 1 ? 'todas esas búsquedas' : 'esa búsqueda'
+  return (
+    `La relatoría no indexa la frase completa; se combinaron ${nucleos.map((n) => `«${n}»`).join(', ')} ` +
+    `(de la más rara a la más común): ${r?.enTodos ?? 0} de las providencias traídas aparecen en ${todas} y van ` +
+    'primero. La cobertura es amplia: verifica que sea lo que buscabas.\n\n'
+  )
 }
 
 const avisoDeLista = (p: ListaConstitucional): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
@@ -225,7 +229,8 @@ function avisoDeMenciones(p: ListaConstitucional, nucleo: string | undefined, fl
   if (!flojas.length) return ''
   const soloAutos = p.tipos.length === 1 && p.tipos[0] === 'A'
   return (
-    `\n\nAtención: ${flojas.join(', ')} no mencionan "${nucleo ?? p.palabras}" en su tema ni en su síntesis. ` +
+    `\n\nAtención: ${flojas.join(', ')} ${flojas.length === 1 ? 'no menciona' : 'no mencionan'} ` +
+    `"${nucleo ?? p.palabras}" en su tema ni en su síntesis. ` +
     'El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término ' +
     'aparece de pasada. Prueba un término más específico' +
     `${soloAutos ? ', o sin restringir a autos, que suelen ser de trámite' : ''}.`
@@ -249,7 +254,7 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
     (r) => r.items,
   )
   const total = resultado?.total ?? items.length
-  const nucleo = resultado?.nucleo
+  const nucleo = resultado?.nucleos?.[0]
   if (!items.length) return sinResultadosConstitucional(p, total)
   const aguja = sinTildes(nucleo ?? p.palabras).toLowerCase()
   const menciona = (x: corte.Providencia) => sinTildes(`${x.tema} ${x.sintesis} ${x.sentencia}`).toLowerCase().includes(aguja)
@@ -258,7 +263,7 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
     clase: 'lista',
     texto:
       `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
-      `${avisoDeAlternativa(p, variantesUsadas, nucleo)}${total} providencia(s) coinciden` +
+      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) coinciden` +
       `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; se muestran ${items.length}.\n\n` +
       `${items.map((x) => ficha(x, menciona(x))).join('\n')}${avisoDeMenciones(p, nucleo, flojas)}` +
       `${avisoDePagina(p, total)}\n\n` +

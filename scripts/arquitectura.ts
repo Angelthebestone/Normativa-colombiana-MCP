@@ -16,6 +16,9 @@ const HERRAMIENTAS = 'herramientas'
 const SERVIDOR = 'servidor'
 const FACETA = 'faceta'
 const FUENTE = 'fuente:'
+const DOMINIO = 'dominio:'
+/** Dominios con carpeta propia que agrupa varios portales: `fuentes/<dominio>/<portal>/`. */
+const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion'])
 
 /** La familia de un fichero: es lo que decide qué puede importar. */
 function familia(fichero: string): string {
@@ -24,11 +27,18 @@ function familia(fichero: string): string {
   if (capa === NUCLEO) return NUCLEO
   if (capa === HERRAMIENTAS) return HERRAMIENTAS
   if (capa === SERVIDOR) return SERVIDOR
-  if (capa === 'fuentes') return partes[2] === 'normas' ? FACETA : `${FUENTE}${partes[2]}`
+  if (capa === 'fuentes' && partes[2] === 'normas') return FACETA
+  if (capa === 'fuentes' && DOMINIOS_CON_PORTALES.has(partes[2] ?? '')) {
+    // Lo suelto en la carpeta del dominio (catálogo y tipos) es del dominio; cada subcarpeta, un portal.
+    return partes.length > 4 ? `${FUENTE}${partes[2]}/${partes[3]}` : `${DOMINIO}${partes[2]}`
+  }
+  if (capa === 'fuentes') return `${FUENTE}${partes[2]}`
   return 'borde'
 }
 
 const esEntrada = (fichero: string): boolean => fichero.endsWith('/index.ts')
+const esCatalogo = (fichero: string): boolean => fichero.endsWith('/catalogo.ts')
+const dominioDePortal = (fam: string): string => `${DOMINIO}${fam.slice(FUENTE.length).split('/')[0]}`
 
 /** Las fuentes que la faceta puede tocar, con el motivo de cada una. */
 const FACETA_TOCA: Readonly<Record<string, string>> = {
@@ -77,6 +87,8 @@ function prohibida({ desde, hacia }: Arista): string | undefined {
   if (de === 'borde' || de === a) return undefined
   if (de === NUCLEO && a !== NUCLEO) return 'nucleo/ no puede importar de fuera de nucleo/'
   if (de === HERRAMIENTAS && a === SERVIDOR) return 'una herramienta no puede importar servidor/'
+  const reglaDominio = prohibidaPorDominio(de, a, hacia)
+  if (reglaDominio !== null) return reglaDominio
   if (de === HERRAMIENTAS && a.startsWith(FUENTE) && !esEntrada(hacia)) {
     return 'una herramienta no importa el interior de una fuente: solo su index.ts'
   }
@@ -89,6 +101,28 @@ function prohibida({ desde, hacia }: Arista): string | undefined {
     return `fuentes/normas/ no toca la fuente "${a.slice(FUENTE.length)}": añádela aquí con su motivo`
   }
   return undefined
+}
+
+/**
+ * Reglas de los dominios con portales; `null` si la arista no es de un dominio así.
+ * El catálogo del dominio es la única puerta de la herramienta a sus portales.
+ */
+function prohibidaPorDominio(de: string, a: string, hacia: string): string | undefined | null {
+  if (a.startsWith(DOMINIO)) {
+    if (de === HERRAMIENTAS) return esCatalogo(hacia) ? undefined : 'una herramienta entra a un dominio solo por su catalogo.ts'
+    if (de.startsWith(FUENTE) && dominioDePortal(de) === a) {
+      return esCatalogo(hacia) ? 'un portal no importa el catálogo de su dominio: cerraría un ciclo' : undefined
+    }
+    return 'a un dominio solo entran su herramienta, el borde y sus propios portales'
+  }
+  if (de.startsWith(DOMINIO) && a.startsWith(FUENTE)) {
+    if (dominioDePortal(a) !== de) return 'el catálogo de un dominio solo registra sus propios portales'
+    return esEntrada(hacia) ? undefined : 'el catálogo de un dominio importa solo el index.ts de cada portal'
+  }
+  if (de === HERRAMIENTAS && a.startsWith(FUENTE) && a.includes('/')) {
+    return 'una herramienta no importa un portal de un dominio: pasa por su catalogo.ts'
+  }
+  return null
 }
 
 function ciclos(): string[] {

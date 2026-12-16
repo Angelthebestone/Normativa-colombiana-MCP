@@ -59,7 +59,9 @@ async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
   const corte = corteDe(pedido)
   if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)
   const r = await escribirPedido(pedido)
-  return soloTexto(`${MODO[r.clase]}\n${r.texto}`)
+  // La lectura compacta empieza por el texto; la línea de modo queda para listas y para cabecera: true.
+  const conModo = r.clase !== 'lectura' || (pedido.clase === 'lectura' && pedido.params.cabecera)
+  return soloTexto(conModo ? `${MODO[r.clase]}\n${r.texto}` : r.texto)
 }
 
 export function escribir(p: Parametros): Promise<Contenido> {

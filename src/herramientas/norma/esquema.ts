@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
+import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
 export const TITULO = 'Leer una norma o buscar normas'
@@ -95,6 +96,12 @@ export const schema = estricto({
     .max(CARACTERES_MAXIMOS)
     .optional()
     .describe(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES})`),
+  notas: z
+    .enum(NOTAS as [string, ...string[]])
+    .optional()
+    .describe('Lectura: "resumen" (defecto, línea Ver:), "completas" (literales) o "ninguna"'),
+  cabecera: z.boolean().optional().describe('Lectura: true añade cita oficial, nivel, vigencia, fechas, medio y PDF'),
+  exacto: z.boolean().optional().describe('Con buscar: true busca la frase literal, palabras vacías incluidas'),
   limite: z.coerce
     .number()
     .int()

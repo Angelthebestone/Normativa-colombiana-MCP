@@ -1,7 +1,13 @@
 // Medido el 2026-09-24 (12 providencias): encabezados a renglón propio en mayúsculas; la Suprema usa RESUELVE: y ANTECEDENTES RELEVANTES.
 export const SECCIONES = {
-  antecedentes: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}(?=\n)/,
-  consideraciones: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?CONSIDERACIONES[^\n]{0,40}(?=\n)/,
+  // Medido el 2026-12-15: el PDF del Consejo de Estado (radicado 11001031500020250121501) une el título y la sección
+  // en un renglón, «SENTENCIA DE SEGUNDA INSTANCIA Antecedentes»: vale «Antecedentes» cerrando un renglón corto.
+  antecedentes: /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes[ \t]*\.?)(?=\n)/,
+  // Medido el 2026-12-15: la T-719/03 escribe «II.» y en el renglón siguiente «Consideraciones y Fundamentos». En
+  // minúsculas vale solo el renglón entero con numeral romano delante o con complemento: la C-337/11 cierra una
+  // frase con un renglón «consideraciones:» que no es encabezado.
+  consideraciones:
+    /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?CONSIDERACIONES[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)/,
   decision: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?(?:DECISI[ÓO]N|RESUELVE|FALLA)[ \t]*[.:]?[ \t]*(?=\n)/,
   salvamentos: /\n[ \t]*SALVAMENTO[ \t]*\n?[ \t]*(?:PARCIAL[ \t]*\n?[ \t]*)?DE[ \t]*\n?[ \t]*VOTO\b/,
   aclaraciones: /\n[ \t]*ACLARACI[ÓO]N[ \t]*\n?[ \t]*(?:PARCIAL[ \t]*\n?[ \t]*)?DE[ \t]*\n?[ \t]*VOTO\b/,
@@ -86,6 +92,8 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
     // Tras "III. DECISIÓN" viene "RESUELVE", que la continúa y no es otra sección; los votos sí se repiten.
     const repetible = marca.clave === 'salvamentos' || marca.clave === 'aclaraciones'
     if (ultimo && ultimo.clave === marca.clave && !repetible) continue
+    // Los antecedentes preceden a la motivación: un subtítulo «…Antecedentes» dentro de ella no abre sección (T-394/25).
+    if (marca.clave === 'antecedentes' && tramos.some((t) => t.clave !== 'antecedentes')) continue
     const quien = repetible ? firmanteDelVoto(texto, marca.desde) : ''
     tramos.push({
       clave: marca.clave,

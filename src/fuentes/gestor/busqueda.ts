@@ -83,6 +83,32 @@ function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<st
   })
 }
 
+/**
+ * El portal une las palabras con OR y ordena a su manera: medido el 2026-12-15, «protección defensores derechos
+ * humanos» encabezaba con la Ley 2244 de 2022. Se ordena primero lo que contiene más palabras significativas en
+ * título y resumen (estable: a igual cuenta manda el orden del portal) y se dice. O(n·m).
+ */
+function porCoincidencias(
+  items: ReadonlyArray<Resultado>,
+  terminos: ReadonlyArray<string>,
+): { items: Resultado[]; nota?: string } {
+  if (terminos.length < 2) return { items: [...items] }
+  const cuenta = (i: Resultado): number => {
+    const heno = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+    return terminos.filter((t) => heno.includes(t)).length
+  }
+  const contadas = items.map((i, pos) => ({ i, pos, n: cuenta(i) }))
+  const ordenadas = [...contadas].sort((a, b) => b.n - a.n || a.pos - b.pos)
+  const completas = contadas.filter((c) => c.n === terminos.length).length
+  if (completas === items.length) return { items: ordenadas.map((c) => c.i) }
+  return {
+    items: ordenadas.map((c) => c.i),
+    nota:
+      `El portal amplió con OR: ${completas} de ${items.length} resultado(s) contienen las ${terminos.length} palabras ` +
+      'en título o resumen; van primero los que cubren más.',
+  }
+}
+
 async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): Promise<Encontrado> {
   const { p, notas } = await parametros({ ...f, palabras: undefined })
   const items: Resultado[] = []
@@ -134,6 +160,15 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
 
   let { total, items } = await consultar(p, f.palabras ?? '')
 
+  // Medido el 2026-12-15: `nrodoc` compara texto exacto y los actos legislativos se guardan como «01»: `nrodoc=1`
+  // devuelve 0 y `nrodoc=01` el Acto Legislativo 01 de 2016. Solo se reintenta si salió vacío.
+  const nro = p.get('nrodoc')
+  if (!items.length && nro && nro.length === 1) {
+    const p2 = new URLSearchParams(p)
+    p2.set('nrodoc', `0${nro}`)
+    ;({ total, items } = await consultar(p2, f.palabras ?? ''))
+  }
+
   // El portal no normaliza tildes (`gestión` ≠ `gestion`), así que se consultan ambas y se unen.
   if (f.palabras && tieneTildes(p.get('palabras') ?? '')) {
     const p2 = new URLSearchParams(p)
@@ -160,6 +195,9 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   }
 
   if (f.palabras && items.length) {
+    const orden = porCoincidencias(items, terminosSignificativos(f.palabras))
+    items = orden.items
+    if (orden.nota) notas.push(orden.nota)
     const heno = sinTildes(items.map((i) => `${i.titulo} ${i.resumen}`).join(' ')).toLowerCase()
     const ausentes = (p.get('palabras') ?? '')
       .split(' ')

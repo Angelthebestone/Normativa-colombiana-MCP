@@ -1,6 +1,7 @@
 import type { Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
 import type { SeccionAnla } from '../../fuentes/normas/actos.ts'
+import type { Notas } from '../../nucleo/respuesta/compacta.ts'
 import type { BloqueImagen } from '../../nucleo/respuesta/contenido.ts'
 import type { Lote } from '../lote.ts'
 
@@ -20,6 +21,11 @@ export type PedidoLectura = {
   readonly desde: number
   readonly limite: number
   readonly limiteCaracteres: number
+  readonly notas: Notas
+  /** Con `false` (defecto) el texto va primero y la procedencia en una línea final. */
+  readonly cabecera: boolean
+  /** Con `buscar`: frase literal en vez de palabras significativas sueltas. */
+  readonly exacto: boolean
   readonly avisos: ReadonlyArray<string>
 }
 

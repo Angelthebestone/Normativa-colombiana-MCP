@@ -25,13 +25,14 @@ function reanudar(via: ViaLectura, p: ParamsLectura, desde: number): string {
   const args = [argsDe(via)]
   if (p.seccion && !p.buscar) args.push(`seccion="${p.seccion}"`)
   if (p.buscar) args.push(`buscar="${p.buscar}"`)
+  if (p.buscar && p.exacto) args.push('exacto=true')
   return `jurisprudencia con ${args.join(', ')}, desde=${desde}`
 }
 
 export async function escribirLectura(via: ViaLectura, p: ParamsLectura): Promise<Respuesta> {
   const destino = await cargarProvidencia(via)
   if (destino.clase === 'respuesta') return { clase: 'lectura', texto: destino.texto }
-  const aviso = p.avisos.length ? `${p.avisos.join(' ')}\n\n` : ''
+  const aviso = p.avisos.length ? `${p.avisos.join(' ')}\n` : ''
   return {
     clase: 'lectura',
     texto:
@@ -41,6 +42,9 @@ export async function escribirLectura(via: ViaLectura, p: ParamsLectura): Promis
         buscar: p.buscar,
         desde: p.desde,
         limite: p.limiteCaracteres,
+        notas: p.notas,
+        cabecera: p.cabecera,
+        exacto: p.exacto,
         reanudar: (desde) => reanudar(via, p, desde),
       }),
   }
