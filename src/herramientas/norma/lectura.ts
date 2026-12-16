@@ -83,8 +83,15 @@ function componer(c: Cargada, d: DestinoRef, completa: boolean, partes: Readonly
 }
 
 function ignoradosEnSenado(p: PedidoLectura): string {
-  const sobran = [p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : '', p.desde > 0 ? 'desde' : ''].filter(Boolean)
-  return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
+  const sobran = [
+    p.buscar ? 'buscar' : '',
+    p.seccion ? 'seccion' : '',
+    p.desde > 0 ? 'desde' : '',
+    p.cabecera ? 'cabecera' : '',
+    p.exacto ? 'exacto' : '',
+    p.notas === 'resumen' ? '' : 'notas',
+  ].filter(Boolean)
+  return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee del Senado artículo por artículo, tal como lo publica.\n\n` : ''
 }
 
 /** Solo un PDF puede paginarse; manda `urlPdf`, porque la URL no siempre acaba en «.pdf» (`norma_pdf.php?i=…`). */
