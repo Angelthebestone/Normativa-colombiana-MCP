@@ -1,12 +1,12 @@
 /** La forma de un dominio y de las fuentes que lo alimentan; datos puros, sin E/S ni fuentes concretas. */
 
 /** Los dominios previstos; solo los de `DOMINIOS_REGISTRADOS` tienen herramienta. */
-export type Dominio = 'norma' | 'jurisprudencia' | 'diario' | 'contratacion' | 'empresa' | 'persona' | 'datos'
+export type Dominio = 'norma' | 'jurisprudencia' | 'diario' | 'contratacion'
 
 /** Solo `publico` entra al catálogo: credenciales, captcha o ficheros locales no son fuentes de este servidor. */
-export type Acceso = 'publico' | 'credenciales' | 'local'
+type Acceso = 'publico'
 
-export type Capacidad = 'buscar' | 'leer' | 'ficha' | 'financiero' | 'contratos' | 'sanciones' | 'datos'
+type Capacidad = 'buscar' | 'leer' | 'ficha' | 'contratos'
 
 export type DescriptorFuente = {
   readonly clave: string
@@ -36,8 +36,4 @@ export const HERRAMIENTA_DE_DOMINIO: Readonly<Record<DominioRegistrado, string>>
   jurisprudencia: 'jurisprudencia',
   diario: 'buscar_diario_oficial',
   contratacion: 'contratacion',
-}
-
-export function dominioDeHerramienta(nombre: string): DominioRegistrado | undefined {
-  return DOMINIOS_REGISTRADOS.find((d) => HERRAMIENTA_DE_DOMINIO[d] === nombre)
 }

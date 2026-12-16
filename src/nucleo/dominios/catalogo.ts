@@ -4,7 +4,8 @@ import type { DescriptorFuente } from './tipos.ts'
 const CAMPOS_TEXTO = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] as const
 
 /**
- * Lo que impide registrar el catálogo: claves repetidas, campos vacíos, sin capacidades o acceso no público.
+ * Lo que impide registrar el catálogo: claves repetidas, campos vacíos, sin capacidades o claves no registradas.
+ * El acceso no se valida en tiempo de ejecución: el tipo `Acceso` solo tiene `publico` y `descriptorPublico` lo fija.
  * `registradas` son las claves que el servidor sabe activar o apagar con FUENTES. O(n) con un Set.
  */
 export function erroresDeCatalogo(
@@ -21,21 +22,18 @@ export function erroresDeCatalogo(
       if (!d[campo].trim()) errores.push(`la fuente "${quien}" no declara ${campo}`)
     }
     if (!d.capacidades.length) errores.push(`la fuente "${quien}" no declara ninguna capacidad`)
-    if (d.acceso !== 'publico') {
-      errores.push(`la fuente "${quien}" tiene acceso "${d.acceso}": solo se admiten fuentes públicas`)
-    }
     if (!registradas.has(d.clave)) errores.push(`la fuente "${quien}" no está en el registro de FUENTES`)
   }
   return errores
 }
 
-/** El arranque no sigue con un catálogo inválido: una fuente con credenciales no debe llegar a consultarse. */
+/** El arranque no sigue con un catálogo inválido. */
 export function validarCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, registradas: ReadonlySet<string>): void {
   const errores = erroresDeCatalogo(descriptores, registradas)
   if (errores.length) throw new Error(`catálogo de fuentes inválido: ${errores.join('; ')}.`)
 }
 
-export function lineaDeDescriptor(d: DescriptorFuente, activa: boolean): string {
+function lineaDeDescriptor(d: DescriptorFuente, activa: boolean): string {
   return (
     `- ${d.nombre} (\`${d.clave}\`, ${activa ? 'activa' : 'desactivada por FUENTES'}; acceso ${d.acceso}): ` +
     `${d.cobertura} Limitaciones: ${d.limitaciones} Capacidades: ${d.capacidades.join(', ')}. Portal: ${d.portal}`

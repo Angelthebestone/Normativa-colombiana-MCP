@@ -8,7 +8,7 @@ import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.t
 import { anexoDeCobertura, clavesDeInstitucion, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
 import { textoDeCatalogo, validarCatalogo } from './nucleo/dominios/catalogo.ts'
 import { lineaDeOmision, omisionDe, type Omision } from './nucleo/dominios/controles.ts'
-import { DOMINIOS_REGISTRADOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente, type DominioRegistrado } from './nucleo/dominios/tipos.ts'
+import { DOMINIOS_REGISTRADOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente, type Dominio, type DominioRegistrado } from './nucleo/dominios/tipos.ts'
 import { activaComoFuente, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
 
 export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
@@ -28,7 +28,7 @@ export const validarAlArrancar = (): void => validarCatalogo(DESCRIPTORES, CLAVE
 const fuentesDe = (dominio: DominioRegistrado): ReadonlyArray<string> =>
   DESCRIPTORES.filter((d) => d.dominio === dominio).map((d) => d.clave)
 
-export const OMISIONES: ReadonlyArray<Omision> = DOMINIOS_REGISTRADOS.map((d) => omisionDe(d, fuentesDe(d))).filter(
+const OMISIONES: ReadonlyArray<Omision> = DOMINIOS_REGISTRADOS.map((d) => omisionDe(d, fuentesDe(d))).filter(
   (o) => o !== undefined,
 )
 
@@ -42,13 +42,14 @@ export const HERRAMIENTAS_ACTIVAS: ReadonlyArray<string> = DOMINIOS_REGISTRADOS.
 
 export const lineasDeOmision = (): ReadonlyArray<string> => OMISIONES.map(lineaDeOmision)
 
+const esRegistrado = (d: Dominio): d is DominioRegistrado => DOMINIOS_REGISTRADOS.includes(d)
+
 export function catalogoDeFuentes(): string {
   return textoDeCatalogo({
     descriptores: DESCRIPTORES,
     activa: activaComoFuente,
     herramientaDe: (d) => {
-      const registrado = DOMINIOS_REGISTRADOS.find((r) => r === d)
-      const herramienta = registrado ? HERRAMIENTA_DE_DOMINIO[registrado] : undefined
+      const herramienta = esRegistrado(d) ? HERRAMIENTA_DE_DOMINIO[d] : undefined
       return herramienta && herramientaActiva(herramienta) ? herramienta : undefined
     },
     anexo: anexoDeCobertura(),
