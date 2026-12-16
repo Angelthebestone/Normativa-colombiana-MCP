@@ -1,7 +1,15 @@
 /**
  * Formato compacto de lectura: párrafos de un salto, líneas duras unidas y notas `(Ver …)` agrupadas en una
- * línea `Ver:`. Fuera de los saltos solo toca las notas `(Ver …)`, que trata como del editor: si un cuerpo normativo
- * trajera un «(Ver …)» propio, también saldría del texto (no se ha visto en el Gestor; sin confirmar).
+ * línea `Ver:`. Fuera de los saltos solo toca las notas `(Ver …)`.
+ *
+ * En el Gestor todas son anotaciones del editor, no del cuerpo: o bien están en el popover oculto de jurisprudencia
+ * y vigencia (`div#juris…`/`.jurisprudencia`), o bien son un párrafo `<p>(Ver …)</p>` independiente entre los del
+ * artículo (a veces con rótulo «Nota:»). Ninguna interrumpe el enunciado: 5607 notas en 7 páginas cacheadas (5452 de
+ * la Constitución, id 4125) y en la lectura en vivo de esa página el 2026-12-16 (200, mismas cifras); cero casos
+ * propios del cuerpo. El parser aplana el popover y esos párrafos no tienen marca propia (son `<p>` hermanos de los
+ * normativos), así que la única señal tras parsear es el texto `(Ver …)`; la extracción es textual y trataría igual
+ * una referencia propia si alguna norma no revisada la trajera.
+ *
  * Las marcas que alteran el texto («Modificado», «Derogado», «Adicionado») no son notas `Ver` y no se tocan.
  *
  * @example
