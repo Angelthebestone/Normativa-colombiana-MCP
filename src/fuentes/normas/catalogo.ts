@@ -1,14 +1,10 @@
 /** Descriptores del dominio `norma` y la matriz de 85 áreas que acompaña a `catalogo://fuentes`. */
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import { descriptorPublico, type DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import { COBERTURA } from '../../nucleo/norma/cobertura.ts'
 import { adaptadores, type Adaptador } from '../sectorial/adaptador.ts'
 import { POR_INSTITUCION } from './registro.ts'
 
-const norma = (d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => ({
-  ...d,
-  dominio: 'norma',
-  acceso: 'publico',
-})
+const norma = (d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => descriptorPublico('norma', d)
 
 // Fuentes con lector propio y sin adaptador sectorial: su descripción no sale de otro sitio.
 const PROPIAS: ReadonlyArray<DescriptorFuente> = [

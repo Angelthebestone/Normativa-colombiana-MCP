@@ -19,6 +19,13 @@ export type DescriptorFuente = {
   readonly capacidades: ReadonlyArray<Capacidad>
 }
 
+/** Fija `dominio` y `acceso`: ninguna fuente del catálogo los escribe a mano, así ninguna entra sin ser pública. */
+export const descriptorPublico = (dominio: Dominio, d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => ({
+  ...d,
+  dominio,
+  acceso: 'publico',
+})
+
 export const DOMINIOS_REGISTRADOS = ['norma', 'jurisprudencia', 'diario', 'contratacion'] as const
 
 export type DominioRegistrado = (typeof DOMINIOS_REGISTRADOS)[number]
