@@ -2,6 +2,7 @@ import { BASE_GESTOR, parseResultados, type Resultado } from '../../nucleo/parse
 import { sinTildes, tieneTildes } from '../../nucleo/parse/texto.ts'
 import { obtener, poner, TTL_BUSQUEDA_MS } from '../../nucleo/cache/index.ts'
 import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stopwords.ts'
+import { idTipo } from '../../nucleo/citas/index.ts'
 import { entero, traer } from './portal.ts'
 import { resolver } from './catalogos.ts'
 import { entidadesDe } from './entidades.ts'
@@ -156,27 +157,42 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
   return buscarSinEntidad(f)
 }
 
+// El catálogo de tipos del Gestor identifica «Acto Legislativo» con tipdoc=2 (medido el 2026-12-16 en
+// consulta_avanzada.php); es el mismo id de la tabla de citas. Solo este tipo guarda sus números con cero delante.
+const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
+
+// El tipo ya resuelto por `parametros`/`resolver` queda en `tipdoc`: comparar ese id, y no el texto crudo de quien llama,
+// cubre por igual id, nombre, mayúsculas y tildes. Sin `tipdoc` resuelto (tipo desconocido o sin tipo) no se afirma acto.
+const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO
+
 async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   const { p, notas } = await parametros(f)
   if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
 
   let { total, items } = await consultar(p, f.palabras ?? '')
 
-  // Medido el 2026-12-15: `nrodoc` compara texto exacto y los actos legislativos se guardan como «01»: `nrodoc=1`
-  // devuelve 0 y `nrodoc=01` el Acto Legislativo 01 de 2016. Solo se reintenta si salió vacío.
+  // `nrodoc` compara texto exacto y solo los actos legislativos se guardan con número de dos dígitos: `nrodoc=1` devuelve
+  // 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874; el 02/2023 es el 213791).
+  // Leyes, decretos y resoluciones se guardan sin cero: el reintento con cero delante es solo para actos legislativos.
   const nro = p.get('nrodoc')
-  if (!items.length && nro && nro.length === 1) {
-    const p2 = new URLSearchParams(p)
-    p2.set('nrodoc', `0${nro}`)
-    ;({ total, items } = await consultar(p2, f.palabras ?? ''))
+  let efectivos = p
+  if (!items.length && esActoLegislativo(p) && nro && nro.length === 1) {
+    const conCero = new URLSearchParams(p)
+    conCero.set('nrodoc', `0${nro}`)
+    ;({ total, items } = await consultar(conCero, f.palabras ?? ''))
+    // Las variantes siguientes parten de los parámetros efectivos: con reintento, los del número con cero, no los
+    // originales con `nrodoc=N` que el portal ya devolvió vacíos.
+    efectivos = conCero
   }
 
-  // El portal no normaliza tildes (`gestión` ≠ `gestion`), así que se consultan ambas y se unen.
-  if (f.palabras && tieneTildes(p.get('palabras') ?? '')) {
-    const p2 = new URLSearchParams(p)
-    p2.set('palabras', sinTildes(p.get('palabras') ?? ''))
+  // El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta la variante sin tildes sobre los mismos parámetros
+  // efectivos y se unen los resultados sin repetir la búsqueda que ya salió vacía.
+  const palabrasConTilde = efectivos.get('palabras') ?? ''
+  if (f.palabras && tieneTildes(palabrasConTilde)) {
+    const sinTilde = new URLSearchParams(efectivos)
+    sinTilde.set('palabras', sinTildes(palabrasConTilde))
     try {
-      const otra = await consultar(p2, f.palabras ?? '')
+      const otra = await consultar(sinTilde, f.palabras ?? '')
       const vistos = new Set(items.map((i) => i.id))
       const extra = otra.items.filter((i) => !vistos.has(i.id))
       if (extra.length) {
