@@ -14,7 +14,7 @@ import { PortalEnPausaError, PortalRotoError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
 import { pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
-import { crudo, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
+import { crudo, RespuestaNoCompletada, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
 
 type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
 
@@ -69,9 +69,16 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
         () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo)
       )
     } catch (e) {
-      // Un tope o una pausa pedida por el portal no son fallos de conexión: no abren el disyuntor.
-      if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
+      const causa = e instanceof Error ? e.message : String(e)
+      if (e instanceof RespuestaNoCompletada) {
+        // El host fue alcanzado y la petición salió, pero la respuesta no se completó (timeout de lectura o
+        // corte a mitad): no es «no se pudo contactar». Se cuenta como respuesta mala, que solo abre una pausa
+        // corta en memoria si se repite, nunca la de 300 s persistida de «sin_conexion».
+        anotarFallo(host, { tipo: 'respuesta_mala', causa })
+      } else if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
+        // El tope (respondió y mandó demasiado) y la pausa pedida por el portal no son fallos de conexión; los de
+        // establecimiento antes de respuesta (ConexionNoAceptada, ECONNREFUSED, ...) sí abren la pausa de 300 s.
+        anotarFallo(host, { tipo: 'sin_conexion', causa })
       }
       const d = degradarO()
       if (d) return d

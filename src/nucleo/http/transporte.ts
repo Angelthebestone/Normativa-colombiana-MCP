@@ -97,6 +97,21 @@ async function transporteDe(url: string): Promise<{
  */
 export class ConexionNoAceptada extends Error {}
 
+/**
+ * La conexión se estableció y la petición se envió, pero la respuesta no se completó: el portal tardó más del
+ * plazo en mandarla (timeout de lectura con el socket ya conectado) o cortó a mitad con cabeceras o bytes ya
+ * recibidos (ECONNRESET/aborto). A diferencia de `ConexionNoAceptada`, el host sí fue alcanzado: no se reintenta
+ * (repetiría una petición lenta que ya llegó al portal, p. ej. una búsqueda de SECOP con plazo de 60 s) ni abre
+ * la pausa persistida de 300 s. El mensaje conserva el detalle original porque el reintento propio del buscador
+ * del Diario Oficial (`src/fuentes/diario_oficial/busqueda.ts`) decide por el texto del error.
+ */
+export class RespuestaNoCompletada extends Error {
+  constructor(mensaje: string) {
+    super(mensaje)
+    this.name = 'RespuestaNoCompletada'
+  }
+}
+
 const TOPE_INTERMEDIO = 16 * 1024
 const PLAZO_INTERMEDIO_MS = 10_000
 
@@ -127,6 +142,14 @@ export async function crudo(
   }
 }
 
+// Con cabeceras recibidas el host ya respondió: el resto de fallos del intercambio son una respuesta incompleta,
+// no un fallo de establecimiento. TopeExcedido es una decisión de tamaño (respondió y mandó demasiado), no un
+// corte de red, y se conserva tal cual para que quien llama lo trate como tope y no como conexión.
+function paraFaseDeRespuesta(e: unknown): unknown {
+  if (e instanceof RespuestaNoCompletada || e instanceof TopeExcedido) return e
+  return new RespuestaNoCompletada(e instanceof Error ? e.message : String(e))
+}
+
 async function pedirUnaVez(
   url: string,
   timeout: number,
@@ -138,6 +161,8 @@ async function pedirUnaVez(
   // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28).
   const { request, agent } = await transporteDe(url)
   return new Promise((resolve, reject) => {
+    // Pasa a true cuando llegan cabeceras: desde ahí el fallo es del intercambio y no de abrir la conexión.
+    let respuestaRecibida = false
     const req = request(
       url,
       {
@@ -158,6 +183,7 @@ async function pedirUnaVez(
         },
       },
       (res) => {
+        respuestaRecibida = true
         cuerpoDe(res, tope).then(
           (datos) =>
             resolve({
@@ -170,7 +196,7 @@ async function pedirUnaVez(
                 Object.entries(res.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v ?? '')]),
               ),
             }),
-          reject,
+          (e) => reject(paraFaseDeRespuesta(e)),
         )
       },
     )
@@ -178,10 +204,12 @@ async function pedirUnaVez(
       req.destroy(
         req.socket?.connecting
           ? new ConexionNoAceptada(`no aceptó la conexión en ${timeout} ms`)
-          : new Error(`tiempo de espera agotado tras ${timeout} ms`),
+          : new RespuestaNoCompletada(`tiempo de espera agotado tras ${timeout} ms`),
       ),
     )
-    req.on('error', reject)
+    // Sin cabeceras recibidas es un fallo de establecimiento (se reintenta y abre 300 s si persiste); con la
+    // respuesta ya iniciada es un corte o una espera del intercambio: se marca incompleto para no duplicar.
+    req.on('error', (e) => reject(respuestaRecibida ? paraFaseDeRespuesta(e) : e))
     if (cuerpo !== undefined) req.write(cuerpo)
     req.end()
   })

@@ -1,6 +1,6 @@
 import type { Disyuntor } from './disyuntor.ts'
 import { BLOQUEO_MAXIMO_MS, ESPERA_MAXIMA_MS, pausa, type Pausa, type Ritmo } from './ritmo.ts'
-import { ConexionNoAceptada, type Cruda } from './transporte.ts'
+import { ConexionNoAceptada, RespuestaNoCompletada, type Cruda } from './transporte.ts'
 
 const SEGUNDOS_EN_MS = 1_000
 // Sin cabecera (o con una que no se entiende) se espera esto antes de reintentar una vez.
@@ -40,8 +40,15 @@ const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
   'ENOTFOUND',
 ])
 
-const esFalloDeConexion = (e: unknown): boolean =>
-  e instanceof ConexionNoAceptada || (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code)))
+const esFalloDeConexion = (e: unknown): boolean => {
+  // La respuesta ya había empezado: el corte o la espera son del intercambio, no un host inalcanzable, y repetir
+  // la petición duplicaría una búsqueda lenta (SECOP, 60 s). Solo reintentan fallos antes de esa fase.
+  if (e instanceof RespuestaNoCompletada) return false
+  return (
+    e instanceof ConexionNoAceptada ||
+    (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code)))
+  )
+}
 
 export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: Disyuntor }) {
   const { enCola, bloquear } = ritmo
