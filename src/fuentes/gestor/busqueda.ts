@@ -90,7 +90,7 @@ function porCoincidencias(
   items: ReadonlyArray<ConHeno>,
   terminos: ReadonlyArray<string>,
 ): { items: ConHeno[]; nota?: string } {
-  if (terminos.length < 2) return { items: [...items] }
+  if (!terminos.length) return { items: [...items] }
   const contadas = items.map((par, pos) => ({ par, pos, n: terminos.filter((t) => par.heno.includes(t)).length }))
   const ordenadas = [...contadas].sort((a, b) => b.n - a.n || a.pos - b.pos)
   const completas = contadas.filter((c) => c.n === terminos.length).length
@@ -98,8 +98,8 @@ function porCoincidencias(
   return {
     items: ordenadas.map((c) => c.par),
     nota:
-      `El portal amplió con OR: ${completas} de ${items.length} resultado(s) contienen las ${terminos.length} palabras ` +
-      'en título o resumen; van primero los que cubren más.',
+      `${completas} de ${items.length} resultado(s) contienen ${terminos.length > 1 ? `las ${terminos.length} palabras` : 'la palabra'} ` +
+      'en título o resumen (el portal busca también en otros campos y une con OR); van primero los que cubren más.',
   }
 }
 
