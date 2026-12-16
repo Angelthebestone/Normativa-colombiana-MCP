@@ -76,9 +76,11 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
 }
 
 // Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos; la entidad se lista sin palabras y se filtra aquí.
+const henoDe = (i: Resultado): string => sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+
 function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<string>): Resultado[] {
   return items.filter((i) => {
-    const heno = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+    const heno = henoDe(i)
     return terminos.every((t) => heno.includes(t))
   })
 }
@@ -94,7 +96,7 @@ function porCoincidencias(
 ): { items: Resultado[]; nota?: string } {
   if (terminos.length < 2) return { items: [...items] }
   const cuenta = (i: Resultado): number => {
-    const heno = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+    const heno = henoDe(i)
     return terminos.filter((t) => heno.includes(t)).length
   }
   const contadas = items.map((i, pos) => ({ i, pos, n: cuenta(i) }))
@@ -198,7 +200,7 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
     const orden = porCoincidencias(items, terminosSignificativos(f.palabras))
     items = orden.items
     if (orden.nota) notas.push(orden.nota)
-    const heno = sinTildes(items.map((i) => `${i.titulo} ${i.resumen}`).join(' ')).toLowerCase()
+    const heno = items.map(henoDe).join(' ')
     const ausentes = (p.get('palabras') ?? '')
       .split(' ')
       .filter((t) => t && !heno.includes(sinTildes(t).toLowerCase()))
