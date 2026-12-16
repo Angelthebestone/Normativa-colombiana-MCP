@@ -28,6 +28,8 @@ const BLOQUE = 100
 
 type Identificada = { readonly via: ViaLectura; readonly avisos: ReadonlyArray<string> }
 
+// La Corte Constitucional empezó a dictar sentencias en 1992 (relatoría: 1992/T-002-92.htm, la más antigua).
+const PRIMER_ANIO_CORTE = 1992
 const rotuloDeRuta = (ruta: string): string => ruta.split('/').at(-1)?.replace(/\.html?$/i, '') || ruta
 
 // La ruta gana; si vienen además tipo, número o año, se dice que se ignoraron. La identidad exige los tres.
@@ -58,6 +60,12 @@ function identidadDe(r: Crudo): Identificada | undefined {
     )
   }
   const anio = anioDe(r.anio, 'anio')
+  // La ruta lleva el año en dos cifras: sin este tope, 2099 leía una sentencia de 1999.
+  if (Number(anio) < PRIMER_ANIO_CORTE || Number(anio) > new Date().getFullYear()) {
+    throw new ArgumentoInvalidoError(
+      `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. No se consultó ningún portal.`,
+    )
+  }
   const numero = numeroDeSentencia(r.numero)
   const sentencia = `${tipo}-${numero}/${anio.slice(2)}`
   const ruta = rutaDeSentencia(sentencia)
