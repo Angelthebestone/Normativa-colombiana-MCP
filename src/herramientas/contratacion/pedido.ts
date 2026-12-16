@@ -32,8 +32,14 @@ function ejemploDeRef(): string {
 function fecha(campo: 'desde' | 'hasta', valor: string | undefined): string | undefined {
   if (valor === undefined) return undefined
   const limpio = valor.trim()
-  const valida = /^\d{4}-\d{2}-\d{2}$/.test(limpio) && !Number.isNaN(Date.parse(`${limpio}T00:00:00Z`))
-  if (!valida) throw new ArgumentoInvalidoError(`"${campo}": «${valor}» no es una fecha AAAA-MM-DD (ej. "2024-01-31").`)
+  // `Date.parse` desborda «2023-02-31» a marzo en vez de rechazarla: solo la ida y vuelta prueba que la fecha existe.
+  const instante = Date.parse(`${limpio}T00:00:00Z`)
+  const valida = /^\d{4}-\d{2}-\d{2}$/.test(limpio) && !Number.isNaN(instante) && new Date(instante).toISOString().startsWith(limpio)
+  if (!valida) {
+    throw new ArgumentoInvalidoError(
+      `"${campo}": «${valor}» no es una fecha AAAA-MM-DD que exista (ej. "2024-01-31"). No se consultó ningún portal.`,
+    )
+  }
   return limpio
 }
 
