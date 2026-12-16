@@ -159,64 +159,61 @@ const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
 // Se compara el `tipdoc` ya resuelto, no el texto de quien llama: cubre id, nombre, mayúsculas y tildes.
 const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO
 
+type Pagina = Awaited<ReturnType<typeof consultar>>
+
+// `nrodoc` compara texto exacto y solo los actos legislativos se guardan con número de dos dígitos: `nrodoc=1` devuelve
+// 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874; el 02/2023 es el 213791).
+async function conCeroSiHaceFalta(p: URLSearchParams, palabras: string, r: Pagina): Promise<{ p: URLSearchParams; r: Pagina }> {
+  const nro = p.get('nrodoc')
+  if (r.items.length || !esActoLegislativo(p) || !nro || nro.length !== 1) return { p, r }
+  const conCero = new URLSearchParams(p)
+  conCero.set('nrodoc', `0${nro}`)
+  return { p: conCero, r: await consultar(conCero, palabras) }
+}
+
+// El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta también la variante sin tildes.
+async function conVarianteSinTildes(p: URLSearchParams, palabras: string, r: Pagina): Promise<Pagina & { nota?: string }> {
+  const conTilde = p.get('palabras') ?? ''
+  if (!palabras || !tieneTildes(conTilde)) return r
+  const sinTilde = new URLSearchParams(p)
+  sinTilde.set('palabras', sinTildes(conTilde))
+  try {
+    const otra = await consultar(sinTilde, palabras)
+    const vistos = new Set(r.items.map((i) => i.id))
+    const extra = otra.items.filter((i) => !vistos.has(i.id))
+    if (!extra.length) return r
+    const nota = 'Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.'
+    return { total: r.total + extra.length, items: [...r.items, ...extra], nota }
+  } catch (e) {
+    // El fallo de la variante sin tildes no tumba la búsqueda, pero tampoco se traga: se anota a stderr.
+    process.stderr.write(
+      `${JSON.stringify({ ts: new Date().toISOString(), evento: 'gestor_busqueda_sin_tildes', error: e instanceof Error ? e.message : String(e) })}
+`,
+    )
+    return r
+  }
+}
+
+/** `pedidas` son las palabras tal como salieron hacia el portal, para decir cuáles no casó ningún resultado. */
+function ordenadosPorPalabras(items: Pagina['items'], palabras: string, pedidas: string): { items: Pagina['items']; notas: string[] } {
+  if (!palabras || !items.length) return { items, notas: [] }
+  const orden = porCoincidencias(conHeno(items), terminosSignificativos(palabras))
+  const heno = orden.items.map(({ heno }) => heno).join(' ')
+  const ausentes = pedidas.split(' ').filter((t) => t && !heno.includes(sinTildes(t).toLowerCase()))
+  const avisoOr = ausentes.length
+    ? `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} no aparece en ningún resultado — ` +
+      `el portal une los términos con OR, así que coincidió solo el resto.`
+    : ''
+  return { items: orden.items.map(({ item }) => item), notas: [orden.nota ?? '', avisoOr].filter(Boolean) }
+}
+
 async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   const { p, notas } = await parametros(f)
   if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
-
-  let { total, items } = await consultar(p, f.palabras ?? '')
-
-  // `nrodoc` compara texto exacto y solo los actos legislativos se guardan con número de dos dígitos: `nrodoc=1` devuelve
-  // 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874; el 02/2023 es el 213791).
-  const nro = p.get('nrodoc')
-  let efectivos = p
-  if (!items.length && esActoLegislativo(p) && nro && nro.length === 1) {
-    const conCero = new URLSearchParams(p)
-    conCero.set('nrodoc', `0${nro}`)
-    ;({ total, items } = await consultar(conCero, f.palabras ?? ''))
-    efectivos = conCero
-  }
-
-  // El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta también la variante sin tildes.
-  const palabrasConTilde = efectivos.get('palabras') ?? ''
-  if (f.palabras && tieneTildes(palabrasConTilde)) {
-    const sinTilde = new URLSearchParams(efectivos)
-    sinTilde.set('palabras', sinTildes(palabrasConTilde))
-    try {
-      const otra = await consultar(sinTilde, f.palabras ?? '')
-      const vistos = new Set(items.map((i) => i.id))
-      const extra = otra.items.filter((i) => !vistos.has(i.id))
-      if (extra.length) {
-        items = [...items, ...extra]
-        total += extra.length
-        notas.push('Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.')
-      }
-    } catch (e) {
-      // El fallo de la variante sin tildes no tumba la búsqueda, pero tampoco se traga: se anota a stderr.
-      process.stderr.write(
-        `${JSON.stringify({
-          ts: new Date().toISOString(),
-          evento: 'gestor_busqueda_sin_tildes',
-          error: e instanceof Error ? e.message : String(e),
-        })}\n`,
-      )
-    }
-  }
-
-  if (f.palabras && items.length) {
-    const orden = porCoincidencias(conHeno(items), terminosSignificativos(f.palabras))
-    items = orden.items.map(({ item }) => item)
-    if (orden.nota) notas.push(orden.nota)
-    const heno = orden.items.map(({ heno }) => heno).join(' ')
-    const ausentes = (p.get('palabras') ?? '')
-      .split(' ')
-      .filter((t) => t && !heno.includes(sinTildes(t).toLowerCase()))
-    if (ausentes.length) {
-      notas.push(
-        `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} no aparece en ningún resultado — ` +
-          `el portal une los términos con OR, así que coincidió solo el resto.`,
-      )
-    }
-  }
-
-  return { total, items, nota: notas.join(' ') || undefined }
+  const palabras = f.palabras ?? ''
+  const primera = await conCeroSiHaceFalta(p, palabras, await consultar(p, palabras))
+  const unida = await conVarianteSinTildes(primera.p, palabras, primera.r)
+  const orden = ordenadosPorPalabras(unida.items, palabras, p.get('palabras') ?? '')
+  const todas = [...notas, unida.nota ?? '', ...orden.notas].filter(Boolean)
+  return { total: unida.total, items: orden.items, nota: todas.join(' ') || undefined }
 }
