@@ -77,7 +77,16 @@ function simbolosDanados(b: Compacto): string[] {
   const candidatos = [...b.original.matchAll(/\((\d)([A-Z1][A-Z]{1,3})\)/g)]
   // UTF-8 leído como Latin-1 en el origen («(UDÂ£», mismo artículo): se cita la secuencia, no se repara.
   const mojibake = [...b.original.matchAll(/\S{0,4}[ÂÃ][\u0080-¿]/g)].map((m) => m[0])
-  const danados = [...new Set([...candidatos.filter((m) => b.original.includes(sigla(m))).map((m) => m[0]), ...mojibake])]
+  // Excepción «(1IVA)»: el 1 delantero no es un símbolo Σ/≤ roto —esos llegan como 2 o 3 (medido en el art. 240
+  // del ET, 2026-12-15)— sino el marcador de la I o un dígito legítimo delante de una I ya intacta. Que «(IVA)»
+  // exista en el texto confirma una sigla común, no un daño en ese dígito.
+  const iDelanteraRedundante = (m: RegExpMatchArray): boolean => m[1] === '1' && (m[2] ?? '').startsWith('I')
+  const danados = [
+    ...new Set([
+      ...candidatos.filter((m) => !iDelanteraRedundante(m) && b.original.includes(sigla(m))).map((m) => m[0]),
+      ...mojibake,
+    ]),
+  ]
   if (!danados.length) return []
   return [
     `ATENCIÓN: en el ${b.rotulo}, ${danados.join(', ')} son secuencias dañadas en la fuente (un símbolo como Σ o ≤ ` +
