@@ -1,7 +1,7 @@
 /** SECOP II por la API Socrata de datos.gov.co: búsqueda acotada y ficha por identificador de contrato. */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { descriptorPublico } from '../../../nucleo/dominios/tipos.ts'
-import type { Contrato, FiltroContratos, FuenteContratos, PaginaContratos } from '../tipos.ts'
+import type { Contrato, FiltroContratos, PaginaContratos } from '../tipos.ts'
 import { URL_CONJUNTO, urlDeBusqueda, urlDeFicha } from './consulta.ts'
 import { contratoDe, filasDe, ID_CONTRATO } from './mapeo.ts'
 
@@ -31,7 +31,7 @@ async function leer(id: string): Promise<Contrato | undefined> {
   return contrato
 }
 
-export const SECOP: FuenteContratos = {
+export const SECOP = {
   descriptor: descriptorPublico('contratacion', {
     clave: 'secop',
     nombre: 'SECOP II (Colombia Compra Eficiente)',
@@ -47,7 +47,7 @@ export const SECOP: FuenteContratos = {
   }),
   conjunto: URL_CONJUNTO,
   ejemploId: 'CO1.PCCNTR.4433833',
-  esId: (id) => ID_CONTRATO.test(id),
+  esId: (id: string): boolean => ID_CONTRATO.test(id),
   buscar,
   leer,
 }

@@ -1,6 +1,5 @@
-/** La forma de un contrato publicado y el contrato que cumple cada fuente del dominio `contratacion`. */
+/** La forma de un contrato publicado, de su filtro de búsqueda y de la página que devuelve el adaptador SECOP. */
 import type { FiltroIdentidad } from '../../nucleo/dominios/nit.ts'
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 
 /** Un campo ausente en la fuente es `undefined`: se omite al escribir, nunca se rellena. */
 export type Contrato = {
@@ -40,15 +39,4 @@ export type PaginaContratos = {
   readonly hayMas: boolean
   /** Filas repetidas por identificador que no se mostraron ni gastaron el límite. */
   readonly repetidos: number
-}
-
-export type FuenteContratos = {
-  readonly descriptor: DescriptorFuente
-  /** Enlace oficial del conjunto de datos, para cuando un contrato no trae el suyo. */
-  readonly conjunto: string
-  readonly ejemploId: string
-  esId(id: string): boolean
-  buscar(filtro: FiltroContratos): Promise<PaginaContratos>
-  /** `undefined` si la fuente respondió sin ese contrato. */
-  leer(id: string): Promise<Contrato | undefined>
 }

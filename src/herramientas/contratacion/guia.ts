@@ -9,7 +9,6 @@ Busca contratos estatales **publicados** en SECOP II (Agencia Nacional de Contra
   - \`entidad\` y \`contratista\`: nombre o NIT. Un valor de solo dígitos (con puntos, espacios o guion) es un NIT: se buscan la base y la base con su dígito de verificación, porque SECOP guarda ambas formas. Un nombre necesita al menos 4 letras y casa cada palabra significativa, sin importar tildes ni orden («Municipio Bucaramanga» encuentra «MUNICIPIO DE BUCARAMANGA»).
   - \`desde\` y \`hasta\`: fecha de firma en formato AAAA-MM-DD.
   - \`limite\` (1-10, defecto 5) y \`pagina\` (1 o más): la respuesta dice si hay otra página y cómo pedirla.
-  - \`fuente\`: clave de una fuente del dominio (hoy solo \`secop\`); sin ella se consultan todas las activas.
 - **Ficha** (\`ref\`): la ref de un resultado, tal cual. No se combina con filtros, \`limite\` ni \`pagina\`.
 
 ## Ejemplos
@@ -19,7 +18,7 @@ Busca contratos estatales **publicados** en SECOP II (Agencia Nacional de Contra
 - \`{ref:"secop:CO1.PCCNTR.4433833:<control>"}\` (copia la ref de un listado: el control final delata una ref editada)
 
 ## Qué devuelve
-Primera línea con el modo y las fuentes; filtros aplicados (dice si la entidad o el contratista se filtraron por nombre o por NIT); una línea por fuente que distingue resultados, vacío, fallo y desactivación; hasta \`limite\` contratos con entidad, contratista, firma, valor, estado publicado, objeto, enlace oficial y ref. La respuesta no pasa de 8.000 caracteres: si recorta, lo dice. La ficha trae todos los campos publicados y dice cuáles no publica la fuente.
+Primera línea con el modo y la fuente consultada; filtros aplicados (dice si la entidad o el contratista se filtraron por nombre o por NIT); una línea que dice resultados, vacío o fallo de SECOP; hasta \`limite\` contratos con entidad, contratista, firma, valor, estado publicado, objeto, enlace oficial y ref. La respuesta no pasa de 8.000 caracteres: si recorta, lo dice. La ficha trae todos los campos publicados y dice cuáles no publica la fuente.
 
 ## Límites de SECOP
 - Los datos los publica ANCP-CCE: pueden estar incompletos o actualizarse después de la consulta.

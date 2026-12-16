@@ -2,32 +2,19 @@
 import { filtroDeIdentidad } from '../../nucleo/dominios/nit.ts'
 import { decodificarRef } from '../../nucleo/dominios/referencia.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { activa } from '../../nucleo/respuesta/alcance.ts'
-import { FUENTES_CONTRATACION, type FiltroContratos, type FuenteContratos } from '../../fuentes/contratacion/catalogo.ts'
+import { SECOP, type FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO, PAGINA_MAXIMA, type Parametros } from './esquema.ts'
 
 export type Pedido =
-  | {
-      readonly clase: 'busqueda'
-      readonly filtro: FiltroContratos
-      readonly consultadas: ReadonlyArray<FuenteContratos>
-      readonly desactivadas: ReadonlyArray<FuenteContratos>
-    }
-  | { readonly clase: 'ficha'; readonly fuente: FuenteContratos; readonly id: string }
+  | { readonly clase: 'busqueda'; readonly filtro: FiltroContratos }
+  | { readonly clase: 'ficha'; readonly id: string }
 
-const DE_BUSQUEDA = ['palabras', 'entidad', 'contratista', 'desde', 'hasta', 'fuente', 'limite', 'pagina'] as const
+const DE_BUSQUEDA = ['palabras', 'entidad', 'contratista', 'desde', 'hasta', 'limite', 'pagina'] as const
 const EJEMPLO_BUSQUEDA = '{entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}'
 const MODOS =
-  'Búsqueda: palabras, entidad o contratista (al menos uno), con desde, hasta, fuente, limite y pagina. ' +
+  'Búsqueda: palabras, entidad o contratista (al menos uno), con desde, hasta, limite y pagina. ' +
   'Ficha: solo ref, tal como la devuelve un listado.'
 const LARGO_MAXIMO_PALABRAS = 200
-
-const claves = (): string => [...FUENTES_CONTRATACION.keys()].join(', ')
-
-function ejemploDeRef(): string {
-  const [primera] = FUENTES_CONTRATACION.values()
-  return primera ? `${primera.descriptor.clave}:${primera.ejemploId}:<control>` : 'fuente:identificador:control'
-}
 
 function fecha(campo: 'desde' | 'hasta', valor: string | undefined): string | undefined {
   if (valor === undefined) return undefined
@@ -50,16 +37,6 @@ function entero(campo: 'limite' | 'pagina', valor: number | undefined, rango: re
   throw new ArgumentoInvalidoError(`"${campo}" admite de ${rango[0]} a ${rango[1]} y llegó ${valor}.${seguir}`)
 }
 
-function fuentesElegidas(fuente: string | undefined): ReadonlyArray<FuenteContratos> {
-  if (fuente === undefined) return [...FUENTES_CONTRATACION.values()]
-  const elegida = FUENTES_CONTRATACION.get(fuente.trim().toLowerCase())
-  if (elegida) return [elegida]
-  throw new ArgumentoInvalidoError(
-    `"fuente": «${fuente}» no es una fuente de contratacion. Fuentes: ${claves()}. ` +
-      `Ejemplo: {fuente:"secop", palabras:"puente peatonal"}. No se consultó ningún portal.`,
-  )
-}
-
 function busqueda(p: Parametros): Pedido {
   const palabras = p.palabras?.trim()
   if (!palabras && !p.entidad?.trim() && !p.contratista?.trim()) {
@@ -80,9 +57,7 @@ function busqueda(p: Parametros): Pedido {
     limite: entero('limite', p.limite, [1, LIMITE_MAXIMO], LIMITE_POR_DEFECTO),
     pagina: entero('pagina', p.pagina, [1, PAGINA_MAXIMA], 1),
   }
-  const elegidas = fuentesElegidas(p.fuente)
-  const consultadas = elegidas.filter((f) => activa(f.descriptor.clave))
-  return { clase: 'busqueda', filtro, consultadas, desactivadas: elegidas.filter((f) => !consultadas.includes(f)) }
+  return { clase: 'busqueda', filtro }
 }
 
 function ficha(ref: string, p: Parametros): Pedido {
@@ -93,13 +68,13 @@ function ficha(ref: string, p: Parametros): Pedido {
         'Quita esos parámetros, o quita ref para buscar. No se consultó ningún portal.',
     )
   }
-  const activas = new Map(
-    [...FUENTES_CONTRATACION.values()].filter((f) => activa(f.descriptor.clave)).map((f) => [f.descriptor.clave, f.esId] as const),
-  )
-  const r = decodificarRef(ref, { dominio: 'contratacion', fuentes: activas, ejemplo: ejemploDeRef() })
-  const fuente = FUENTES_CONTRATACION.get(r.fuente)
-  if (!fuente) throw new ArgumentoInvalidoError(`La ref nombra una fuente desconocida (${r.fuente}). Fuentes: ${claves()}.`)
-  return { clase: 'ficha', fuente, id: r.id }
+  // La herramienta solo se registra cuando SECOP está activa (FUENTES); por eso la ref solo puede ser `secop`.
+  const r = decodificarRef(ref, {
+    dominio: 'contratacion',
+    fuentes: new Map([[SECOP.descriptor.clave, SECOP.esId]]),
+    ejemplo: `${SECOP.descriptor.clave}:${SECOP.ejemploId}:<control>`,
+  })
+  return { clase: 'ficha', id: r.id }
 }
 
 /** @example pedidoDe({ entidad: '890.201.222-0', limite: 5 }) // búsqueda por NIT */

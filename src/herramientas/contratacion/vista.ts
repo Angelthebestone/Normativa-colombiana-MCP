@@ -1,8 +1,9 @@
 /** Cómo se lee un contrato publicado: listado corto con `ref` y ficha completa con sus límites. */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../nucleo/dominios/nit.ts'
 import { codificarRef } from '../../nucleo/dominios/referencia.ts'
+import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import type { Elemento, Ficha } from '../../nucleo/respuesta/dominio.ts'
-import type { Contrato, FiltroContratos, FuenteContratos } from '../../fuentes/contratacion/catalogo.ts'
+import type { Contrato, FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 
 // Un objeto de contrato llega a 2.000 caracteres; en el listado basta para reconocerlo, la ficha lo trae entero.
 const OBJETO_EN_LISTADO = 280
@@ -16,7 +17,7 @@ export const SOBRE_VACIO =
   'Un vacío no prueba que el contrato no exista ni que la entidad no haya contratado: SECOP II no cubre SECOP I ni la Tienda Virtual.'
 
 /** «118400000» → «118.400.000»; el separador decimal del portal (punto) pasa a coma. */
-export function valorLegible(valor: string): string {
+function valorLegible(valor: string): string {
   const [entero = '', decimales] = valor.split('.')
   const agrupado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return decimales && /[1-9]/.test(decimales) ? `${agrupado},${decimales}` : agrupado
@@ -28,11 +29,11 @@ function recortado(texto: string, tope: number): string {
   return texto.length <= tope ? texto : `${texto.slice(0, tope).replace(/\s+\S*$/, '')}…`
 }
 
-function enlaceDe(c: Contrato, fuente: FuenteContratos): string {
-  return c.enlace ?? `${fuente.conjunto} (enlace del conjunto: el contrato no trae el suyo)`
+function enlaceDe(c: Contrato, conjunto: string): string {
+  return c.enlace ?? `${conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 }
 
-export function elementoDe(c: Contrato, fuente: FuenteContratos): Elemento {
+export function elementoDe(c: Contrato, descriptor: DescriptorFuente, conjunto: string): Elemento {
   const datos = [
     c.fechaFirma ? `Firma: ${c.fechaFirma}` : undefined,
     c.valor ? `Valor: ${valorLegible(c.valor)}` : undefined,
@@ -44,13 +45,13 @@ export function elementoDe(c: Contrato, fuente: FuenteContratos): Elemento {
       ...(c.contratista ? [`Contratista: ${conNit(c.contratista, c.nitContratista)}`] : []),
       ...(datos.length ? [datos.join(' · ')] : []),
       ...(c.objeto ? [`Objeto: ${recortado(c.objeto, OBJETO_EN_LISTADO)}`] : []),
-      `Enlace: ${enlaceDe(c, fuente)}`,
+      `Enlace: ${enlaceDe(c, conjunto)}`,
     ],
-    ref: codificarRef(fuente.descriptor.clave, c.id),
+    ref: codificarRef(descriptor.clave, c.id),
   }
 }
 
-export function fichaDe(c: Contrato, fuente: FuenteContratos): Ficha {
+export function fichaDe(c: Contrato, descriptor: DescriptorFuente, conjunto: string): Ficha {
   const campos: Array<readonly [string, string | undefined]> = [
     ['Entidad', conNit(c.entidad, c.nitEntidad)],
     ['Referencia del contrato', c.referencia],
@@ -67,19 +68,19 @@ export function fichaDe(c: Contrato, fuente: FuenteContratos): Ficha {
     ['Ubicación', c.ubicacion],
     ['Proceso de compra', c.proceso],
     ['Última actualización en SECOP', c.actualizado],
-    ['Enlace oficial', enlaceDe(c, fuente)],
-    ['ref', codificarRef(fuente.descriptor.clave, c.id)],
+    ['Enlace oficial', enlaceDe(c, conjunto)],
+    ['ref', codificarRef(descriptor.clave, c.id)],
   ]
   const publicados = campos.filter((e): e is readonly [string, string] => e[1] !== undefined)
   const ausentes = campos.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
   return {
-    fuente: { clave: fuente.descriptor.clave, nombre: fuente.descriptor.nombre },
+    fuente: { clave: descriptor.clave, nombre: descriptor.nombre },
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
     campos: publicados,
     pie: [
       ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []),
-      `Cobertura: ${fuente.descriptor.cobertura}`,
-      `Limitaciones: ${fuente.descriptor.limitaciones}`,
+      `Cobertura: ${descriptor.cobertura}`,
+      `Limitaciones: ${descriptor.limitaciones}`,
       ADVERTENCIA,
     ],
   }

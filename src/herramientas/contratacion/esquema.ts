@@ -25,7 +25,6 @@ export const schema = estricto({
   contratista: z.string().optional().describe('Contratista por nombre o NIT'),
   desde: z.string().optional().describe('Fecha de firma inicial, AAAA-MM-DD'),
   hasta: z.string().optional().describe('Fecha de firma final, AAAA-MM-DD'),
-  fuente: z.string().optional().describe('Clave de la fuente (ver catalogo://fuentes); por defecto todas las activas'),
   limite: z.coerce.number().int().optional().describe(`Contratos por página (1-${LIMITE_MAXIMO}, defecto ${LIMITE_POR_DEFECTO}). Solo búsqueda`),
   pagina: z.coerce.number().int().optional().describe('Página de resultados (1 o más, defecto 1). Solo búsqueda'),
   ref: z.string().optional().describe('ref de un resultado: lee su ficha. No se combina con filtros'),
