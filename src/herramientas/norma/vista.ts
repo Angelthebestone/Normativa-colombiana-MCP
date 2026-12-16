@@ -5,7 +5,7 @@ import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
-import { CARACTERES_MAXIMOS } from '../../nucleo/respuesta/lectura.ts'
+import { argumentosDeReanudacion, CARACTERES_MAXIMOS } from '../../nucleo/respuesta/lectura.ts'
 import type { Cargada } from './cargada.ts'
 import type { Seccion } from './pedido.ts'
 
@@ -104,18 +104,27 @@ function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>): string {
   return [...avisos, ...bloques.flatMap((b) => [b.texto, b.ver])].filter(Boolean).join('\n')
 }
 
-function formatearPagina(c: Cargada, p: Pagina<Compacto>, v: Vista, extra: string): string {
+/** Lo que distingue el trozo siguiente de una lectura del texto entero: la búsqueda o la sección que se pagina. */
+type Paginado = { readonly buscar?: string; readonly seccion?: 'considerandos' }
+
+function reanudacion(v: Vista, de: Paginado, siguiente: number): string {
+  const args = [
+    `ref="${v.ref}"`,
+    ...(de.seccion ? [`seccion="${de.seccion}"`] : []),
+    ...argumentosDeReanudacion({ buscar: de.buscar, exacto: v.exacto, notas: v.notas, cabecera: v.cabecera, limite: v.limite }),
+  ]
+  return `Trozo siguiente: norma con ${args.join(', ')}, desde=${siguiente}.`
+}
+
+function formatearPagina(c: Cargada, p: Pagina<Compacto>, v: Vista, de: Paginado): string {
   if (!p.bloques.length) return `desde=${v.desde} está más allá del final: hay ${p.total} bloques (desde=0 a ${p.total - 1}).`
-  const sigue =
-    p.siguiente === null
-      ? 'No quedan más.'
-      : `Trozo siguiente: norma con ref="${v.ref}"${extra}, desde=${p.siguiente}.`
+  const sigue = p.siguiente === null ? 'No quedan más.' : reanudacion(v, de, p.siguiente)
   const rango = `${p.bloques[0]!.rotulo} a ${p.bloques.at(-1)!.rotulo} (${p.bloques.length} de ${p.total} bloques)`
   return `${rango}\n${cuerpo(c, p.bloques)}\n${sigue}`
 }
 
 // El trozo se mide por el largo compactado: compactar cambia el largo y el crudo metería otros bloques.
-function paginaPerezosa(c: Cargada, crudos: ReadonlyArray<Bloque>, v: Vista, extra: string): string {
+function paginaPerezosa(c: Cargada, crudos: ReadonlyArray<Bloque>, v: Vista, de: Paginado): string {
   const elegidos: Compacto[] = []
   let usados = 0
   let i = v.desde
@@ -131,11 +140,11 @@ function paginaPerezosa(c: Cargada, crudos: ReadonlyArray<Bloque>, v: Vista, ext
     siguiente: i < crudos.length ? i : null,
     total: crudos.length,
   }
-  return formatearPagina(c, p, v, extra)
+  return formatearPagina(c, p, v, de)
 }
 
-function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, extra: string): string {
-  return formatearPagina(c, paginar(bloques, v.desde, v.limite), v, extra)
+function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, de: Paginado): string {
+  return formatearPagina(c, paginar(bloques, v.desde, v.limite), v, de)
 }
 
 const lineaDeCambio = (x: Cambio): string =>
@@ -230,7 +239,7 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
     return `Ningún artículo contiene "${termino}" (todos los términos, sobre ${c.documento.bloques.length} bloques). Compara palabras completas sin palabras vacías${v.exacto ? ' (frase literal con exacto)' : ''}: prueba otra forma de la palabra.`
   }
   const cabecera = `${hallados.length} bloque(s) contienen "${termino}": ${listaDeRotulos(hallados)}.`
-  return `${cabecera}\n${pagina(c, hallados, v, `, buscar="${termino}"${v.exacto ? ', exacto=true' : ''}`)}`
+  return `${cabecera}\n${pagina(c, hallados, v, { buscar: termino })}`
 }
 
 function ignorados(v: Vista): string[] {
@@ -246,12 +255,12 @@ function contenido(c: Cargada, v: Vista): string {
   if (v.seccion === 'considerandos') {
     const considerandos = parrafos(c.documento.considerandos)
     return considerandos.length
-      ? paginaPerezosa(c, considerandos, v, ', seccion="considerandos"')
+      ? paginaPerezosa(c, considerandos, v, { seccion: 'considerandos' })
       : 'No se reconocieron considerandos en esta norma.'
   }
   if (v.articulos.length) return articulosPedidos(c, v.articulos, v)
   if (v.buscar) return busqueda(c, v.buscar, v)
-  return paginaPerezosa(c, c.documento.bloques, v, '')
+  return paginaPerezosa(c, c.documento.bloques, v, {})
 }
 
 export function vista(c: Cargada, v: Vista): string {
