@@ -90,7 +90,7 @@ export function filasDe(status: number, cuerpo: string): ReadonlyArray<Fila> {
     return filas
   }
   if (status === 400 && cuerpo.includes('query.soql.no-such-column')) {
-    const columna = cuerpo.match(/"column"s*:s*"([^"]+)"/)?.[1] ?? '?'
+    const columna = cuerpo.match(/"column"\s*:\s*"([^"]+)"/)?.[1] ?? '?'
     throw new CanarioError(`${QUE}: ya no existe la columna "${columna}"`)
   }
   if (status === 404) throw new CanarioError(`${QUE}: el recurso ya no existe en datos.gov.co`)
