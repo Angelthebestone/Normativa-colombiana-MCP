@@ -3,6 +3,7 @@
  * El usuario nunca escribe SoQL: `$where`, `$select` y `$order` salen de este fichero, no de la llamada.
  */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
+import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
 // Vista canónica: «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15. `432e-zwh4` («SECOP II
@@ -42,12 +43,13 @@ const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
 /** Literal SoQL entre comillas simples. */
 const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
 
-const VACIAS: ReadonlySet<string> = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'EL', 'Y', 'E', 'EN'])
 const PALABRAS_POR_NOMBRE = 6
+const LETRAS_MINIMAS = 3
 
-/** Las palabras que identifican un nombre: sin vacías, en mayúscula; si no queda ninguna, el nombre entero. */
+/** Cada palabra significativa casa por separado, así el orden y las vacías del nombre escrito no cuentan. */
 function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
-  const palabras = nombre.toUpperCase().split(/[^p{L}p{N}]+/u).filter((p) => p.length >= 3 && !VACIAS.has(p))
+  const largas = nombre.toUpperCase().split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= LETRAS_MINIMAS)
+  const palabras = sinVacias(largas)
   return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
 }
 
