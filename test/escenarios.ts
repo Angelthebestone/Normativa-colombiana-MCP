@@ -55,6 +55,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'sic-pagina-fuera', herramienta: 'jurisprudencia', argumentos: { corte: 'sic', pagina: 501, limite: 20 } },
   { nombre: 'error-palabras-con-identificacion', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '337', anio: '2011', palabras: 'teletrabajo' } },
   { nombre: 'error-citada-por-fuera', herramienta: 'jurisprudencia', argumentos: { corte: 'suprema', palabras: 'despido', sala: 'Tutelas', seccion: 'citada_por' } },
+  { nombre: 'error-contratacion-fecha-inexistente', herramienta: 'contratacion', argumentos: { palabras: 'puente', desde: '2023-02-31' } },
   { nombre: 'error-suprema-sin-sala', herramienta: 'jurisprudencia', argumentos: { corte: 'suprema', palabras: 'despido' } },
   { nombre: 'mintic-resolucion-227', herramienta: 'norma', argumentos: { institucion: 'mintic', palabras: 'resolución 227', limite: 3 } },
   { nombre: 'cancilleria-pasaporte', herramienta: 'norma', argumentos: { institucion: 'cancilleria', palabras: 'pasaporte', limite: 3 } },

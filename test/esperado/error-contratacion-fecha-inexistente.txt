@@ -1,0 +1,2 @@
+isError
+"desde": «2023-02-31» no es una fecha AAAA-MM-DD que exista (ej. "2024-01-31"). No se consultó ningún portal.
