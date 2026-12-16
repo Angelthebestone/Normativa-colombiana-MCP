@@ -9,7 +9,7 @@ import {
   type TipoProceso,
 } from '../../fuentes/jurisprudencia/sic/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
+import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import type { Crudo } from './esquema.ts'
 import type { Corte, ParamsLectura, SeccionLectura } from './pedido.ts'
 
@@ -253,7 +253,7 @@ export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLe
     ...(r.buscar === undefined ? {} : { buscar: r.buscar }),
     desde: bloqueDe(r.desde),
     limiteCaracteres: r.limite_caracteres ?? 8000,
-    notas: NOTAS.find((n) => n === r.notas) ?? 'resumen',
+    notas: notasDe(r.notas),
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,
     avisos: [...avisos, ...extra],

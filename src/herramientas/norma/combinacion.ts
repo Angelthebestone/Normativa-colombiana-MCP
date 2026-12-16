@@ -6,7 +6,7 @@ import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
 import { CARACTERES, EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
-import { NOTAS, type Notas } from '../../nucleo/respuesta/compacta.ts'
+import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
 
 export type { Parametros } from './esquema.ts'
@@ -137,9 +137,6 @@ function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   const sobran = (['tipo', 'numero', 'anio', 'institucion'] as const).filter((k) => r[k] !== undefined)
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
 }
-
-// El enum publicado es de texto; aquí se estrecha a la unión del dominio.
-const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
 
 function lectura(r: Resueltos, via: Via): Pedido {
   return {

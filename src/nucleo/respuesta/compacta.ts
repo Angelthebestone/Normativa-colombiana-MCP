@@ -14,6 +14,9 @@ import { lineaVer, type Remision } from './compacta_ver.ts'
 export type Notas = 'resumen' | 'completas' | 'ninguna'
 export const NOTAS: ReadonlyArray<Notas> = ['resumen', 'completas', 'ninguna']
 
+// El enum publicado en los esquemas es de texto; aquí se estrecha a la unión, con `resumen` por defecto.
+export const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
+
 // El Gestor escribe «(Ver …)» y a veces «(ver …)» (art. 29 de la Constitución, medido el 2026-12-15). El espacio
 // de delante se va con la nota para no dejar dos seguidos en el renglón.
 const NOTA_VER = / ?\(Ver\s+([^()]+)\)/gi
