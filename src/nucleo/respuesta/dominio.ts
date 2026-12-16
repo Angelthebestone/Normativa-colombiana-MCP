@@ -96,18 +96,36 @@ export function escribirListadoDeDominio(l: Listado): string {
 
 const avisoDeCampo = (quitados: number): string => ` [Recorté ${quitados} caracteres de este campo para no pasar de ${TOPE_DOMINIO}.]`
 
-/** Si la ficha no cabe, se recorta el campo más largo y lo dice: el pie lleva las advertencias y no se toca. */
+type Campo = readonly [string, string]
+
+const recortarA = (valor: string, tope: number): string =>
+  valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
+
+/**
+ * El tope de caracteres que deja cada campo: el mayor con el que la ficha cabe. Búsqueda binaria sobre el tope,
+ * O(c · log L) con c campos y L el campo más largo. Si ni con todos vacíos cabe, 0: el pie manda sobre el tope.
+ */
+function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
+  const largoCon = (tope: number): number => campos.reduce((t, [etiqueta, valor]) => t + etiqueta.length + 3 + recortarA(valor, tope).length, fijo)
+  let bajo = 0
+  let alto = Math.max(0, ...campos.map(([, v]) => v.length))
+  while (bajo < alto) {
+    const medio = Math.ceil((bajo + alto) / 2)
+    if (largoCon(medio) <= TOPE_DOMINIO) bajo = medio
+    else alto = medio - 1
+  }
+  return bajo
+}
+
+/** Si la ficha no cabe, se recortan los campos más largos a un tope común, cada uno con su aviso; el pie no se toca. */
 export function escribirFichaDeDominio(f: Ficha): string {
-  const unir = (campos: ReadonlyArray<readonly [string, string]>): string =>
-    [primeraLinea('ficha', [f.fuente]), f.titulo, ...campos.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`), '', ...f.pie].join('\n')
+  const cabeza = [primeraLinea('ficha', [f.fuente]), f.titulo]
+  const cola = ['', ...f.pie]
+  const unir = (campos: ReadonlyArray<Campo>): string =>
+    [...cabeza, ...campos.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`), ...cola].join('\n')
   const completa = unir(f.campos)
-  const sobra = completa.length - TOPE_DOMINIO
-  if (sobra <= 0) return completa
-  const largo = f.campos.reduce((mayor, c, i) => (c[1].length > (f.campos[mayor]?.[1].length ?? 0) ? i : mayor), 0)
-  const [etiqueta, valor] = f.campos[largo] ?? ['', '']
-  // El aviso ocupa sitio y su cifra puede ganar un dígito: dos pasadas fijan cuánto quitar.
-  const quitados = sobra + avisoDeCampo(sobra + avisoDeCampo(sobra).length).length
-  if (quitados >= valor.length) return completa.slice(0, TOPE_DOMINIO)
-  const recortado: readonly [string, string] = [etiqueta, `${valor.slice(0, valor.length - quitados)}${avisoDeCampo(quitados)}`]
-  return unir(f.campos.map((c, i) => (i === largo ? recortado : c)))
+  if (completa.length <= TOPE_DOMINIO) return completa
+  const fijo = [...cabeza, ...cola].join('\n').length
+  const tope = topePorCampo(f.campos, fijo)
+  return unir(f.campos.map(([etiqueta, valor]) => [etiqueta, recortarA(valor, tope)]))
 }
