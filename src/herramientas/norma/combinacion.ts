@@ -5,7 +5,8 @@ import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
-import { CARACTERES, EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
+import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
 import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
 
@@ -148,7 +149,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
     historialDesde: r.historial_desde,
     desde: r.desde ?? 0,
     limite: r.limite,
-    limiteCaracteres: r.limite_caracteres ?? CARACTERES,
+    limiteCaracteres: r.limite_caracteres ?? CARACTERES_POR_DEFECTO,
     notas: notasDe(r.notas),
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,

@@ -4,6 +4,7 @@ import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { estricto } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
+import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS } from '../../nucleo/respuesta/lectura.ts'
 import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 import { CLAVES_PROCESO } from './comun.ts'
 import { CORTES } from './pedido.ts'
@@ -128,8 +129,8 @@ export const schema = estricto({
   limite_caracteres: z.coerce
     .number()
     .int()
-    .min(200)
-    .max(40_000)
+    .min(CARACTERES_MINIMOS)
+    .max(CARACTERES_MAXIMOS)
     .optional()
     .describe('Solo lectura: tope orientativo de texto (200-40.000, defecto 8000)'),
   notas: z

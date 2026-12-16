@@ -5,7 +5,7 @@ import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
-import { CARACTERES_MAXIMOS } from './esquema.ts'
+import { CARACTERES_MAXIMOS } from '../../nucleo/respuesta/lectura.ts'
 import type { Cargada } from './cargada.ts'
 import type { Seccion } from './pedido.ts'
 

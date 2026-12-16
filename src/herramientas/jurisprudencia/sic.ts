@@ -1,3 +1,4 @@
+import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
@@ -121,7 +122,7 @@ function porExpediente(r: Crudo, expediente: string): Pedido {
     porExpediente: true,
     ...(seccion === undefined ? {} : { seccion }),
     ...(r.buscar === undefined ? {} : { buscar: r.buscar }),
-    limiteCaracteres: r.limite_caracteres ?? 8000,
+    limiteCaracteres: r.limite_caracteres ?? CARACTERES_POR_DEFECTO,
     avisos: [],
   }
 }
@@ -184,7 +185,7 @@ function listaDe(r: Crudo): ListaSic {
     porExpediente: false,
     seccion: undefined,
     buscar: undefined,
-    limiteCaracteres: 8000,
+    limiteCaracteres: CARACTERES_POR_DEFECTO,
     avisos: [],
   }
 }

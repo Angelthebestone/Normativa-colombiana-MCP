@@ -12,12 +12,11 @@ export const DESCRIPCION =
   'articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos. ' +
   'Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
 
+import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 const RESULTADOS = 10
-export const CARACTERES = 8000
-const CARACTERES_MINIMOS = 200
-export const CARACTERES_MAXIMOS = 40_000
 
 export const EJEMPLO_COMPARAR =
   '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
@@ -95,7 +94,7 @@ export const schema = estricto({
     .min(CARACTERES_MINIMOS)
     .max(CARACTERES_MAXIMOS)
     .optional()
-    .describe(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES})`),
+    .describe(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES_POR_DEFECTO})`),
   notas: z
     .enum(NOTAS as [string, ...string[]])
     .optional()
