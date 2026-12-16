@@ -12,6 +12,15 @@ const ETIQUETA: Record<Nivel, string> = {
   jurisprudencia: 'jurisprudencia',
 }
 
+const DEMOSTRATIVO: Record<Nivel, string> = {
+  constitucion: 'esta',
+  ley: 'esta',
+  decreto: 'este',
+  resolucion: 'esta',
+  concepto: 'este',
+  jurisprudencia: 'esta',
+}
+
 const normalizar = (s: string): string =>
   s
     .toLowerCase()
@@ -113,7 +122,7 @@ export function avisosDeJerarquia(tipo: string | undefined, texto: string): stri
     if (!reformante || NIVELES.indexOf(alcanceDeReforma(m[1] ?? '', reformante)) <= NIVELES.indexOf(propio)) continue
     const nombre = `${m[1]} ${m[2]} de ${m[3]}`
     avisos.add(
-      `OJO: una nota de la fuente atribuye a «${nombre}» una reforma de esta ${ETIQUETA[propio]}; una norma de ` +
+      `OJO: una nota de la fuente atribuye a «${nombre}» una reforma de ${DEMOSTRATIVO[propio]} ${ETIQUETA[propio]}; una norma de ` +
         `rango ${ETIQUETA[reformante]} no puede reformar una de rango ${ETIQUETA[propio]}. Se conserva la nota como ` +
         'la publica el portal: verifica en la norma citada antes de tratarla como reforma.',
     )
