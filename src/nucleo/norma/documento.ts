@@ -132,10 +132,10 @@ const normalizar = (s: string): string => sinTildes(s).toLowerCase()
 const escapar = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Palabra completa: «elegido» no casa dentro de «elegidos». Sin tildes y en minúsculas, como el texto.
-const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<![a-z0-9ñ])${escapar(frase)}(?![a-z0-9ñ])`)
+const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<![a-z0-9])${escapar(frase)}(?![a-z0-9])`)
 
 // Las palabras vacías no se exigen: impedían hallar una frase dicha con otros artículos o preposiciones.
-const palabrasDeBusqueda = (termino: string): string[] => sinVacias(normalizar(termino).split(/[^a-z0-9ñ]+/).filter(Boolean))
+const palabrasDeBusqueda = (termino: string): string[] => sinVacias(normalizar(termino).split(/[^a-z0-9]+/).filter(Boolean))
 
 /**
  * Bloques que contienen todas las palabras significativas como palabras completas o, con `exacto`, la frase

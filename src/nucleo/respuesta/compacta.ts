@@ -37,7 +37,7 @@ const INICIO_DE_INCISO = /^(?:\d+(?:\.\d+)*\s*[.)°º-]|[a-zñ]\)|[a-zñ]\.\s|[I
 const FIN_DE_FRASE = /[.:;!?]$/
 
 /** Une los saltos simples de un párrafo salvo delante de un numeral o tras un punto, dos puntos o punto y coma. */
-export function unirLineasDuras(parrafo: string): string {
+function unirLineasDuras(parrafo: string): string {
   const lineas = parrafo.split('\n').map((l) => l.trim()).filter(Boolean)
   return lineas.reduce((acc, linea, i) => {
     if (i === 0) return linea
@@ -47,7 +47,7 @@ export function unirLineasDuras(parrafo: string): string {
 }
 
 /** Párrafos separados por un solo salto: las líneas en blanco del portal no aportan texto. */
-export const unirParrafos = (texto: string): string =>
+const unirParrafos = (texto: string): string =>
   texto
     .split(/\n[ \t]*\n/)
     .map(unirLineasDuras)
@@ -82,7 +82,7 @@ function normaDe(nombre: string, articulos: ReadonlyArray<string>): Remision {
 }
 
 /** Una nota `(Ver …)` a su forma; lo que no se reconoce se conserva literal, nunca se descarta. */
-export function remisionDe(contenido: string): Remision {
+function remisionDe(contenido: string): Remision {
   const limpio = sinPunto(contenido.replace(/\s+/g, ' ')).replace(/^el\s+/i, '')
   const sentencias = sentenciasDe(limpio)
   if (sentencias) return sentencias
@@ -96,7 +96,7 @@ export function remisionDe(contenido: string): Remision {
 }
 
 /** Separa las notas `(Ver …)` del texto. O(n) sobre el texto. */
-export function extraerNotas(texto: string): { readonly texto: string; readonly remisiones: ReadonlyArray<Remision> } {
+function extraerNotas(texto: string): { readonly texto: string; readonly remisiones: ReadonlyArray<Remision> } {
   const remisiones: Remision[] = []
   const limpio = texto.replace(NOTA_VER, (_m, contenido: string) => {
     remisiones.push(remisionDe(contenido))

@@ -4,7 +4,7 @@
  */
 
 // Decisión de diseño, no medida: lo que un modelo lee de una vez sin perder el hilo.
-export const TOPE_DOMINIO = 8_000
+const TOPE_DOMINIO = 8_000
 
 export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref: string }
 

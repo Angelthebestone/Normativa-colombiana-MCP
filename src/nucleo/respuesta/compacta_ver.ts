@@ -28,7 +28,7 @@ type Grupo =
   | { readonly clase: 'literal'; readonly texto: string }
 
 /** «a», «a y b», «a, b y c». */
-export const enumerar = (xs: ReadonlyArray<string>): string =>
+const enumerar = (xs: ReadonlyArray<string>): string =>
   xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
 
 const articulos = (xs: ReadonlyArray<string>): string =>
