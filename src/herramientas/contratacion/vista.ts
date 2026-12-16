@@ -17,7 +17,7 @@ export const SOBRE_VACIO =
   'Un vacío no prueba que el contrato no exista ni que la entidad no haya contratado: SECOP II no cubre SECOP I ni la Tienda Virtual.'
 
 /** «118400000» → «118.400.000»; el separador decimal del portal (punto) pasa a coma. */
-function valorLegible(valor: string): string {
+export function valorLegible(valor: string): string {
   const [entero = '', decimales] = valor.split('.')
   const agrupado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return decimales && /[1-9]/.test(decimales) ? `${agrupado},${decimales}` : agrupado
@@ -29,7 +29,7 @@ function recortado(texto: string, tope: number): string {
   return texto.length <= tope ? texto : `${texto.slice(0, tope).replace(/\s+\S*$/, '')}…`
 }
 
-function enlaceDe(c: Contrato, conjunto: string): string {
+export function enlaceDe(c: Contrato, conjunto: string): string {
   return c.enlace ?? `${conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 }
 
@@ -51,8 +51,11 @@ export function elementoDe(c: Contrato, descriptor: DescriptorFuente, conjunto: 
   }
 }
 
-export function fichaDe(c: Contrato, descriptor: DescriptorFuente, conjunto: string): Ficha {
-  const campos: Array<readonly [string, string | undefined]> = [
+type CampoCrudo = readonly [string, string | undefined]
+type Campo = readonly [string, string]
+
+export function camposBase(c: Contrato, descriptor: DescriptorFuente, conjunto: string): CampoCrudo[] {
+  return [
     ['Entidad', conNit(c.entidad, c.nitEntidad)],
     ['Referencia del contrato', c.referencia],
     ['Identificador en SECOP', c.id],
@@ -71,18 +74,30 @@ export function fichaDe(c: Contrato, descriptor: DescriptorFuente, conjunto: str
     ['Enlace oficial', enlaceDe(c, conjunto)],
     ['ref', codificarRef(descriptor.clave, c.id)],
   ]
-  const publicados = campos.filter((e): e is readonly [string, string] => e[1] !== undefined)
+}
+
+export function separarCampos(campos: ReadonlyArray<CampoCrudo>): { publicados: Campo[]; ausentes: string[] } {
+  const publicados = campos.filter((e): e is Campo => e[1] !== undefined)
   const ausentes = campos.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
+  return { publicados, ausentes }
+}
+
+export function pieBase(ausentes: ReadonlyArray<string>, descriptor: DescriptorFuente): string[] {
+  return [
+    ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []),
+    `Cobertura: ${descriptor.cobertura}`,
+    `Limitaciones: ${descriptor.limitaciones}`,
+    ADVERTENCIA,
+  ]
+}
+
+export function fichaDe(c: Contrato, descriptor: DescriptorFuente, conjunto: string): Ficha {
+  const { publicados, ausentes } = separarCampos(camposBase(c, descriptor, conjunto))
   return {
     fuente: { clave: descriptor.clave, nombre: descriptor.nombre },
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
     campos: publicados,
-    pie: [
-      ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []),
-      `Cobertura: ${descriptor.cobertura}`,
-      `Limitaciones: ${descriptor.limitaciones}`,
-      ADVERTENCIA,
-    ],
+    pie: pieBase(ausentes, descriptor),
   }
 }
 

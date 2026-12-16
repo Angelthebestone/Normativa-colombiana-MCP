@@ -7,13 +7,13 @@ import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO, PAGINA_MAXIMA, type Parametros } fro
 
 export type Pedido =
   | { readonly clase: 'busqueda'; readonly filtro: FiltroContratos }
-  | { readonly clase: 'ficha'; readonly id: string }
+  | { readonly clase: 'ficha'; readonly id: string; readonly detallado: boolean }
 
 const DE_BUSQUEDA = ['palabras', 'entidad', 'contratista', 'desde', 'hasta', 'limite', 'pagina'] as const
 const EJEMPLO_BUSQUEDA = '{entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}'
 const MODOS =
   'Búsqueda: palabras, entidad o contratista (al menos uno), con desde, hasta, limite y pagina. ' +
-  'Ficha: solo ref, tal como la devuelve un listado.'
+  'Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original).'
 const LARGO_MAXIMO_PALABRAS = 200
 
 function fecha(campo: 'desde' | 'hasta', valor: string | undefined): string | undefined {
@@ -38,6 +38,14 @@ function entero(campo: 'limite' | 'pagina', valor: number | undefined, rango: re
 }
 
 function busqueda(p: Parametros): Pedido {
+  // `detallado` es solo de ficha: rechazarlo en búsqueda (incluso false) evita que se ignore en silencio.
+  if (p.detallado !== undefined) {
+    throw new ArgumentoInvalidoError(
+      `«detallado» solo aplica a la lectura de una ficha con ref; en modo búsqueda no se acepta, ni siquiera en false. ` +
+        `Quita detallado para buscar, o abre una ficha con su ref y detallado:true para ampliarla con el expediente original de SECOP II. ` +
+        `No se consultó ningún portal.`,
+    )
+  }
   const palabras = p.palabras?.trim()
   if (!palabras && !p.entidad?.trim() && !p.contratista?.trim()) {
     throw new ArgumentoInvalidoError(`Falta un filtro: pide palabras, entidad o contratista. ${MODOS} Ejemplo: ${EJEMPLO_BUSQUEDA}.`)
@@ -74,7 +82,8 @@ function ficha(ref: string, p: Parametros): Pedido {
     fuentes: new Map([[SECOP.descriptor.clave, SECOP.esId]]),
     ejemplo: `${SECOP.descriptor.clave}:${SECOP.ejemploId}:<control>`,
   })
-  return { clase: 'ficha', id: r.id }
+  // Ausente o false dan la ficha base de datos.gov.co; solo true activa la capa ampliada del expediente original.
+  return { clase: 'ficha', id: r.id, detallado: p.detallado === true }
 }
 
 /** @example pedidoDe({ entidad: '890.201.222-0', limite: 5 }) // búsqueda por NIT */

@@ -64,7 +64,7 @@
     },
     {
       "name": "contratacion",
-      "description": "Busca contratos estatales publicados en SECOP II (datos.gov.co) y lee su ficha."
+      "description": "Busca contratos estatales publicados en SECOP II."
     }
   ],
   "prompts": [

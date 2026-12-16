@@ -1,8 +1,9 @@
-/** SECOP II por la API Socrata de datos.gov.co: búsqueda acotada y ficha por identificador de contrato. */
+/** SECOP II en dos capas: datos.gov.co para búsqueda y ficha base; API OCDS y ficha pública para el detalle ampliado. */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { descriptorPublico } from '../../../nucleo/dominios/tipos.ts'
 import type { Contrato, FiltroContratos, PaginaContratos } from '../tipos.ts'
 import { URL_CONJUNTO, urlDeBusqueda, urlDeFicha } from './consulta.ts'
+import { detallar } from './detalle.ts'
 import { contratoDe, filasDe, ID_CONTRATO } from './mapeo.ts'
 
 // Medido el 2026-12-15: con $q, 0,5–1 s; por NIT ordenado por fecha y sin caché del portal, 5–22 s y una vez
@@ -37,12 +38,16 @@ export const SECOP = {
     nombre: 'SECOP II (Colombia Compra Eficiente)',
     portal: URL_CONJUNTO,
     cobertura:
-      'Contratos electrónicos registrados en SECOP II desde su lanzamiento (vista «SECOP II - Contratos Electrónicos» ' +
-      'de datos.gov.co): entidad, contratista, objeto, fechas, valor y estado publicados.',
+      'Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista ' +
+      '«SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. ' +
+      'Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, ' +
+      'condiciones, adjudicación, contrato, ejecución, entidad y expediente, y la ficha pública de SECOP II (community.secop.gov.co) para los documentos descargables.',
     limitaciones:
-      'No incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse ' +
-      'después; el valor sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado; no se muestran cédulas ni ' +
-      'datos personales de representantes; no es certificado ni prueba estado procesal o de ejecución.',
+      'La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; ' +
+      'el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la ficha ' +
+      'HTML pública de SECOP II: la lista de documentos puede no estar disponible si el WAF de Azure bloquea la lectura o la ficha responde error (se devuelve un aviso con la URL, no una ' +
+      'lista vacía silenciosa); la API OCDS puede no tener el release de procesos antiguos. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: ' +
+      'solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.',
     capacidades: ['buscar', 'ficha', 'contratos'],
   }),
   conjunto: URL_CONJUNTO,
@@ -50,4 +55,5 @@ export const SECOP = {
   esId: (id: string): boolean => ID_CONTRATO.test(id),
   buscar,
   leer,
+  detallar,
 }

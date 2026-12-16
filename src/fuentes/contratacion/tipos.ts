@@ -1,4 +1,4 @@
-/** La forma de un contrato publicado, de su filtro de búsqueda y de la página que devuelve el adaptador SECOP. */
+/** Formas de un contrato publicado, de su filtro de búsqueda, de la página y del expediente ampliado de SECOP II. */
 import type { FiltroIdentidad } from '../../nucleo/dominios/nit.ts'
 
 /** Un campo ausente en la fuente es `undefined`: se omite al escribir, nunca se rellena. */
@@ -39,4 +39,97 @@ export type PaginaContratos = {
   readonly hayMas: boolean
   /** Filas repetidas por identificador que no se mostraron ni gastaron el límite. */
   readonly repetidos: number
+}
+
+export type Monto = {
+  readonly valor: string
+  readonly moneda?: string
+}
+
+export type DocumentoContrato = {
+  readonly nombre: string
+  /** Ruta oficial de descarga directa de SECOP II para este documento. */
+  readonly ruta: string
+}
+
+export type TransaccionContrato = {
+  readonly fecha?: string
+  readonly valor?: Monto
+  readonly pagador?: string
+}
+
+export type ItemProceso = {
+  readonly descripcion?: string
+  readonly cantidad?: string
+  readonly unidad?: string
+  readonly valorUnitario?: Monto
+}
+
+/** Expediente ampliado de SECOP II original para la ficha con `detallado: true`. */
+export type DetalleContrato = {
+  readonly ocid?: string
+  readonly planeacion?: {
+    readonly justificacion?: string
+    readonly presupuesto?: Monto
+    readonly portafolio?: string
+    readonly fuente?: string
+    readonly meta?: string
+    readonly asignado?: Monto
+    readonly vigente?: Monto
+  }
+  readonly proceso?: {
+    readonly estado?: string
+    readonly estadoDetalle?: string
+    readonly modalidad?: string
+    readonly categoria?: string
+    readonly justificacionModalidad?: string
+    readonly valor?: Monto
+    readonly presentacionDesde?: string
+    readonly presentacionHasta?: string
+    readonly contratoDesde?: string
+    readonly contratoHasta?: string
+    readonly oferentes?: string
+    readonly descripcion?: string
+    readonly items?: ReadonlyArray<ItemProceso>
+  }
+  readonly condiciones?: {
+    readonly pagoAnticipado?: string
+    readonly valorAnticipo?: Monto
+    readonly obligacionesAmbientales?: string
+    readonly obligacionesPoscontractuales?: string
+    readonly otras?: string
+  }
+  readonly adjudicacion?: {
+    readonly id?: string
+    readonly fecha?: string
+    readonly estado?: string
+    readonly valor?: Monto
+    readonly proveedores?: string
+  }
+  readonly contrato?: {
+    readonly referencia?: string
+    readonly estado?: string
+    readonly fechaFirma?: string
+    readonly inicio?: string
+    readonly fin?: string
+    readonly valor?: Monto
+  }
+  readonly ejecucion?: {
+    readonly inicio?: string
+    readonly fin?: string
+    readonly medidas?: ReadonlyArray<readonly [string, Monto]>
+    readonly transacciones?: ReadonlyArray<TransaccionContrato>
+  }
+  readonly entidad?: {
+    readonly dependencia?: string
+    readonly nivel?: string
+    readonly orden?: string
+    readonly sector?: string
+    readonly rama?: string
+  }
+  readonly expediente?: string
+  readonly fichaOriginal?: string
+  readonly documentos: ReadonlyArray<DocumentoContrato>
+  /** Motivos por los que algún bloque de SECOP II original no se pudo leer; nunca se callan. */
+  readonly avisos: ReadonlyArray<string>
 }

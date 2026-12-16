@@ -3,6 +3,7 @@ import { escribirFichaDeDominio, escribirListadoDeDominio, type ResultadoFuente 
 import { SECOP, type FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 import type { Parametros } from './esquema.ts'
 import { pedidoDe } from './pedido.ts'
+import { fichaDetalladaDe } from './detallada.ts'
 import { ADVERTENCIA, elementoDe, fichaDe, filtrosDe, SOBRE_VACIO } from './vista.ts'
 
 export { TITULO, DESCRIPCION, ANOTACIONES, schema } from './esquema.ts'
@@ -34,6 +35,11 @@ export async function escribir(p: Parametros): Promise<string> {
         `${SECOP.descriptor.nombre} respondió sin el contrato ${pedido.id}: pudo retirarse o cambiar de ` +
           `identificador después del listado. No prueba que no exista; búscalo de nuevo o revisa ${SECOP.conjunto}.`,
       )
+    }
+    // Sin try/catch: si el expediente original falla, el error llega al cliente con su mensaje, no una ficha vacía.
+    if (pedido.detallado) {
+      const detalle = await SECOP.detallar(contrato)
+      return escribirFichaDeDominio(fichaDetalladaDe(contrato, detalle, SECOP.descriptor, SECOP.conjunto))
     }
     return escribirFichaDeDominio(fichaDe(contrato, SECOP.descriptor, SECOP.conjunto))
   }
