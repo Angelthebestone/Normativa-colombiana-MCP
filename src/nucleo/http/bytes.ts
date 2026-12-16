@@ -32,12 +32,9 @@ export function crearPedirBytes({
     } catch (e) {
       const causa = e instanceof Error ? e.message : String(e)
       if (e instanceof RespuestaNoCompletada) {
-        // Timeout de lectura o corte a mitad con el host ya alcanzado: se cuenta como respuesta mala (pausa corta
-        // en memoria si se repite), nunca como la pausa persistida de 300 s de «sin_conexion».
         anotarFallo(host, { tipo: 'respuesta_mala', causa })
       } else if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        // El tope (respondió y mandó demasiado) y la pausa pedida por el portal no son fallos de conexión; los de
-        // establecimiento antes de respuesta (ConexionNoAceptada, ECONNREFUSED, ...) sí abren la pausa de 300 s.
+        // El tope y la pausa pedida por el portal no son fallos de conexión.
         anotarFallo(host, { tipo: 'sin_conexion', causa })
       }
       throw e

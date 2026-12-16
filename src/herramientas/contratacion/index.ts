@@ -36,7 +36,6 @@ export async function escribir(p: Parametros): Promise<string> {
           `identificador después del listado. No prueba que no exista; búscalo de nuevo o revisa ${SECOP.conjunto}.`,
       )
     }
-    // Sin try/catch: si el expediente original falla, el error llega al cliente con su mensaje, no una ficha vacía.
     if (pedido.detallado) {
       const detalle = await SECOP.detallar(contrato)
       return escribirFichaDeDominio(fichaDetalladaDe(contrato, detalle, SECOP.descriptor, SECOP.conjunto))

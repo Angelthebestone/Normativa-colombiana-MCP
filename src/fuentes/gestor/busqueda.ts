@@ -153,11 +153,10 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
 }
 
 // El catálogo de tipos del Gestor identifica «Acto Legislativo» con tipdoc=2 (medido el 2026-12-16 en
-// consulta_avanzada.php); es el mismo id de la tabla de citas. Solo este tipo guarda sus números con cero delante.
+// consulta_avanzada.php); es el mismo id de la tabla de citas.
 const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
 
-// El tipo ya resuelto por `parametros`/`resolver` queda en `tipdoc`: comparar ese id, y no el texto crudo de quien llama,
-// cubre por igual id, nombre, mayúsculas y tildes. Sin `tipdoc` resuelto (tipo desconocido o sin tipo) no se afirma acto.
+// Se compara el `tipdoc` ya resuelto, no el texto de quien llama: cubre id, nombre, mayúsculas y tildes.
 const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO
 
 async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
@@ -168,20 +167,16 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
 
   // `nrodoc` compara texto exacto y solo los actos legislativos se guardan con número de dos dígitos: `nrodoc=1` devuelve
   // 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874; el 02/2023 es el 213791).
-  // Leyes, decretos y resoluciones se guardan sin cero: el reintento con cero delante es solo para actos legislativos.
   const nro = p.get('nrodoc')
   let efectivos = p
   if (!items.length && esActoLegislativo(p) && nro && nro.length === 1) {
     const conCero = new URLSearchParams(p)
     conCero.set('nrodoc', `0${nro}`)
     ;({ total, items } = await consultar(conCero, f.palabras ?? ''))
-    // Las variantes siguientes parten de los parámetros efectivos: con reintento, los del número con cero, no los
-    // originales con `nrodoc=N` que el portal ya devolvió vacíos.
     efectivos = conCero
   }
 
-  // El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta la variante sin tildes sobre los mismos parámetros
-  // efectivos y se unen los resultados sin repetir la búsqueda que ya salió vacía.
+  // El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta también la variante sin tildes.
   const palabrasConTilde = efectivos.get('palabras') ?? ''
   if (f.palabras && tieneTildes(palabrasConTilde)) {
     const sinTilde = new URLSearchParams(efectivos)

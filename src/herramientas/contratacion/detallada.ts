@@ -155,7 +155,6 @@ function entidadDe(en: DetalleContrato['entidad']): Campo[] {
   return definidos([['Entidad — caracterización', partes.length ? partes.join(' · ') : undefined]])
 }
 
-// El adaptador solo agrega avisos cuando no pudo leer la lista de documentos; el texto lo confirma sin ambigüedad.
 function esAvisoDeDocumentos(avisos: ReadonlyArray<string>): boolean {
   return avisos.some((a) => /documento|anexo|adjunto|archivo|descarga/i.test(a))
 }

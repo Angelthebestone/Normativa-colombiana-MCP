@@ -33,7 +33,7 @@ const objeto = (r: Reg | undefined, k: string): Reg | undefined => { const v = r
 const arreglo = (r: Reg | undefined, k: string): unknown[] => { const v = r?.[k]; return Array.isArray(v) ? v : [] }
 const rolesDe = (p: Reg): ReadonlyArray<string> => arreglo(p, 'roles').map(texto).filter((r): r is string => r !== undefined)
 
-// exactOptionalPropertyTypes: un campo opcional no acepta `undefined` explícito. Se construye el registro y se copian solo los definidos.
+// exactOptionalPropertyTypes no admite `undefined` explícito en un campo opcional.
 function limpiar<T extends object>(campos: { [K in keyof T]-?: T[K] | undefined }): T | undefined {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(campos)) if (v !== undefined) out[k] = v

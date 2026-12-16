@@ -224,7 +224,6 @@ export const avisoSeccionConBuscar = (
     ? [`Se ignoró seccion="${seccion}": buscar recorre la providencia entera y cada bloque va rotulado con su parte.`]
     : []
 
-// Lo que paramsLectura consume: toda lectura lo admite, sea cual sea la corte.
 export const CAMPOS_DE_LECTURA: ReadonlyArray<keyof Crudo> = ['seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto']
 
 export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLectura {

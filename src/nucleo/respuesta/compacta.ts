@@ -2,13 +2,8 @@
  * Formato compacto de lectura: párrafos de un salto, líneas duras unidas y notas `(Ver …)` agrupadas en una
  * línea `Ver:`. Fuera de los saltos solo toca las notas `(Ver …)`.
  *
- * En el Gestor todas son anotaciones del editor, no del cuerpo: o bien están en el popover oculto de jurisprudencia
- * y vigencia (`div#juris…`/`.jurisprudencia`), o bien son un párrafo `<p>(Ver …)</p>` independiente entre los del
- * artículo (a veces con rótulo «Nota:»). Ninguna interrumpe el enunciado: 5607 notas en 7 páginas cacheadas (5452 de
- * la Constitución, id 4125) y en la lectura en vivo de esa página el 2026-12-16 (200, mismas cifras); cero casos
- * propios del cuerpo. El parser aplana el popover y esos párrafos no tienen marca propia (son `<p>` hermanos de los
- * normativos), así que la única señal tras parsear es el texto `(Ver …)`; la extracción es textual y trataría igual
- * una referencia propia si alguna norma no revisada la trajera.
+ * En el Gestor toda nota `(Ver …)` es anotación del editor, nunca cuerpo: 5607 en 7 páginas, cero del cuerpo
+ * (medido el 2026-12-16). Tras parsear no queda otra marca que el texto `(Ver …)`.
  *
  * Las marcas que alteran el texto («Modificado», «Derogado», «Adicionado») no son notas `Ver` y no se tocan.
  *
@@ -26,7 +21,6 @@ export const NOTAS: ReadonlyArray<Notas> = ['resumen', 'completas', 'ninguna']
 // que es donde una lista de candidatas podría leerse como la norma.
 export const llevaLineaDeModo = (clase: string, cabecera: boolean): boolean => clase !== 'lectura' || cabecera
 
-// El enum publicado en los esquemas es de texto; aquí se estrecha a la unión, con `resumen` por defecto.
 export const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
 
 // El Gestor escribe «(Ver …)» y a veces «(ver …)» (art. 29 de la Constitución, medido el 2026-12-15). El espacio

@@ -82,7 +82,6 @@ function ficha(ref: string, p: Parametros): Pedido {
     fuentes: new Map([[SECOP.descriptor.clave, SECOP.esId]]),
     ejemplo: `${SECOP.descriptor.clave}:${SECOP.ejemploId}:<control>`,
   })
-  // Ausente o false dan la ficha base de datos.gov.co; solo true activa la capa ampliada del expediente original.
   return { clase: 'ficha', id: r.id, detallado: p.detallado === true }
 }
 

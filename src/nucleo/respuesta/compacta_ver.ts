@@ -103,7 +103,7 @@ function textoDe(g: Grupo): string {
   }
 }
 
-/** La línea `Ver:` o `''` sin remisiones. O(n) con un Map que conserva el orden de inserción. */
+/** La línea `Ver:` o `''` sin remisiones. O(n·k): el Map agrupa en O(1) y `anadir` deduplica con `includes`, k por grupo. */
 export function lineaVer(remisiones: ReadonlyArray<Remision>): string {
   const grupos = new Map<string, Grupo>()
   for (const r of remisiones) {

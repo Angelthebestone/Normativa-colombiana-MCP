@@ -1,6 +1,5 @@
 /**
  * Parseo puro de la ficha pública de detalle de contrato de SECOP II (HTML) a documentos descargables.
- * Sin E/S: recibe el HTML ya obtenido. La ruta de descarga directa y la URL de la ficha se construyen aquí.
  */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'

@@ -1,6 +1,5 @@
 /**
  * Expediente ampliado de SECOP II (`detallado: true`): pide la API OCDS oficial y la ficha HTML pública.
- * El parseo y mapeo es puro y vive en detalle_ocds.ts y detalle_html.ts; aquí solo hay red, plazo y avisos.
  */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -74,7 +73,6 @@ async function leerDocumentos(fichaOriginal: string, expediente: string | undefi
         ],
       }
     }
-    // Una página real sin la tabla de documentos es cambio de estructura: documentosDe lanza CanarioError y se propaga.
     return { documentos: documentosDe(r.cuerpo), avisos: [] }
   } catch (e) {
     if (e instanceof CanarioError) throw e
@@ -86,10 +84,7 @@ async function leerDocumentos(fichaOriginal: string, expediente: string | undefi
   }
 }
 
-/**
- * Expediente ampliado de un contrato SECOP II por su identificador base (ref).
- * Pide el release OCDS del proceso de compra y la ficha pública para los documentos; los fallos de la ficha HTML son avisos, no errores fatales.
- */
+/** Expediente ampliado de un contrato SECOP II por su identificador base (ref). */
 export async function detallar(contrato: Contrato): Promise<DetalleContrato> {
   const fichaOriginal = fichaOriginalDe(contrato.id)
   if (!fichaOriginal) {

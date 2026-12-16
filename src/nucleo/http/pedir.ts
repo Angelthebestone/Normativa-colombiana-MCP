@@ -71,13 +71,9 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     } catch (e) {
       const causa = e instanceof Error ? e.message : String(e)
       if (e instanceof RespuestaNoCompletada) {
-        // El host fue alcanzado y la petición salió, pero la respuesta no se completó (timeout de lectura o
-        // corte a mitad): no es «no se pudo contactar». Se cuenta como respuesta mala, que solo abre una pausa
-        // corta en memoria si se repite, nunca la de 300 s persistida de «sin_conexion».
         anotarFallo(host, { tipo: 'respuesta_mala', causa })
       } else if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        // El tope (respondió y mandó demasiado) y la pausa pedida por el portal no son fallos de conexión; los de
-        // establecimiento antes de respuesta (ConexionNoAceptada, ECONNREFUSED, ...) sí abren la pausa de 300 s.
+        // El tope y la pausa pedida por el portal no son fallos de conexión.
         anotarFallo(host, { tipo: 'sin_conexion', causa })
       }
       const d = degradarO()

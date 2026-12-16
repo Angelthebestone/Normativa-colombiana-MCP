@@ -5,7 +5,6 @@ const CAMPOS_TEXTO = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] 
 
 /**
  * Lo que impide registrar el catálogo: claves repetidas, campos vacíos, sin capacidades o claves no registradas.
- * El acceso no se valida en tiempo de ejecución: el tipo `Acceso` solo tiene `publico` y `descriptorPublico` lo fija.
  * `registradas` son las claves que el servidor sabe activar o apagar con FUENTES. O(n) con un Set.
  */
 export function erroresDeCatalogo(
