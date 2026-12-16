@@ -1,6 +1,7 @@
 /**
  * Formato compacto de lectura: párrafos de un salto, líneas duras unidas y notas `(Ver …)` agrupadas en una
- * línea `Ver:`. No cambia palabras ni signos del texto normativo; solo saltos y notas de referencia del editor.
+ * línea `Ver:`. Fuera de los saltos solo toca las notas `(Ver …)`, que trata como del editor: si un cuerpo normativo
+ * trajera un «(Ver …)» propio, también saldría del texto (no se ha visto en el Gestor; sin confirmar).
  * Las marcas que alteran el texto («Modificado», «Derogado», «Adicionado») no son notas `Ver` y no se tocan.
  *
  * @example
@@ -13,8 +14,9 @@ import { lineaVer, type Remision } from './compacta_ver.ts'
 export type Notas = 'resumen' | 'completas' | 'ninguna'
 export const NOTAS: ReadonlyArray<Notas> = ['resumen', 'completas', 'ninguna']
 
-// El Gestor escribe «(Ver …)» y a veces «(ver …)» (art. 29 de la Constitución, medido el 2026-12-15).
-const NOTA_VER = /\(Ver\s+([^()]+)\)/gi
+// El Gestor escribe «(Ver …)» y a veces «(ver …)» (art. 29 de la Constitución, medido el 2026-12-15). El espacio
+// de delante se va con la nota para no dejar dos seguidos en el renglón.
+const NOTA_VER = / ?\(Ver\s+([^()]+)\)/gi
 // Delante de esto un salto es estructura (numeral, literal, inciso, parágrafo), no una línea partida.
 const INICIO_DE_INCISO = /^(?:\d+(?:\.\d+)*\s*[.)°º-]|[a-zñ]\)|[a-zñ]\.\s|[IVXLCDM]+[.)]\s|PAR[AÁ]GRAFO|ART[IÍ]CULO|CAP[IÍ]TULO|T[IÍ]TULO|[-•–*]\s|\()/i
 const FIN_DE_FRASE = /[.:;!?]$/
