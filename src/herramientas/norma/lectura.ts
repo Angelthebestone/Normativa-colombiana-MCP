@@ -144,7 +144,7 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
   const sinLeer = cargada.lectura.ilegibles
   const aviso = sinLeer ? avisoPaginasSinTexto(sinLeer, (pagina) => `${urlPdf}#page=${pagina}`) : ''
-  const completo = await completarDelSenado(cargada, p.articulos)
+  const completo = p.seccion ? { cargada, nota: '' } : await completarDelSenado(cargada, p.articulos)
   const cuerpo = vista(completo.cargada, {
     articulos: p.articulos,
     buscar: p.buscar,

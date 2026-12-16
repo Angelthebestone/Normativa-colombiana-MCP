@@ -29,7 +29,7 @@ export async function completarDelSenado(
   const sustitutos = new Map<string, { texto: string; url: string; faltan: number[] }>()
   for (const b of incompletos) {
     const r = await articuloDelSenado(archivo, numeroDeRotulo(b.rotulo))
-    if (r.ok) sustitutos.set(b.rotulo, { texto: r.texto, url: r.url, faltan: numeralesQueFaltan(b.texto) })
+    if (r.ok && !numeralesQueFaltan(r.texto).length) sustitutos.set(b.rotulo, { texto: r.texto, url: r.url, faltan: numeralesQueFaltan(b.texto) })
   }
   if (!sustitutos.size) return { cargada: c, nota: '' }
 
