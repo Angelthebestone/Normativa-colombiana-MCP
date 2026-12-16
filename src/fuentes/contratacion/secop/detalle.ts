@@ -3,7 +3,7 @@
  */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import type { Contrato, DetalleContrato, DocumentoContrato } from '../tipos.ts'
+import type { Contrato, DetalleContrato, DocumentosExpediente } from '../tipos.ts'
 import { documentosDe, esDesafioWaf, fichaOriginalDe } from './detalle_html.ts'
 import { esProcesoOcdsValido, mapearRelease, urlReleaseDe } from './detalle_ocds.ts'
 
@@ -26,7 +26,7 @@ function cabecerasFicha(referer: string): Record<string, string> {
   }
 }
 
-async function leerOcds(proceso: string, contrato: Contrato): Promise<Omit<DetalleContrato, 'documentos' | 'avisos'>> {
+async function leerOcds(proceso: string, contrato: Contrato): Promise<Omit<DetalleContrato, 'documentos'>> {
   const r = await pedir(urlReleaseDe(proceso), PLAZO_OCDS_MS, ACEPTAR_JSON)
   if (r.status === 404) {
     throw new Error(
@@ -45,41 +45,34 @@ async function leerOcds(proceso: string, contrato: Contrato): Promise<Omit<Detal
   return mapearRelease(json, contrato)
 }
 
-type DocumentosYavisos = {
-  readonly documentos: ReadonlyArray<DocumentoContrato>
-  readonly avisos: ReadonlyArray<string>
-}
-
-// La ficha HTML es una mejora: si el WAF/HTTP impide leerla se informa en `avisos` con la URL, nunca una lista vacía silenciosa.
-async function leerDocumentos(fichaOriginal: string, expediente: string | undefined): Promise<DocumentosYavisos> {
+// La ficha HTML es una mejora: si el WAF/HTTP impide leerla se informa en `no_leidos` con la URL, nunca una lista vacía silenciosa.
+async function leerDocumentos(fichaOriginal: string, expediente: string | undefined): Promise<DocumentosExpediente> {
   const referer = expediente ?? REFERER_DEFECTO
   try {
     const r = await pedir(fichaOriginal, PLAZO_FICHA_MS, ACEPTAR_HTML, cabecerasFicha(referer))
     if (r.status !== 200) {
       return {
-        documentos: [],
-        avisos: [
+        clase: 'no_leidos',
+        motivo:
           `No se pudo leer la lista de documentos de la ficha original de SECOP II: la página respondió HTTP ${r.status}; ` +
-            `el portal pudo limitar o bloquear el acceso automatizado. Puedes revisar la ficha en ${fichaOriginal}.`,
-        ],
+          `el portal pudo limitar o bloquear el acceso automatizado. Puedes revisar la ficha en ${fichaOriginal}.`,
       }
     }
     if (esDesafioWaf(r.cuerpo)) {
       return {
-        documentos: [],
-        avisos: [
+        clase: 'no_leidos',
+        motivo:
           `La ficha original de SECOP II devolvió una página de desafío de seguridad (Azure WAF/ReCaptcha); no se pudo leer la ` +
-            `lista de documentos sin resolverlo. Abre la ficha en el navegador: ${fichaOriginal}.`,
-        ],
+          `lista de documentos sin resolverlo. Abre la ficha en el navegador: ${fichaOriginal}.`,
       }
     }
-    return { documentos: documentosDe(r.cuerpo), avisos: [] }
+    return { clase: 'leidos', lista: documentosDe(r.cuerpo) }
   } catch (e) {
     if (e instanceof CanarioError) throw e
     const motivo = e instanceof Error ? e.message : String(e)
     return {
-      documentos: [],
-      avisos: [`No se pudo leer la lista de documentos de la ficha original de SECOP II: ${motivo}. Puedes revisar la ficha en ${fichaOriginal}.`],
+      clase: 'no_leidos',
+      motivo: `No se pudo leer la lista de documentos de la ficha original de SECOP II: ${motivo}. Puedes revisar la ficha en ${fichaOriginal}.`,
     }
   }
 }
@@ -102,6 +95,6 @@ export async function detallar(contrato: Contrato): Promise<DetalleContrato> {
   }
 
   const ocds = await leerOcds(proceso, contrato)
-  const { documentos, avisos } = await leerDocumentos(fichaOriginal, ocds.expediente)
-  return { ...ocds, fichaOriginal, documentos, avisos }
+  const documentos = await leerDocumentos(fichaOriginal, ocds.expediente)
+  return { ...ocds, fichaOriginal, documentos }
 }

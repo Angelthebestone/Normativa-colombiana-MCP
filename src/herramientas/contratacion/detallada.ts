@@ -144,18 +144,34 @@ function entidadDe(en: DetalleContrato['entidad']): Campo[] {
   return definidos([['Entidad — caracterización', partes.length ? partes.join(' · ') : undefined]])
 }
 
-function esAvisoDeDocumentos(avisos: ReadonlyArray<string>): boolean {
-  return avisos.some((a) => /documento|anexo|adjunto|archivo|descarga/i.test(a))
+function documentosDe(doc: DetalleContrato['documentos']): Campo[] {
+  switch (doc.clase) {
+    case 'no_leidos':
+      // Si la lectura falló, el aviso va al pie: nunca se presenta un fallo como «no hay documentos».
+      return []
+    case 'leidos': {
+      if (doc.lista.length === 0) return [['Documentos y rutas de descarga', 'La ficha original no lista documentos descargables.']]
+      const lineas = doc.lista.map((item) => `${item.nombre} — ${item.ruta}`)
+      return [[`Documentos y rutas de descarga (${doc.lista.length})`, lineas.join('\n')]]
+    }
+    default: {
+      const imposible: never = doc
+      return imposible
+    }
+  }
 }
 
-function documentosDe(d: DetalleContrato): Campo[] {
-  if (d.documentos.length > 0) {
-    const lineas = d.documentos.map((doc) => `${doc.nombre} — ${doc.ruta}`)
-    return [[`Documentos y rutas de descarga (${d.documentos.length})`, lineas.join('\n')]]
+function avisosDe(doc: DetalleContrato['documentos']): string[] {
+  switch (doc.clase) {
+    case 'leidos':
+      return []
+    case 'no_leidos':
+      return [`Aviso de la capa ampliada: ${doc.motivo}`]
+    default: {
+      const imposible: never = doc
+      return imposible
+    }
   }
-  // Si la lectura falló, el aviso va al pie: nunca se presenta un fallo como «no hay documentos».
-  if (esAvisoDeDocumentos(d.avisos)) return []
-  return [['Documentos y rutas de descarga', 'La ficha original no lista documentos descargables.']]
 }
 
 function enlacesDe(d: DetalleContrato, enlaceBase: string): Campo[] {
@@ -185,14 +201,13 @@ export function fichaDetalladaDe(
     ...contratoDe(c, d.contrato),
     ...ejecucionDe(d.ejecucion),
     ...entidadDe(d.entidad),
-    ...documentosDe(d),
+    ...documentosDe(d.documentos),
     ...enlacesDe(d, enlaceBase),
   ]
-  const avisos = d.avisos.map((a) => `Aviso de la capa ampliada: ${a}`)
   return {
     fuente: { clave: descriptor.clave, nombre: descriptor.nombre },
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
     campos: [...publicados, ...ampliados],
-    pie: [...pieBase(ausentes, descriptor), ...avisos, ADVERTENCIA_AMPLIADA],
+    pie: [...pieBase(ausentes, descriptor), ...avisosDe(d.documentos), ADVERTENCIA_AMPLIADA],
   }
 }

@@ -217,7 +217,7 @@ function expedienteDe(tender: Reg | undefined, base: Contrato): string | undefin
  * Convierte el paquete `{ releases: [...] }` de la API OCDS en el detalle del contrato base.
  * Exige el contrato con `awardID === base.id`: sin él, el release no es del contrato pedido o cambió el campo.
  */
-export function mapearRelease(json: unknown, base: Contrato): Omit<DetalleContrato, 'documentos' | 'avisos'> {
+export function mapearRelease(json: unknown, base: Contrato): Omit<DetalleContrato, 'documentos'> {
   if (!esReg(json)) throw new CanarioError(`${FUENTE}: la respuesta no es un objeto JSON.`)
   const releases = arreglo(json, 'releases')
   const release = releases[0]

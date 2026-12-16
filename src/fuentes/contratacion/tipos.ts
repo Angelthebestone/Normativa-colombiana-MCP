@@ -52,6 +52,11 @@ export type DocumentoContrato = {
   readonly ruta: string
 }
 
+export type DocumentosExpediente =
+  | { readonly clase: 'leidos'; readonly lista: ReadonlyArray<DocumentoContrato> }
+  /** Motivo por el que no se pudo leer la lista de documentos de la ficha original; nunca se calla como vacío. */
+  | { readonly clase: 'no_leidos'; readonly motivo: string }
+
 export type TransaccionContrato = {
   readonly fecha?: string
   readonly valor?: Monto
@@ -129,7 +134,5 @@ export type DetalleContrato = {
   }
   readonly expediente?: string
   readonly fichaOriginal?: string
-  readonly documentos: ReadonlyArray<DocumentoContrato>
-  /** Motivos por los que algún bloque de SECOP II original no se pudo leer; nunca se callan. */
-  readonly avisos: ReadonlyArray<string>
+  readonly documentos: DocumentosExpediente
 }
