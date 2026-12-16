@@ -35,6 +35,8 @@ function citaOficial(c: Cargada): string {
 
 type DestinoRef = Extract<Destino, { clase: 'ref' }>
 
+const avisoDeFechas = (c: Cargada): string => publicacionIncoherente(c.identidad?.anio, c.lectura.ficha, c.lectura.texto)
+
 function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
   return [
     nombreCanonico(d.hallazgo?.titulo ?? c.lectura.titulo),
@@ -47,6 +49,7 @@ function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
     c.vigencia?.completa ?? '',
     ...c.lectura.ficha,
     avisoDeVacancia(c),
+    avisoDeFechas(c),
     ...d.avisos,
   ]
     .filter(Boolean)
@@ -65,8 +68,7 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
 /** Lo que no puede faltar aunque no se pida la cabecera: vacancia, vigencia publicada, estado y fallos. */
 function avisosCriticos(c: Cargada, d: DestinoRef): string {
   const vigencia = c.vigencia?.compacta
-  const fechas = publicacionIncoherente(c.identidad?.anio, c.lectura.ficha, c.lectura.texto)
-  return [avisoDeVacancia(c), fechas, c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
+  return [avisoDeVacancia(c), avisoDeFechas(c), c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
     .filter(Boolean)
     .join('\n')
 }
