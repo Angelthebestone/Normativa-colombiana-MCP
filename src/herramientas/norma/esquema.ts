@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto, numeroDeArticulo } from '../../nucleo/parse/normalizar.ts'
+import { estricto, numeroDeArticulo, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
@@ -48,7 +48,7 @@ const IDENTIFICACION = {
     .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
     .optional()
     .describe('Artículos en orden (["5", "6"]) o anexo (["Anexo 1"]). Solo lectura'),
-  buscar: z.string().optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
+  buscar: textoNoVacio('buscar').optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
   seccion: z
     .enum(['considerandos', 'historial', 'jurisprudencia'])
     .optional()
@@ -70,12 +70,10 @@ export const schema = estricto({
   anio: IDENTIFICACION.anio,
   institucion: IDENTIFICACION.institucion,
   ref: IDENTIFICACION.ref,
-  palabras: z
-    .string()
+  palabras: textoNoVacio('palabras')
     .optional()
     .describe('Texto en títulos/resúmenes (no articulado). Solo lista; no se combina con numero ni ref'),
-  tema: z
-    .string()
+  tema: textoNoVacio('tema')
     .optional()
     .describe('Tema oficial del Gestor (o sección de Eureka con institucion="anla"). Solo lista'),
   articulos: IDENTIFICACION.articulos,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
-import { estricto } from '../../nucleo/parse/normalizar.ts'
+import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS } from '../../nucleo/respuesta/lectura.ts'
@@ -65,8 +65,7 @@ const CAMPOS = {
     .enum(SECCIONES)
     .optional()
     .describe('Parte de la providencia (salvamentos/aclaraciones son votos particulares); "citada_por" solo Constitucional'),
-  buscar: z
-    .string()
+  buscar: textoNoVacio('buscar')
     .optional()
     .describe('Solo en lectura: bloques con todas estas palabras (ignora seccion)'),
 } as const
@@ -86,12 +85,10 @@ export const schema = estricto({
   radicado: CAMPOS.radicado,
   id: CAMPOS.id,
   expediente: CAMPOS.expediente,
-  palabras: z
-    .string()
+  palabras: textoNoVacio('palabras')
     .optional()
     .describe('Texto libre. Solo lista; no se combina con identificación ni tema'),
-  tema: z
-    .string()
+  tema: textoNoVacio('tema')
     .optional()
     .describe('Tesauro en SIC; palabras en las demás. Solo lista; no se combina con palabras'),
   tipo_proceso: z

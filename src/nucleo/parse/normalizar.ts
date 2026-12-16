@@ -55,3 +55,7 @@ export function estricto<S extends z.ZodRawShape>(shape: S): z.ZodObject<S, 'str
     })
     .strict()
 }
+
+/** Texto libre que no puede llegar en blanco: «   » salía al portal y volvía como un falso cambio de estructura. */
+export const textoNoVacio = (campo: string): z.ZodString =>
+  z.string().trim().min(1, `«${campo}» llegó en blanco: escribe al menos una palabra o quita el parámetro.`)
