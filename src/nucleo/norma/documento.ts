@@ -148,9 +148,8 @@ export function buscarBloques<B extends Bloque>(
   termino: string,
   opciones: { readonly exacto?: boolean } = {},
 ): B[] {
-  const patrones = opciones.exacto
-    ? [palabraCompleta(normalizar(termino).replace(/\s+/g, ' ').trim())]
-    : palabrasDeBusqueda(termino).map(palabraCompleta)
+  const frase = normalizar(termino).replace(/\s+/g, ' ').trim()
+  const patrones = opciones.exacto ? (frase ? [palabraCompleta(frase)] : []) : palabrasDeBusqueda(termino).map(palabraCompleta)
   if (!patrones.length) return []
   return bloques.filter((b) => {
     const t = normalizar(b.texto).replace(/\s+/g, ' ')
@@ -169,7 +168,7 @@ export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[i
 
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
   if (/^\s*anexo/i.test(numero)) return anexoPorRotulo(bloques, numero)
-  const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.\-A-Za-z]/g, ''))}`
+  const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.:\-A-Za-z]/g, ''))}`
   return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
 }
 
