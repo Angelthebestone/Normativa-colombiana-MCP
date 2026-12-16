@@ -77,13 +77,12 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
 }
 
 // Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos; la entidad se lista sin palabras y se filtra aquí.
-const henoDe = (i: Resultado): string => sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+type ConHeno = { readonly item: Resultado; readonly heno: string }
+const conHeno = (items: ReadonlyArray<Resultado>): ConHeno[] =>
+  items.map((item) => ({ item, heno: sinTildes(`${item.titulo} ${item.resumen}`).toLowerCase() }))
 
-function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<string>): Resultado[] {
-  return items.filter((i) => {
-    const heno = henoDe(i)
-    return terminos.every((t) => heno.includes(t))
-  })
+function porPalabras(items: ReadonlyArray<ConHeno>, terminos: ReadonlyArray<string>): Resultado[] {
+  return items.filter(({ heno }) => terminos.every((t) => heno.includes(t))).map(({ item }) => item)
 }
 
 /**
@@ -92,20 +91,16 @@ function porPalabras(items: ReadonlyArray<Resultado>, terminos: ReadonlyArray<st
  * título y resumen (estable: a igual cuenta manda el orden del portal) y se dice. O(n·m).
  */
 function porCoincidencias(
-  items: ReadonlyArray<Resultado>,
+  items: ReadonlyArray<ConHeno>,
   terminos: ReadonlyArray<string>,
-): { items: Resultado[]; nota?: string } {
+): { items: ConHeno[]; nota?: string } {
   if (terminos.length < 2) return { items: [...items] }
-  const cuenta = (i: Resultado): number => {
-    const heno = henoDe(i)
-    return terminos.filter((t) => heno.includes(t)).length
-  }
-  const contadas = items.map((i, pos) => ({ i, pos, n: cuenta(i) }))
+  const contadas = items.map((par, pos) => ({ par, pos, n: terminos.filter((t) => par.heno.includes(t)).length }))
   const ordenadas = [...contadas].sort((a, b) => b.n - a.n || a.pos - b.pos)
   const completas = contadas.filter((c) => c.n === terminos.length).length
-  if (completas === items.length) return { items: ordenadas.map((c) => c.i) }
+  if (completas === items.length) return { items: ordenadas.map((c) => c.par) }
   return {
-    items: ordenadas.map((c) => c.i),
+    items: ordenadas.map((c) => c.par),
     nota:
       `El portal amplió con OR: ${completas} de ${items.length} resultado(s) contienen las ${terminos.length} palabras ` +
       'en título o resumen; van primero los que cubren más.',
@@ -126,7 +121,7 @@ async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): P
     }
   }
   const terminos = f.palabras ? terminosSignificativos(f.palabras) : []
-  const filtrados = terminos.length ? porPalabras(items, terminos) : items
+  const filtrados = terminos.length ? porPalabras(conHeno(items), terminos) : items
   if (terminos.length) {
     notas.push(
       'El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se ' +
@@ -213,10 +208,10 @@ async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   }
 
   if (f.palabras && items.length) {
-    const orden = porCoincidencias(items, terminosSignificativos(f.palabras))
-    items = orden.items
+    const orden = porCoincidencias(conHeno(items), terminosSignificativos(f.palabras))
+    items = orden.items.map(({ item }) => item)
     if (orden.nota) notas.push(orden.nota)
-    const heno = items.map(henoDe).join(' ')
+    const heno = orden.items.map(({ heno }) => heno).join(' ')
     const ausentes = (p.get('palabras') ?? '')
       .split(' ')
       .filter((t) => t && !heno.includes(sinTildes(t).toLowerCase()))
