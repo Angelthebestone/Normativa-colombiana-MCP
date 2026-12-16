@@ -14,6 +14,10 @@ import { lineaVer, type Remision } from './compacta_ver.ts'
 export type Notas = 'resumen' | 'completas' | 'ninguna'
 export const NOTAS: ReadonlyArray<Notas> = ['resumen', 'completas', 'ninguna']
 
+// La lectura compacta empieza por el texto: la línea de modo solo va con cabecera o en listas y comparaciones,
+// que es donde una lista de candidatas podría leerse como la norma.
+export const llevaLineaDeModo = (clase: string, cabecera: boolean): boolean => clase !== 'lectura' || cabecera
+
 // El enum publicado en los esquemas es de texto; aquí se estrecha a la unión, con `resumen` por defecto.
 export const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
 

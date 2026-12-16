@@ -1,4 +1,5 @@
 import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
+import { llevaLineaDeModo } from '../../nucleo/respuesta/compacta.ts'
 import { escribirConsulta } from '../lote.ts'
 import { escribirComparacion } from './comparacion.ts'
 import { validada, type Parametros } from './combinacion.ts'
@@ -39,10 +40,8 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
   }
 }
 
-// La lectura compacta empieza por el texto: la línea de modo solo va con cabecera o en listas y comparaciones,
-// que es donde una lista de candidatas podría leerse como la norma.
 const conModo = (pedido: Pedido, r: Respuesta): boolean =>
-  r.clase !== 'lectura' || (pedido.clase === 'lectura' && pedido.cabecera)
+  llevaLineaDeModo(r.clase, pedido.clase === 'lectura' && pedido.cabecera)
 
 // El texto de una llamada simple con su línea de modo; en un lote cada elemento lleva la suya y las imágenes van detrás.
 async function contenidoDelPedido(pedido: Pedido): Promise<Contenido> {
