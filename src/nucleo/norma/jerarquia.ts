@@ -55,10 +55,15 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
   auto: 'jurisprudencia',
 }
 
-// El tipo puede llegar con el número («Sentencia C-337»): se busca la entrada completa y, si no, la primera palabra.
+// El tipo puede llegar con el número («Sentencia C-337», «Decreto Ley 2106»): manda el prefijo más largo que
+// sea un tipo conocido. O(p) en las palabras del tipo.
 function nivelDe(tipo: string): Nivel | undefined {
-  const clave = normalizar(tipo)
-  return TIPO_A_NIVEL[clave] ?? TIPO_A_NIVEL[clave.split(' ')[0] ?? '']
+  const palabras = normalizar(tipo).split(' ')
+  for (let k = palabras.length; k > 0; k -= 1) {
+    const nivel = TIPO_A_NIVEL[palabras.slice(0, k).join(' ')]
+    if (nivel) return nivel
+  }
+  return undefined
 }
 
 const CARACTER: Record<Nivel, string> = {
