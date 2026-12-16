@@ -78,8 +78,10 @@ const CIERRE =
   'No dice qué normas contiene cada diario ni trae texto ni PDF citable, y un vacío no prueba que la norma no exista ' +
   '(guia://buscar_diario_oficial).'
 
-const noConsultado = (texto: string): string =>
-  `Alcance: sin consultar ninguna fuente (la llamada no llegó a salir).\n\n${texto}`
+// Un argumento que no se puede cumplir es un error (isError), como en las otras herramientas, y no sale a la red.
+const noConsultado = (texto: string): ArgumentoInvalidoError => new ArgumentoInvalidoError(`${texto} No se consultó ningún portal.`)
+
+const DIARIO = /^\d{1,3}(?:\.?\d{3})*$/
 
 function tipoDelPortal(tipo: string): keyof typeof TIPOS {
   const buscado = sinTildes(tipo).trim().toUpperCase()
@@ -88,43 +90,48 @@ function tipoDelPortal(tipo: string): keyof typeof TIPOS {
   throw new ArgumentoInvalidoError(`El Diario Oficial no tiene el tipo "${tipo}". Tipos: ${Object.keys(TIPOS).map((k) => k.toLowerCase()).join(', ')}.`)
 }
 
+function fechaDe(campo: 'desde' | 'hasta', crudo: string | undefined): string | null {
+  if (!crudo) return null
+  const valor = fechaPortal(crudo)
+  if (valor) return valor
+  throw noConsultado(
+    `No entendí la fecha de "${campo}": «${crudo}». Escríbela como "2026-09-27" o "27/09/2026" (día/mes/año, la del calendario del portal).`,
+  )
+}
+
+function rangoDe(p: Params): { desde: string | null; hasta: string | null } {
+  const desde = fechaDe('desde', p.desde)
+  const hasta = fechaDe('hasta', p.hasta)
+  if (desde && hasta && anioMesDia(desde) > anioMesDia(hasta)) {
+    throw noConsultado(
+      `El rango está invertido: "desde" (${desde}) es posterior a "hasta" (${hasta}), y con eso el portal no devuelve nada. Cámbialos de orden.`,
+    )
+  }
+  return { desde, hasta }
+}
+
 export async function escribir(p: Params): Promise<string> {
   const tipo = p.tipo ? tipoDelPortal(p.tipo) : undefined
   // Medido: número sin tipo es ignorado por el portal (devuelve los mismos 100 diarios sin filtro).
   if (p.numero && !p.tipo) {
-    return noConsultado(
+    throw noConsultado(
       `Falta "tipo": el portal ignora "numero" si no va acompañado del tipo de norma, así que la consulta ` +
         `devolvería los últimos 100 diarios y no lo que pides. Repite con los dos, por ejemplo ` +
         `tipo="ley" y numero="${p.numero.trim()}".`,
     )
   }
   if (p.tipo && !p.numero) {
-    return noConsultado(
+    throw noConsultado(
       `"tipo" solo no filtra: el portal devuelve TODOS los diarios que contienen alguna norma de ese tipo ` +
         `(medido: LEY son 2.167 diarios). Añade "numero" para acotar a la norma que buscas, por ejemplo ` +
         `tipo="${p.tipo}" y numero="2466", o quita "tipo" y busca por fechas.`,
     )
   }
 
-  const desde = p.desde ? fechaPortal(p.desde) : null
-  const hasta = p.hasta ? fechaPortal(p.hasta) : null
-  for (const [campo, valor, crudo] of [
-    ['desde', desde, p.desde],
-    ['hasta', hasta, p.hasta],
-  ] as const) {
-    if (crudo && !valor) {
-      return noConsultado(
-        `No entendí la fecha de "${campo}": «${crudo}». Escríbela como "2026-09-27" o "27/09/2026" ` +
-          `(día/mes/año, la del calendario del portal).`,
-      )
-    }
+  if (p.diario?.trim() && !DIARIO.test(p.diario.trim())) {
+    throw noConsultado(`"diario" es el número de un Diario Oficial, como "53.640" o "41148": «${p.diario}» no lo es.`)
   }
-  if (desde && hasta && anioMesDia(desde) > anioMesDia(hasta)) {
-    return noConsultado(
-      `El rango está invertido: "desde" (${desde}) es posterior a "hasta" (${hasta}), y con eso el portal no ` +
-        `devuelve nada. Cámbialos de orden.`,
-    )
-  }
+  const { desde, hasta } = rangoDe(p)
 
   const r = await buscar(
     {
