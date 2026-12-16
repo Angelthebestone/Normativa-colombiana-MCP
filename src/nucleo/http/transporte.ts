@@ -102,8 +102,11 @@ export class ConexionNoAceptada extends Error {}
  * porque repetiría una petición lenta que ya llegó al portal, ni abre la pausa persistida de 300 s.
  */
 export class RespuestaNoCompletada extends Error {
-  constructor(mensaje: string) {
+  /** `corte`: el portal cerró a mitad del cuerpo; `plazo`: se agotó el tiempo esperando el resto. */
+  readonly causa: 'corte' | 'plazo'
+  constructor(mensaje: string, causa: 'corte' | 'plazo') {
     super(mensaje)
+    this.causa = causa
     this.name = 'RespuestaNoCompletada'
   }
 }
@@ -141,7 +144,7 @@ export async function crudo(
 // `TopeExcedido` se conserva: es una decisión de tamaño, no un corte de red.
 function paraFaseDeRespuesta(e: unknown): unknown {
   if (e instanceof RespuestaNoCompletada || e instanceof TopeExcedido) return e
-  return new RespuestaNoCompletada(e instanceof Error ? e.message : String(e))
+  return new RespuestaNoCompletada(e instanceof Error ? e.message : String(e), 'corte')
 }
 
 async function pedirUnaVez(
@@ -197,7 +200,7 @@ async function pedirUnaVez(
       req.destroy(
         req.socket?.connecting
           ? new ConexionNoAceptada(`no aceptó la conexión en ${timeout} ms`)
-          : new RespuestaNoCompletada(`tiempo de espera agotado tras ${timeout} ms`),
+          : new RespuestaNoCompletada(`tiempo de espera agotado tras ${timeout} ms`, 'plazo'),
       ),
     )
     req.on('error', (e) => reject(respuestaRecibida ? paraFaseDeRespuesta(e) : e))
