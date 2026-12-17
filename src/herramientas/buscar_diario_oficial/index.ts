@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto, limiteDeResultados } from '../../nucleo/parse/normalizar.ts'
+import { estricto, limiteDeResultados, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { BASE, MAXIMO, TIPOS, buscar, fechaPortal, type Resultado } from '../../fuentes/diario_oficial/index.ts'
 import { fechaBogota } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
@@ -18,11 +18,11 @@ export const DESCRIPCION =
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 export const schema = estricto({
-  tipo: z.string().optional().describe('Tipo de norma ("ley", "decreto"…); exige numero'),
-  numero: z.string().optional().describe('Número de norma sin año ("2466"); exige tipo'),
-  diario: z.string().optional().describe('Número del diario ("53.640")'),
-  desde: z.string().optional().describe('Fecha inicial ("2026-09-01" o "01/09/2026")'),
-  hasta: z.string().optional().describe('Fecha final ("2026-09-30" o "30/09/2026")'),
+  tipo: textoNoVacio('tipo').optional().describe('Tipo de norma ("ley", "decreto"…); exige numero'),
+  numero: textoNoVacio('numero').optional().describe('Número de norma sin año ("2466"); exige tipo'),
+  diario: textoNoVacio('diario').optional().describe('Número del diario ("53.640")'),
+  desde: textoNoVacio('desde').optional().describe('Fecha inicial ("2026-09-01" o "01/09/2026")'),
+  hasta: textoNoVacio('hasta').optional().describe('Fecha final ("2026-09-30" o "30/09/2026")'),
   limite: limiteDeResultados(MAXIMO, 20, `Resultados a mostrar (hasta ${MAXIMO}, defecto 20)`),
 })
 
