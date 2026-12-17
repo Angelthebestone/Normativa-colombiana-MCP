@@ -35,6 +35,12 @@ const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 const SUGERIDOS = 5
 
+// El Gestor anota en el encabezado «Reglamentado por el Decreto 306 de 1992» o «(Ley derogada a partir del…)» (medido el 2026-12-16).
+const MARCA_DE_ENCABEZADO =
+  /^\(?\s*(?:(?:Ley|Decreto|Resoluci[oó]n|Acuerdo|Circular)\s+)?(?:Reglamentad|Modificad|Derogad|Subrogad|Adicionad|Sustituid|Compilad|Suspendid|Declarad|Corregid|Aclarad)/i
+
+const marcasDe = (texto: string): string[] => texto.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l))
+
 const recortar = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max)}…` : s)
 
 function listaDeRotulos(bloques: ReadonlyArray<Bloque>): string {
@@ -225,5 +231,7 @@ export function vista(c: Cargada, v: Vista): string {
   const sobran = ignorados(v)
   const ignorado = sobran.length ? `\nSe ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.` : ''
   const epigrafeVisible = alInicio ? compactar(recortar(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto : ''
-  return [`${epigrafeVisible}${aviso}${ignorado}`.trim(), contenido(c, v)].filter(Boolean).join('\n')
+  const ocultos = [alInicio ? '' : epigrafe, v.seccion === 'considerandos' ? '' : considerandos].join('\n')
+  const marcas = marcasDe(ocultos).map((m) => `Del encabezado: ${m}`)
+  return [`${epigrafeVisible}${aviso}${ignorado}`.trim(), ...marcas, contenido(c, v)].filter(Boolean).join('\n')
 }
