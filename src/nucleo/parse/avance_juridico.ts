@@ -23,8 +23,11 @@ const MARCA = /^⟦NOTA (\d+)⟧$/gm
 // Una nota más larga se corta diciéndolo: el texto íntegro está en el enlace.
 const CARACTERES_POR_NOTA = 6000
 
-/** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. */
-export const traeCajas = (html: string): boolean => cargar(html)(ENCABEZADO).length > 0
+// Lo mismo que el selector ENCABEZADO sin cargar el DOM: en el DUR 1625 de la DIAN (6,5 MB) cheerio tardaba ~400 ms y esto <1 ms (medido el 2026-12-16).
+const ENCABEZADO_EN_CRUDO = /<a\b[^>]*\bclass\s*=\s*["']?[^"'>]*caja_vja_encabezado/i
+
+/** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. O(n) sin construir el DOM. */
+export const traeCajas = (html: string): boolean => ENCABEZADO_EN_CRUDO.test(html)
 
 // Las cajas de un documento por número de insRowN: el HTML de cada una, tal como lo inserta la página.
 function cajasDelFichero(js: string): ReadonlyMap<number, string> {
