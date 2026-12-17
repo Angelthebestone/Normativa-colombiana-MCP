@@ -127,18 +127,19 @@ export async function buscar(opts: {
   limite?: number | undefined
   tipos?: TipoProvidencia[] | undefined
   pagina?: number | undefined
-}): Promise<{ total: number; items: Providencia[]; nucleos?: string[]; enTodos?: number; pagina: number }> {
+}): Promise<{ total: number; items: Providencia[]; nucleos?: string[]; enTodos?: number; pagina: number; delTipo?: { revisadas: number; halladas: number } }> {
   const termino = limpiarTermino(opts.termino)
   if (!termino) throw new Error('Indica un término para buscar jurisprudencia.')
 
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const pagina = Math.max(Math.trunc(opts.pagina ?? 1), 1)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-    // La API no filtra por tipo: se pide de más y se recorta local; al paginar, el bloque es fijo o se pierden documentos.
-  const maxprov = pagina > 1 ? BLOQUE : quiere ? Math.min(limite * 10, 100) : limite
+  // La API no filtra por tipo: se pide el bloque entero y se recorta local; `delTipo` dice sobre cuántas se filtró.
+  const maxprov = pagina > 1 || quiere ? BLOQUE : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov, pagina)
   const todas = quiere ? r.items.filter((x) => quiere.has(prefijo(x))) : r.items
   const combinada = r.nucleos ? { nucleos: r.nucleos, enTodos: r.enTodos ?? 0 } : {}
-  return { total: r.total, items: todas.slice(0, limite), pagina, ...combinada }
+  const delTipo = quiere ? { delTipo: { revisadas: r.items.length, halladas: todas.length } } : {}
+  return { total: r.total, items: todas.slice(0, limite), pagina, ...combinada, ...delTipo }
 }

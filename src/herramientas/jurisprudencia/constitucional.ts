@@ -246,6 +246,10 @@ function avisoDeMenciones(p: ListaConstitucional, nucleo: string | undefined, fl
   )
 }
 
+// La relatoría no filtra por tipo: el total es de todos los tipos y el filtro se hizo sobre un bloque.
+const conteoDelTipo = (d: { revisadas: number; halladas: number } | undefined, tipos: ReadonlyArray<string>): string =>
+  d ? `de las ${d.revisadas} de este bloque, ${d.halladas} son ${tipos.join(', ')}${tipos.includes('A') ? '' : ' (sin autos)'}; ` : ''
+
 export async function escribirListaConstitucional(p: ListaConstitucional): Promise<Respuesta> {
   const { items, variantesUsadas, resultado } = await conAlternativas(
     (t) =>
@@ -272,8 +276,8 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
     clase: 'lista',
     texto:
       `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
-      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) coinciden` +
-      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; se muestran ${items.length}.\n\n` +
+      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) ${resultado?.delTipo ? 'de cualquier tipo ' : ''}coinciden` +
+      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; ${conteoDelTipo(resultado?.delTipo, p.tipos)}se muestran ${items.length}.\n\n` +
       `${items.map((x) => ficha(x, menciona(x))).join('\n')}${avisoDeMenciones(p, nucleo, flojas)}` +
       `${avisoDePagina(p, total)}\n\n` +
       'Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.',
