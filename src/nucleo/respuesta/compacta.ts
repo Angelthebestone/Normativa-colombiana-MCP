@@ -18,7 +18,8 @@ const FIN_DE_FRASE = /[.:;!?]$/
 
 /** Une los saltos simples de un párrafo salvo delante de un numeral o tras un punto, dos puntos o punto y coma. */
 function unirLineasDuras(parrafo: string): string {
-  const lineas = parrafo.split('\n').map((l) => l.trim()).filter(Boolean)
+  // «(Ver Ley 1341 de 2009, Art. 56 Inc. 2).» deja su punto solo en el renglón al sacar la nota (art. 2 C.P., 2026-12-16).
+  const lineas = parrafo.split('\n').map((l) => l.trim()).filter((l) => l && !/^[.,;]+$/.test(l))
   return lineas.reduce((acc, linea, i) => {
     if (i === 0) return linea
     const parte = FIN_DE_FRASE.test(acc) || INICIO_DE_INCISO.test(linea)
