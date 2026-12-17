@@ -6,7 +6,7 @@ import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
-import { cortarNota, resumirNota } from '../../nucleo/parse/avance_juridico.ts'
+import { notaDeCaja } from './notas_de_caja.ts'
 import type { Cargada } from './cargada.ts'
 import { notasDeHistorial } from './historial.ts'
 import type { Seccion } from './pedido.ts'
@@ -55,7 +55,7 @@ function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bl
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   return notas
     .filter((n) => mostrados.has(n.articulo.toLowerCase()))
-    .map((n) => `Nota de la fuente, ${n.articulo}: ${cortarNota(modo === 'completas' ? n.nota : resumirNota(n.nota))}`)
+    .map((n) => `Nota de la fuente, ${n.articulo}: ${notaDeCaja(n.nota, modo)}`)
 }
 
 // El portal a veces publica un artículo sin uno de sus numerales: se dice y se remite al PDF, no se inventa.

@@ -43,19 +43,6 @@ function cajasDelFichero(js: string): ReadonlyMap<number, string> {
 export const cortarNota = (s: string): string =>
   s.length > CARACTERES_POR_NOTA ? `${s.slice(0, CARACTERES_POR_NOTA)}… (nota cortada; sigue en el enlace)` : s
 
-// DIAN 1625/2016 art. 1.6.1.13.2.1 (2026-12-16): 4.478 de 6.097 caracteres de «Notas de Vigencia» eran el título citado de cada decreto que reforma.
-const TITULO_CITADO = /,\s*'[^']{40,}'/g
-const ANTERIOR = /^Legislaci[oó]n Anterior:/i
-const VERSION = /Texto (?:original|modificado|adicionado|sustituido|corregido)[^:;]{0,80}:/gi
-
-/** En resumen la marca queda («Artículo sustituido por el artículo 1 del Decreto 2229 de 2023, publicado…») y sale el título; los textos anteriores se cuentan. */
-export function resumirNota(nota: string): string {
-  if (!ANTERIOR.test(nota)) return nota.replace(TITULO_CITADO, '')
-  const versiones = nota.match(VERSION)?.length ?? 0
-  const cuantas = versiones ? `${versiones} texto(s) anterior(es)` : 'Textos anteriores'
-  return `Legislación Anterior: ${cuantas} del artículo, omitidos; pídelos con notas="completas" o léelos en el enlace.`
-}
-
 // Cada <p> de la caja es una anotación (una norma, un concepto): se separan para que no se lean como una sola.
 const textoDeCaja = (html: string): string =>
   textoDe(cargar(`<div id="caja">${html}</div>`), '#caja')
