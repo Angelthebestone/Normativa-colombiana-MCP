@@ -8,7 +8,17 @@ import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../li
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
-const RE_ACT_FISCAL = /^(ley|decreto|resoluci[oó]n|circular\s+externa|circular|carta\s+circular)\s+(?:n(?:o|°|º)?\.?\s*)?(\d+(?:[-_]\d+)?)\b/i
+// Fogafín numera aparte las de su Junta Directiva y su Director: «Resolución Junta Directiva: 001 de 2026» (medido el 2026-12-16).
+const RE_ACT_FISCAL =
+  /^(?<tipo>ley|decreto|resoluci[oó]n|circular\s+externa|circular|carta\s+circular)(?:\s+(?<organo>junta\s+directiva|directora?|externa))?\s*:?\s+(?:n(?:o|°|º)?\.?\s*)?(?<numero>\d+(?:[-_]\d+)?)\b/i
+
+const ORGANO: Readonly<Record<string, string>> = { 'junta directiva': ' de Junta Directiva', director: ' del Director', directora: ' de la Directora' }
+
+/** «Resolución» con su órgano si lo trae, para que dos «001 de 2026» no se lean como el mismo acto. */
+function tipoDeFila(m: RegExpExecArray, porDefecto: string): string {
+  const organo = sinTildes(m.groups?.['organo'] ?? '').toLowerCase().replace(/\s+/g, ' ')
+  return `${tipoFiscal(m.groups?.['tipo'] ?? '', porDefecto)}${ORGANO[organo] ?? ''}`
+}
 
 function tipoFiscal(crudo: string, porDefecto = 'Norma'): string {
   const s = sinTildes(crudo).toLowerCase()
@@ -45,8 +55,8 @@ function extraerFogafin(p: Pagina): ActoSectorial[] {
     const m = RE_ACT_FISCAL.exec(titulo)
     const anio = id?.anio ?? primerAnio(titulo)
     items.push({
-      tipo: m ? tipoFiscal(m[1]!) : (id?.tipo ?? 'Norma'),
-      numero: id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : ''),
+      tipo: m ? tipoDeFila(m, 'Norma') : (id?.tipo ?? 'Norma'),
+      numero: id?.numero ?? (m?.groups?.['numero'] ? normalizarNumero(m.groups['numero']) : ''),
       anio,
       fecha: anio,
       epigrafe,
@@ -117,8 +127,8 @@ function extraerDnp(p: Pagina): ActoSectorial[] {
     const m = RE_ACT_FISCAL.exec(epigrafe)
     const anio = id?.anio ?? primerAnio(epigrafe)
     items.push({
-      tipo: m ? tipoFiscal(m[1]!, p.tipo || 'Norma') : (id?.tipo ?? p.tipo ?? 'Norma'),
-      numero: id?.numero ?? (m?.[2] ? normalizarNumero(m[2]) : ''),
+      tipo: m ? tipoDeFila(m, p.tipo || 'Norma') : (id?.tipo ?? p.tipo ?? 'Norma'),
+      numero: id?.numero ?? (m?.groups?.['numero'] ? normalizarNumero(m.groups['numero']) : ''),
       anio,
       fecha: anio,
       epigrafe,
