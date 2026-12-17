@@ -103,10 +103,8 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
 
 export function segmentar(texto: string): Documento {
   const inicios = partes(texto)
-  if (!inicios.length) {
-    const { epigrafe } = partirCabeza(texto.slice(0, 2000))
-    return { epigrafe, considerandos: '', bloques: parrafos(texto) }
-  }
+  // Sin artículos, el encabezado ya es el «Párrafo 1»: como epígrafe salía dos veces (Circular 006/2026 de Función Pública, 2026-12-16).
+  if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafos(texto) }
   const bloques = inicios.map(({ pos, rotulo }, i) => ({
     rotulo,
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
