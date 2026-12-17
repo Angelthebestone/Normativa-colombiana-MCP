@@ -20,6 +20,9 @@ function conAviso(campo: string, v: z.ZodTypeAny): z.ZodTypeAny {
     if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.undefined) {
       return { message: `Falta "${campo}", que es obligatorio${sobre}.` }
     }
+    if (issue.code === z.ZodIssueCode.invalid_enum_value) {
+      return { message: `"${campo}" no admite «${String(issue.received)}»; usa uno de: ${issue.options.join(', ')}.` }
+    }
     if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.nan) {
       return { message: `"${campo}" va como número, en cifras${sobre}.` }
     }
@@ -53,7 +56,7 @@ export function estricto<S extends z.ZodRawShape>(shape: S): z.ZodObject<S, 'str
     .object(avisado, {
       errorMap: (issue, ctx) =>
         issue.code === z.ZodIssueCode.unrecognized_keys
-          ? { message: `${ctx.defaultError}. Los campos de esta herramienta son: ${claves}.` }
+          ? { message: `No conozco ${issue.keys.map((k) => `"${k}"`).join(', ')}. Los campos de esta herramienta son: ${claves}.` }
           : { message: ctx.defaultError },
     })
     .strict()
