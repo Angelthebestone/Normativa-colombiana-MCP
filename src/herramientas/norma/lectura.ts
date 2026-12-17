@@ -99,7 +99,7 @@ const hayPdfQuePaginar = (c: Cargada): boolean =>
   c.lectura.urlPdf !== undefined || /\.pdf($|[?#])/i.test(c.lectura.url)
 
 function ignoradosEnEscaneo(p: PedidoLectura): string {
-  const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : ''].filter(Boolean)
+  const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : '', p.paragrafos.clase === 'todos' ? '' : 'paragrafos'].filter(Boolean)
   return sobran.length
     ? `Se ignoró ${sobran.join(', ')}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
     : ''

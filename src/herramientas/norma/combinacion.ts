@@ -146,6 +146,9 @@ function paragrafosDe(r: Resueltos): PedidoParagrafos {
   if (r.paragrafos !== undefined && !r.articulos?.length) {
     throw new ArgumentoInvalidoError('«paragrafos» se usa con «articulos», por ejemplo articulos=["33"] y paragrafos="2".')
   }
+  if (r.paragrafos !== undefined && r.seccion !== undefined) {
+    throw new ArgumentoInvalidoError(`«paragrafos» parte el texto de un artículo y no se combina con seccion="${r.seccion}": quita uno de los dos.`)
+  }
   return pedidoDeParagrafos(r.paragrafos)
 }
 
