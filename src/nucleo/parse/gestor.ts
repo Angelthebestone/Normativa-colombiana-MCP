@@ -124,6 +124,22 @@ function marcarImagenes($: cheerio.CheerioAPI): void {
   })
 }
 
+// Constitución, 2026-12-16: el texto reformado de «Norma Anterior» trae su «ARTÍCULO 64.» y abría un bloque duplicado.
+function aplanarPestanas($: cheerio.CheerioAPI): void {
+  $('button[onclick*="mostrar_ocultar_jurisprudencia"]').each((_, boton) => {
+    const $boton = $(boton)
+    // El <div> no cabe dentro del <p> del botón: el parser lo saca y deja de ser su hermano.
+    const numero = /\((\d+)\)/.exec($boton.attr('onclick') ?? '')?.[1]
+    const $tarjeta = $(`#juris${numero ?? ''}`)
+    $tarjeta.children('.card-header').remove()
+    if (/norma anterior/i.test($boton.text())) {
+      const $primero = $tarjeta.find('p').first()
+      ;($primero.length ? $primero : $tarjeta).prepend('TEXTO ANTERIOR: ')
+    }
+    $boton.remove()
+  })
+}
+
 export function parseNorma(html: string, id: string): Norma {
   const $ = cargar(html)
   const titulo = $('h2.titulo-norma').text().trim()
@@ -150,6 +166,7 @@ export function parseNorma(html: string, id: string): Norma {
 
   const enlaces = marcarAnexos($)
   marcarImagenes($)
+  aplanarPestanas($)
   // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
   const marcado = textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9')
   return {
