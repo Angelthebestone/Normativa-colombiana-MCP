@@ -10,23 +10,20 @@ export type PedidoParagrafos =
 
 type Paragrafo = { readonly clave: string; readonly texto: string }
 
-// Formas medidas en el Gestor y la CREG el 2026-12-16: «PARÁGRAFO 1.», «PARÁGRAFO TRANSITORIO 3.», «Parágrafo.».
-const ENCABEZADO = /^[ \t]*PAR[AÁ]GRAFO\b([^.:\n]{0,30})[.:\-–]/gim
+// Formas medidas en el Gestor y la CREG el 2026-12-16: «PARÁGRAFO 1.», «PARÁGRAFO TRANSITORIO 3.», «PARÁGRAFO 1o. TRANSITORIO.», «Parágrafo.».
+const ETIQUETA = String.raw`(?:N[oº°]|\d+[ \t]*[oº°]?|TRANSITORIO|[ÚU]NICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO|D[EÉ]CIMO)`
+const ENCABEZADO = new RegExp(String.raw`^[ \t]*PAR[AÁ]GRAFO((?:\.?[ \t]+${ETIQUETA})*)[ \t]*[.:\-–]`, 'gim')
 
 const ORDINALES: Readonly<Record<string, string>> = {
   primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
 }
 
-/** «1o», «Transitorio 2», «PRIMERO», «» → «1», «transitorio 2», «1», «unico». */
+/** «1o.», «Transitorio 2», «1o. TRANSITORIO», «No. 1», «PRIMERO», «» → «1», «transitorio 2», «transitorio 1», «1», «1», «unico». */
 function claveDe(etiqueta: string): string {
-  const limpia = sinTildes(etiqueta)
-    .toLowerCase()
-    .replace(/par[aá]grafo/g, '')
-    .replace(/(\d+)\s*[oº°]\b|(\d+)\s*[º°]/g, (_m, a: string | undefined, b: string | undefined) => a ?? b ?? '')
-    .replace(/\b[a-z]+\b/g, (p) => ORDINALES[p] ?? p)
-    .replace(/\s+/g, ' ')
-    .trim()
-  return limpia || 'unico'
+  const palabras = sinTildes(etiqueta).toLowerCase().replace(/par[aá]grafo/g, ' ').split(/[^a-z0-9]+/).filter(Boolean)
+  const transitorio = palabras.includes('transitorio')
+  const numero = palabras.map((p) => ORDINALES[p] ?? p.replace(/^(\d+)o$/, '$1')).find((p) => /^\d+$/.test(p))
+  return [transitorio ? 'transitorio' : '', numero ?? ''].filter(Boolean).join(' ') || 'unico'
 }
 
 /** Cuerpo del artículo y sus parágrafos; una nota «(Parágrafo adicionado…)» va con el parágrafo que la precede. O(n). */
@@ -63,6 +60,7 @@ export function conParagrafos(texto: string, rotulo: string, pedido: PedidoParag
   if (!paragrafos.length) return { texto: '', aviso: `El ${rotulo} no tiene parágrafos.` }
   const elegidos = pedido.clase === 'solo' ? paragrafos : paragrafos.filter((p) => pedido.claves.some((c) => casa(p.clave, c)))
   const faltan = pedido.clase === 'algunos' ? pedido.claves.filter((c) => !paragrafos.some((p) => casa(p.clave, c))) : []
-  const avisoFaltan = faltan.length ? ` No tiene el parágrafo ${faltan.join(', ')}; sus parágrafos son: ${lista}.` : ''
-  return { texto: elegidos.map((p) => p.texto).join('\n'), aviso: `${rotulo}, solo parágrafos (sin el cuerpo del artículo).${avisoFaltan}` }
+  const avisoFaltan = faltan.length ? `No tiene el parágrafo ${faltan.join(', ')}; sus parágrafos son: ${lista}.` : ''
+  if (!elegidos.length) return { texto: '', aviso: `El ${rotulo}: ${avisoFaltan}` }
+  return { texto: elegidos.map((p) => p.texto).join('\n'), aviso: `${rotulo}, solo parágrafos (sin el cuerpo del artículo). ${avisoFaltan}`.trim() }
 }
