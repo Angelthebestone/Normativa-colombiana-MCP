@@ -8,15 +8,15 @@ Cobertura de Ministerio de Vivienda, Ciudad y Territorio: Consulta el repositori
 Limitaciones de Ministerio de Vivienda, Ciudad y Territorio: Cada consulta lee la página de resultados del portal (20 filas) y filtra el año en local sobre esa página; cuando la fila enlaza PDF en /sites/default/files/ extrae el texto del PDF (o entrega imágenes si es escaneo) y en otro caso lee la ficha HTML. No publica estado de vigencia.
 
 - Resolución 1049 de 2026 — Ministerio de Vivienda, Ciudad y Territorio
-  Resolución 1049 - 2026Fecha de Norma: 15/12/2026 - 16:15Fecha de publicación: : Mar, 15/12/2026 - 16:14FonviviendaPor la cual se asignan dos (2) subsidios familiares de vivienda en el marco del Programa de Mejoramiento de Vivienda urbana bajo el Esquema asociativo.1049-2026.pdf
+  Por la cual se asignan dos (2) subsidios familiares de vivienda en el marco del Programa de Mejoramiento de Vivienda urbana bajo el Esquema asociativo. [Fonvivienda]
   ref: sectorial:minvivienda:https://www.minvivienda.gov.co/sites/default/files/normativa/1049-2026.pdf
   https://www.minvivienda.gov.co/sites/default/files/normativa/1049-2026.pdf
 - Circular 0013 de 2026 — Ministerio de Vivienda, Ciudad y Territorio
-  Circular 0013 - 2026Fecha de Norma: 15/12/2026 - 12:26Fecha de publicación: : Mar, 15/12/2026 - 12:25FonviviendaModificación de la Circular No. 0006 de 27 de noviembre de 2026 de FONVIVIENDA, por la cual se convoca la habilitación de oferta de vivienda de interés social urbana nueva terminada en los departamentos de Chocó, Caldas, Quindío, Risaralda y Valle de Cauca (Adenda).circular-0013-2026.pdf
+  Modificación de la Circular No. 0006 de 27 de noviembre de 2026 de FONVIVIENDA, por la cual se convoca la habilitación de oferta de vivienda de interés social urbana nueva terminada en los departamentos de Chocó, Caldas, Quindío, Risaralda y Valle de Cauca (Adenda). [Fonvivienda]
   ref: sectorial:minvivienda:https://www.minvivienda.gov.co/sites/default/files/normativa/circular-0013-2026.pdf
   https://www.minvivienda.gov.co/sites/default/files/normativa/circular-0013-2026.pdf
 - Resolución 1046 de 2026 — Ministerio de Vivienda, Ciudad y Territorio
-  Resolución 1046 - 2026Fecha de Norma: 15/12/2026 - 12:04Fecha de publicación: : Mar, 15/12/2026 - 12:04FonviviendaPor la cual se corrige la resolución 0963 del 26 de noviembre de 2026 “Por la cual se modifica la resolución de asignación de subsidios familiares de vivienda N° 0694 del 16 de julio de 2026 “Por la cual se asignan cuatrocientos sesenta y nueve (469) subsidios familiares de vivienda en…
+  Por la cual se corrige la resolución 0963 del 26 de noviembre de 2026 “Por la cual se modifica la resolución de asignación de subsidios familiares de vivienda N° 0694 del 16 de julio de 2026 “Por la cual se asignan cuatrocientos sesenta y nueve (469) subsidios familiares de vivienda en el marco del Programa de mejoramiento de vivienda urbana bajo la modalidad de gestión asociada pública” en el Dep…
   ref: sectorial:minvivienda:https://www.minvivienda.gov.co/sites/default/files/normativa/1046-2026.pdf
   https://www.minvivienda.gov.co/sites/default/files/normativa/1046-2026.pdf
 

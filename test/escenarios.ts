@@ -250,4 +250,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'circular-sin-articulos', herramienta: 'norma', argumentos: { ref: 'gestor:280299', limite_caracteres: 600 } },
   { nombre: 'error-paragrafos-con-seccion', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['48'], seccion: 'historial', paragrafos: '1' } },
   { nombre: 'error-limite-en-letras', herramienta: 'contratacion', argumentos: { palabras: 'vias', limite: 'cinco' } },
+  { nombre: 'constitucional-auto-100-2010', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'A', numero: '100', anio: '2010', limite_caracteres: 600 } },
+  { nombre: 'decreto-1083-numero-con-puntos', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1.083', anio: '2015', articulos: ['2.2.5.5.53'] } },
+  { nombre: 'error-seccion-fuera-de-lista', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '025', anio: '2004', seccion: 'resuelve' } },
+  { nombre: 'anm-sin-resultados', herramienta: 'norma', argumentos: { institucion: 'anm', palabras: 'zzzzqqq' } },
+  { nombre: 'fogafin-resoluciones-2026', herramienta: 'norma', argumentos: { institucion: 'fogafin', tipo: 'resolución', anio: '2026', limite: 6 } },
 ]

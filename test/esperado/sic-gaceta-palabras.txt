@@ -7,6 +7,6 @@ SIC Gaceta de la Propiedad Industrial (SIPI): Sin año ni número se consultaron
 Cobertura de SIC Gaceta de la Propiedad Industrial (SIPI): Consulta las ediciones publicadas de la Gaceta de la Propiedad Industrial en SIPI (Signos Distintivos, Patentes/Trazados y Diseños Industriales) y lee sus cuadros Excel (.xlsx) mediante descarga oficial Save.ashx.
 Limitaciones de SIC Gaceta de la Propiedad Industrial (SIPI): Sin año ni número de gaceta en palabras consulta las ediciones de 2026; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.
 
-Esto no prueba que la norma no exista. Prueba con otro año, sin tipo o indicando institucion.
+Esto no prueba que la norma no exista. Prueba con otras palabras o menos.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

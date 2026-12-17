@@ -1,0 +1,2 @@
+isError
+MCP error -32602: Input validation error: Invalid arguments for tool jurisprudencia: "seccion" no admite «resuelve»; usa uno de: encabezado, antecedentes, consideraciones, decision, salvamentos, aclaraciones, notas, citada_por. at seccion

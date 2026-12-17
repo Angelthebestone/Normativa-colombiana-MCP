@@ -19,10 +19,10 @@ Hechos
 Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales — Sentencia del 2022-04-28, expediente 21-266213 — relatoría de la SIC — Visor: https://relatoria.sic.gov.co/visor-relatorias/QkS5IYIBRbWQiLjBLMIU/relatoria
 
 2. Corte Suprema, providencia sin identificar, sala Inexistente
-Error: Invalid enum value. Expected 'Tutelas' | 'Civil' | 'Laboral' | 'Penal', received 'Inexistente'
+Error: "sala" no admite «Inexistente»; usa uno de: Tutelas, Civil, Laboral, Penal.
 
 3. inventada, providencia sin identificar
-Error: Invalid enum value. Expected 'constitucional' | 'suprema' | 'consejo_estado' | 'sic', received 'inventada'
+Error: "corte" no admite «inventada»; usa uno de: constitucional, suprema, consejo_estado, sic.
 
 1 leída, 2 con error.
 

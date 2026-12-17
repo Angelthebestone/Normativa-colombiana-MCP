@@ -7,6 +7,6 @@ No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está de
 Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "anla": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Qué no cubre ANLA (Eureka): Eureka solo agrupa la normativa de licenciamiento ambiental; aquí se mira la primera página de leyes.
 
-Esto no prueba que la norma no exista. Prueba con otro año, sin tipo o indicando institucion.
+Esto no prueba que la norma no exista. Prueba con otras palabras o menos.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

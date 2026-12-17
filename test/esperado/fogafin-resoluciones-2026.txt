@@ -1,0 +1,33 @@
+Lista de normas.
+Fuente: Fondo de Garantías de Instituciones Financieras (Fogafín)
+Cobertura de Fondo de Garantías de Instituciones Financieras (Fogafín): Consulta las leyes, decretos, resoluciones y circulares publicados en la compilación oficial de normatividad de Fogafín (entidad adscrita al Ministerio de Hacienda y Crédito Público) en PDF con texto seleccionable.
+Limitaciones de Fondo de Garantías de Instituciones Financieras (Fogafín): El portal del Ministerio de Hacienda (www.minhacienda.gov.co) bloquea peticiones automatizadas con reto antibot Radware/ShieldSquare; este adaptador reemplaza con Fogafín (sector Hacienda) sobre su compilación pública (sin búsqueda propia en el servidor y omitiendo enlaces externos a EVA Función Pública). No afirma vigencia.
+
+- Resolución de Junta Directiva 1 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Junta Directiva: 001 de 2026 — Por medio de la cual la Junta Directiva del Fondo de Garantías de Instituciones Financieras regula el Seguro de Depósitos. — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-05/Resolucion%20JD%20001%20de%202026.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-05/Resolucion%20JD%20001%20de%202026.pdf
+- Resolución de Junta Directiva 2 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Junta Directiva: 002 de 2026 — Por medio de la cual la Junta Directiva del Fondo de Garantías de Instituciones Financieras regula el Seguro de Depósitos aplicable a las Sociedades Especializadas en Depósitos y Pagos Electrónicos -SEDPES. — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-05/Resolucion%20JD%20002%20de%202026.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-05/Resolucion%20JD%20002%20de%202026.pdf
+- Resolución del Director 1 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Director: 001 de 2026 — Por medio de la cual se designa Agente Especial de BLOOM CROWDFUNDING S.A. SOCIEDAD DE FINANCIACIÓN COLABORATIVA (Bloom Crowdfunding S.A.) — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-04/Resolucio%CC%81n%20001%20de%202026.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-04/Resolucio%CC%81n%20001%20de%202026.pdf
+- Resolución del Director 2 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Director: 002 de 2026 — Por medio de la cual se designa Revisor Fiscal de BLOOM CROWDFUNDING S.A. SOCIEDAD DE FINANCIACIÓN COLABORATIVA (Bloom Crowdfunding S.A.) — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-04/Resolucio%CC%81n%20002%20de%202026.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-04/Resolucio%CC%81n%20002%20de%202026.pdf
+- Resolución del Director 3 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Director: 003 de 2026 — Por medio de la cual se designa Agente Especial de BLOOM CROWDFUNDING S.A. SOCIEDAD DE FINANCIACIÓN COLABORATIVA (Bloom Crowdfunding S.A.) — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-08/Resoluci%C3%B3n%20003%20de%202026.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-08/Resoluci%C3%B3n%20003%20de%202026.pdf
+- Resolución del Director 4 de 2026 — Fondo de Garantías de Instituciones Financieras (Fogafín)
+  Resolución Director: 004 de 2026 — Por medio de la cual se designa Revisor Fiscal de BLOOM CROWDFUNDING S.A. SOCIEDAD DE FINANCIACIÓN COLABORATIVA (Bloom Crowdfunding S.A.) — [2026]
+  ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2026-08/Resoluci%C3%B3n%20004%20de%202026%20Fogaf%C3%ADn.pdf
+  https://www.fogafin.gov.co/sites/default/files/2026-08/Resoluci%C3%B3n%20004%20de%202026%20Fogaf%C3%ADn.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
