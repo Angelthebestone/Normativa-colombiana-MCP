@@ -57,7 +57,7 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
 
 // El tipo puede llegar con número («Decreto Ley 2106»): manda el prefijo más largo que sea un tipo conocido. O(p).
 function nivelDe(tipo: string): Nivel | undefined {
-  const palabras = normalizar(tipo).split(' ')
+  const palabras = normalizar(tipo).split(/\s+/)
   for (let k = palabras.length; k > 0; k -= 1) {
     const nivel = TIPO_A_NIVEL[palabras.slice(0, k).join(' ')]
     if (nivel) return nivel
