@@ -13,23 +13,24 @@ const lineaDe = ({ cambio: x, en }: Anotado): string =>
 const CIERRE = 'Son las notas del propio portal, citadas tal cual; no se deduce cuál rige hoy.'
 
 /** Las líneas que caben en `limite` y, si no caben todas, cuántas quedaron fuera y cómo pedirlas. O(n). */
-function acotadas(anotados: ReadonlyArray<Anotado>, limite: number): string {
+function acotadas(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
   const lineas: string[] = []
   let usados = 0
   for (const a of anotados) {
     const l = lineaDe(a)
-    if (lineas.length && usados + l.length > limite) break
+    if (lineas.length && usados + l.length > p.limite) break
     lineas.push(l)
     usados += l.length + 1
   }
   const quedan = anotados.length - lineas.length
   const aviso = quedan
-    ? `\n(Se muestran ${lineas.length} de ${anotados.length} para no pasar de limite_caracteres=${limite}; las ${quedan} restantes, con articulos=[…] o historial_desde=AAAA.)`
+    ? `\n(Se muestran ${lineas.length} de ${anotados.length} para no pasar de limite_caracteres=${p.limite}; las ${quedan} restantes, con ${p.pista}.)`
     : ''
   return `${lineas.join('\n')}${aviso}`
 }
 
-type Pedido = { readonly donde: string; readonly desde: number | undefined; readonly limite: number }
+// `pista` dice cómo pedir lo que no cupo: por artículo solo queda acotar por año.
+type Pedido = { readonly donde: string; readonly desde: number | undefined; readonly limite: number; readonly pista: string }
 
 // Las notas sin año se cuentan aparte: no se pueden situar antes ni después de un año dado.
 function cambiosDesde(anotados: ReadonlyArray<Anotado>, p: Pedido & { readonly desde: number }): string {
@@ -44,7 +45,7 @@ function cambiosDesde(anotados: ReadonlyArray<Anotado>, p: Pedido & { readonly d
   }
   return (
     `${conAnio.length} de ${anotados.length} cambio(s) anotados sobre ${p.donde} son de ${p.desde} o después, en el ` +
-    `orden del documento:\n${acotadas(conAnio, p.limite)}${aviso}\n\n${CIERRE}`
+    `orden del documento:\n${acotadas(conAnio, p)}${aviso}\n\n${CIERRE}`
   )
 }
 
@@ -53,7 +54,7 @@ function cambiosDe(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
     return `Las notas del Gestor no registran cambios sobre ${p.donde}. Eso NO equivale a que siga intacto: el portal no siempre anota las reformas.`
   }
   if (p.desde !== undefined) return cambiosDesde(anotados, { ...p, desde: p.desde })
-  return `${anotados.length} cambio(s) anotados sobre ${p.donde}, en el orden del documento:\n${acotadas(anotados, p.limite)}\n\n${CIERRE}`
+  return `${anotados.length} cambio(s) anotados sobre ${p.donde}, en el orden del documento:\n${acotadas(anotados, p)}\n\n${CIERRE}`
 }
 
 const anotadosDe = (texto: string, en?: string): Anotado[] => historial(texto).map((cambio) => (en ? { cambio, en } : { cambio }))
@@ -73,12 +74,12 @@ type PedidoHistorial = {
 
 export function notasDeHistorial(c: Cargada, v: PedidoHistorial): string {
   if (!v.ref.startsWith('gestor:')) return 'El historial de notas solo se lee de normas del Gestor Normativo (ref gestor:<id>).'
-  if (!v.articulos.length) return cambiosDe(deLaNorma(c), { donde: 'esta norma', desde: v.historialDesde, limite: v.limite })
+  if (!v.articulos.length) return cambiosDe(deLaNorma(c), { donde: 'esta norma', desde: v.historialDesde, limite: v.limite, pista: 'articulos=[…] o historial_desde=AAAA' })
   return v.articulos
     .map((numero) => {
       const bloque = articuloPorNumero(c.documento.bloques, numero)
       if (!bloque) return `No encontré el artículo ${numero}.`
-      return cambiosDe(anotadosDe(bloque.texto), { donde: `el ${bloque.rotulo}`, desde: v.historialDesde, limite: v.limite })
+      return cambiosDe(anotadosDe(bloque.texto), { donde: `el ${bloque.rotulo}`, desde: v.historialDesde, limite: v.limite, pista: 'historial_desde=AAAA o un limite_caracteres mayor' })
     })
     .join('\n\n')
 }
