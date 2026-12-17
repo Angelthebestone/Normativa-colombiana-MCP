@@ -26,21 +26,37 @@ function claveDe(etiqueta: string): string {
   return [transitorio ? 'transitorio' : '', numero ?? ''].filter(Boolean).join(' ') || 'unico'
 }
 
-// Una nota sobre el artículo entero cierra los parágrafos: tras ella van «TEXTO ANTERIOR» y sus parágrafos viejos (arts. 64 y 176 C.P., 2026-12-16).
-const COLA = /^[ \t]*\((?:Art[ií]culo[ \t]+)?(?:modificad|adicionad|derogad|subrogad|sustituid|reglamentad|declarad|corregid)/im
+// Tras el último parágrafo, una nota sobre el artículo entero abre la cola (notas y TEXTO ANTERIOR del art. 176 C.P., 2026-12-16).
+const COLA = /^[ \t]*(?:\((?:Art[ií]culo[ \t]+)?(?:modificad|adicionad|derogad|subrogad|sustituid|reglamentad|declarad|corregid)|TEXTO ANTERIOR:)/im
+// La versión anterior del artículo entero, como la deja la pestaña «Norma Anterior» del Gestor (art. 64 C.P.).
+const ARTICULO_ANTERIOR = /^[ \t]*TEXTO ANTERIOR:[ \t]*ART[IÍ]CULO/im
+const LINEA_ANTERIOR = /^[ \t]*TEXTO ANTERIOR:/gim
 
+type Inicio = { readonly pos: number; readonly clave: string }
 type Partes = { readonly cuerpo: string; readonly paragrafos: ReadonlyArray<Paragrafo>; readonly cola: string }
 
-/** Cuerpo, parágrafos y cola del artículo; una nota «(Parágrafo adicionado…)» va con el parágrafo que la precede. O(n). */
+/** Dónde empieza el texto viejo: el artículo anterior entero o el «TEXTO ANTERIOR» que precede a un parágrafo de clave repetida. */
+function inicioDelTextoViejo(texto: string, inicios: ReadonlyArray<Inicio>): number {
+  const articulo = ARTICULO_ANTERIOR.exec(texto)?.index ?? texto.length
+  const vistas = new Set<string>()
+  const repetido = inicios.find((p) => vistas.has(p.clave) || !vistas.add(p.clave))
+  if (!repetido) return articulo
+  const antes = [...texto.slice(0, repetido.pos).matchAll(LINEA_ANTERIOR)].at(-1)?.index ?? repetido.pos
+  return Math.min(articulo, antes)
+}
+
+/** Cuerpo, parágrafos vigentes y cola del artículo; una nota entre parágrafos va con el que la precede. O(n). */
 function partirParagrafos(texto: string): Partes {
   const inicios = [...texto.matchAll(ENCABEZADO)].map((m) => ({ pos: m.index, clave: claveDe(m[1] ?? '') }))
-  const primero = inicios[0]?.pos
-  if (primero === undefined) return { cuerpo: texto, paragrafos: [], cola: '' }
-  const enCola = COLA.exec(texto.slice(primero))
-  const fin = enCola ? primero + enCola.index : texto.length
-  const propios = inicios.filter((p) => p.pos < fin)
+  const viejo = inicioDelTextoViejo(texto, inicios)
+  const propios = inicios.filter((p) => p.pos < viejo)
+  const [primero, ultimo] = [propios[0], propios.at(-1)]
+  if (!primero || !ultimo) return { cuerpo: texto, paragrafos: [], cola: '' }
+  const trasEncabezado = texto.indexOf('\n', ultimo.pos) + 1 || viejo
+  const enCola = trasEncabezado < viejo ? COLA.exec(texto.slice(trasEncabezado, viejo)) : null
+  const fin = enCola ? trasEncabezado + enCola.index : viejo
   const paragrafos = propios.map((p, i) => ({ clave: p.clave, texto: texto.slice(p.pos, propios[i + 1]?.pos ?? fin).trim() }))
-  return { cuerpo: texto.slice(0, primero).trim(), paragrafos, cola: texto.slice(fin).trim() }
+  return { cuerpo: texto.slice(0, primero.pos).trim(), paragrafos, cola: texto.slice(fin).trim() }
 }
 
 // Sin el cuerpo, de la cola solo quedan las notas: el texto anterior del artículo entero no es un parágrafo.
