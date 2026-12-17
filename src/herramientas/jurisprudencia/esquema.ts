@@ -22,6 +22,10 @@ export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
+// Nombres con que se pide una parte en la práctica: «resuelve» es la decisión y «considerandos», las consideraciones.
+const SINONIMOS: Readonly<Record<string, string>> = { resuelve: 'decision', 'decisión': 'decision', resolutiva: 'decision', considerandos: 'consideraciones' }
+const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (SINONIMOS[v.trim().toLowerCase()] ?? v) : v)
+
 export const EJEMPLO_LOTE =
   '{providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, ' +
   '{corte:"sic", expediente:"21-266213"}]}'
@@ -62,8 +66,7 @@ const CAMPOS = {
     .optional()
     .describe('SIC: expediente ("21-266213"); lee si hay una o lista si hay varias'),
   seccion: z
-    .enum(SECCIONES)
-    .optional()
+    .preprocess(seccionCanonica, z.enum(SECCIONES).optional())
     .describe('Parte de la providencia (salvamentos/aclaraciones son votos particulares); "citada_por" solo Constitucional'),
   buscar: textoNoVacio('buscar')
     .optional()
@@ -105,11 +108,11 @@ export const schema = estricto({
   desde: z.coerce
     .string()
     .optional()
-    .describe('Lista: fecha AAAA-MM-DD (año AAAA en SIC). Lectura: índice de bloque inicial'),
+    .describe('Lista: fecha AAAA-MM-DD o año AAAA. Lectura: índice de bloque inicial'),
   hasta: z.coerce
     .string()
     .optional()
-    .describe('Solo lista: fecha final AAAA-MM-DD (año AAAA en SIC)'),
+    .describe('Solo lista: fecha final AAAA-MM-DD o año AAAA'),
   pagina: z.coerce
     .number()
     .int()

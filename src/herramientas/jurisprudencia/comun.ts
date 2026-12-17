@@ -120,11 +120,13 @@ export function anioDe(valor: string, campo: string): string {
   return anio
 }
 
-export function fechaDe(valor: string, campo: string): string {
+// Un año suelto es el rango del año entero: «desde=2018» es 2018-01-01 y «hasta=2021», 2021-12-31.
+function fechaDe(valor: string, campo: 'desde' | 'hasta'): string {
   const fecha = valor.trim()
+  if (/^\d{4}$/.test(fecha)) return `${fecha}-${campo === 'desde' ? '01-01' : '12-31'}`
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
     throw new ArgumentoInvalidoError(
-      `«${campo}» va como fecha completa AAAA-MM-DD (por ejemplo 2024-01-31): recibí «${valor}».`,
+      `«${campo}» va como fecha AAAA-MM-DD o año AAAA (por ejemplo 2024-01-31 o 2024): recibí «${valor}».`,
     )
   }
   return fecha
