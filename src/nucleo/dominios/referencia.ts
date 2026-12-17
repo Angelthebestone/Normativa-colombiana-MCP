@@ -1,16 +1,13 @@
-/**
- * La `ref` de un registro de dominio: clave de fuente, identificador nativo y una suma corta que delata
- * una ref copiada a medias o editada. No guarda estado: se decodifica sola, en cualquier proceso.
- */
+/** `ref` de dominio: clave de fuente, id nativo y una suma corta que delata una ref copiada a medias; se decodifica sin estado. */
 import { createHash } from 'node:crypto'
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 
-export type RefDominio = { readonly fuente: string; readonly id: string }
+type RefDominio = { readonly fuente: string; readonly id: string }
 
 /** Lo que una fuente acepta como identificador nativo; se comprueba sin red. */
-export type ValidarId = (id: string) => boolean
+type ValidarId = (id: string) => boolean
 
-export type ContextoRef = {
+type ContextoRef = {
   readonly dominio: string
   readonly fuentes: ReadonlyMap<string, ValidarId>
   readonly ejemplo: string

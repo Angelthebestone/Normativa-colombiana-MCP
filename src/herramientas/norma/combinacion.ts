@@ -1,3 +1,4 @@
+import { pedidoDeParagrafos, type PedidoParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import { TEMAS_ANLA, temaAnlaDe, type SeccionAnla } from '../../fuentes/normas/actos.ts'
 import { codigoDe, codigoPorNombre, type Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
@@ -5,8 +6,9 @@ import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
-import { CARACTERES, EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
-import { NOTAS, type Notas } from '../../nucleo/respuesta/compacta.ts'
+import { avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
+import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
 
 export type { Parametros } from './esquema.ts'
@@ -60,6 +62,7 @@ function pedidosDeLectura(r: Resueltos): string[] {
     r.notas ? 'notas' : '',
     r.cabecera === undefined ? '' : 'cabecera',
     r.exacto === undefined ? '' : 'exacto',
+    r.paragrafos === undefined ? '' : 'paragrafos',
   ].filter(Boolean)
 }
 
@@ -87,14 +90,7 @@ function avisoSinSeccionAnla(r: Resueltos, tema: string): string {
 }
 
 // tema solo lista; con una institución sectorial se degrada a palabras porque su normograma no tiene esa clasificación.
-function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
-  const tema = crudo.trim()
-  if (!tema) {
-    throw new ArgumentoInvalidoError(
-      '«tema» necesita un tema o subtema del Gestor, por ejemplo tema="teletrabajo"; sin él el portal ' +
-        'devolvería su clasificación entera.',
-    )
-  }
+function pedidoDeTema(r: Resueltos, tema: string): Pedido {
   if (r.palabras !== undefined) {
     throw new ArgumentoInvalidoError(
       '«tema» y «palabras» listan de dos formas distintas: «tema» usa la clasificación oficial del Gestor y ' +
@@ -138,8 +134,16 @@ function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
 }
 
-// El enum publicado es de texto; aquí se estrecha a la unión del dominio.
-const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
+// Los parágrafos son de un artículo: sin `articulos` no hay de cuál separarlos.
+function paragrafosDe(r: Resueltos): PedidoParagrafos {
+  if (r.paragrafos !== undefined && !r.articulos?.length) {
+    throw new ArgumentoInvalidoError('«paragrafos» se usa con «articulos», por ejemplo articulos=["33"] y paragrafos="2".')
+  }
+  if (r.paragrafos !== undefined && r.seccion !== undefined) {
+    throw new ArgumentoInvalidoError(`«paragrafos» parte el texto de un artículo y no se combina con seccion="${r.seccion}": quita uno de los dos.`)
+  }
+  return pedidoDeParagrafos(r.paragrafos)
+}
 
 function lectura(r: Resueltos, via: Via): Pedido {
   return {
@@ -151,11 +155,12 @@ function lectura(r: Resueltos, via: Via): Pedido {
     historialDesde: r.historial_desde,
     desde: r.desde ?? 0,
     limite: r.limite,
-    limiteCaracteres: r.limite_caracteres ?? CARACTERES,
+    limiteCaracteres: r.limite_caracteres ?? CARACTERES_POR_DEFECTO,
     notas: notasDe(r.notas),
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,
-    avisos: via.clase === 'ref' ? ignoradosConRef(r) : [],
+    paragrafos: paragrafosDe(r),
+    avisos: [...(via.clase === 'ref' ? ignoradosConRef(r) : []), ...avisoExactoSinBuscar(r.exacto, r.buscar)],
   }
 }
 
@@ -211,6 +216,7 @@ function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pe
       ...(r.notas === undefined ? {} : { notas: r.notas }),
       ...(r.cabecera === undefined ? {} : { cabecera: r.cabecera }),
       ...(r.exacto === undefined ? {} : { exacto: r.exacto }),
+      ...(r.paragrafos === undefined ? {} : { paragrafos: r.paragrafos }),
     }
     return elementoDe(etiquetaDe(norma), () => pedidoSimple(conTope))
   })
@@ -237,8 +243,18 @@ function pedidoDeComparacion(normas: ReadonlyArray<ElementoPublicado> | undefine
       `«comparar» confronta el artículo de EXACTAMENTE dos normas y llegaron ${normas?.length ?? 0} en «normas». Ejemplo: ${EJEMPLO_COMPARAR}.`,
     )
   }
+  const sobranAlComparar = SIN_EFECTO_AL_COMPARAR.filter((k) => r[k] !== undefined)
+  if (sobranAlComparar.length) {
+    throw new ArgumentoInvalidoError(
+      `«comparar» no admite «${sobranAlComparar.join('», «')}»: compara siempre el texto normativo entero de un artículo, sin notas ni cabecera. ` +
+        `Quítalos, o lee cada norma por separado con ellos. Ejemplo: ${EJEMPLO_COMPARAR}.`,
+    )
+  }
   return { a: ladoComparado(primera, r, 'primera'), b: ladoComparado(segunda, r, 'segunda') }
 }
+
+// La comparación quita notas y cabecera y no busca ni pagina: estos parámetros no cambiarían nada.
+const SIN_EFECTO_AL_COMPARAR = ['notas', 'cabecera', 'exacto', 'limite_caracteres', 'paragrafos'] as const
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })

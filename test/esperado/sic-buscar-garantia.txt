@@ -1,7 +1,7 @@
 Lista de providencias.
-Alcance: consulté Relatoría de la SIC (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Consejo de Estado, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+Alcance: consulté Relatoría de la SIC (3 providencia(s)).
 
-652 providencia(s) en total; se muestran 1–3 (página 1 de 218).
+653 providencia(s) en total; se muestran 1–3 (página 1 de 218).
 Filtros aplicados: proceso «Acción de protección al consumidor».
 
 - Sentencia del 2022-04-28, expediente 21-266213 — Acción de protección al consumidor
@@ -17,7 +17,7 @@ Filtros aplicados: proceso «Acción de protección al consumidor».
   Visor: https://relatoria.sic.gov.co/visor-relatorias/vknAJosBFFkyjzNPYrl5/relatoria
   ref: sic:vknAJosBFFkyjzNPYrl5
 
-Quedan 649: repite con pagina=2.
+Quedan 650: repite con pagina=2.
 
 Para leer una: jurisprudencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.
 

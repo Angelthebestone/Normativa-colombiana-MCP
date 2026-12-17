@@ -3,7 +3,7 @@ import { componentes, radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import { limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
+import { CAMPOS_DE_LECTURA, limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, puestos, sobrantes } from './comun.ts'
 import type { Crudo } from './esquema.ts'
 import type { ListaConsejo, Pedido, Respuesta } from './pedido.ts'
 
@@ -19,7 +19,7 @@ function lecturaDe(r: Crudo, id: string): Pedido {
   const avisos = puestos(r, ['radicado']).map(
     () => 'Se usó id y se ignoró radicado: el id ya identifica la providencia dentro del proceso.',
   )
-  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+  const sueltos = sobrantes(r, ['corte', 'id', 'radicado', ...CAMPOS_DE_LECTURA])
   if (sueltos.length) {
     noAplica(
       sueltos,
@@ -157,6 +157,18 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
   return porRadicado
 }
 
+type Titulacion = consejo.Providencia['titulaciones'][number]
+
+// SAMAI repite el mismo problema y respuesta en cada tema de la relatoría (medido el 2026-12-16): se escribe una vez.
+function lineasDeTitulaciones(ts: ReadonlyArray<Titulacion>): string[] {
+  return ts.flatMap((t, i) => {
+    const previo = ts[i - 1]
+    const nota = t.nota ? [`    Nota de relatoría: ${t.nota.slice(0, 300).trimEnd()}`] : []
+    if (previo && previo.problema === t.problema && previo.respuesta === t.respuesta) return nota
+    return [`  · Problema jurídico: ${t.problema.slice(0, 400).trimEnd()}`, ...(t.respuesta ? [`    Respuesta: ${t.respuesta}`] : []), ...nota]
+  })
+}
+
 function fichas(grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>): string {
   const bloques: string[] = []
   for (const suyos of grupos.values()) {
@@ -171,12 +183,7 @@ function fichas(grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>)
       `  Ficha del proceso: ${primero.url}`,
       ...suyos.flatMap((d) => [
         d.id ? `  id: ${d.id}` : '',
-        ...d.titulaciones.map(
-          (t) =>
-            `  · Problema jurídico: ${t.problema.slice(0, 400)}` +
-            (t.respuesta ? `\n    Respuesta: ${t.respuesta}` : '') +
-            (t.nota ? `\n    Nota de relatoría: ${t.nota.slice(0, 300)}` : ''),
-        ),
+        ...lineasDeTitulaciones(d.titulaciones),
       ]),
     ]
     bloques.push(lineas.filter(Boolean).join('\n'))

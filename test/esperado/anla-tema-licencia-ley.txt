@@ -12,7 +12,7 @@ El filtro deja fuera 15 entrada(s) que no declaran tipo y año en el título.
   Cita leída del título, sin comprobar: léela con norma: {tipo:"ley", numero:"1952", anio:"2019"}
   https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-1952-de-2019-codigo-general-disciplinario-cgd-y-temas-ambientales
 
-Hay más: repite con institucion="anla", tema="licencia ambiental" y desde=20.
+Hay más: repite con institucion="anla", tema="licencia ambiental", tipo="ley" y desde=20.
 
 Esto es la clasificación temática de la ANLA, no su normativa propia: para el texto y la vigencia de cada norma, pídela con norma.
 

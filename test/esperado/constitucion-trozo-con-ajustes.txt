@@ -1,0 +1,22 @@
+Lectura de una norma.
+Constitución Política de Colombia
+Fuente: Gestor Normativo de Función Pública
+URL: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4125
+ref: gestor:4125
+Cita oficial: Constitución Política de Colombia
+Nivel: constitución. La Constitución es la norma de normas: de rango supremo y carácter vinculante para todas las autoridades.
+Fecha de Expedición: 01 de enero de 1991
+Fecha de Entrada en Vigencia: 01 de enero de 1991
+Medio de Publicación: (vacío en el portal)
+PDF: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=4125
+Gestor Normativo de Función Pública publica el Artículo 40 sin su numeral 1; ese artículo se tomó de la Secretaría del Senado, que lo trae completo (http://www.secretariasenado.gov.co/senado/basedoc/constitucion_politica_1991_pr001.html#40). Sus notas de vigencia están en ese enlace.
+Gestor Normativo de Función Pública publica el Artículo 135 sin su numeral 7; ese artículo se tomó de la Secretaría del Senado, que lo trae completo (http://www.secretariasenado.gov.co/senado/basedoc/constitucion_politica_1991_pr004.html#135). Sus notas de vigencia están en ese enlace.
+CONSTITUCIÓN POLITICA DE LA REPUBLICA DE COLOMBIA 1991
+PREAMBULO
+EL PUEBLO DE COLOMBIA,
+Considerandos: 659 caracteres, no incluidos. Pídelos con seccion="considerandos".
+Artículo 1 a Artículo 1 (1 de 384 bloques)
+ARTÍCULO 1. Colombia es un Estado social de derecho, organizado en forma de República unitaria, descentralizada, con autonomía de sus entidades territoriales, democrática, participativa y pluralista, fundada en el respeto de la dignidad humana, en el trabajo y la solidaridad de las personas que la integran y en la prevalencia del interés general.
+Trozo siguiente: norma con ref="gestor:4125", notas="ninguna", cabecera=true, limite_caracteres=300, desde=1.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -13,6 +13,15 @@ export const fechaBogota = (instante: Date = new Date()): string => BOGOTA.forma
 
 export const anioBogota = (instante: Date = new Date()): number => Number(fechaBogota(instante).slice(0, 4))
 
+/** Si «AAAA-MM-DD» es un día del calendario; «2024-02-31» no lo es aunque `Date.parse` la desborde a marzo. @example esFechaIso('2024-02-29') // true */
+export function esFechaIso(valor: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor)
+  if (!m) return false
+  const [anio, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  const d = new Date(Date.UTC(anio, mes - 1, dia))
+  return d.getUTCFullYear() === anio && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia
+}
+
 /** Los meses como los escribe una norma: en minúscula y en el orden del calendario. */
 export const NOMBRES_DE_MES = [
   'enero',

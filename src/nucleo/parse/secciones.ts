@@ -1,11 +1,8 @@
 // Medido el 2026-09-24 (12 providencias): encabezados a renglón propio en mayúsculas; la Suprema usa RESUELVE: y ANTECEDENTES RELEVANTES.
 export const SECCIONES = {
-  // Medido el 2026-12-15: el PDF del Consejo de Estado (radicado 11001031500020250121501) une el título y la sección
-  // en un renglón, «SENTENCIA DE SEGUNDA INSTANCIA Antecedentes»: vale «Antecedentes» cerrando un renglón corto.
+  // El PDF del Consejo (radicado 11001031500020250121501) une título y sección en un renglón (medido el 2026-12-15).
   antecedentes: /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes[ \t]*\.?)(?=\n)/,
-  // Medido el 2026-12-15: la T-719/03 escribe «II.» y en el renglón siguiente «Consideraciones y Fundamentos». En
-  // minúsculas vale solo el renglón entero con numeral romano delante o con complemento: la C-337/11 cierra una
-  // frase con un renglón «consideraciones:» que no es encabezado.
+  // La T-719/03 parte «II.» y «Consideraciones…» en dos renglones; la C-337/11 cierra una frase con «consideraciones:» (medido el 2026-12-15).
   consideraciones:
     /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?CONSIDERACIONES[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)/,
   decision: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?(?:DECISI[ÓO]N|RESUELVE|FALLA)[ \t]*[.:]?[ \t]*(?=\n)/,
@@ -33,8 +30,7 @@ export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporació
 
 export type Tramo = { clave: ClaveTramo; etiqueta: string; desde: number; hasta: number }
 
-// Una sola clase de caracteres: «Y» y «E» ya caben en ella, así que el grupo repetido de antes daba un retroceso exponencial
-// (medido el 2026-12-06: «A Y » repetido 22 veces tardaba 324 ms y duplicaba a cada repetición).
+// Una sola clase: el grupo repetido de antes retrocedía exponencialmente («A Y » ×22 tardaba 324 ms, medido el 2026-12-06).
 const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
 

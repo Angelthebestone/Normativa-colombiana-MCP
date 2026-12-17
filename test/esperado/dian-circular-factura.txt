@@ -1,13 +1,19 @@
 Lista de normas.
 Fuente: Normograma de la DIAN
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "dian": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 
 - Circular 43 de 2008 DIAN
   (DEROGADA) - (Subdirección de Comercio Exterior) Códigos de Operaciones en las Zonas Francas
   ref: dian:circular_dian_0043_2008.htm
   https://normograma.dian.gov.co/dian/compilacion/docs/circular_dian_0043_2008.htm
+- Circular 118 de 2005 DIAN
+  Relaciones de los particulares con la Administración Pública - Racionalización de trámites y procedimientos administrativos
+  ref: dian:circular_dian_0118_2005.htm
+  https://normograma.dian.gov.co/dian/compilacion/docs/circular_dian_0118_2005.htm
+- Circular 34 de 2012 MCIT
+  (DEROGADA) - Decreto 1513 de 2012, Reglamento Técnico aplicable a barras corrugadas para refuerzo de concreto en construcción
+  ref: dian:circular_mincomercioit_0034_2012.htm
+  https://normograma.dian.gov.co/dian/compilacion/docs/circular_mincomercioit_0034_2012.htm
 
 Para leer una: norma con su ref.
 

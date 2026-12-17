@@ -114,14 +114,29 @@ function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): Reado
 /** Marca de una imagen del texto (tabla, fórmula o gráfico) que no tiene equivalente en texto plano. */
 export const IMAGEN_NO_REPRODUCIDA = '[Imagen no reproducida en texto'
 
-// Medido el 2026-12-15: el art. 240 del Estatuto Tributario trae sus tablas y fórmulas como <img> («ley-2277-2013-
-// tabla3.jpg»); sin marca el texto quedaba en «así:» seguido de la explicación de una tabla ausente.
+// El art. 240 del E.T. trae tablas como <img>; sin marca quedaba «así:» ante una tabla ausente (medido el 2026-12-15).
 function marcarImagenes($: cheerio.CheerioAPI): void {
   $('div.descripcion-contenido img, div.col-lg-9 img').each((_, img) => {
     const src = $(img).attr('src') ?? ''
     if (!src) return
     const url = new URL(src, `${BASE_GESTOR}/`).toString()
     $(img).replaceWith(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${url}]`)
+  })
+}
+
+// Constitución, 2026-12-16: el texto reformado de «Norma Anterior» trae su «ARTÍCULO 64.» y abría un bloque duplicado.
+function aplanarPestanas($: cheerio.CheerioAPI): void {
+  $('button[onclick*="mostrar_ocultar_jurisprudencia"]').each((_, boton) => {
+    const $boton = $(boton)
+    // El <div> no cabe dentro del <p> del botón: el parser lo saca y deja de ser su hermano.
+    const numero = /\((\d+)\)/.exec($boton.attr('onclick') ?? '')?.[1]
+    const $tarjeta = $(`#juris${numero ?? ''}`)
+    $tarjeta.children('.card-header').remove()
+    if (/norma anterior/i.test($boton.text())) {
+      const $primero = $tarjeta.find('p').first()
+      ;($primero.length ? $primero : $tarjeta).prepend('TEXTO ANTERIOR: ')
+    }
+    $boton.remove()
   })
 }
 
@@ -151,6 +166,7 @@ export function parseNorma(html: string, id: string): Norma {
 
   const enlaces = marcarAnexos($)
   marcarImagenes($)
+  aplanarPestanas($)
   // `.descripcion-contenido` excluye el .alert legal hermano; `col-lg-9` es respaldo.
   const marcado = textoDe($, 'div.descripcion-contenido') || textoDe($, 'div.col-lg-9')
   return {

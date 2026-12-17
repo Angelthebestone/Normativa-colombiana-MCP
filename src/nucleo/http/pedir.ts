@@ -10,11 +10,11 @@ import type { Copias } from '../cache/copias.ts'
 import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
 import { errorDegradado, type Disyuntor } from './disyuntor.ts'
-import { PortalEnPausaError, PortalRotoError } from './errores.ts'
+import { PortalRotoError } from './errores.ts'
 import type { Metricas } from './metricas.ts'
-import { pideCalma, type Reintento } from './reintento.ts'
+import { falloDe, pideCalma, type Reintento } from './reintento.ts'
 import type { OpcionesPedir, Respuesta } from './tipos.ts'
-import { crudo, TOPE_TEXTO, TopeExcedido, type Cruda } from './transporte.ts'
+import { crudo, TOPE_TEXTO, type Cruda } from './transporte.ts'
 
 type DepsPedir = { copias: Copias; disyuntor: Disyuntor; metricas: Metricas; reintento: Reintento }
 
@@ -69,10 +69,8 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
         () => crudo(url, timeout, accept, { ...extra, ...condicionales }, TOPE_TEXTO, cuerpo)
       )
     } catch (e) {
-      // Un tope o una pausa pedida por el portal no son fallos de conexión: no abren el disyuntor.
-      if (!(e instanceof TopeExcedido) && !(e instanceof PortalEnPausaError)) {
-        anotarFallo(host, { tipo: 'sin_conexion', causa: e instanceof Error ? e.message : String(e) })
-      }
+      const fallo = falloDe(e)
+      if (fallo) anotarFallo(host, fallo)
       const d = degradarO()
       if (d) return d
       throw e

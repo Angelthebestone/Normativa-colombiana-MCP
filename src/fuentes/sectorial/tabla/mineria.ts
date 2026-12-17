@@ -41,7 +41,9 @@ export const anm = deListado({
   },
   leer: (p) => {
     const $ = p.$
+    // Sin filas, Drupal omite la tabla pero deja el formulario de la vista (medido el 2026-12-16 con «zzzzqqq»).
     if (!$('table.views-view-table').length) {
+      if ($('form[id^="views-exposed-form-tabla-"]').length) return []
       throw new CanarioError(`«${new URL(p.url).pathname}» de la ANM ya no trae su tabla de actos`)
     }
     const items: ActoSectorial[] = []

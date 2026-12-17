@@ -1,11 +1,7 @@
 /** Descriptores del dominio `jurisprudencia`: una entrada por corte, sin mover sus adaptadores. */
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import { descriptorPublico, type DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 
-const providencias = (d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => ({
-  ...d,
-  dominio: 'jurisprudencia',
-  acceso: 'publico',
-})
+const providencias = (d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => descriptorPublico('jurisprudencia', d)
 
 export const DESCRIPTORES_JURISPRUDENCIA: ReadonlyArray<DescriptorFuente> = [
   providencias({

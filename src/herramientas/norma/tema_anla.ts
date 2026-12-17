@@ -51,6 +51,12 @@ function cabecera(p: PedidoAnla, entradas: ReadonlyArray<EntradaEureka>, filtrad
   return lineas
 }
 
+// La continuación repite el filtro: sin tipo ni anio, la página siguiente salía sin filtrar (2026-12-16).
+function siguientePagina(p: PedidoAnla, desde: number): string {
+  const filtro = [p.tipo === undefined ? '' : `, tipo="${p.tipo}"`, p.anio === undefined ? '' : `, anio="${p.anio}"`].join('')
+  return `repite con institucion="anla", tema="${p.tema}"${filtro} y desde=${desde}.`
+}
+
 export async function escribirTemaAnla(p: PedidoAnla): Promise<Respuesta> {
   const pagina = await paginaEureka(p.clave, p.desde)
   const entradas = pagina.entradas
@@ -59,8 +65,8 @@ export async function escribirTemaAnla(p: PedidoAnla): Promise<Respuesta> {
   if (!filtradas.length) {
     lineas.push(
       entradas.length
-        ? 'Ninguna entrada de esta página entra en el filtro; Eureka no filtra por tipo ni año, así que quita el ' +
-            'filtro o pide la página siguiente.'
+        ? 'Ninguna entrada de esta página entra en el filtro; Eureka no filtra por tipo ni año, así que quita el filtro' +
+            (pagina.siguiente === null ? '.' : ` o ${siguientePagina(p, pagina.siguiente)}`)
         : 'Eureka no devolvió entradas para ese salto de página. Es un vacío, no una prueba de que el tema no exista.',
     )
     return { clase: 'lista', texto: lineas.join('\n') }
@@ -68,7 +74,7 @@ export async function escribirTemaAnla(p: PedidoAnla): Promise<Respuesta> {
   const sigue =
     pagina.siguiente === null
       ? 'No hay más páginas en esta sección.'
-      : `Hay más: repite con institucion="anla", tema="${p.tema}" y desde=${pagina.siguiente}.`
+      : `Hay más: ${siguientePagina(p, pagina.siguiente)}`
   return {
     clase: 'lista',
     texto:

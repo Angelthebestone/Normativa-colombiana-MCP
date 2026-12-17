@@ -7,6 +7,7 @@ import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import { conAlternativas } from './alternativas.ts'
 import { pedidoCitadaPor } from './citada_por.ts'
 import {
+  CAMPOS_DE_LECTURA,
   anioDe,
   limiteDe,
   noAplica,
@@ -27,6 +28,8 @@ const BLOQUE = 100
 
 type Identificada = { readonly via: ViaLectura; readonly avisos: ReadonlyArray<string> }
 
+// La Corte Constitucional empezó a dictar sentencias en 1992 (relatoría: 1992/T-002-92.htm, la más antigua).
+const PRIMER_ANIO_CORTE = 1992
 const rotuloDeRuta = (ruta: string): string => ruta.split('/').at(-1)?.replace(/\.html?$/i, '') || ruta
 
 // La ruta gana; si vienen además tipo, número o año, se dice que se ignoraron. La identidad exige los tres.
@@ -57,6 +60,12 @@ function identidadDe(r: Crudo): Identificada | undefined {
     )
   }
   const anio = anioDe(r.anio, 'anio')
+  // La ruta lleva el año en dos cifras: sin este tope, 2099 leía una sentencia de 1999.
+  if (Number(anio) < PRIMER_ANIO_CORTE || Number(anio) > new Date().getFullYear()) {
+    throw new ArgumentoInvalidoError(
+      `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. No se consultó ningún portal.`,
+    )
+  }
   const numero = numeroDeSentencia(r.numero)
   const sentencia = `${tipo}-${numero}/${anio.slice(2)}`
   const ruta = rutaDeSentencia(sentencia)
@@ -145,7 +154,7 @@ export function pedidoConstitucional(r: Crudo): Pedido {
   }
   const via = identidadDe(r)
   if (via) {
-    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', ...CAMPOS_DE_LECTURA])
     if (sueltos.length) {
       noAplica(
         sueltos,
@@ -178,7 +187,7 @@ function avisoDePagina(p: ListaConstitucional, total: number): string {
 function ficha(p: corte.Providencia, menciona: boolean): string {
   const sintesis = p.sintesis ? `  Síntesis: ${caracteres(p.sintesis, 300)}\n` : ''
   return (
-    `- ${p.sentencia} (${p.tipo}, ${p.fecha})${menciona ? '' : '  ⚠ no menciona el término'}\n  ${p.tema || '(sin tema)'}\n` +
+    `- ${p.sentencia} (${p.tipo}, ${p.fecha})${menciona ? '' : ' ⚠ no menciona el término'}\n  ${p.tema || '(sin tema)'}\n` +
     sintesis +
     `  ruta: ${p.ruta}\n  ${p.url}`
   )
@@ -207,7 +216,21 @@ function avisoDeAlternativa(
 
 const avisoDeLista = (p: ListaConstitucional): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
 
-function sinResultadosConstitucional(p: ListaConstitucional, total: number): Respuesta {
+// Con tipo, «total» cuenta providencias de cualquier tipo: que el bloque no traiga del tipo no es que no existan (tesoro quimbaya, tipo C, 2026-12-16).
+function ningunaDelTipo(p: ListaConstitucional, total: number, d: { readonly revisadas: number }): Respuesta {
+  const bloques = Math.max(1, Math.ceil(total / BLOQUE))
+  const siguiente = p.pagina < bloques ? ` Pide pagina=${p.pagina + 1} (hay ${bloques} bloques) o quita el tipo.` : ' Quita el tipo para verlas.'
+  return {
+    clase: 'lista',
+    texto:
+      `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: '0 providencias del tipo' }])}\n\n` +
+      `${total} providencia(s) de cualquier tipo coinciden con "${p.palabras}"; de ${d.revisadas} revisada(s) en este bloque` +
+      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}, ninguna es ${p.tipos.join(', ')}.${siguiente}`,
+  }
+}
+
+function sinResultadosConstitucional(p: ListaConstitucional, total: number, delTipo?: { readonly revisadas: number }): Respuesta {
+  if (delTipo && total > 0) return ningunaDelTipo(p, total, delTipo)
   const paginaFuera =
     p.pagina > 1
       ? ` La relatoría tiene ${total} providencia(s): la página ${p.pagina} (bloques de 100) no trae ninguna; ` +
@@ -237,6 +260,10 @@ function avisoDeMenciones(p: ListaConstitucional, nucleo: string | undefined, fl
   )
 }
 
+// La relatoría no filtra por tipo: el total es de todos los tipos y el filtro se hizo sobre un bloque.
+const conteoDelTipo = (d: { revisadas: number; halladas: number } | undefined, tipos: ReadonlyArray<string>): string =>
+  d ? `de las ${d.revisadas} de este bloque, ${d.halladas} son ${tipos.join(', ')}${tipos.includes('A') ? '' : ' (sin autos)'}; ` : ''
+
 export async function escribirListaConstitucional(p: ListaConstitucional): Promise<Respuesta> {
   const { items, variantesUsadas, resultado } = await conAlternativas(
     (t) =>
@@ -255,7 +282,7 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
   )
   const total = resultado?.total ?? items.length
   const nucleo = resultado?.nucleos?.[0]
-  if (!items.length) return sinResultadosConstitucional(p, total)
+  if (!items.length) return sinResultadosConstitucional(p, total, resultado?.delTipo)
   const aguja = sinTildes(nucleo ?? p.palabras).toLowerCase()
   const menciona = (x: corte.Providencia) => sinTildes(`${x.tema} ${x.sintesis} ${x.sentencia}`).toLowerCase().includes(aguja)
   const flojas = items.filter((x) => !menciona(x)).map((x) => x.sentencia)
@@ -263,8 +290,8 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
     clase: 'lista',
     texto:
       `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
-      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) coinciden` +
-      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; se muestran ${items.length}.\n\n` +
+      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) ${resultado?.delTipo ? 'de cualquier tipo ' : ''}coinciden` +
+      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; ${conteoDelTipo(resultado?.delTipo, p.tipos)}se muestran ${items.length}.\n\n` +
       `${items.map((x) => ficha(x, menciona(x))).join('\n')}${avisoDeMenciones(p, nucleo, flojas)}` +
       `${avisoDePagina(p, total)}\n\n` +
       'Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.',

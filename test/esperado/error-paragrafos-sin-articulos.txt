@@ -1,0 +1,2 @@
+isError
+«paragrafos» se usa con «articulos», por ejemplo articulos=["33"] y paragrafos="2".

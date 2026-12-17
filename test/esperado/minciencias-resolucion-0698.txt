@@ -1,9 +1,7 @@
 Lista de normas.
 Fuente: Ministerio de Ciencia, Tecnología e Innovación
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "minciencias": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
-Ministerio de Ciencia, Tecnología e Innovación: 53 duplicado(s) fusionado(s) (el índice repite el mismo documento).
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Ministerio de Ciencia, Tecnología e Innovación: 53 duplicado(s) fusionado(s) (el índice repite el mismo documento). Coinciden 574; se muestran 3. Sube limite para ver más.
 
 - Resolución 0698 de 2021 — Ministerio de Ciencia, Tecnología e Innovación
   " Por la cual se modifica parcialmente la Resolución 0242 del 19 de febrero de 2020 "

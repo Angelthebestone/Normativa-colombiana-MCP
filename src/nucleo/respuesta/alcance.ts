@@ -50,10 +50,7 @@ export const NOMBRE_FUENTE: Record<string, string> = {
 
 type Uso = { clave: string; detalle?: string }
 
-/**
- * La línea de alcance de una respuesta de jurisprudencia: solo la corte consultada. La lista de las fuentes NO
- * consultadas (37 en 2.1) se repetía en cada respuesta; vive en `guia://jurisprudencia` y en `catalogo://fuentes`.
- */
+/** Solo la corte consultada: las demás están en `guia://jurisprudencia` y `catalogo://fuentes`, para no repetirlas. */
 export function alcance(consultadas: (string | Uso)[]): string {
   const usadas = consultadas.map((c) => (typeof c === 'string' ? { clave: c } : c))
   const si = usadas
@@ -73,9 +70,9 @@ const DEFINICION_FUENTES: DefinicionLista = {
   ejemplos: { positivo: 'corte,suin', negado: '-creg,-anh' },
 }
 
-const CACHE_FUENTES = new Map<string, Set<string>>()
+const CACHE_FUENTES = new Map<string, ReadonlySet<string>>()
 
-export function leerFuentes(valor = process.env['FUENTES'] ?? ''): Set<string> {
+export function leerFuentes(valor = process.env['FUENTES'] ?? ''): ReadonlySet<string> {
   const cacheado = CACHE_FUENTES.get(valor)
   if (cacheado) return cacheado
   const lista = leerLista(valor, DEFINICION_FUENTES)

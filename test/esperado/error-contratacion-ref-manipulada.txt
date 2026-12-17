@@ -1,0 +1,2 @@
+isError
+La ref «secop:CO1.PCCNTR.4433834:b4a76b» no es válida en contratacion: el control no corresponde. Usa una ref tal como la devuelve un listado de contratacion, sin editarla; formato fuente:identificador:control, ej. secop:CO1.PCCNTR.4433833:<control>. No se consultó ningún portal.

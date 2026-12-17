@@ -1,53 +1,12 @@
-Lectura de una norma.
-Acto del Instituto Colombiano de Bienestar Familiar (ICBF)
-Fuente: Instituto Colombiano de Bienestar Familiar (ICBF)
-URL: https://www.icbf.gov.co/normograma/concepto-8-de-2024
-ref: sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-8-de-2024
-Archivo: https://www.icbf.gov.co/sites/default/files/normas/CONCEPTO%208%20DE%202024.docx
-
-CONCEPTO No. 8 DE 2024
-
-(22 de julio)
-
-INSTITUTO COLOMBIANO DE BIENESTAR FAMILIAR
-
-Para: Magally Macías Acevedo
-Directora de Protección (E)
-
-Asunto: Respuesta - Concepto jurídico frente al permiso de salida del país para niños, niñas y adolescentes beneficiarios del Permiso por Protección Temporal – PPT
-
-De manera atenta esta Oficina procede a emitir el concepto solicitado por su área, correspondiente a la aplicabilidad del procedimiento de permiso de salida del país, contenido en el artículo 110 de la Ley 1098 de 2006 para los casos de
-niños, niñas y adolescentes venezolanos que posean el permiso por protección
-temporal (PPT) y alguno de los padres no puede otorgar dicho permiso.
-
-Se debe indicar que los conceptos jurídicos proferidos por esta Oficina Asesora se realizan en términos generales y abstractos, y no sobre casos particulares ni
-aspectos específicos de un proceso que sea de competencia de los Defensores de Familia o de los Jueces de la República, según el caso.
-
-Previo análisis del ordenamiento jurídico vigente y con fundamento en los artículos 23 y 44 de la Constitución Política; 26 y 76 a 86 del Código Civil; 13 del C.P.A.C.A, sustituido por el artículo 1 de la Ley 1755 de 2015; el artículo 1 y el 110 de la Ley 1098 de 2006, modificado por la Ley 1878 de 2018; la Ley 2332 de 2023; el numeral 4 del artículo 6 del Decreto 987 de 2012, el Decreto 216 de
-2021; la Resolución de Migración Colombia No. 971 de 2021; y las sentencias de la Corte Constitucional C-109 de 19…
-
 Párrafo 1 a Párrafo 7 (7 de 87 bloques)
-
 CONCEPTO No. 8 DE 2024
-
 (22 de julio)
-
 INSTITUTO COLOMBIANO DE BIENESTAR FAMILIAR
-
-Para: Magally Macías Acevedo
-Directora de Protección (E)
-
+Para: Magally Macías Acevedo Directora de Protección (E)
 Asunto: Respuesta - Concepto jurídico frente al permiso de salida del país para niños, niñas y adolescentes beneficiarios del Permiso por Protección Temporal – PPT
-
-De manera atenta esta Oficina procede a emitir el concepto solicitado por su área, correspondiente a la aplicabilidad del procedimiento de permiso de salida del país, contenido en el artículo 110 de la Ley 1098 de 2006 para los casos de
-niños, niñas y adolescentes venezolanos que posean el permiso por protección
-temporal (PPT) y alguno de los padres no puede otorgar dicho permiso.
-
-Se debe indicar que los conceptos jurídicos proferidos por esta Oficina Asesora se realizan en términos generales y abstractos, y no sobre casos particulares ni
-aspectos específicos de un proceso que sea de competencia de los Defensores de Familia o de los Jueces de la República, según el caso.
-
-Este texto menciona: Ley 1098 de 2006 (léelas con norma o jurisprudencia).
-
-Trozo siguiente: norma con ref="sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-8-de-2024", desde=7.
+De manera atenta esta Oficina procede a emitir el concepto solicitado por su área, correspondiente a la aplicabilidad del procedimiento de permiso de salida del país, contenido en el artículo 110 de la Ley 1098 de 2006 para los casos de niños, niñas y adolescentes venezolanos que posean el permiso por protección temporal (PPT) y alguno de los padres no puede otorgar dicho permiso.
+Se debe indicar que los conceptos jurídicos proferidos por esta Oficina Asesora se realizan en términos generales y abstractos, y no sobre casos particulares ni aspectos específicos de un proceso que sea de competencia de los Defensores de Familia o de los Jueces de la República, según el caso.
+Trozo siguiente: norma con ref="sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-8-de-2024", limite_caracteres=900, desde=7.
+Acto del Instituto Colombiano de Bienestar Familiar (ICBF) — Instituto Colombiano de Bienestar Familiar (ICBF) — https://www.icbf.gov.co/normograma/concepto-8-de-2024 — ref: sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-8-de-2024
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

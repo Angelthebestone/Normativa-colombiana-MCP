@@ -1,6 +1,15 @@
-import type { Disyuntor } from './disyuntor.ts'
+import type { Disyuntor, Fallo } from './disyuntor.ts'
+import { PortalEnPausaError } from './errores.ts'
 import { BLOQUEO_MAXIMO_MS, ESPERA_MAXIMA_MS, pausa, type Pausa, type Ritmo } from './ritmo.ts'
-import { ConexionNoAceptada, type Cruda } from './transporte.ts'
+import { ConexionNoAceptada, RespuestaNoCompletada, TopeExcedido, type Cruda } from './transporte.ts'
+
+/** Qué anota el disyuntor por una petición que lanzó: el tope y la pausa pedida por el portal no son fallos. */
+export function falloDe(e: unknown): Fallo | undefined {
+  const causa = e instanceof Error ? e.message : String(e)
+  if (e instanceof RespuestaNoCompletada) return { tipo: 'respuesta_mala', causa }
+  if (e instanceof TopeExcedido || e instanceof PortalEnPausaError) return undefined
+  return { tipo: 'sin_conexion', causa }
+}
 
 const SEGUNDOS_EN_MS = 1_000
 // Sin cabecera (o con una que no se entiende) se espera esto antes de reintentar una vez.
@@ -40,8 +49,14 @@ const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
   'ENOTFOUND',
 ])
 
-const esFalloDeConexion = (e: unknown): boolean =>
-  e instanceof ConexionNoAceptada || (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code)))
+const esFalloDeConexion = (e: unknown): boolean => {
+  // La respuesta ya empezó: repetir duplicaría una búsqueda lenta (SECOP, 60 s); solo se reintentan fallos anteriores.
+  if (e instanceof RespuestaNoCompletada) return false
+  return (
+    e instanceof ConexionNoAceptada ||
+    (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code)))
+  )
+}
 
 export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: Disyuntor }) {
   const { enCola, bloquear } = ritmo
@@ -55,8 +70,7 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
         try {
           r = await hacer()
         } catch (e) {
-          // Un fallo de conexión aislado se reintenta una vez, en su turno del ritmo; si persiste, quien llama
-          // abre la pausa del host. Medido el 2026-12-15: SUIN falló una conexión y quedó 300 s sin consultarse.
+          // Un fallo de conexión aislado se reintenta una vez: SUIN falló una y quedó 300 s sin consultarse (medido el 2026-12-15).
           if (intento > 0 || !esFalloDeConexion(e)) throw e
           await esperarTurno()
           continue

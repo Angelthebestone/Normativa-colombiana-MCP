@@ -1,0 +1,20 @@
+Lote de 2 normas.
+
+1. Constitución, art. 1
+Error: «articulos» necesita una norma identificada: tipo+numero+anio o ref, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861".
+
+2. Ley 909 de 2004, art. 1
+Vigencia: no consta (SUIN no disponible).
+ARTÍCULO 1. Objeto de la ley. La presente ley tiene por objeto la regulación del sistema de empleo público y el establecimiento de los principios básicos que deben regular el ejercicio de la gerencia pública.
+Quienes prestan servicios personales remunerados, con vinculación legal y reglamentaria, en los organismos y entidades de la administración pública, conforman la función pública. En desarrollo de sus funciones y en el cumplimiento de sus diferentes cometidos, la función pública asegurará la atención y satisfacción de los intereses generales de la comunidad.
+De acuerdo con lo previsto en la Constitución Política y la ley, hacen parte de la función pública los siguientes empleos públicos:
+a) Empleos públicos de carrera;
+b) Empleos públicos de libre nombramiento y remoción;
+c) Empleos de período fijo;
+d) Empleos temporales.
+Ver: Decreto 1083 de 2015 (arts. 2.2.2.1.1 y 2.2.1.1.1).
+Ley 909 de 2004 — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861 — ref: gestor:14861
+
+1 leída, 1 con error.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -90,12 +90,19 @@ async function transporteDe(url: string): Promise<{
   return { request, agent: agentePlano }
 }
 
-/**
- * La conexión TCP no llegó a abrirse dentro del plazo de la petición: es el fallo que se reintenta una vez antes
- * de pausar el host. Medido el 2026-12-15: SUIN tardó 4 s en aceptar la conexión de la ficha (plazo de 8 s) y un
- * corte propio a 3 s lo daba por caído; ahora la conexión tiene todo el plazo de la petición.
- */
+/** Conexión TCP no abierta en el plazo; se reintenta una vez. SUIN tarda en aceptar: 4 s con plazo de 8 s (medido el 2026-12-15). */
 export class ConexionNoAceptada extends Error {}
+
+/** No se reintenta (repetiría una petición lenta que ya llegó al portal) ni abre la pausa persistida de 300 s. */
+export class RespuestaNoCompletada extends Error {
+  /** `corte`: el portal cerró a mitad del cuerpo; `plazo`: se agotó el tiempo esperando el resto. */
+  readonly causa: 'corte' | 'plazo'
+  constructor(mensaje: string, causa: 'corte' | 'plazo') {
+    super(mensaje)
+    this.causa = causa
+    this.name = 'RespuestaNoCompletada'
+  }
+}
 
 const TOPE_INTERMEDIO = 16 * 1024
 const PLAZO_INTERMEDIO_MS = 10_000
@@ -127,6 +134,12 @@ export async function crudo(
   }
 }
 
+// `TopeExcedido` se conserva: es una decisión de tamaño, no un corte de red.
+function paraFaseDeRespuesta(e: unknown): unknown {
+  if (e instanceof RespuestaNoCompletada || e instanceof TopeExcedido) return e
+  return new RespuestaNoCompletada(e instanceof Error ? e.message : String(e), 'corte')
+}
+
 async function pedirUnaVez(
   url: string,
   timeout: number,
@@ -138,6 +151,7 @@ async function pedirUnaVez(
   // El Senado solo habla HTTP plano (su puerto 443 no abre, comprobado el 2026-09-28).
   const { request, agent } = await transporteDe(url)
   return new Promise((resolve, reject) => {
+    let respuestaRecibida = false
     const req = request(
       url,
       {
@@ -158,6 +172,7 @@ async function pedirUnaVez(
         },
       },
       (res) => {
+        respuestaRecibida = true
         cuerpoDe(res, tope).then(
           (datos) =>
             resolve({
@@ -170,7 +185,7 @@ async function pedirUnaVez(
                 Object.entries(res.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v ?? '')]),
               ),
             }),
-          reject,
+          (e) => reject(paraFaseDeRespuesta(e)),
         )
       },
     )
@@ -178,10 +193,10 @@ async function pedirUnaVez(
       req.destroy(
         req.socket?.connecting
           ? new ConexionNoAceptada(`no aceptó la conexión en ${timeout} ms`)
-          : new Error(`tiempo de espera agotado tras ${timeout} ms`),
+          : new RespuestaNoCompletada(`tiempo de espera agotado tras ${timeout} ms`, 'plazo'),
       ),
     )
-    req.on('error', reject)
+    req.on('error', (e) => reject(respuestaRecibida ? paraFaseDeRespuesta(e) : e))
     if (cuerpo !== undefined) req.write(cuerpo)
     req.end()
   })

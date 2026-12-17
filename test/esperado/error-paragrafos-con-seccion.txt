@@ -1,0 +1,2 @@
+isError
+«paragrafos» parte el texto de un artículo y no se combina con seccion="historial": quita uno de los dos.

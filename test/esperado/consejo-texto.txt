@@ -1,7 +1,7 @@
 Lista de providencias.
-Alcance: consulté Consejo de Estado (4 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Corte Suprema, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+Alcance: consulté Consejo de Estado (4 providencia(s)).
 
-Página 1 de 870 (con la frase exacta) en el Consejo de Estado; se muestran 4 providencia(s).
+Página 1 de 878 (con la frase exacta) en el Consejo de Estado; se muestran 4 providencia(s).
 Se exigieron TODOS los términos (nulidad, electoral) sobre el problema jurídico, la respuesta y la nota de relatoría: esto es un filtro local de pertinencia.
 
 - 11001032800020220013200 (LEY 1437 ELECTORALES)
@@ -47,11 +47,11 @@ Se exigieron TODOS los términos (nulidad, electoral) sobre el problema jurídic
   · Problema jurídico: ¿Se debe rechazar la demanda del acto de inscripción contenido en el formulario E-6-CT “Pacto Histórico Bogotá – Cámara territorial” de fecha 8 de febrero de 2026, en lo que respecta a ciertas candidaturas, al considerar que incurrieron en la prohibición de doble militancia política?
     Respuesta: Si
     Nota de relatoría: Sobre los actos pasibles del medio de control de nulidad electoral, consultar: Consejo de Estado, Sala de lo Contencioso Administrativo, Sección Quinta auto de octubre 16 de 2014, expediente 81001-23-33-000-2012-00039-02, M.P. Lucy Jeannette Bermúdez Bermúdez. Con respecto a que en asuntos electoral
-  · Problema jurídico: ¿Se debe rechazar la demanda del acto de inscripción contenido en el formulario E-6-CT “Pacto Histórico Bogotá – Cámara territorial” de fecha 8 de febrero de 2026, en lo que respecta a ciertas candidaturas, al considerar que incurrieron en la prohibición de doble militancia política?
-    Respuesta: Si
-    Nota de relatoría: Con respecto a que el acto de inscripción del candidato es preparatorio o de trámite, que hace parte de la etapa preelectoral y permite la continuación del procedimiento eleccionario, consultar: Consejo de Estado, Sala de lo Contencioso Administrativo, Sección Quinta, auto de 23 de octubre de 2015, 
+    Nota de relatoría: Con respecto a que el acto de inscripción del candidato es preparatorio o de trámite, que hace parte de la etapa preelectoral y permite la continuación del procedimiento eleccionario, consultar: Consejo de Estado, Sala de lo Contencioso Administrativo, Sección Quinta, auto de 23 de octubre de 2015,
 
 Hay más: repite con pagina=2.
+
+Una providencia puede repetirse entre páginas: SAMAI pagina por problema jurídico y no por caso. No cuentes dos veces un mismo radicado.
 
 Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.
 

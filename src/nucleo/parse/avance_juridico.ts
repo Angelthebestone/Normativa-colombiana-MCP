@@ -23,8 +23,11 @@ const MARCA = /^⟦NOTA (\d+)⟧$/gm
 // Una nota más larga se corta diciéndolo: el texto íntegro está en el enlace.
 const CARACTERES_POR_NOTA = 6000
 
-/** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. */
-export const traeCajas = (html: string): boolean => cargar(html)(ENCABEZADO).length > 0
+// Lo mismo que el selector ENCABEZADO sin cargar el DOM: en el DUR 1625 de la DIAN (6,5 MB) cheerio tardaba ~400 ms y esto <1 ms (medido el 2026-12-16).
+const ENCABEZADO_EN_CRUDO = /<a\b[^>]*\bclass\s*=\s*["']?[^"'>]*caja_vja_encabezado/i
+
+/** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. O(n) sin construir el DOM. */
+export const traeCajas = (html: string): boolean => ENCABEZADO_EN_CRUDO.test(html)
 
 // Las cajas de un documento por número de insRowN: el HTML de cada una, tal como lo inserta la página.
 function cajasDelFichero(js: string): ReadonlyMap<number, string> {
@@ -39,7 +42,8 @@ function cajasDelFichero(js: string): ReadonlyMap<number, string> {
   return cajas
 }
 
-const cortar = (s: string): string =>
+/** Una nota más larga que el tope se corta diciéndolo; se corta al mostrarla, después de resumirla. */
+export const cortarNota = (s: string): string =>
   s.length > CARACTERES_POR_NOTA ? `${s.slice(0, CARACTERES_POR_NOTA)}… (nota cortada; sigue en el enlace)` : s
 
 // Cada <p> de la caja es una anotación (una norma, un concepto): se separan para que no se lean como una sola.
@@ -96,8 +100,8 @@ export function leerAvanceJuridico(html: string, js: string | null): DocumentoAv
     const contenido = textos.get(n) ?? ''
     if (!contenido) continue
     const articulo = dueno.get(n)
-    if (articulo === undefined) ficha.push(`${etiqueta} (copiado tal cual del normograma): ${cortar(contenido)}`)
-    else notas.push({ articulo, nota: `${etiqueta}: ${cortar(contenido)}` })
+    if (articulo === undefined) ficha.push(`${etiqueta} (copiado tal cual del normograma): ${cortarNota(contenido)}`)
+    else notas.push({ articulo, nota: `${etiqueta}: ${contenido}` })
   }
   const texto = marcado.replace(/^⟦NOTA \d+⟧\n?/gm, '').replace(/\n{3,}/g, '\n\n').trim()
   return { texto, ficha, notas }

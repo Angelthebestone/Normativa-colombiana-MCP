@@ -48,11 +48,8 @@ const AVISO =
   'Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice ' +
   'cuál de las dos normas prima ni cuál rige.'
 
-// Formas de nota del editor medidas el 2026-12-15 en el Gestor: el art. 14 de las Leyes 1437 y 1755 solo difería en
-// ellas («Nota: Declarado EXEQUIBLE…», «C-951 de 2014» partido en su propia línea, «Jurisprudencia Vigencia») y
-// salían 10 diferencias. Ninguna es texto normativo.
+// Notas de editor del Gestor: el art. 14 de las Leyes 1437 y 1755 solo difería en ellas y salían 10 diferencias (medido el 2026-12-15).
 const NOTA_DE_EDITOR = [
-  /^\(.*\)$/,
   /^nota\b/i,
   /^(?:jurisprudencia\s+)?vigencia$|^notas?\s+(?:de\s+vigencia|del\s+editor)$|^concordancias$|^legislaci[oó]n\s+anterior$/i,
   /^(?:art[ií]culo|inciso|numeral|par[aá]grafo|literal|aparte)s?\b.{0,40}\b(?:declarad|modificad|adicionad|derogad|subrogad|sustituid)[oa]s?\b/i,

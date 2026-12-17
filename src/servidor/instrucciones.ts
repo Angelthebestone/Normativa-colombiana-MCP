@@ -19,7 +19,7 @@ const REGLAS = `Reglas:
 - Un escaneo o documento sin texto remite al enlace; nunca inventes números ni sentencias.
 - Esto no es asesoría jurídica.`
 
-export type EstadoInstalacion = {
+type EstadoInstalacion = {
   readonly activas: ReadonlyArray<string>
   /** Una línea por herramienta omitida, con el control que la apagó. */
   readonly omitidas: ReadonlyArray<string>

@@ -8,8 +8,10 @@ import {
   PROCESO_PROPIEDAD_INDUSTRIAL,
   type TipoProceso,
 } from '../../fuentes/jurisprudencia/sic/index.ts'
+import { esFechaIso } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
+import { notasDe } from '../../nucleo/respuesta/compacta.ts'
+import { avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import type { Crudo } from './esquema.ts'
 import type { Corte, ParamsLectura, SeccionLectura } from './pedido.ts'
 
@@ -119,11 +121,13 @@ export function anioDe(valor: string, campo: string): string {
   return anio
 }
 
-export function fechaDe(valor: string, campo: string): string {
+// Un año suelto es el rango del año entero: «desde=2018» es 2018-01-01 y «hasta=2021», 2021-12-31.
+function fechaDe(valor: string, campo: 'desde' | 'hasta'): string {
   const fecha = valor.trim()
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+  if (/^\d{4}$/.test(fecha)) return `${fecha}-${campo === 'desde' ? '01-01' : '12-31'}`
+  if (!esFechaIso(fecha)) {
     throw new ArgumentoInvalidoError(
-      `«${campo}» va como fecha completa AAAA-MM-DD (por ejemplo 2024-01-31): recibí «${valor}».`,
+      `«${campo}» va como fecha AAAA-MM-DD que exista o año AAAA (por ejemplo 2024-01-31 o 2024): recibí «${valor}».`,
     )
   }
   return fecha
@@ -224,6 +228,8 @@ export const avisoSeccionConBuscar = (
     ? [`Se ignoró seccion="${seccion}": buscar recorre la providencia entera y cada bloque va rotulado con su parte.`]
     : []
 
+export const CAMPOS_DE_LECTURA: ReadonlyArray<keyof Crudo> = ['seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto']
+
 export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLectura {
   if (r.hasta !== undefined) {
     throw new ArgumentoInvalidoError(
@@ -247,13 +253,13 @@ export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLe
         'anio de la sentencia.',
     )
   }
-  const extra = avisoSeccionConBuscar(r.seccion, r.buscar)
+  const extra = [...avisoSeccionConBuscar(r.seccion, r.buscar), ...avisoExactoSinBuscar(r.exacto, r.buscar)]
   return {
     ...(r.seccion === undefined ? {} : { seccion: r.seccion }),
     ...(r.buscar === undefined ? {} : { buscar: r.buscar }),
     desde: bloqueDe(r.desde),
-    limiteCaracteres: r.limite_caracteres ?? 8000,
-    notas: NOTAS.find((n) => n === r.notas) ?? 'resumen',
+    limiteCaracteres: r.limite_caracteres ?? CARACTERES_POR_DEFECTO,
+    notas: notasDe(r.notas),
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,
     avisos: [...avisos, ...extra],

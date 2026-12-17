@@ -1,7 +1,7 @@
 Lista de providencias.
-Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+Alcance: consulté Corte Constitucional (5 providencia(s)).
 
-109 providencia(s) coinciden; se muestran 5.
+110 providencia(s) de cualquier tipo coinciden; de las 100 de este bloque, 89 son C, T, SU (sin autos); se muestran 5.
 
 - T-099/24 (Tutela, 2024-04-05)
   CONTEXTO LEGAL Y JURISPRUDENCIAL SOBRE EL TELE TRABAJO-SUJETO DE ESPECIAL PROTECCIÓN CONSTITUCIONAL POR RAZONES DE SALUD PRETENDE REALIZAR SUS LABORES BAJO LA MODALIDAD DE TRABAJO EN CASA.
@@ -9,7 +9,7 @@ Alcance: consulté Corte Constitucional (5 providencia(s)). NO consulté Gestor 
   ruta: 2024/T-099-24.htm
   https://www.corteconstitucional.gov.co/relatoria/2024/T-099-24.htm
 - T-363/26 (Tutela, 2026-11-09)
-  Sin información
+  Corresponsabilidad parental y prohibición de discriminación por razón de sexo en el acceso al teletrabajo para el cuidado de hijos menores de doce años en Colpensiones. Juicio estricto de igualdad sobre acciones afirmativas de conciliación laboral.
   Síntesis: El actor, quien trabaja en Colpensiones, adujo que dicha entidad vulneró derechos fundamentales al negar la solicitud de acceder a la modalidad de teletrabajo por sus responsabilidades familiares y de cuidado como padre de una menor de edad, alegando que no cumplía con la condición de ser madre, pre…
   ruta: 2026/T-363-26.htm
   https://www.corteconstitucional.gov.co/relatoria/2026/T-363-26.htm

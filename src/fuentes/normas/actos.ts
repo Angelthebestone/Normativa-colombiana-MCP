@@ -162,27 +162,31 @@ export const ANH = fuente({
   },
 })
 
+function actoDeEureka(e: anla.EntradaAnla) {
+  const i = identidadDeTitulo(e.cita)
+  const aviso = e.desmentida ? `El título dice «${e.cita}» y su resumen «${e.desmentida}». ` : ''
+  return { tipo: i?.tipo ?? '', numero: i?.numero ?? '', anio: i?.anio ?? '', titulo: e.titulo, epigrafe: `${aviso}${e.resumen}`, url: e.url }
+}
+
+const NOTA_DEL_RECORRIDO: Readonly<Record<anla.FinDelRecorrido, (leidas: number) => string>> = {
+  completo: (n) => `se leyeron las ${n} páginas del listado de leyes.`,
+  limite: (n) => `se leyeron ${n} página(s) del listado de leyes; hay más: sube limite o afina las palabras.`,
+  paginas: (n) => `consulta parcial: se leyeron ${n} páginas, el tope del recorrido; afina las palabras.`,
+  plazo: (n) => `consulta parcial: el portal tardó y se agotó el plazo tras ${n} página(s); repite la consulta o afina las palabras.`,
+}
+
 export const ANLA = fuente({
   clave: 'anla',
   entidad: 'anla',
   nombre: 'ANLA (Eureka)',
   origenes: ['https://www.anla.gov.co'],
-  cobertura: 'Eureka solo agrupa la normativa de licenciamiento ambiental; aquí se mira la primera página de leyes.',
-  async buscar(c) {
-    const r = await anla.listar('leyes')
-    const actos = anla.filtrar(r.items, c.palabras ?? c.numero ?? '').map((e) => {
-      const i = identidadDeTitulo(e.cita)
-      const aviso = e.desmentida ? `El título dice «${e.cita}» y su resumen «${e.desmentida}». ` : ''
-      return {
-        tipo: i?.tipo ?? '',
-        numero: i?.numero ?? '',
-        anio: i?.anio ?? '',
-        titulo: e.titulo,
-        epigrafe: `${aviso}${e.resumen}`,
-        url: e.url,
-      }
-    })
-    return { actos: filtrarPorTipo(actos, c.tipo) }
+  cobertura: 'Eureka solo agrupa la normativa de licenciamiento ambiental; se recorre su listado de leyes página a página.',
+  async buscar(c, limite) {
+    const texto = c.palabras ?? c.numero ?? ''
+    // El tipo se filtra mientras se recorre: filtrado después del corte por `limite`, «Decreto» dejaba fuera los de páginas siguientes.
+    const acepta = (e: anla.EntradaAnla): boolean => filtrarPorTipo([actoDeEureka(e)], c.tipo).length > 0
+    const r = texto || c.tipo ? await anla.buscarEnLeyes({ texto, limite, acepta }) : { items: (await anla.listar('leyes')).items, leidas: 1, fin: 'limite' as const }
+    return { actos: r.items.map(actoDeEureka), nota: NOTA_DEL_RECORRIDO[r.fin](r.leidas) }
   },
 })
 

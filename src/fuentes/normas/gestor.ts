@@ -31,6 +31,7 @@ async function buscar(c: ConsultaNorma): Promise<Busqueda> {
     // Con numero manda la numeración nacional: la Ley 909 pedida con institucion tiene que salir.
     institucion: c.numero ? undefined : c.institucion,
   })
+  if (r.omitido) return { hallazgos: [], omitida: r.omitido }
   // El Gestor ya filtró por entidad; decírselo a `esDeLaInstitucion` evita que descarte, p. ej., sus resoluciones.
   return { hallazgos: r.items.map((x) => hallazgo(x, r.institucion ?? x.titulo)), ...(r.nota ? { nota: r.nota } : {}) }
 }

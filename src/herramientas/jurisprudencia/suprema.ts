@@ -2,7 +2,7 @@ import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import { anioDe, limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, sobrantes } from './comun.ts'
+import { anioDe, CAMPOS_DE_LECTURA, limiteDe, noAplica, paginaDe, palabrasDe, paramsLectura, sobrantes } from './comun.ts'
 import type { Crudo } from './esquema.ts'
 import type { ListaSuprema, Pedido, Respuesta } from './pedido.ts'
 
@@ -14,7 +14,7 @@ function lecturaDe(r: Crudo, ruta: string): Pedido {
   if (r.sala === undefined) {
     throw new ArgumentoInvalidoError(`Con corte="suprema" la lectura exige la sala, la misma con la que apareció. ${SIN_SALA}`)
   }
-  const sueltos = sobrantes(r, ['corte', 'ruta', 'sala', 'seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto'])
+  const sueltos = sobrantes(r, ['corte', 'ruta', 'sala', ...CAMPOS_DE_LECTURA])
   if (sueltos.length) {
     noAplica(
       sueltos,

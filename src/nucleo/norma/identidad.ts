@@ -23,9 +23,11 @@ export const presentarTipo = (tipo: string): string => {
   return t
 }
 
+// «1.083» y «1083» son el mismo decreto: el punto de miles se quita antes de comparar.
 export const normalizarNumero = (n: string): string =>
   n
     .trim()
+    .replace(/(\d)\.(?=\d{3}\b)/g, '$1')
     .split(/[-\s_]+/)
     .map((parte) => parte.replace(/^0+(?=\d)/, ''))
     .join('-')
@@ -60,7 +62,7 @@ export const filtrarPorTipo = <T extends { readonly tipo: string }>(
 export const esNumeracionNacional = (tipo: string): boolean =>
   /^(ley|decreto|acto legislativo|constitucion)\b/.test(normalizarTipo(tipo))
 
-const RE_TITULO = /^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ]+){0,2}?)\s+(?:CREG\s+)?(\d+(?:[-_]\d+)?)\s+de\s+(\d{4})\b/i
+const RE_TITULO = /^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ]+){0,2}?)\s+(?:CREG\s+)?(\d{1,3}(?:\.\d{3})+|\d+(?:[-_]\d+|\s\d{2,3}(?=\s+de\s))?)\s+de\s+(\d{4})\b/i
 
 export function identidadDeTitulo(titulo: string): Identidad | undefined {
   const m = RE_TITULO.exec(titulo)
@@ -92,13 +94,17 @@ export const esDeLaConsulta = (h: Hallazgo, c: ConsultaNorma): boolean =>
 // «Diario Oficial No. 53.012 del 30 de diciembre de 2025», «Diario Oficial 53012 de 2025»: el año de la publicación.
 const PUBLICACION = /Diario Oficial[^\n]{0,60}?\b(?:de|del)\b[^\n]{0,30}?\b((?:19|20)\d{2})\b/gi
 
-/**
- * «OJO» si la fuente dice que la norma se publicó en el Diario Oficial un año ANTES del de su expedición: es un dato
- * incoherente de la fuente, no una conclusión. Solo mira la ficha y el comienzo del texto. O(n).
- *
- * @example publicacionIncoherente('2026', 'Diario Oficial No. 53.012 del 30 de diciembre de 2025') // 'OJO: …'
- */
-export function publicacionIncoherente(anio: string | undefined, texto: string): string {
+// Donde acaba el encabezado: desde aquí el texto cita otras normas y sus publicaciones, no la propia.
+const FIN_DE_ENCABEZADO = /^\s*(?:CONSIDERANDO|Considerando|Que\b|ART[IÍ]CULO|Art[ií]culo\s+\d|DECRETA|RESUELVE|ACUERDA|EL CONGRESO)/
+
+const encabezado = (texto: string): string => {
+  const renglones = texto.slice(0, 3000).split('\n')
+  const fin = renglones.findIndex((r) => FIN_DE_ENCABEZADO.test(r))
+  return (fin === -1 ? renglones : renglones.slice(0, fin)).join('\n')
+}
+
+/** «OJO» si la fuente publica en el Diario Oficial un año antes de la expedición: dato incoherente de la fuente, no conclusión. */
+export function publicacionIncoherente(anio: string | undefined, ficha: ReadonlyArray<string>, texto: string): string {
   const propio = Number(anio)
   if (!propio) return ''
   // Un renglón que cita otra norma («la Ley 100 de 1993, publicada en el Diario Oficial…») habla de esa otra.
@@ -106,8 +112,7 @@ export function publicacionIncoherente(anio: string | undefined, texto: string):
     [...renglon.matchAll(/\b(?:ley|decreto|resoluci[oó]n|acuerdo|circular)\s+[\d.-]+\s+de\s+(\d{4})/gi)].some(
       (m) => Number(m[1]) !== propio,
     )
-  const anterior = texto
-    .split('\n')
+  const anterior = [...ficha, ...encabezado(texto).split('\n')]
     .filter((r) => !deOtra(r))
     .flatMap((r) => [...r.matchAll(PUBLICACION)].map((m) => Number(m[1])))
     .find((a) => a < propio)

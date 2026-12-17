@@ -1,0 +1,2 @@
+isError
+"diario" es el número de un Diario Oficial, como "53.640" o "41148": «abc» no lo es. No se consultó ningún portal.

@@ -1,3 +1,4 @@
+import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
 import { cargarProvidencia } from './cargada.ts'
 import type { ParamsLectura, Respuesta, ViaLectura } from './pedido.ts'
 import { vista } from './vista.ts'
@@ -24,9 +25,8 @@ function argsDe(via: ViaLectura): string {
 function reanudar(via: ViaLectura, p: ParamsLectura, desde: number): string {
   const args = [argsDe(via)]
   if (p.seccion && !p.buscar) args.push(`seccion="${p.seccion}"`)
-  if (p.buscar) args.push(`buscar="${p.buscar}"`)
-  if (p.buscar && p.exacto) args.push('exacto=true')
-  return `jurisprudencia con ${args.join(', ')}, desde=${desde}`
+  const ajustes = { buscar: p.buscar, exacto: p.exacto, notas: p.notas, cabecera: p.cabecera, limite: p.limiteCaracteres }
+  return `jurisprudencia con ${[...args, ...argumentosDeReanudacion(ajustes)].join(', ')}, desde=${desde}`
 }
 
 export async function escribirLectura(via: ViaLectura, p: ParamsLectura): Promise<Respuesta> {

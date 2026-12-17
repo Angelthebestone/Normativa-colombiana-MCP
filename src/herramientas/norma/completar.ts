@@ -1,20 +1,12 @@
 import { articulo as articuloDelSenado } from '../../fuentes/senado/index.ts'
 import { codigoDe } from '../../nucleo/norma/codigos.ts'
-import { articuloPorNumero, numeralesQueFaltan, type Bloque } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, numeralesQueFaltan, numeroDeRotulo, type Bloque } from '../../nucleo/norma/documento.ts'
 import type { Cargada } from './cargada.ts'
 
-// La Constitución tiene dos artículos con hueco en el Gestor (40 y 135, medido el 2026-12-15): el tope solo evita
-// que un código con muchos huecos dispare decenas de peticiones al Senado en una lectura.
+// La Constitución tiene 2 artículos con hueco en el Gestor (medido el 2026-12-15); el tope evita decenas de peticiones al Senado.
 const MAXIMO_COMPLETADOS = 5
 
-const numeroDe = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
-
-/**
- * Medido el 2026-12-15: el Gestor publica el artículo 40 de la Constitución sin «1. Elegir y ser elegido» (lo perdió
- * al intercalar dos incisos) y la Secretaría del Senado lo trae. Quien lee no puede corregir el portal: si la norma
- * tiene copia en el Senado, el artículo incompleto se sustituye por esa copia y la respuesta lo dice. Se miran los
- * artículos pedidos o, sin `articulos`, todos (para que `buscar` encuentre el texto recuperado).
- */
+/** El Gestor publica el art. 40 de la Constitución sin su numeral 1 y el Senado lo trae (medido el 2026-12-15): se sustituye y se dice. */
 export async function completarDelSenado(
   c: Cargada,
   articulos: ReadonlyArray<string>,
@@ -30,8 +22,8 @@ export async function completarDelSenado(
 
   const sustitutos = new Map<string, { texto: string; url: string; faltan: number[] }>()
   for (const b of incompletos) {
-    const r = await articuloDelSenado(archivo, numeroDe(b.rotulo))
-    if (r.ok) sustitutos.set(b.rotulo, { texto: r.texto, url: r.url, faltan: numeralesQueFaltan(b.texto) })
+    const r = await articuloDelSenado(archivo, numeroDeRotulo(b.rotulo))
+    if (r.ok && !numeralesQueFaltan(r.texto).length) sustitutos.set(b.rotulo, { texto: r.texto, url: r.url, faltan: numeralesQueFaltan(b.texto) })
   }
   if (!sustitutos.size) return { cargada: c, nota: '' }
 

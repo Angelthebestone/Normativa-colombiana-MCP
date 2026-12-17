@@ -34,6 +34,10 @@ function pasos(c: ConsultaNorma): FuenteNorma[] {
   return [...GENERALES, propia]
 }
 
+// Con normograma propio, que el Gestor no tenga la entidad es lo esperado y no se dice; sin él, sí.
+const avisoDeOmitida = (c: ConsultaNorma, fuente: FuenteNorma, razon: string): string[] =>
+  c.institucion && POR_INSTITUCION.has(c.institucion) ? [] : [`${fuente.nombre}: ${razon}`]
+
 export async function enCascada(consulta: ConsultaNorma, limite: number): Promise<Cascada> {
   const c = normalizarConsulta(consulta)
   const sinResultado: string[] = []
@@ -55,6 +59,10 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       if (error instanceof ArgumentoInvalidoError) throw error
       errores.push(error)
       fallos.push(`${fuente.nombre} (${error.message})`)
+      continue
+    }
+    if (r.omitida) {
+      notas.push(...avisoDeOmitida(c, fuente, r.omitida))
       continue
     }
     const hallazgos = r.hallazgos.filter((h) => esDeLaConsulta(h, c))

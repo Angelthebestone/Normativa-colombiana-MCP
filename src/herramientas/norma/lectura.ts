@@ -35,6 +35,8 @@ function citaOficial(c: Cargada): string {
 
 type DestinoRef = Extract<Destino, { clase: 'ref' }>
 
+const avisoDeFechas = (c: Cargada): string => publicacionIncoherente(c.identidad?.anio, c.lectura.ficha, c.lectura.texto)
+
 function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
   return [
     nombreCanonico(d.hallazgo?.titulo ?? c.lectura.titulo),
@@ -47,14 +49,14 @@ function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
     c.vigencia?.completa ?? '',
     ...c.lectura.ficha,
     avisoDeVacancia(c),
+    avisoDeFechas(c),
     ...d.avisos,
   ]
     .filter(Boolean)
     .join('\n')
 }
 
-// «No se pudo consultar: SUIN-Juriscol (La fuente … 300 s …)» → «No se pudo consultar: SUIN-Juriscol.»; el detalle
-// va con cabecera: true. Si la línea de vigencia ya dice que SUIN no está, no se repite.
+// El detalle del disyuntor es ruido en la lectura compacta y no se repite si la vigencia ya dice que SUIN no está.
 function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   const fallo = /^No se pudo consultar: ([^(]+?)\s*\(/.exec(aviso)
   if (!fallo) return aviso
@@ -65,8 +67,7 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
 /** Lo que no puede faltar aunque no se pida la cabecera: vacancia, vigencia publicada, estado y fallos. */
 function avisosCriticos(c: Cargada, d: DestinoRef): string {
   const vigencia = c.vigencia?.compacta
-  const fechas = publicacionIncoherente(c.identidad?.anio, [...c.lectura.ficha, c.lectura.texto.slice(0, 3000)].join('\n'))
-  return [avisoDeVacancia(c), fechas, c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
+  return [avisoDeVacancia(c), avisoDeFechas(c), c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
     .filter(Boolean)
     .join('\n')
 }
@@ -74,7 +75,6 @@ function avisosCriticos(c: Cargada, d: DestinoRef): string {
 const procedencia = (c: Cargada, d: DestinoRef): string =>
   `${nombreCanonico(d.hallazgo?.titulo ?? c.lectura.titulo)} — ${c.fuente} — ${c.lectura.url} — ref: ${refATexto(d.ref)}`
 
-/** Por defecto el texto va primero y la procedencia cierra en una línea; con cabecera, el bloque de antes. */
 function componer(c: Cargada, d: DestinoRef, completa: boolean, partes: ReadonlyArray<string>): string {
   const cuerpo = partes.filter(Boolean).join('\n')
   if (completa) return `${cabeceraCompleta(c, d)}\n${cuerpo}`
@@ -82,8 +82,16 @@ function componer(c: Cargada, d: DestinoRef, completa: boolean, partes: Readonly
 }
 
 function ignoradosEnSenado(p: PedidoLectura): string {
-  const sobran = [p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : '', p.desde > 0 ? 'desde' : ''].filter(Boolean)
-  return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee artículo por artículo.\n\n` : ''
+  const sobran = [
+    p.buscar ? 'buscar' : '',
+    p.seccion ? 'seccion' : '',
+    p.desde > 0 ? 'desde' : '',
+    p.cabecera ? 'cabecera' : '',
+    p.exacto ? 'exacto' : '',
+    p.paragrafos.clase === 'todos' ? '' : 'paragrafos',
+    p.notas === 'resumen' ? '' : 'notas',
+  ].filter(Boolean)
+  return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee del Senado artículo por artículo, tal como lo publica.\n\n` : ''
 }
 
 /** Solo un PDF puede paginarse; manda `urlPdf`, porque la URL no siempre acaba en «.pdf» (`norma_pdf.php?i=…`). */
@@ -91,11 +99,13 @@ const hayPdfQuePaginar = (c: Cargada): boolean =>
   c.lectura.urlPdf !== undefined || /\.pdf($|[?#])/i.test(c.lectura.url)
 
 function ignoradosEnEscaneo(p: PedidoLectura): string {
-  const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : ''].filter(Boolean)
+  const sobran = [p.articulos.length ? 'articulos' : '', p.buscar ? 'buscar' : '', p.seccion ? 'seccion' : '', p.paragrafos.clase === 'todos' ? '' : 'paragrafos'].filter(Boolean)
   return sobran.length
     ? `Se ignoró ${sobran.join(', ')}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
     : ''
 }
+
+const SIN_PAGINAS = { clase: 'sin_texto' } as const
 
 export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   const destino = await destinoDe(p)
@@ -118,25 +128,20 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
   }
   // El texto pudo salir de un PDF distinto de la URL de la lectura (Gestor, Minenergia).
   const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
-  if (cargada.lectura.sinTexto) {
+  const sinTexto = cargada.lectura.sinTexto
+  if (sinTexto) {
     const ignorado = ignoradosEnEscaneo(p)
-    const escaneo = hayPdfQuePaginar(cargada)
-      ? await leerEscaneo(urlPdf, p.desde, refATexto(destino.ref))
-      : ({ clase: 'sin_texto' } as const)
+    const escaneo = hayPdfQuePaginar(cargada) ? await leerEscaneo(urlPdf, p.desde, refATexto(destino.ref)) : SIN_PAGINAS
     if (escaneo.clase === 'paginas') {
-      return {
-        clase: 'lectura',
-        texto: armar([ignorado, escaneo.contenido.texto]),
-        imagenes: escaneo.contenido.imagenes,
-      }
+      return { clase: 'lectura', texto: armar([ignorado, escaneo.contenido.texto]), imagenes: escaneo.contenido.imagenes }
     }
     const motivo = escaneo.clase === 'fallo' ? `\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
-    return { clase: 'lectura', texto: armar([ignorado, `${cargada.lectura.sinTexto}${motivo}`]) }
+    return { clase: 'lectura', texto: armar([ignorado, `${sinTexto}${motivo}`]) }
   }
   // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
   const sinLeer = cargada.lectura.ilegibles
   const aviso = sinLeer ? avisoPaginasSinTexto(sinLeer, (pagina) => `${urlPdf}#page=${pagina}`) : ''
-  const completo = await completarDelSenado(cargada, p.articulos)
+  const completo = p.seccion ? { cargada, nota: '' } : await completarDelSenado(cargada, p.articulos)
   const cuerpo = vista(completo.cargada, {
     articulos: p.articulos,
     buscar: p.buscar,
@@ -148,6 +153,7 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     notas: p.notas,
     cabecera: p.cabecera,
     exacto: p.exacto,
+    paragrafos: p.paragrafos,
   })
   return { clase: 'lectura', texto: armar([aviso, completo.nota, cuerpo]) }
 }

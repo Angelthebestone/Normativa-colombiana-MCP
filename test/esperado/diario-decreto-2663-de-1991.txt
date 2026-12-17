@@ -1,0 +1,7 @@
+Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial).
+Búsqueda: publicados desde el 01/01/1991, hasta el 31/01/1992, que contienen una norma de tipo decreto número 2663.
+1 diario(s) con esos filtros; se muestran 1:
+1. Diario 40183 — Ordinaria — 27/11/1991
+Cita: «Diario Oficial No. 40183 del 27/11/1991»; ábrelo por su número en https://svrpubindc.imprenta.gov.co/diario/index.xhtml. No dice qué normas contiene cada diario ni trae texto ni PDF citable, y un vacío no prueba que la norma no exista (guia://buscar_diario_oficial).
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

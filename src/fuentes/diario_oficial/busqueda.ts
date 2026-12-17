@@ -1,16 +1,14 @@
-import { pedir } from '../../nucleo/http/index.ts'
+import { pedir, RespuestaNoCompletada } from '../../nucleo/http/index.ts'
 import { leerFormulario, viewStateDe } from './formulario.ts'
 import { BASE, MAXIMO, POR_PAGINA, TIPOS, type Opciones, type Resultado } from './portal.ts'
 import { leerPagina, leerParcial } from './tabla.ts'
 
-// `aborted` es como Node reporta el corte a mitad del cuerpo.
-const CORTE = /ECONNRESET|ECONNREFUSED|EPIPE|ETIMEDOUT|socket hang up|aborted/i
-
+// La Imprenta corta respuestas a mitad del cuerpo y a la segunda responde; un plazo agotado no se repite: serían otros 60 s.
 async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (e) {
-    if (!(e instanceof Error) || !CORTE.test(e.message)) throw e
+    if (!(e instanceof RespuestaNoCompletada) || e.causa !== 'corte') throw e
     return await fn()
   }
 }

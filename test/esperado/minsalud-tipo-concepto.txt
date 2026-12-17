@@ -1,6 +1,6 @@
 Lista de normas.
 Fuente: Ministerio de Salud y Protección Social
-Ministerio de Salud y Protección Social: Sin año se consultaron los 2 actos más recientes.
+Ministerio de Salud y Protección Social: Sin año se consultaron los 50 actos más recientes. Coinciden 50; se muestran 2. Sube limite para ver más.
 Cobertura de Ministerio de Salud y Protección Social: Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).
 Limitaciones de Ministerio de Salud y Protección Social: Sin año ni palabras consulta solo hasta el límite pedido de los actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
 

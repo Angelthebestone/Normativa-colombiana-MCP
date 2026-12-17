@@ -1,5 +1,6 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { soloTexto, type Contenido } from '../../nucleo/respuesta/contenido.ts'
+import { llevaLineaDeModo } from '../../nucleo/respuesta/compacta.ts'
 import { escribirConsulta } from '../lote.ts'
 import { escribirListaConsejo } from './consejo.ts'
 import { escribirListaConstitucional } from './constitucional.ts'
@@ -59,8 +60,7 @@ async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
   const corte = corteDe(pedido)
   if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)
   const r = await escribirPedido(pedido)
-  // La lectura compacta empieza por el texto; la línea de modo queda para listas y para cabecera: true.
-  const conModo = r.clase !== 'lectura' || (pedido.clase === 'lectura' && pedido.params.cabecera)
+  const conModo = llevaLineaDeModo(r.clase, pedido.clase === 'lectura' && pedido.params.cabecera)
   return soloTexto(conModo ? `${MODO[r.clase]}\n${r.texto}` : r.texto)
 }
 

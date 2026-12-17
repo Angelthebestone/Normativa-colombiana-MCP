@@ -1,0 +1,11 @@
+Comparación de dos artículos.
+A: Artículo 14 de Ley 1437 de 2011
+   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41249
+   ref: gestor:41249
+B: Artículo 14 de Ley 1755 de 2015
+   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65334
+   ref: gestor:65334
+
+El texto normativo es idéntico; solo difieren las notas del editor (4 párrafo(s)).
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

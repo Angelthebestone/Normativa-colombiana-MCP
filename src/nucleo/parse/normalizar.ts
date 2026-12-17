@@ -1,6 +1,10 @@
 // Medido con test/llamadas-torcidas.ts (11/54 aceptaban texto inválido silenciosamente).
 import { z } from 'zod'
 
+/** «1.083» → «1083»: el número de una norma se cita con punto de miles; «2.2.1» no es de miles y se deja. */
+export const numeroDeNorma = (v: unknown): unknown =>
+  typeof v === 'string' && /^\s*\d{1,3}(?:\.\d{3})+\s*$/.test(v) ? v.trim().replace(/\./g, '') : v
+
 // Quita rótulo («art.», «artículo») y ordinal («6º»); conserva compuestos («2.4.1.2.44», «771-5», «13A»).
 export function numeroDeArticulo(v: unknown): unknown {
   if (typeof v !== 'string') return v
@@ -10,7 +14,7 @@ export function numeroDeArticulo(v: unknown): unknown {
     .replace(/[º°]\s*$/, '')
     .trim()
   // Si queda vacío no era un rótulo: que lo rechace el esquema con su mensaje.
-  return limpio === '' ? v : limpio
+  return limpio === '' ? v.trim() : limpio
 }
 
 // Zod descarta claves desconocidas en silencio; `required_error` va en el campo clonando `_def`.
@@ -19,6 +23,12 @@ function conAviso(campo: string, v: z.ZodTypeAny): z.ZodTypeAny {
   const mapa: z.ZodErrorMap = (issue, ctx) => {
     if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.undefined) {
       return { message: `Falta "${campo}", que es obligatorio${sobre}.` }
+    }
+    if (issue.code === z.ZodIssueCode.invalid_enum_value) {
+      return { message: `"${campo}" no admite «${String(issue.received)}»; usa uno de: ${issue.options.join(', ')}.` }
+    }
+    if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.nan) {
+      return { message: `"${campo}" va como número, en cifras${sobre}.` }
     }
     if (issue.code === z.ZodIssueCode.invalid_string && issue.validation === 'regex') {
       // `z.coerce.string()` convierte un campo ausente en la cadena "undefined".
@@ -50,8 +60,15 @@ export function estricto<S extends z.ZodRawShape>(shape: S): z.ZodObject<S, 'str
     .object(avisado, {
       errorMap: (issue, ctx) =>
         issue.code === z.ZodIssueCode.unrecognized_keys
-          ? { message: `${ctx.defaultError}. Los campos de esta herramienta son: ${claves}.` }
+          ? { message: `No conozco ${issue.keys.map((k) => `"${k}"`).join(', ')}. Los campos de esta herramienta son: ${claves}.` }
           : { message: ctx.defaultError },
     })
     .strict()
+}
+
+/** Texto libre con al menos una palabra: «   » o «???» salían al portal y volvían como un falso cambio de estructura. */
+export const textoNoVacio = (campo: string): z.ZodString => {
+  const mensaje = `«${campo}» llegó sin ninguna palabra: escribe al menos una palabra o quita el parámetro.`
+  // Solo la expresión: con .min(1) también, «   » fallaba dos veces y el mensaje salía repetido.
+  return z.string().trim().regex(/[\p{L}\p{N}]/u, mensaje)
 }

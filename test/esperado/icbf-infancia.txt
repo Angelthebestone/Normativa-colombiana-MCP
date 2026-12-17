@@ -1,20 +1,19 @@
 Lista de normas.
 Fuente: Instituto Colombiano de Bienestar Familiar (ICBF)
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "icbf": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Instituto Colombiano de Bienestar Familiar (ICBF): Coinciden 21; se muestran 3. Sube limite para ver más.
 Cobertura de Instituto Colombiano de Bienestar Familiar (ICBF): Consulta el Normograma interno (resoluciones, circulares y acuerdos) y el repositorio de conceptos jurídicos (doctrina) del ICBF con texto extraído de sus archivos Word o PDF.
 Limitaciones de Instituto Colombiano de Bienestar Familiar (ICBF): Consulta la primera página de resultados por sección (hasta 100 filas); no indexa normativa externa (leyes y decretos están en Gestor/SUIN). El estado de vigencia solo se traslada si figura en la ficha del acto.
 
-- CONCEPTO 2 de 2026 — Instituto Colombiano de Bienestar Familiar (ICBF)
+- Concepto 2 de 2026 — Instituto Colombiano de Bienestar Familiar (ICBF)
   CONCEPTO 2 de 2026 — Mecanismo de adopción e integración del capítulo étnico para la niñez del pueblo Rrom en la política nacional de infancia y adolescncia
   ref: sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-2-de-2026
   https://www.icbf.gov.co/normograma/concepto-2-de-2026
-- CONCEPTO 8 de 2024 — Instituto Colombiano de Bienestar Familiar (ICBF)
+- Concepto 8 de 2024 — Instituto Colombiano de Bienestar Familiar (ICBF)
   CONCEPTO 8 de 2024 — ¿las autoridades administrativas son competentes para otorgar el permiso de salida del país contemplado en el artículo 110 del código de la infancia y la adolescencia en favor de niños, niñas y adolescentes sin padres o representantes legales que puedan otorgarlo y que sean portadores del permiso por protección temporal -ppt?
   ref: sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-8-de-2024
   https://www.icbf.gov.co/normograma/concepto-8-de-2024
-- CONCEPTO 16 de 2021 — Instituto Colombiano de Bienestar Familiar (ICBF)
+- Concepto 16 de 2021 — Instituto Colombiano de Bienestar Familiar (ICBF)
   CONCEPTO 16 de 2021 — Vigencia de la Ley 1878 de 2018, "por medio de la cual se modifican algunos artículos de la Ley 1098 de 2006, por la cual se expide el Código de la Infancia y la Adolescencia y se dictan otras disposiciones"
   ref: sectorial:icbf:https://www.icbf.gov.co/normograma/concepto-16-de-2021
   https://www.icbf.gov.co/normograma/concepto-16-de-2021

@@ -1,6 +1,7 @@
 /**
  * Valida el catálogo único de fuentes sin arrancar el servidor ni tocar la red: claves repetidas,
- * campos vacíos, capacidades vacías, acceso no público y claves que FUENTES no sabe activar.
+ * campos vacíos, capacidades vacías y claves que FUENTES no sabe activar. El acceso público lo garantiza
+ * el tipo de descriptor (`Acceso` solo tiene `publico`), no una comprobación en tiempo de ejecución.
  * Uso: `node scripts/catalogo.ts` (lo corre `npm run check`).
  */
 import { CLAVES_REGISTRADAS, DESCRIPTORES } from '../src/catalogo.ts'

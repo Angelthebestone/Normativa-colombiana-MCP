@@ -13,17 +13,19 @@ Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consej
 - \`corte\` es obligatoria en la llamada simple; en un lote va en cada elemento. Una combinación que no aplica se rechaza con el ejemplo que funciona, no se ignora.
 
 ## Dentro de una providencia
-- \`seccion\`: \`encabezado\`, \`antecedentes\`, \`consideraciones\` (motivación de la mayoría), \`decision\`, \`salvamentos\`, \`aclaraciones\` (votos particulares: NO son doctrina de la Sala) o \`notas\`; \`"citada_por"\` (solo Constitucional) lista quién la cita en vez de leerla.
-- \`buscar\`: bloques con todas las palabras (ignora \`seccion\` diciéndolo). \`desde\` y \`limite_caracteres\` (200-40.000, defecto 8.000): troceo por bloques.
+- \`seccion\`: \`encabezado\`, \`antecedentes\`, \`consideraciones\` (motivación de la mayoría), \`decision\`, \`salvamentos\`, \`aclaraciones\` (votos particulares: NO son doctrina de la Sala) o \`notas\` (\`"resuelve"\` equivale a \`decision\` y \`"considerandos"\` a \`consideraciones\`); \`"citada_por"\` (solo Constitucional) lista quién la cita en vez de leerla.
+- \`buscar\`: bloques con todas las palabras significativas, comparadas como palabras completas y sin palabras vacías (ignora \`seccion\` diciéndolo). \`desde\` y \`limite_caracteres\` (200-40.000, defecto 8.000): troceo por bloques.
+- \`notas\`: \`"resumen"\` (defecto) agrupa las remisiones \`(Ver …)\` en una línea \`Ver:\`; \`"completas"\` las deja literales; \`"ninguna"\` las quita.
+- \`cabecera\`: por defecto el texto va primero y cierra una línea de procedencia; \`cabecera: true\` añade la cabecera y la estructura de partes.
 
 ## En una lista
-\`desde\` y \`hasta\` filtran por fecha \`AAAA-MM-DD\` (en la SIC, por año \`AAAA\`), \`pagina\` recorre resultados, \`sala\` es obligatoria en la Suprema, \`magistrado\` filtra ponente en la Suprema, \`tipo_proceso\` filtra en la SIC (\`consumidor\`, \`competencia_desleal\`, \`propiedad_industrial\`, \`competencia_y_propiedad\`) y \`exacto\` pide frase exacta en Suprema y Consejo. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara.
+\`desde\` y \`hasta\` filtran por fecha \`AAAA-MM-DD\` o año \`AAAA\` (año entero; la SIC filtra solo por año),\`pagina\` recorre resultados, \`sala\` es obligatoria en la Suprema, \`magistrado\` filtra ponente en la Suprema, \`tipo_proceso\` filtra en la SIC (\`consumidor\`, \`competencia_desleal\`, \`propiedad_industrial\`, \`competencia_y_propiedad\`) y \`exacto\` pide frase exacta en Suprema y Consejo. La Constitucional pagina en bloques de 100 y cada salto puede perder el documento del índice 100: la respuesta lo declara. Su relatoría no filtra por tipo: el total es de todos los tipos y la respuesta dice cuántos del bloque son del tipo pedido.
 
 ## Varias a la vez
 \`providencias\`: hasta 10, cada una con su \`corte\`, su identificación y su \`seccion\` o \`buscar\`; un elemento que falla sale con su error y los demás se leen.
 
 ## Qué devuelve
-Texto plano con enlace oficial y fecha de consulta. Nunca afirma vigencia; los votos particulares no son doctrina de la Sala y la respuesta lo dice.
+Texto plano y compacto con enlace oficial y fecha de consulta; el alcance de fuentes se limita a la corte consultada. Nunca afirma vigencia; los votos particulares no son doctrina de la Sala y la respuesta lo dice.
 
 ## Ejemplos
 - \`{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}\`

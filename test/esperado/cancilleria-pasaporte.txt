@@ -1,8 +1,9 @@
 Lista de normas.
 Fuente: Ministerio de Relaciones Exteriores
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Ministerio de Relaciones Exteriores: Coinciden 491; se muestran 3. Sube limite para ver más.
 
 - Resoluciones 3959 de 2020 — Ministerio de Relaciones Exteriores
   Por la cual se regulan las disposiciones referentes a los pasaportes y al documento de viaje colombiano y se deroga la Resoluci�

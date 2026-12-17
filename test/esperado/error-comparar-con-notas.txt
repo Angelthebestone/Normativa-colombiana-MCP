@@ -1,0 +1,2 @@
+isError
+«comparar» no admite «notas»: compara siempre el texto normativo entero de un artículo, sin notas ni cabecera. Quítalos, o lee cada norma por separado con ellos. Ejemplo: {comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}.

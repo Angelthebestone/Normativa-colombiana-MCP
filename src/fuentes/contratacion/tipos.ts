@@ -1,6 +1,5 @@
-/** La forma de un contrato publicado y el contrato que cumple cada fuente del dominio `contratacion`. */
+/** Formas de un contrato publicado, de su filtro de búsqueda, de la página y del expediente ampliado de SECOP II. */
 import type { FiltroIdentidad } from '../../nucleo/dominios/nit.ts'
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 
 /** Un campo ausente en la fuente es `undefined`: se omite al escribir, nunca se rellena. */
 export type Contrato = {
@@ -42,13 +41,98 @@ export type PaginaContratos = {
   readonly repetidos: number
 }
 
-export type FuenteContratos = {
-  readonly descriptor: DescriptorFuente
-  /** Enlace oficial del conjunto de datos, para cuando un contrato no trae el suyo. */
-  readonly conjunto: string
-  readonly ejemploId: string
-  esId(id: string): boolean
-  buscar(filtro: FiltroContratos): Promise<PaginaContratos>
-  /** `undefined` si la fuente respondió sin ese contrato. */
-  leer(id: string): Promise<Contrato | undefined>
+export type Monto = {
+  readonly valor: string
+  readonly moneda?: string
+}
+
+export type DocumentoContrato = {
+  readonly nombre: string
+  /** Ruta oficial de descarga directa de SECOP II para este documento. */
+  readonly ruta: string
+}
+
+export type DocumentosExpediente =
+  | { readonly clase: 'leidos'; readonly lista: ReadonlyArray<DocumentoContrato> }
+  /** Motivo por el que no se pudo leer la lista de documentos de la ficha original; nunca se calla como vacío. */
+  | { readonly clase: 'no_leidos'; readonly motivo: string }
+
+export type TransaccionContrato = {
+  readonly fecha?: string
+  readonly valor?: Monto
+  readonly pagador?: string
+}
+
+export type ItemProceso = {
+  readonly descripcion?: string
+  readonly cantidad?: string
+  readonly unidad?: string
+  readonly valorUnitario?: Monto
+}
+
+/** Expediente ampliado de SECOP II original para la ficha con `detallado: true`. */
+export type DetalleContrato = {
+  readonly ocid?: string
+  readonly planeacion?: {
+    readonly justificacion?: string
+    readonly presupuesto?: Monto
+    readonly portafolio?: string
+    readonly fuente?: string
+    readonly meta?: string
+    readonly asignado?: Monto
+    readonly vigente?: Monto
+  }
+  readonly proceso?: {
+    readonly estado?: string
+    readonly estadoDetalle?: string
+    readonly modalidad?: string
+    readonly categoria?: string
+    readonly justificacionModalidad?: string
+    readonly valor?: Monto
+    readonly presentacionDesde?: string
+    readonly presentacionHasta?: string
+    readonly contratoDesde?: string
+    readonly contratoHasta?: string
+    readonly oferentes?: string
+    readonly descripcion?: string
+    readonly items?: ReadonlyArray<ItemProceso>
+  }
+  readonly condiciones?: {
+    readonly pagoAnticipado?: string
+    readonly valorAnticipo?: Monto
+    readonly obligacionesAmbientales?: string
+    readonly obligacionesPoscontractuales?: string
+    readonly otras?: string
+  }
+  readonly adjudicacion?: {
+    readonly id?: string
+    readonly fecha?: string
+    readonly estado?: string
+    readonly valor?: Monto
+    readonly proveedores?: string
+  }
+  readonly contrato?: {
+    readonly referencia?: string
+    readonly estado?: string
+    readonly fechaFirma?: string
+    readonly inicio?: string
+    readonly fin?: string
+    readonly valor?: Monto
+  }
+  readonly ejecucion?: {
+    readonly inicio?: string
+    readonly fin?: string
+    readonly medidas?: ReadonlyArray<readonly [string, Monto]>
+    readonly transacciones?: ReadonlyArray<TransaccionContrato>
+  }
+  readonly entidad?: {
+    readonly dependencia?: string
+    readonly nivel?: string
+    readonly orden?: string
+    readonly sector?: string
+    readonly rama?: string
+  }
+  readonly expediente?: string
+  readonly fichaOriginal?: string
+  readonly documentos: DocumentosExpediente
 }

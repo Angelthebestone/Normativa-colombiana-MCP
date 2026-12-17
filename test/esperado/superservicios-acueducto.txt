@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Superintendencia de Servicios Públicos Domiciliarios
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "superservicios": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Superintendencia de Servicios Públicos Domiciliarios: Coinciden 20; se muestran 3. Sube limite para ver más.
 Cobertura de Superintendencia de Servicios Públicos Domiciliarios: Consulta las 676 Posiciones y Conceptos Jurídicos Internos publicados en el Sistema de Información Jurídica (SIJ) de la Superservicios en PDF.
 Limitaciones de Superintendencia de Servicios Públicos Domiciliarios: El portal principal www.superservicios.gov.co bloquea peticiones automáticas con Incapsula WAF y el compilado externo de conceptos unificados en normograma.info responde HTTP 500 (medido el 2026-12-15), por lo que esta fuente solo consulta los memorandos/posiciones en PDF alojados en normograma.superservicios.gov.co/sij/. Algunos PDF son escaneados (se entregan como imágenes) y la vigencia declarada en el epígrafe es literal del portal.

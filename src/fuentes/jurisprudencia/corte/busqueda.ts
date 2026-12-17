@@ -7,7 +7,7 @@ import { prefijo, type Providencia, type TipoProvidencia } from './providencia.t
 // El backend rompe «flexible» con varias palabras; se reintenta de menor a mayor frecuencia y una palabra desconocida va primero.
 const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
 
-// Sin frecuencia medida, la palabra más larga suele ser la más rara («extraordinario» antes que «riesgo»).
+// Heurística sin medir para las palabras fuera de FRECUENCIA: a igual frecuencia, la más larga va primero.
 function nucleosDelTermino(termino: string): string[] {
   const minusculas = termino.split(' ').filter(Boolean).map((p) => p.toLowerCase())
   const candidatas = [...new Set(sinVacias(minusculas))]
@@ -15,13 +15,8 @@ function nucleosDelTermino(termino: string): string[] {
   return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b) || b.length - a.length)
 }
 
-/**
- * Medido el 2026-12-15: «esquema de protección Unidad Nacional de Protección riesgo extraordinario» se reducía a
- * «esquema» y devolvía 1229 providencias. Se consultan hasta tres núcleos (una petición cada uno, al ritmo de
- * siempre) y van primero las providencias que aparecen en más consultas; a igual cuenta, el orden de la más rara.
- */
+// Cada núcleo es una petición más al ritmo de siempre, alrededor de 1 s.
 const MAXIMO_NUCLEOS = 3
-
 
 // Medida el 2026-08-06 en la relatoría.
 const FRECUENCIA = new Map<string, number>([
@@ -101,7 +96,7 @@ type Consulta = {
   enTodos?: number
 }
 
-// Cada núcleo pide un bloque entero: con `limite` pequeño la intersección de tres listas cortas sale vacía. O(k·n).
+/** Una consulta larga se reducía a «esquema» y daba 1229 providencias (medido el 2026-12-15): se cruzan núcleos de bloque entero. O(k·n). */
 async function combinarNucleos(
   candidatos: ReadonlyArray<string>,
   o: { desde: string | undefined; hasta: string | undefined; pagina: number; avisoFlexible: boolean },
@@ -113,7 +108,7 @@ async function combinarNucleos(
     const r = await consultar(nucleo, o.desde, o.hasta, BLOQUE, o.pagina)
     if (!r.items.length) continue
     usados.push(nucleo)
-    total = total || r.total
+    total = Math.max(total, r.total)
     for (const p of r.items) {
       const previa = cuentas.get(p.ruta)
       cuentas.set(p.ruta, { p, n: (previa?.n ?? 0) + 1, orden: previa?.orden ?? cuentas.size })
@@ -122,7 +117,8 @@ async function combinarNucleos(
   if (!usados.length) return { total: 0, items: [], avisoFlexible: o.avisoFlexible }
   const ordenadas = [...cuentas.values()].sort((a, b) => b.n - a.n || a.orden - b.orden)
   const enTodos = ordenadas.filter((c) => c.n === usados.length).length
-  return { total, items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
+  // La unión de los núcleos puede pasar la cuenta de cualquiera de ellos: «9 coinciden» con 10 mostradas (tesoro quimbaya, 2026-12-16).
+  return { total: Math.max(total, cuentas.size), items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
 }
 
 export async function buscar(opts: {
@@ -132,18 +128,19 @@ export async function buscar(opts: {
   limite?: number | undefined
   tipos?: TipoProvidencia[] | undefined
   pagina?: number | undefined
-}): Promise<{ total: number; items: Providencia[]; nucleos?: string[]; enTodos?: number; pagina: number }> {
+}): Promise<{ total: number; items: Providencia[]; nucleos?: string[]; enTodos?: number; pagina: number; delTipo?: { revisadas: number; halladas: number } }> {
   const termino = limpiarTermino(opts.termino)
   if (!termino) throw new Error('Indica un término para buscar jurisprudencia.')
 
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const pagina = Math.max(Math.trunc(opts.pagina ?? 1), 1)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-    // La API no filtra por tipo: se pide de más y se recorta local; al paginar, el bloque es fijo o se pierden documentos.
-  const maxprov = pagina > 1 ? BLOQUE : quiere ? Math.min(limite * 10, 100) : limite
+  // La API no filtra por tipo: se pide el bloque entero y se recorta local; `delTipo` dice sobre cuántas se filtró.
+  const maxprov = pagina > 1 || quiere ? BLOQUE : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov, pagina)
   const todas = quiere ? r.items.filter((x) => quiere.has(prefijo(x))) : r.items
   const combinada = r.nucleos ? { nucleos: r.nucleos, enTodos: r.enTodos ?? 0 } : {}
-  return { total: r.total, items: todas.slice(0, limite), pagina, ...combinada }
+  const delTipo = quiere ? { delTipo: { revisadas: r.items.length, halladas: todas.length } } : {}
+  return { total: r.total, items: todas.slice(0, limite), pagina, ...combinada, ...delTipo }
 }

@@ -117,6 +117,6 @@ export const ansv = deListado({
       o.anio ? 'El año se filtra en local sobre las filas descargadas. ' : '',
       descartados > 0 ? `${descartados} acto(s) de personal omitido(s). ` : '',
       fusionadas > 0 ? `${fusionadas} duplicado(s) fusionado(s). ` : '',
-    ].join('')
+    ].join('').trim()
   },
 })

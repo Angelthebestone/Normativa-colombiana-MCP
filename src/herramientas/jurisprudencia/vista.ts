@@ -92,7 +92,6 @@ function pagina(bloques: ReadonlyArray<BloqueDeProvidencia>, v: Vista, contexto:
     return `${contexto}\ndesde=${v.desde} está más allá del final: hay ${p.total} bloques, de 0 a ${p.total - 1}.`
   }
   const quedan = caracteres(bloques.slice(p.siguiente ?? bloques.length))
-  // Una línea de rango y continuación; el contexto solo si dice algo (búsqueda, sección o cabecera pedida).
   const rango =
     `Bloques ${v.desde} a ${v.desde + p.bloques.length - 1} de ${p.total}; ${primero.rotulo} a ${ultimo.rotulo}: ` +
     `${caracteres(p.bloques)} caracteres` +
@@ -137,7 +136,6 @@ export function vista(c: Cargada, v: Vista): string {
   const total = v.cabecera ? `Texto total: ${caracteres(bloques)} caracteres en ${bloques.length} bloques.` : ''
   const cuerpo = v.buscar ? busqueda(bloques, v) : v.seccion ? porSeccion(bloques, v) : pagina(bloques, v, total)
   if (v.cabecera) return [c.cabecera.join('\n'), estructura(mapa), cuerpo].join('\n')
-  // Sin cabecera, la procedencia cierra en una línea: «Sentencia T-719/03 — Corte Constitucional — URL».
   const procedencia = c.cabecera.map((l) => l.replace(/^(?:Fuente|URL|Ruta):\s*/, '')).join(' — ')
   return `${cuerpo}\n${procedencia}`
 }

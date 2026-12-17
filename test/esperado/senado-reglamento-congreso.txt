@@ -1,9 +1,8 @@
-Lectura de una norma.
-Nivel: ley. Las leyes y los actos legislativos son de carácter vinculante y de rango superior a los decretos y resoluciones.
+Nivel: ley. Las leyes, los actos legislativos y los decretos con fuerza de ley (decretos ley y legislativos) son de carácter vinculante y de rango superior a los decretos reglamentarios y las resoluciones.
 Ley 5 de 1992 — Reglamento del Congreso
 «Reglamento del Congreso» se cita aquí como Ley 5 de 1992, que es su norma contenedora y lo que hay que escribir en un escrito.
+Estado de vigencia: no consta (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.).
 Fuente: Secretaría del Senado. Última actualización: 15 de diciembre de 2026 - (Diario Oficial No. 53.711 - 3 de diciembre de 2026)
-Estado de vigencia: no consta (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.).
 URL: http://www.secretariasenado.gov.co/senado/basedoc/ley_0005_1992.html#1
 
 ARTÍCULO 1o. FUNCIONAMIENTO Y ORGANIZACIÓN DEL CONGRESO. El presente estatuto contiene las normas reglamentarias sobre reuniones y funcionamiento del Senado, la Cámara de Representantes y el Congreso de la República en pleno.

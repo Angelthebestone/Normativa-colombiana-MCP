@@ -1,10 +1,7 @@
-/**
- * El formato común de las herramientas de dominio: modo y fuentes en la primera línea, conteos, listado
- * corto con `ref`, una sección por fuente que distingue vacío, fallo y desactivación, y tope de caracteres.
- */
+/** Formato común de las herramientas de dominio: cada fuente distingue vacío, fallo y desactivación. */
 
-// Medido para siete herramientas el 2026-12-15: lo que un modelo lee de una vez sin perder el hilo.
-export const TOPE_DOMINIO = 8_000
+// Decisión de diseño, no medida: lo que un modelo lee de una vez sin perder el hilo.
+const TOPE_DOMINIO = 8_000
 
 export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref: string }
 
@@ -59,16 +56,25 @@ function cabeceraDeFuente(r: ResultadoFuente, pagina: number, sobreVacio: string
 const textoDe = (e: Elemento, n: number): string =>
   [`${n}. ${e.titulo}`, ...e.lineas.map((l) => `   ${l}`), `   ref: ${e.ref}`].join('\n')
 
-/** Quita elementos del final hasta caber en el tope y lo dice: nunca se recorta en silencio. O(n). */
+const avisoDeRecorte = (total: number, quedan: number, pagina: number): string =>
+  `Recorté ${total - quedan} de ${total} elementos para no pasar de ${TOPE_DOMINIO} caracteres: ` +
+  `repite con limite=${Math.max(1, quedan)} y avanza con pagina (ahora ${pagina}).`
+
+/** Quita elementos del final hasta caber en el tope, aviso incluido: nunca se recorta en silencio. */
 function acotar(partes: { cabeza: string; elementos: ReadonlyArray<string>; cola: string }, pagina: number): string {
-  const cabe = (k: number): boolean => [partes.cabeza, ...partes.elementos.slice(0, k), partes.cola].join('\n\n').length <= TOPE_DOMINIO
-  let k = partes.elementos.length
-  while (k > 0 && !cabe(k)) k -= 1
-  if (k === partes.elementos.length) return [partes.cabeza, ...partes.elementos, partes.cola].join('\n\n')
-  const aviso =
-    `Recorté ${partes.elementos.length - k} de ${partes.elementos.length} elementos para no pasar de ` +
-    `${TOPE_DOMINIO} caracteres: repite con limite=${Math.max(1, k)} y avanza con pagina (ahora ${pagina}).`
-  return [partes.cabeza, ...partes.elementos.slice(0, k), aviso, partes.cola].join('\n\n')
+  const total = partes.elementos.length
+  const prefijo = [0]
+  for (const e of partes.elementos) prefijo.push((prefijo.at(-1) ?? 0) + e.length)
+  // Longitud exacta del texto con k elementos: prefijo O(1) más el aviso y los separadores.
+  const largoDe = (k: number): number => {
+    const conAviso = k < total
+    const cuantos = 2 + k + (conAviso ? 1 : 0)
+    const aviso = conAviso ? avisoDeRecorte(total, k, pagina).length : 0
+    return partes.cabeza.length + partes.cola.length + (prefijo[k] ?? 0) + aviso + (cuantos - 1) * 2
+  }
+  let k = total
+  while (k > 0 && largoDe(k) > TOPE_DOMINIO) k -= 1
+  return [partes.cabeza, ...partes.elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), partes.cola].join('\n\n')
 }
 
 /** El listado de una búsqueda de dominio; si fallan todas las fuentes, lo dice en la segunda línea. */
@@ -85,12 +91,36 @@ export function escribirListadoDeDominio(l: Listado): string {
   return acotar({ cabeza, elementos: elementos.map((e, i) => textoDe(e, i + 1)), cola: l.advertencia }, l.pagina)
 }
 
+const avisoDeCampo = (quitados: number): string => ` [Recorté ${quitados} caracteres de este campo para no pasar de ${TOPE_DOMINIO}.]`
+
+type Campo = readonly [string, string]
+
+const recortarA = (valor: string, tope: number): string =>
+  valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
+
+/** Tope común que recorta solo los k campos más largos, con el menor k que cabe; el aviso cuenta. O(c log c). Si nada cabe, 0. */
+function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
+  const largos = campos.map(([, v]) => v.length).sort((a, b) => b - a)
+  const aviso = avisoDeCampo(largos[0] ?? 0).length
+  let resto = campos.reduce((t, [etiqueta, valor]) => t + etiqueta.length + 3 + valor.length, fijo)
+  for (let k = 1; k <= largos.length; k += 1) {
+    const largo = largos[k - 1] ?? 0
+    resto -= largo
+    const tope = Math.floor((TOPE_DOMINIO - resto - k * aviso) / k)
+    if (tope >= (largos[k] ?? 0)) return Math.min(tope, largo - 1)
+  }
+  return 0
+}
+
+/** Si la ficha no cabe, se recortan los campos más largos a un tope común, cada uno con su aviso; el pie no se toca. */
 export function escribirFichaDeDominio(f: Ficha): string {
-  return [
-    primeraLinea('ficha', [f.fuente]),
-    f.titulo,
-    ...f.campos.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`),
-    '',
-    ...f.pie,
-  ].join('\n').slice(0, TOPE_DOMINIO)
+  const cabeza = [primeraLinea('ficha', [f.fuente]), f.titulo]
+  const cola = ['', ...f.pie]
+  const unir = (campos: ReadonlyArray<Campo>): string =>
+    [...cabeza, ...campos.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`), ...cola].join('\n')
+  const completa = unir(f.campos)
+  if (completa.length <= TOPE_DOMINIO) return completa
+  const fijo = [...cabeza, ...cola].join('\n').length
+  const tope = topePorCampo(f.campos, fijo)
+  return unir(f.campos.map(([etiqueta, valor]) => [etiqueta, recortarA(valor, tope)]))
 }

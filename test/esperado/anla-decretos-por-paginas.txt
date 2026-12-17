@@ -1,0 +1,21 @@
+Lista de normas.
+Fuente: ANLA (Eureka)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+ANLA (Eureka): se leyeron 2 página(s) del listado de leyes; hay más: sube limite o afina las palabras.
+
+- Decreto – Ley 1851 de 2021 – Procuraduría General de la Nación (PGN): Estructura, Organización, Funciones y Tema Ambiental — ANLA (Eureka)
+  El Decreto – Ley 1851 de 2021, por el cual se modifican los Decretos – Ley 262 y 265 de 2000 con el fin de reconfigurar la planta de personal de la Procuraduría General de la Nación (PGN), modificar el régimen de competencias internas, crear, fusionar cargos y determinar los funcionarios que los ocupaban a donde pasarán a ocupar los nuevos cargos que se creen, así como la reasignación o cambio de
+  ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-1851-de-2021-procuraduria-general-de-la-nacion-pgn-estructura-organizacion-funciones-y-tema-ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-1851-de-2021-procuraduria-general-de-la-nacion-pgn-estructura-organizacion-funciones-y-tema-ambiental
+- Decreto – Ley 262 de 2000 – Procuraduría General de la Nación (PGN): Estructura, Organización, Funciones y Tema Ambiental — ANLA (Eureka)
+  El Decreto – Ley 262 de 2000, por el cual se modifican la Estructura y la Organización de la Procuraduría General de la Nación (PGN) y del Instituto de Estudios del Ministerio Público; el régimen de competencias interno de la Procuraduría General; se dictan normas para su funcionamiento; se modifica el régimen de carrera de la Procuraduría General de la Nación y otros temas afines Leer más: Decret
+  ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-262-de-2000-procuraduria-general-de-la-nacion-pgn-estructura-organizacion-funciones-y-tema-ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-262-de-2000-procuraduria-general-de-la-nacion-pgn-estructura-organizacion-funciones-y-tema-ambiental
+- Decreto – Ley 405 de 2020 – Contraloría General de la República (CGR) – Modifica la Estructura Orgánica y Funcional de la Contraloría General de la República (CGR) y Tema Ambiental — ANLA (Eureka)
+  El Decreto – Ley 405 de 2020, por el cual se modifica la estructura orgánica y funcional de la Contraloría General de la República. Su objetivo central es adecuar la entidad al nuevo modelo de control fiscal, fortalecer sus capacidades técnicas y mejorar la vigilancia sobre el uso de los recursos públicos Leer más: Decreto – Ley 405 de 2020 – Contraloría General de la República (CGR) – Modifica la
+  ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-405-de-2020-contraloria-general-de-la-republica-cgr-modifica-la-estructura-organica-y-funcional-de-la-contraloria-general-de-la-republica-cgr-y-tema-ambiental
+  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-405-de-2020-contraloria-general-de-la-republica-cgr-modifica-la-estructura-organica-y-funcional-de-la-contraloria-general-de-la-republica-cgr-y-tema-ambiental
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

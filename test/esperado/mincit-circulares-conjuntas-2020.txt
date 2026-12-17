@@ -1,8 +1,7 @@
 Lista de normas.
 Fuente: Ministerio de Comercio, Industria y Turismo
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "mincit": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+Ministerio de Comercio, Industria y Turismo: 5 resultado(s) no traen año legible y se muestran sin filtrar por 2020.
 
 - Circular conjunta 15 de 2020 — Ministerio de Comercio, Industria y Turismo
   Circular conjunta 015 del 09 de abril de 2020: medidas sanitarias preventivas y de mitigación para los sectores de Comercio, Industria y Turismo, y de Tecnologías de la Información y las Comunicaciones, con medidas específicas para empresas proveedoras del servicio de domicilios, de mensajería y los operadores de plataformas digitales relacionadas.

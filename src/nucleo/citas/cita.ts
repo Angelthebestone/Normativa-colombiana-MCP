@@ -53,7 +53,7 @@ const ANTECEDE_UN_TIPO = /(?:resolucion|circular|decreto|ley|acuerdo|concepto|di
 // Sin tope de dígitos en número para no partir cifras largas antes del año.
 const EMISOR = String.raw`(?:\s+(?:de\s+(?:la\s+|el\s+)?|del\s+)?(${PATRON_INSTITUCION})\b)`
 const RE_TIPO_NUM = new RegExp(
-  String.raw`\b(${NOMBRES_TIPO})${EMISOR}?\s*(?:n[º°o.]{0,2}\s*)?(\d+(?:-\d+)?)(?:\s*(?:de|del|/)\s*(\d{4}|\d{2})\b)?${EMISOR}?`,
+  String.raw`\b(${NOMBRES_TIPO})${EMISOR}?\s*(?:n[º°o.]{0,2}\s*)?(\d{1,3}(?:\.\d{3})+|\d+(?:-\d+)?)(?:\s*(?:de|del|/)\s*(\d{4}|\d{2})\b)?${EMISOR}?`,
   'i',
 )
 // La CREG numera desde 2020 con dos bloques separados por un espacio: "101 072".
@@ -113,10 +113,17 @@ export function parsearCita(original: string): Cita | null {
   }
 }
 
-export const idTipo = (tipo: string): number | undefined => TIPOS[paraComparar(tipo)]
+// Sin Object.hasOwn, «constructor» devolvía la función Object del prototipo.
+export const idTipo = (tipo: string): number | undefined => {
+  const clave = paraComparar(tipo)
+  return Object.hasOwn(TIPOS, clave) ? TIPOS[clave] : undefined
+}
 
+// Los autos van en otra carpeta y sin guion: «autos/2009/A004-09.htm»; «2009/A-004-09.htm» da la página vacía de 8.607 bytes (medido el 2026-12-16).
 export function rutaDeSentencia(texto: string): string | null {
   const c = parsearCita(texto)
+  if (c?.tipo === 'auto' && c.anio && !c.institucion) return `autos/${c.anio}/A${c.numero.padStart(3, '0')}-${c.anio.slice(-2)}.htm`
   if (!c?.sentencia || !c.anio) return null
-  return `${c.anio}/${c.sentencia.replace('/', '-')}.htm`
+  const archivo = c.sentencia.replace('/', '-')
+  return archivo.startsWith('A-') ? `autos/${c.anio}/A${archivo.slice(2)}.htm` : `${c.anio}/${archivo}.htm`
 }

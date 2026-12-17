@@ -1,24 +1,7 @@
-Lectura de una norma.
-C-1729 de 2026
-Fuente: ANCP - Colombia Compra Eficiente
-URL: https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/
-ref: sectorial:ancp:https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/
-Fecha de publicación en relatoría: 2026-12-15
-
-De acuerdo con el numeral 1° del artículo 5 de la Ley 1150 de 2007, la capacidad jurídica es uno de los presupuestos para celebrar un contrato estatal. Según el Código Civil, esta se refiere a la facultad que la ley le confiere a la persona para ejercer derechos y contraer obligaciones. De esta manera, todas las personas naturales mayores de edad son capaces, con excepción de aquellas que la ley expresamente excluye de tal presunción, tal como lo disponen los artículos 1502, 1503 y 1504. Por su parte, la capacidad de las personas jurídicas se circunscribe a lo expresado en su objeto social y a su forma de creación.
-
-En materia de contratación estatal, el artículo 6 de la Ley 80 de 1993 señala que “Pueden celebrar contratos con las entidades estatales las personas consideradas legalmente capaces en las disposiciones vigentes. También podrán celebrar contratos con las entidades estatales, los consorcios y uniones temporales”. En consecuencia, pueden celebrar contratos estatales las personas naturales mayores de edad, las personas jurídicas que tengan dentro de su objeto social actividades relacionadas con el objeto a contratar, así como los consorcios y uniones temporales.
-
-De esta manera, para que una persona natural o jurídica pueda celebrar contratos con una entidad estatal es necesario, en primer lugar, una condición natural que corresponde a que exista y, en segundo lugar, que tenga capacidad de ejercicio, es decir, la aptitud para ejercer por sí misma sus derechos y oblig…
-
 Párrafo 1 a Párrafo 2 (2 de 25 bloques)
-
 De acuerdo con el numeral 1° del artículo 5 de la Ley 1150 de 2007, la capacidad jurídica es uno de los presupuestos para celebrar un contrato estatal. Según el Código Civil, esta se refiere a la facultad que la ley le confiere a la persona para ejercer derechos y contraer obligaciones. De esta manera, todas las personas naturales mayores de edad son capaces, con excepción de aquellas que la ley expresamente excluye de tal presunción, tal como lo disponen los artículos 1502, 1503 y 1504. Por su parte, la capacidad de las personas jurídicas se circunscribe a lo expresado en su objeto social y a su forma de creación.
-
 En materia de contratación estatal, el artículo 6 de la Ley 80 de 1993 señala que “Pueden celebrar contratos con las entidades estatales las personas consideradas legalmente capaces en las disposiciones vigentes. También podrán celebrar contratos con las entidades estatales, los consorcios y uniones temporales”. En consecuencia, pueden celebrar contratos estatales las personas naturales mayores de edad, las personas jurídicas que tengan dentro de su objeto social actividades relacionadas con el objeto a contratar, así como los consorcios y uniones temporales.
-
-Este texto menciona: Ley 1150 de 2007; Ley 80 de 1993 (léelas con norma o jurisprudencia).
-
-Trozo siguiente: norma con ref="sectorial:ancp:https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/", desde=2.
+Trozo siguiente: norma con ref="sectorial:ancp:https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/", limite_caracteres=900, desde=2.
+C-1729 de 2026 — ANCP - Colombia Compra Eficiente — https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/ — ref: sectorial:ancp:https://relatoria.colombiacompra.gov.co/conceptos/c-1729-de-2026/
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

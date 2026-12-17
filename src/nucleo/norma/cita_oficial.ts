@@ -37,16 +37,11 @@ function fechaDeCita(valor: string): string {
   return mes === undefined ? '' : diaDelMes(mes, Number(palabras[1]))
 }
 
-// Medido el 2026-12-15: el Gestor la titula «Constitución Política 1 de 1991 Asamblea Nacional Constituyente»,
-// con fecha «enero 1»; se cita por su nombre, sin número ni esa fecha.
+// El Gestor la titula «Constitución Política 1 de 1991 …» con fecha «enero 1» (medido el 2026-12-15): se cita por su nombre.
 const CONSTITUCION = /^constituci[oó]n pol[ií]tica\b/i
 const NOMBRE_CONSTITUCION = 'Constitución Política de Colombia'
 
-/**
- * El nombre con que se cita la norma: la Constitución por su nombre; el resto, el título de la fuente.
- *
- * @example nombreCanonico('Constitución Política 1 de 1991 Asamblea Nacional Constituyente') // 'Constitución Política de Colombia'
- */
+/** @example nombreCanonico('Constitución Política 1 de 1991 Asamblea Nacional Constituyente') // 'Constitución Política de Colombia' */
 export const nombreCanonico = (titulo: string): string => (CONSTITUCION.test(titulo.trim()) ? NOMBRE_CONSTITUCION : titulo)
 
 /** «Ley 909 de 2004 (septiembre 23), Diario Oficial No. 45.680»; `null` sin título: sin norma no hay cita. */
@@ -62,7 +57,7 @@ export function citaNorma(datos: DatosDeCita): CitaOficial | null {
   const expedicion = fechaDeCita(datos.fechas['Fecha de Expedición'] ?? '')
   if (!expedicion) faltan.push('fecha de expedición')
 
-  const diario = /Diario Oficial\s+([\d.]+)/i.exec(datos.fechas['Medio de Publicación'] ?? '')?.[1] ?? ''
+  const diario = /Diario Oficial\s+(?:No\.?|N[°º]\.?|N\.)?\s*(\d[\d.]*)/i.exec(datos.fechas['Medio de Publicación'] ?? '')?.[1] ?? ''
   if (!diario) faltan.push('Diario Oficial')
 
   const partes = [

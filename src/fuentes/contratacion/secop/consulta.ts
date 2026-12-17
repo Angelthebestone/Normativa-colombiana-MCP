@@ -1,19 +1,16 @@
-/**
- * La consulta Socrata que arma el adaptador: columnas fijas, filtros generados aquí y valores escapados.
- * El usuario nunca escribe SoQL: `$where`, `$select` y `$order` salen de este fichero, no de la llamada.
- */
+/** Consulta Socrata con columnas fijas y valores escapados: el usuario nunca escribe SoQL; `$where`, `$select` y `$order` salen de aquí. */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
+import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
-// Vista canónica: «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15. `432e-zwh4` («SECOP II
-// CONTRATACION ABIERTA», 54.743 filas) es un subconjunto: su contrato CO1.PCCNTR.4274569 está aquí y no al revés.
+// «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15; `432e-zwh4` (54.743 filas) es un subconjunto suyo.
 export const RECURSO = 'jbjy-vk9h'
-export const HOST = 'www.datos.gov.co'
-export const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
+const HOST = 'www.datos.gov.co'
+const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
 export const URL_CONJUNTO = `https://${HOST}/d/${RECURSO}`
 
 /** Las columnas que se leen; ninguna trae cédulas, cuentas bancarias ni datos de representantes. */
-export const COLUMNAS = [
+const COLUMNAS = [
   'id_contrato',
   'nombre_entidad',
   'nit_entidad',
@@ -39,25 +36,38 @@ export const COLUMNAS = [
 // `nulls` al final: con DESC Socrata pone primero los contratos sin fecha de firma (medido el 2026-12-15).
 const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
 
-/** Literal SoQL entre comillas simples. */
 const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
 
-const VACIAS: ReadonlySet<string> = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'EL', 'Y', 'E', 'EN'])
 const PALABRAS_POR_NOMBRE = 6
+const LETRAS_MINIMAS = 2
+const LETRAS_COMODIN = 3
+const SIGLA_CON_PUNTOS = /(?<![\p{L}\p{N}])((?:\p{L}\.)+\p{L})(?![\p{L}\p{N}])/gu
 
-/** Las palabras que identifican un nombre: sin vacías, en mayúscula; si no queda ninguna, el nombre entero. */
+/** Cada palabra significativa casa por separado, así el orden y las vacías del nombre escrito no cuentan. */
 function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
-  const palabras = nombre.toUpperCase().split(/[^p{L}p{N}]+/u).filter((p) => p.length >= 3 && !VACIAS.has(p))
+  // Une siglas con puntos («E.S.E.» → «ESE») antes de partir y las protege de stopwords (p. ej. «ese»).
+  const siglas = new Set<string>()
+  const normalizado = nombre.toUpperCase().replace(SIGLA_CON_PUNTOS, (sigla) => {
+    const unida = sigla.replace(/\./g, '')
+    siglas.add(unida)
+    return unida
+  })
+  const candidatas = normalizado.split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= LETRAS_MINIMAS)
+  const vacias = new Set(quitarStopwords(candidatas.join(' ')).descartadas)
+  const utiles = candidatas.filter((p) => siglas.has(p) || !vacias.has(p))
+  const palabras = utiles.length ? utiles : candidatas
   return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
 }
 
-// LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»: vocales y N valen cualquier letra. Las
-// consonantes que quedan bastan para casar palabras de 3 o más letras (medido el 2026-12-15).
-const comodines = (palabra: string): string => palabra.replace(/[%_]/g, '').replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_')
+// LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»; 2 letras van literales: con `_` casan con casi todo (2026-12-16).
+const patronLike = (palabra: string): string => {
+  const limpia = palabra.replace(/[%_]/g, '')
+  return limpia.length >= LETRAS_COMODIN ? limpia.replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_') : limpia
+}
 
 const contiene = (columna: string, nombre: string): string =>
   palabrasDeNombre(nombre)
-    .map((p) => `upper(${columna}) like ${literal(`%${comodines(p)}%`)}`)
+    .map((p) => `upper(${columna}) like ${literal(`%${patronLike(p)}%`)}`)
     .join(' AND ')
 
 /** La base, la base con el DV calculado y, si el usuario escribió otro DV, también ese: SECOP guarda ambas formas. */
@@ -90,10 +100,7 @@ function clausulas(f: FiltroContratos): string[] {
   ]
 }
 
-/**
- * `$q` usa el índice de texto del portal, que no distingue tildes: con el nombre dentro, el LIKE corre sobre pocas filas.
- * Sin él, un LIKE recorre 5,7 millones de filas: 14–20 s y a veces más de 30 s (medido el 2026-12-15).
- */
+/** Sin `$q` (índice sin tildes) el LIKE recorre 5,7 millones de filas: 14–20 s y a veces más de 30 s (medido el 2026-12-15). */
 function textoIndexado(f: FiltroContratos): string {
   const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
   return [f.palabras ?? '', ...nombres].join(' ').trim()
