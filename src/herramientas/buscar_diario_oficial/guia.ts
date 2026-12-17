@@ -6,7 +6,7 @@ Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edi
 ## Filtros
 - \`diario\`: número del diario (ej. \`"53.640"\`); identifica uno solo.
 - \`desde\` y \`hasta\`: fechas de publicación (\`"2026-09-01"\` o \`"01/09/2026"\`).
-- \`tipo\`+\`numero\` de una norma: encuentra el diario que la publicó (\`tipo="ley", numero="2466"\` devuelve el 53.160). \`tipo\` sin \`numero\`, o \`numero\` sin \`tipo\`, se rechaza: el portal no los filtra.
+- \`tipo\`+\`numero\` de una norma: encuentra el diario que la publicó (\`tipo="ley", numero="2466"\` devuelve el 53.160). \`tipo\` sin \`numero\`, o \`numero\` sin \`tipo\`, se rechaza: el portal no los filtra. \`anio\` (con \`tipo\` y \`numero\`) acota a los diarios publicados ese año o en enero del siguiente: un número de decreto se repite cada año (el Decreto 2663 sale en 40 diarios).
 
 ## Volumen
 Sin filtros trae los últimos 100 diarios; el portal los sirve de 10 en 10 y \`limite\` (por defecto 20, máximo 50) recorta los más recientes. La respuesta dice cuántos coinciden y cuántos faltan.

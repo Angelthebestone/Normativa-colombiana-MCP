@@ -12,7 +12,7 @@ export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
 export const DESCRIPCION =
   'Lista Diarios Oficiales publicados por la Imprenta Nacional (número, tipo de edición y fecha). ' +
-  'Filtra por diario, desde/hasta o tipo+numero de norma (exige ambos; sin filtros trae los últimos 100, limite hasta 50). ' +
+  'Filtra por diario, desde/hasta o tipo+numero de norma (exige ambos; anio acota al año de la norma; sin filtros trae los últimos 100, limite hasta 50). ' +
   'Devuelve lista en texto plano con fecha sin articulado ni enlace estable al PDF; para texto de normas usa norma y para sentencias jurisprudencia. Más en guia://buscar_diario_oficial.'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
@@ -20,6 +20,7 @@ export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 export const schema = estricto({
   tipo: textoNoVacio('tipo').optional().describe('Tipo de norma ("ley", "decreto"…); exige numero'),
   numero: textoNoVacio('numero').optional().describe('Número de norma sin año ("2466"); exige tipo'),
+  anio: z.coerce.string().optional().describe('Año de la norma ("1991"); con tipo y numero, acota a los diarios de ese año'),
   diario: textoNoVacio('diario').optional().describe('Número del diario ("53.640")'),
   desde: textoNoVacio('desde').optional().describe('Fecha inicial ("2026-09-01" o "01/09/2026")'),
   hasta: textoNoVacio('hasta').optional().describe('Fecha final ("2026-09-30" o "30/09/2026")'),
@@ -99,7 +100,17 @@ function fechaDe(campo: 'desde' | 'hasta', crudo: string | undefined): string | 
   )
 }
 
+// Una norma se publica en su año o, si es de fin de año, en enero del siguiente (medido: Decreto 2663 de 1991, Diario 40183).
+function rangoDelAnio(p: Params, anio: string): { desde: string; hasta: string } {
+  if (!/^\d{4}$/.test(anio.trim())) throw noConsultado(`"anio" es el año de la norma con cuatro cifras, como "1991": «${anio}» no lo es.`)
+  if (!p.tipo || !p.numero) throw noConsultado('"anio" acota una norma: va con "tipo" y "numero", por ejemplo tipo="decreto", numero="2663", anio="1991".')
+  if (p.desde || p.hasta) throw noConsultado('"anio" ya fija las fechas de publicación: quita "desde" y "hasta", o quita "anio".')
+  const a = Number(anio.trim())
+  return { desde: `01/01/${a}`, hasta: `31/01/${a + 1}` }
+}
+
 function rangoDe(p: Params): { desde: string | null; hasta: string | null } {
+  if (p.anio !== undefined) return rangoDelAnio(p, p.anio)
   const desde = fechaDe('desde', p.desde)
   const hasta = fechaDe('hasta', p.hasta)
   if (desde && hasta && anioMesDia(desde) > anioMesDia(hasta)) {
