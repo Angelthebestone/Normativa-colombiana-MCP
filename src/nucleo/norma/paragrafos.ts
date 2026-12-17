@@ -26,13 +26,25 @@ function claveDe(etiqueta: string): string {
   return [transitorio ? 'transitorio' : '', numero ?? ''].filter(Boolean).join(' ') || 'unico'
 }
 
-/** Cuerpo del artículo y sus parágrafos; una nota «(Parágrafo adicionado…)» va con el parágrafo que la precede. O(n). */
-export function partirParagrafos(texto: string): { readonly cuerpo: string; readonly paragrafos: ReadonlyArray<Paragrafo> } {
+// Una nota sobre el artículo entero cierra los parágrafos: tras ella van «TEXTO ANTERIOR» y sus parágrafos viejos (arts. 64 y 176 C.P., 2026-12-16).
+const COLA = /^[ \t]*\((?:Art[ií]culo[ \t]+)?(?:modificad|adicionad|derogad|subrogad|sustituid|reglamentad|declarad|corregid)/im
+
+type Partes = { readonly cuerpo: string; readonly paragrafos: ReadonlyArray<Paragrafo>; readonly cola: string }
+
+/** Cuerpo, parágrafos y cola del artículo; una nota «(Parágrafo adicionado…)» va con el parágrafo que la precede. O(n). */
+function partirParagrafos(texto: string): Partes {
   const inicios = [...texto.matchAll(ENCABEZADO)].map((m) => ({ pos: m.index, clave: claveDe(m[1] ?? '') }))
-  if (!inicios.length) return { cuerpo: texto, paragrafos: [] }
-  const paragrafos = inicios.map((p, i) => ({ clave: p.clave, texto: texto.slice(p.pos, inicios[i + 1]?.pos ?? texto.length).trim() }))
-  return { cuerpo: texto.slice(0, inicios[0]!.pos).trim(), paragrafos }
+  const primero = inicios[0]?.pos
+  if (primero === undefined) return { cuerpo: texto, paragrafos: [], cola: '' }
+  const enCola = COLA.exec(texto.slice(primero))
+  const fin = enCola ? primero + enCola.index : texto.length
+  const propios = inicios.filter((p) => p.pos < fin)
+  const paragrafos = propios.map((p, i) => ({ clave: p.clave, texto: texto.slice(p.pos, propios[i + 1]?.pos ?? fin).trim() }))
+  return { cuerpo: texto.slice(0, primero).trim(), paragrafos, cola: texto.slice(fin).trim() }
 }
+
+// Sin el cuerpo, de la cola solo quedan las notas: el texto anterior del artículo entero no es un parágrafo.
+const notasDe = (cola: string): string => cola.split('\n').filter((l) => /^\s*\(/.test(l)).join('\n')
 
 /** Lee `paragrafos` en la frontera. @example pedidoDeParagrafos('1, transitorio 2') // algunos: ['1', 'transitorio 2'] */
 export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos {
@@ -52,15 +64,15 @@ const casa = (clave: string, pedida: string): boolean => clave === pedida || (pe
 /** El texto del artículo según `paragrafos` y, si algo se quitó o no existe, el aviso que lo dice. */
 export function conParagrafos(texto: string, rotulo: string, pedido: PedidoParagrafos): { readonly texto: string; readonly aviso: string } {
   if (pedido.clase === 'todos') return { texto, aviso: '' }
-  const { cuerpo, paragrafos } = partirParagrafos(texto)
+  const { cuerpo, paragrafos, cola } = partirParagrafos(texto)
   const lista = paragrafos.map((p) => p.clave).join(', ')
   if (pedido.clase === 'sin') {
-    return { texto: cuerpo, aviso: paragrafos.length ? `${rotulo}: se omitieron sus parágrafos (${lista}).` : '' }
+    return { texto: [cuerpo, cola].filter(Boolean).join('\n'), aviso: paragrafos.length ? `${rotulo}: se omitieron sus parágrafos (${lista}).` : '' }
   }
   if (!paragrafos.length) return { texto: '', aviso: `El ${rotulo} no tiene parágrafos.` }
   const elegidos = pedido.clase === 'solo' ? paragrafos : paragrafos.filter((p) => pedido.claves.some((c) => casa(p.clave, c)))
   const faltan = pedido.clase === 'algunos' ? pedido.claves.filter((c) => !paragrafos.some((p) => casa(p.clave, c))) : []
   const avisoFaltan = faltan.length ? `No tiene el parágrafo ${faltan.join(', ')}; sus parágrafos son: ${lista}.` : ''
   if (!elegidos.length) return { texto: '', aviso: `El ${rotulo}: ${avisoFaltan}` }
-  return { texto: elegidos.map((p) => p.texto).join('\n'), aviso: `${rotulo}, solo parágrafos (sin el cuerpo del artículo). ${avisoFaltan}`.trim() }
+  return { texto: [...elegidos.map((p) => p.texto), notasDe(cola)].filter(Boolean).join('\n'), aviso: `${rotulo}, solo parágrafos (sin el cuerpo del artículo). ${avisoFaltan}`.trim() }
 }
