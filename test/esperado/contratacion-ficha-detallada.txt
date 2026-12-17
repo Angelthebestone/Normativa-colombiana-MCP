@@ -1,0 +1,79 @@
+Modo: ficha. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
+Contrato SCJ-67-2023 — SECRETARIA DISTRITAL DE SEGURIDAD; CONVIVENCIA Y JUSTICIA
+Entidad: SECRETARIA DISTRITAL DE SEGURIDAD; CONVIVENCIA Y JUSTICIA (NIT 899999061)
+Referencia del contrato: SCJ-67-2023
+Identificador en SECOP: CO1.PCCNTR.4433833
+Contratista: JHON ALEXANDER LOPEZ PACHON
+Objeto: PRESTAR LOS SERVICIOS PROFESIONALES PARA LA ESTRUCTURACIÓN Y EVALUACIÓN FINANCIERA Y ECONÓMICA DE LOS PROCESOS A CARGO DE LA DIRECCIÓN TÉCNICA DE LA SUBSECRETARÍA DE INVERSIONES Y FORTALECIMIENTO DE CAPACIDADES OPERATIVAS.
+Tipo de contrato: Prestación de servicios
+Modalidad: Contratación directa
+Fecha de firma: 2023-01-18
+Fecha de inicio: 2023-01-20
+Fecha de fin: 2024-04-13
+Valor del contrato: 118.400.000
+Estado publicado: Modificado
+Ubicación: Distrito Capital de Bogotá
+Proceso de compra: CO1.BDOS.3789803
+Última actualización en SECOP: 2024-02-13
+Enlace oficial: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.3791624&isFromPublicArea=True&isModal=true&asPopupView=true
+ref: secop:CO1.PCCNTR.4433833:b4a76b
+Planeación — justificación: PRESTAR LOS SERVICIOS PROFESIONALES PARA LA ESTRUCTURACIÓN Y EVALUACIÓN FINANCIERA Y ECONÓMICA DE LOS PROCESOS A CARGO DE LA DIRECCIÓN TÉCNICA DE LA SUBSECRETARÍA DE INVERSIONES Y FORTALECIMIENTO DE CAPACIDADES OPERATIVAS.
+Planeación — presupuesto: 96.000.000 COP
+Planeación — portafolio: ID Portafolio: CO1.BDOS.3789803
+Planeación — fuente de financiación: Recursos Propios
+Planeación — meta: Inversión
+Planeación — CDP asignado: 298.400.000
+Planeación — CDP vigente: 0
+Proceso — estado: active
+Proceso — modalidad: Contratación directa
+Proceso — categoría: services
+Proceso — justificación de la modalidad: Servicios profesionales y apoyo a la gestión
+Proceso — valor del proceso: 96.000.000 COP
+Proceso — presentación desde: 2023-01-18
+Proceso — oferentes: 1
+Proceso — descripción: PRESTAR LOS SERVICIOS PROFESIONALES PARA LA ESTRUCTURACIÓN Y EVALUACIÓN FINANCIERA Y ECONÓMICA DE LOS PROCESOS A CARGO DE LA DIRECCIÓN TÉCNICA DE LA SUBSECRETARÍA DE INVERSIONES Y FORTALECIMIENTO DE CAPACIDADES OPERATIVAS.
+Condiciones — pago anticipado: No
+Condiciones — valor del anticipo: 0
+Condiciones — obligaciones ambientales: No
+Condiciones — obligaciones poscontractuales: No
+Condiciones — otras: Como acordado previamente
+Adjudicación — estado: Modificado
+Adjudicación — fecha: 2023-01-18
+Adjudicación — valor: 118.400.000 COP
+Adjudicación — proveedores: JHON ALEXANDER LOPEZ PACHON
+Contrato — referencia en SECOP II original: SCJ-67-2023
+Contrato — estado OCDS: active
+Contrato — valor en SECOP II original: 118.400.000 COP
+Ejecución — inicio: 2023-01-20
+Ejecución — fin: 2024-04-13
+Ejecución — Valor facturado: 0 COP
+Ejecución — Pendiente de pago: 118.400.000 COP
+Ejecución — Valor pagado: 0 COP
+Ejecución — Valor amortizado: 0 COP
+Ejecución — Pendiente de amortización: 0 COP
+Ejecución — Pendiente de ejecución: 118.400.000 COP
+Ejecución — transacciones: 2023-01-18 — 0 COP — SECRETARIA DISTRITAL DE SEGURIDAD, CONVIVENCIA Y JUSTICIA
+Entidad — caracterización: Dependencia: Direccion de Operaciones · Orden: Nacional Centralizada · Nivel: Nacional
+Documentos y rutas de descarga (72): SCJ-67-2023..pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428270&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+DOCUMENTOS DEL PROCESO.zip — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428271&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+DOCUMENTOS DEL CONTRATISTA.zip — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428272&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+JHONALEXANDERLOPEZ.zip — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428273&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+otrosiAdicionprorrogaOPSJhonalexanderPachon Tecnica 27 de diciembre de 2023.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428275&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+SoportesAdicionProrroga.zip — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428277&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+AdicionProrroga67.docx.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428278&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+1-SISCO ENERO 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428246&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+2-SISCO FERBERO 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428247&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+3-SISCO MARZO 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428249&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+4-SISCO ABRIL 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428250&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+5-SISCO MAYO 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428251&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+6-SISCO JUNIO 2023 - JHON LOPEZ.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=434428252&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+7-SISCO JULIO 2023 - JHON LOPEZ.pdf — h [Recorté 10738 caracteres de este campo para no pasar de 8000.]
+Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.4433833&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
+Identificador OCDS: ocds-k50g02-CO1.BDOS.3789803
+
+Cobertura: Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista «SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, condiciones, adjudicación, contrato, ejecución, entidad y expediente, y la ficha pública de SECOP II (community.secop.gov.co) para los documentos descargables.
+Limitaciones: La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la ficha HTML pública de SECOP II: la lista de documentos puede no estar disponible si el WAF de Azure bloquea la lectura o la ficha responde error (se devuelve un aviso con la URL, no una lista vacía silenciosa); la API OCDS puede no tener el release de procesos antiguos. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.
+Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,7 +1,7 @@
 Lista de providencias.
-Alcance: consulté Corte Suprema (3 providencia(s)). NO consulté Gestor Normativo, Corte Constitucional, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
+Alcance: consulté Corte Suprema (3 providencia(s)).
 
-191 providencia(s) contienen la frase exacta, sala Tutelas; se muestran 1–3.
+221 providencia(s) contienen la frase exacta, sala Tutelas; se muestran 1–3.
 
 Esta página del buscador traía 10 entradas y solo 6 providencia(s) distintas: su índice guarda una entrada por ARCHIVO (.docx y .pdf, y a veces el ponente escrito de dos formas). Por eso avanzar con pagina rinde menos documentos nuevos de lo que sugiere el total.
 
@@ -18,7 +18,7 @@ Esta página del buscador traía 10 entradas y solo 6 providencia(s) distintas: 
   Normas citadas (léelas con norma): Decreto 2591 de 1991
   Texto completo: jurisprudencia con corte="suprema" y sala="Tutelas" y ruta="/var/www/html/Index/TUTELAS/LABORAL/2024/Dr. Omar Ángel Mejía Amador/Sentencias/STL5845-2024.docx"
 
-Quedan 188: repite con pagina=2.
+Quedan 218: repite con pagina=2.
 
 La fecha es la de REGISTRO de la providencia en el índice, no la de la providencia: esa se lee en su texto. Para citar usa el título o la referencia, no esta fecha.
 

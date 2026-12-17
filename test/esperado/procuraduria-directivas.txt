@@ -1,7 +1,8 @@
 Lista de normas.
 Fuente: Procuraduría General de la Nación
+Procuraduría General de la Nación: Coinciden 17; se muestran 3. Sube limite para ver más.
 Cobertura de Procuraduría General de la Nación: Consulta las directivas, circulares y resoluciones publicadas en el repositorio oficial Documents de la Procuraduría General de la Nación vía SharePoint OData.
-Limitaciones de Procuraduría General de la Nación: El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (hasta 300 registros recientes por consulta) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.
+Limitaciones de Procuraduría General de la Nación: El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (hasta el límite pedido sin palabras; hasta 300 registros recientes con palabras) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.
 
 - Directiva 021 de 2026 — Procuraduría General de la Nación
   DIRECTIVA 021 DEL 07 DICIEMBBRE DE 2026

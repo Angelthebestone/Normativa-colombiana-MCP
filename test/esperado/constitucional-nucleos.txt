@@ -1,15 +1,15 @@
 Lista de providencias.
-Alcance: consulté Corte Constitucional (1 providencia(s)). NO consulté Gestor Normativo, Corte Suprema, Consejo de Estado, Relatoría de la SIC, DIAN, SUIN-Juriscol, Secretaría del Senado, Diario Oficial, CREG, ANH, UPME, ANLA, reguladores sectoriales.
-
-La relatoría no indexa la frase completa; se buscó con el núcleo «zzz». Verifica que sea lo que buscabas.
+Alcance: consulté Corte Constitucional (1 providencia(s)).
 
 1 providencia(s) coinciden; se muestran 1.
 
-- T-333/24 (Tutela, 2024-01-01)
-  ZZZ
-  Síntesis: zzz
-  ruta: 2024/T-333-24.htm
-  https://www.corteconstitucional.gov.co/relatoria/2024/T-333-24.htm
+- T-526/23 (Tutela, 2023-11-30) ⚠ no menciona el término
+  ACCIÓN DE TUTELA CONTRA DECISIONES JUDICIALES EN TRÁMITE DE RESTABLECIMIENTO DE DERECHOS (fijación de custodia, cuidado y régimen de visitas)-PROTECCIÓN DEL INTERÉS SUPERIOR DE NIÑOS, NIÑAS Y ADOLESCENTES. PROSCRIPCIÓN DEL SÍNDROME DE ALIENACIÓN PARENTAL
+  Síntesis: El actor, actuando en nombre propio y en representación de un hijo adolescente, alega que la autoridad judicial accionada vulneró derechos fundamentales al proferir un auto mediante el cual decidió, como medida cautelar dentro del proceso judicial de custodia y cuidado personal impetrado por la prog…
+  ruta: 2023/T-526-23.htm
+  https://www.corteconstitucional.gov.co/relatoria/2023/T-526-23.htm
+
+Atención: T-526/23 no menciona "proceso zzz" en su tema ni en su síntesis. El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término aparece de pasada. Prueba un término más específico.
 
 Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.
 

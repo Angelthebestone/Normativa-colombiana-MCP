@@ -1,6 +1,6 @@
 Lista de normas.
 Fuente: Agencia Nacional de Seguridad Vial
-Agencia Nacional de Seguridad Vial: Se consultaron el listado de resoluciones. El portal pagina de 10 en 10 y solo se lee la primera página de cada listado: el total es el del portal, pero esta herramienta no expone las páginas siguientes. 7 acto(s) de personal omitido(s). 
+Agencia Nacional de Seguridad Vial: Se consultaron el listado de resoluciones. El portal pagina de 10 en 10 y se leyó la página 1 de cada listado: el total es el del portal; pide pagina para recorrer el resto. 7 acto(s) de personal omitido(s).  Coinciden 1157; se muestran 3. Sube limite para ver más.
 
 - Resolución 862 de 2026 — Agencia Nacional de Seguridad Vial
   Por medio de la cual se modifica el Manual Especifico de Funciones y Competencias Laborales de la Agencia Nacional de Seguridad Vial – ANSV y se adoptan otras decisiones

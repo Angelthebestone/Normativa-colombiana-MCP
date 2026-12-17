@@ -1,0 +1,21 @@
+Modo: búsqueda. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
+Filtros: entidad por nombre que contiene «E.S.E. Metrosalud»; limite 2.
+SECOP II (Colombia Compra Eficiente): 2 en la página 1; hay más: pide pagina=2.
+
+1. ESE METROSALUD (NIT 800058016) — contrato 6864-2022
+   Contratista: Ligia Maria Morales Vallejo
+   Firma: 2023-03-24 · Valor: 6.635.671 · Estado publicado: En ejecución
+   Objeto: PRESTACIÓN DE SERVICIOS PERSONALES COMO DIGITADOR (A)PARA REALIZAR EL PROCESO DE VIGILANCIA EPIDEMIOLOGICO PARA LA CIUDAD
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.3171669&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.3940342:20f129
+
+2. ESE METROSALUD (NIT 800058016) — contrato 6261-2022
+   Contratista: OSCAR WILLIA SOTO SANCHEZ
+   Firma: 2023-03-17 · Valor: 11.500.000 · Estado publicado: En ejecución
+   Objeto: PRESTACIÓN DE SERVICIOS PROFESIONALES COMO GESTIÓN DOCUMENTAL Y DIGITACIÓN PARA EL ACOMPAÑAMIENTO PSICOSOCIAL Y RESTABLECIMIENTO DE DERECHOS DE LOS NIÑOS NIÑAS Y ADOLESCENTES Y SEGUIMIENTO A LA IMPLEMENTACIÓN DE LA POLÍTICA PUBLICA.
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.3107864&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.3878903:a07034
+
+Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

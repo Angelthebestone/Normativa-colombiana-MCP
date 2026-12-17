@@ -1,8 +1,9 @@
 Lista de normas.
 Fuente: Dirección General Marítima (DIMAR)
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "dimar": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Dirección General Marítima (DIMAR): Coinciden 20; se muestran 3. Sube limite para ver más.
 Cobertura de Dirección General Marítima (DIMAR): Consulta las resoluciones generales de la Dirección General Marítima (DIMAR), incluidas las incorporaciones y modificaciones al Reglamento Marítimo Colombiano (REMAC), en PDF con texto seleccionable.
 Limitaciones de Dirección General Marítima (DIMAR): Cubre únicamente resoluciones publicadas en /normatividad/Resolución (de 20 en 20 por página, filtrando en servidor por año y palabra clave combine); leyes y decretos marítimos externos no figuran aquí y no afirma vigencia.
 

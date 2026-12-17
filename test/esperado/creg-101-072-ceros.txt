@@ -1,0 +1,18 @@
+Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
+No se pudo consultar: SUIN-Juriscol.
+RESOLUCIÓN 101 072 DE 2025
+(abril 6)
+Diario Oficial No. 53.095 de 21 de abril de 2025
+Diario Oficial disponible en la web de la Imprenta Nacional de Colombia el 21 de abril de 2025
+COMISIÓN DE REGULACIÓN DE ENERGÍA Y GAS
+Por la cual se armoniza la regulación para la integración de las comunidades energéticas al Sistema Energético Nacional y se dictan otras disposiciones.
+LA COMISIÓN DE REGULACIÓN DE ENERGÍA Y GAS,
+Considerandos: 23670 caracteres, no incluidos. Pídelos con seccion="considerandos".
+Artículo 1o a Artículo 2o (2 de 51 bloques)
+ARTÍCULO 1o. OBJETO. Integrar la regulación vigente y regular aspectos operativos y comerciales para permitir la integración de las Comunidades Energéticas (CE) al Sistema de Distribución Local (SDL) en el Sistema Interconectado Nacional (SIN) y en los Sistemas de Distribución de las Zonas No Interconectadas (ZNI), conforme a lo estipulado en el Decreto número 2236 de 2023 o aquel que lo adicione, modifique o sustituya.
+ARTÍCULO 2o. ÁMBITO DE APLICACIÓN. Esta resolución aplica a quienes realicen las actividades de Autogeneración Colectiva (AGRC) y Generación Distribuida Colectiva (AGDC) de que trata el Decreto número 2236 de 2023 para su conexión al SDL del SIN o al Sistema de Distribución de las ZNI; así como a las personas prestadoras de servicios públicos de que trata el artículo 15 de la Ley 142 de 1994.
+PARÁGRAFO. En el caso de las Áreas de Servicio Exclusivo, ASE, el desarrollo de las actividades de AGRC y autogeneración no requiere autorización por parte de quien tenga a cargo la prestación del servicio. Sin perjuicio de lo anterior, los mecanismos para la entrega y remuneración de excedentes de energía cuando se haga uso del sistema de distribución serán los que se acuerden entre el AC o Autogenerador y quien tenga a cargo la prestación del servicio.
+Trozo siguiente: norma con ref="creg:docs/resolucion_creg_101-72_2025.htm", limite_caracteres=1000, desde=2.
+Resolución CREG 101-072 de 2025 — Gestor Normativo de la CREG — https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_101-72_2025.htm — ref: creg:docs/resolucion_creg_101-72_2025.htm
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

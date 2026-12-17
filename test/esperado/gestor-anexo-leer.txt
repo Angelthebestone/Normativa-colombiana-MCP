@@ -1,10 +1,3 @@
-Lectura de una norma.
-Anexo ANEXO-4.pdf de la norma gestor:83233
-Fuente: Gestor Normativo de Función Pública
-URL: https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf
-ref: gestor_anexo:83233:documentos/ANEXO-4.pdf
-Anexo enlazado por el Gestor Normativo en https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=83233
-
 Documento escaneado: 39 página(s). Se envían las páginas 1–5 de 39; la imagen la lee el modelo, este servidor no hace OCR.
 URL: https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf
 En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
@@ -324,5 +317,6 @@ Acabado de productos
 textiles.
 Fabricación de tejidos
 de punto y ganchillo.
+Anexo ANEXO-4.pdf de la norma gestor:83233 — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/ANEXO-4.pdf — ref: gestor_anexo:83233:documentos/ANEXO-4.pdf
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

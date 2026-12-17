@@ -1,8 +1,9 @@
 Lista de normas.
 Fuente: Superintendencia de Notariado y Registro
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "snr": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+Superintendencia de Notariado y Registro: Coinciden 20; se muestran 3. Sube limite para ver más.
 Cobertura de Superintendencia de Notariado y Registro: Consulta instrucciones administrativas, circulares y decretos publicados en la sección de normatividad vigente de la Superintendencia de Notariado y Registro (PDF alojados en servicios.supernotariado.gov.co).
 Limitaciones de Superintendencia de Notariado y Registro: La sección de resoluciones del portal no expone enlaces PDF en HTML estático, por lo que esta fuente consulta instrucciones administrativas, circulares y decretos (hasta 20 resultados de la primera página por sección). El filtro de año se aplica sobre los resultados devueltos; no publica estado de vigencia.
 

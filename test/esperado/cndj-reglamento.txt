@@ -1,7 +1,7 @@
 Lista de normas.
 Fuente: Comisión Nacional de Disciplina Judicial (CNDJ)
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "cndj": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Comisión Nacional de Disciplina Judicial (CNDJ): Coinciden 12; se muestran 3. Sube limite para ver más.
 Cobertura de Comisión Nacional de Disciplina Judicial (CNDJ): Consulta los acuerdos reglamentarios de la Comisión Nacional de Disciplina Judicial (y leyes disciplinarias compiladas) en su página oficial de normatividad en PDF.

@@ -1,19 +1,19 @@
 Lista de normas.
 Fuente: Ministerio de Minas y Energía
-Ministerio de Minas y Energía: Sin palabras, tipo ni año se lista desde lo más reciente en el portal (Sistema de Información Normativa del Ministerio de Minas y Energía). El portal no publica el total; se muestran 3.
+Ministerio de Minas y Energía: Sin palabras, tipo ni año se lista desde lo más reciente en el portal (Sistema de Información Normativa del Ministerio de Minas y Energía). 2 acto(s) de personal omitido(s). El portal no publica el total; se muestran 3.
 
+- Circular 40072 de 2026 — Ministerio de Minas y Energía
+  Lineamientos orientadores para el ahorro de energía en el alumbrado público y en la iluminación navideña y ornamental, ante el Fenómeno de El Niño 2026-2027.
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7945/norma/
+  https://normativame.minenergia.gov.co/normatividad/7945/norma/
 - Resolución 2242 de 2026 — Ministerio de Minas y Energía
   Por la cual se actualiza la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
   ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7943/norma/
   https://normativame.minenergia.gov.co/normatividad/7943/norma/
-- Resolución 2238 de 2026 — Ministerio de Minas y Energía
-  Por la cual se termina y se designa la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
-  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7942/norma/
-  https://normativame.minenergia.gov.co/normatividad/7942/norma/
-- Resolución 2210 de 2026 — Ministerio de Minas y Energía
-  Por la cual se actualiza la Declaración de Producción de Gas Natural para el período 2026-2035 publicada mediante la Resolución No. 00598 del 11 de mayo de 2026, modificada por las resoluciones No. 01150 del 02 de julio de 2026, No. 01205 del 07 de julio de 2026, No. 01375 del 27 de julio de 2026 y No. 01943 del 30 de octubre de 2026
-  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7936/norma/
-  https://normativame.minenergia.gov.co/normatividad/7936/norma/
+- Resolución 40655 de 2026 — Ministerio de Minas y Energía
+  Por la cual se expide el Reglamento Técnico de Emergencia que exceptúa temporalmente el cumplimiento del parámetro de calidad de contenido de azufre de la Resolución 40444 de 2023, en las gasolinas básicas y en las gasolinas oxigenadas con etanol anhidro combustible despachadas desde la Refinería de Barrancabermeja de Ecopetrol S.A. para garantizar el abastecimiento de combustibles en el territori…
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7947/norma/
+  https://normativame.minenergia.gov.co/normatividad/7947/norma/
 
 Para leer una: norma con su ref.
 

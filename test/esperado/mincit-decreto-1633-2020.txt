@@ -1,11 +1,4 @@
-Lectura de una norma.
-Decreto 1633 de 2020 — Ministerio de Comercio, Industria y Turismo
-Fuente: Ministerio de Comercio, Industria y Turismo
-URL: https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx
-ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx
-Nivel: decreto. Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-
+No se pudo consultar: SUIN-Juriscol.
 Documento escaneado: 2 página(s). Se envían las páginas 1–2 de 2; la imagen la lee el modelo, este servidor no hace OCR.
 URL: https://www.mincit.gov.co/mincit_files/mincit/1d/1db09d97-be9b-4c43-aaa3-6105f782fb3c.pdf
 En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
@@ -72,5 +65,6 @@ EL MINISTRO DE HACIENDA Y CRÉDITO PÚBLICO,
 EL MINISTRO DE COMERCIO, INDUSTRI
 JOS MANUEL RES REPOABON1NO
 GD-FM-017 V4
+Decreto 1633 de 2020 — Ministerio de Comercio, Industria y Turismo — Ministerio de Comercio, Industria y Turismo — https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx — ref: sectorial:mincit:https://www.mincit.gov.co/getattachment/1db09d97-be9b-4c43-aaa3-6105f782fb3c/Decreto-1633-del-14-de-diciembre-de-2020.aspx
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

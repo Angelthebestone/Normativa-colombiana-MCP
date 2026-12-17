@@ -1,20 +1,21 @@
 Lista de normas.
 Fuente: ANCP - Colombia Compra Eficiente
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 3000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+ANCP - Colombia Compra Eficiente: Coinciden 43; se muestran 3. Sube limite para ver más.
 Cobertura de ANCP - Colombia Compra Eficiente: Consulta la Relatoría pública de ANCP-CCE: normativa compilada de contratación estatal (~250 actos) y conceptos jurídicos de Colombia Compra Eficiente (~7.986 conceptos) con texto completo legible.
 Limitaciones de ANCP - Colombia Compra Eficiente: No incluye datos transaccionales de SECOP I/II/TVEC, laudos ni providencias del Consejo de Estado en esta vía (las providencias del Consejo van en jurisprudencia). El filtro por anio recorta en local sobre la página devuelta porque WordPress indexa por fecha de publicación en el portal y no por año del acto; no publica estado de vigencia.
 
-- decreto 997 de 2026 — ANCP - Colombia Compra Eficiente
+- Decreto 997 de 2026 — ANCP - Colombia Compra Eficiente
   Decreto 0997 de 2026 — “Por el cual se modifica y adiciona el Decreto 1082 de 2015, Único Reglamentario del Sector Administrativo de Planeación Nacional, en lo relacionado con la Compra DEPública Sostenible, la caución para la impugnación del Registro Único de Proponentes (RUP), la 
   ref: sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-0997-de-2026/
   https://relatoria.colombiacompra.gov.co/normativa/decreto-0997-de-2026/
-- decreto 491 de 2020 — ANCP - Colombia Compra Eficiente
+- Decreto 491 de 2020 — ANCP - Colombia Compra Eficiente
   Decreto 491 de 2020 — DECRETO 491 DE 2020 (Marzo 28) Por el cual se adoptan medidas de urgencia para garantizar la atención y la prestación de los servicios por parte de las autoridades públicas y los particulares que cumplan funciones públicas y se toman medidas para la protección
   ref: sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-491-de-2020-2/
   https://relatoria.colombiacompra.gov.co/normativa/decreto-491-de-2020-2/
-- decreto 287 de 2026 — ANCP - Colombia Compra Eficiente
+- Decreto 287 de 2026 — ANCP - Colombia Compra Eficiente
   Decreto 287 de 2026 — DECRETO 287 DE 2026 (Marzo 19) Por el cual se modifican los artículos 2.2.1.2.4.2.6., 2.2.1.2.4.2.7. y 2.2.1.2.4.2.8. del Decreto 1082 de 2015, Único Reglamentario del Sector Administrativo de Planeación. EL PRESIDENTE DE LA REPÚBLICA DE COLOMBIA En ejercicio 
   ref: sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-287-de-2026/
   https://relatoria.colombiacompra.gov.co/normativa/decreto-287-de-2026/

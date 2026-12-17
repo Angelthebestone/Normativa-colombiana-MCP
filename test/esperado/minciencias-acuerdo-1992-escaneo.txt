@@ -1,13 +1,8 @@
-Lectura de una norma.
-Acto de Ministerio de Ciencia, Tecnología e Innovación
-Fuente: Ministerio de Ciencia, Tecnología e Innovación
-URL: https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
-ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
-
 Documento escaneado: 5 página(s). Se envían las páginas 1–5 de 5 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
 URL: https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
 En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
 No quedan páginas por enviar.
+Acto de Ministerio de Ciencia, Tecnología e Innovación — Ministerio de Ciencia, Tecnología e Innovación — https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf — ref: sectorial:minciencias:https://minciencias.gov.co/sites/default/files/upload/reglamentacion/Acuerdo-1-1992.pdf
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
 [imagen image/png 28170 B sha256:5606eab781cb8f877a73c36915b2af732bbfaca0cf728bd6c45b6dd099f8aedc]

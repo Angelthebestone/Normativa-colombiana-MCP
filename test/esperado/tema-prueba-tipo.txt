@@ -1,14 +1,53 @@
 Lista de normas.
-El Gestor clasifica 2 normas y 0 conceptos en 1 tema o subtema para «prueba».
-Se filtró en local por tipo «ley»: quedan 1 norma y 0 conceptos.
-El filtro deja fuera 1 documento que no declara tipo y año en el título.
-Se muestran los 1.
+El Gestor clasifica 21 normas y 203 conceptos en 63 temas y subtemas para «prueba».
+La misma consulta clasifica además 11 providencias; para leerlas usa la herramienta jurisprudencia con tema.
+Se filtró en local por tipo «ley»: quedan 14 normas y 0 conceptos.
+Se muestran 10 de 14: sube limite para ver los 4 restantes.
 
-Normas
+Normas (10 de 14)
 
-Prueba › Subtema
-- Ley 1 de 2020
-  ref: gestor:111
-  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=111
+ACTUACIONES Y DECISIONES JUDICIALES Y PROCESALES › Prueba Pericial
+- Ley 1564 de 2012 Nivel Nacional
+  ref: gestor:48425
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48425
+
+ACTUACIONES Y DECISIONES JUDICIALES Y PROCESALES › Prueba por Informe
+- Ley 1564 de 2012 Nivel Nacional
+  ref: gestor:48425
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48425
+
+ACTUACIONES Y DECISIONES JUDICIALES Y PROCESALES › Pruebas Extraprocesales
+- Ley 1564 de 2012 Nivel Nacional
+  ref: gestor:48425
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48425
+
+CORTE PENAL INTERNACIONAL › Reglas de Procedimiento y Prueba y Elementos de los Crímenes
+- Ley 1268 de 2008 Nivel Nacional
+  ref: gestor:34489
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34489
+
+DERECHO INTERNACIONAL › Aprueba Enmienda
+- Ley 1206 de 2008 Nivel Nacional
+  ref: gestor:38382
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38382
+- Ley 1197 de 2008 Nivel Nacional
+  ref: gestor:38386
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38386
+- Ley 1113 de 2006 Nivel Nacional
+  ref: gestor:38046
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38046
+
+DERECHO INTERNACIONAL › Aprueba memorando de entendimiento
+- Ley 1226 de 2008 Nivel Nacional
+  ref: gestor:38376
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38376
+
+DERECHO INTERNACIONAL › Aprueba Tratado
+- Ley 873 de 2004 Nivel Nacional
+  ref: gestor:38041
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38041
+- Ley 825 de 2003 Nivel Nacional
+  ref: gestor:38022
+  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=38022
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
