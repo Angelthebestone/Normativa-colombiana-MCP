@@ -88,7 +88,7 @@ function tipoDelPortal(tipo: string): keyof typeof TIPOS {
   const buscado = sinTildes(tipo).trim().toUpperCase()
   const clave = (Object.keys(TIPOS) as Array<keyof typeof TIPOS>).find((k) => sinTildes(k) === buscado)
   if (clave) return clave
-  throw new ArgumentoInvalidoError(`El Diario Oficial no tiene el tipo "${tipo}". Tipos: ${Object.keys(TIPOS).map((k) => k.toLowerCase()).join(', ')}.`)
+  throw noConsultado(`El Diario Oficial no tiene el tipo "${tipo}". Tipos: ${Object.keys(TIPOS).map((k) => k.toLowerCase()).join(', ')}.`)
 }
 
 function fechaDe(campo: 'desde' | 'hasta', crudo: string | undefined): string | null {
