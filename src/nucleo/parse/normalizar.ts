@@ -69,5 +69,6 @@ export function estricto<S extends z.ZodRawShape>(shape: S): z.ZodObject<S, 'str
 /** Texto libre con al menos una palabra: «   » o «???» salían al portal y volvían como un falso cambio de estructura. */
 export const textoNoVacio = (campo: string): z.ZodString => {
   const mensaje = `«${campo}» llegó sin ninguna palabra: escribe al menos una palabra o quita el parámetro.`
-  return z.string().trim().min(1, mensaje).regex(/[\p{L}\p{N}]/u, mensaje)
+  // Solo la expresión: con .min(1) también, «   » fallaba dos veces y el mensaje salía repetido.
+  return z.string().trim().regex(/[\p{L}\p{N}]/u, mensaje)
 }
