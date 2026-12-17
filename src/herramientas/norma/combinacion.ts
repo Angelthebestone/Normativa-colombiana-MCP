@@ -90,14 +90,7 @@ function avisoSinSeccionAnla(r: Resueltos, tema: string): string {
 }
 
 // tema solo lista; con una institución sectorial se degrada a palabras porque su normograma no tiene esa clasificación.
-function pedidoDeTema(r: Resueltos, crudo: string): Pedido {
-  const tema = crudo.trim()
-  if (!tema) {
-    throw new ArgumentoInvalidoError(
-      '«tema» necesita un tema o subtema del Gestor, por ejemplo tema="teletrabajo"; sin él el portal ' +
-        'devolvería su clasificación entera.',
-    )
-  }
+function pedidoDeTema(r: Resueltos, tema: string): Pedido {
   if (r.palabras !== undefined) {
     throw new ArgumentoInvalidoError(
       '«tema» y «palabras» listan de dos formas distintas: «tema» usa la clasificación oficial del Gestor y ' +
