@@ -21,9 +21,17 @@ Ver `proposal.md - Why`. Estado observado el 2026-12-15 y límites que condicion
 - Consultar datos personales de socios, representantes o empleados fuera de lo que el portal publique en su calidad pública; consultar identidad, antecedentes o solvencia de personas.
 - Inferir indicadores financieros, riesgo crediticio, cumplimiento tributario ni estado de sociedades por datos ausentes.
 - Integrar un portal que requiera credenciales, captcha, sesión o un rodeo de WAF; en ese caso la fuente se descarta y se documenta.
-- Cambiar las herramientas existentes o el ritmo/TLS del transporte.
+- Cambiar el comportamiento de las herramientas existentes o el ritmo/TLS del transporte. La fase 0 reorganiza su código sin cambiar sus respuestas; la única excepción es el año en curso (`sectorial/anio-en-curso`).
 
 ## Decisions
+
+**D0. Fase 0 de refactores antes de `empresa`.** Una quinta herramienta copiaría los patrones duplicados que hoy existen, así que se limpian primero, por orden de rendimiento:
+- *Plantillas de fuentes:* un constructor SharePoint OData para JEP, MinSalud y Procuraduría (unas 115 líneas); `deListado` ampliado (POST, guarda de estado, filas omitidas) para MinTrabajo, DIMAR y Transporte; un extractor declarativo de enlaces PDF para los 9 bloques con `identidadDeTitulo` y una expresión de respaldo propia; `identidadDeTitulo` admite `No.`/`N°`; el selector de tipo `pedidosPorTipo` para los 7 adaptadores que lo copian.
+- *Herramientas:* la lógica de lotes compartida entre `norma` y `jurisprudencia`; `ELEMENTO_PUBLICADO`, `FUERA_DEL_LOTE`, `DE_BUSQUEDA` y `CAMPOS_DE_LECTURA` derivados del esquema; una guarda única de «palabras/tema con identificación»; avisos de ignorados con un solo constructor; paginación de bloques común; `src/index.ts` sin parchear `server.registerTool` ni sus cuatro `as never`, con una sola lista de herramientas y guías.
+- *Núcleo:* un hecho, un sitio para fechas (`rangoDeFechas`, conversión DMY y «15 de enero de 2026» a ISO; las copias de `fecha_portal.ts` y `vacancia.ts` usan `esFechaIso`), años, recortes con «…», guardas JSON, primitivas léxicas del PDF (`esBlanco` está en 5 ficheros), seguimiento de redirecciones y registro a stderr; `cargar` en vez de `cheerio.load` directo; SUIN `ficha.ts` sobre `identidad.ts` sin tragarse `CanarioError`.
+- *Optimizaciones medidas:* las secciones y los bloques de una providencia se calculan una vez por caché y no en cada página; `buscar` en `norma` compacta solo la página devuelta; el Diario, SUIN y el Senado no vuelven a cargar el mismo HTML; `pdfEsEscaneo` busca en bytes y no copia hasta 64 MB a texto (2,6 veces más rápido sobre 15 MB, medida sintética del 2026-12-17); expresiones regulares fijas compiladas una vez; `identidadDeTitulo`, `parsearCita` y `categoriasDe` una vez por elemento.
+- *Límites de AGENTS.md:* las funciones de más de 50 líneas (`crearPedir` 127, `pedirUna` 88 y 13 más), las 37 de más de 3 parámetros, los booleanos de comportamiento, los 106 `!`, los 4 `catch` vacíos, los comentarios de varias líneas y `constitucional.ts` en 299 líneas se parten.
+Cada unidad es un commit de refactor que no toca `test/esperado/`; si una salida cambia, no es refactor y va aparte. *Alternativa descartada:* refactorizar mientras se implementa `empresa` mezclaría refactor y comportamiento en los mismos commits (AGENTS.md §2).
 
 **D1. Una herramienta `empresa`, modos por selector.**
 El esquema tiene `nombre`, `nit`, `ref`, `fuente`, `limite` (1–10), `pagina` (1+):
