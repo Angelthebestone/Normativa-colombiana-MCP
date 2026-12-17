@@ -243,4 +243,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'error-constitucional-anio-futuro', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '1', anio: '2099' } },
   { nombre: 'error-diario-numero-invalido', herramienta: 'buscar_diario_oficial', argumentos: { diario: 'abc' } },
   { nombre: 'decreto-1400-historial-acotado', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1400', anio: '1970', seccion: 'historial', limite_caracteres: 1500 } },
+  { nombre: 'constitucion-art-64-norma-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['64'] } },
+  { nombre: 'constitucion-art-64-paragrafo-1', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['64'], paragrafos: '1' } },
+  { nombre: 'constitucion-art-176-sin-paragrafos', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['176'], paragrafos: 'sin' } },
+  { nombre: 'ley-734-marca-del-encabezado', herramienta: 'norma', argumentos: { ref: 'gestor:4589', articulos: ['1'] } },
+  { nombre: 'circular-sin-articulos', herramienta: 'norma', argumentos: { ref: 'gestor:280299', limite_caracteres: 600 } },
+  { nombre: 'error-paragrafos-con-seccion', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['48'], seccion: 'historial', paragrafos: '1' } },
+  { nombre: 'error-limite-en-letras', herramienta: 'contratacion', argumentos: { palabras: 'vias', limite: 'cinco' } },
 ]

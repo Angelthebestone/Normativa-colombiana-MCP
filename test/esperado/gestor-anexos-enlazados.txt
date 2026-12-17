@@ -1,4 +1,5 @@
 Vigencia: no consta (SUIN no disponible).
+Del encabezado: (Sustituido por el Art. 1 Decreto 246 de 2026)
 El Artículo 5.1.3 mide 25878 caracteres; supera limite_caracteres=1500 y se entrega entero (un artículo no se parte).
 Este artículo remite a un documento externo: «Anexo 4 Lista indicativa de las actividades empresariales sujetas al SIMPLE La presente lista indicativa constituye». Esta herramienta NO lo consulta —no está en ninguna de sus fuentes—, así que la regla que ese documento fija no puede leerse aquí. Búscalo aparte antes de concluir que el artículo no dice nada sobre el punto.
 Nota de la fuente, Artículo 5.1.3: Anexo enlazado «VER ANEXO»: léelo con norma y ref="gestor_anexo:83233:documentos/anexo_actividad_economica.pdf" (https://www.funcionpublica.gov.co/eva/gestornormativo/documentos/anexo_actividad_economica.pdf)

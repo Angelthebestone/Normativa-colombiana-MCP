@@ -15,10 +15,8 @@ CONSTITUCIÓN POLITICA DE LA REPUBLICA DE COLOMBIA 1991
 PREAMBULO
 EL PUEBLO DE COLOMBIA,
 Considerandos: 659 caracteres, no incluidos. Pídelos con seccion="considerandos".
-Artículo 1 a Artículo 1 (1 de 389 bloques)
+Artículo 1 a Artículo 1 (1 de 384 bloques)
 ARTÍCULO 1. Colombia es un Estado social de derecho, organizado en forma de República unitaria, descentralizada, con autonomía de sus entidades territoriales, democrática, participativa y pluralista, fundada en el respeto de la dignidad humana, en el trabajo y la solidaridad de las personas que la integran y en la prevalencia del interés general.
-Jurisprudencia Vigencia
-Leyes y Sentencias
 Trozo siguiente: norma con ref="gestor:4125", notas="ninguna", cabecera=true, limite_caracteres=300, desde=1.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

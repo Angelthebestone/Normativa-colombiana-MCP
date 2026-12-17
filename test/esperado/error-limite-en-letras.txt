@@ -1,0 +1,2 @@
+isError
+MCP error -32602: Input validation error: Invalid arguments for tool contratacion: "limite" va como número, en cifras: Contratos por página (1-10, defecto 5). Solo búsqueda. at limite
