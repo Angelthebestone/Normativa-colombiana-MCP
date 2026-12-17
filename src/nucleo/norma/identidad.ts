@@ -23,9 +23,11 @@ export const presentarTipo = (tipo: string): string => {
   return t
 }
 
+// «1.083» y «1083» son el mismo decreto: el punto de miles se quita antes de comparar.
 export const normalizarNumero = (n: string): string =>
   n
     .trim()
+    .replace(/(\d)\.(?=\d{3}\b)/g, '$1')
     .split(/[-\s_]+/)
     .map((parte) => parte.replace(/^0+(?=\d)/, ''))
     .join('-')
@@ -60,7 +62,7 @@ export const filtrarPorTipo = <T extends { readonly tipo: string }>(
 export const esNumeracionNacional = (tipo: string): boolean =>
   /^(ley|decreto|acto legislativo|constitucion)\b/.test(normalizarTipo(tipo))
 
-const RE_TITULO = /^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ]+){0,2}?)\s+(?:CREG\s+)?(\d+(?:[-_]\d+)?)\s+de\s+(\d{4})\b/i
+const RE_TITULO = /^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ]+){0,2}?)\s+(?:CREG\s+)?(\d{1,3}(?:\.\d{3})+|\d+(?:[-_]\d+|\s\d{2,3}(?=\s+de\s))?)\s+de\s+(\d{4})\b/i
 
 export function identidadDeTitulo(titulo: string): Identidad | undefined {
   const m = RE_TITULO.exec(titulo)
