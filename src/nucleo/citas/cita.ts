@@ -115,8 +115,10 @@ export function parsearCita(original: string): Cita | null {
 
 export const idTipo = (tipo: string): number | undefined => TIPOS[paraComparar(tipo)]
 
+// Los autos van en otra carpeta y sin guion: «autos/2009/A004-09.htm»; «2009/A-004-09.htm» da la página vacía de 8.607 bytes (medido el 2026-12-16).
 export function rutaDeSentencia(texto: string): string | null {
   const c = parsearCita(texto)
   if (!c?.sentencia || !c.anio) return null
-  return `${c.anio}/${c.sentencia.replace('/', '-')}.htm`
+  const archivo = c.sentencia.replace('/', '-')
+  return archivo.startsWith('A-') ? `autos/${c.anio}/A${archivo.slice(2)}.htm` : `${c.anio}/${archivo}.htm`
 }
