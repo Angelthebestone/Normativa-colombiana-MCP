@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.1.2] — sin publicar
+
+### Corregido
+
+Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
+- **`paragrafos` rechaza lo que no entiende.** `"2-3"` devolvía solo el parágrafo 2 y `"xyz"` el «parágrafo unico»; ahora cada selector se valida y el error muestra el formato `"2, 3"`.
+- **SECOP grita si no lee el id de un documento.** Un enlace de descarga con el id en otro formato desaparecía como duplicado y la ficha decía que no había documentos; ahora lanza `CanarioError`.
+- **ANLA filtra el año durante el recorrido.** Con `anio` y un `limite` pequeño, el recorte por `limite` se quedaba con normas de otro año y la respuesta salía vacía (Decreto Ley 262 de 2000).
+
 ## [2.1.1] — 2026-12-17
 
 Versión oficial de la 2.1. La 2.1.0 salió el 2026-12-15 solo como pre-release (npm `next`, GitHub pre-release) y nunca pasó a `latest`; lo que se preparó como 2.2 sale aquí como 2.1.1, porque npm no admite volver a publicar 2.1.0. Cambio OpenSpec `dominio-contratacion-2-1`. Canario de SECOP verificado perturbando una columna (2026-12-16: `CanarioError` con la fuente y el campo); escenarios de SECOP, regresiones y actos legislativos añadidos y `test/esperado/` regenerado.

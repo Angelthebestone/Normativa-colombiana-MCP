@@ -67,8 +67,11 @@ export function documentosDe(html: string): ReadonlyArray<DocumentoContrato> {
 
   $(ANCLAS_DESCARGA).each((_, el) => {
     const $a = $(el)
-    const id = idDeOnclick($a.attr('onclick') ?? '')
-    if (!id || vistos.has(id)) return
+    const onclick = $a.attr('onclick') ?? ''
+    const id = idDeOnclick(onclick)
+    // Un enlace de descarga sin id legible es un parseo roto, no un duplicado: si no, la ficha diría que no hay documentos.
+    if (!id) throw new CanarioError(`SECOP II (community.secop.gov.co): el enlace DownloadFinalDocument no trae un id de documento legible («${onclick.slice(0, 80)}»).`)
+    if (vistos.has(id)) return
     vistos.add(id)
 
     const fila = $a.closest('tr')

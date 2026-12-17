@@ -271,6 +271,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'decreto-con-punto-de-miles', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1.083', anio: '2015', articulos: ['1.1.1.1'] } },
   { nombre: 'constitucional-ninguna-del-tipo', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'tesoro quimbaya', tipo: 'C' } },
   { nombre: 'norma-exacto-sin-buscar', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['1'], exacto: true } },
+  { nombre: 'error-paragrafos-rango', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '100', anio: '1993', articulos: ['33'], paragrafos: '2-3' } },
+  { nombre: 'anla-decreto-por-anio', herramienta: 'norma', argumentos: { institucion: 'anla', palabras: 'ambiental', tipo: 'decreto', anio: '2000', limite: 1 } },
   {
     nombre: 'lote-providencia-sin-corte',
     herramienta: 'jurisprudencia',
