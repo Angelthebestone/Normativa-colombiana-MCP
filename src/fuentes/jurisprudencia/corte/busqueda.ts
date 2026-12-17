@@ -108,7 +108,7 @@ async function combinarNucleos(
     const r = await consultar(nucleo, o.desde, o.hasta, BLOQUE, o.pagina)
     if (!r.items.length) continue
     usados.push(nucleo)
-    total = total || r.total
+    total = Math.max(total, r.total)
     for (const p of r.items) {
       const previa = cuentas.get(p.ruta)
       cuentas.set(p.ruta, { p, n: (previa?.n ?? 0) + 1, orden: previa?.orden ?? cuentas.size })
@@ -117,7 +117,8 @@ async function combinarNucleos(
   if (!usados.length) return { total: 0, items: [], avisoFlexible: o.avisoFlexible }
   const ordenadas = [...cuentas.values()].sort((a, b) => b.n - a.n || a.orden - b.orden)
   const enTodos = ordenadas.filter((c) => c.n === usados.length).length
-  return { total, items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
+  // La unión de los núcleos puede pasar la cuenta de cualquiera de ellos: «9 coinciden» con 10 mostradas (tesoro quimbaya, 2026-12-16).
+  return { total: Math.max(total, cuentas.size), items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
 }
 
 export async function buscar(opts: {
