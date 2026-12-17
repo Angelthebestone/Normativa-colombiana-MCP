@@ -2,7 +2,7 @@ import { enCascada, type Cascada } from '../../fuentes/normas/cascada.ts'
 import { claveDeRef } from '../../fuentes/normas/registro.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { equivalencia, type Codigo } from '../../nucleo/norma/codigos.ts'
-import { refATexto, refDeTexto, type Hallazgo, type Ref } from '../../nucleo/norma/consulta.ts'
+import { refATexto, refDeTexto, type ConsultaNorma, type Hallazgo, type Ref } from '../../nucleo/norma/consulta.ts'
 import { recorrido } from './listado.ts'
 import type { PedidoLectura } from './pedido.ts'
 
@@ -34,6 +34,12 @@ function candidatas(r: Cascada, unicas: ReadonlyArray<Hallazgo>, limite: number)
   )
 }
 
+// «la ley 57 de 1887 (dian)»: lo que se pidió en palabras, no como JSON.
+const descripcionDe = (c: ConsultaNorma): string =>
+  [c.tipo ? `la ${c.tipo}` : 'la norma', c.numero, c.anio ? `de ${c.anio}` : '', c.institucion ? `(${c.institucion})` : '']
+    .filter(Boolean)
+    .join(' ')
+
 export async function destinoDe(p: PedidoLectura): Promise<Destino> {
   if (p.via.clase === 'ref') {
     const ref = refDeTexto(p.via.ref)
@@ -55,7 +61,7 @@ export async function destinoDe(p: PedidoLectura): Promise<Destino> {
     return {
       clase: 'vacio',
       texto:
-        `No encontré ${JSON.stringify(consulta)}.\n${recorrido(r)}\n\n` +
+        `No encontré ${descripcionDe(consulta)}.\n${recorrido(r)}\n\n` +
         'Esto no prueba que no exista: revisa número y año, o indica institucion.',
     }
   }
