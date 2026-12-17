@@ -34,7 +34,7 @@ async function deCorte(pedido: { ruta: string; rotulo: string }): Promise<Destin
     if (e instanceof corte.NoExisteProvidencia) return respuesta(e.message)
     throw e
   }
-  const cabecera = [`Sentencia ${rotulo}`, 'Fuente: Corte Constitucional', `URL: ${doc.url}`]
+  const cabecera = [`${/^A[-\d]/.test(rotulo) ? 'Auto' : 'Sentencia'} ${rotulo}`, 'Fuente: Corte Constitucional', `URL: ${doc.url}`]
   if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) return respuesta(`${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.url)}`)
   return {
     clase: 'cargada',
