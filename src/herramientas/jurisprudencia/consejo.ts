@@ -157,6 +157,18 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
   return porRadicado
 }
 
+type Titulacion = consejo.Providencia['titulaciones'][number]
+
+// SAMAI repite el mismo problema y respuesta en cada tema de la relatoría (medido el 2026-12-16): se escribe una vez.
+function lineasDeTitulaciones(ts: ReadonlyArray<Titulacion>): string[] {
+  return ts.flatMap((t, i) => {
+    const previo = ts[i - 1]
+    const nota = t.nota ? [`    Nota de relatoría: ${t.nota.slice(0, 300).trimEnd()}`] : []
+    if (previo && previo.problema === t.problema && previo.respuesta === t.respuesta) return nota
+    return [`  · Problema jurídico: ${t.problema.slice(0, 400).trimEnd()}`, ...(t.respuesta ? [`    Respuesta: ${t.respuesta}`] : []), ...nota]
+  })
+}
+
 function fichas(grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>): string {
   const bloques: string[] = []
   for (const suyos of grupos.values()) {
@@ -171,12 +183,7 @@ function fichas(grupos: ReadonlyMap<string, ReadonlyArray<consejo.Providencia>>)
       `  Ficha del proceso: ${primero.url}`,
       ...suyos.flatMap((d) => [
         d.id ? `  id: ${d.id}` : '',
-        ...d.titulaciones.map(
-          (t) =>
-            `  · Problema jurídico: ${t.problema.slice(0, 400)}` +
-            (t.respuesta ? `\n    Respuesta: ${t.respuesta}` : '') +
-            (t.nota ? `\n    Nota de relatoría: ${t.nota.slice(0, 300)}` : ''),
-        ),
+        ...lineasDeTitulaciones(d.titulaciones),
       ]),
     ]
     bloques.push(lineas.filter(Boolean).join('\n'))
