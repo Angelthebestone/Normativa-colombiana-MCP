@@ -141,7 +141,7 @@ export const schema = estricto({
   providencias: z
     .array(ELEMENTO)
     .optional()
-    .describe(`Hasta ${MAXIMO_POR_LOTE} providencias con corte e identificación; sin parámetros sueltos salvo limite y limite_caracteres`),
+    .describe(`Hasta ${MAXIMO_POR_LOTE} providencias con corte e identificación; fuera solo limite, limite_caracteres, notas y cabecera, que valen para todas`),
 })
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).

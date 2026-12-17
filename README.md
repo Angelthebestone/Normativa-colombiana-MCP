@@ -164,7 +164,7 @@ Node es el runtime de referencia para las pruebas (`npm run check`) y para el `.
 
 ### Qué recibe el cliente
 
-Al conectarse, el servidor entrega **4 herramientas**, **5 recursos** (`guia://norma`, `guia://jurisprudencia`, `guia://buscar_diario_oficial`, `guia://contratacion` y `catalogo://fuentes`), **5 prompts** y sus **instrucciones de uso** en `initialize`. La superficie pública está acotada y verificada por `npm run check` (`tools/list` ≤ 20.000 caracteres JSON y como mucho 7 herramientas, descripciones ≤ 600 e `instructions` ≤ 2.000; medido el 2026-12-16 sobre el bundle: 13.409, 4, 585 y 1.521); las guías extensas y el catálogo de fuentes se consultan bajo demanda en los recursos sin recargar el arranque. Una herramienta apagada con `DOMINIOS` o `FUENTES` no se registra y su guía no se anuncia.
+Al conectarse, el servidor entrega **4 herramientas**, **5 recursos** (`guia://norma`, `guia://jurisprudencia`, `guia://buscar_diario_oficial`, `guia://contratacion` y `catalogo://fuentes`), **5 prompts** y sus **instrucciones de uso** en `initialize`. La superficie pública está acotada y verificada por `npm run check` (`tools/list` ≤ 20.000 caracteres JSON y como mucho 7 herramientas, descripciones ≤ 600 e `instructions` ≤ 2.000; medido el 2026-12-16 sobre el bundle: 13.958, 4, 585 y 1.521); las guías extensas y el catálogo de fuentes se consultan bajo demanda en los recursos sin recargar el arranque. Una herramienta apagada con `DOMINIOS` o `FUENTES` no se registra y su guía no se anuncia.
 
 | Herramienta | Parámetros principales | Para qué |
 | --- | --- | --- |

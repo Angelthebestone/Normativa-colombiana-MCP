@@ -114,7 +114,7 @@ export const schema = estricto({
   normas: z
     .array(ELEMENTO)
     .optional()
-    .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; no se combina salvo limite y limite_caracteres`),
+    .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
 })
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
