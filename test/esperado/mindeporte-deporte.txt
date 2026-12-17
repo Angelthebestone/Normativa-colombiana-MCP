@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Ministerio del Deporte (MinDeporte)
-Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "mindeporte": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Ministerio del Deporte (MinDeporte): Coinciden 15; se muestran 3. Sube limite para ver más.
 Cobertura de Ministerio del Deporte (MinDeporte): Consulta las resoluciones generales (por año) y circulares de deporte profesional publicadas por el Ministerio del Deporte en PDF en /files/.
 Limitaciones de Ministerio del Deporte (MinDeporte): Sin año consulta resoluciones de 2026 y 2025 y circulares de 2026 (índices Laravel por año); con año consulta ese año específico. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.

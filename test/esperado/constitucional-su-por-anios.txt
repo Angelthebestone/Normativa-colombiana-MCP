@@ -1,0 +1,24 @@
+Lista de providencias.
+Alcance: consulté Corte Constitucional (3 providencia(s)).
+
+222 providencia(s) de cualquier tipo coinciden; de las 100 de este bloque, 4 son SU (sin autos); se muestran 3.
+
+- SU.011/18 (Sentencia de unificación, 2018-03-08)
+  CONCURSO DE MERITOS DE ETNOEDUCADORES. AVAL DE RECONOCIMIENTO CULTURAL.
+  Síntesis: En varias acciones de tutela presentadas de manera independiente se aduce que la Secretaría de Educación de Nariño y otras entidades estatales vulneraron derechos fundamentales, como consecuencia de no efectuar el nombramiento de los actores como docentes etnoeducadores, no obstante haber superado l…
+  ruta: 2018/SU011-18.htm
+  https://www.corteconstitucional.gov.co/relatoria/2018/SU011-18.htm
+- SU.123/18 (Sentencia de unificación, 2018-11-15)
+  DERECHO A LA CONSULTA PREVIA DE COMUNIDAD INDIGENA. VULNERACION POR ACTIVIDADES DE EXPLORACION Y EXPLOTACION DE HIDROCARBUROS EN COMUNIDAD AWA LA CABAÑA QUE GENERARIAN AFECTACION DIRECTA.
+  Síntesis: El accionante, actuando en calidad de Gobernador del Cabildo Indígena Awá La Cabaña, aduce que las autoridades accionadas vulneraron sus derechos fundamentales, al iniciar y ampliar un proyecto de exploración y explotación de hidrocarburos en la vereda La Cabaña del Municipio de Puerto Asís sin habe…
+  ruta: 2018/SU123-18.htm
+  https://www.corteconstitucional.gov.co/relatoria/2018/SU123-18.htm
+- SU.245/21 (Sentencia de unificación, 2021-07-29)
+  DERECHO A LA EDUCACION PROPIA DE COMUNIDADES INDIGENAS O ETNOEDUCACION. MEDIDAS TRANSITORIAS PARA ENFRENTAR ADECUADAMENTE LA BARRERA QUE SE ERIGE SOBRE UN VACÍO NORMATIVO PERMANENTE
+  Síntesis: En este caso se analizan dos acciones de tutela interpuestas en diferente tiempo por quien en su momento ostentaba la calidad de gobernador del Resguardo de Yascual, que hace parte del gran pueblo indígena de Los Pastos. La finalidad de la demanda es que a los etnoeducadores de dicha colectividad le…
+  ruta: 2021/SU245-21.htm
+  https://www.corteconstitucional.gov.co/relatoria/2021/SU245-21.htm
+
+Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

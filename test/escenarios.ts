@@ -252,7 +252,12 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'error-limite-en-letras', herramienta: 'contratacion', argumentos: { palabras: 'vias', limite: 'cinco' } },
   { nombre: 'constitucional-auto-100-2010', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'A', numero: '100', anio: '2010', limite_caracteres: 600 } },
   { nombre: 'decreto-1083-numero-con-puntos', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1.083', anio: '2015', articulos: ['2.2.5.5.53'] } },
-  { nombre: 'error-seccion-fuera-de-lista', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '025', anio: '2004', seccion: 'resuelve' } },
+  { nombre: 'error-seccion-fuera-de-lista', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '025', anio: '2004', seccion: 'parte_motiva' } },
   { nombre: 'anm-sin-resultados', herramienta: 'norma', argumentos: { institucion: 'anm', palabras: 'zzzzqqq' } },
   { nombre: 'fogafin-resoluciones-2026', herramienta: 'norma', argumentos: { institucion: 'fogafin', tipo: 'resolución', anio: '2026', limite: 6 } },
+  { nombre: 'dian-1625-notas-resumidas', herramienta: 'norma', argumentos: { ref: 'dian:decreto_1625_2016.htm', articulos: ['1.6.1.13.2.1'] } },
+  { nombre: 'diario-decreto-2663-de-1991', herramienta: 'buscar_diario_oficial', argumentos: { tipo: 'decreto', numero: '2663', anio: '1991' } },
+  { nombre: 'constitucional-su-por-anios', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', palabras: 'consulta previa', tipo: 'SU', desde: '2018', hasta: '2021', limite: 3 } },
+  { nombre: 'constitucional-seccion-resuelve', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '025', anio: '2004', seccion: 'resuelve', limite_caracteres: 600 } },
+  { nombre: 'anla-licencia-ambiental', herramienta: 'norma', argumentos: { institucion: 'anla', palabras: 'licencia ambiental', limite: 3 } },
 ]

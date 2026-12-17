@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Aeronáutica Civil (Aerocivil)
-Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "aerocivil": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Aeronáutica Civil (Aerocivil): Coinciden 50; se muestran 3. Sube limite para ver más.
 Cobertura de Aeronáutica Civil (Aerocivil): Consulta el buscador público de normatividad aeronáutica de la Aerocivil (RAC, resoluciones, circulares, directivas, decretos y leyes aplicables al sector aéreo) con fecha de entrada en vigencia y epígrafe.
 Limitaciones de Aeronáutica Civil (Aerocivil): La búsqueda devuelve la primera página de resultados y filtra el año en local. El portal redirige las descargas de PDF (loader.php?lFuncion=validar) a una validación interactiva que responde 403 en peticiones automáticas (medido el 2026-12-15): norma entrega los metadatos y el enlace oficial para abrir en el navegador.

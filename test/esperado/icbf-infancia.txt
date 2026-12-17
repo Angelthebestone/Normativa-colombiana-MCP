@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Instituto Colombiano de Bienestar Familiar (ICBF)
-Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "icbf": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Instituto Colombiano de Bienestar Familiar (ICBF): Coinciden 21; se muestran 3. Sube limite para ver más.
 Cobertura de Instituto Colombiano de Bienestar Familiar (ICBF): Consulta el Normograma interno (resoluciones, circulares y acuerdos) y el repositorio de conceptos jurídicos (doctrina) del ICBF con texto extraído de sus archivos Word o PDF.
 Limitaciones de Instituto Colombiano de Bienestar Familiar (ICBF): Consulta la primera página de resultados por sección (hasta 100 filas); no indexa normativa externa (leyes y decretos están en Gestor/SUIN). El estado de vigencia solo se traslada si figura en la ficha del acto.

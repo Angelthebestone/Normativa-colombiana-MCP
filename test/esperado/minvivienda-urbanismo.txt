@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Ministerio de Vivienda, Ciudad y Territorio
-Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "minvivienda": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Ministerio de Vivienda, Ciudad y Territorio: Coinciden 19; se muestran 3. Sube limite para ver más.
 Cobertura de Ministerio de Vivienda, Ciudad y Territorio: Consulta el repositorio público de normativa del Ministerio de Vivienda, Ciudad y Territorio (leyes, decretos, resoluciones, circulares de Fonvivienda y MinVivienda, CONPES, autos y acuerdos).
 Limitaciones de Ministerio de Vivienda, Ciudad y Territorio: Cada consulta lee la página de resultados del portal (20 filas) y filtra el año en local sobre esa página; cuando la fila enlaza PDF en /sites/default/files/ extrae el texto del PDF (o entrega imágenes si es escaneo) y en otro caso lee la ficha HTML. No publica estado de vigencia.

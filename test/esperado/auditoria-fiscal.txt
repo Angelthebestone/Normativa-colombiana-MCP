@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Auditoría General de la República
-Consultadas sin resultado: Gestor Normativo de Función Pública
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "auditoria": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
 Auditoría General de la República: Coinciden 20; se muestran 3. Sube limite para ver más.
 Cobertura de Auditoría General de la República: Consulta las resoluciones (orgánicas, reglamentarias y ordinarias), circulares y conceptos jurídicos de la Auditoría General de la República en su biblioteca documental pública (PDF).
 Limitaciones de Auditoría General de la República: Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Sin palabras y sin tipo lista los conceptos recientes de 2026; sin palabras y con tipo consulta el buscador de Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.

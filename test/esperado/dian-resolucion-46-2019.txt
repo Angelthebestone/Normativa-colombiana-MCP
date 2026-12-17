@@ -8,10 +8,10 @@ EL DIRECTOR GENERAL DE LA UNIDAD ADMINISTRATIVA ESPECIAL DIRECCIÓN DE IMPUESTOS
 Considerandos: 2793 caracteres, no incluidos. Pídelos con seccion="considerandos".
 Artículo 1o a Artículo 2o (2 de 742 bloques)
 Contiene 2 nota(s) de "Modificado por". El texto original pudo haber cambiado.
-Nota de la fuente, Artículo 2o: Notas de Vigencia: - Inciso modificado por el artículo 1 de la Resolución 39 de 2021, 'por la cual se modifica la Resolución 000046 de 2019', publicada en el Diario Oficial No. 51.668 de 8 de mayo de 2021.
-Nota de la fuente, Artículo 2o: Legislación Anterior: Texto original de la Resolución 46 de 2019:; <INCISO> Restablecidos los sistemas informáticos, estos se deberán actualizar con las operaciones o trámites que tuvieron trámite manual, conforme a la obligación establecida en la normatividad aduanera para los usuarios aduaneros.
-Nota de la fuente, Artículo 2o: Notas de Vigencia: - Parágrafo modificado por el artículo 1 de la Resolución 39 de 2021, 'por la cual se modifica la Resolución 000046 de 2019', publicada en el Diario Oficial No. 51.668 de 8 de mayo de 2021.
-Nota de la fuente, Artículo 2o: Legislación Anterior: Texto original de la Resolución 46 de 2019:; PARÁGRAFO 3o. Cuando las fallas del servicio informático electrónico se presentan para la expedición de certificados de origen, la Subdirección de Gestión de Técnica Aduanera tendrá un término máximo de cinco (5) días, contados a partir de reporte de la falla por parte del usuario aduanero, para declarar la contingencia, autorizar el trámite manual y notificar a los países miembros del respectivo acuerdo comercial.
+Nota de la fuente, Artículo 2o: Notas de Vigencia: - Inciso modificado por el artículo 1 de la Resolución 39 de 2021, publicada en el Diario Oficial No. 51.668 de 8 de mayo de 2021.
+Nota de la fuente, Artículo 2o: Legislación Anterior: 1 texto(s) anterior(es) del artículo, omitidos; pídelos con notas="completas" o léelos en el enlace.
+Nota de la fuente, Artículo 2o: Notas de Vigencia: - Parágrafo modificado por el artículo 1 de la Resolución 39 de 2021, publicada en el Diario Oficial No. 51.668 de 8 de mayo de 2021.
+Nota de la fuente, Artículo 2o: Legislación Anterior: 1 texto(s) anterior(es) del artículo, omitidos; pídelos con notas="completas" o léelos en el enlace.
 Nota de la fuente, Artículo 2o: Concordancias: Resolución DIAN 59 de 2019; Art. 6o.
 Nota de la fuente, Artículo 2o: Doctrina Concordante: Concepto DIAN 18881 de 2026; Concepto DIAN 16170 de 2026; Concepto DIAN 19132 de 2025
 ARTÍCULO 1o. ÁMBITO DE APLICACIÓN. La presente resolución se aplica en la totalidad del Territorio Aduanero Nacional y regula las relaciones jurídicas que se establecen entre la administración aduanera y quienes intervienen en el ingreso, permanencia, traslado y salida de las mercancías, hacia y desde el Territorio Aduanero Nacional, con sujeción a la Constitución y la ley.

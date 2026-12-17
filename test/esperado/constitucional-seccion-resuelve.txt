@@ -1,0 +1,10 @@
+Sección "decision": 399 bloques, 110578 caracteres de los 449279 de la providencia.
+Bloques 0 a 3 de 399; Párrafo 611 a Párrafo 614: 663 caracteres; quedan 109915. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=4.
+--- decisión ---
+IV. DECISION
+En mérito de lo anterior, la Sala Tercera de Revisión de la Corte Constitucional, administrando justicia en nombre del pueblo y por mandato de la Constitución,
+RESUELVE
+PRIMERO.- Declarar la existencia de un estado de cosas inconstitucional en la situación de la población desplazada debido a la falta de concordancia entre la gravedad de la afectación de los derechos reconocidos constitucionalmente y desarrollados por la ley, de un lado, y el volumen de recursos efectivamente destinado a asegurar el goce efectivo de tales derechos y la capacidad institucional para implementar los correspondientes mandatos constitucionales y legales, de otro lado.
+Sentencia T-025/04 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/2004/T-025-04.htm
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

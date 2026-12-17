@@ -1,8 +1,6 @@
 Lista de normas.
 Fuente: Ministerio de Comercio, Industria y Turismo
-Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Gestor Normativo de Función Pública: El catálogo del Gestor no tiene una entidad para "mincit": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.
+No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 8000 ms)
 Ministerio de Comercio, Industria y Turismo: 5 resultado(s) no traen año legible y se muestran sin filtrar por 2020.
 
 - Circular conjunta 15 de 2020 — Ministerio de Comercio, Industria y Turismo
