@@ -11,7 +11,7 @@ import {
 import { esFechaIso } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { notasDe } from '../../nucleo/respuesta/compacta.ts'
-import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import type { Crudo } from './esquema.ts'
 import type { Corte, ParamsLectura, SeccionLectura } from './pedido.ts'
 
@@ -253,7 +253,7 @@ export function paramsLectura(r: Crudo, avisos: ReadonlyArray<string>): ParamsLe
         'anio de la sentencia.',
     )
   }
-  const extra = avisoSeccionConBuscar(r.seccion, r.buscar)
+  const extra = [...avisoSeccionConBuscar(r.seccion, r.buscar), ...avisoExactoSinBuscar(r.exacto, r.buscar)]
   return {
     ...(r.seccion === undefined ? {} : { seccion: r.seccion }),
     ...(r.buscar === undefined ? {} : { buscar: r.buscar }),

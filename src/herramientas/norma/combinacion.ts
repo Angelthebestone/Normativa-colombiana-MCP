@@ -6,7 +6,7 @@ import { institucionDe } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { comprobarLote, elementoDe, type Lote } from '../lote.ts'
 import { etiquetaDe } from './etiqueta.ts'
-import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import { EJEMPLO_COMPARAR, EJEMPLO_LOTE, schema, type ElementoPublicado, type Parametros, type Resueltos } from './esquema.ts'
 import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import type { Consulta, Pedido, PedidoComparacion, PedidoLectura, Via } from './pedido.ts'
@@ -160,7 +160,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,
     paragrafos: paragrafosDe(r),
-    avisos: via.clase === 'ref' ? ignoradosConRef(r) : [],
+    avisos: [...(via.clase === 'ref' ? ignoradosConRef(r) : []), ...avisoExactoSinBuscar(r.exacto, r.buscar)],
   }
 }
 

@@ -6,6 +6,10 @@ export const CARACTERES_POR_DEFECTO = 8000
 export const CARACTERES_MINIMOS = 200
 export const CARACTERES_MAXIMOS = 40_000
 
+/** En una lectura `exacto` solo cambia `buscar`: sin él no tiene efecto y se dice. */
+export const avisoExactoSinBuscar = (exacto: boolean | undefined, buscar: string | undefined): string[] =>
+  exacto !== undefined && buscar === undefined ? ['Se ignoró exacto: en una lectura solo se aplica a buscar.'] : []
+
 type Ajustes = {
   readonly buscar?: string | undefined
   readonly exacto: boolean
