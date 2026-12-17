@@ -146,7 +146,7 @@ export const schema = estricto({
 
 // El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({
-  corte: sinFormato(ELEMENTO.shape.corte, z.string()),
+  corte: sinFormato(ELEMENTO.shape.corte, z.string().optional()),
   tipo: sinFormato(CAMPOS.tipo, z.string().optional()),
   numero: sinFormato(CAMPOS.numero, z.string().optional()),
   anio: sinFormato(CAMPOS.anio, z.coerce.string().optional()),

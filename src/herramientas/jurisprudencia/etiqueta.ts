@@ -1,7 +1,7 @@
 // Lo que se pidió, no lo que se encontró; la corte va siempre porque decide qué identificación aplica.
 type DatosDeLaProvidencia = {
   /** El texto crudo: un `corte` inválido es un error del elemento y la etiqueta lo repite tal cual. */
-  readonly corte: string
+  readonly corte?: string | undefined
   readonly tipo?: string | undefined
   readonly numero?: string | undefined
   readonly anio?: string | undefined
@@ -50,6 +50,7 @@ function matices(p: DatosDeLaProvidencia): ReadonlyArray<string> {
 }
 
 export function etiquetaDe(p: DatosDeLaProvidencia): string {
-  const corte = CORTE[p.corte] ?? p.corte.trim()
+  const cruda = p.corte?.trim() ?? ''
+  const corte = Object.hasOwn(CORTE, cruda) ? CORTE[cruda] : cruda
   return [corte || 'corte sin identificar', identificacion(p), ...matices(p)].join(', ')
 }

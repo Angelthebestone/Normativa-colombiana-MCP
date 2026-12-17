@@ -127,7 +127,7 @@ const ELEMENTO_PUBLICADO = estricto({
   articulos: sinFormato(IDENTIFICACION.articulos, z.array(z.string()).optional()),
   buscar: sinFormato(IDENTIFICACION.buscar, z.string().optional()),
   seccion: sinFormato(IDENTIFICACION.seccion, z.string().optional()),
-  historial_desde: sinFormato(IDENTIFICACION.historial_desde, z.coerce.number().optional()),
+  historial_desde: sinFormato(IDENTIFICACION.historial_desde, z.union([z.number(), z.string()]).optional()),
 })
 
 export const esquemaPublicado = estricto({
