@@ -1,6 +1,7 @@
 import { NOMBRE_FUENTE } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo, Identidad } from '../../nucleo/norma/consulta.ts'
 import {
+  esDelAnio,
   filtrarPorTipo,
   identidadDeTitulo,
   normalizarNumero,
@@ -183,9 +184,9 @@ export const ANLA = fuente({
   cobertura: 'Eureka solo agrupa la normativa de licenciamiento ambiental; se recorre su listado de leyes página a página.',
   async buscar(c, limite) {
     const texto = c.palabras ?? c.numero ?? ''
-    // El tipo se filtra mientras se recorre: filtrado después del corte por `limite`, «Decreto» dejaba fuera los de páginas siguientes.
-    const acepta = (e: anla.EntradaAnla): boolean => filtrarPorTipo([actoDeEureka(e)], c.tipo).length > 0
-    const r = texto || c.tipo ? await anla.buscarEnLeyes({ texto, limite, acepta }) : { items: (await anla.listar('leyes')).items, leidas: 1, fin: 'limite' as const }
+    // Tipo y año se filtran mientras se recorre: filtrados después del corte por `limite`, se perdían los de páginas siguientes (Capy, PR #32).
+    const acepta = (e: anla.EntradaAnla): boolean => filtrarPorTipo([actoDeEureka(e)], c.tipo).length > 0 && esDelAnio(identidadDeTitulo(e.cita), c)
+    const r = texto || c.tipo || c.anio ? await anla.buscarEnLeyes({ texto, limite, acepta }) : { items: (await anla.listar('leyes')).items, leidas: 1, fin: 'limite' as const }
     return { actos: r.items.map(actoDeEureka), nota: NOTA_DEL_RECORRIDO[r.fin](r.leidas) }
   },
 })
