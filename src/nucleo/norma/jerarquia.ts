@@ -71,7 +71,9 @@ const CARACTER: Record<Nivel, string> = {
   ley:
     'Las leyes, los actos legislativos y los decretos con fuerza de ley (decretos ley y legislativos) son de carácter ' +
     'vinculante y de rango superior a los decretos reglamentarios y las resoluciones.',
-  decreto: 'Los decretos reglamentan la ley: son vinculantes, pero están subordinados a ella.',
+  decreto:
+    'Un decreto reglamentario está subordinado a la ley; uno con fuerza de ley (extraordinario, decreto ley o legislativo) tiene su rango. ' +
+    'El tipo publicado no los distingue: lo dice el encabezado, en las facultades que invoca.',
   resolucion:
     'Las resoluciones y circulares son actos administrativos de carácter vinculante para sus destinatarios, ' +
     'subordinados a la ley y al decreto.',
