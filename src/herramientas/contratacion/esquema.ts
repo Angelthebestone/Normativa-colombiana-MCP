@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto } from '../../nucleo/parse/normalizar.ts'
+import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
@@ -19,14 +19,14 @@ export const PAGINA_MAXIMA = 1_000
 
 // Los rangos se comprueban en `pedido.ts` para que el error explique el rango y cómo seguir, no solo «≤ 10».
 export const schema = estricto({
-  palabras: z.string().optional().describe('Texto libre en los campos del contrato (objeto, entidad, contratista…)'),
-  entidad: z.string().optional().describe('Entidad contratante por nombre o NIT ("890.201.222-0")'),
-  contratista: z.string().optional().describe('Contratista por nombre o NIT'),
+  palabras: textoNoVacio('palabras').optional().describe('Texto libre en los campos del contrato (objeto, entidad, contratista…)'),
+  entidad: textoNoVacio('entidad').optional().describe('Entidad contratante por nombre o NIT ("890.201.222-0")'),
+  contratista: textoNoVacio('contratista').optional().describe('Contratista por nombre o NIT'),
   desde: z.string().optional().describe('Fecha de firma inicial, AAAA-MM-DD'),
   hasta: z.string().optional().describe('Fecha de firma final, AAAA-MM-DD'),
   limite: z.coerce.number().int().optional().describe(`Contratos por página (1-${LIMITE_MAXIMO}, defecto ${LIMITE_POR_DEFECTO}). Solo búsqueda`),
   pagina: z.coerce.number().int().optional().describe('Página de resultados (1 o más, defecto 1). Solo búsqueda'),
-  ref: z.string().optional().describe('ref de un resultado: lee su ficha. No se combina con filtros'),
+  ref: textoNoVacio('ref').optional().describe('ref de un resultado: lee su ficha. No se combina con filtros'),
   detallado: z
     .boolean()
     .optional()
