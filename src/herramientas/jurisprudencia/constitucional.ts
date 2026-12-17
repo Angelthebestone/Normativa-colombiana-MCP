@@ -187,7 +187,7 @@ function avisoDePagina(p: ListaConstitucional, total: number): string {
 function ficha(p: corte.Providencia, menciona: boolean): string {
   const sintesis = p.sintesis ? `  Síntesis: ${caracteres(p.sintesis, 300)}\n` : ''
   return (
-    `- ${p.sentencia} (${p.tipo}, ${p.fecha})${menciona ? '' : '  ⚠ no menciona el término'}\n  ${p.tema || '(sin tema)'}\n` +
+    `- ${p.sentencia} (${p.tipo}, ${p.fecha})${menciona ? '' : ' ⚠ no menciona el término'}\n  ${p.tema || '(sin tema)'}\n` +
     sintesis +
     `  ruta: ${p.ruta}\n  ${p.url}`
   )
