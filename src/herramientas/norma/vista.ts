@@ -6,6 +6,7 @@ import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
+import { cortarNota, resumirNota } from '../../nucleo/parse/avance_juridico.ts'
 import type { Cargada } from './cargada.ts'
 import { notasDeHistorial } from './historial.ts'
 import type { Seccion } from './pedido.ts'
@@ -49,11 +50,12 @@ function listaDeRotulos(bloques: ReadonlyArray<Bloque>): string {
   return `${rotulos.slice(0, ROTULOS_LISTADOS).join(', ')}${resto > 0 ? ` … y ${resto} más (último: ${rotulos.at(-1)})` : ''}`
 }
 
-function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bloque>): string[] {
+// Con notas="completas" la caja sale entera; si no, se resume: la marca queda y salen los títulos citados y los textos viejos.
+function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bloque>, modo: Notas): string[] {
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   return notas
     .filter((n) => mostrados.has(n.articulo.toLowerCase()))
-    .map((n) => `Nota de la fuente, ${n.articulo}: ${n.nota}`)
+    .map((n) => `Nota de la fuente, ${n.articulo}: ${cortarNota(modo === 'completas' ? n.nota : resumirNota(n.nota))}`)
 }
 
 // El portal a veces publica un artículo sin uno de sus numerales: se dice y se remite al PDF, no se inventa.
@@ -98,10 +100,10 @@ function simbolosDanados(b: Compacto): string[] {
   ]
 }
 
-function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>): string {
+function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>, notas: Notas): string {
   const avisos = [
     ...advertenciasVigencia(bloques.map((b) => b.original).join('\n')),
-    ...notasDe(c.lectura.notas ?? [], bloques),
+    ...notasDe(c.lectura.notas ?? [], bloques, notas),
     ...bloques.flatMap(numeracionIncompleta),
     ...bloques.flatMap((b) => avisosDeJerarquia(c.identidad?.tipo, b.original).map((a) => `${b.rotulo} — ${a}`)),
     ...bloques.flatMap((b) => imagenesOmitidas(b, c.lectura.urlPdf)),
@@ -126,7 +128,7 @@ function formatearPagina(c: Cargada, p: Pagina<Compacto>, v: Vista, de: Paginado
   if (!p.bloques.length) return `desde=${v.desde} está más allá del final: hay ${p.total} bloques (desde=0 a ${p.total - 1}).`
   const sigue = p.siguiente === null ? 'No quedan más.' : reanudacion(v, de, p.siguiente)
   const rango = `${p.bloques[0]!.rotulo} a ${p.bloques.at(-1)!.rotulo} (${p.bloques.length} de ${p.total} bloques)`
-  return `${rango}\n${cuerpo(c, p.bloques)}\n${sigue}`
+  return `${rango}\n${cuerpo(c, p.bloques, v.notas)}\n${sigue}`
 }
 
 // El trozo se mide por el largo compactado: compactar cambia el largo y el crudo metería otros bloques.
@@ -180,7 +182,7 @@ function articuloPedido(c: Cargada, numero: string, v: Vista): string {
     b.texto.length > v.limite
       ? `El ${b.rotulo} mide ${b.texto.length} caracteres; supera limite_caracteres=${v.limite} y se entrega entero (un artículo no se parte).`
       : ''
-  return [parte.aviso, excede, b.texto ? cuerpo(c, [b]) : ''].filter(Boolean).join('\n')
+  return [parte.aviso, excede, b.texto ? cuerpo(c, [b], v.notas) : ''].filter(Boolean).join('\n')
 }
 
 function articulosPedidos(c: Cargada, numeros: ReadonlyArray<string>, v: Vista): string {
