@@ -1,6 +1,6 @@
 Lista de normas.
 Fuente: ANLA (Eureka)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 8000 ms)
 ANLA (Eureka): se leyeron las 21 páginas del listado de leyes.
 
 - Ley 675 de 2001 – Régimen de Propiedad Horizontal en Colombia y Temas Ambientales — ANLA (Eureka)

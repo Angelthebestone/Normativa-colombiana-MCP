@@ -1,2 +1,2 @@
 isError
-MCP error -32602: Input validation error: Invalid arguments for tool norma: «tema» llegó en blanco: escribe al menos una palabra o quita el parámetro. at tema
+MCP error -32602: Input validation error: Invalid arguments for tool norma: «tema» llegó sin ninguna palabra: escribe al menos una palabra o quita el parámetro. at tema

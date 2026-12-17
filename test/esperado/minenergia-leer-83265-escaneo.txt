@@ -1,5 +1,5 @@
 Documento escaneado: 5 página(s). Se envían las páginas 1–5 de 5 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
-URL: https://normativame.minenergia.gov.co/info/minergia/media/tmp/37293-Resoluci%C3%B3n-83265-22Dic1995_52229.pdf
+URL: https://normativame.minenergia.gov.co/info/minergia/media/tmp/37293-Resoluci%C3%B3n-83265-22Dic1995_95283.pdf
 En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
 No quedan páginas por enviar.
 Resolución 83265 de 1995 (Ministerio de Minas y Energía) — Ministerio de Minas y Energía — https://normativame.minenergia.gov.co/normatividad/6037/norma/ — ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/6037/norma/

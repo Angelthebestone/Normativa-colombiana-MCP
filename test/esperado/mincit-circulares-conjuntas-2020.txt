@@ -1,6 +1,6 @@
 Lista de normas.
 Fuente: Ministerio de Comercio, Industria y Turismo
-No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 8000 ms)
+No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Ministerio de Comercio, Industria y Turismo: 5 resultado(s) no traen año legible y se muestran sin filtrar por 2020.
 
 - Circular conjunta 15 de 2020 — Ministerio de Comercio, Industria y Turismo
