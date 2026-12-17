@@ -1,6 +1,7 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
+import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 
 const BASE = 'https://www.anla.gov.co/wanla/eureka/'
@@ -95,7 +96,32 @@ export async function listar(
   return { items, desde: inicio, siguiente, url }
 }
 
+// Eureka no tiene buscador ni admite páginas mayores: «leyes» son ~21 páginas de 10 (medido el 2026-12-16).
+const PAGINAS_MAXIMAS = 25
+
+/** Recorre «leyes» página a página, a una por segundo, hasta reunir `limite` coincidencias o acabar. O(p·n). */
+export async function buscarEnLeyes(
+  texto: string,
+  limite: number,
+): Promise<{ items: EntradaAnla[]; leidas: number; completo: boolean }> {
+  const items: EntradaAnla[] = []
+  let desde: number | null = 0
+  let leidas = 0
+  while (desde !== null && leidas < PAGINAS_MAXIMAS && items.length < limite) {
+    const r = await listar('leyes', desde)
+    items.push(...filtrar(r.items, texto))
+    leidas += 1
+    desde = r.siguiente
+  }
+  return { items: items.slice(0, limite), leidas, completo: desde === null }
+}
+
+// Todas las palabras significativas, en cualquier orden: la frase literal «licencia ambiental» no casaba ninguna de las 21 páginas.
 export const filtrar = (items: EntradaAnla[], texto: string): EntradaAnla[] => {
-  const q = sinTildes(texto).toLowerCase().trim()
-  return q ? items.filter((i) => sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase().includes(q)) : items
+  const palabras = sinVacias(sinTildes(texto).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean))
+  if (!palabras.length) return items
+  return items.filter((i) => {
+    const t = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
+    return palabras.every((w) => t.includes(w))
+  })
 }
