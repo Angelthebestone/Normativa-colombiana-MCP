@@ -1,52 +1,84 @@
-/** `seccion="historial"`: las reformas que el Gestor anota, citadas tal cual. */
+/** `seccion="historial"`: las reformas que el Gestor anota, citadas tal cual, con el artículo al que afectan. */
 import { articuloPorNumero } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
 import type { Cargada } from './cargada.ts'
 
-const lineaDeCambio = (x: Cambio): string =>
-  `- ${x.accion.toUpperCase()}${x.norma ? ` por ${x.norma} de ${x.anio}` : ''}${x.articulo ? `, artículo ${x.articulo}` : ''}\n  Nota literal: «${x.literal}»`
+// `en` es el artículo de esta norma que la nota reforma; sin él, «artículo 1» sería solo el de la norma que reforma.
+type Anotado = { readonly cambio: Cambio; readonly en?: string }
+
+const lineaDe = ({ cambio: x, en }: Anotado): string =>
+  `- ${en ? `${en}: ` : ''}${x.accion.toUpperCase()}${x.norma ? ` por ${x.norma} de ${x.anio}` : ''}` +
+  `${x.articulo ? `, artículo ${x.articulo}` : ''}\n  Nota literal: «${x.literal}»`
+
+const CIERRE = 'Son las notas del propio portal, citadas tal cual; no se deduce cuál rige hoy.'
+
+/** Las líneas que caben en `limite` y, si no caben todas, cuántas quedaron fuera y cómo pedirlas. O(n). */
+function acotadas(anotados: ReadonlyArray<Anotado>, limite: number): string {
+  const lineas: string[] = []
+  let usados = 0
+  for (const a of anotados) {
+    const l = lineaDe(a)
+    if (lineas.length && usados + l.length > limite) break
+    lineas.push(l)
+    usados += l.length + 1
+  }
+  const quedan = anotados.length - lineas.length
+  const aviso = quedan
+    ? `\n(Se muestran ${lineas.length} de ${anotados.length} para no pasar de limite_caracteres=${limite}; las ${quedan} restantes, con articulos=[…] o historial_desde=AAAA.)`
+    : ''
+  return `${lineas.join('\n')}${aviso}`
+}
+
+type Pedido = { readonly donde: string; readonly desde: number | undefined; readonly limite: number }
 
 // Las notas sin año se cuentan aparte: no se pueden situar antes ni después de un año dado.
-function cambiosDesde(cambios: ReadonlyArray<Cambio>, donde: string, desde: number): string {
-  const conAnio = cambios.filter((x) => x.anio !== '' && Number(x.anio) >= desde)
-  const sinAnio = cambios.filter((x) => x.anio === '').length
-  const aviso = sinAnio
-    ? `\n\n${sinAnio} nota(s) no traen año y no se pueden situar: no se descartan como si fueran anteriores.`
-    : ''
+function cambiosDesde(anotados: ReadonlyArray<Anotado>, p: Pedido & { readonly desde: number }): string {
+  const conAnio = anotados.filter((a) => a.cambio.anio !== '' && Number(a.cambio.anio) >= p.desde)
+  const sinAnio = anotados.filter((a) => a.cambio.anio === '').length
+  const aviso = sinAnio ? `\n\n${sinAnio} nota(s) no traen año y no se pueden situar: no se descartan como si fueran anteriores.` : ''
   if (!conAnio.length) {
     return (
-      `El Gestor anota ${cambios.length} cambio(s) sobre ${donde} y ninguno es de ${desde} o después. Eso NO ` +
+      `El Gestor anota ${anotados.length} cambio(s) sobre ${p.donde} y ninguno es de ${p.desde} o después. Eso NO ` +
       `equivale a que siga intacto: el portal no siempre anota las reformas.${aviso}`
     )
   }
   return (
-    `${conAnio.length} de ${cambios.length} cambio(s) anotados sobre ${donde} son de ${desde} o después, en el ` +
-    `orden del documento:\n${conAnio.map(lineaDeCambio).join('\n')}${aviso}\n\n` +
-    'Son las notas del propio portal, citadas tal cual; no se deduce cuál rige hoy.'
+    `${conAnio.length} de ${anotados.length} cambio(s) anotados sobre ${p.donde} son de ${p.desde} o después, en el ` +
+    `orden del documento:\n${acotadas(conAnio, p.limite)}${aviso}\n\n${CIERRE}`
   )
 }
 
-function cambiosDe(texto: string, donde: string, desde: number | undefined): string {
-  const cambios = historial(texto)
-  if (!cambios.length) {
-    return `Las notas del Gestor no registran cambios sobre ${donde}. Eso NO equivale a que siga intacto: el portal no siempre anota las reformas.`
+function cambiosDe(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
+  if (!anotados.length) {
+    return `Las notas del Gestor no registran cambios sobre ${p.donde}. Eso NO equivale a que siga intacto: el portal no siempre anota las reformas.`
   }
-  if (desde !== undefined) return cambiosDesde(cambios, donde, desde)
-  return (
-    `${cambios.length} cambio(s) anotados sobre ${donde}, en el orden del documento:\n${cambios.map(lineaDeCambio).join('\n')}\n\n` +
-    'Son las notas del propio portal, citadas tal cual; no se deduce cuál rige hoy.'
-  )
+  if (p.desde !== undefined) return cambiosDesde(anotados, { ...p, desde: p.desde })
+  return `${anotados.length} cambio(s) anotados sobre ${p.donde}, en el orden del documento:\n${acotadas(anotados, p.limite)}\n\n${CIERRE}`
 }
 
-type PedidoHistorial = { readonly ref: string; readonly articulos: ReadonlyArray<string>; readonly historialDesde?: number | undefined }
+const anotadosDe = (texto: string, en?: string): Anotado[] => historial(texto).map((cambio) => (en ? { cambio, en } : { cambio }))
+
+// Toda la norma: cada nota con el artículo en que aparece; las del encabezado van como «Encabezado».
+function deLaNorma(c: Cargada): Anotado[] {
+  const { epigrafe, considerandos, bloques } = c.documento
+  return [...anotadosDe(`${epigrafe}\n${considerandos}`, 'Encabezado'), ...bloques.flatMap((b) => anotadosDe(b.texto, b.rotulo))]
+}
+
+type PedidoHistorial = {
+  readonly ref: string
+  readonly articulos: ReadonlyArray<string>
+  readonly historialDesde?: number | undefined
+  readonly limite: number
+}
 
 export function notasDeHistorial(c: Cargada, v: PedidoHistorial): string {
   if (!v.ref.startsWith('gestor:')) return 'El historial de notas solo se lee de normas del Gestor Normativo (ref gestor:<id>).'
-  if (!v.articulos.length) return cambiosDe(c.lectura.texto, 'esta norma', v.historialDesde)
+  if (!v.articulos.length) return cambiosDe(deLaNorma(c), { donde: 'esta norma', desde: v.historialDesde, limite: v.limite })
   return v.articulos
     .map((numero) => {
       const bloque = articuloPorNumero(c.documento.bloques, numero)
-      return bloque ? cambiosDe(bloque.texto, `el ${bloque.rotulo}`, v.historialDesde) : `No encontré el artículo ${numero}.`
+      if (!bloque) return `No encontré el artículo ${numero}.`
+      return cambiosDe(anotadosDe(bloque.texto), { donde: `el ${bloque.rotulo}`, desde: v.historialDesde, limite: v.limite })
     })
     .join('\n\n')
 }
