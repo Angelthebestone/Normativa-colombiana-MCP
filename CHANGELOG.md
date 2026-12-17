@@ -3,9 +3,9 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
-## [2.2.0] — sin publicar
+## [2.1.1] — 2026-12-17
 
-Cambio OpenSpec `dominio-contratacion-2-2`. Canario de SECOP verificado perturbando una columna (2026-12-16: `CanarioError` con la fuente y el campo); escenarios de SECOP, regresiones y actos legislativos añadidos y `test/esperado/` regenerado.
+Versión oficial de la 2.1. La 2.1.0 salió el 2026-12-15 solo como pre-release (npm `next`, GitHub pre-release) y nunca pasó a `latest`; lo que se preparó como 2.2 sale aquí como 2.1.1, porque npm no admite volver a publicar 2.1.0. Cambio OpenSpec `dominio-contratacion-2-1`. Canario de SECOP verificado perturbando una columna (2026-12-16: `CanarioError` con la fuente y el campo); escenarios de SECOP, regresiones y actos legislativos añadidos y `test/esperado/` regenerado.
 
 ### Añadido
 
@@ -53,7 +53,7 @@ Cambio OpenSpec `dominio-contratacion-2-2`. Canario de SECOP verificado perturba
   - Un listado vacío solo sugiere cambiar lo que se pidió.
 - **«TEXTO ANTERIOR» no se recorta (hallazgo negativo, 2026-12-16):** el Gestor no marca dónde acaba. En el art. 176 C.P., el renglón que sigue a «TEXTO ANTERIOR:» puede ser texto viejo o vigente con el mismo formato (`<p>` sin clase). Omitirlo en `notas="resumen"` podría borrar texto vigente, así que se entrega entero.
 - **Relevancia de búsqueda:** `palabras` en el Gestor prioriza las normas con todas las palabras significativas y anuncia cuando el portal amplía con OR; la Corte Constitucional consulta 2-3 términos clave en secuencia (una petición por segundo) cuando el portal reduce la consulta a una palabra; `buscar` ignora palabras vacías y compara palabras completas («ser elegido» ya no casa dentro de «elegidos»).
-- **Revisión de la 2.2 (2026-12-16), con la medida de cada fallo en su commit:**
+- **Revisión antes de publicar (2026-12-16), con la medida de cada fallo en su commit:**
   - `paragrafos`: una nota entre dos parágrafos ya no corta los siguientes (art. 48 C.P., `paragrafos="2"`, devolvía solo la nota), y los parágrafos del texto anterior no cuentan como vigentes.
   - ANLA filtra el `tipo` mientras recorre el listado (antes «No encontré» con decretos en la segunda página), un número casa entero y el recorrido se corta a los 60 s diciéndolo. La página siguiente de un tema de Eureka conserva `tipo` y `anio`.
   - Un texto libre sin letras ni cifras (`palabras="???"`) se rechaza como argumento en vez de dar un falso «el portal cambió»; en `contratacion`, `entidad`, `contratista`, `palabras` y `ref` en blanco se rechazan en vez de ignorarse.
