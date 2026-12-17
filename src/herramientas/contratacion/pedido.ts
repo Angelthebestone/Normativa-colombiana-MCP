@@ -1,6 +1,7 @@
 /** Modos inferidos de `contratacion`: búsqueda o ficha, decididos y validados antes de salir a la red. */
 import { filtroDeIdentidad } from '../../nucleo/dominios/nit.ts'
 import { decodificarRef } from '../../nucleo/dominios/referencia.ts'
+import { esFechaIso } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { SECOP, type FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO, PAGINA_MAXIMA, type Parametros } from './esquema.ts'
@@ -19,10 +20,7 @@ const LARGO_MAXIMO_PALABRAS = 200
 function fecha(campo: 'desde' | 'hasta', valor: string | undefined): string | undefined {
   if (valor === undefined) return undefined
   const limpio = valor.trim()
-  // `Date.parse` desborda «2023-02-31» a marzo en vez de rechazarla: solo la ida y vuelta prueba que la fecha existe.
-  const instante = Date.parse(`${limpio}T00:00:00Z`)
-  const valida = /^\d{4}-\d{2}-\d{2}$/.test(limpio) && !Number.isNaN(instante) && new Date(instante).toISOString().startsWith(limpio)
-  if (!valida) {
+  if (!esFechaIso(limpio)) {
     throw new ArgumentoInvalidoError(
       `"${campo}": «${valor}» no es una fecha AAAA-MM-DD que exista (ej. "2024-01-31"). No se consultó ningún portal.`,
     )
