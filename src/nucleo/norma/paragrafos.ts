@@ -1,0 +1,68 @@
+/** Los parágrafos de un artículo: qué pide `paragrafos` y cómo se separan del cuerpo, sin E/S. */
+import { ArgumentoInvalidoError } from '../parse/errores.ts'
+import { sinTildes } from '../parse/texto.ts'
+
+export type PedidoParagrafos =
+  | { readonly clase: 'todos' }
+  | { readonly clase: 'sin' }
+  | { readonly clase: 'solo' }
+  | { readonly clase: 'algunos'; readonly claves: ReadonlyArray<string> }
+
+type Paragrafo = { readonly clave: string; readonly texto: string }
+
+// Formas medidas en el Gestor y la CREG el 2026-12-16: «PARÁGRAFO 1.», «PARÁGRAFO TRANSITORIO 3.», «Parágrafo.».
+const ENCABEZADO = /^[ \t]*PAR[AÁ]GRAFO\b([^.:\n]{0,30})[.:\-–]/gim
+
+const ORDINALES: Readonly<Record<string, string>> = {
+  primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
+}
+
+/** «1o», «Transitorio 2», «PRIMERO», «» → «1», «transitorio 2», «1», «unico». */
+function claveDe(etiqueta: string): string {
+  const limpia = sinTildes(etiqueta)
+    .toLowerCase()
+    .replace(/par[aá]grafo/g, '')
+    .replace(/(\d+)\s*[oº°]\b|(\d+)\s*[º°]/g, (_m, a: string | undefined, b: string | undefined) => a ?? b ?? '')
+    .replace(/\b[a-z]+\b/g, (p) => ORDINALES[p] ?? p)
+    .replace(/\s+/g, ' ')
+    .trim()
+  return limpia || 'unico'
+}
+
+/** Cuerpo del artículo y sus parágrafos; una nota «(Parágrafo adicionado…)» va con el parágrafo que la precede. O(n). */
+export function partirParagrafos(texto: string): { readonly cuerpo: string; readonly paragrafos: ReadonlyArray<Paragrafo> } {
+  const inicios = [...texto.matchAll(ENCABEZADO)].map((m) => ({ pos: m.index, clave: claveDe(m[1] ?? '') }))
+  if (!inicios.length) return { cuerpo: texto, paragrafos: [] }
+  const paragrafos = inicios.map((p, i) => ({ clave: p.clave, texto: texto.slice(p.pos, inicios[i + 1]?.pos ?? texto.length).trim() }))
+  return { cuerpo: texto.slice(0, inicios[0]!.pos).trim(), paragrafos }
+}
+
+/** Lee `paragrafos` en la frontera. @example pedidoDeParagrafos('1, transitorio 2') // algunos: ['1', 'transitorio 2'] */
+export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos {
+  if (valor === undefined) return { clase: 'todos' }
+  const limpio = sinTildes(valor).trim().toLowerCase()
+  if (limpio === 'sin') return { clase: 'sin' }
+  if (limpio === 'solo') return { clase: 'solo' }
+  const claves = limpio.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean).map(claveDe)
+  if (!claves.length) {
+    throw new ArgumentoInvalidoError('«paragrafos» va como "sin", "solo" o los parágrafos que quieres, por ejemplo "2" o "1, transitorio 2".')
+  }
+  return { clase: 'algunos', claves }
+}
+
+const casa = (clave: string, pedida: string): boolean => clave === pedida || (pedida === 'transitorio' && clave.startsWith('transitorio'))
+
+/** El texto del artículo según `paragrafos` y, si algo se quitó o no existe, el aviso que lo dice. */
+export function conParagrafos(texto: string, rotulo: string, pedido: PedidoParagrafos): { readonly texto: string; readonly aviso: string } {
+  if (pedido.clase === 'todos') return { texto, aviso: '' }
+  const { cuerpo, paragrafos } = partirParagrafos(texto)
+  const lista = paragrafos.map((p) => p.clave).join(', ')
+  if (pedido.clase === 'sin') {
+    return { texto: cuerpo, aviso: paragrafos.length ? `${rotulo}: se omitieron sus parágrafos (${lista}).` : '' }
+  }
+  if (!paragrafos.length) return { texto: '', aviso: `El ${rotulo} no tiene parágrafos.` }
+  const elegidos = pedido.clase === 'solo' ? paragrafos : paragrafos.filter((p) => pedido.claves.some((c) => casa(p.clave, c)))
+  const faltan = pedido.clase === 'algunos' ? pedido.claves.filter((c) => !paragrafos.some((p) => casa(p.clave, c))) : []
+  const avisoFaltan = faltan.length ? ` No tiene el parágrafo ${faltan.join(', ')}; sus parágrafos son: ${lista}.` : ''
+  return { texto: elegidos.map((p) => p.texto).join('\n'), aviso: `${rotulo}, solo parágrafos (sin el cuerpo del artículo).${avisoFaltan}` }
+}

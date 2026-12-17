@@ -1,3 +1,4 @@
+import { pedidoDeParagrafos, type PedidoParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import { TEMAS_ANLA, temaAnlaDe, type SeccionAnla } from '../../fuentes/normas/actos.ts'
 import { codigoDe, codigoPorNombre, type Codigo } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
@@ -61,6 +62,7 @@ function pedidosDeLectura(r: Resueltos): string[] {
     r.notas ? 'notas' : '',
     r.cabecera === undefined ? '' : 'cabecera',
     r.exacto === undefined ? '' : 'exacto',
+    r.paragrafos === undefined ? '' : 'paragrafos',
   ].filter(Boolean)
 }
 
@@ -139,6 +141,14 @@ function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
 }
 
+// Los parágrafos son de un artículo: sin `articulos` no hay de cuál separarlos.
+function paragrafosDe(r: Resueltos): PedidoParagrafos {
+  if (r.paragrafos !== undefined && !r.articulos?.length) {
+    throw new ArgumentoInvalidoError('«paragrafos» se usa con «articulos», por ejemplo articulos=["33"] y paragrafos="2".')
+  }
+  return pedidoDeParagrafos(r.paragrafos)
+}
+
 function lectura(r: Resueltos, via: Via): Pedido {
   return {
     clase: 'lectura',
@@ -153,6 +163,7 @@ function lectura(r: Resueltos, via: Via): Pedido {
     notas: notasDe(r.notas),
     cabecera: r.cabecera ?? false,
     exacto: r.exacto ?? false,
+    paragrafos: paragrafosDe(r),
     avisos: via.clase === 'ref' ? ignoradosConRef(r) : [],
   }
 }
@@ -209,6 +220,7 @@ function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pe
       ...(r.notas === undefined ? {} : { notas: r.notas }),
       ...(r.cabecera === undefined ? {} : { cabecera: r.cabecera }),
       ...(r.exacto === undefined ? {} : { exacto: r.exacto }),
+      ...(r.paragrafos === undefined ? {} : { paragrafos: r.paragrafos }),
     }
     return elementoDe(etiquetaDe(norma), () => pedidoSimple(conTope))
   })
@@ -246,7 +258,7 @@ function pedidoDeComparacion(normas: ReadonlyArray<ElementoPublicado> | undefine
 }
 
 // La comparación quita notas y cabecera y no busca ni pagina: estos parámetros no cambiarían nada.
-const SIN_EFECTO_AL_COMPARAR = ['notas', 'cabecera', 'exacto', 'limite_caracteres'] as const
+const SIN_EFECTO_AL_COMPARAR = ['notas', 'cabecera', 'exacto', 'limite_caracteres', 'paragrafos'] as const
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })

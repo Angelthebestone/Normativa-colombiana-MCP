@@ -1,3 +1,4 @@
+import { conParagrafos, type PedidoParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import type { NotaDeArticulo } from '../../fuentes/normas/tipos.ts'
 import { articuloPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, paginar, parrafos, type Bloque, type Pagina } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
@@ -5,7 +6,7 @@ import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/gestor.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
-import { argumentosDeReanudacion, CARACTERES_MAXIMOS } from '../../nucleo/respuesta/lectura.ts'
+import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
 import type { Cargada } from './cargada.ts'
 import type { Seccion } from './pedido.ts'
 
@@ -20,6 +21,7 @@ export type Vista = {
   readonly notas: Notas
   readonly cabecera: boolean
   readonly exacto: boolean
+  readonly paragrafos: PedidoParagrafos
 }
 
 /** Un bloque ya compacto: `texto` es lo que mide `limite_caracteres`; `ver` y `original` no cuentan. */
@@ -211,13 +213,13 @@ function sugerencia(bloques: ReadonlyArray<Bloque>, numero: string): string {
 function articuloPedido(c: Cargada, numero: string, v: Vista): string {
   const bloque = articuloPorNumero(c.documento.bloques, numero)
   if (!bloque) return `No encontré el artículo ${numero}. ${sugerencia(c.documento.bloques, numero)}`
-  const b = compacto(bloque, v.notas)
+  const parte = conParagrafos(bloque.texto, bloque.rotulo, v.paragrafos)
+  const b = compacto({ rotulo: bloque.rotulo, texto: parte.texto }, v.notas)
   const excede =
     b.texto.length > v.limite
-      ? `El ${b.rotulo} mide ${b.texto.length} caracteres; supera limite_caracteres=${v.limite} y se entrega entero ` +
-        `(un artículo no se parte). Sube limite_caracteres hasta ${CARACTERES_MAXIMOS} si lo necesitas.`
+      ? `El ${b.rotulo} mide ${b.texto.length} caracteres; supera limite_caracteres=${v.limite} y se entrega entero (un artículo no se parte).`
       : ''
-  return [excede, cuerpo(c, [b])].filter(Boolean).join('\n')
+  return [parte.aviso, excede, b.texto ? cuerpo(c, [b]) : ''].filter(Boolean).join('\n')
 }
 
 function articulosPedidos(c: Cargada, numeros: ReadonlyArray<string>, v: Vista): string {

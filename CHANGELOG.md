@@ -15,6 +15,7 @@ Cambio OpenSpec `dominio-contratacion-2-2`. Falta cerrar la fase (escenarios y c
 - **Catálogo único de fuentes por dominio.** Cada fuente declara `clave`, `nombre`, `dominio`, `acceso` (solo `publico`), `portal`, `cobertura`, `limitaciones` y `capacidades`; `catalogo://fuentes` se deriva de ahí. `scripts/catalogo.ts` entra en `npm run check` y rechaza claves repetidas, campos vacíos o un acceso distinto de `publico`.
 - **Recurso `guia://contratacion`** con modos, filtros, NIT, paginación, ejemplos y límites de SECOP.
 - **`notas`, `cabecera` y `exacto`.** En lecturas de `norma` y `jurisprudencia`, `notas` elige `resumen` (defecto), `completas` o `ninguna` y `cabecera:true` restaura la cabecera extensa; en `norma`, `exacto:true` hace que `buscar` busque la frase literal.
+- **`paragrafos` en `norma`** (con `articulos`): `"sin"` entrega el artículo sin sus parágrafos, `"solo"` solo sus parágrafos sin el cuerpo y `"2"` o `"1, transitorio 2"` solo esos; la respuesta dice qué omitió y, si un parágrafo no existe, cuáles tiene. Ejemplo: `norma({tipo:"ley", numero:"100", anio:"1993", articulos:["33"], paragrafos:"2"})`. Medido el 2026-12-16: la respuesta del art. 33 de la Ley 100 pasa de 3.244 bytes a 891 con `"sin"`.
 
 ### Cambiado
 

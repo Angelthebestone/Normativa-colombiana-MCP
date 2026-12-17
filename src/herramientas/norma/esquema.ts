@@ -99,6 +99,9 @@ export const schema = estricto({
     .describe('Lectura: "resumen" (defecto, línea Ver:), "completas" (literales) o "ninguna"'),
   cabecera: z.boolean().optional().describe('Lectura: true añade cita oficial, nivel, vigencia, fechas, medio y PDF'),
   exacto: z.boolean().optional().describe('Con buscar: true busca la frase literal, palabras vacías incluidas'),
+  paragrafos: textoNoVacio('paragrafos')
+    .optional()
+    .describe('Con articulos: "sin" (sin parágrafos), "solo" (solo parágrafos) o cuáles ("2", "1, transitorio 2")'),
   limite: z.coerce
     .number()
     .int()

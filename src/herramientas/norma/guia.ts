@@ -10,6 +10,7 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 
 ## Dentro de una norma identificada
 - \`articulos\`: artículos enteros y en ese orden (["5", "6"]); un anexo, por su rótulo ("Anexo 1"). Uno que no exista se informa sin tumbar los demás.
+- \`paragrafos\` (con \`articulos\`): \`"sin"\` entrega el artículo sin sus parágrafos, \`"solo"\` solo sus parágrafos sin el cuerpo, y \`"2"\` o \`"1, transitorio 2"\` solo esos (\`"transitorio"\` = todos los transitorios). La respuesta dice qué se omitió y qué parágrafos tiene el artículo si pides uno que no existe.
 - \`buscar\`: artículos que contienen todas las palabras significativas, comparadas como palabras completas («ser elegido» no casa dentro de «elegidos»); se ignoran las palabras vacías («de», «la», «y»…). Con \`exacto: true\` busca la frase literal, palabras vacías incluidas.
 - \`seccion\`: \`"considerandos"\`, \`"historial"\` (reformas anotadas, solo Gestor; \`historial_desde\` = año) o \`"jurisprudencia"\` (providencias que SUIN-Juriscol registra sobre la norma, solo numeración nacional).
 - \`desde\` y \`limite_caracteres\` (200-40.000, defecto 8.000): troceo; la respuesta trae escrita la llamada del trozo siguiente. El tope mide solo el texto normativo (no las notas, la cabecera ni los avisos); un artículo que lo supera se entrega entero y la respuesta lo dice. En un PDF escaneado \`desde\` es la PÁGINA y vuelven imágenes para que las lea el modelo, sin OCR.
@@ -32,6 +33,7 @@ Texto plano y compacto: párrafos de un salto, sin repetir avisos. La lectura ci
 - \`{ref:"gestor:14861", buscar:"carrera administrativa"}\`
 - \`{ref:"gestor:4125", articulos:["40"], notas:"completas", cabecera:true}\`
 - \`{ref:"gestor:4125", buscar:"elegir y ser elegido", exacto:true}\`
+- \`{tipo:"ley", numero:"100", anio:"1993", articulos:["33"], paragrafos:"2"}\`
 - \`{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}\`
 - \`{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}\`
 `

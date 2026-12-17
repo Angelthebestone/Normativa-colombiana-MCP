@@ -88,6 +88,7 @@ function ignoradosEnSenado(p: PedidoLectura): string {
     p.desde > 0 ? 'desde' : '',
     p.cabecera ? 'cabecera' : '',
     p.exacto ? 'exacto' : '',
+    p.paragrafos.clase === 'todos' ? '' : 'paragrafos',
     p.notas === 'resumen' ? '' : 'notas',
   ].filter(Boolean)
   return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee del Senado artículo por artículo, tal como lo publica.\n\n` : ''
@@ -152,6 +153,7 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     notas: p.notas,
     cabecera: p.cabecera,
     exacto: p.exacto,
+    paragrafos: p.paragrafos,
   })
   return { clase: 'lectura', texto: armar([aviso, completo.nota, cuerpo]) }
 }
