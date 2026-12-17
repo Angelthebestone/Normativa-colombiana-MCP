@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto, numeroDeArticulo, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
+import { estricto, numeroDeArticulo, numeroDeNorma, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
@@ -30,10 +30,8 @@ const IDENTIFICACION = {
     .string()
     .optional()
     .describe('Tipo ("ley", "decreto", "resolución"…) o nombre de código ("código civil", "código de comercio")'),
-  numero: z.coerce
-    .string()
-    .regex(/^\d+(?:[-\s]\d+)?$/)
-    .optional()
+  numero: z
+    .preprocess(numeroDeNorma, z.coerce.string().regex(/^\d+(?:[-\s]\d+)?$/).optional())
     .describe('Número de la norma, ej. "909" o "101-072"'),
   anio: z.coerce.string().regex(/^\d{4}$/).optional().describe('Año de 4 dígitos'),
   institucion: z

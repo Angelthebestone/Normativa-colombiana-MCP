@@ -1,6 +1,10 @@
 // Medido con test/llamadas-torcidas.ts (11/54 aceptaban texto inválido silenciosamente).
 import { z } from 'zod'
 
+/** «1.083» → «1083»: el número de una norma se cita con punto de miles; «2.2.1» no es de miles y se deja. */
+export const numeroDeNorma = (v: unknown): unknown =>
+  typeof v === 'string' && /^\s*\d{1,3}(?:\.\d{3})+\s*$/.test(v) ? v.trim().replace(/\./g, '') : v
+
 // Quita rótulo («art.», «artículo») y ordinal («6º»); conserva compuestos («2.4.1.2.44», «771-5», «13A»).
 export function numeroDeArticulo(v: unknown): unknown {
   if (typeof v !== 'string') return v
