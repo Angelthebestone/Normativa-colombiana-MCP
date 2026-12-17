@@ -98,17 +98,18 @@ type Campo = readonly [string, string]
 const recortarA = (valor: string, tope: number): string =>
   valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
 
-/** Mayor tope por campo con el que la ficha cabe: búsqueda binaria O(c·log L). Si ni vacíos cabe, 0: el pie manda. */
+/** Tope común que recorta solo los k campos más largos, con el menor k que cabe; el aviso cuenta. O(c log c). Si nada cabe, 0. */
 function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
-  const largoCon = (tope: number): number => campos.reduce((t, [etiqueta, valor]) => t + etiqueta.length + 3 + recortarA(valor, tope).length, fijo)
-  let bajo = 0
-  let alto = Math.max(0, ...campos.map(([, v]) => v.length))
-  while (bajo < alto) {
-    const medio = Math.ceil((bajo + alto) / 2)
-    if (largoCon(medio) <= TOPE_DOMINIO) bajo = medio
-    else alto = medio - 1
+  const largos = campos.map(([, v]) => v.length).sort((a, b) => b - a)
+  const aviso = avisoDeCampo(largos[0] ?? 0).length
+  let resto = campos.reduce((t, [etiqueta, valor]) => t + etiqueta.length + 3 + valor.length, fijo)
+  for (let k = 1; k <= largos.length; k += 1) {
+    const largo = largos[k - 1] ?? 0
+    resto -= largo
+    const tope = Math.floor((TOPE_DOMINIO - resto - k * aviso) / k)
+    if (tope >= (largos[k] ?? 0)) return Math.min(tope, largo - 1)
   }
-  return bajo
+  return 0
 }
 
 /** Si la ficha no cabe, se recortan los campos más largos a un tope común, cada uno con su aviso; el pie no se toca. */
