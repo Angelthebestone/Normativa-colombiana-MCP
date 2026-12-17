@@ -41,6 +41,7 @@ export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<str
   const partes: string[] = []
   let leidos = 0
   let tachados = false
+  let fuentePrevia = ''
   // En serie, no en paralelo: es el mismo portal y su ritmo es una petición por segundo.
   for (const numero of articulos) {
     const r = await articuloDelSenado(archivo, numero)
@@ -54,17 +55,12 @@ export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<str
     }
     leidos++
     tachados ||= r.tachados
-    partes.push(
-      [
-        `Fuente: Secretaría del Senado${r.actualizacion ? `. Última actualización: ${r.actualizacion}` : ''}`,
-        estado,
-        `URL: ${r.url}`,
-        '',
-        r.texto,
-      ].join('\n'),
-    )
+    // El estado es de la norma y va una vez; la fuente solo se repite si cambia la fecha de actualización.
+    const fuente = `Fuente: Secretaría del Senado${r.actualizacion ? `. Última actualización: ${r.actualizacion}` : ''}`
+    partes.push([...(fuente === fuentePrevia ? [] : [fuente]), `URL: ${r.url}`, '', r.texto].join('\n'))
+    fuentePrevia = fuente
   }
   const avisos = [...(tachados ? [TACHADOS] : []), NOTAS, SIN_CIFRAR]
   const cierre = leidos ? `\n\n${avisos.join('\n')}` : ''
-  return `${cabecera}\n${partes.join('\n\n')}${cierre}`
+  return `${cabecera}\n${leidos ? `${estado}\n` : ''}${partes.join('\n\n')}${cierre}`
 }
