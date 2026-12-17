@@ -216,7 +216,21 @@ function avisoDeAlternativa(
 
 const avisoDeLista = (p: ListaConstitucional): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
 
-function sinResultadosConstitucional(p: ListaConstitucional, total: number): Respuesta {
+// Con tipo, «total» cuenta providencias de cualquier tipo: que el bloque no traiga del tipo no es que no existan (tesoro quimbaya, tipo C, 2026-12-16).
+function ningunaDelTipo(p: ListaConstitucional, total: number, d: { readonly revisadas: number }): Respuesta {
+  const bloques = Math.max(1, Math.ceil(total / BLOQUE))
+  const siguiente = p.pagina < bloques ? ` Pide pagina=${p.pagina + 1} (hay ${bloques} bloques) o quita el tipo.` : ' Quita el tipo para verlas.'
+  return {
+    clase: 'lista',
+    texto:
+      `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: '0 providencias del tipo' }])}\n\n` +
+      `${total} providencia(s) de cualquier tipo coinciden con "${p.palabras}"; de ${d.revisadas} revisada(s) en este bloque` +
+      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}, ninguna es ${p.tipos.join(', ')}.${siguiente}`,
+  }
+}
+
+function sinResultadosConstitucional(p: ListaConstitucional, total: number, delTipo?: { readonly revisadas: number }): Respuesta {
+  if (delTipo && total > 0) return ningunaDelTipo(p, total, delTipo)
   const paginaFuera =
     p.pagina > 1
       ? ` La relatoría tiene ${total} providencia(s): la página ${p.pagina} (bloques de 100) no trae ninguna; ` +
@@ -268,7 +282,7 @@ export async function escribirListaConstitucional(p: ListaConstitucional): Promi
   )
   const total = resultado?.total ?? items.length
   const nucleo = resultado?.nucleos?.[0]
-  if (!items.length) return sinResultadosConstitucional(p, total)
+  if (!items.length) return sinResultadosConstitucional(p, total, resultado?.delTipo)
   const aguja = sinTildes(nucleo ?? p.palabras).toLowerCase()
   const menciona = (x: corte.Providencia) => sinTildes(`${x.tema} ${x.sintesis} ${x.sentencia}`).toLowerCase().includes(aguja)
   const flojas = items.filter((x) => !menciona(x)).map((x) => x.sentencia)
