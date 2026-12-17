@@ -24,7 +24,7 @@ const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
 // Nombres con que se pide una parte en la práctica: «resuelve» es la decisión y «considerandos», las consideraciones.
 const SINONIMOS: Readonly<Record<string, string>> = { resuelve: 'decision', 'decisión': 'decision', resolutiva: 'decision', considerandos: 'consideraciones' }
-const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (SINONIMOS[v.trim().toLowerCase()] ?? v) : v)
+const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (Object.hasOwn(SINONIMOS, v.trim().toLowerCase()) ? SINONIMOS[v.trim().toLowerCase()] : v) : v)
 
 export const EJEMPLO_LOTE =
   '{providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, ' +
