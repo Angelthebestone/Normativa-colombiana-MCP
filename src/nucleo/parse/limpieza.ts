@@ -49,7 +49,7 @@ export function cargar(html: string): cheerio.CheerioAPI {
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|xml|o:p)\b[\s\S]*?<\/\1>/gi, ' ')
     // Fogafín mezcla «Resolución» en NFC y NFD (2026-12-16); solo el texto: un href crudo en NFD apunta a otro fichero.
-    .replace(/>([^<]+)</g, (_m, texto: string) => `>${texto.normalize('NFC')}<`)
+    .replace(/(?<=>)[^<>]+(?=<)/g, (texto) => texto.normalize('NFC'))
   const $ = cheerio.load(limpio)
   $('.material-symbols-outlined').remove()
   return $
