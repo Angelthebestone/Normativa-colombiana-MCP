@@ -19,6 +19,8 @@ type Encontrado = {
   total: number
   items: Resultado[]
   nota?: string | undefined
+  /** El Gestor no cubre la consulta (no tiene esa entidad): no se consultó y no cuenta como vacío. */
+  omitido?: string | undefined
   /** La institución con la que se filtró en el portal; sin ella, los resultados no están atribuidos. */
   institucion?: string | undefined
 }
@@ -138,7 +140,7 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
       return {
         total: 0,
         items: [],
-        nota:
+        omitido:
           `El catálogo del Gestor no tiene una entidad para "${f.institucion}": se omitió este paso en vez de ` +
           'buscar sin filtro y devolver normas de otra entidad.',
       }

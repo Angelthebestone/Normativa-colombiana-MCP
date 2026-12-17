@@ -6,6 +6,8 @@ import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 export type Busqueda = {
   readonly hallazgos: ReadonlyArray<Hallazgo>
   readonly nota?: string
+  /** La fuente no cubre esta consulta y no se le preguntó: no es un «sin resultado». */
+  readonly omitida?: string
   readonly cobertura?: string
   readonly limitaciones?: string
 }
