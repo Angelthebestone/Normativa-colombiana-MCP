@@ -20,6 +20,9 @@ function conAviso(campo: string, v: z.ZodTypeAny): z.ZodTypeAny {
     if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.undefined) {
       return { message: `Falta "${campo}", que es obligatorio${sobre}.` }
     }
+    if (issue.code === z.ZodIssueCode.invalid_type && issue.received === z.ZodParsedType.nan) {
+      return { message: `"${campo}" va como número, en cifras${sobre}.` }
+    }
     if (issue.code === z.ZodIssueCode.invalid_string && issue.validation === 'regex') {
       // `z.coerce.string()` convierte un campo ausente en la cadena "undefined".
       if (ctx.data === 'undefined') return { message: `Falta "${campo}", que es obligatorio${sobre}.` }
