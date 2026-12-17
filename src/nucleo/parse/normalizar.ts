@@ -10,7 +10,7 @@ export function numeroDeArticulo(v: unknown): unknown {
     .replace(/[º°]\s*$/, '')
     .trim()
   // Si queda vacío no era un rótulo: que lo rechace el esquema con su mensaje.
-  return limpio === '' ? v : limpio
+  return limpio === '' ? v.trim() : limpio
 }
 
 // Zod descarta claves desconocidas en silencio; `required_error` va en el campo clonando `_def`.

@@ -45,7 +45,7 @@ const IDENTIFICACION = {
     .optional()
     .describe('Identificador de lista o nota ("gestor:14861", "gestor_anexo:…")'),
   articulos: z
-    .array(z.preprocess(numeroDeArticulo, z.string().min(1)))
+    .array(z.preprocess(numeroDeArticulo, z.string().min(1, '«articulos» trae un número en blanco: pon el número, por ejemplo ["33"] o ["2.2.1.1"].')))
     .optional()
     .describe('Artículos en orden (["5", "6"]) o anexo (["Anexo 1"]). Solo lectura'),
   buscar: textoNoVacio('buscar').optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
