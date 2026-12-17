@@ -36,19 +36,21 @@ function extraerMinvivienda(p: Pagina): ActoSectorial[] {
     const href = pdfHref || fichaHref
     if (!titulo || !href) return
 
-    const m = titulo.match(/^([A-Za-zÁÉÍÓÚáéíóúñÑ]+)\s+(\d[\w-]*)\s*-\s*(\d{4})/i)
+    // El portal escribe «Resolución 1049 - 2026» y también «Resolución 1045 de 2026» (medido el 2026-12-16).
+    const m = titulo.match(/^([A-Za-zÁÉÍÓÚáéíóúñÑ]+)\s+(\d[\w]*)\s*(?:-|de)\s*(\d{4})/i)
     const fechaTxt = colapsarEspacios($f.find('.views-field-field-legal-regulation-date .field-content').text())
     const fechaIso = fechaTxt.match(/(\d{2})\/(\d{2})\/(\d{4})/)
     const fecha = fechaIso ? `${fechaIso[3]}-${fechaIso[2]}-${fechaIso[1]}` : ''
     const anio = m?.[3] ?? fecha.slice(0, 4)
-    const resumen = colapsarEspacios($f.text())
+    const resumen = colapsarEspacios($f.find('.views-field-field-summary').text())
+    const dependencia = colapsarEspacios($f.find('.views-field-field-topic').text())
 
     items.push({
       tipo: m?.[1] ?? 'Norma',
       numero: m?.[2] ?? '',
       anio,
       fecha: fecha || anio,
-      epigrafe: resumen || titulo,
+      epigrafe: [resumen || titulo, dependencia ? `[${dependencia}]` : ''].filter(Boolean).join(' '),
       url: new URL(href, BASE).toString(),
     })
   })
