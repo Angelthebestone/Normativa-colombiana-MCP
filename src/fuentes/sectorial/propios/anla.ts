@@ -17,7 +17,7 @@ export const SECCIONES = {
 } as const
 export type SeccionAnla = keyof typeof SECCIONES
 
-type EntradaAnla = {
+export type EntradaAnla = {
   titulo: string
   cita: string
   desmentida: string
@@ -98,30 +98,38 @@ export async function listar(
 
 // Eureka no tiene buscador ni admite páginas mayores: «leyes» son ~21 páginas de 10 (medido el 2026-12-16).
 const PAGINAS_MAXIMAS = 25
+// Las 21 páginas tardaron unos 40 s a una por segundo (medido el 2026-12-16); pasado el plazo se responde con lo leído.
+const PLAZO_MS = 60_000
 
-/** Recorre «leyes» página a página, a una por segundo, hasta reunir `limite` coincidencias o acabar. O(p·n). */
-export async function buscarEnLeyes(
-  texto: string,
-  limite: number,
-): Promise<{ items: EntradaAnla[]; leidas: number; completo: boolean }> {
+export type BusquedaEureka = { readonly texto: string; readonly limite: number; readonly acepta: (e: EntradaAnla) => boolean }
+export type FinDelRecorrido = 'completo' | 'limite' | 'paginas' | 'plazo'
+
+/** Recorre «leyes» página a página, a una por segundo, hasta reunir `limite` entradas que casan y `acepta`, acabar o agotar el plazo. O(p·n). */
+export async function buscarEnLeyes(b: BusquedaEureka): Promise<{ items: EntradaAnla[]; leidas: number; fin: FinDelRecorrido }> {
+  const tope = Date.now() + PLAZO_MS
   const items: EntradaAnla[] = []
   let desde: number | null = 0
   let leidas = 0
-  while (desde !== null && leidas < PAGINAS_MAXIMAS && items.length < limite) {
+  while (desde !== null && leidas < PAGINAS_MAXIMAS && items.length < b.limite && Date.now() < tope) {
     const r = await listar('leyes', desde)
-    items.push(...filtrar(r.items, texto))
+    items.push(...filtrar(r.items, b.texto).filter(b.acepta))
     leidas += 1
     desde = r.siguiente
   }
-  return { items: items.slice(0, limite), leidas, completo: desde === null }
+  const fin: FinDelRecorrido =
+    desde === null ? 'completo' : items.length >= b.limite ? 'limite' : leidas >= PAGINAS_MAXIMAS ? 'paginas' : 'plazo'
+  return { items: items.slice(0, b.limite), leidas, fin }
 }
 
-// Todas las palabras significativas, en cualquier orden: la frase literal «licencia ambiental» no casaba ninguna de las 21 páginas.
-export const filtrar = (items: EntradaAnla[], texto: string): EntradaAnla[] => {
-  const palabras = sinVacias(sinTildes(texto).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean))
-  if (!palabras.length) return items
+// «1.333» y «1333» son el mismo número: sin el punto, «Ley 1333» no casaría la entrada que lo escribe con punto.
+const palabrasDe = (s: string): string[] => sinTildes(s).toLowerCase().replace(/(\d)\.(?=\d{3})/g, '$1').split(/[^a-z0-9]+/).filter(Boolean)
+
+// Todas las palabras, en cualquier orden: un número casa entero («675» no casa «6750») y una palabra por su comienzo («ambiental» casa «ambientales»).
+const filtrar = (items: EntradaAnla[], texto: string): EntradaAnla[] => {
+  const pedidas = sinVacias(palabrasDe(texto))
+  if (!pedidas.length) return items
   return items.filter((i) => {
-    const t = sinTildes(`${i.titulo} ${i.resumen}`).toLowerCase()
-    return palabras.every((w) => t.includes(w))
+    const propias = palabrasDe(`${i.titulo} ${i.resumen}`)
+    return pedidas.every((w) => (/^\d+$/.test(w) ? propias.includes(w) : propias.some((p) => p.startsWith(w))))
   })
 }
