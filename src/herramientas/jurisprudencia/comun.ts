@@ -8,6 +8,7 @@ import {
   PROCESO_PROPIEDAD_INDUSTRIAL,
   type TipoProceso,
 } from '../../fuentes/jurisprudencia/sic/index.ts'
+import { esFechaIso } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
 import { notasDe } from '../../nucleo/respuesta/compacta.ts'
 import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
@@ -124,9 +125,9 @@ export function anioDe(valor: string, campo: string): string {
 function fechaDe(valor: string, campo: 'desde' | 'hasta'): string {
   const fecha = valor.trim()
   if (/^\d{4}$/.test(fecha)) return `${fecha}-${campo === 'desde' ? '01-01' : '12-31'}`
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+  if (!esFechaIso(fecha)) {
     throw new ArgumentoInvalidoError(
-      `«${campo}» va como fecha AAAA-MM-DD o año AAAA (por ejemplo 2024-01-31 o 2024): recibí «${valor}».`,
+      `«${campo}» va como fecha AAAA-MM-DD que exista o año AAAA (por ejemplo 2024-01-31 o 2024): recibí «${valor}».`,
     )
   }
   return fecha
