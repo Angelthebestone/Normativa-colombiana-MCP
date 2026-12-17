@@ -17,6 +17,7 @@ Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperad
 - [ ] 0.11 Optimizaciones con medida: tramos y bloques de providencia memoizados en `cargada.ts`; `buscar` de `norma` compacta solo la página; sin recargas de HTML en Diario, SUIN y Senado; `pdfEsEscaneo` sobre bytes; regex fijas compiladas una vez (Senado, Consejo, `mapaDeSecciones`); cálculos por elemento una vez (`tema_anla`, `tematica`, `completar`, `constitucional`, `victimas`, `verificacion`, ANLA, `quitarStopwords`).
 - [ ] 0.12 Límites de AGENTS.md: partir las funciones de más de 50 líneas y `constitucional.ts`; objetos de opciones para las de más de 3 parámetros; uniones en vez de booleanos de comportamiento; estrechar los `!`; los 4 `catch` vacíos con su error; comentarios a una línea.
 - [ ] 0.13 Scripts: `construir.ts` usa `test/cliente.ts` y `process.stdout.write`; `ficherosTs` común a los cuatro scripts estáticos; `sonda-normogramas.ts` y `completitud.ts` comparten casos y conductor.
+- [ ] 0.15 Pistas de comportamiento (anexo A2 y A3): medir por qué la CREG sale «101-72» si el CHANGELOG de la 2.1 promete «101-072» y unificar el camino; medir dónde acaba el resuelve del Auto 004/09 (536.723 caracteres en «decision») y, si se traga los anexos, cortarlos con su escenario.
 - [ ] 0.14 Cerrar la fase: `npm run verificar`, `npm run medir` con antes y después, y en `CHANGELOG.md` las líneas quitadas y las medidas.
 
 ## 1. Sondeo y fuente SIIS
@@ -52,4 +53,5 @@ Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperad
 ## Workflow follow-up
 
 - Archivar el cambio cuando la puerta y los escenarios vivos de las fuentes registradas estén en verde.
+- Al publicar, mover o borrar la etiqueta `next` de npm (sigue en 2.1.0) y revisar el cuarto hallazgo de Capy que solo se ve en capy.ai.
 - Publicar 2.2.0 como versión menor y dejar constancia en `CHANGELOG.md` de la cobertura real y de las fuentes excluidas.
