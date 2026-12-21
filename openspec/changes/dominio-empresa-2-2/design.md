@@ -21,7 +21,7 @@ Ver `proposal.md - Why`. Estado observado el 2026-12-15 y límites que condicion
 - Consultar datos personales de socios, representantes o empleados fuera de lo que el portal publique en su calidad pública; consultar identidad, antecedentes o solvencia de personas.
 - Inferir indicadores financieros, riesgo crediticio, cumplimiento tributario ni estado de sociedades por datos ausentes.
 - Integrar un portal que requiera credenciales, captcha, sesión o un rodeo de WAF; en ese caso la fuente se descarta y se documenta.
-- Cambiar el comportamiento de las herramientas existentes o el ritmo/TLS del transporte. La fase 0 reorganiza su código sin cambiar sus respuestas; la única excepción es el año en curso (`sectorial/anio-en-curso`).
+- Cambiar el comportamiento de las herramientas existentes o el ritmo/TLS del transporte. La fase 0 reorganiza su código sin cambiar sus respuestas; las únicas excepciones son las tareas de comportamiento de la sección 0b: el año en curso (`sectorial/anio-en-curso`, 0.1) y lo que 0.15 llegue a corregir en la CREG y el Auto 004/09, cada una en su commit y con su escenario.
 
 ## Decisions
 

@@ -2,9 +2,8 @@
 
 ## 0. Refactores y optimizaciones previos (D0)
 
-Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperado/` sin cambios; al cerrar la fase, `npm run verificar`. Las optimizaciones traen su medida antes y después (`npm run medir` o medida local con fecha).
+Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperado/` sin cambios; al cerrar la fase, `npm run verificar`. Las optimizaciones traen su medida antes y después (`npm run medir` o medida local con fecha). Las tareas de comportamiento (0.1 y 0.15) no son refactor: van en la sección 0b, cada una en su commit y con su escenario.
 
-- [ ] 0.1 Año en curso: MinDeporte, Gaceta de la SIC y Auditoría usan `anioBogota()` en consulta, nota y canario (`specs/sectorial/anio-en-curso`); es comportamiento, no refactor: va con su escenario y antes del 2027-01-01.
 - [ ] 0.2 Constructor SharePoint OData para `jep.ts`, `minsalud.ts` y `procuraduria.ts`; verificar con sus escenarios que la salida no cambia.
 - [ ] 0.3 `deListado` con POST, guarda de estado y filas omitidas; migrar `mintrabajo.ts`, `dimar.ts` y `transporte.ts`.
 - [ ] 0.4 Extractor declarativo de enlaces PDF y `identidadDeTitulo` con `No.`/`N°`; migrar los 9 bloques de `ambiente`, `fiscal` (dos), `penitenciario`, `deporte`, `electoral`, `cooperativo`, `disciplinario` y `dimar`.
@@ -17,8 +16,12 @@ Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperad
 - [ ] 0.11 Optimizaciones con medida: tramos y bloques de providencia memoizados en `cargada.ts`; `buscar` de `norma` compacta solo la página; sin recargas de HTML en Diario, SUIN y Senado; `pdfEsEscaneo` sobre bytes; regex fijas compiladas una vez (Senado, Consejo, `mapaDeSecciones`); cálculos por elemento una vez (`tema_anla`, `tematica`, `completar`, `constitucional`, `victimas`, `verificacion`, ANLA, `quitarStopwords`).
 - [ ] 0.12 Límites de AGENTS.md: partir las funciones de más de 50 líneas y `constitucional.ts`; objetos de opciones para las de más de 3 parámetros; uniones en vez de booleanos de comportamiento; estrechar los `!`; los 4 `catch` vacíos con su error; comentarios a una línea.
 - [ ] 0.13 Scripts: `construir.ts` usa `test/cliente.ts` y `process.stdout.write`; `ficherosTs` común a los cuatro scripts estáticos; `sonda-normogramas.ts` y `completitud.ts` comparten casos y conductor.
-- [ ] 0.15 Pistas de comportamiento (anexo A2 y A3): medir por qué la CREG sale «101-72» si el CHANGELOG de la 2.1 promete «101-072» y unificar el camino; medir dónde acaba el resuelve del Auto 004/09 (536.723 caracteres en «decision») y, si se traga los anexos, cortarlos con su escenario.
 - [ ] 0.14 Cerrar la fase: `npm run verificar`, `npm run medir` con antes y después, y en `CHANGELOG.md` las líneas quitadas y las medidas.
+
+## 0b. Comportamiento (D0): cambia la salida, commit y escenario propios
+
+- [ ] 0.1 Año en curso: MinDeporte, Gaceta de la SIC y Auditoría usan `anioBogota()` en consulta, nota y canario (`specs/sectorial/anio-en-curso`); es comportamiento, no refactor: va con su escenario y antes del 2027-01-01.
+- [ ] 0.15 Pistas de comportamiento (anexo A2 y A3): medir por qué la CREG sale «101-72» si el CHANGELOG de la 2.1 promete «101-072» y unificar el camino; medir dónde acaba el resuelve del Auto 004/09 (536.723 caracteres en «decision») y, si se traga los anexos, cortarlos con su escenario.
 
 ## 1. Sondeo y fuente SIIS
 
