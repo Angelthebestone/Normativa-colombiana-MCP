@@ -1,4 +1,3 @@
-/** Guía extensa del recurso `guia://norma`: preserva modos, combinaciones, ejemplos y advertencias. */
 export const GUIA = `# Guía de uso de \`norma\`
 
 Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado y normogramas de reguladores). Las sentencias van en \`jurisprudencia\`; el Diario Oficial, en \`buscar_diario_oficial\`.

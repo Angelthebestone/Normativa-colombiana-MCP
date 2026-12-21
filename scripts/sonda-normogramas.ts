@@ -9,8 +9,7 @@ if (!process.argv.includes('--red')) {
   process.exit(0)
 }
 
-const { adaptador } = await import('../src/fuentes/sectorial/adaptador.ts')
-await import('../src/fuentes/sectorial/registro.ts')
+const { ADAPTADORES } = await import('../src/fuentes/sectorial/registro.ts')
 const { leerRef } = await import('../src/fuentes/normas/registro.ts')
 
 type Caso = { readonly id: string; readonly texto: string }
@@ -29,7 +28,7 @@ const error = (e: unknown): string => `${e instanceof Error ? e.name : 'Error'}:
 let fallos = 0
 
 for (const caso of CASOS) {
-  const a = adaptador(caso.id)
+  const a = ADAPTADORES.find((x) => x.id === caso.id)
   if (!a) {
     fallos++
     process.stdout.write(`=== ${caso.id}: NO REGISTRADO\n`)
@@ -40,7 +39,7 @@ for (const caso of CASOS) {
   let primero: { readonly url: string } | undefined
   try {
     const r = await a.buscar({ texto: caso.texto, limite: 3 })
-    process.stdout.write(`url: ${r.url}\ntotal: ${r.total ?? 'sin dato'}\n`)
+    process.stdout.write(`total: ${r.total ?? 'sin dato'}\n`)
     if (r.nota) process.stdout.write(`nota: ${r.nota}\n`)
     for (const x of r.items) {
       process.stdout.write(

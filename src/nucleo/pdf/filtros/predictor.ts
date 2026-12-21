@@ -1,103 +1,58 @@
 import { PdfIlegibleError } from '../errores.ts'
-import { numeroEn, type PdfDiccionario } from '../tipos.ts'
+import { numeroEn, type Diccionario } from '../tipos.ts'
 import { TOPE_DESCOMPRIDO } from './limites.ts'
 
-export type Predictor = {
-  readonly predictor: number
-  readonly colors: number
-  readonly bits: number
-  readonly columns: number
-}
-
-export function predictorDe(dict: PdfDiccionario): Predictor {
-  return {
-    predictor: numeroEn(dict, 'Predictor', 1),
-    colors: numeroEn(dict, 'Colors', 1),
-    bits: numeroEn(dict, 'BitsPerComponent', 8),
-    columns: numeroEn(dict, 'Columns', 1),
-  }
-}
-
-const paeth = (a: number, b: number, c: number): number => {
-  const p = a + b - c
-  const pa = Math.abs(p - a)
-  const pb = Math.abs(p - b)
-  const pc = Math.abs(p - c)
+function paeth(a: number, b: number, c: number): number {
+  const [pa, pb, pc] = [Math.abs(b - c), Math.abs(a - c), Math.abs(a + b - 2 * c)]
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c
 }
 
-/** Fila del predictor: Columns/Colors/BitsPerComponent vienen del PDF y se validan antes de reservar. */
-function bytesPorFila(p: Predictor): number {
-  for (const [clave, valor] of [
-    ['Columns', p.columns],
-    ['Colors', p.colors],
-    ['BitsPerComponent', p.bits],
-  ] as const) {
-    if (!Number.isInteger(valor) || valor < 1) {
-      throw new PdfIlegibleError(`/DecodeParms: ${clave}=${valor} no es un entero positivo`)
-    }
-  }
-  const porFila = Math.ceil((p.columns * p.colors * p.bits) / 8)
-  if (!Number.isFinite(porFila) || porFila > TOPE_DESCOMPRIDO) {
-    throw new PdfIlegibleError(
-      `/DecodeParms: una fila de ${p.columns} columnas × ${p.colors} colores × ${p.bits} bits pide ${porFila} bytes, ` +
-        `más de los ${TOPE_DESCOMPRIDO / (1024 * 1024)} MB que se decodifican`,
-    )
-  }
-  return porFila
-}
+/** Lo que cada filtro de PNG suma a un byte según el de la izquierda, el de arriba y el de arriba a la izquierda. */
+const FILTROS_PNG: ReadonlyArray<(izq: number, arriba: number, esquina: number) => number> = [() => 0, (izq) => izq, (_, arriba) => arriba, (izq, arriba) => (izq + arriba) >> 1, paeth]
 
-function deshacerPng(datos: Uint8Array, p: Predictor, porFila: number): Uint8Array {
-  const bpp = Math.max(1, Math.ceil((p.colors * p.bits) / 8))
+function deshacerPng(datos: Uint8Array, paso: number, porFila: number): Uint8Array {
   const filas = Math.floor(datos.length / (porFila + 1))
   const salida = new Uint8Array(filas * porFila)
-  let anterior = new Uint8Array(porFila)
   for (let y = 0; y < filas; y++) {
     const origen = y * (porFila + 1)
-    const filtro = datos[origen] ?? 0
-    const fila = datos.subarray(origen + 1, origen + 1 + porFila)
-    const actual = new Uint8Array(porFila)
+    const destino = y * porFila
+    const sumando = FILTROS_PNG[datos[origen]!] ?? paeth
     for (let i = 0; i < porFila; i++) {
-      const x = fila[i] ?? 0
-      const izq = i >= bpp ? (actual[i - bpp] ?? 0) : 0
-      const arriba = anterior[i] ?? 0
-      const arribaIzq = i >= bpp ? (anterior[i - bpp] ?? 0) : 0
-      actual[i] =
-        filtro === 0
-          ? x
-          : filtro === 1
-            ? (x + izq) & 0xff
-            : filtro === 2
-              ? (x + arriba) & 0xff
-              : filtro === 3
-                ? (x + ((izq + arriba) >> 1)) & 0xff
-                : (x + paeth(izq, arriba, arribaIzq)) & 0xff
+      const arriba = y ? salida[destino + i - porFila]! : 0
+      const izq = i >= paso ? salida[destino + i - paso]! : 0
+      const esquina = y && i >= paso ? salida[destino + i - porFila - paso]! : 0
+      salida[destino + i] = datos[origen + 1 + i]! + sumando(izq, arriba, esquina)
     }
-    salida.set(actual, y * porFila)
-    anterior = actual
   }
   return salida
 }
 
-function deshacerTiff(datos: Uint8Array, p: Predictor, porFila: number): Uint8Array {
-  const bytesPorComponente = p.bits / 8
-  if (bytesPorComponente !== 1 && bytesPorComponente !== 2) {
-    throw new PdfIlegibleError(`el predictor TIFF con ${p.bits} bits por componente no está soportado`)
-  }
+function deshacerTiff(datos: Uint8Array, paso: number, porFila: number): Uint8Array {
   const salida = Uint8Array.from(datos)
   for (let y = 0; y + porFila <= salida.length; y += porFila) {
-    for (let i = p.colors * bytesPorComponente; i < porFila; i++) {
-      const anterior = salida[y + i - p.colors * bytesPorComponente] ?? 0
-      salida[y + i] = ((salida[y + i] ?? 0) + anterior) & 0xff
-    }
+    for (let i = y + paso; i < y + porFila; i++) salida[i]! += salida[i - paso]!
   }
   return salida
 }
 
-export function aplicarPredictor(datos: Uint8Array, p: Predictor): Uint8Array {
-  if (p.predictor === 1) return datos
-  const porFila = bytesPorFila(p)
-  if (p.predictor === 2) return deshacerTiff(datos, p, porFila)
-  if (p.predictor >= 10 && p.predictor <= 15) return deshacerPng(datos, p, porFila)
-  throw new PdfIlegibleError(`predictor ${p.predictor} desconocido`)
+/** Deshace la predicción de filas que declara /DecodeParms, si declara alguna. */
+export function sinPredictor(datos: Uint8Array, parms: Diccionario | undefined): Uint8Array {
+  const predictor = numeroEn(parms, 'Predictor', 1)
+  if (predictor === 1) return datos
+  const medida = { Columns: numeroEn(parms, 'Columns', 1), Colors: numeroEn(parms, 'Colors', 1), BitsPerComponent: numeroEn(parms, 'BitsPerComponent', 8) }
+  for (const [clave, valor] of Object.entries(medida)) {
+    if (!Number.isInteger(valor) || valor < 1) throw new PdfIlegibleError(`/DecodeParms: ${clave}=${valor} no es un entero positivo`)
+  }
+  const { Columns: columnas, Colors: colores, BitsPerComponent: bits } = medida
+  const porFila = Math.ceil((columnas * colores * bits) / 8)
+  if (!(porFila <= TOPE_DESCOMPRIDO)) {
+    throw new PdfIlegibleError(
+      `/DecodeParms: una fila de ${columnas} columnas × ${colores} colores × ${bits} bits pide ${porFila} bytes, más de los ${TOPE_DESCOMPRIDO / (1024 * 1024)} MB que se decodifican`,
+    )
+  }
+  const paso = Math.max(1, Math.ceil((colores * bits) / 8))
+  if (predictor >= 10 && predictor <= 15) return deshacerPng(datos, paso, porFila)
+  if (predictor !== 2) throw new PdfIlegibleError(`predictor ${predictor} desconocido`)
+  if (bits !== 8 && bits !== 16) throw new PdfIlegibleError(`el predictor TIFF con ${bits} bits por componente no está soportado`)
+  return deshacerTiff(datos, paso, porFila)
 }

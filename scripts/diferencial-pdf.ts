@@ -48,7 +48,7 @@ async function bajarFaltantes(): Promise<void> {
   for (const e of manifiesto) {
     const destino = ruta(e.nombre, 'pdf')
     if (existsSync(destino) || !e.url) continue
-    const r = await pedirBytes(e.url, 120_000)
+    const r = await pedirBytes(e.url, { plazo: 120_000 })
     if (r.status !== 200) throw new Error(`${e.nombre}: el portal respondió ${r.status}`)
     writeFileSync(destino, r.datos)
     descargados++

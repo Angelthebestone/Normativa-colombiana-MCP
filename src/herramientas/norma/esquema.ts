@@ -2,29 +2,19 @@ import { z } from 'zod'
 
 import { estricto, numeroDeArticulo, numeroDeNorma, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
-import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
+import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { elementoPublicado, MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
 export const TITULO = 'Leer una norma o buscar normas'
 
-export const DESCRIPCION =
-  'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. ' +
-  'Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. ' +
-  'articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos. ' +
-  'Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
-
-import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
-
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export const DESCRIPCION = 'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos. Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
 
 const RESULTADOS = 10
 
-export const EJEMPLO_COMPARAR =
-  '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
+export const EJEMPLO_COMPARAR = '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
 
-export const EJEMPLO_LOTE =
-  '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
+export const EJEMPLO_LOTE = '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
-// Lo que identifica y acota una norma; el mismo objeto en la llamada simple y en cada elemento del lote.
 const IDENTIFICACION = {
   tipo: z
     .string()
@@ -59,8 +49,6 @@ const IDENTIFICACION = {
     .optional()
     .describe('Solo con seccion="historial": año inicial de reformas anotadas'),
 } as const
-
-const ELEMENTO = estricto(IDENTIFICACION)
 
 export const schema = estricto({
   tipo: IDENTIFICACION.tipo,
@@ -112,22 +100,16 @@ export const schema = estricto({
     .optional()
     .describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
   normas: z
-    .array(ELEMENTO)
+    .array(estricto(IDENTIFICACION))
     .optional()
     .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
 })
 
-// El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
-const ELEMENTO_PUBLICADO = estricto({
-  tipo: sinFormato(IDENTIFICACION.tipo, z.string().optional()),
-  numero: sinFormato(IDENTIFICACION.numero, z.coerce.string().optional()),
-  anio: sinFormato(IDENTIFICACION.anio, z.coerce.string().optional()),
-  institucion: sinFormato(IDENTIFICACION.institucion, z.string().optional()),
-  ref: sinFormato(IDENTIFICACION.ref, z.string().optional()),
-  articulos: sinFormato(IDENTIFICACION.articulos, z.array(z.string()).optional()),
-  buscar: sinFormato(IDENTIFICACION.buscar, z.string().optional()),
-  seccion: sinFormato(IDENTIFICACION.seccion, z.string().optional()),
-  historial_desde: sinFormato(IDENTIFICACION.historial_desde, z.union([z.number(), z.string()]).optional()),
+const ELEMENTO_PUBLICADO = elementoPublicado(IDENTIFICACION, {
+  numero: z.coerce.string().optional(),
+  anio: z.coerce.string().optional(),
+  articulos: z.array(z.string()).optional(),
+  historial_desde: z.union([z.number(), z.string()]).optional(),
 })
 
 export const esquemaPublicado = estricto({
@@ -136,5 +118,5 @@ export const esquemaPublicado = estricto({
 })
 
 export type Parametros = z.infer<typeof esquemaPublicado>
-export type ElementoPublicado = z.infer<typeof ELEMENTO_PUBLICADO>
+export type Elemento = { readonly [K in Exclude<keyof typeof IDENTIFICACION, 'articulos' | 'historial_desde'>]?: string } & { readonly articulos?: ReadonlyArray<string>; readonly historial_desde?: number | string }
 export type Resueltos = z.infer<typeof schema>

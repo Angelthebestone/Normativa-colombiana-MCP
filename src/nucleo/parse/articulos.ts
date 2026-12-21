@@ -1,9 +1,7 @@
-// Medido 2026-09-28 y 2026-10-14: anuncia con punto (Ley 2418/2024) y DECRETA:/enumeración no cierran (Ley 2281/2023).
 export const abreBloqueCitado = (previo: string): boolean => {
   const t = previo.trimEnd()
   if (/quedar[áa]n? as[íi]\.$/.test(t)) return true
   if (!t.endsWith(':')) return false
-  // El rótulo del propio artículo («ARTÍCULO 10. DIRECCIÓN…») no cuenta como mención de un artículo.
   const frase = t.slice(t.lastIndexOf('\n') + 1).replace(/^\s*ART[IÍ]CULO\s*\d[\d.]*[°º]?\.?/i, '')
   return /\b(?:art[íi]culos?|incisos?|par[áa]grafos?|numerales?|literal(?:es)?|qued|as[íi]\s*:|modific|adici|sustitu|subrog|reempl|t[ée]rminos)/i.test(frase)
 }

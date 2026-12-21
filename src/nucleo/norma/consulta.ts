@@ -51,7 +51,6 @@ export function refATexto(ref: Ref): string {
   }
 }
 
-// La ruta es relativa a la base del Gestor y solo de archivos de `documentos/`: sin `..` ni subcarpetas (medido el 2026-12-06 en el Decreto 1625/2016).
 const RE_ANEXO_DE_GESTOR = /^(\d+):(documentos\/[A-Za-z0-9_.%()+-]+\.(?:pdf|docx?))$/i
 
 export function refDeTexto(texto: string): Ref {
@@ -69,7 +68,6 @@ export function refDeTexto(texto: string): Ref {
     if (entidad && url.length) return { fuente, entidad, url: url.join(':') }
   }
   throw new ArgumentoInvalidoError(
-    `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, gestor_anexo:<id>:documentos/<archivo>.pdf, suin:<id>, creg:docs/<archivo>.htm, ` +
-      `dian:<archivo>.htm, senado:<archivo>, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
+    `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, gestor_anexo:<id>:documentos/<archivo>.pdf, suin:<id>, creg:docs/<archivo>.htm, dian:<archivo>.htm, senado:<archivo>, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
   )
 }

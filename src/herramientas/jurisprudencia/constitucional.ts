@@ -1,299 +1,193 @@
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import { rutaDeSentencia } from '../../nucleo/citas/index.ts'
-import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
-import { sinTildes } from '../../nucleo/parse/texto.ts'
+import { exigir } from '../../nucleo/parse/errores.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
+import { ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
+import { paraComparar, sinTildes } from '../../nucleo/parse/texto.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import { conAlternativas } from './alternativas.ts'
-import { pedidoCitadaPor } from './citada_por.ts'
-import {
-  CAMPOS_DE_LECTURA,
-  anioDe,
-  limiteDe,
-  noAplica,
-  numeroDeSentencia,
-  paginaDe,
-  palabrasDe,
-  paramsLectura,
-  puestos,
-  sobrantes,
-  tiposDe,
-  ventanaDeFechas,
-} from './comun.ts'
+import { citadaPor } from './citada_por.ts'
 import type { Crudo } from './esquema.ts'
-import type { ListaConstitucional, Pedido, Respuesta, ViaLectura } from './pedido.ts'
+import { numeroDeSentencia, tiposDe } from './sentencia.ts'
+import { cargada, lectura, type Destino } from './lectura.ts'
+import { anioDe, CAMPOS_DE_LECTURA, conAvisos, fechaDe, palabrasDe, puestos, recortado, soloAdmite, type Pedido } from './pedido.ts'
 
-const POR_DEFECTO: ReadonlyArray<corte.TipoProvidencia> = ['C', 'T', 'SU']
-const BLOQUE = 100
-
-type Identificada = { readonly via: ViaLectura; readonly avisos: ReadonlyArray<string> }
-
-// La Corte Constitucional empezó a dictar sentencias en 1992 (relatoría: 1992/T-002-92.htm, la más antigua).
 const PRIMER_ANIO_CORTE = 1992
-const rotuloDeRuta = (ruta: string): string => ruta.split('/').at(-1)?.replace(/\.html?$/i, '') || ruta
+const { BLOQUE } = corte
 
-// La ruta gana; si vienen además tipo, número o año, se dice que se ignoraron. La identidad exige los tres.
-function identidadDe(r: Crudo): Identificada | undefined {
-  if (r.ruta !== undefined) {
-    const sobran = puestos(r, ['tipo', 'numero', 'anio'])
-    return {
-      via: { corte: 'constitucional', ruta: r.ruta, rotulo: rotuloDeRuta(r.ruta) },
-      avisos: sobran.length ? [`Se usó ruta y se ignoró ${sobran.join(', ')}.`] : [],
-    }
-  }
-  if (r.numero === undefined) return undefined
-  if (r.tipo === undefined) {
-    throw new ArgumentoInvalidoError(
-      '«numero» de la Constitucional necesita «tipo»: por ejemplo tipo="C", numero="337", anio="2011" lee la C-337/11.',
-    )
-  }
-  const tipos = tiposDe(r.tipo)
-  const tipo = tipos[0]
-  if (tipos.length !== 1 || tipo === undefined) {
-    throw new ArgumentoInvalidoError(
-      'Una lista de tipos («C,T») no identifica una sentencia: deja un solo tipo, por ejemplo tipo="C".',
-    )
-  }
-  if (r.anio === undefined) {
-    throw new ArgumentoInvalidoError(
-      'Con «numero» hace falta «anio»: por ejemplo tipo="C", numero="337", anio="2011" lee la C-337/11.',
-    )
-  }
-  const anio = anioDe(r.anio, 'anio')
-  // La ruta lleva el año en dos cifras: sin este tope, 2099 leía una sentencia de 1999.
-  if (Number(anio) < PRIMER_ANIO_CORTE || Number(anio) > new Date().getFullYear()) {
-    throw new ArgumentoInvalidoError(
-      `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. No se consultó ningún portal.`,
-    )
-  }
-  const numero = numeroDeSentencia(r.numero)
-  const sentencia = `${tipo}-${numero}/${anio.slice(2)}`
-  const ruta = rutaDeSentencia(sentencia)
-  if (!ruta) throw new ArgumentoInvalidoError(`No pude formar la ruta de ${sentencia}: revisa tipo, numero y anio.`)
-  return { via: { corte: 'constitucional', ruta, rotulo: sentencia, identidad: { tipo, numero, anio } }, avisos: [] }
+const TESAURO: Readonly<Record<string, string>> = {
+  cesantias: 'auxilio de cesantía',
+  teletrabajo: 'trabajo remoto',
+  despido: 'terminación del contrato',
+  retencion: 'retención en la fuente',
+  iva: 'impuesto al valor agregado',
+  pension: 'pensión de vejez',
+  salud: 'sistema general de seguridad social en salud',
+  contratacion: 'contratación estatal',
+  licencia: 'licencia ambiental',
+  vigencia: 'vigencia fiscal',
+  jornada: 'jornada de trabajo',
+  salario: 'salario mínimo legal mensual vigente',
+  arbitraje: 'laudo arbitral',
+  estabilidad: 'fuero de estabilidad laboral',
+  presupuesto: 'presupuesto general de la nación',
 }
 
-function palabrasDeLista(r: Crudo): { readonly texto: string; readonly avisos: ReadonlyArray<string> } {
-  if (r.palabras !== undefined && r.tema !== undefined) {
-    throw new ArgumentoInvalidoError(
-      '«palabras» y «tema» listan de dos formas; en la Constitucional no hay tesauro, así que usa una sola: ' +
-        'palabras="teletrabajo".',
-    )
-  }
-  const crudo = r.palabras ?? r.tema
-  if (crudo === undefined) {
-    throw new ArgumentoInvalidoError(
-      'Indica qué listar (palabras o tema) o qué providencia leer (tipo+numero+anio o ruta), por ejemplo ' +
-        '{corte:"constitucional", palabras:"teletrabajo"} o {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"}.',
-    )
-  }
-  const { texto, comillas } = palabrasDe(crudo, undefined)
-  if (!texto) {
-    throw new ArgumentoInvalidoError(
-      '«palabras» necesita un término: por ejemplo palabras="teletrabajo"; sin él la relatoría devolvería todo.',
-    )
-  }
-  const avisos = [
-    ...(r.tema === undefined ? [] : [`La Corte Constitucional no clasifica por tema: se buscó «${texto}» como palabras.`]),
-    ...(comillas
-      ? ['La relatoría de la Corte no tiene modo de frase exacta: se buscaron las palabras con su tolerancia (slop=1).']
-      : []),
-  ]
-  return { texto, avisos }
+const ABREVIATURAS: Readonly<Record<string, string>> = {
+  smlmv: 'salario mínimo legal mensual vigente',
+  dur: 'decreto único reglamentario',
+  cpc: 'código de procedimiento civil',
+  cca: 'código contencioso administrativo',
+  cpaca: 'código de procedimiento administrativo y de lo contencioso administrativo',
+  cgp: 'código general del proceso',
+  cp: 'código penal',
+  cpt: 'código procesal del trabajo',
+  cpl: 'código procesal laboral',
+  cst: 'código sustantivo del trabajo',
+  cps: 'código procesal penal',
+  cet: 'contrato estatal de trabajo',
+  cdi: 'convenio para evitar la doble imposición',
+  iva: 'impuesto al valor agregado',
+  rte: 'régimen tributario especial',
+  pnr: 'programa de las naciones unidas para el desarrollo',
 }
 
-function listaDe(r: Crudo): ListaConstitucional {
-  if (r.anio !== undefined) {
-    throw new ArgumentoInvalidoError(
-      '«anio» sin «numero» no identifica ni filtra en la Constitucional: para un año usa desde y hasta con ' +
-        'fecha completa (2011-01-01 y 2011-12-31); para leer, agrega tipo y numero.',
-    )
-  }
-  const sueltos = sobrantes(r, ['corte', 'tipo', 'palabras', 'tema', 'desde', 'hasta', 'pagina', 'limite'])
-  if (sueltos.length) {
-    noAplica(
-      sueltos,
-      'una lista',
-      'constitucional',
-      'Para leer una providencia identifícala con tipo+numero+anio o con su ruta; para buscar dentro, usa buscar o ' +
-        'seccion con esa identificación.',
-    )
-  }
-  const { texto, avisos } = palabrasDeLista(r)
+/** Otras formas de escribir el término, con el rótulo que las declara. */
+function variantesDe(termino: string): Array<{ readonly termino: string; readonly rotulo: string }> {
+  const plano = sinTildes(termino)
+  const abreviatura = termino.split(/\s+/).find((p) => ABREVIATURAS[paraComparar(p.replace(/[^\w]/g, ''))])
+  const desarrollo = abreviatura && ABREVIATURAS[paraComparar(abreviatura.replace(/[^\w]/g, ''))]
+  const formas = new Set([termino, plano, TESAURO[plano.toLowerCase()], desarrollo])
+  return [...formas].filter((f) => f !== undefined && f !== '').map((f) => ({ termino: f!, rotulo: f === desarrollo ? `${f} = ${abreviatura}` : f! }))
+}
+
+function destinoDe(args: string, ruta: string, rotulo: string): Destino {
   return {
-    corte: 'constitucional',
-    palabras: texto,
-    tipos: r.tipo === undefined ? [...POR_DEFECTO] : tiposDe(r.tipo),
-    ...ventanaDeFechas(r.desde, r.hasta),
-    pagina: paginaDe(r.pagina),
-    limite: limiteDe({
-      valor: r.limite,
-      defecto: 10,
-      maximo: 100,
-      corte: 'constitucional',
-      aviso: 'La relatoría pagina en bloques de 100: usa pagina para recorrer más.',
-    }),
-    avisos,
+    args: `corte="constitucional", ${args}`,
+    async cargar() {
+      const doc = await corte.leer(ruta)
+      if (!doc) return `No existe una providencia en la ruta "${ruta}". Verifícala con jurisprudencia con corte="constitucional".`
+      const cabecera = [`${/^A[-\d]/.test(rotulo) ? 'Auto' : 'Sentencia'} ${rotulo}`, 'Fuente: Corte Constitucional', `URL: ${doc.url}`]
+      if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) return `${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.url)}`
+      return cargada(cabecera, doc.texto, ROTULO_SECCION.encabezado)
+    },
   }
+}
+
+function porCita(r: Crudo, numeroCrudo: string): Destino {
+  exigir(r.tipo !== undefined, '«numero» de la Constitucional necesita «tipo»: por ejemplo tipo="C", numero="337", anio="2011" lee la C-337/11.')
+  const tipos = tiposDe(r.tipo)
+  exigir(tipos.length === 1, 'Una lista de tipos («C,T») no identifica una sentencia: deja un solo tipo, por ejemplo tipo="C".')
+  exigir(r.anio !== undefined, 'Con «numero» hace falta «anio»: por ejemplo tipo="C", numero="337", anio="2011" lee la C-337/11.')
+  const anio = anioDe(r.anio, 'anio')
+  exigir(
+    Number(anio) >= PRIMER_ANIO_CORTE && Number(anio) <= new Date().getFullYear(),
+    `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. No se consultó ningún portal.`,
+  )
+  const numero = numeroDeSentencia(numeroCrudo)
+  const sentencia = `${tipos[0]}-${numero}/${anio.slice(2)}`
+  const ruta = rutaDeSentencia(sentencia)
+  exigir(ruta, `No pude formar la ruta de ${sentencia}: revisa tipo, numero y anio.`)
+  return destinoDe(`tipo="${tipos[0]}", numero="${numero}", anio="${anio}"`, ruta, sentencia)
+}
+
+type Lista = corte.Filtros & { readonly palabras: string; readonly tipos: ReadonlyArray<corte.TipoProvidencia>; readonly pagina: number }
+
+function listaDe(r: Crudo): Pedido {
+  exigir(r.anio === undefined, '«anio» sin «numero» no identifica ni filtra en la Constitucional: para un año usa desde y hasta con fecha completa (2011-01-01 y 2011-12-31); para leer, agrega tipo y numero.')
+  soloAdmite(
+    r,
+    'constitucional',
+    'una lista',
+    ['tipo', 'palabras', 'tema', 'desde', 'hasta', 'pagina', 'limite'],
+    'Para leer una providencia identifícala con tipo+numero+anio o con su ruta; para buscar dentro, usa buscar o seccion con esa identificación.',
+  )
+  exigir(r.palabras === undefined || r.tema === undefined, '«palabras» y «tema» listan de dos formas; en la Constitucional no hay tesauro, así que usa una sola: palabras="teletrabajo".')
+  const crudo = r.palabras ?? r.tema
+  exigir(
+    crudo !== undefined,
+    'Indica qué listar (palabras o tema) o qué providencia leer (tipo+numero+anio o ruta), por ejemplo {corte:"constitucional", palabras:"teletrabajo"} o {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"}.',
+  )
+  const { texto: palabras, comillas } = palabrasDe(crudo)
+  const [desde, hasta] = [fechaDe(r.desde, 'desde'), fechaDe(r.hasta, 'hasta')]
+  exigir(!desde || !hasta || desde <= hasta, `El rango de fechas está invertido: desde ${desde} es posterior a hasta ${hasta}.`)
+  const p: Lista = { palabras, tipos: r.tipo === undefined ? ['C', 'T', 'SU'] : tiposDe(r.tipo), desde, hasta, pagina: r.pagina ?? 1, limite: r.limite ?? 10 }
+  const avisos = [
+    ...(r.tema === undefined ? [] : [`La Corte Constitucional no clasifica por tema: se buscó «${palabras}» como palabras.`]),
+    ...(comillas ? ['La relatoría de la Corte no tiene modo de frase exacta: se buscaron las palabras con su tolerancia (slop=1).'] : []),
+  ]
+  return { clase: 'lista', escribir: async () => conAvisos(avisos, await escribirLista(p)) }
+}
+
+/** La primera variante del término que rinde resultados; si ninguna rinde, la respuesta al término tal cual. */
+async function buscarConVariantes(p: Lista): Promise<{ readonly r: corte.Hallado; readonly variante?: string }> {
+  let primera: corte.Hallado | undefined
+  for (const { termino, rotulo } of variantesDe(p.palabras)) {
+    const r = await corte.buscar(termino, p)
+    if (r.items.length || p.pagina > 1) return { r, variante: termino === p.palabras ? undefined : rotulo }
+    primera ??= r
+  }
+  return { r: primera! }
+}
+
+function sinResultados(p: Lista, { total, delTipo }: corte.Hallado): string {
+  const bloques = Math.max(1, Math.ceil(total / BLOQUE))
+  if (delTipo && total > 0) {
+    const siguiente = p.pagina < bloques ? ` Pide pagina=${p.pagina + 1} (hay ${bloques} bloques) o quita el tipo.` : ' Quita el tipo para verlas.'
+    const enPagina = p.pagina > 1 ? ` (página ${p.pagina})` : ''
+    return `${alcance('corte', '0 providencias del tipo')}\n\n${total} providencia(s) de cualquier tipo coinciden con "${p.palabras}"; de ${delTipo.revisadas} revisada(s) en este bloque${enPagina}, ninguna es ${p.tipos.join(', ')}.${siguiente}`
+  }
+  const fuera = p.pagina > 1 ? ` La relatoría tiene ${total} providencia(s): la página ${p.pagina} (bloques de 100) no trae ninguna; pide una entre 1 y ${bloques}.` : ''
+  return vacio(`providencias sobre "${p.palabras}"`, `Prueba un término más general o revisa el rango de fechas.${fuera}`, alcance('corte', '0 providencias'))
+}
+
+function avisoDeAlternativa(p: Lista, { nucleos = [], enTodos = 0 }: corte.Hallado, variante: string | undefined): string {
+  if (variante) return `La búsqueda exacta de "${p.palabras}" no rindió resultados; se usó «${variante}». Verifica que sea lo que buscabas.\n\n`
+  if (!nucleos.length) return ''
+  const todas = nucleos.length > 1 ? 'todas esas búsquedas' : 'esa búsqueda'
+  return `La relatoría no indexa la frase completa; se combinaron ${nucleos.map((n) => `«${n}»`).join(', ')} (de la más rara a la más común): ${enTodos} de las providencias traídas aparecen en ${todas} y van primero. La cobertura es amplia: verifica que sea lo que buscabas.\n\n`
+}
+
+function avisoDePagina({ pagina }: Lista, total: number): string {
+  if (pagina <= 1) return ''
+  const perdida = 'La relatoría pagina en bloques de 100 y cada salto puede perder el documento que queda en el índice 100 (medido el 2026-12-04: «aborto» tenía 664 providencias y solo 663 se alcanzan).'
+  const recorte = ` Esta página empieza en el índice ${(pagina - 1) * BLOQUE + 1} y trae hasta ${BLOQUE}: limite recorta lo que se muestra, así que para recorrerla entera usa limite=100.`
+  return `\n\n${perdida}${recorte}${pagina * BLOQUE < total ? ` Hay más: repite con pagina=${pagina + 1}.` : ''}`
+}
+
+async function escribirLista(p: Lista): Promise<string> {
+  const { r, variante } = await buscarConVariantes(p)
+  const { items, total, delTipo } = r
+  if (!items.length) return sinResultados(p, r)
+  const buscado = r.nucleos?.[0] ?? p.palabras
+  const menciona = (x: corte.Providencia): boolean => paraComparar(`${x.tema} ${x.sintesis} ${x.sentencia}`).includes(paraComparar(buscado))
+  const flojas = items.filter((x) => !menciona(x)).map((x) => x.sentencia)
+  const soloAutos = p.tipos.join() === 'A' ? ', o sin restringir a autos, que suelen ser de trámite' : ''
+  const avisoFlojas = `\n\nAtención: ${flojas.join(', ')} ${flojas.length === 1 ? 'no menciona' : 'no mencionan'} "${buscado}" en su tema ni en su síntesis. El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término aparece de pasada. Prueba un término más específico${soloAutos}.`
+  const conteo = delTipo ? `de las ${delTipo.revisadas} de este bloque, ${delTipo.halladas} son ${p.tipos.join(', ')}${p.tipos.includes('A') ? '' : ' (sin autos)'}; ` : ''
+  const fichas = items.map((x) =>
+    [`- ${x.sentencia} (${x.tipo}, ${x.fecha})${menciona(x) ? '' : ' ⚠ no menciona el término'}`, `  ${x.tema || '(sin tema)'}`, x.sintesis && `  Síntesis: ${recortado(x.sintesis, 300)}`, `  ruta: ${x.ruta}`, `  ${x.url}`].filter(Boolean).join('\n'),
+  )
+  return [
+    `${alcance('corte', `${items.length} providencia(s)`)}\n\n${avisoDeAlternativa(p, r, variante)}`,
+    `${total} providencia(s) ${delTipo ? 'de cualquier tipo ' : ''}coinciden${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; ${conteo}se muestran ${items.length}.\n\n${fichas.join('\n')}`,
+    `${flojas.length ? avisoFlojas : ''}${avisoDePagina(p, total)}\n\nPara el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.`,
+  ].join('')
 }
 
 export function pedidoConstitucional(r: Crudo): Pedido {
-  if (r.seccion === 'citada_por') return pedidoCitadaPor(r)
-  const identificada = r.numero !== undefined || r.ruta !== undefined
-  if (r.palabras !== undefined && identificada) {
-    throw new ArgumentoInvalidoError(
-      '«palabras» lista por texto; para buscar dentro de esta providencia usa buscar. Quita la identificación ' +
-        'para listar, por ejemplo palabras="teletrabajo".',
-    )
-  }
-  if (r.tema !== undefined && identificada) {
-    throw new ArgumentoInvalidoError(
-      '«tema» lista por texto y no se combina con la identificación de una providencia. Quita tipo, numero, ' +
-        'anio y ruta para listar.',
-    )
-  }
-  const via = identidadDe(r)
-  if (via) {
-    const sueltos = sobrantes(r, ['corte', 'tipo', 'numero', 'anio', 'ruta', ...CAMPOS_DE_LECTURA])
-    if (sueltos.length) {
-      noAplica(
-        sueltos,
-        'una lectura',
-        'constitucional',
-        'Para listar usa palabras o tema (y pagina para recorrer); dentro de la providencia solo van seccion, ' +
-          'buscar, desde y limite_caracteres.',
-      )
-    }
-    return { clase: 'lectura', via: via.via, params: paramsLectura(r, via.avisos) }
-  }
-  return { clase: 'lista', ...listaDe(r) }
-}
-
-const caracteres = (texto: string, maximo: number): string => (texto.length > maximo ? `${texto.slice(0, maximo)}…` : texto)
-
-function avisoDePagina(p: ListaConstitucional, total: number): string {
-  if (p.pagina <= 1) return ''
-  const primera = (p.pagina - 1) * BLOQUE + 1
-  const perdida =
-    'La relatoría pagina en bloques de 100 y cada salto puede perder el documento que queda en el índice 100 ' +
-    '(medido el 2026-12-04: «aborto» tenía 664 providencias y solo 663 se alcanzan).'
-  const recorte =
-    ` Esta página empieza en el índice ${primera} y trae hasta ${BLOQUE}: limite recorta lo que se muestra, ` +
-    'así que para recorrerla entera usa limite=100.'
-  const siguiente = p.pagina * BLOQUE < total ? ` Hay más: repite con pagina=${p.pagina + 1}.` : ''
-  return `\n\n${perdida}${recorte}${siguiente}`
-}
-
-function ficha(p: corte.Providencia, menciona: boolean): string {
-  const sintesis = p.sintesis ? `  Síntesis: ${caracteres(p.sintesis, 300)}\n` : ''
-  return (
-    `- ${p.sentencia} (${p.tipo}, ${p.fecha})${menciona ? '' : ' ⚠ no menciona el término'}\n  ${p.tema || '(sin tema)'}\n` +
-    sintesis +
-    `  ruta: ${p.ruta}\n  ${p.url}`
+  if (r.seccion === 'citada_por') return citadaPor(r)
+  if (r.numero === undefined && r.ruta === undefined) return listaDe(r)
+  exigir(r.palabras === undefined, '«palabras» lista por texto; para buscar dentro de esta providencia usa buscar. Quita la identificación para listar, por ejemplo palabras="teletrabajo".')
+  exigir(r.tema === undefined, '«tema» lista por texto y no se combina con la identificación de una providencia. Quita tipo, numero, anio y ruta para listar.')
+  const ignorados = r.ruta === undefined ? [] : puestos(r, ['tipo', 'numero', 'anio'])
+  const destino = r.ruta === undefined ? porCita(r, r.numero!) : destinoDe(`ruta="${r.ruta}"`, r.ruta, r.ruta.split('/').at(-1)?.replace(/\.html?$/i, '') || r.ruta)
+  soloAdmite(
+    r,
+    'constitucional',
+    'una lectura',
+    ['tipo', 'numero', 'anio', 'ruta', ...CAMPOS_DE_LECTURA],
+    'Para listar usa palabras o tema (y pagina para recorrer); dentro de la providencia solo van seccion, buscar, desde y limite_caracteres.',
   )
-}
-
-function avisoDeAlternativa(
-  p: ListaConstitucional,
-  variantesUsadas: ReadonlyArray<string>,
-  r: { readonly nucleos?: ReadonlyArray<string>; readonly enTodos?: number } | undefined,
-): string {
-  if (variantesUsadas.length) {
-    return (
-      `La búsqueda exacta de "${p.palabras}" no rindió resultados; se usó «${variantesUsadas[0]}». ` +
-      'Verifica que sea lo que buscabas.\n\n'
-    )
-  }
-  const nucleos = r?.nucleos ?? []
-  if (!nucleos.length) return ''
-  const todas = nucleos.length > 1 ? 'todas esas búsquedas' : 'esa búsqueda'
-  return (
-    `La relatoría no indexa la frase completa; se combinaron ${nucleos.map((n) => `«${n}»`).join(', ')} ` +
-    `(de la más rara a la más común): ${r?.enTodos ?? 0} de las providencias traídas aparecen en ${todas} y van ` +
-    'primero. La cobertura es amplia: verifica que sea lo que buscabas.\n\n'
-  )
-}
-
-const avisoDeLista = (p: ListaConstitucional): string => (p.avisos.length ? `${p.avisos.join('\n')}\n\n` : '')
-
-// Con tipo, «total» cuenta providencias de cualquier tipo: que el bloque no traiga del tipo no es que no existan (tesoro quimbaya, tipo C, 2026-12-16).
-function ningunaDelTipo(p: ListaConstitucional, total: number, d: { readonly revisadas: number }): Respuesta {
-  const bloques = Math.max(1, Math.ceil(total / BLOQUE))
-  const siguiente = p.pagina < bloques ? ` Pide pagina=${p.pagina + 1} (hay ${bloques} bloques) o quita el tipo.` : ' Quita el tipo para verlas.'
-  return {
-    clase: 'lista',
-    texto:
-      `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: '0 providencias del tipo' }])}\n\n` +
-      `${total} providencia(s) de cualquier tipo coinciden con "${p.palabras}"; de ${d.revisadas} revisada(s) en este bloque` +
-      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}, ninguna es ${p.tipos.join(', ')}.${siguiente}`,
-  }
-}
-
-function sinResultadosConstitucional(p: ListaConstitucional, total: number, delTipo?: { readonly revisadas: number }): Respuesta {
-  if (delTipo && total > 0) return ningunaDelTipo(p, total, delTipo)
-  const paginaFuera =
-    p.pagina > 1
-      ? ` La relatoría tiene ${total} providencia(s): la página ${p.pagina} (bloques de 100) no trae ninguna; ` +
-        `pide una entre 1 y ${Math.max(1, Math.ceil(total / BLOQUE))}.`
-      : ''
-  return {
-    clase: 'lista',
-    texto:
-      avisoDeLista(p) +
-      vacio(
-        `providencias sobre "${p.palabras}"`,
-        `Prueba un término más general o revisa el rango de fechas.${paginaFuera}`,
-        alcance([{ clave: 'corte', detalle: '0 providencias' }]),
-      ),
-  }
-}
-
-function avisoDeMenciones(p: ListaConstitucional, nucleo: string | undefined, flojas: ReadonlyArray<string>): string {
-  if (!flojas.length) return ''
-  const soloAutos = p.tipos.length === 1 && p.tipos[0] === 'A'
-  return (
-    `\n\nAtención: ${flojas.join(', ')} ${flojas.length === 1 ? 'no menciona' : 'no mencionan'} ` +
-    `"${nucleo ?? p.palabras}" en su tema ni en su síntesis. ` +
-    'El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término ' +
-    'aparece de pasada. Prueba un término más específico' +
-    `${soloAutos ? ', o sin restringir a autos, que suelen ser de trámite' : ''}.`
-  )
-}
-
-// La relatoría no filtra por tipo: el total es de todos los tipos y el filtro se hizo sobre un bloque.
-const conteoDelTipo = (d: { revisadas: number; halladas: number } | undefined, tipos: ReadonlyArray<string>): string =>
-  d ? `de las ${d.revisadas} de este bloque, ${d.halladas} son ${tipos.join(', ')}${tipos.includes('A') ? '' : ' (sin autos)'}; ` : ''
-
-export async function escribirListaConstitucional(p: ListaConstitucional): Promise<Respuesta> {
-  const { items, variantesUsadas, resultado } = await conAlternativas(
-    (t) =>
-      corte.buscar({
-        termino: t,
-        desde: p.desde,
-        hasta: p.hasta,
-        tipos: [...p.tipos],
-        limite: p.limite,
-        pagina: p.pagina,
-      }),
-    p.palabras,
-    // Al paginar no se reintenta con variantes: una página vacía más allá del final es un vacío legítimo.
-    p.pagina > 1 ? 0 : 1,
-    (r) => r.items,
-  )
-  const total = resultado?.total ?? items.length
-  const nucleo = resultado?.nucleos?.[0]
-  if (!items.length) return sinResultadosConstitucional(p, total, resultado?.delTipo)
-  const aguja = sinTildes(nucleo ?? p.palabras).toLowerCase()
-  const menciona = (x: corte.Providencia) => sinTildes(`${x.tema} ${x.sintesis} ${x.sentencia}`).toLowerCase().includes(aguja)
-  const flojas = items.filter((x) => !menciona(x)).map((x) => x.sentencia)
-  return {
-    clase: 'lista',
-    texto:
-      `${avisoDeLista(p)}${alcance([{ clave: 'corte', detalle: `${items.length} providencia(s)` }])}\n\n` +
-      `${avisoDeAlternativa(p, variantesUsadas, resultado)}${total} providencia(s) ${resultado?.delTipo ? 'de cualquier tipo ' : ''}coinciden` +
-      `${p.pagina > 1 ? ` (página ${p.pagina})` : ''}; ${conteoDelTipo(resultado?.delTipo, p.tipos)}se muestran ${items.length}.\n\n` +
-      `${items.map((x) => ficha(x, menciona(x))).join('\n')}${avisoDeMenciones(p, nucleo, flojas)}` +
-      `${avisoDePagina(p, total)}\n\n` +
-      'Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.',
-  }
+  return lectura(r, destino, ignorados.length ? [`Se usó ruta y se ignoró ${ignorados.join(', ')}.`] : [])
 }

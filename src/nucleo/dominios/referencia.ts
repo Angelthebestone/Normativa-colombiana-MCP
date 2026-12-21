@@ -1,10 +1,8 @@
-/** `ref` de dominio: clave de fuente, id nativo y una suma corta que delata una ref copiada a medias; se decodifica sin estado. */
 import { createHash } from 'node:crypto'
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 
 type RefDominio = { readonly fuente: string; readonly id: string }
 
-/** Lo que una fuente acepta como identificador nativo; se comprueba sin red. */
 type ValidarId = (id: string) => boolean
 
 type ContextoRef = {
@@ -13,24 +11,19 @@ type ContextoRef = {
   readonly ejemplo: string
 }
 
-// Seis cifras hexadecimales: una en 16,7 millones de que una ref editada pase la suma por azar.
 const LARGO_SUMA = 6
 
 const suma = (fuente: string, id: string): string =>
   createHash('sha256').update(`${fuente}:${id}`).digest('hex').slice(0, LARGO_SUMA)
 
-/** @example codificarRef('secop', 'CO1.PCCNTR.4433833') // 'secop:CO1.PCCNTR.4433833:<6 hex>' */
 export const codificarRef = (fuente: string, id: string): string => `${fuente}:${id}:${suma(fuente, id)}`
 
 function invalida(texto: string, motivo: string, contexto: ContextoRef): ArgumentoInvalidoError {
   return new ArgumentoInvalidoError(
-    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un ` +
-      `listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. ` +
-      'No se consultó ningún portal.',
+    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. No se consultó ningún portal.`,
   )
 }
 
-/** Decodifica y valida sin red: fuente del dominio, identificador con la forma de esa fuente y suma correcta. */
 export function decodificarRef(texto: string, contexto: ContextoRef): RefDominio {
   const limpio = texto.trim()
   const primero = limpio.indexOf(':')

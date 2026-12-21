@@ -9,9 +9,7 @@ export type Diferencia = { readonly iguales: number; readonly cambios: ReadonlyA
 
 type Operacion = { readonly clase: 'igual' | 'borra' | 'agrega'; readonly i: number; readonly j: number }
 
-// La tabla de subsecuencia común es O(n·m) en tiempo y en memoria (un Uint32 por celda: 1.000.000 celdas son 4 MB).
 const MAXIMO_CELDAS = 1_000_000
-// Criterio de diseño: un párrafo es «el mismo, cambiado» si conserva al menos la mitad de sus palabras.
 const PARECIDO_MINIMO = 0.5
 
 const palabrasDe = (texto: string): string[] => texto.split(/\s+/).filter(Boolean)
@@ -22,7 +20,6 @@ const parrafosDe = (texto: string): string[] =>
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 
-// Subsecuencia común más larga: lo que está en ella se conserva; lo demás de `a` se borra y lo demás de `b` se agrega.
 function operaciones(a: ReadonlyArray<string>, b: ReadonlyArray<string>): Operacion[] | null {
   const ancho = b.length + 1
   if ((a.length + 1) * ancho > MAXIMO_CELDAS) return null
@@ -53,7 +50,6 @@ const escrito = (g: Grupo): string => {
   return g.clase === 'igual' ? texto : g.clase === 'borra' ? `[-${texto}-]` : `{+${texto}+}`
 }
 
-// Un párrafo cambiado se muestra palabra por palabra: [-lo que sale-] {+lo que entra+}; null si ya no es el mismo párrafo.
 function cambioDePalabras(de: string, a: string): { marcado: string; parecido: number } | null {
   const A = palabrasDe(de)
   const B = palabrasDe(a)
@@ -82,7 +78,6 @@ function mejorPareja(viejo: string, libres: ReadonlyMap<number, string>): Pareja
   return mejor
 }
 
-// Dentro de un tramo sin párrafos iguales, cada párrafo borrado se empareja con el agregado que más se le parece.
 function parejas(borrados: ReadonlyArray<string>, agregados: ReadonlyArray<string>): Cambio[] {
   const libres = new Map(agregados.map((texto, k) => [k, texto] as const))
   const cambiados: Cambio[] = []
@@ -99,7 +94,6 @@ function parejas(borrados: ReadonlyArray<string>, agregados: ReadonlyArray<strin
   return [...cambiados, ...soloEnA, ...soloEnB]
 }
 
-/** Qué cambia entre dos textos, por párrafo y, dentro de un párrafo cambiado, por palabra. Es literal: no interpreta el sentido. */
 export function diferenciaDeTextos(a: string, b: string): Diferencia {
   const A = parrafosDe(a)
   const B = parrafosDe(b)

@@ -1,173 +1,98 @@
 import type { DocumentoPdf } from '../documento.ts'
 import { PdfIlegibleError } from '../errores.ts'
-import { campo, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'
-import { leerToUnicode, unicodeDe } from './cmap.ts'
-import type { Matriz } from './matriz.ts'
-import { tablaDeCodificacion, unicodeDeGlifo } from './tablas.ts'
+import { Flujo, numeroDe, type Diccionario, type Objeto } from '../tipos.ts'
+import { leerToUnicode } from './cmap.ts'
+import { matrizO, type Matriz } from './matriz.ts'
+import { categoriaDe, tablaDeCodificacion, unicodeDeGlifo, type Categoria } from './tablas.ts'
 
-/** Medido el 2026-12-04: sin /Widths ni /MissingWidth no hay métrica y el avance medio evita saltos. */
 const ANCHO_MEDIO = 500
+const ANCHO_COMPUESTO = 1000
+const MAXIMO_TRAMO = 0x10000
+const MATRIZ_DE_FUENTE: Matriz = [0.001, 0, 0, 0.001, 0, 0]
 
-export type FuentePdf = {
-  readonly compuesta: boolean
-  readonly vertical: boolean
-  readonly matriz: Matriz
-  readonly codigos: (bytes: Uint8Array) => ReadonlyArray<number>
-  /** Texto del código, o null si la fuente no lo mapea (página ilegible, no inventada). */
-  readonly unicode: (codigo: number) => string | null
-  /** Avance en milésimas de em por defecto (la matriz de la fuente lo escala). */
-  readonly ancho: (codigo: number) => number
-}
+type Glifo = { readonly codigo: number; readonly unicode: string | undefined; readonly ancho: number; readonly categoria: Categoria }
+export type FuentePdf = { readonly vertical: boolean; readonly escala: number; readonly glifos: (bytes: Uint8Array) => ReadonlyArray<Glifo> }
+type Codificacion = { readonly unicode: (codigo: number) => string | undefined; readonly longitud: number; readonly ancho: (codigo: number) => number }
 
-const matrizDe = (doc: DocumentoPdf, dict: PdfDiccionario): Matriz => {
-  const m = doc.resolver(campo(dict, 'FontMatrix') ?? { clase: 'nulo' })
-  if (m.clase !== 'arreglo' || m.items.length < 6) return [0.001, 0, 0, 0.001, 0, 0]
-  const valores = m.items.map((x) => (x.clase === 'numero' ? x.valor : 0))
-  return [valores[0] ?? 0.001, valores[1] ?? 0, valores[2] ?? 0, valores[3] ?? 0.001, valores[4] ?? 0, valores[5] ?? 0]
-}
-
-function codigosDeByte(bytes: Uint8Array): ReadonlyArray<number> {
-  return Array.from(bytes)
-}
-
-function codigosDeDosBytes(bytes: Uint8Array): ReadonlyArray<number> {
-  const salida: number[] = []
-  for (let i = 0; i + 1 < bytes.length; i += 2) salida.push(((bytes[i] ?? 0) << 8) | (bytes[i + 1] ?? 0))
-  return salida
-}
-
-function codigosDe(bytesPorCodigo: number): (bytes: Uint8Array) => ReadonlyArray<number> {
-  if (bytesPorCodigo === 2) return codigosDeDosBytes
-  if (bytesPorCodigo === 1) return codigosDeByte
-  return (bytes) => {
-    const salida: number[] = []
-    for (let i = 0; i + bytesPorCodigo <= bytes.length; i += bytesPorCodigo) {
-      let v = 0
-      for (let k = 0; k < bytesPorCodigo; k++) v = v * 256 + (bytes[i + k] ?? 0)
-      salida.push(v)
-    }
-    return salida
-  }
-}
-
-function diferenciasDe(doc: DocumentoPdf, encoding: PdfDiccionario | undefined): Map<number, string> {
+function diferenciasDe(items: ReadonlyArray<Objeto>): ReadonlyMap<number, string> {
   const mapa = new Map<number, string>()
-  if (!encoding) return mapa
-  const diferencias = doc.resolver(campo(encoding, 'Differences') ?? { clase: 'nulo' })
-  if (diferencias.clase !== 'arreglo') return mapa
   let codigo = 0
-  for (const item of diferencias.items) {
-    if (item.clase === 'numero') codigo = item.valor
-    else if (item.clase === 'nombre') {
-      mapa.set(codigo, item.valor)
-      codigo++
-    }
+  for (const item of items) {
+    if (typeof item === 'number') codigo = item
+    else if (typeof item === 'string') mapa.set(codigo++, item)
   }
   return mapa
 }
 
-function anchosSimples(doc: DocumentoPdf, dict: PdfDiccionario): { anchos: Map<number, number>; porDefecto: number } {
-  const anchos = new Map<number, number>()
-  const primero = doc.numero(dict, 'FirstChar') ?? 0
-  const lista = doc.resolver(campo(dict, 'Widths') ?? { clase: 'nulo' })
-  if (lista.clase === 'arreglo') {
-    lista.items.forEach((x, i) => {
-      if (x.clase === 'numero') anchos.set(primero + i, x.valor)
-    })
-  }
-  const descriptor = doc.dictDe(campo(dict, 'FontDescriptor'))
-  const falta = descriptor ? doc.numero(descriptor, 'MissingWidth') : undefined
-  return { anchos, porDefecto: falta ?? (anchos.size ? 0 : ANCHO_MEDIO) }
+const anchosDesde = (primero: number, items: ReadonlyArray<Objeto>): Array<[number, number]> => items.flatMap((x, i) => (typeof x === 'number' ? [[primero + i, x]] : []))
+
+function anchosSimples(doc: DocumentoPdf, dict: Diccionario): Codificacion['ancho'] {
+  const anchos = new Map(anchosDesde(doc.numero(dict, 'FirstChar') ?? 0, doc.arreglo(dict, 'Widths')))
+  const defecto = doc.numero(doc.dict(dict.get('FontDescriptor')), 'MissingWidth') ?? (anchos.size ? 0 : ANCHO_MEDIO)
+  return (codigo) => anchos.get(codigo) ?? defecto
 }
 
-function anchosCompuestos(doc: DocumentoPdf, descendiente: PdfDiccionario | undefined): { anchos: Map<number, number>; porDefecto: number } {
+// /W mezcla «primero [anchos…]» y «primero último ancho».
+function anchosCompuestos(doc: DocumentoPdf, dict: Diccionario | undefined): Codificacion['ancho'] {
   const anchos = new Map<number, number>()
-  const porDefecto = descendiente ? (doc.numero(descendiente, 'DW') ?? 1000) : 1000
-  const w = descendiente ? doc.resolver(campo(descendiente, 'W') ?? { clase: 'nulo' }) : undefined
-  if (w?.clase !== 'arreglo') return { anchos, porDefecto }
-  let i = 0
-  while (i < w.items.length) {
-    const primero = w.items[i]
-    if (primero?.clase !== 'numero') break
-    const siguiente = w.items[i + 1]
-    if (siguiente?.clase === 'arreglo') {
-      siguiente.items.forEach((x, k) => {
-        if (x.clase === 'numero') anchos.set(primero.valor + k, x.valor)
-      })
+  const w = doc.arreglo(dict, 'W')
+  for (let i = 0; i < w.length; ) {
+    const [primero, siguiente, ancho] = w.slice(i, i + 3)
+    if (typeof primero !== 'number') break
+    if (Array.isArray(siguiente)) {
+      for (const [codigo, x] of anchosDesde(primero, siguiente)) anchos.set(codigo, x)
       i += 2
-      continue
-    }
-    if (siguiente?.clase === 'numero' && w.items[i + 2]?.clase === 'numero') {
-      const ancho = (w.items[i + 2] as { valor: number }).valor
-      for (let c = primero.valor; c <= siguiente.valor && c - primero.valor < 0x10000; c++) anchos.set(c, ancho)
+    } else {
+      const ultimo = numeroDe(siguiente)
+      if (ultimo === undefined || typeof ancho !== 'number') break
+      for (let c = primero; c <= ultimo && c - primero < MAXIMO_TRAMO; c++) anchos.set(c, ancho)
       i += 3
-      continue
-    }
-    break
-  }
-  return { anchos, porDefecto }
-}
-
-function baseDe(doc: DocumentoPdf, codificacion: PdfObjeto | undefined): Map<number, string> {
-  if (codificacion?.clase === 'nombre') return tablaDeCodificacion(codificacion.valor)
-  const encoding = doc.dictDe(codificacion)
-  return tablaDeCodificacion((encoding ? doc.nombre(encoding, 'BaseEncoding') : undefined) ?? 'StandardEncoding')
-}
-
-type ToUnicode = { readonly unicode: (codigo: number) => string | null; readonly longitud: number | undefined }
-
-function decodificador(doc: DocumentoPdf, dict: PdfDiccionario): ToUnicode | null {
-  const toUnicode = doc.resolver(campo(dict, 'ToUnicode') ?? { clase: 'nulo' })
-  if (toUnicode.clase !== 'flujo') return null
-  const mapaUnicode = leerToUnicode(doc.flujo(toUnicode.num))
-  return { unicode: (codigo) => unicodeDe(mapaUnicode, codigo), longitud: mapaUnicode.longitudOrigen }
-}
-
-export function cargarFuente(doc: DocumentoPdf, dict: PdfDiccionario): FuentePdf {
-  const subtipo = doc.nombre(dict, 'Subtype') ?? 'Type1'
-  const compuesta = subtipo === 'Type0'
-  const codificacion = campo(dict, 'Encoding')
-  const encoding = doc.dictDe(codificacion)
-  const toUnicode = decodificador(doc, dict)
-  const matriz = matrizDe(doc, dict)
-  const vertical = compuesta && doc.nombre(dict, 'Encoding') === 'Identity-V'
-
-  if (compuesta) {
-    const descendientes = doc.resolver(campo(dict, 'DescendantFonts') ?? { clase: 'nulo' })
-    const descendiente = descendientes.clase === 'arreglo' ? doc.dictDe(descendientes.items[0]) : undefined
-    const { anchos, porDefecto } = anchosCompuestos(doc, descendiente)
-    const nombreEncoding = doc.nombre(dict, 'Encoding')
-    const longitud = toUnicode?.longitud ?? 2
-    if (!toUnicode && nombreEncoding !== 'Identity-H' && nombreEncoding !== 'Identity-V') {
-      throw new PdfIlegibleError(
-        `la fuente Type0 usa la codificación «${nombreEncoding ?? '(sin nombre)'}» y no trae /ToUnicode: no se puede saber qué letra es cada código`,
-      )
-    }
-    return {
-      compuesta: true,
-      vertical,
-      matriz,
-      codigos: codigosDe(longitud),
-      unicode: (codigo) => toUnicode?.unicode(codigo) ?? null,
-      ancho: (codigo) => anchos.get(codigo) ?? porDefecto,
     }
   }
+  const defecto = doc.numero(dict, 'DW') ?? ANCHO_COMPUESTO
+  return (codigo) => anchos.get(codigo) ?? defecto
+}
 
-  const diferencias = diferenciasDe(doc, encoding)
-  const base = baseDe(doc, codificacion)
-  const { anchos, porDefecto } = anchosSimples(doc, dict)
+function codificacionDe(doc: DocumentoPdf, dict: Diccionario): Codificacion {
+  const flujo = doc.resolver(dict.get('ToUnicode'))
+  const mapa = flujo instanceof Flujo ? leerToUnicode(doc.datosDe(flujo)) : undefined
+  const nombre = doc.nombre(dict, 'Encoding')
+  if (doc.nombre(dict, 'Subtype') === 'Type0') {
+    if (!mapa && nombre !== 'Identity-H' && nombre !== 'Identity-V') {
+      throw new PdfIlegibleError(`la fuente Type0 usa la codificación «${nombre ?? '(sin nombre)'}» y no trae /ToUnicode: no se puede saber qué letra es cada código`)
+    }
+    return { longitud: mapa?.longitud ?? 2, unicode: (c) => mapa?.unicode(c), ancho: anchosCompuestos(doc, doc.dict(doc.arreglo(dict, 'DescendantFonts')[0])) }
+  }
+  const propia = doc.dict(dict.get('Encoding'))
+  const diferencias = diferenciasDe(doc.arreglo(propia, 'Differences'))
+  const base = tablaDeCodificacion(nombre ?? doc.nombre(propia, 'BaseEncoding'))
+  const unicode = (codigo: number): string | undefined => {
+    const glifo = diferencias.get(codigo)
+    return mapa?.unicode(codigo) ?? (glifo === undefined ? base.get(codigo) : unicodeDeGlifo(glifo))
+  }
+  return { longitud: 1, unicode, ancho: anchosSimples(doc, dict) }
+}
+
+export function cargarFuente(doc: DocumentoPdf, dict: Diccionario): FuentePdf {
+  const { unicode, longitud, ancho } = codificacionDe(doc, dict)
+  const conocidos = new Map<number, Glifo>()
+  const glifoDe = (codigo: number): Glifo => {
+    const texto = unicode(codigo)
+    const glifo = { codigo, unicode: texto, ancho: ancho(codigo), categoria: categoriaDe(texto ?? '') }
+    conocidos.set(codigo, glifo)
+    return glifo
+  }
   return {
-    compuesta: false,
-    vertical: false,
-    matriz,
-    codigos: codigosDeByte,
-    unicode: (codigo) => {
-      const propio = toUnicode?.unicode(codigo)
-      if (propio !== null && propio !== undefined) return propio
-      const glifo = diferencias.get(codigo)
-      if (glifo !== undefined) return unicodeDeGlifo(glifo) ?? null
-      return base.get(codigo) ?? null
+    vertical: doc.nombre(dict, 'Subtype') === 'Type0' && doc.nombre(dict, 'Encoding') === 'Identity-V',
+    escala: matrizO(doc.arreglo(dict, 'FontMatrix'), MATRIZ_DE_FUENTE)[0],
+    glifos: (bytes) => {
+      const glifos: Glifo[] = []
+      for (let i = 0; i + longitud <= bytes.length; i += longitud) {
+        let codigo = 0
+        for (let k = i; k < i + longitud; k++) codigo = codigo * 256 + bytes[k]!
+        glifos.push(conocidos.get(codigo) ?? glifoDe(codigo))
+      }
+      return glifos
     },
-    ancho: (codigo) => anchos.get(codigo) ?? porDefecto,
   }
 }

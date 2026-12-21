@@ -1,199 +1,100 @@
-/** Página escaneada como imagen MCP; JBIG2 y JPX no se soportan y se dice. */
 import type { DocumentoPdf, PaginaPdf } from './documento.ts'
 import { ImagenNoSoportadaError, PdfIlegibleError } from './errores.ts'
-import { aplicarFiltros } from './filtros/index.ts'
 import { decodificarCcitt } from './filtros/ccitt.ts'
-import { pngDesdeFilas1Bit, pngGris8, pngRgb8 } from './png.ts'
-import { campo, numeroEn, type PdfDiccionario, type PdfObjeto } from './tipos.ts'
-import { componer, IDENTIDAD, type Matriz } from './texto/matriz.ts'
-import { tokensContenido } from './texto/operadores.ts'
+import { aplicarFiltros } from './filtros/index.ts'
+import { pngDe } from './png.ts'
+import { componer, IDENTIDAD, matrizDe, matrizO, type Matriz } from './texto/matriz.ts'
+import { recorrerContenido } from './texto/operadores.ts'
+import { Flujo, nombreDe, numeroEn, type Diccionario } from './tipos.ts'
 
-export type ImagenPagina = {
-  readonly mimeType: 'image/png' | 'image/jpeg'
-  readonly datos: Uint8Array
-  readonly ancho: number
-  readonly alto: number
-}
+export type ImagenPagina = { readonly mimeType: 'image/png' | 'image/jpeg'; readonly datos: Uint8Array }
+type Dibujo = { readonly imagen: Flujo; readonly area: number }
 
-type ImagenesPagina = {
-  readonly imagenes: ReadonlyArray<ImagenPagina>
-  readonly cubierta: boolean
-  readonly noSoportadas: ReadonlyArray<string>
-}
-
-/** Medido el 2026-12-04: la página escaneada es una sola imagen que ocupa el 99 % del área. */
+// Una imagen que cubre menos de esta parte de la página es un sello o un logotipo, no un escaneo.
 const COBERTURA_MINIMA = 0.6
 const MAXIMO_IMAGENES = 3
-const MAXIMO_PROFUNDIDAD = 4
+const MAXIMO_NIVEL = 4
+const FILTRO_LEGIBLE = /^(?:Flate.*|Fl|LZWDecode|LZW|Crypt|ASCII.*)$/
 
-type Dibujo = { readonly dict: PdfDiccionario; readonly num: number; readonly area: number }
+// El rectángulo que ocupa el cuadrado unidad donde se dibuja toda imagen.
+const areaDe = ([a, b, c, d]: Matriz): number => (Math.abs(a) + Math.abs(c)) * (Math.abs(b) + Math.abs(d))
 
-const areaDeCaja = (caja: readonly [number, number, number, number]): number =>
-  Math.abs((caja[2] - caja[0]) * (caja[3] - caja[1]))
-
-function cajaImagen(ctm: Matriz): readonly [number, number, number, number] {
-  // El XObject se dibuja en el cuadrado unitario transformado por la CTM.
-  const esquinas: ReadonlyArray<readonly [number, number]> = [
-    [0, 0],
-    [1, 0],
-    [0, 1],
-    [1, 1],
-  ]
-  const puntos = esquinas.map(
-    ([x, y]) =>
-      [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]] as const,
-  )
-  const xs = puntos.map((p) => p[0])
-  const ys = puntos.map((p) => p[1])
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-}
-
-const matrizDe = (doc: DocumentoPdf, dict: PdfDiccionario): Matriz => {
-  const m = doc.resolver(campo(dict, 'Matrix') ?? { clase: 'nulo' })
-  const valores = m.clase === 'arreglo' ? m.items.map((x) => (x.clase === 'numero' ? x.valor : 0)) : []
-  if (valores.length < 6) return IDENTIDAD
-  return [valores[0] ?? 1, valores[1] ?? 0, valores[2] ?? 0, valores[3] ?? 1, valores[4] ?? 0, valores[5] ?? 0]
-}
-
-function dibujosDe(
-  doc: DocumentoPdf,
-  datos: Uint8Array,
-  recursos: PdfDiccionario | undefined,
-  ctmInicial: Matriz,
-  profundidad: number,
-): Dibujo[] {
-  const salida: Dibujo[] = []
-  if (profundidad > MAXIMO_PROFUNDIDAD) return salida
+function dibujosDe(doc: DocumentoPdf, datos: Uint8Array, recursos: Diccionario | undefined, inicial: Matriz, nivel = 0): Dibujo[] {
+  if (nivel > MAXIMO_NIVEL) return []
+  const dibujos: Dibujo[] = []
   const pila: Matriz[] = []
-  let ctm = ctmInicial
-  let operandos: PdfObjeto[] = []
-  for (const token of tokensContenido(datos)) {
-    if (token.tipo === 'operando') {
-      operandos.push(token.valor)
-      continue
-    }
-    const op = token.valor
-    const numero = (i: number): number => {
-      const v = operandos[i]
-      return v?.clase === 'numero' ? v.valor : 0
-    }
-    if (op === 'q') pila.push(ctm)
-    else if (op === 'Q') ctm = pila.pop() ?? ctmInicial
-    else if (op === 'cm') ctm = componer(ctm, [numero(0), numero(1), numero(2), numero(3), numero(4), numero(5)])
-    else if (op === 'Do') {
-      const dibujo = dibujoDe(doc, operandos, recursos, ctm, profundidad)
-      if (dibujo) salida.push(...dibujo)
-    }
-    operandos = []
-  }
-  return salida
+  let ctm = inicial
+  recorrerContenido(datos, (operador, ops) => {
+    if (operador === 'q') pila.push(ctm)
+    else if (operador === 'Q') ctm = pila.pop() ?? inicial
+    else if (operador === 'cm') ctm = componer(ctm, matrizDe(ops))
+    if (operador !== 'Do') return
+    const objeto = doc.resolver(doc.dict(recursos?.get('XObject'))?.get(nombreDe(ops[0]) ?? ''))
+    if (!(objeto instanceof Flujo)) return
+    const subtipo = doc.nombre(objeto.dict, 'Subtype')
+    if (subtipo === 'Image') dibujos.push({ imagen: objeto, area: areaDe(ctm) })
+    if (subtipo !== 'Form') return
+    const dentro = componer(ctm, matrizO(doc.arreglo(objeto.dict, 'Matrix'), IDENTIDAD))
+    dibujos.push(...dibujosDe(doc, doc.datosDe(objeto), doc.dict(objeto.dict.get('Resources')) ?? recursos, dentro, nivel + 1))
+  })
+  return dibujos
 }
 
-function dibujoDe(
-  doc: DocumentoPdf,
-  operandos: ReadonlyArray<PdfObjeto>,
-  recursos: PdfDiccionario | undefined,
-  ctm: Matriz,
-  profundidad: number,
-): Dibujo[] | undefined {
-  const nombre = operandos[0]?.clase === 'nombre' ? operandos[0].valor : ''
-  const xobjetos = recursos ? doc.dictDe(campo(recursos, 'XObject')) : undefined
-  const ref = xobjetos ? campo(xobjetos, nombre) : undefined
-  if (ref === undefined) return undefined
-  const obj = doc.resolver(ref)
-  if (obj.clase !== 'flujo') return undefined
-  const subtipo = doc.nombre(obj.dict, 'Subtype')
-  if (subtipo === 'Image') return [{ dict: obj.dict, num: obj.num, area: areaDeCaja(cajaImagen(ctm)) }]
-  if (subtipo !== 'Form') return undefined
-  const propios = doc.dictDe(campo(obj.dict, 'Resources')) ?? recursos
-  const dentro = componer(ctm, matrizDe(doc, obj.dict))
-  return dibujosDe(doc, doc.flujo(obj.num), propios, dentro, profundidad + 1)
+function canalesDe(doc: DocumentoPdf, dict: Diccionario): 1 | 3 {
+  const [familia, perfil] = doc.arreglo(dict, 'ColorSpace')
+  const esRgb = doc.nombre(dict, 'ColorSpace') === 'DeviceRGB' || (familia === 'ICCBased' && numeroEn(doc.dict(perfil), 'N', 1) === 3)
+  return esRgb ? 3 : 1
 }
 
-const canalesDe = (doc: DocumentoPdf, dict: PdfDiccionario): 1 | 3 => {
-  const espacio = doc.resolver(campo(dict, 'ColorSpace') ?? { clase: 'nulo' })
-  if (espacio.clase === 'nombre') return espacio.valor === 'DeviceRGB' ? 3 : 1
-  if (espacio.clase === 'arreglo' && espacio.items[0]?.clase === 'nombre' && espacio.items[0].valor === 'ICCBased') {
-    const perfil = doc.dictDe(espacio.items[1])
-    return perfil && numeroEn(perfil, 'N', 1) === 3 ? 3 : 1
-  }
-  return 1
+function deFax(crudo: Uint8Array, p: Diccionario | undefined, ancho: number, alto: number): ImagenPagina {
+  const mapa = decodificarCcitt(crudo, {
+    k: numeroEn(p, 'K', 0),
+    columnas: numeroEn(p, 'Columns', ancho),
+    filas: numeroEn(p, 'Rows', alto),
+    negroEs1: numeroEn(p, 'BlackIs1', 0) === 1,
+    alinearBytes: numeroEn(p, 'EncodedByteAlign', 0) === 1,
+  })
+  return { mimeType: 'image/png', datos: pngDe({ ...mapa, filas: mapa.datos, bits: 1, canales: 1 }) }
 }
 
-const esInvertida = (doc: DocumentoPdf, dict: PdfDiccionario): boolean => {
-  const d = doc.resolver(campo(dict, 'Decode') ?? { clase: 'nulo' })
-  if (d.clase !== 'arreglo' || d.items.length < 2) return false
-  return d.items[0]?.clase === 'numero' && d.items[0].valor === 1
-}
-
-const invertir = (filas: Uint8Array): Uint8Array => filas.map((b) => b ^ 0xff)
-
-function aImagen(doc: DocumentoPdf, dibujo: Dibujo): ImagenPagina | { readonly noSoportada: string } {
-  const { dict } = dibujo
-  const ancho = numeroEn(dict, 'Width', 0)
-  const alto = numeroEn(dict, 'Height', 0)
-  if (ancho <= 0 || alto <= 0) return { noSoportada: 'imagen sin ancho o alto' }
-  const { nombres: filtros, parms } = doc.filtros(dict)
-  const crudo = doc.flujoCrudo(dibujo.num).datos
-  if (filtros.includes('DCTDecode') || filtros.includes('DCT')) {
-    const dct = filtros.indexOf('DCTDecode') >= 0 ? filtros.indexOf('DCTDecode') : filtros.indexOf('DCT')
-    if (dct !== filtros.length - 1) return { noSoportada: `DCTDecode con filtros posteriores (${filtros.join(', ')})` }
-    const datos = aplicarFiltros(crudo, filtros.slice(0, dct), parms.slice(0, dct))
-    return { mimeType: 'image/jpeg', datos, ancho, alto }
+function aImagen(doc: DocumentoPdf, imagen: Flujo): ImagenPagina {
+  const { dict } = imagen
+  const [ancho, alto] = [numeroEn(dict, 'Width', 0), numeroEn(dict, 'Height', 0)]
+  if (ancho <= 0 || alto <= 0) throw new ImagenNoSoportadaError('imagen sin ancho o alto')
+  const { nombres, parms } = doc.filtros(dict)
+  const crudo = doc.crudoDe(imagen)
+  const jpeg = nombres.findIndex((f) => f === 'DCTDecode' || f === 'DCT')
+  if (jpeg >= 0) {
+    if (jpeg < nombres.length - 1) throw new ImagenNoSoportadaError(`DCTDecode con filtros posteriores (${nombres.join(', ')})`)
+    return { mimeType: 'image/jpeg', datos: aplicarFiltros(crudo, nombres.slice(0, -1), parms) }
   }
-  if (filtros.includes('CCITTFaxDecode') || filtros.includes('CCF')) {
-    const p = parms[0]
-    const mapa = decodificarCcitt(crudo, {
-      k: p ? numeroEn(p, 'K', 0) : 0,
-      columnas: p ? numeroEn(p, 'Columns', ancho) : ancho,
-      filas: p ? numeroEn(p, 'Rows', alto) : alto,
-      negroEs1: p ? numeroEn(p, 'BlackIs1', 0) === 1 : false,
-      alinearBytes: p ? numeroEn(p, 'EncodedByteAlign', 0) === 1 : false,
-    })
-    return { mimeType: 'image/png', datos: pngDesdeFilas1Bit(mapa.datos, mapa.ancho, mapa.alto, mapa.porFila), ancho: mapa.ancho, alto: mapa.alto }
-  }
-  const jbig2 = filtros.find((f) => f === 'JBIG2Decode')
-  if (jbig2) return { noSoportada: '/JBIG2Decode' }
-  const jpx = filtros.find((f) => f === 'JPXDecode')
-  if (jpx) return { noSoportada: '/JPXDecode' }
-  if (!filtros.every((f) => f.startsWith('Flate') || f === 'Fl' || f === 'LZWDecode' || f === 'LZW' || f === 'Crypt' || f.startsWith('ASCII'))) {
-    return { noSoportada: `/${filtros.join(', /')}` }
-  }
-  const datos = aplicarFiltros(crudo, filtros, parms)
+  if (nombres.includes('CCITTFaxDecode') || nombres.includes('CCF')) return deFax(crudo, parms[0], ancho, alto)
+  const ajeno = nombres.find((f) => f === 'JBIG2Decode' || f === 'JPXDecode') ?? (nombres.every((f) => FILTRO_LEGIBLE.test(f)) ? undefined : nombres.join(', /'))
+  if (ajeno) throw new ImagenNoSoportadaError(`/${ajeno}`)
   const bits = numeroEn(dict, 'BitsPerComponent', 8)
-  const canales = canalesDe(doc, dict)
-  const invertida = esInvertida(doc, dict)
-  if (bits === 1) {
-    const porFila = Math.ceil(ancho / 8)
-    if (datos.length < porFila * alto) throw new PdfIlegibleError('la imagen de 1 bit tiene menos bytes que píxeles')
-    return { mimeType: 'image/png', datos: pngDesdeFilas1Bit(datos, ancho, alto, porFila), ancho, alto }
-  }
-  if (bits !== 8) return { noSoportada: `imagen de ${bits} bits por componente` }
-  const filas = invertida ? invertir(datos) : datos
-  if (canales === 3) {
-    if (filas.length < ancho * alto * 3) throw new PdfIlegibleError('la imagen RGB tiene menos bytes que píxeles')
-    return { mimeType: 'image/png', datos: pngRgb8(filas, ancho, alto), ancho, alto }
-  }
-  if (filas.length < ancho * alto) throw new PdfIlegibleError('la imagen gris tiene menos bytes que píxeles')
-  return { mimeType: 'image/png', datos: pngGris8(filas, ancho, alto), ancho, alto }
+  if (bits !== 1 && bits !== 8) throw new ImagenNoSoportadaError(`imagen de ${bits} bits por componente`)
+  const datos = aplicarFiltros(crudo, nombres, parms)
+  const canales = bits === 1 ? 1 : canalesDe(doc, dict)
+  const porFila = Math.ceil((ancho * canales * bits) / 8)
+  if (datos.length < porFila * alto) throw new PdfIlegibleError('la imagen tiene menos bytes que píxeles')
+  const decode = doc.arreglo(dict, 'Decode')
+  const filas = bits === 8 && decode.length > 1 && decode[0] === 1 ? datos.map((b) => b ^ 0xff) : datos
+  return { mimeType: 'image/png', datos: pngDe({ filas, ancho, alto, porFila, bits, canales }) }
 }
 
-export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): ImagenesPagina {
-  const contenido = doc.contenidoDePagina(pagina.dict)
-  const dibujos = contenido.length ? dibujosDe(doc, contenido, pagina.recursos, IDENTIDAD, 0) : []
-  const areaPagina = areaDeCaja(pagina.caja) || 1
-  const candidatos = dibujos.filter((d) => d.area / areaPagina >= COBERTURA_MINIMA).slice(0, MAXIMO_IMAGENES)
+/** Las imágenes que cubren la página y las que no se pudieron leer, con su motivo. */
+export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readonly imagenes: ReadonlyArray<ImagenPagina>; readonly noSoportadas: ReadonlyArray<string> } {
+  const [x0, y0, x1, y1] = pagina.caja
+  const minima = (Math.abs((x1 - x0) * (y1 - y0)) || 1) * COBERTURA_MINIMA
   const imagenes: ImagenPagina[] = []
   const noSoportadas: string[] = []
-  for (const dibujo of candidatos) {
+  for (const { imagen } of dibujosDe(doc, doc.contenidoDe(pagina), pagina.recursos, IDENTIDAD).filter((d) => d.area >= minima).slice(0, MAXIMO_IMAGENES)) {
     try {
-      const r = aImagen(doc, dibujo)
-      if ('noSoportada' in r) noSoportadas.push(r.noSoportada)
-      else imagenes.push(r)
+      imagenes.push(aImagen(doc, imagen))
     } catch (e) {
-      if (!(e instanceof ImagenNoSoportadaError) && !(e instanceof PdfIlegibleError)) throw e
-      noSoportadas.push(e instanceof Error ? e.message : String(e))
+      if (!(e instanceof ImagenNoSoportadaError || e instanceof PdfIlegibleError)) throw e
+      noSoportadas.push(e.message)
     }
   }
-  return { imagenes, cubierta: candidatos.length > 0, noSoportadas }
+  return { imagenes, noSoportadas }
 }

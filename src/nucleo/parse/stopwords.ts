@@ -17,32 +17,20 @@ const PALABRAS_VACIAS = [
   'había', 'habrá', 'hay', 'hubo',
 ]
 
-// Se consulta sin tildes: el conjunto se guarda sin ellas para que «según» y «también» también casen.
 const STOPWORDS_ES: ReadonlySet<string> = new Set(PALABRAS_VACIAS.map(sinTildes))
 
 const esStopword = (t: string): boolean => STOPWORDS_ES.has(sinTildes(t).toLowerCase())
 
-/**
- * Las palabras que no son vacías; si todas lo son se devuelven todas.
- *
- * @example sinVacias(['la', 'ley']) // ['ley']
- */
 export const sinVacias = (palabras: ReadonlyArray<string>): string[] => {
   const utiles = palabras.filter((p) => !esStopword(p))
   return utiles.length ? utiles : [...palabras]
 }
 
-// El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
 export const quitarStopwords = (frase: string): { usadas: string; descartadas: string[] } => {
   const palabras = limpiarTermino(frase).split(' ').filter(Boolean)
   return { usadas: sinVacias(palabras).join(' '), descartadas: palabras.filter((p) => esStopword(p)) }
 }
 
-/**
- * Términos con los que se puede exigir coincidencia: sin vacías, sin tildes y en minúsculas.
- *
- * @example terminosSignificativos('la Ley de 2004') // ['ley', '2004']
- */
 export function terminosSignificativos(frase: string): string[] {
   const { usadas, descartadas } = quitarStopwords(frase)
   const palabras = limpiarTermino(frase).split(' ').filter(Boolean)

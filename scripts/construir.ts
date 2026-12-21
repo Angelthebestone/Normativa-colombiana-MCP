@@ -1,7 +1,7 @@
 /** Empaqueta el bundle y un lanzador que activa la caché de compilación antes de cargarlo. */
 import { spawn } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { build } from 'esbuild'
+import { build, type Plugin } from 'esbuild'
 
 // La versión se inyecta desde package.json: escrita a mano en el User-Agent se quedaba atrás.
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
@@ -18,7 +18,16 @@ if (manifiesto.version !== version) {
 }
 
 // El bundle es ESM pero algunas dependencias resuelven cosas con require().
-const BANNER = "import{createRequire}from'module';const require=createRequire(import.meta.url);"
+const BANNER = "import{createRequire as crearRequire}from'module';const require=crearRequire(import.meta.url);"
+
+// El SDK carga Ajv para validar respuestas de `elicitation`, que este servidor no pide: sin él, 130 KB menos y un arranque más corto (medido el 2026-12-21).
+const SIN_AJV: Plugin = {
+  name: 'sin-ajv',
+  setup(b) {
+    const contents = "export class AjvJsonSchemaValidator { getValidator() { throw new Error('Este servidor no valida JSON Schema con Ajv.') } }"
+    b.onLoad({ filter: /validation[\\/]ajv-provider\.js$/ }, () => ({ contents }))
+  },
+}
 
 // El shebang va en el fichero que se ejecuta; `import * as` para que un Node sin esos exports no rompa el arranque.
 const LANZADOR = `#!/usr/bin/env node
@@ -42,6 +51,7 @@ const r = await build({
   entryNames: '[name]',
   // Medido: 1099 KB → 583 KB y ~20 ms menos de arranque; sin `keepNames` porque el enrutado usa `instanceof`.
   minify: true,
+  plugins: [SIN_AJV],
   banner: { js: BANNER },
   define: { __VERSION__: JSON.stringify(version) },
   logLevel: 'info',

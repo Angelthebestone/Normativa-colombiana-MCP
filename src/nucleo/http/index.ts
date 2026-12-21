@@ -1,12 +1,154 @@
-import { cache } from '../cache/index.ts'
-import { crearRed } from './red.ts'
+import { cabecerasCondicionales, guardarCopia, obtenerCopia, ttlDe, type Copia } from '../cache/copias.ts'
+import { Memoria } from '../cache/memoria.ts'
+import { mensajeDe } from '../registro.ts'
+import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
+import { decodificar } from './decodificar.ts'
+import { anotarFallo, errorSiDegradada, restablecer } from './disyuntor.ts'
+import { enTurno, errorDeCalma, pideCalma, PortalEnPausaError } from './ritmo.ts'
+import { enviar, RespuestaNoCompletada, TopeExcedido, VERSION, type Cruda, type Envio } from './transporte.ts'
+import { leerUrl } from '../url.ts'
 
-export { crearRed, type Red } from './red.ts'
-export { decodificar } from './decodificar.ts'
-export { errorDegradado } from './disyuntor.ts'
-export type { OpcionesPedir, Respuesta } from './tipos.ts'
-export { cuerpoDe, RespuestaNoCompletada, TOPE_BINARIO, TOPE_TEXTO, TopeExcedido, VERSION } from './transporte.ts'
+export { VERSION }
 
-// Singleton por proceso: dos instancias duplicarían el ritmo sobre los portales.
-export const red = crearRed({ copias: cache.copias })
-export const { anotarFallo, enCola, estadoDe, pedir, pedirBytes, pedirJson, redResumen, restablecer } = red
+const TOPE_TEXTO = 32 * 1024 * 1024
+const TOPE_BINARIO = 64 * 1024 * 1024
+const MAXIMO_URLS = 2000
+const MAXIMO_SALTOS = 5
+
+export type Respuesta = { readonly status: number; readonly cuerpo: string; readonly cookies: string; readonly cabeceras: Record<string, string> }
+
+export type Opciones = {
+  readonly plazo?: number
+  readonly accept?: string
+  readonly cabeceras?: Record<string, string>
+  readonly cuerpo?: string
+}
+
+const red = { peticiones: 0, bytes: 0, repetidas: 0, copias: 0 }
+const pedidas = new Memoria<true>({ entradas: MAXIMO_URLS })
+
+export const redResumen = (): Readonly<typeof red> => ({ ...red })
+
+async function traer(url: string, envio: Envio): Promise<Cruda> {
+  const { host } = new URL(url)
+  const degradada = errorSiDegradada(host)
+  if (degradada) throw degradada
+  let r: Cruda
+  try {
+    r = await enTurno(host, () => enviar(url, envio))
+  } catch (e) {
+    if (e instanceof RespuestaNoCompletada) anotarFallo(host, { tipo: 'respuesta_mala', causa: e.message })
+    else if (!(e instanceof TopeExcedido || e instanceof PortalEnPausaError)) anotarFallo(host, { tipo: 'sin_conexion', causa: mensajeDe(e) })
+    throw e
+  }
+  if (pideCalma(r.status)) throw errorDeCalma(host, r)
+  if (r.status >= 500) anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
+  return r
+}
+
+function anotarExito(host: string, bytes: number): void {
+  restablecer(host)
+  red.peticiones++
+  red.bytes += bytes
+}
+
+function deCopia({ status, cuerpo, cabeceras }: Copia): Respuesta {
+  red.copias++
+  return { status, cuerpo, cookies: '', cabeceras }
+}
+
+async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo }: Opciones): Promise<Respuesta> {
+  const { host } = new URL(url)
+  if (pedidas.obtener(url)) red.repetidas++
+  pedidas.poner(url, true)
+  const esGet = cuerpo === undefined
+  const clave = esGet ? url : `${url} ${cuerpo}`
+  const copia = obtenerCopia(clave)
+  if (copia && Date.now() < copia.vence) return deCopia(copia)
+
+  const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}
+  const r = await traer(url, { plazo, accept, cuerpo, cabeceras: { ...cabeceras, ...condicionales }, tope: TOPE_TEXTO })
+  const fecha = Date.now()
+  if (r.status === 304 && copia) {
+    anotarExito(host, 0)
+    guardarCopia(clave, { ...copia, fecha, vence: fecha + (ttlDe({ url, esGet, contentType: 'text/html', cuerpo: copia.cuerpo }, fecha) ?? 0) })
+    return deCopia(copia)
+  }
+  if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
+
+  const texto = decodificar(r.datos, r.contentType)
+  const rotura = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
+  if (rotura) {
+    anotarFallo(host, { tipo: 'respuesta_mala', causa: rotura })
+    throw new Error(`El portal ${host} no está sirviendo el documento (${rotura}); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.`)
+  }
+  anotarExito(host, r.datos.length)
+  const ttl = r.status === 200 ? ttlDe({ url, esGet, contentType: r.contentType, cuerpo: texto }, fecha) : undefined
+  if (ttl !== undefined) guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
+  return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
+}
+
+const enVuelo = new Map<string, Promise<Respuesta>>()
+
+/** Pide un texto con caché, ritmo por host y plazo; dos GET iguales a la vez comparten una sola petición. */
+export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> {
+  if (opciones.cuerpo !== undefined) return pedirUna(url, opciones)
+  const clave = JSON.stringify([url, opciones])
+  const enCurso = enVuelo.get(clave) ?? pedirUna(url, opciones).finally(() => enVuelo.delete(clave))
+  enVuelo.set(clave, enCurso)
+  return enCurso
+}
+
+// Un escaneo se lee por páginas y cada llamada necesita el PDF entero: se guardan los últimos.
+const TTL_BINARIO_MS = 10 * 60_000
+const binarios = new Memoria<Buffer>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.length })
+
+export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*' }: Pick<Opciones, 'plazo' | 'accept'> = {}): Promise<{ status: number; datos: Buffer }> {
+  const guardado = binarios.obtener(url)
+  if (guardado) return { status: 200, datos: guardado }
+  const { status, datos } = await traer(url, { plazo, accept, tope: TOPE_BINARIO })
+  if (status < 500) anotarExito(new URL(url).host, datos.length)
+  if (status === 200) binarios.poner(url, datos, TTL_BINARIO_MS)
+  return { status, datos }
+}
+
+export async function pedirJson<T>(url: string, consulta: unknown, plazo = 40_000): Promise<T> {
+  const r = await pedir(url, { plazo, accept: 'application/json', cuerpo: JSON.stringify(consulta) })
+  try {
+    return JSON.parse(r.cuerpo) as T
+  } catch {
+    throw new Error(`${new URL(url).host} respondió algo que no es JSON (estado ${r.status}).`)
+  }
+}
+
+export type Origen = { readonly nombre: string; readonly dominios: ReadonlyArray<string> }
+
+/** La URL normalizada si es https, sin credenciales y de un dominio del origen; si no, lanza. */
+export function exigirOrigen({ nombre, dominios }: Origen, url: string): string {
+  const u = leerUrl(url)
+  if (!u) throw new Error(`Enlace inválido: ${url}.`)
+  if (u.protocol !== 'https:' || !dominios.some((d) => new URL(d).origin === u.origin)) {
+    throw new Error(`El enlace ${url} no pertenece al dominio permitido de ${nombre} (${dominios.join(', ')}).`)
+  }
+  if (u.username || u.password) throw new Error(`El enlace ${url} lleva credenciales: los actos de ${nombre} se leen sin ellas.`)
+  return u.toString()
+}
+
+type OpcionesOk = Opciones & {
+  // Un error propio para un estado que en ese portal significa algo.
+  readonly rechazo?: (status: number) => Error | undefined
+  // Los dominios a los que se admite que redirija.
+  readonly seguir?: Origen
+}
+
+/** Una respuesta 200, o un error que dice quién respondió qué. */
+export async function pedirOk(quien: string, url: string, { rechazo, seguir, ...opciones }: OpcionesOk = {}): Promise<Respuesta> {
+  let actual = url
+  let r = await pedir(actual, { plazo: 40_000, ...opciones })
+  for (let salto = 0; seguir && salto < MAXIMO_SALTOS && r.status >= 300 && r.status < 400 && r.cabeceras['location']; salto++) {
+    actual = exigirOrigen(seguir, new URL(r.cabeceras['location'], actual).toString())
+    r = await pedir(actual, { plazo: 40_000, ...opciones })
+  }
+  if (r.status === 200) return r
+  throw rechazo?.(r.status) ?? new Error(`${quien} respondió ${r.status} al pedir ${url}.`)
+}

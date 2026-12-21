@@ -1,45 +1,23 @@
-/** Una herramienta se registra solo con su dominio y alguna fuente activos en `FUENTES`: apagada, el cliente no carga su esquema. */
 import { activa } from '../respuesta/alcance.ts'
-import { leerLista, type DefinicionLista } from './lista.ts'
+import { elegidasDe } from './lista.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type Dominio } from './tipos.ts'
 
-const DOMINIO_FIJO = 'norma'
-const ELEGIBLES = DOMINIOS.filter((d) => d !== DOMINIO_FIJO)
+const FIJO = 'norma'
 
-const DEFINICION_DOMINIOS: DefinicionLista = {
-  variable: 'DOMINIOS',
-  elegibles: ELEGIBLES,
-  fija: { clave: DOMINIO_FIJO, motivo: 'El dominio norma no se puede apagar: es el corpus principal.' },
-  ejemplos: { positivo: 'jurisprudencia,contratacion', negado: '-contratacion' },
-}
+let elegidos: ReadonlySet<string> | undefined
 
-const CACHE_DOMINIOS = new Map<string, ReadonlySet<Dominio>>()
+export const leerDominios = (): ReadonlySet<string> =>
+  (elegidos ??= elegidasDe('DOMINIOS', {
+    elegibles: DOMINIOS.filter((d) => d !== FIJO),
+    fija: FIJO,
+    motivo: 'El dominio norma no se puede apagar: es el corpus principal.',
+    ejemplos: ['jurisprudencia,contratacion', '-contratacion'],
+  }))
 
-export function leerDominios(valor = process.env['DOMINIOS'] ?? ''): ReadonlySet<Dominio> {
-  const cacheado = CACHE_DOMINIOS.get(valor)
-  if (cacheado) return cacheado
-  const lista = leerLista(valor, DEFINICION_DOMINIOS)
-  const elegidos = lista
-    ? ELEGIBLES.filter((d) => lista.claves.includes(d) !== lista.negada)
-    : ELEGIBLES
-  const resultado: ReadonlySet<Dominio> = new Set([DOMINIO_FIJO, ...elegidos])
-  CACHE_DOMINIOS.set(valor, resultado)
-  return resultado
-}
-
-/** Por qué una herramienta no está: el operador apagó el dominio o apagó todas sus fuentes. */
-export type Omision = { readonly herramienta: string; readonly dominio: Dominio; readonly motivo: 'DOMINIOS' | 'FUENTES' }
-
-/** `fuentes` son las claves del catálogo del dominio; `norma` nunca se omite porque el Gestor es fijo. */
-export function omisionDe(dominio: Dominio, fuentes: ReadonlyArray<string>): Omision | undefined {
-  const herramienta = HERRAMIENTA_DE_DOMINIO[dominio]
-  if (dominio === DOMINIO_FIJO) return undefined
-  if (!leerDominios().has(dominio)) return { herramienta, dominio, motivo: 'DOMINIOS' }
-  return fuentes.some(activa) ? undefined : { herramienta, dominio, motivo: 'FUENTES' }
-}
-
-export function lineaDeOmision(o: Omision): string {
-  return o.motivo === 'DOMINIOS'
-    ? `${o.herramienta} (dominio ${o.dominio} apagado con DOMINIOS)`
-    : `${o.herramienta} (dominio ${o.dominio} sin fuentes activas en FUENTES)`
+/** Por qué no se publica la herramienta de un dominio en esta instalación; nada si se publica. */
+export function omisionDe(dominio: Dominio, fuentes: ReadonlyArray<string>): string | undefined {
+  if (dominio === FIJO) return undefined
+  const quien = `${HERRAMIENTA_DE_DOMINIO[dominio]} (dominio ${dominio}`
+  if (!leerDominios().has(dominio)) return `${quien} apagado con DOMINIOS)`
+  return fuentes.some(activa) ? undefined : `${quien} sin fuentes activas en FUENTES)`
 }

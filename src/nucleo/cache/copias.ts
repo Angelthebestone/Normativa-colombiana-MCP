@@ -1,74 +1,69 @@
-// Medido el 2026-09-24: el Gestor no publica ETag/Last-Modified y el ETag de IIS cambia por nodo en la Corte.
+import { sinTildes } from '../parse/texto.ts'
+import { escribirEnDisco, leerDeDisco } from './disco.ts'
+import { HORA_MS, Memoria, TTL_BUSQUEDA_MS } from './memoria.ts'
 
-import type { Disco } from './disco.ts'
-import { conservar, type Tope } from './memoria.ts'
-import type { Copia } from './tipos.ts'
+export type Copia = { readonly cuerpo: string; readonly status: number; readonly cabeceras: Record<string, string>; readonly fecha: number; readonly vence: number }
 
-type PoliticaCopia = 'documento' | 'busqueda' | 'ninguna'
+const DIA_MS = 24 * HORA_MS
+const NO_ES_DOCUMENTO = /funajax|buscar|buscador|consulta|\bapi[-_/.]|\.ashx|search|\bq=|&texto=|\btermino=|\bpalabras=|\bdesde=|&page=|inforestrictor/i
 
-export const TTL_BUSQUEDA_MS = 3600 * 1000
+const esDocumento = (url: string): boolean =>
+  !NO_ES_DOCUMENTO.test(url) && (/^[^?#]*\.(?:html?|txt)(?:[?#]|$)/i.test(url) || /norma\.php\?i=\d+|\/compilacion\/docs\//i.test(url))
 
-const NO_ES_DOCUMENTO =
-  /funajax|buscar|buscador|consulta|\bapi[-_/.]|\.ashx|search|\bq=|&texto=|\btermino=|\bpalabras=|\bdesde=|&page=|inforestrictor/i
-const ES_DOCUMENTO = /\.(?:html?|txt)$/i
-
-export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType: string): PoliticaCopia {
-  if (!/text\/html|application\/xhtml|text\/plain|json/i.test(contentType)) return 'ninguna'
-  if (metodo === 'POST' || NO_ES_DOCUMENTO.test(url)) return 'busqueda'
-  const ruta = url.split(/[?#]/)[0]!
-  const esDocumento = ES_DOCUMENTO.test(ruta) || /norma\.php\?i=\d+/i.test(url) || /\/compilacion\/docs\//i.test(url)
-  return esDocumento ? 'documento' : 'busqueda'
+function identidadDe(url: string, muestra: string): { tipo: string; anio?: string } {
+  const nombre = sinTildes(url.split(/[?#]/)[0]!.split('/').pop() ?? '').toLowerCase()
+  const enUrl = /(ley|decreto|resolucion|acuerdo|circular)[-_]?\d{1,6}[-_]((?:19|20)\d{2})/.exec(nombre)
+  if (enUrl) return { tipo: enUrl[1]!, anio: enUrl[2] }
+  const titulo = /titulo-norma[^>]*>\s*([^<]{3,200})/i.exec(muestra)?.[1] ?? ''
+  for (const texto of [titulo, muestra]) {
+    const t = sinTildes(texto).toLowerCase()
+    if (t.includes('constitucion politica')) return { tipo: 'constitucion' }
+    const m = /(ley|decreto|resolucion|acuerdo|circular|acto legislativo)\s+\d{1,6}\s+de\s+((?:19|20)\d{2})/.exec(t)
+    if (m) return { tipo: m[1]!, anio: m[2] }
+  }
+  return { tipo: '' }
 }
 
-// Medido el 2026-12-04: con solo el tope de entradas, 64 cuerpos del caso malo pasan de 32 MB; V8 usa dos bytes fuera de Latin-1.
-const MAX_COPIAS = 64
-const MAXIMO_CARACTERES = 4_000_000
-// Lo desalojado sigue en disco si hay CACHE_DIR, así que no sube el ritmo; con CACHE_DIR=off solo se pierde la copia en memoria.
-const TOPE: Tope<Copia> = {
-  entradas: MAX_COPIAS,
-  porPeso: { maximo: MAXIMO_CARACTERES, medir: (c) => c.cuerpo.length },
+// Cuanto más vieja la norma, menos cambia su página: de una hora la del año en curso a un mes la Constitución.
+function ttlDeDocumento(url: string, cuerpo: string, ahora: number): number {
+  const { tipo, anio } = identidadDe(url, cuerpo.slice(0, 8000))
+  if (tipo === 'constitucion') return 30 * DIA_MS
+  if (!anio) return 6 * HORA_MS
+  const edad = new Date(ahora).getUTCFullYear() - Number(anio)
+  if (edad === 0) return HORA_MS
+  if (edad === 1) return 12 * HORA_MS
+  return edad <= 4 ? 2 * DIA_MS : 7 * DIA_MS
 }
 
-// Medido el 2026-09-24: If-Modified-Since va primero (Supersalud da 304) porque con If-None-Match ignora fecha (RFC 9110 §13.1.3).
-export function cabecerasCondicionales(copia: Copia): Record<string, string> {
-  const ultima = copia.cabeceras['last-modified']
+/** Cuánto vale la copia de una respuesta; `undefined` si no se guarda. */
+export function ttlDe(r: { url: string; esGet: boolean; contentType: string; cuerpo: string }, ahora: number): number | undefined {
+  if (!/text\/html|application\/xhtml|text\/plain|json/i.test(r.contentType)) return undefined
+  return r.esGet && esDocumento(r.url) ? ttlDeDocumento(r.url, r.cuerpo, ahora) : TTL_BUSQUEDA_MS
+}
+
+const copias = new Memoria<Copia>({ entradas: 64, peso: 4_000_000, medir: (c) => c.cuerpo.length })
+
+function esCopia(x: unknown): x is Copia {
+  if (typeof x !== 'object' || x === null) return false
+  const { cuerpo, status, fecha, vence, cabeceras } = x as Record<string, unknown>
+  const numeros = [status, fecha, vence].every(Number.isFinite)
+  return numeros && typeof cuerpo === 'string' && typeof cabeceras === 'object' && cabeceras !== null && Object.values(cabeceras).every((v) => typeof v === 'string')
+}
+
+export function obtenerCopia(clave: string): Copia | undefined {
+  const enMemoria = copias.obtener(clave)
+  if (enMemoria) return enMemoria
+  const deDisco = leerDeDisco(clave, esCopia)
+  return deDisco && copias.poner(clave, deDisco)
+}
+
+export function guardarCopia(clave: string, copia: Copia): void {
+  copias.poner(clave, copia)
+  escribirEnDisco(clave, copia)
+}
+
+export function cabecerasCondicionales({ cabeceras }: Copia): Record<string, string> {
+  const { 'last-modified': ultima, etag } = cabeceras
   if (ultima) return { 'If-Modified-Since': ultima }
-  const etag = copia.cabeceras['etag']
   return etag ? { 'If-None-Match': etag } : {}
 }
-
-export function crearCopias(disco: Disco) {
-  const { escribirEnDisco, leerDeDisco } = disco
-  const copias = new Map<string, Copia>()
-
-  const ponerEnMemoria = (clave: string, copia: Copia): void => {
-    conservar(copias, clave, copia, TOPE)
-  }
-
-  function obtenerCopia(clave: string): Copia | null {
-    const enMemoria = copias.get(clave)
-    if (enMemoria) return conservar(copias, clave, enMemoria, TOPE)
-    const deDisco = leerDeDisco(clave)
-    if (deDisco) ponerEnMemoria(clave, deDisco)
-    return deDisco
-  }
-
-  function guardarCopia(clave: string, copia: Copia): void {
-    ponerEnMemoria(clave, copia)
-    escribirEnDisco(clave, copia)
-  }
-
-  function refrescarCopia(clave: string, fecha: number, vence: number): Copia | null {
-    // Pudo desalojarse de memoria durante el 304: la fecha nueva también debe sobrevivir al reinicio.
-    const previa = copias.get(clave) ?? leerDeDisco(clave)
-    if (!previa) return null
-    const actualizada = { ...previa, fecha, vence }
-    ponerEnMemoria(clave, actualizada)
-    escribirEnDisco(clave, actualizada) // la fecha nueva también sobrevive al reinicio
-    return actualizada
-  }
-
-  return { obtenerCopia, guardarCopia, refrescarCopia }
-}
-
-export type Copias = ReturnType<typeof crearCopias>

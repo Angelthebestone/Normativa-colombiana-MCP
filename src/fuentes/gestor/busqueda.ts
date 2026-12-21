@@ -1,215 +1,136 @@
-import { BASE_GESTOR, parseResultados, type Resultado } from '../../nucleo/parse/gestor.ts'
-import { sinTildes, tieneTildes } from '../../nucleo/parse/texto.ts'
-import { obtener, poner, TTL_BUSQUEDA_MS } from '../../nucleo/cache/index.ts'
-import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stopwords.ts'
+import { Memoria, TTL_BUSQUEDA_MS } from '../../nucleo/cache/memoria.ts'
 import { idTipo } from '../../nucleo/citas/index.ts'
-import { entero, traer } from './portal.ts'
-import { resolver } from './catalogos.ts'
-import { entidadesDe } from './entidades.ts'
+import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { cargar } from '../../nucleo/parse/limpieza.ts'
+import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stopwords.ts'
+import { colapsarEspacios, paraComparar, sinTildes } from '../../nucleo/parse/texto.ts'
+import { mensajeDe, registrar } from '../../nucleo/registro.ts'
+import { BASE_GESTOR, entidadesDe, idDeTipo, traer } from './portal.ts'
 
-export type Filtros = {
-  palabras?: string | undefined
-  tipo?: string | number | undefined
-  numero?: string | number | undefined
-  anio?: string | number | undefined
-  institucion?: string | undefined
+export type Resultado = { readonly id: string; readonly titulo: string; readonly resumen: string; readonly url: string }
+
+export type Filtros = { readonly palabras?: string; readonly tipo?: string; readonly numero?: string; readonly anio?: string; readonly institucion?: string }
+
+type Encontrado = { readonly items: ReadonlyArray<Resultado>; readonly nota?: string; readonly omitida?: string }
+
+const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo'))
+const guardadas = new Memoria<ReadonlyArray<Resultado>>({ entradas: 128 })
+
+function leerResultados(html: string, termino: string): Resultado[] {
+  const declarados = /encontrados:\s*(\d+)/i.exec(html)?.[1]
+  if (!declarados) throw new CanarioError('no aparece "Número de documentos encontrados"')
+  const aguja = paraComparar(termino)
+  const porId = new Map<string, Resultado>()
+  cargar(html).find('a[href*="norma.php?i="]').cada((a) => {
+    const id = (a.attr('href') ?? '').replace(/\D/g, '')
+    if (!id || porId.has(id)) return
+    const textos = (selector: string): string[] => a.find(selector).mapa((n) => colapsarEspacios(n.text())).filter(Boolean)
+    const items = textos('li')
+    const parrafos = items.length ? items : textos('p')
+    const resumen = (aguja && parrafos.find((t) => paraComparar(t).includes(aguja))) || parrafos.join(' ')
+    const todo = colapsarEspacios(a.text())
+    const titulo = colapsarEspacios(a.find('h5').text()) || (resumen && todo.endsWith(resumen) ? todo.slice(0, -resumen.length) : todo).trim()
+    porId.set(id, { id, titulo, resumen, url: `${BASE_GESTOR}/norma.php?i=${id}` })
+  })
+  if (Number(declarados) > 0 && !porId.size) throw new CanarioError('hay resultados pero ningún enlace de norma')
+  return [...porId.values()]
 }
 
-type Encontrado = {
-  total: number
-  items: Resultado[]
-  nota?: string | undefined
-  /** El Gestor no cubre la consulta (no tiene esa entidad): no se consultó y no cuenta como vacío. */
-  omitido?: string | undefined
-  /** La institución con la que se filtró en el portal; sin ella, los resultados no están atribuidos. */
-  institucion?: string | undefined
+async function consultar(p: URLSearchParams, termino = ''): Promise<ReadonlyArray<Resultado>> {
+  const consulta = new URLSearchParams([...p, ['t', 'ejecuta_busqueda_avanzada2']]).toString()
+  const clave = `${consulta}|${termino}`
+  const guardada = guardadas.obtener(clave)
+  if (guardada) return guardada
+  const items = leerResultados(await traer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${consulta}`), termino)
+  return items.length ? guardadas.poner(clave, items, TTL_BUSQUEDA_MS) : items
 }
 
-// La caché devuelve `unknown`: lo recuperado se estrecha aquí en vez de afirmarlo con `as`.
-type Guardado = { total: number; items: Resultado[] }
-
-const esResultado = (v: unknown): v is Resultado =>
-  typeof v === 'object' &&
-  v !== null &&
-  ['id', 'titulo', 'resumen', 'url'].every((campo) => typeof Reflect.get(v, campo) === 'string')
-
-const esGuardado = (v: unknown): v is Guardado => {
-  if (typeof v !== 'object' || v === null) return false
-  const total = Reflect.get(v, 'total')
-  const items = Reflect.get(v, 'items')
-  return typeof total === 'number' && Array.isArray(items) && items.every(esResultado)
+const avisoPalabrasVacias = (palabras: string): string[] => {
+  const { descartadas } = quitarStopwords(palabras)
+  return descartadas.length ? [`Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`] : []
 }
 
-// Solo cachea resultados no vacíos (un vacío puede ser fallo pasajero) y copia el arreglo porque se muta.
-async function consultar(
-  p: URLSearchParams,
-  termino = '',
-): Promise<{ total: number; items: Resultado[] }> {
-  p.set('t', 'ejecuta_busqueda_avanzada2')
-  const clave = `gestor:buscar:${p}|${termino}`
-  const guardado = obtener(clave)
-  if (esGuardado(guardado)) return { total: guardado.total, items: [...guardado.items] }
-  const r = parseResultados(await traer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${p}`), termino)
-  if (r.items.length) poner(clave, { total: r.total, items: [...r.items] }, TTL_BUSQUEDA_MS)
-  return r
-}
-
-// El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
-const avisoPalabrasVacias = (descartadas: ReadonlyArray<string>): string =>
-  `Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`
+const entero = (v: string | undefined): string => String(Number((v ?? '').replace(/\D/g, '')) || '')
 
 async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
-  const p = new URLSearchParams()
-  const notas: string[] = []
-  if (f.palabras) {
-    const { usadas, descartadas } = quitarStopwords(f.palabras)
-    p.set('palabras', usadas)
-    if (descartadas.length) notas.push(avisoPalabrasVacias(descartadas))
-  }
-  if (f.tipo !== undefined && f.tipo !== '') {
-    const id = await resolver(f.tipo, 'tipos')
-    if (id) p.set('tipdoc', id)
-    else notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
-  }
-  const num = entero(f.numero)
-  const anio = entero(f.anio)
-  if (num) p.set('nrodoc', num)
-  if (anio) p.set('ano', anio)
-  return { p, notas }
+  const id = f.tipo && (await idDeTipo(f.tipo))
+  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: entero(f.numero), ano: entero(f.anio) }
+  const notas = f.palabras ? avisoPalabrasVacias(f.palabras) : []
+  if (f.tipo && !id) notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
+  return { p: new URLSearchParams(Object.entries(campos).filter((c): c is [string, string] => Boolean(c[1]))), notas }
 }
 
-// Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos; la entidad se lista sin palabras y se filtra aquí.
-type ConHeno = { readonly item: Resultado; readonly heno: string }
-const conHeno = (items: ReadonlyArray<Resultado>): ConHeno[] =>
-  items.map((item) => ({ item, heno: sinTildes(`${item.titulo} ${item.resumen}`).toLowerCase() }))
-
-function porPalabras(items: ReadonlyArray<ConHeno>, terminos: ReadonlyArray<string>): Resultado[] {
-  return items.filter(({ heno }) => terminos.every((t) => heno.includes(t))).map(({ item }) => item)
+const con = (p: URLSearchParams, campo: string, valor: string): URLSearchParams => {
+  const q = new URLSearchParams(p)
+  q.set(campo, valor)
+  return q
 }
 
-/** El portal une con OR y ordena a su manera (medido el 2026-12-15): se reordena, estable, por palabras en título y resumen. O(n·m). */
-function porCoincidencias(
-  items: ReadonlyArray<ConHeno>,
-  terminos: ReadonlyArray<string>,
-): { items: ConHeno[]; nota?: string } {
-  if (!terminos.length) return { items: [...items] }
-  const contadas = items.map((par, pos) => ({ par, pos, n: terminos.filter((t) => par.heno.includes(t)).length }))
-  const ordenadas = [...contadas].sort((a, b) => b.n - a.n || a.pos - b.pos)
-  const completas = contadas.filter((c) => c.n === terminos.length).length
-  if (completas === items.length) return { items: ordenadas.map((c) => c.par) }
-  return {
-    items: ordenadas.map((c) => c.par),
-    nota:
-      `${completas} de ${items.length} resultado(s) contienen ${terminos.length > 1 ? `las ${terminos.length} palabras` : 'la palabra'} ` +
-      'en título o resumen (el portal busca también en otros campos y une con OR); van primero los que cubren más.',
-  }
-}
+const sinRepetir = (items: ReadonlyArray<Resultado>): Resultado[] => [...new Map([...items].reverse().map((i) => [i.id, i])).values()].reverse()
+
+const henoDe = (i: Resultado): string => paraComparar(`${i.titulo} ${i.resumen}`)
 
 async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): Promise<Encontrado> {
-  const { p, notas } = await parametros({ ...f, palabras: undefined })
+  const { palabras = '', ...resto } = f
+  const { p, notas } = await parametros(resto)
   const items: Resultado[] = []
-  const vistos = new Set<string>()
-  for (const entidad of entidades) {
-    const q = new URLSearchParams(p)
-    q.set('entidad1', entidad)
-    for (const i of (await consultar(q)).items) {
-      if (vistos.has(i.id)) continue
-      vistos.add(i.id)
-      items.push(i)
-    }
-  }
-  const terminos = f.palabras ? terminosSignificativos(f.palabras) : []
-  const filtrados = terminos.length ? porPalabras(conHeno(items), terminos) : items
+  for (const entidad of entidades) items.push(...(await consultar(con(p, 'entidad1', entidad))))
+  const terminos = terminosSignificativos(palabras)
   if (terminos.length) {
-    notas.push(
-      'El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se ' +
-        'filtraron las palabras en título y resumen.',
-    )
-  } else if (f.palabras) {
-    // Todas las palabras eran vacías: el mismo aviso que da la ruta sin entidad.
-    const { descartadas } = quitarStopwords(f.palabras)
-    if (descartadas.length) notas.push(avisoPalabrasVacias(descartadas))
+    notas.push('El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.')
+  } else notas.push(...avisoPalabrasVacias(palabras))
+  const filtrados = sinRepetir(items).filter((i) => terminos.every((t) => henoDe(i).includes(t)))
+  return { items: filtrados, nota: notas.join(' ') || undefined }
+}
+
+// El portal trata la palabra con tilde y sin ella como búsquedas distintas.
+async function conVarianteSinTildes(p: URLSearchParams, palabras: string, items: ReadonlyArray<Resultado>): Promise<Encontrado> {
+  const usadas = p.get('palabras') ?? ''
+  if (sinTildes(usadas) === usadas) return { items }
+  try {
+    const unidos = sinRepetir([...items, ...(await consultar(con(p, 'palabras', sinTildes(usadas)), palabras))])
+    if (unidos.length === items.length) return { items }
+    return { items: unidos, nota: 'Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.' }
+  } catch (e) {
+    registrar({ evento: 'gestor_busqueda_sin_tildes', error: mensajeDe(e) })
+    return { items }
   }
-  return { total: filtrados.length, items: filtrados, institucion: f.institucion, nota: notas.join(' ') || undefined }
+}
+
+function ordenadosPorPalabras(items: ReadonlyArray<Resultado>, palabras: string, pedidas: string): { items: ReadonlyArray<Resultado>; notas: string[] } {
+  const terminos = terminosSignificativos(palabras)
+  if (!items.length || !palabras) return { items, notas: [] }
+  const contados = items.map((item) => ({ item, heno: henoDe(item) })).map((x) => ({ ...x, n: terminos.filter((t) => x.heno.includes(t)).length }))
+  const completas = contados.filter((c) => c.n === terminos.length).length
+  const ausentes = pedidas.split(' ').filter((t) => t && !contados.some((c) => c.heno.includes(paraComparar(t))))
+  const notas = [
+    terminos.length > 0 &&
+      completas < items.length &&
+      `${completas} de ${items.length} resultado(s) contienen ${terminos.length > 1 ? `las ${terminos.length} palabras` : 'la palabra'} en título o resumen (el portal busca también en otros campos y une con OR); van primero los que cubren más.`,
+    ausentes.length > 0 &&
+      `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} no aparece en ningún resultado — el portal une los términos con OR, así que coincidió solo el resto.`,
+  ].filter((n) => n !== false)
+  return { items: contados.sort((a, b) => b.n - a.n).map((c) => c.item), notas }
 }
 
 export async function buscar(f: Filtros): Promise<Encontrado> {
   if (f.institucion && !f.numero) {
     const entidades = await entidadesDe(f.institucion)
-    if (!entidades.length) {
-      return {
-        total: 0,
-        items: [],
-        omitido:
-          `El catálogo del Gestor no tiene una entidad para "${f.institucion}": se omitió este paso en vez de ` +
-          'buscar sin filtro y devolver normas de otra entidad.',
-      }
-    }
-    return buscarPorEntidad(f, entidades)
+    if (entidades.length) return buscarPorEntidad(f, entidades)
+    const omitida = `El catálogo del Gestor no tiene una entidad para "${f.institucion}": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.`
+    return { items: [], omitida }
   }
-  return buscarSinEntidad(f)
-}
-
-// El Gestor identifica «Acto Legislativo» con tipdoc=2, el id de la tabla de citas (medido el 2026-12-16 en consulta_avanzada.php).
-const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
-
-// Se compara el `tipdoc` ya resuelto, no el texto de quien llama: cubre id, nombre, mayúsculas y tildes.
-const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO
-
-type Pagina = Awaited<ReturnType<typeof consultar>>
-
-// `nrodoc` compara texto exacto: `nrodoc=1` da 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874).
-async function conCeroSiHaceFalta(p: URLSearchParams, palabras: string, r: Pagina): Promise<{ p: URLSearchParams; r: Pagina }> {
-  const nro = p.get('nrodoc')
-  if (r.items.length || !esActoLegislativo(p) || !nro || nro.length !== 1) return { p, r }
-  const conCero = new URLSearchParams(p)
-  conCero.set('nrodoc', `0${nro}`)
-  return { p: conCero, r: await consultar(conCero, palabras) }
-}
-
-// El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta también la variante sin tildes.
-async function conVarianteSinTildes(p: URLSearchParams, palabras: string, r: Pagina): Promise<Pagina & { nota?: string }> {
-  const conTilde = p.get('palabras') ?? ''
-  if (!palabras || !tieneTildes(conTilde)) return r
-  const sinTilde = new URLSearchParams(p)
-  sinTilde.set('palabras', sinTildes(conTilde))
-  try {
-    const otra = await consultar(sinTilde, palabras)
-    const vistos = new Set(r.items.map((i) => i.id))
-    const extra = otra.items.filter((i) => !vistos.has(i.id))
-    if (!extra.length) return r
-    const nota = 'Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.'
-    return { total: r.total + extra.length, items: [...r.items, ...extra], nota }
-  } catch (e) {
-    // El fallo de la variante sin tildes no tumba la búsqueda, pero tampoco se traga: se anota a stderr.
-    process.stderr.write(
-      `${JSON.stringify({ ts: new Date().toISOString(), evento: 'gestor_busqueda_sin_tildes', error: e instanceof Error ? e.message : String(e) })}
-`,
-    )
-    return r
-  }
-}
-
-/** `pedidas` son las palabras tal como salieron hacia el portal, para decir cuáles no casó ningún resultado. */
-function ordenadosPorPalabras(items: Pagina['items'], palabras: string, pedidas: string): { items: Pagina['items']; notas: string[] } {
-  if (!palabras || !items.length) return { items, notas: [] }
-  const orden = porCoincidencias(conHeno(items), terminosSignificativos(palabras))
-  const heno = orden.items.map(({ heno }) => heno).join(' ')
-  const ausentes = pedidas.split(' ').filter((t) => t && !heno.includes(sinTildes(t).toLowerCase()))
-  const avisoOr = ausentes.length
-    ? `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} no aparece en ningún resultado — ` +
-      `el portal une los términos con OR, así que coincidió solo el resto.`
-    : ''
-  return { items: orden.items.map(({ item }) => item), notas: [orden.nota ?? '', avisoOr].filter(Boolean) }
-}
-
-async function buscarSinEntidad(f: Filtros): Promise<Encontrado> {
   const { p, notas } = await parametros(f)
-  if (![...p.keys()].length) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
+  if (!p.size) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
   const palabras = f.palabras ?? ''
-  const primera = await conCeroSiHaceFalta(p, palabras, await consultar(p, palabras))
-  const unida = await conVarianteSinTildes(primera.p, palabras, primera.r)
-  const orden = ordenadosPorPalabras(unida.items, palabras, p.get('palabras') ?? '')
-  const todas = [...notas, unida.nota ?? '', ...orden.notas].filter(Boolean)
-  return { total: unida.total, items: orden.items, nota: todas.join(' ') || undefined }
+  let usados = p
+  let items = await consultar(p, palabras)
+  const numero = p.get('nrodoc') ?? ''
+  if (!items.length && numero.length === 1 && p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO) {
+    usados = con(p, 'nrodoc', `0${numero}`)
+    items = await consultar(usados, palabras)
+  }
+  const unidos = await conVarianteSinTildes(usados, palabras, items)
+  const orden = ordenadosPorPalabras(unidos.items, palabras, p.get('palabras') ?? '')
+  return { items: orden.items, nota: [...notas, unidos.nota, ...orden.notas].filter(Boolean).join(' ') || undefined }
 }

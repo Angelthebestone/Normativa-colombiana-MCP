@@ -1,15 +1,12 @@
-/** Consulta Socrata con columnas fijas y valores escapados: el usuario nunca escribe SoQL; `$where`, `$select` y `$order` salen de aquí. */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
 import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
-// «SECOP II - Contratos Electrónicos», 5.755.554 filas el 2026-12-15; `432e-zwh4` (54.743 filas) es un subconjunto suyo.
 export const RECURSO = 'jbjy-vk9h'
 const HOST = 'www.datos.gov.co'
 const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
 export const URL_CONJUNTO = `https://${HOST}/d/${RECURSO}`
 
-/** Las columnas que se leen; ninguna trae cédulas, cuentas bancarias ni datos de representantes. */
 const COLUMNAS = [
   'id_contrato',
   'nombre_entidad',
@@ -33,7 +30,6 @@ const COLUMNAS = [
   'ultima_actualizacion',
 ] as const
 
-// `nulls` al final: con DESC Socrata pone primero los contratos sin fecha de firma (medido el 2026-12-15).
 const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
 
 const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
@@ -43,9 +39,7 @@ const LETRAS_MINIMAS = 2
 const LETRAS_COMODIN = 3
 const SIGLA_CON_PUNTOS = /(?<![\p{L}\p{N}])((?:\p{L}\.)+\p{L})(?![\p{L}\p{N}])/gu
 
-/** Cada palabra significativa casa por separado, así el orden y las vacías del nombre escrito no cuentan. */
 function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
-  // Une siglas con puntos («E.S.E.» → «ESE») antes de partir y las protege de stopwords (p. ej. «ese»).
   const siglas = new Set<string>()
   const normalizado = nombre.toUpperCase().replace(SIGLA_CON_PUNTOS, (sigla) => {
     const unida = sigla.replace(/\./g, '')
@@ -59,7 +53,6 @@ function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
   return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
 }
 
-// LIKE distingue tildes y el portal mezcla «GOBERNACIÓN» y «GOBERNACION»; 2 letras van literales: con `_` casan con casi todo (2026-12-16).
 const patronLike = (palabra: string): string => {
   const limpia = palabra.replace(/[%_]/g, '')
   return limpia.length >= LETRAS_COMODIN ? limpia.replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_') : limpia
@@ -70,7 +63,6 @@ const contiene = (columna: string, nombre: string): string =>
     .map((p) => `upper(${columna}) like ${literal(`%${patronLike(p)}%`)}`)
     .join(' AND ')
 
-/** La base, la base con el DV calculado y, si el usuario escribió otro DV, también ese: SECOP guarda ambas formas. */
 function formasDeNit(nit: Nit): ReadonlyArray<string> {
   const base = baseDeNit(nit)
   const escrito = dvEscrito(nit)
@@ -80,7 +72,6 @@ function formasDeNit(nit: Nit): ReadonlyArray<string> {
 
 function clausulaEntidad(f: FiltroIdentidad): string {
   if (f.clase === 'nombre') return contiene('nombre_entidad', f.nombre)
-  // `nit_entidad` es numérico en el recurso: los números van sin comillas (solo dígitos, ya validados).
   return `nit_entidad in (${formasDeNit(f.nit).join(', ')})`
 }
 
@@ -91,37 +82,26 @@ function clausulaContratista(f: FiltroIdentidad): string {
   return `documento_proveedor in (${[...formas, ...conGuion].map(literal).join(', ')})`
 }
 
-function clausulas(f: FiltroContratos): string[] {
-  return [
-    ...(f.entidad ? [clausulaEntidad(f.entidad)] : []),
-    ...(f.contratista ? [clausulaContratista(f.contratista)] : []),
-    ...(f.desde ? [`fecha_de_firma >= ${literal(`${f.desde}T00:00:00`)}`] : []),
-    ...(f.hasta ? [`fecha_de_firma <= ${literal(`${f.hasta}T23:59:59.999`)}`] : []),
-  ]
-}
-
-/** Sin `$q` (índice sin tildes) el LIKE recorre 5,7 millones de filas: 14–20 s y a veces más de 30 s (medido el 2026-12-15). */
-function textoIndexado(f: FiltroContratos): string {
-  const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
-  return [f.palabras ?? '', ...nombres].join(' ').trim()
-}
-
-/** Pide `limite + 1` filas para saber si hay otra página sin contar el conjunto entero. */
 export function urlDeBusqueda(f: FiltroContratos): string {
+  const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
+  const texto = [f.palabras, ...nombres].filter(Boolean).join(' ')
+  const donde = [
+    f.entidad && clausulaEntidad(f.entidad),
+    f.contratista && clausulaContratista(f.contratista),
+    f.desde && `fecha_de_firma >= ${literal(`${f.desde}T00:00:00`)}`,
+    f.hasta && `fecha_de_firma <= ${literal(`${f.hasta}T23:59:59.999`)}`,
+  ].filter(Boolean)
   const params = new URLSearchParams({
     $select: COLUMNAS.join(','),
     $order: ORDEN,
     $limit: String(f.limite + 1),
     $offset: String((f.pagina - 1) * f.limite),
   })
-  const donde = clausulas(f)
   if (donde.length) params.set('$where', donde.join(' AND '))
-  const texto = textoIndexado(f)
   if (texto) params.set('$q', texto)
   return `${URL_RECURSO}?${params.toString()}`
 }
 
-// Dos filas: una basta para leer y la segunda delataría un identificador repetido.
 export function urlDeFicha(id: string): string {
   const params = new URLSearchParams({ $select: COLUMNAS.join(','), $where: `id_contrato = ${literal(id)}`, $limit: '2' })
   return `${URL_RECURSO}?${params.toString()}`

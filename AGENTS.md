@@ -63,7 +63,7 @@ Reglas:
 
 - **Nombra la forma de los datos antes que la lógica.** Tipos primero, funciones después.
 - **Estados ilegales irrepresentables.** Una unión discriminada sustituye a dos booleanos o a un `string` con convenciones. Un tipo con marca (`type Radicado = string & { readonly __marca: 'Radicado' }`) sustituye a un `string` que lleva identidad o formato.
-- **Parsea en la frontera, confía dentro.** Los argumentos MCP (zod), el HTML de los portales (cheerio), los PDF y los JSON se convierten una vez, en el borde, en tipos propios. El código interior no revalida. Un campo que falta es `CanarioError`, no un `''`.
+- **Parsea en la frontera, confía dentro.** Los argumentos MCP (zod), el HTML de los portales (`src/nucleo/html/`), los PDF y los JSON se convierten una vez, en el borde, en tipos propios. El código interior no revalida. Un campo que falta es `CanarioError`, no un `''`.
 - **Sin `any`.** Tampoco `as unknown as T` ni `!` para callar al compilador: usa `unknown` y estrecha. `CRITICA_SRC.md` lista los `any` que ya existen en el registro de `index.ts`: son deuda para borrar, no plantilla para copiar.
 - **`switch` exhaustivo** sobre uniones de dominio, con `default` que asigna a `never` para que añadir una variante rompa el build donde importa.
 - **Sin números mágicos.** Un código, un offset o un límite del portal lleva constante con nombre y nota de dónde y cuándo se midió (`medido el 2026-10-15`).

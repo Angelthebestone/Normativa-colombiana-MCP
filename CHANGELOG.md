@@ -12,6 +12,17 @@ Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **SECOP grita si no lee el id de un documento.** Un enlace de descarga con el id en otro formato desaparecía como duplicado y la ficha decía que no había documentos; ahora lanza `CanarioError`.
 - **ANLA filtra el año durante el recorrido.** Con `anio` y un `limite` pequeño, el recorte por `limite` se quedaba con normas de otro año y la respuesta salía vacía (Decreto Ley 262 de 2000).
 
+- **El servidor arranca en Node 18 y 20.** `package.json` declara `node >=18`, pero la 2.1.1 usaba `URL.parse` (Node 22) al cargar los adaptadores y salía sin contestar `initialize` (medido el 2026-12-21 con Node 18.20.8).
+
+### Cambiado
+
+- **Refactor completo de `src/` sin cambiar la salida (fase 0 de la 2.2, 2026-12-21).** De 24.889 a 13.733 líneas (−45 %) y de 1.075 a 738 KB (−31 %); sin contar comentarios ni líneas en blanco, de 983 a 716 KB (−27 %). De 275 a 163 ficheros. El bundle baja de 1.078 a 672 KB. Los portales sectoriales son tablas declarativas sobre un solo `deListado`, el HTML y el PDF tienen lector propio sin Cheerio y las dos herramientas con lotes comparten `lote.ts`.
+- **Rendimiento.** Medido con las respuestas de los portales grabadas, sobre unas 355 llamadas: la CPU del servidor pasa de 32,7 a 6,5 s (5,1 veces menos), la mediana por llamada de 14,8 a 6,7 ms, el total con las esperas de 31,9 a 7,7 s y el arranque de 376 a 286 ms. El texto de 52 PDF baja de 13,2 a 2,2 s. El tiempo de respuesta de cada portal y el ritmo de una petición por segundo no cambian.
+- **Los últimos documentos leídos se recuerdan ya analizados**, así que pedir otro artículo u otro trozo de la misma norma no la vuelve a analizar; los últimos cuatro binarios se guardan 10 minutos (32 MB como mucho).
+- **Mensajes de fallo HTTP con la dirección pedida:** «El portal de Aerocivil respondió 301 al pedir https://…». Las imágenes PNG de un escaneo pesan un 6 % más, con los mismos píxeles.
+- **Bun 1.5.0 funciona igual que Node:** las mismas 355 llamadas y 15 en vivo dan la misma salida (2026-12-21), con un total de 5,4 s. El paquete sigue publicándose para Node.
+- **SUIN no aceptó conexiones el 2026-12-21:** su lector se comparó con el anterior sobre un documento y un índice simulados (13 casos, salida idéntica), no contra el portal.
+
 ## [2.1.1] — 2026-12-17
 
 Versión oficial de la 2.1. La 2.1.0 salió el 2026-12-15 solo como pre-release (npm `next`, GitHub pre-release) y nunca pasó a `latest`; lo que se preparó como 2.2 sale aquí como 2.1.1, porque npm no admite volver a publicar 2.1.0. Cambio OpenSpec `dominio-contratacion-2-1`. Canario de SECOP verificado perturbando una columna (2026-12-16: `CanarioError` con la fuente y el campo); escenarios de SECOP, regresiones y actos legislativos añadidos y `test/esperado/` regenerado.

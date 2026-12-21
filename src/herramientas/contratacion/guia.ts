@@ -1,4 +1,3 @@
-/** Guía del recurso `guia://contratacion`: dos capas (base datos.gov.co y ampliada SECOP II original), modos, ejemplos y límites. */
 export const GUIA = `# Guía de uso de \`contratacion\`
 
 Busca contratos estatales **publicados** en SECOP II (Agencia Nacional de Contratación Pública - Colombia Compra Eficiente) y lee su ficha. Hay dos capas:

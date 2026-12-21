@@ -1,30 +1,61 @@
-import { NoExisteError } from '../../nucleo/parse/errores.ts'
-import { pedir } from '../../nucleo/http/index.ts'
+import { mensajeDe } from '../../nucleo/registro.ts'
+import { pedir, type Respuesta } from '../../nucleo/http/index.ts'
+import { institucionDe, normalizarNombre } from '../../nucleo/norma/instituciones.ts'
+import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { leerHtml } from '../../nucleo/html/index.ts'
+import { paraComparar } from '../../nucleo/parse/texto.ts'
 
-export async function traer(url: string): Promise<string> {
-  let res: Awaited<ReturnType<typeof pedir>>
+export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
+
+export async function traer(url: string, siNoExiste = 'El portal redirigió la consulta en vez de responderla.'): Promise<string> {
+  let r: Respuesta
   try {
-    res = await pedir(url) // 60 s por defecto: el Decreto 1083 tarda ~8 s
+    r = await pedir(url)
   } catch (e) {
-    throw new Error(
-      `No se pudo contactar el Gestor Normativo (${(e as Error).message}). ` +
-        `Revisa tu conexión o intenta más tarde: el portal a veces está en mantenimiento.`,
-    )
+    throw new Error(`No se pudo contactar el Gestor Normativo (${mensajeDe(e)}). Revisa tu conexión o intenta más tarde: el portal a veces está en mantenimiento.`)
   }
-  // Un id inexistente redirige en vez de dar 404.
-  if (res.status >= 300 && res.status < 400) throw new NoExisteError(url.replace(/^.*i=/, ''))
-  if (res.status === 500) {
-    throw new Error(
-      'El portal rechazó la consulta (error 500). Suele pasar con comillas o caracteres raros en los términos; ' +
-        'intenta con palabras sencillas, sin comillas.',
-    )
-  }
-  if (res.status !== 200) throw new Error(`El portal respondió ${res.status}.`)
-  return res.cuerpo
+  if (r.status >= 300 && r.status < 400) throw new Error(siNoExiste)
+  if (r.status !== 200) throw new Error(`El portal respondió ${r.status}.`)
+  return r.cuerpo
 }
 
-export const entero = (v: unknown): string | undefined => {
-  if (v === undefined || v === null || v === '') return undefined
-  const n = Number(String(v).replace(/\D/g, ''))
-  return Number.isInteger(n) && n > 0 ? String(n) : undefined
+type Opcion = { readonly id: string; readonly nombre: string }
+type Catalogos = { readonly tipos: ReadonlyArray<Opcion>; readonly entidades: ReadonlyArray<Opcion> }
+
+let guardados: Catalogos | undefined
+
+async function catalogos(): Promise<Catalogos> {
+  if (guardados) return guardados
+  const pagina = leerHtml(await traer(`${BASE_GESTOR}/consulta_avanzada.php`))
+  const opciones = (id: string): Opcion[] => {
+    const lista = pagina.find(`#${id}`)
+    if (!lista.length) throw new CanarioError(`no existe el select #${id} en la consulta avanzada`)
+    return lista
+      .find('option')
+      .mapa((o) => ({ id: (o.attr('value') ?? '').trim(), nombre: o.text().trim() }))
+      .filter((o) => o.id && o.nombre)
+  }
+  const c = { tipos: opciones('tipodoc'), entidades: opciones('entidad1') }
+  if (c.tipos.length < 10) throw new CanarioError(`el catálogo de tipos trae ${c.tipos.length} opciones`)
+  return (guardados = c)
+}
+
+export async function idDeTipo(tipo: string): Promise<string | undefined> {
+  if (/^\d+$/.test(tipo)) return tipo
+  const buscado = paraComparar(tipo)
+  const { tipos } = await catalogos()
+  return (tipos.find((o) => paraComparar(o.nombre) === buscado) ?? tipos.find((o) => paraComparar(o.nombre).includes(buscado)))?.id
+}
+
+// Cómo rotula el portal a las entidades que no se llaman como su alias.
+const ROTULOS: Readonly<Record<string, ReadonlyArray<string>>> = {
+  mintrabajo: ['Ministerio de Trabajo', 'Ministerio del Trabajo'],
+  minagricultura: ['Ministerio de Agricultura y Desarrollo Rural'],
+}
+
+export async function entidadesDe(institucion: string): Promise<string[]> {
+  const i = institucionDe(institucion)
+  if (!i) return []
+  const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(normalizarNombre))
+  return (await catalogos()).entidades.filter((e) => nombres.has(normalizarNombre(e.nombre))).map((e) => e.id)
 }

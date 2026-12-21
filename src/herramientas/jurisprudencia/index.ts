@@ -1,69 +1,61 @@
+import { exigir } from '../../nucleo/parse/errores.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { soloTexto, type Contenido } from '../../nucleo/respuesta/contenido.ts'
-import { llevaLineaDeModo } from '../../nucleo/respuesta/compacta.ts'
-import { escribirConsulta } from '../lote.ts'
-import { escribirListaConsejo } from './consejo.ts'
-import { escribirListaConstitucional } from './constitucional.ts'
-import { escribirCitadaPor } from './citada_por.ts'
-import { validada, type Parametros } from './combinacion.ts'
-import { escribirLectura } from './lectura.ts'
-import { FUENTE, type Corte, type Pedido, type Respuesta } from './pedido.ts'
-import { escribirListaSic } from './sic.ts'
-import { escribirListaSuprema } from './suprema.ts'
+import { escribirLote, exigirLote } from '../lote.ts'
+import { pedidoConsejo } from './consejo.ts'
+import { pedidoConstitucional } from './constitucional.ts'
+import { EJEMPLO_LOTE, schema, type Corte, type Crudo, type Elemento, type Parametros } from './esquema.ts'
+import type { Pedido } from './pedido.ts'
+import { pedidoSic } from './sic.ts'
+import { pedidoSuprema } from './suprema.ts'
 
-export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { TITULO, DESCRIPCION, esquemaPublicado as schema } from './esquema.ts'
 export { GUIA } from './guia.ts'
 
-// La primera línea lo dice porque un listado de candidatas se lee como la providencia si nada lo advierte.
-const MODO = {
-  lectura: 'Lectura de una providencia.',
-  lista: 'Lista de providencias.',
-  citada_por: 'Lista de providencias que citan una sentencia.',
-} as const
-const EN_LOTE = { singular: 'providencia', plural: 'providencias' } as const
+const CORTE: Readonly<Record<Corte, { readonly nombre: string; readonly fuente: string; readonly pedido: (r: Crudo) => Pedido }>> = {
+  constitucional: { nombre: 'Constitucional', fuente: 'corte', pedido: pedidoConstitucional },
+  suprema: { nombre: 'Corte Suprema', fuente: 'suprema', pedido: pedidoSuprema },
+  consejo_estado: { nombre: 'Consejo de Estado', fuente: 'consejo', pedido: pedidoConsejo },
+  sic: { nombre: 'SIC', fuente: 'sic_relatoria', pedido: pedidoSic },
+}
+const MODO = { lectura: 'Lectura de una providencia.', lista: 'Lista de providencias.', citada_por: 'Lista de providencias que citan una sentencia.' } as const
+const VALEN_PARA_TODAS: ReadonlySet<string> = new Set(['limite', 'limite_caracteres', 'notas', 'cabecera'])
 
-async function escribirPedido(p: Pedido): Promise<Respuesta> {
-  switch (p.clase) {
-    case 'lectura':
-      return escribirLectura(p.via, p.params)
-    case 'citada_por':
-      return escribirCitadaPor(p)
-    case 'lista':
-      switch (p.corte) {
-        case 'constitucional':
-          return escribirListaConstitucional(p)
-        case 'suprema':
-          return escribirListaSuprema(p)
-        case 'consejo_estado':
-          return escribirListaConsejo(p)
-        case 'sic':
-          return escribirListaSic(p)
-        default: {
-          const imposible: never = p
-          throw new Error(`No hay listado para ${JSON.stringify(imposible)}`)
-        }
-      }
-    default: {
-      const imposible: never = p
-      throw new Error(`No hay pedido ${JSON.stringify(imposible)}`)
-    }
+const FALTA_CORTE = `Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado" o "sic"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o ${EJEMPLO_LOTE}.`
+
+async function escribirUna(r: Crudo): Promise<Contenido> {
+  exigir(r.corte, FALTA_CORTE)
+  exigir(
+    r.seccion !== 'citada_por' || r.corte === 'constitucional',
+    `«seccion»="citada_por" solo existe en la Corte Constitucional: es la relación de citantes que mantiene su relatoría. Para leer una providencia de corte="${r.corte}" usa su identificación con seccion o buscar.`,
+  )
+  const { fuente, pedido } = CORTE[r.corte]
+  const p = pedido(r)
+  if (!activa(fuente)) return soloTexto(`${MODO[p.clase]}\n${avisoApagada(fuente)}`)
+  const texto = await p.escribir()
+  if (typeof texto !== 'string') return soloTexto(texto.lectura)
+  return soloTexto(p.clase === 'lectura' && !p.cabecera ? texto : `${MODO[p.clase]}\n${texto}`)
+}
+
+function etiquetaDe(cruda: Elemento): string {
+  const p = Object.fromEntries(Object.entries(cruda).map(([k, v]) => [k, v?.trim()])) as Elemento
+  const corte = CORTE[p.corte as Corte]?.nombre ?? (p.corte || 'corte sin identificar')
+  const otras = [p.radicado && `radicado ${p.radicado}`, p.id && `id ${p.id}`, p.expediente && `expediente ${p.expediente}`, p.ruta && `ruta "${p.ruta}"`, p.numero && `providencia ${p.numero}`]
+  const quien = p.tipo && p.numero ? `${p.tipo}-${p.numero}${p.anio ? ` de ${p.anio}` : ''}` : (otras.find(Boolean) ?? 'providencia sin identificar')
+  return [corte, quien, p.sala && `sala ${p.sala}`, p.seccion && `seccion "${p.seccion}"`, p.buscar && `buscar "${p.buscar}"`].filter(Boolean).join(', ')
+}
+
+export async function escribir(p: Parametros): Promise<Contenido> {
+  const { providencias, ...resto } = p
+  if (!providencias) return escribirUna(schema.parse(resto))
+  const lote = {
+    que: 'providencias' as const,
+    elementos: providencias,
+    sobran: Object.entries(resto).flatMap(([k, v]) => (v === undefined || VALEN_PARA_TODAS.has(k) ? [] : [k])),
+    ejemplo: EJEMPLO_LOTE,
   }
-}
-
-function corteDe(pedido: Pedido): Corte {
-  if (pedido.clase === 'lectura') return pedido.via.corte
-  return pedido.clase === 'citada_por' ? 'constitucional' : pedido.corte
-}
-
-// El texto de una llamada simple con su línea de modo; cada elemento de un lote lleva la suya.
-async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
-  const corte = corteDe(pedido)
-  if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)
-  const r = await escribirPedido(pedido)
-  const conModo = llevaLineaDeModo(r.clase, pedido.clase === 'lectura' && pedido.params.cabecera)
-  return soloTexto(conModo ? `${MODO[r.clase]}\n${r.texto}` : r.texto)
-}
-
-export function escribir(p: Parametros): Promise<Contenido> {
-  return escribirConsulta(validada(p), EN_LOTE, textoDelPedido)
+  exigirLote(lote)
+  const { limite, limite_caracteres, notas, cabecera } = resto
+  return escribirLote<Elemento>({ ...lote, etiquetaDe, escribir: async (e) => escribirUna(schema.parse({ ...e, limite, limite_caracteres, notas, cabecera })) })
 }

@@ -1,269 +1,179 @@
-/** Umbrales de pdf.js 6 (0,102 / 0,6 / 0,2 / 0,25) para que los saltos caigan donde caían (medido el 2026-12-04). */
-import type { EstadoItem, EstadoTexto, ItemTexto } from './estado.ts'
 import type { FuentePdf } from './fuente.ts'
-import { avanzarMatriz, componer, type Matriz } from './matriz.ts'
-import { categoriaDe } from './tablas.ts'
+import { avanzar, componer, type Matriz } from './matriz.ts'
 import { normalizarUnicode } from './unicode.ts'
 
-const FACTOR_ESPACIO_SEGUIMIENTO = 0.102
-const FACTOR_NO_ESPACIO = 0.03
-const FACTOR_ESPACIO_NEGATIVO = -0.2
-const FACTOR_ESPACIO_EN_FLUJO_MIN = 0.102
-const FACTOR_ESPACIO_EN_FLUJO_MAX = 0.6
-const FACTOR_CORTE_LINEA = 0.25
+/** El estado gráfico que decide dónde cae cada letra. */
+export type Estado = {
+  ctm: Matriz
+  fuente: FuentePdf | undefined
+  nombreFuente: string
+  tamano: number
+  escalaHorizontal: number
+  espaciadoCaracter: number
+  espaciadoPalabra: number
+  interlineado: number
+  subida: number
+  matrizTexto: Matriz
+  matrizLinea: Matriz
+}
 
+// Umbrales en proporción al cuerpo de letra o al alto del renglón.
+const ESPACIO_MINIMO = 0.102
+const ESPACIO_MAXIMO = 0.6
+const NO_ES_ESPACIO = 0.03
+const RETROCESO = -0.2
+const CORTE_DE_LINEA = 0.25
+
+const lugarDe = (e: Estado): Matriz => componer(e.ctm, componer(e.matrizTexto, [e.tamano * e.escalaHorizontal, 0, 0, e.tamano, 0, e.subida]))
+const mover = (e: Estado, tx: number): void => void (e.matrizTexto = avanzar(e.matrizTexto, tx, 0))
+
+/** Las coordenadas de `m` medidas en el sentido de lectura que marca `giro`. */
+function enLectura(giro: Matriz, m: Matriz): readonly [number, number] {
+  const [a, b, c, d] = giro
+  const [x, y] = [m[4], m[5]]
+  if (a && b === 0 && c === 0) return a > 0 ? [x, y] : [-x, -y]
+  if (b && a === 0 && d === 0) return b > 0 ? [y, x] : [-y, -x]
+  return [x, y]
+}
+
+/** Junta las letras en palabras y renglones según la distancia que las separa. */
 export class AcumuladorTexto {
-  private readonly items: ItemTexto[] = []
-  private readonly v: EstadoItem = {
-    inicializado: false,
-    str: [],
-    totalAncho: 0,
-    ancho: 0,
-    alto: 0,
-    prevTransform: null,
-    prevTextRise: 0,
-    escalaAvance: 0,
-    minEspacioFlujo: 0,
-    maxEspacioFlujo: 0,
-    minEspacioSeguimiento: Number.POSITIVE_INFINITY,
-    maxEspacioNegativo: Number.NEGATIVE_INFINITY,
-    noEsEspacio: Number.NEGATIVE_INFINITY,
-    transform: null,
-    nombreFuente: '',
-    tieneEOL: false,
-  }
-  private ultimos = [' ', ' ']
-  private posicionUltimos = 0
-  private ilegible = false
-  private fuenteAnterior: { readonly nombre: string; readonly tamano: number } | null = null
+  readonly #trozos: string[] = []
+  #ilegible = false
+  // El trozo abierto: sus letras, lo que ha avanzado y las medidas con que empezó.
+  #letras: string[] = []
+  #ancho = 0
+  #anchoPrevio = 0
+  #alto = 0
+  #escala = 0
+  #cuerpo = 0
+  #anterior: Matriz | undefined
+  #subidaAnterior = 0
+  #penultima = ' '
+  #ultima = ' '
+  #fuente: string | undefined
+  #tamano = 0
 
-  // pdf.js cierra el trozo al cambiar cuerpo o fuente, y ese corte fija el alto del salto (medido el 2026-12-04 en el Minenergia 40654).
-  private cerrarSiCambiaLaFuente(e: EstadoTexto, nombreFuente: string): void {
-    const anterior = this.fuenteAnterior
-    this.fuenteAnterior = { nombre: nombreFuente, tamano: e.tamano }
-    if (!anterior) return
-    if (anterior.nombre !== nombreFuente || anterior.tamano !== e.tamano) this.flush()
+  marcarIlegible(): void {
+    this.#ilegible = true
   }
 
-  get hayIlegible(): boolean {
-    return this.ilegible
+  terminar(): { readonly texto: string; readonly ilegible: boolean } {
+    this.#cerrar()
+    return { texto: this.#trozos.join(''), ilegible: this.#ilegible }
   }
 
-  private guardarUltimo(caracter: string): boolean {
-    const otro = (this.posicionUltimos + 1) % 2
-    const hayEspacio = this.ultimos[this.posicionUltimos] !== ' ' && this.ultimos[otro] === ' '
-    this.ultimos[this.posicionUltimos] = caracter
-    this.posicionUltimos = otro
-    return hayEspacio
+  get #hayEspacio(): boolean {
+    return this.#penultima !== ' ' && this.#ultima === ' '
   }
 
-  private debeAgregarEspacio(): boolean {
-    return this.ultimos[this.posicionUltimos] !== ' ' && this.ultimos[(this.posicionUltimos + 1) % 2] === ' '
+  #anotar(letra: string): void {
+    this.#penultima = this.#ultima
+    this.#ultima = letra
   }
 
-  private reiniciarUltimos(): void {
-    this.ultimos = [' ', ' ']
-    this.posicionUltimos = 0
+  #olvidar(): void {
+    this.#penultima = this.#ultima = ' '
   }
 
-  private transformActual(e: EstadoTexto, ctm: Matriz): Matriz {
-    const fuente = componer(e.matrizTexto, [e.tamano * e.escalaHorizontal, 0, 0, e.tamano, 0, e.subida])
-    return componer(ctm, fuente)
-  }
-
-  private asegurarItem(e: EstadoTexto, ctm: Matriz, nombreFuente: string): void {
-    if (this.v.inicializado) return
-    this.v.nombreFuente = nombreFuente
-    const t = this.transformActual(e, ctm)
-    this.v.transform = t
-    this.v.ancho = 0
-    this.v.totalAncho = 0
-    this.v.alto = Math.hypot(t[2], t[3])
-    this.v.escalaAvance = Math.hypot(ctm[0], ctm[1]) * Math.hypot(e.matrizLinea[0], e.matrizLinea[1])
-    this.v.minEspacioSeguimiento = e.tamano * FACTOR_ESPACIO_SEGUIMIENTO
-    this.v.noEsEspacio = e.tamano * FACTOR_NO_ESPACIO
-    this.v.maxEspacioNegativo = e.tamano * FACTOR_ESPACIO_NEGATIVO
-    this.v.minEspacioFlujo = e.tamano * FACTOR_ESPACIO_EN_FLUJO_MIN
-    this.v.maxEspacioFlujo = e.tamano * FACTOR_ESPACIO_EN_FLUJO_MAX
-    this.v.tieneEOL = false
-    this.v.inicializado = true
-  }
-
-  private actualizarEscalaAvance(e: EstadoTexto, ctm: Matriz): void {
-    if (!this.v.inicializado) return
-    const escala = Math.hypot(ctm[0], ctm[1]) * Math.hypot(e.matrizLinea[0], e.matrizLinea[1])
-    if (escala === this.v.escalaAvance) return
-    this.v.totalAncho += this.v.ancho * this.v.escalaAvance
-    this.v.ancho = 0
-    this.v.escalaAvance = escala
-  }
-
-  private flush(): void {
-    if (!this.v.inicializado) return
-    this.v.totalAncho += this.v.ancho * this.v.escalaAvance
-    this.items.push({ str: normalizarUnicode(this.v.str.join('')), hasEOL: this.v.tieneEOL })
-    this.v.inicializado = false
-    this.v.str = []
-  }
-
-  private appendEOL(): void {
-    this.reiniciarUltimos()
-    if (this.v.inicializado) {
-      this.v.tieneEOL = true
-      this.flush()
-      return
+  #cerrar(fin = ''): void {
+    if (this.#letras.length) {
+      this.#anchoPrevio += this.#ancho * this.#escala
+      this.#trozos.push(normalizarUnicode(this.#letras.join('')))
+      this.#letras = []
     }
-    this.items.push({ str: '', hasEOL: true })
+    if (fin) {
+      this.#olvidar()
+      this.#trozos.push(fin)
+    }
   }
 
-  private pushEspacio(): void {
-    this.items.push({ str: ' ', hasEOL: false })
+  #abrir(e: Estado): void {
+    const lugar = lugarDe(e)
+    this.#ancho = 0
+    this.#anchoPrevio = 0
+    this.#alto = Math.hypot(lugar[2], lugar[3])
+    this.#escala = this.#escalaDe(e)
+    this.#cuerpo = e.tamano
   }
 
-  private espaciosFalsos(s: number, signo: number): boolean {
-    if (signo * this.v.minEspacioFlujo <= s && s <= signo * this.v.maxEspacioFlujo) {
-      if (this.v.inicializado) {
-        this.reiniciarUltimos()
-        this.v.str.push(' ')
+  #escalaDe({ ctm, matrizLinea }: Estado): number {
+    return Math.hypot(ctm[0], ctm[1]) * Math.hypot(matrizLinea[0], matrizLinea[1])
+  }
+
+  #ajustarEscala(e: Estado): void {
+    if (!this.#letras.length) return
+    const escala = this.#escalaDe(e)
+    if (escala === this.#escala) return
+    this.#anchoPrevio += this.#ancho * this.#escala
+    this.#ancho = 0
+    this.#escala = escala
+  }
+
+  // Decide si entre la última letra y la que viene hay un espacio, un renglón nuevo o nada.
+  #separar(e: Estado): void {
+    if (!this.#anterior) return
+    const lugar = lugarDe(e)
+    const [x, y] = enLectura(lugar, lugar)
+    const [px, py] = enLectura(lugar, this.#anterior)
+    if (px === x && py === y) return
+    const hueco = (x - px) / this.#escala
+    const salto = y - py
+    const signo = Math.sign(this.#ancho || this.#anchoPrevio)
+    if (hueco < signo * (this.#cuerpo * RETROCESO)) return this.#cerrar(Math.abs(salto) > 0.5 * this.#alto ? '\n' : '')
+    const subida = e.subida - this.#subidaAnterior
+    if (Math.abs(subida === 0 ? salto : salto - (lugar[3] / e.tamano) * subida) > this.#alto) return this.#cerrar('\n')
+    if (hueco <= signo * (this.#cuerpo * NO_ES_ESPACIO) && !this.#hayEspacio) this.#olvidar()
+    if (hueco <= signo * (this.#cuerpo * ESPACIO_MINIMO)) {
+      if (this.#hayEspacio) this.#cerrar(' ')
+      else this.#ancho += hueco
+    } else if (!this.#letras.length || !(hueco <= signo * (this.#cuerpo * ESPACIO_MAXIMO))) this.#cerrar(' ')
+    else {
+      this.#olvidar()
+      this.#letras.push(' ')
+      this.#ancho += hueco
+    }
+    if (Math.abs(salto) > this.#alto * CORTE_DE_LINEA) this.#cerrar()
+  }
+
+  mostrar(bytes: Uint8Array, e: Estado, extra = 0): void {
+    const { fuente } = e
+    if (!fuente) return this.marcarIlegible()
+    if (this.#fuente !== undefined && (this.#fuente !== e.nombreFuente || this.#tamano !== e.tamano)) this.#cerrar()
+    this.#fuente = e.nombreFuente
+    this.#tamano = e.tamano
+    this.#ajustarEscala(e)
+    const glifos = fuente.glifos(bytes)
+    if (!glifos.length) {
+      const avance = e.espaciadoCaracter + extra
+      if (avance) e.matrizTexto = avanzar(e.matrizTexto, fuente.vertical ? 0 : avance * e.escalaHorizontal, fuente.vertical ? -avance : 0)
+    }
+    glifos.forEach(({ codigo, unicode, ancho, categoria }, i) => {
+      const propio = ancho * (fuente.escala * e.tamano)
+      const avance = e.espaciadoCaracter + (i === glifos.length - 1 ? extra : 0) + (codigo === 32 ? e.espaciadoPalabra : 0)
+      if (unicode === undefined) {
+        this.marcarIlegible()
+        mover(e, propio * e.escalaHorizontal)
+      } else if (categoria === 'espacio') {
+        mover(e, (avance + propio) * e.escalaHorizontal)
+        this.#anotar(' ')
+      } else if (categoria !== 'invisible') {
+        const diacritico = categoria === 'diacritico'
+        if (!diacritico) this.#separar(e)
+        this.#agregar(unicode, diacritico ? 0 : propio * e.escalaHorizontal, e)
+        if (avance) mover(e, avance * e.escalaHorizontal)
       }
-      return false
-    }
-    this.flush()
-    this.reiniciarUltimos()
-    this.pushEspacio()
-    return true
-  }
-
-  /** En texto girado se comparan las coordenadas intercambiadas, como pdf.js. */
-  private posiciones(t: Matriz): { x: number; y: number; px: number; py: number } | null {
-    const previa = this.v.prevTransform
-    if (!previa) return null
-    let x = t[4]
-    let y = t[5]
-    let px = previa[4]
-    let py = previa[5]
-    let giro = -1
-    if (t[0] && t[1] === 0 && t[2] === 0) giro = t[0] > 0 ? 0 : 180
-    else if (t[1] && t[0] === 0 && t[3] === 0) giro = t[1] > 0 ? 90 : 270
-    if (giro === 90) {
-      ;[x, y] = [y, x]
-      ;[px, py] = [py, px]
-    } else if (giro === 180) {
-      x = -x
-      y = -y
-      px = -px
-      py = -py
-    } else if (giro === 270) {
-      ;[x, y] = [-y, -x]
-      ;[px, py] = [-py, -px]
-    }
-    return { x, y, px, py }
-  }
-
-  private compararConUltima(e: EstadoTexto, ctm: Matriz): boolean {
-    const t = this.transformActual(e, ctm)
-    const p = this.posiciones(t)
-    if (!p) return true
-    if (p.px === p.x && p.py === p.y) return true
-    const { x, y, px, py } = p
-    const s = (x - px) / this.v.escalaAvance
-    const l = y - py
-    const signo = Math.sign(this.v.ancho || this.v.totalAncho)
-    if (s < signo * this.v.maxEspacioNegativo) {
-      if (Math.abs(l) > 0.5 * this.v.alto) this.appendEOL()
-      else this.flush()
-      return true
-    }
-    const subida = e.subida - this.v.prevTextRise
-    const vertical = subida === 0 ? l : l - (t[3] / e.tamano) * subida
-    if (Math.abs(vertical) > this.v.alto) {
-      this.appendEOL()
-      return true
-    }
-    // Un espacio ya dibujado no se borra por una décima de em; nunca se inventa uno (medido el 2026-12-04 en el Decreto 0514 de 2025).
-    if (s <= signo * this.v.noEsEspacio && !this.debeAgregarEspacio()) this.reiniciarUltimos()
-    if (s <= signo * this.v.minEspacioSeguimiento) {
-      if (this.debeAgregarEspacio()) {
-        this.reiniciarUltimos()
-        this.flush()
-        this.pushEspacio()
-      } else {
-        this.v.ancho += s
-      }
-    } else if (!this.espaciosFalsos(s, signo)) {
-      if (this.v.str.length === 0) {
-        this.reiniciarUltimos()
-        this.pushEspacio()
-      } else {
-        this.v.ancho += s
-      }
-    }
-    if (Math.abs(l) > this.v.alto * FACTOR_CORTE_LINEA) this.flush()
-    return true
-  }
-
-  mostrar(bytes: Uint8Array, fuente: FuentePdf, e: EstadoTexto, ctm: Matriz, nombreFuente: string, extraSpacing = 0): void {
-    this.cerrarSiCambiaLaFuente(e, nombreFuente)
-    this.actualizarEscalaAvance(e, ctm)
-    const codigos = fuente.codigos(bytes)
-    if (!codigos.length) {
-      const avance = e.espaciadoCaracter + extraSpacing
-      if (avance) e.matrizTexto = avanzarMatriz(e.matrizTexto, fuente.vertical ? 0 : avance * e.escalaHorizontal, fuente.vertical ? -avance : 0)
-      return
-    }
-    const escala = fuente.matriz[0] * e.tamano
-    const ultimo = codigos.length - 1
-    codigos.forEach((codigo, indice) => {
-      const unicode = fuente.unicode(codigo)
-      let avance = e.espaciadoCaracter + (indice === ultimo ? extraSpacing : 0)
-      let p = fuente.ancho(codigo) * escala
-      if (codigo === 32) avance += e.espaciadoPalabra
-      if (unicode === null) {
-        this.ilegible = true
-        e.matrizTexto = avanzarMatriz(e.matrizTexto, p * e.escalaHorizontal, 0)
-        return
-      }
-      const categoria = categoriaDe(unicode)
-      // pdf.js descarta las marcas de formato (guion blando, ZWSP) sin avanzar: no son texto.
-      if (categoria.marcaInvisible) return
-      if (categoria.espacio) {
-        avance += p
-        e.matrizTexto = avanzarMatriz(e.matrizTexto, avance * e.escalaHorizontal, 0)
-        this.guardarUltimo(' ')
-        return
-      }
-      this.acumularGlifo(unicode, categoria.diacritico ? 0 : p, avance, e, ctm, nombreFuente, categoria.diacritico)
     })
   }
 
-  private acumularGlifo(
-    unicode: string,
-    p: number,
-    avance: number,
-    e: EstadoTexto,
-    ctm: Matriz,
-    nombreFuente: string,
-    diacritico = false,
-  ): void {
-    // Un diacrítico combinante pertenece al carácter anterior: no decide espacios ni saltos.
-    const aceptado = diacritico || this.compararConUltima(e, ctm)
-    if (!aceptado) {
-      e.matrizTexto = avanzarMatriz(e.matrizTexto, p * e.escalaHorizontal, 0)
-      return
-    }
-    this.asegurarItem(e, ctm, nombreFuente)
-    p *= e.escalaHorizontal
-    e.matrizTexto = avanzarMatriz(e.matrizTexto, p, 0)
-    this.v.ancho += p
-    if (p) this.v.prevTransform = this.transformActual(e, ctm)
-    this.v.prevTextRise = e.subida
-    if (this.guardarUltimo(unicode)) this.v.str.push(' ')
-    this.v.str.push(unicode)
-    if (avance) e.matrizTexto = avanzarMatriz(e.matrizTexto, avance * e.escalaHorizontal, 0)
-  }
-
-  terminar(): { items: ReadonlyArray<ItemTexto>; ilegible: boolean } {
-    this.flush()
-    return { items: this.items, ilegible: this.ilegible }
+  #agregar(unicode: string, ancho: number, e: Estado): void {
+    if (!this.#letras.length) this.#abrir(e)
+    mover(e, ancho)
+    this.#ancho += ancho
+    if (ancho) this.#anterior = lugarDe(e)
+    this.#subidaAnterior = e.subida
+    if (this.#hayEspacio) this.#letras.push(' ')
+    this.#anotar(unicode)
+    this.#letras.push(unicode)
   }
 }

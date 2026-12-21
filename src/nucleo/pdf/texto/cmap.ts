@@ -1,203 +1,102 @@
 import { PdfIlegibleError } from '../errores.ts'
 import { Lector } from '../lexico.ts'
 
-type MapaUnicode = {
-  readonly mapa: ReadonlyMap<number, string>
-  /** Bytes por código de origen si el CMap lo declara (Identity-H: 2). */
-  readonly longitudOrigen: number | undefined
-  /** `<0000> <FFFF> <0000>`: el código ya es el Unicode y no se guardan 65.536 entradas. */
-  readonly identidad: boolean
-}
+/** Un código hexadecimal, un corchete, una palabra clave o `''` si es algo que no cuenta. */
+type Token = Uint8Array | string
+type Tramo = { readonly primero: number; readonly ultimo: number; readonly textoDe: (codigo: number) => string }
 
-type Token =
-  | { readonly tipo: 'hex'; readonly bytes: Uint8Array }
-  | { readonly tipo: 'palabra'; readonly valor: string }
-  | { readonly tipo: 'numero'; readonly valor: number }
-  | { readonly tipo: 'corchete'; readonly abre: boolean }
+export type MapaUnicode = { readonly unicode: (codigo: number) => string | undefined; readonly longitud: number | undefined }
 
-const esLetra = (b: number): boolean => b >= 0x41 && b <= 0x5a || b >= 0x61 && b <= 0x7a || b === 0x2d || b === 0x5f
+const MAXIMO_TRAMO = 0x10000
+const UTF16 = new TextDecoder('utf-16be')
 
-function tokens(datos: Uint8Array): Token[] {
-  const lector = new Lector(datos)
-  const salida: Token[] = []
+function siguiente(lector: Lector): Token | undefined {
   for (;;) {
     lector.saltarEspacios()
-    if (lector.byte < 0) return salida
     const b = lector.byte
-    if (b === 0x3c) {
-      if (lector.byteEn(lector.pos + 1) === 0x3c) {
-        lector.pos += 2
-        salida.push({ tipo: 'palabra', valor: 'diccionario' })
-        continue
-      }
-      salida.push({ tipo: 'hex', bytes: lector.leerCadenaHex() })
-      continue
-    }
-    if (b === 0x3e) {
-      lector.pos += lector.byteEn(lector.pos + 1) === 0x3e ? 2 : 1
-      continue
-    }
+    if (b < 0) return undefined
+    if (b === 0x3c && lector.byteTras(1) !== 0x3c) return lector.leerCadenaHex()
     if (b === 0x5b || b === 0x5d) {
       lector.pos++
-      salida.push({ tipo: 'corchete', abre: b === 0x5b })
-      continue
+      return String.fromCharCode(b)
     }
-    if (b === 0x2f) {
-      lector.leerNombre()
-      salida.push({ tipo: 'palabra', valor: 'nombre' })
-      continue
+    if (b === 0x2f || b === 0x28) {
+      lector.leerObjeto(false)
+      return ''
     }
-    if (b === 0x28) {
-      lector.leerCadenaLiteral()
-      salida.push({ tipo: 'palabra', valor: 'cadena' })
-      continue
+    if (lector.enNumero()) {
+      lector.leerNumero()
+      return ''
     }
-    if (b === 0x2b || b === 0x2d || (b >= 0x30 && b <= 0x39) || b === 0x2e) {
-      salida.push({ tipo: 'numero', valor: lector.leerNumero() })
-      continue
-    }
-    if (esLetra(b)) {
-      salida.push({ tipo: 'palabra', valor: lector.leerPalabra() })
-      continue
-    }
-    lector.pos++
+    const palabra = lector.leerPalabra()
+    if (palabra) return palabra
+    lector.pos += b === lector.byteTras(1) ? 2 : 1
+    if (b === 0x3c) return ''
   }
 }
 
-const utf16 = (bytes: Uint8Array): string => new TextDecoder('utf-16be').decode(bytes)
-
-const numeroDe = (bytes: Uint8Array): number => {
-  let v = 0
-  for (const b of bytes) v = v * 256 + b
-  return v
+function tokensDe(datos: Uint8Array): Token[] {
+  const lector = new Lector(datos)
+  const tokens: Token[] = []
+  for (let t = siguiente(lector); t !== undefined; t = siguiente(lector)) tokens.push(t)
+  return tokens
 }
 
-function sumarUnidad(destino: Uint8Array, delta: number): string {
+const codigoDe = (bytes: Uint8Array): number => bytes.reduce((v, b) => v * 256 + b, 0)
+
+// `destino` más `delta`, sumado a su última unidad UTF-16 con acarreo.
+function textoTras(destino: Uint8Array, delta: number): string {
   const copia = Uint8Array.from(destino)
   let resta = delta
   for (let i = copia.length - 2; i >= 0 && resta > 0; i -= 2) {
-    const valor = ((copia[i] ?? 0) << 8) | (copia[i + 1] ?? 0)
-    const nuevo = valor + resta
-    copia[i] = (nuevo >> 8) & 0xff
-    copia[i + 1] = nuevo & 0xff
-    resta = nuevo > 0xffff ? 1 : 0
+    const valor = copia[i]! * 256 + copia[i + 1]! + resta
+    copia[i] = valor >> 8
+    copia[i + 1] = valor
+    resta = valor > 0xffff ? 1 : 0
   }
-  return utf16(copia)
+  return UTF16.decode(copia)
 }
 
-type Cursor = { readonly t: ReadonlyArray<Token>; i: number }
-
-const esCierre = (c: Cursor): boolean => {
-  const token = c.t[c.i]
-  return token?.tipo === 'corchete' && !token.abre
-}
-
-function siguienteHex(c: Cursor): Uint8Array | undefined {
-  const token = c.t[c.i]
-  if (token?.tipo !== 'hex') return undefined
-  c.i++
-  return token.bytes
-}
-
-function leerBfchar(c: Cursor, mapa: Map<number, string>): void {
-  c.i++
-  for (;;) {
-    const origen = siguienteHex(c)
-    const destino = siguienteHex(c)
-    if (!origen || !destino) return
-    mapa.set(numeroDe(origen), utf16(destino))
-  }
-}
-
-function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
-  let identidad = false
-  c.i++
-  for (;;) {
-    const bajo = siguienteHex(c)
-    const alto = siguienteHex(c)
-    if (!bajo || !alto) return identidad
-    const primero = numeroDe(bajo)
-    const ultimo = numeroDe(alto)
-    if (ultimo < primero || ultimo - primero > 0x10000) return identidad
-    const actual = c.t[c.i]
-    if (actual?.tipo === 'hex') {
-      const destino = siguienteHex(c)
-      if (!destino) return identidad
-      // Solo 0x0000–0xFFFF completo es identidad; uno parcial se expande o un bfchar declarado desaparecería.
-      if (
-        primero === 0 &&
-        ultimo === 0xffff &&
-        utf16(destino) === utf16(bajo) &&
-        sumarUnidad(destino, ultimo - primero) === utf16(alto)
-      ) {
-        identidad = true
-        continue
-      }
-      for (let codigo = primero; codigo <= ultimo; codigo++) mapa.set(codigo, sumarUnidad(destino, codigo - primero))
-      continue
-    }
-    if (actual?.tipo === 'corchete' && actual.abre) {
-      c.i++
-      let codigo = primero
-      while (c.t[c.i] !== undefined && !esCierre(c)) {
-        const destino = siguienteHex(c)
-        if (!destino) {
-          c.i++
-          continue
-        }
-        if (codigo <= ultimo) mapa.set(codigo, utf16(destino))
-        codigo++
-      }
-      c.i++
-      continue
-    }
-    throw new PdfIlegibleError('CMap /ToUnicode: bfrange sin destino')
-  }
-}
-
+/** Lee el CMap de /ToUnicode: qué texto es cada código de la fuente. */
 export function leerToUnicode(datos: Uint8Array): MapaUnicode {
-  const c: Cursor = { t: tokens(datos), i: 0 }
-  const mapa = new Map<number, string>()
-  let longitudOrigen: number | undefined
-  let identidad = false
-  while (c.i < c.t.length) {
-    const token = c.t[c.i]
-    if (token?.tipo !== 'palabra') {
-      c.i++
-      continue
-    }
-    if (token.valor === 'begincodespacerange') {
-      // La palabra clave se consume primero: si no, la longitud del código queda sin declarar.
-      c.i++
-      const bajo = siguienteHex(c)
-      const alto = siguienteHex(c)
-      if (bajo && alto && bajo.length === alto.length && bajo.length >= 1 && bajo.length <= 4) {
-        longitudOrigen = bajo.length
-      }
-      continue
-    }
-    if (token.valor === 'beginbfchar') {
-      leerBfchar(c, mapa)
-      continue
-    }
-    if (token.valor === 'beginbfrange') {
-      if (leerBfrange(c, mapa)) identidad = true
-      continue
-    }
-    c.i++
+  const tokens = tokensDe(datos)
+  // Los tramos se resuelven al consultar un código: hay fuentes que declaran 65.536 y usan veinte.
+  const tramos: Tramo[] = []
+  let longitud: number | undefined
+  let i = 0
+  const par = (): readonly [Uint8Array, Uint8Array] | undefined => {
+    const [a, b] = [tokens[i], tokens[i + 1]]
+    if (!(a instanceof Uint8Array)) return undefined
+    i++
+    if (!(b instanceof Uint8Array)) return undefined
+    i++
+    return [a, b]
   }
-  return { mapa, longitudOrigen, identidad }
-}
-
-/**
- * Texto de un código según su /ToUnicode; `null` si el CMap no lo mapea.
- *
- * ```ts
- * unicodeDe({ mapa: new Map([[0x41, 'X']]), longitudOrigen: 1, identidad: true }, 0x41) // 'X'
- * ```
- */
-export function unicodeDe(mapaUnicode: MapaUnicode, codigo: number): string | null {
-  const propio = mapaUnicode.mapa.get(codigo)
-  if (propio !== undefined) return propio
-  return mapaUnicode.identidad && codigo >= 0 && codigo <= 0xffff ? String.fromCharCode(codigo) : null
+  const leerTramo = (primero: number, ultimo: number): boolean => {
+    if (ultimo < primero || ultimo - primero > MAXIMO_TRAMO) return false
+    const destino = tokens[i++]
+    if (destino instanceof Uint8Array) tramos.push({ primero, ultimo, textoDe: (codigo) => textoTras(destino, codigo - primero) })
+    else if (destino === '[') {
+      const fin = tokens.indexOf(']', i)
+      const textos = tokens.slice(i, fin < 0 ? undefined : fin).filter((x) => typeof x !== 'string')
+      tramos.push({ primero, ultimo: Math.min(ultimo, primero + textos.length - 1), textoDe: (codigo) => UTF16.decode(textos[codigo - primero]) })
+      i = fin < 0 ? tokens.length : fin + 1
+    } else throw new PdfIlegibleError('CMap /ToUnicode: bfrange sin destino')
+    return true
+  }
+  while (i < tokens.length) {
+    const palabra = tokens[i++]
+    if (palabra === 'begincodespacerange') {
+      const [bajo, alto] = par() ?? []
+      if (bajo && bajo.length === alto?.length && bajo.length >= 1 && bajo.length <= 4) longitud = bajo.length
+    } else if (palabra === 'beginbfchar') {
+      for (let p = par(); p; p = par()) {
+        const [codigo, destino] = [codigoDe(p[0]), p[1]]
+        tramos.push({ primero: codigo, ultimo: codigo, textoDe: () => UTF16.decode(destino) })
+      }
+    } else if (palabra === 'beginbfrange') {
+      for (let p = par(); p && leerTramo(codigoDe(p[0]), codigoDe(p[1])); ) p = par()
+    }
+  }
+  return { longitud, unicode: (codigo) => tramos.findLast((t) => codigo >= t.primero && codigo <= t.ultimo)?.textoDe(codigo) }
 }

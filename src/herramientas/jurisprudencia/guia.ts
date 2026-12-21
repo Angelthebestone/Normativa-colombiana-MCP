@@ -1,4 +1,3 @@
-/** Guía extensa del recurso `guia://jurisprudencia`: preserva modos, cortes, filtros y ejemplos. */
 export const GUIA = `# Guía de uso de \`jurisprudencia\`
 
 Lista o lee providencias de la Corte Constitucional, la Corte Suprema, el Consejo de Estado y la SIC. Las normas se leen con \`norma\`; el Diario Oficial, con \`buscar_diario_oficial\`.
