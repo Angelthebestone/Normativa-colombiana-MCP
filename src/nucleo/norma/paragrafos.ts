@@ -14,8 +14,8 @@ type Paragrafo = { readonly clave: string; readonly texto: string }
 const ETIQUETA = String.raw`(?:N[oº°]|\d+[ \t]*[oº°]?|TRANSITORIO|[ÚU]NICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO|D[EÉ]CIMO)`
 const ENCABEZADO = new RegExp(String.raw`^[ \t]*PAR[AÁ]GRAFO((?:\.?[ \t]+${ETIQUETA})*)[ \t]*[.:\-–]`, 'gim')
 
-// Un selector es «parágrafo» opcional y etiquetas de ETIQUETA, ya sin tildes y en minúscula: «2», «1o», «transitorio 2», «unico», «paragrafo primero».
-const SELECTOR = /^(?:paragrafo\.?\s*)?(?:(?:n[oº°]\.?|\d+\s*[oº°]?|transitorio|unico|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\.?\s*)+$/
+// Un selector es «parágrafo» opcional y etiquetas de ETIQUETA, ya sin tildes y en minúscula: «2», «1o», «transitorio 2», «unico», «paragrafo primero». Sin repartos ambiguos: con `\d+\s*` repetido, 40 dígitos y una «x» bloqueaban el proceso (Capy en el PR #34).
+const SELECTOR = /^(?:paragrafo\.?\s*)?(?:(?:n[oº°]\.?|\d+(?!\d)(?:\s*[oº°])?|transitorio|unico|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\.?\s*)+$/
 
 const ORDINALES: Readonly<Record<string, string>> = {
   primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
