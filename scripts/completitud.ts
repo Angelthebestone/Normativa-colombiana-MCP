@@ -15,8 +15,7 @@ if (!process.argv.includes('--red')) {
   process.exit(0)
 }
 
-const { adaptador } = await import('../src/fuentes/sectorial/adaptador.ts')
-await import('../src/fuentes/sectorial/registro.ts')
+const { ADAPTADORES } = await import('../src/fuentes/sectorial/registro.ts')
 const { leerRef } = await import('../src/fuentes/normas/registro.ts')
 const { pedir } = await import('../src/nucleo/http/index.ts')
 const { cargar } = await import('../src/nucleo/parse/limpieza.ts')
@@ -61,7 +60,7 @@ const esHtml = (url: string): boolean => !/\.(pdf|docx?|zip|xlsx?)(?:[?#]|$)/i.t
 let conPerdida = 0
 
 async function primerDocumento(caso: { readonly id: string; readonly texto: string }): Promise<{ url: string; ref: Ref } | null> {
-  const a = adaptador(caso.id)
+  const a = ADAPTADORES.find((x) => x.id === caso.id)
   if (!a) {
     process.stdout.write(`${caso.id}: NO REGISTRADO
 `)
@@ -78,7 +77,7 @@ async function primerDocumento(caso: { readonly id: string; readonly texto: stri
 for (const caso of CASOS) {
   const primero = 'ref' in caso ? { url: caso.url, ref: caso.ref } : await primerDocumento(caso)
   if (!primero) continue
-  const crudo = await pedir(primero.url, 90_000)
+  const crudo = await pedir(primero.url, { plazo: 90_000 })
   const leida = await leerRef(primero.ref).catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))))
   if (leida instanceof Error) {
     process.stdout.write(`${caso.id}: no se pudo leer (${leida.name}: ${leida.message.slice(0, 140)})
@@ -87,7 +86,7 @@ for (const caso of CASOS) {
   }
   const { lectura } = leida
   const leido = normal([lectura.texto, ...lectura.ficha, ...(lectura.notas ?? []).map((n) => n.nota)].join('\n'))
-  const visible = normal(cargar(crudo.cuerpo)('body').text())
+  const visible = normal(cargar(crudo.cuerpo).find('body').text())
   const enPagina = ETIQUETAS.filter((e) => visible.includes(e))
   const perdidas = enPagina.filter((e) => !leido.includes(e))
   const vacias = (crudo.cuerpo.match(VACIA_Y_OCULTA) ?? []).length

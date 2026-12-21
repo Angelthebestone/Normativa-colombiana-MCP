@@ -45,6 +45,8 @@ const FACETA_TOCA: Readonly<Record<string, string>> = {
   gestor: 'la cascada de normas pide el corpus principal sin pasar por una herramienta',
   suin: 'la ficha de vigencia se consulta desde la cascada',
   senado: 'las colecciones parlamentarias del Senado responden por institución sin abrir nueva herramienta',
+  creg: 'la CREG responde por institución desde su gestor normativo',
+  dian: 'el normograma de la DIAN respalda a la cascada y responde por institución',
   sectorial: 'cada portal sectorial expone un buscador propio que no cabe en Adaptador',
 }
 
