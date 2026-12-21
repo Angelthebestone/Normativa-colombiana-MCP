@@ -1,4 +1,3 @@
-/** Búsqueda y lectura en las colecciones parlamentarias de la Secretaría del Senado. */
 import { primerAnio } from '../../nucleo/fecha.ts'
 import { pedir } from '../../nucleo/http/index.ts'
 import { esDeLaConsulta, identidadDeTitulo, normalizarNumero } from '../../nucleo/norma/identidad.ts'

@@ -1,4 +1,3 @@
-/** Páginas escaneadas entregadas como imagen: el texto que no existe no se transcribe. */
 import { DocumentoPdf } from './documento.ts'
 import { imagenesDePagina, type ImagenPagina } from './imagenes.ts'
 import { textoDePagina } from './texto/extraer.ts'
@@ -16,7 +15,6 @@ export type EscaneoPdf = {
   readonly fueraDeRango: boolean
 }
 
-/** Páginas 1-based desde `desde` (0 = la primera), como mucho `cuantas`. */
 export function escaneoDe(bytes: Uint8Array, desde: number, cuantas: number): EscaneoPdf {
   const doc = DocumentoPdf.cargar(bytes)
   const todas = doc.paginas()

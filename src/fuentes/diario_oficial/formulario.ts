@@ -1,7 +1,6 @@
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 
-// Botones «Ver Diario» usan j_idt<k> (cambió 34→35, medido 2026-11-19); enviar uno abre esa fila.
 function esBoton(el: { tagName: string; attribs: Record<string, string> }): boolean {
   if (el.tagName === 'button') return true
   return el.tagName === 'input' && /^(?:submit|button|image|reset)$/i.test(el.attribs['type'] ?? '')
@@ -20,7 +19,6 @@ export function leerFormulario(html: string): { action: string; campos: Record<s
     const $el = $(el)
     const nombre = $el.attr('name')
     if (!nombre || esBoton(el)) return
-    // Un <select> viaja con el valor de su opción marcada, no con el del atributo.
     campos[nombre] =
       el.tagName === 'select'
         ? ($el.find('option[selected]').first().attr('value') ?? $el.find('option').first().attr('value') ?? '')

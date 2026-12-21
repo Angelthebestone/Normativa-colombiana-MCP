@@ -4,7 +4,6 @@ import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import type { Copia } from './tipos.ts'
 
-// Vive en el mismo directorio que las copias y no es una: la poda por antigüedad no debe borrarlo.
 export const ARCHIVO_DE_VEREDICTOS = 'sin-conexion.json'
 
 const NOMBRE = 'normativa-colombia'
@@ -78,7 +77,6 @@ function olvidar(ruta: string): boolean {
   }
 }
 
-// Medido el 2026-09-28 (500 ficheros: readdir 1 ms, stat 36 ms cada 32): hasta 32 copias de más entre barridos.
 const MAX_FICHEROS_EN_DISCO = 500
 const MAX_BYTES_EN_DISCO = 256 * 1024 * 1024
 
@@ -149,7 +147,6 @@ export function crearDisco() {
     try {
       mkdirSync(dir, { recursive: true })
       writeFileSync(temporal, JSON.stringify(copia), 'utf8')
-      // renameSync es atómico: un cierre a mitad no corrompe el JSON.
       renameSync(temporal, ruta)
     } catch (e) {
       avisar('escribir', { ruta, error: errorDe(e) })

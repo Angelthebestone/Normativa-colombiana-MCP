@@ -17,12 +17,10 @@ export type Pagina<B extends Bloque = Bloque> = {
   readonly total: number
 }
 
-// `:` es errata del Decreto 1625/2016; el Gestor pone «ARTICULO» y «2-…» en renglones distintos en el 2591/1991 (2026-12-16).
 const RE_ENCABEZADO = new RegExp(
   String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*)(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
-// Sin cortar en anexos, el último artículo se los lleva (CREG 174/2021: 61.000 chars).
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|consideraciones|que,? ?\n|el congreso de colombia|decreta|resuelve)/i
 
@@ -42,7 +40,6 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
-      // El encabezado citado ya se consumió: si quedara anunciado, taparía el artículo propio de igual número que sigue.
       anunciados.delete(numero)
       continue
     }
@@ -66,7 +63,6 @@ export const parrafos = (texto: string): Bloque[] =>
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
 
-// Sin bloques, un texto plano sin líneas en blanco entra como uno solo y `limite_caracteres` deja de paginar.
 export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): string {
   const bloques: string[] = []
   let actual: string[] = []
@@ -103,7 +99,6 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
 
 export function segmentar(texto: string): Documento {
   const inicios = partes(texto)
-  // Sin artículos, el encabezado ya es el «Párrafo 1»: como epígrafe salía dos veces (Circular 006/2026 de Función Pública, 2026-12-16).
   if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafos(texto) }
   const bloques = inicios.map(({ pos, rotulo }, i) => ({
     rotulo,
@@ -128,13 +123,10 @@ const normalizar = (s: string): string => sinTildes(s).toLowerCase()
 
 const escapar = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Palabra completa: «elegido» no casa dentro de «elegidos». Sin tildes y en minúsculas, como el texto.
 const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<![a-z0-9])${escapar(frase)}(?![a-z0-9])`)
 
-// Las palabras vacías no se exigen: impedían hallar una frase dicha con otros artículos o preposiciones.
 const palabrasDeBusqueda = (termino: string): string[] => sinVacias(normalizar(termino).split(/[^a-z0-9]+/).filter(Boolean))
 
-/** Palabras completas o, con `exacto`, frase literal. O(n·m). @example buscarBloques(bloques, 'ser elegido') // no casa «elegidos» */
 export function buscarBloques<B extends Bloque>(
   bloques: ReadonlyArray<B>,
   termino: string,
@@ -149,13 +141,11 @@ export function buscarBloques<B extends Bloque>(
   })
 }
 
-// Un anexo se pide con su rótulo, «Anexo 3» o «Anexo general»: la respuesta lista esos rótulos junto a los de los artículos.
 function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque | null {
   const buscado = normalizar(pedido.replace(/\s+/g, ' ').trim())
   return bloques.find((b) => normalizar(b.rotulo) === buscado) ?? null
 }
 
-/** «Artículo 2.4.1» → «2.4.1»: el número tal como lo piden `articulos` y el Senado. */
 export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
 
 export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
@@ -166,7 +156,6 @@ export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string
 
 const NUMERAL = /^\s*(\d{1,2})\.\s/
 
-/** Saltos de uno; el 1 solo si la lista abre aquí: el Gestor omite el del art. 40 C.P. (medido el 2026-12-15). O(n). */
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')
   const numeros: number[] = []
@@ -178,7 +167,6 @@ export function numeralesQueFaltan(texto: string): number[] {
     if (primeraLineaNumeral === -1) primeraLineaNumeral = i
   })
   const introduccion = primeraLineaNumeral > 0 ? lineas.slice(0, primeraLineaNumeral).join('\n') : ''
-  // Sin dos puntos que introduzcan la lista, el «2.» continúa la del bloque anterior: el 1 no se perdió aquí.
   const alInicio = numeros[0] === 2 && numeros[1] === 3 && /:/.test(introduccion) ? [1] : []
   const saltos = numeros.slice(1).flatMap((n, i) => {
     const previo = numeros[i] ?? n

@@ -18,7 +18,6 @@ function actosDe(datos: Hit[], docsBase: string, url: string): ActoSectorial[] {
     tipo: h.tipo?.trim() || 'Sin clasificar',
     numero: h.numero?.trim() ?? '',
     anio: h.year?.trim() ?? '',
-    // El buscador no da día ni mes: solo el año. Se dice en la advertencia.
     fecha: h.year?.trim() ?? '',
     epigrafe: (h.epigrafe ?? h.nombre ?? '').trim(),
     url: h.link ? new URL(h.link, docsBase).toString() : url,
@@ -82,7 +81,6 @@ export function adaptadorNormograma(cfg: ConfigNormograma): Adaptador {
     const datos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${cfg.nombre}`)
     const todos = actosDe(datos, cfg.docsBase, url)
 
-    // Se filtra la lista entera antes de paginar para que el total refleje solo_entidad y el tipo.
     const filtrados = opts.solo_entidad === true ? filtrarSoloEntidad(todos, cfg.tiposDocumento) : todos
     const delTipo = filtrarPorTipo(filtrados, opts.tipo)
     const nota =

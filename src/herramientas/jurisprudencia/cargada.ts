@@ -13,13 +13,11 @@ export type Cargada = {
   readonly cabecera: ReadonlyArray<string>
   readonly texto: string
   readonly encabezado: string
-  // Partes ya delimitadas cuando la relatoría sirve el documento en varios archivos.
   readonly tramos?: ReadonlyArray<Tramo>
 }
 
 export type Destino = { readonly clase: 'cargada'; readonly prov: Cargada } | { readonly clase: 'respuesta'; readonly texto: string }
 
-// Medido: la mayor providencia ronda 400.000 chars; el Map en inserción hace de LRU.
 const MAXIMO = 8
 const guardadas = new Map<string, Cargada>()
 
@@ -95,7 +93,6 @@ async function deConsejo(p: Extract<ViaLectura, { corte: 'consejo_estado' }>): P
 
 const SEPARADOR_ARCHIVOS = '\n\n'
 
-// Cada archivo se rotula con su nombre: sin eso, dos escritos distintos se leen como uno solo.
 function partesPorArchivo(archivos: ReadonlyArray<sic.ArchivoSic>): { texto: string; tramos: Tramo[] } {
   const tramos: Tramo[] = []
   let desplazamiento = 0
@@ -157,7 +154,6 @@ async function conCache(clave: string, pedir: () => Promise<Destino>): Promise<D
   const previa = guardadas.get(clave)
   if (previa) return { clase: 'cargada', prov: recordar(clave, previa) }
   const destino = await pedir()
-  // Solo se recuerda lo leído: un fallo de SAMAI puede no repetirse en la siguiente llamada.
   if (destino.clase === 'cargada') recordar(clave, destino.prov)
   return destino
 }
@@ -173,7 +169,6 @@ export async function cargarProvidencia(via: ViaLectura): Promise<Destino> {
     case 'consejo_estado':
       return conCache(`consejo:${via.id}`, () => deConsejo(via))
     case 'sic': {
-      // El id llega copiado de la respuesta: puede traer espacios alrededor y el prefijo de la ref.
       const pedido = via.id.trim().replace(/^sic:/i, '').trim()
       return conCache(`sic:${pedido}`, () => deSic(pedido))
     }

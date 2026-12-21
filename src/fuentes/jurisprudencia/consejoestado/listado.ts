@@ -3,7 +3,6 @@ import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { BASE, RUTA } from './enlaces.ts'
 import { idDeToken, type Providencia, type Titulacion } from './providencia.ts'
 
-// Se lee por índice de fila (no por proximidad) porque hay diez bloques y siete radicados.
 export const RAIZ = 'ContentPlaceHolder1_ResultadoBusqueda1_TitulacionesRepeater_'
 
 export function parsear(html: string, limite: number, urlBusqueda: string): { paginas: number; items: Providencia[] } {
@@ -20,7 +19,6 @@ export function parsear(html: string, limite: number, urlBusqueda: string): { pa
     if (!radicado) continue
 
     const titulaciones: Titulacion[] = []
-    // [id*=ProblemaJuridicoLabel] casa también con SeResuelveProblemaJuridicoLabel.
     $(`[id^="${RAIZ}TitulacionProvidenciaTexto1_${n}_"][id*="ProblemaJuridicoLabel"]`).each((_, el) => {
       const idEl = $(el).attr('id') ?? ''
       if (/SeResuelveProblemaJuridicoLabel/.test(idEl)) return

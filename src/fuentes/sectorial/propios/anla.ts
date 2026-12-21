@@ -54,7 +54,6 @@ export async function listar(
     const titulo = colapsarEspacios($e.find('.article-header, h1, h2, h3').first().text()) || colapsarEspacios($e.find('a').first().text())
     if (!titulo) return
     const href = $e.find('a[href]').first().attr('href') ?? ''
-    // Eureka usa guion largo ("Decreto – Ley"): sin normalizarlo se extraería "Ley ...".
     const cita = (
       titulo.match(/\bDecreto\s*[–—-]\s*Ley\s+\d[\d.]*\s+de\s+\d{4}/i)?.[0].replace(/\s*[–—-]\s*/, ' ') ??
       titulo.match(/\b(?:Ley|Decreto(?:\s+Ley)?|Resoluci[óo]n|Acuerdo|Circular)\s+\d[\d.]*\s+de\s+\d{4}/i)?.[0] ??
@@ -64,7 +63,6 @@ export async function listar(
       .slice(0, 400)
       .trim()
 
-    // Exige mismo año para no confundir citas incidentales en el resumen.
     const suya = cita.match(UNA_CITA)
     let desmentida = ''
     if (suya) {
@@ -85,7 +83,6 @@ export async function listar(
     })
   })
 
-  // El salto ?start=N varía por plantilla (10 blog, 20 etiquetas); se toma el siguiente enlace mayor.
   const siguiente =
     $('a[href*="start="]')
       .map((_, a) => Number(new URL($(a).attr('href') ?? '', BASE).searchParams.get('start')))
@@ -96,15 +93,12 @@ export async function listar(
   return { items, desde: inicio, siguiente, url }
 }
 
-// Eureka no tiene buscador ni admite páginas mayores: «leyes» son ~21 páginas de 10 (medido el 2026-12-16).
 const PAGINAS_MAXIMAS = 25
-// Las 21 páginas tardaron unos 40 s a una por segundo (medido el 2026-12-16); pasado el plazo se responde con lo leído.
 const PLAZO_MS = 60_000
 
 export type BusquedaEureka = { readonly texto: string; readonly limite: number; readonly acepta: (e: EntradaAnla) => boolean }
 export type FinDelRecorrido = 'completo' | 'limite' | 'paginas' | 'plazo'
 
-/** Recorre «leyes» página a página, a una por segundo, hasta reunir `limite` entradas que casan y `acepta`, acabar o agotar el plazo. O(p·n). */
 export async function buscarEnLeyes(b: BusquedaEureka): Promise<{ items: EntradaAnla[]; leidas: number; fin: FinDelRecorrido }> {
   const tope = Date.now() + PLAZO_MS
   const items: EntradaAnla[] = []
@@ -121,10 +115,8 @@ export async function buscarEnLeyes(b: BusquedaEureka): Promise<{ items: Entrada
   return { items: items.slice(0, b.limite), leidas, fin }
 }
 
-// «1.333» y «1333» son el mismo número: sin el punto, «Ley 1333» no casaría la entrada que lo escribe con punto.
 const palabrasDe = (s: string): string[] => sinTildes(s).toLowerCase().replace(/(\d)\.(?=\d{3})/g, '$1').split(/[^a-z0-9]+/).filter(Boolean)
 
-// Todas las palabras, en cualquier orden: un número casa entero («675» no casa «6750») y una palabra por su comienzo («ambiental» casa «ambientales»).
 const filtrar = (items: EntradaAnla[], texto: string): EntradaAnla[] => {
   const pedidas = sinVacias(palabrasDe(texto))
   if (!pedidas.length) return items

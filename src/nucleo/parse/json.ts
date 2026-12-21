@@ -1,6 +1,5 @@
 import { CanarioError } from './errores.ts'
 
-// Un portal puede responder 200 con el HTML de mantenimiento: el JSON se valida en el borde, no dentro.
 export function jsonDe<T>(cuerpo: string, que: string): T {
   try {
     return JSON.parse(cuerpo) as T

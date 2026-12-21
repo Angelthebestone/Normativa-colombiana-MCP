@@ -8,7 +8,6 @@ import type { Lote } from '../lote.ts'
 
 export type Seccion = 'considerandos' | 'historial' | 'jurisprudencia'
 
-// La ref que devolvió una lista o la identidad (tipo, número y año), que puede ser un código por nombre o número.
 export type Via =
   | { readonly clase: 'ref'; readonly ref: string }
   | { readonly clase: 'identidad'; readonly consulta: ConsultaNorma; readonly codigo?: Codigo }
@@ -23,7 +22,6 @@ export type PedidoLectura = {
   readonly limite: number
   readonly limiteCaracteres: number
   readonly notas: Notas
-  /** Con `false` (defecto) el texto va primero y la procedencia en una línea final. */
   readonly cabecera: boolean
   readonly exacto: boolean
   readonly paragrafos: PedidoParagrafos
@@ -43,7 +41,6 @@ export type PedidoTema = {
   readonly anio?: string | undefined
 }
 
-// El tema de ANLA es una sección de Eureka sobre licenciamiento ambiental, y el portal pagina esa sección.
 export type PedidoAnla = {
   readonly tema: string
   readonly clave: SeccionAnla
@@ -52,7 +49,6 @@ export type PedidoAnla = {
   readonly desde: number
 }
 
-// Dos lecturas de un artículo cada una, para marcar lo que cambia entre los dos textos.
 export type PedidoComparacion = { readonly a: PedidoLectura; readonly b: PedidoLectura }
 
 export type Pedido =
@@ -62,10 +58,8 @@ export type Pedido =
   | ({ readonly clase: 'anla' } & PedidoAnla)
   | ({ readonly clase: 'comparacion' } & PedidoComparacion)
 
-// Lo que pide la llamada: una norma, una lista o el lote que las pide todas de una vez.
 export type Consulta = Pedido | Lote<Pedido>
 
-// `imagenes` solo viene en la lectura de un PDF escaneado: cada página, como imagen para el modelo.
 export type Respuesta = {
   readonly clase: 'lectura' | 'lista' | 'comparacion'
   readonly texto: string

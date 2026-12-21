@@ -6,7 +6,6 @@ import { pedirJson } from '../../nucleo/http/index.ts'
 import * as suin from '../suin/index.ts'
 import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
-// Medido el 2026-12-03: la cascada no espera los 40 s de su buscador.
 const PLAZO_BUSQUEDA_MS = 8_000
 
 const titulado = (tipo: string): string => tipo.charAt(0) + tipo.slice(1).toLowerCase()

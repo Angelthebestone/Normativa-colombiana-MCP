@@ -1,4 +1,3 @@
-/** Umbrales de pdf.js 6 (0,102 / 0,6 / 0,2 / 0,25) para que los saltos caigan donde caían (medido el 2026-12-04). */
 import type { EstadoItem, EstadoTexto, ItemTexto } from './estado.ts'
 import type { FuentePdf } from './fuente.ts'
 import { avanzarMatriz, componer, type Matriz } from './matriz.ts'
@@ -37,7 +36,6 @@ export class AcumuladorTexto {
   private ilegible = false
   private fuenteAnterior: { readonly nombre: string; readonly tamano: number } | null = null
 
-  // pdf.js cierra el trozo al cambiar cuerpo o fuente, y ese corte fija el alto del salto (medido el 2026-12-04 en el Minenergia 40654).
   private cerrarSiCambiaLaFuente(e: EstadoTexto, nombreFuente: string): void {
     const anterior = this.fuenteAnterior
     this.fuenteAnterior = { nombre: nombreFuente, tamano: e.tamano }
@@ -134,7 +132,6 @@ export class AcumuladorTexto {
     return true
   }
 
-  /** En texto girado se comparan las coordenadas intercambiadas, como pdf.js. */
   private posiciones(t: Matriz): { x: number; y: number; px: number; py: number } | null {
     const previa = this.v.prevTransform
     if (!previa) return null
@@ -180,7 +177,6 @@ export class AcumuladorTexto {
       this.appendEOL()
       return true
     }
-    // Un espacio ya dibujado no se borra por una décima de em; nunca se inventa uno (medido el 2026-12-04 en el Decreto 0514 de 2025).
     if (s <= signo * this.v.noEsEspacio && !this.debeAgregarEspacio()) this.reiniciarUltimos()
     if (s <= signo * this.v.minEspacioSeguimiento) {
       if (this.debeAgregarEspacio()) {
@@ -224,7 +220,6 @@ export class AcumuladorTexto {
         return
       }
       const categoria = categoriaDe(unicode)
-      // pdf.js descarta las marcas de formato (guion blando, ZWSP) sin avanzar: no son texto.
       if (categoria.marcaInvisible) return
       if (categoria.espacio) {
         avance += p
@@ -245,7 +240,6 @@ export class AcumuladorTexto {
     nombreFuente: string,
     diacritico = false,
   ): void {
-    // Un diacrítico combinante pertenece al carácter anterior: no decide espacios ni saltos.
     const aceptado = diacritico || this.compararConUltima(e, ctm)
     if (!aceptado) {
       e.matrizTexto = avanzarMatriz(e.matrizTexto, p * e.escalaHorizontal, 0)

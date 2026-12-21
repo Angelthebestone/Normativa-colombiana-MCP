@@ -7,7 +7,6 @@ const RESUMEN_MAXIMO = 260
 
 const identidad = (e: EntradaEureka) => identidadDeTitulo(e.cita)
 
-// Escrita para poder copiarla: quien lee esto no debería traducir la cita a parámetros.
 function comoPedirla(e: EntradaEureka): string {
   const i = identidad(e)
   if (!i) return 'léela con norma por su tipo, número y año'
@@ -51,7 +50,6 @@ function cabecera(p: PedidoAnla, entradas: ReadonlyArray<EntradaEureka>, filtrad
   return lineas
 }
 
-// La continuación repite el filtro: sin tipo ni anio, la página siguiente salía sin filtrar (2026-12-16).
 function siguientePagina(p: PedidoAnla, desde: number): string {
   const filtro = [p.tipo === undefined ? '' : `, tipo="${p.tipo}"`, p.anio === undefined ? '' : `, anio="${p.anio}"`].join('')
   return `repite con institucion="anla", tema="${p.tema}"${filtro} y desde=${desde}.`

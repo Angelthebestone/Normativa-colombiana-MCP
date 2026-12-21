@@ -1,4 +1,3 @@
-/** Guía extensa del recurso `guia://buscar_diario_oficial`: preserva filtros, volumen y advertencias. */
 export const GUIA = `# Guía de uso de \`buscar_diario_oficial\`
 
 Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, antes de que el Gestor Normativo lo catalogue.

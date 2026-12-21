@@ -15,7 +15,6 @@ const RUTA_RESOLUCIONES = '/index.php/resoluciones-generales/'
 
 function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   const $n = $(nodo)
-  // El enlace del ícono (imagen) viene primero; el del título es a.boton-enlace-activo.
   const a = $n.find('a.boton-enlace-activo[href*="/documentos/"]').first()
   const href = a.attr('href') ?? ''
   if (!href) return null
@@ -28,7 +27,6 @@ function leerResolucion($: cheerio.CheerioAPI, nodo: cheerio.Cheerio<AnyNode>): 
   const fecha =
     parrafos.find((t) => /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/i.test(t)) ?? ''
   const epigrafe = parrafos.find((t) => t && t !== fecha) ?? ''
-  // El tipo se lee del título («Supertransporte expide la Resolución 14306 de 2024»).
   const tipo = titulo.match(/\b(?:la\s+)?(resoluci[oó]n|circular|decreto|ley)\b/i)?.[1] ?? 'Resolución'
   const numero = titulo.match(/(?:resoluci[oó]n|circular|decreto|ley)\s*(?:n[°o]\.?|no\.?)?\s*([\d]{2,6})/i)?.[1] ?? ''
   return {

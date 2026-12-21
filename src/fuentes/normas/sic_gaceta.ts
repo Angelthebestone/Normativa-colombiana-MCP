@@ -1,4 +1,3 @@
-/** Lector de libros Excel (.xlsx) oficiales de la Gaceta de la Propiedad Industrial (SIPI). */
 import { pedirBytes } from '../../nucleo/http/index.ts'
 import { enBloquesDeLineas } from '../../nucleo/norma/documento.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'

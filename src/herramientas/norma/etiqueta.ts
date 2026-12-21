@@ -1,6 +1,5 @@
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 
-// La etiqueta dice lo que se pidió, no lo que se encontró: un elemento fallido también debe poder distinguirse.
 type DatosDeLaNorma = {
   readonly tipo?: string | undefined
   readonly numero?: string | undefined

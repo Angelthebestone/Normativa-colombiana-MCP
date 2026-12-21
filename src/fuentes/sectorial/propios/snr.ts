@@ -1,4 +1,3 @@
-/** Adaptador de normativa de la Superintendencia de Notariado y Registro (instrucciones, circulares y decretos). */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

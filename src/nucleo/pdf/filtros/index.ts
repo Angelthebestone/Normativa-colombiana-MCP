@@ -6,8 +6,6 @@ import { lzw } from './lzw.ts'
 import { predictorDe } from './predictor.ts'
 import { runLength } from './runlength.ts'
 
-
-/** Decodifica un flujo completo. `DCT`, `JPX` y `JBIG2` se sacan aparte: son imágenes. */
 export function aplicarFiltros(
   datos: Uint8Array,
   filtros: ReadonlyArray<string>,
@@ -42,7 +40,7 @@ export function aplicarFiltros(
         salida = runLength(salida)
         break
       case 'Crypt':
-        break // ya descifrado al leer el flujo
+        break
       default:
         throw new Error(
           `El flujo usa el filtro /${filtro}, que no es de texto. Los filtros de imagen se leen en imagenes.ts; ` +

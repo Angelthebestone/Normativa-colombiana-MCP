@@ -17,7 +17,6 @@ export type Cargada = {
   readonly estado?: string | undefined
 }
 
-// Medido el 2026-12-04: 8 M de caracteres acotan la caché en ≈8,6 MB; el Map en inserción hace de LRU.
 const MAXIMO = 32
 const MAXIMO_CARACTERES = 8_000_000
 const TOPE: Tope<Cargada> = {
@@ -28,7 +27,6 @@ const guardadas = new Map<string, Cargada>()
 
 export type Vigencia = { readonly completa: string; readonly compacta: string }
 
-// Solo numeración nacional: una resolución con igual número/año puede ser de otra entidad.
 async function vigenciaSuin(i: Identidad): Promise<Vigencia> {
   if (!activa('suin')) {
     return { completa: `Estado de vigencia: ${avisoApagada('suin')}`, compacta: 'Vigencia: no consta (SUIN desactivada por FUENTES).' }
@@ -49,16 +47,13 @@ async function vigenciaSuin(i: Identidad): Promise<Vigencia> {
       }
 }
 
-// Texto fijo a propósito: `unaVez` quita las repeticiones del lote comparando el renglón exacto.
 export const VIGENCIA_SIN_SUIN = 'Vigencia: no consta (SUIN no disponible).'
 
 const tieneFichaSuin = (ref: Ref, i: Identidad | undefined): i is Identidad =>
   ref.fuente === 'gestor' && i !== undefined && esNumeracionNacional(i.tipo) && !i.tipo.startsWith('constitucion')
 
-// Medido el 2026-12-04: `titulo` y `url` son SlicedString de la página; así retienen su HTML (~2,3 MB).
 const aplanarLectura = (l: Lectura): Lectura => ({ ...l, titulo: aplanar(l.titulo), url: aplanar(l.url) })
 
-// Con la identidad del buscador, la ficha de SUIN sale a la vez que el texto: son dominios distintos y el ritmo es por dominio.
 async function descargar(ref: Ref, pista: Identidad | undefined): Promise<Cargada> {
   const [{ lectura: leida, fuente }, adelantada] = await Promise.all([
     leerRef(ref),

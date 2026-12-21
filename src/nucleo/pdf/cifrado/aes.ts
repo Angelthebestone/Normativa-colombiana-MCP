@@ -7,7 +7,6 @@ export function aesCbcDescifrar(clave: Uint8Array, datos: Uint8Array): Uint8Arra
   const iv = datos.subarray(0, BLOQUE)
   const cifrado = datos.subarray(BLOQUE)
   if (cifrado.length % BLOQUE !== 0) {
-    // Un flujo truncado no se puede completar: se devuelve lo que quepa entero.
     const util = cifrado.length - (cifrado.length % BLOQUE)
     if (util === 0) return new Uint8Array(0)
     return quitarRelleno(descifrar(clave, iv, cifrado.subarray(0, util)))
@@ -32,7 +31,6 @@ function quitarRelleno(datos: Uint8Array): Uint8Array {
   return datos
 }
 
-/** AES-256-CBC sin relleno para /UE y /OE (32 bytes exactos). */
 export function aesSinRelleno(clave: Uint8Array, iv: Uint8Array, datos: Uint8Array): Uint8Array {
   const algoritmo = clave.length === 32 ? 'aes-256-cbc' : 'aes-128-cbc'
   const d = createDecipheriv(algoritmo, clave, iv)

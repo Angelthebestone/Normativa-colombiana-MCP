@@ -1,4 +1,3 @@
-/** Lector limpio de Relatoría ANCP-CCE vía WP REST API para evitar la barra de botones del HTML. */
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { listaJson } from '../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'

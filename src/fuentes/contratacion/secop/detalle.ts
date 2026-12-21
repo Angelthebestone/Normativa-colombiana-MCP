@@ -1,4 +1,3 @@
-/** Expediente ampliado de SECOP II (`detallado: true`): API OCDS oficial más la ficha HTML pública. */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import type { Contrato, DetalleContrato, DocumentosExpediente } from '../tipos.ts'
@@ -10,7 +9,6 @@ const PLAZO_FICHA_MS = 45_000
 const ACEPTAR_JSON = 'application/json'
 const ACEPTAR_HTML = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 const REFERER_DEFECTO = 'https://community.secop.gov.co/'
-// Sin UA de navegador, Accept-Language y Referer la ficha responde 403 del WAF de Azure; con ellos, 200 sin cookie (medido el 2026-12-16).
 const UA_NAVEGADOR =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
@@ -42,7 +40,6 @@ async function leerOcds(proceso: string, contrato: Contrato): Promise<Omit<Detal
   return mapearRelease(json, contrato)
 }
 
-// La ficha HTML es una mejora: si el WAF/HTTP impide leerla se informa en `no_leidos` con la URL, nunca una lista vacía silenciosa.
 async function leerDocumentos(fichaOriginal: string, expediente: string | undefined): Promise<DocumentosExpediente> {
   const referer = expediente ?? REFERER_DEFECTO
   try {
@@ -74,7 +71,6 @@ async function leerDocumentos(fichaOriginal: string, expediente: string | undefi
   }
 }
 
-/** Expediente ampliado de un contrato SECOP II por su identificador base (ref). */
 export async function detallar(contrato: Contrato): Promise<DetalleContrato> {
   const fichaOriginal = fichaOriginalDe(contrato.id)
   if (!fichaOriginal) {

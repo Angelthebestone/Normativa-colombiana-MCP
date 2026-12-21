@@ -6,10 +6,8 @@ import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, porAnio, recorteDe, type Pagina } from '../listado.ts'
 
-
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 const TAMANO_PAGINA_SIC = 20
-// Sin palabra clave, la vista la dominan los nombramientos de personal.
 const TIPO_RESOLUCIONES = '177'
 
 const excluida = (tipo: string, epigrafe: string): boolean =>
@@ -84,7 +82,6 @@ export const sic = deListado({
     return [{ url: `${SIC}?${p}` }]
   },
   leer: (p) => extraerSic(p.$),
-  // La consulta ya la filtró el portal; repetirla aquí daría otro criterio.
   filtrar: (xs) => xs,
   total: () => undefined,
   nota: ({ paginas }, o) => {
@@ -99,7 +96,6 @@ export const sic = deListado({
     )
   },
 })
-
 
 const SOCIEDADES = 'https://www.supersociedades.gov.co/web/nuestra-entidad/normativa'
 const CATEGORIA_RESOLUCIONES = '1256464'
@@ -116,7 +112,6 @@ function extraerSociedades(p: Pagina): ActoSectorial[] {
   const items: ActoSectorial[] = []
   p.$('span.titulo-articulo').each((_, el) => {
     const $titulo = p.$(el)
-    // La exterior solo trae el ícono del PDF; los datos están en `table.wd-100`.
     const $card = $titulo.closest('table.wd-100')
     if (!$card.length) return
     const tituloTxt = colapsarEspacios($titulo.attr('title') ?? $titulo.text())
@@ -125,7 +120,6 @@ function extraerSociedades(p: Pagina): ActoSectorial[] {
     const epigrafeTxt = colapsarEspacios($card.find('p').first().text())
     const vigencia = colapsarEspacios($card.find('.estado-vigencia').first().text())
 
-    // Manda la expedición; hay filas con años imposibles («Expedición 27 Dic 0031», medido el 2026-11-05).
     const plausible = (s: string): boolean => /\b(19|20)\d{2}\b/.test(s)
     const linea = colapsarEspacios($card.find('.text-info-data[title]').first().text())
     const expedicion = linea.match(/Expedici[oó]n\s+([^|]+)/i)?.[1]?.trim() ?? ''
@@ -167,12 +161,10 @@ export const supersociedades = deListado({
     return [{ url: `${SOCIEDADES}?${p}` }]
   },
   leer: (p, o) => {
-    // El buscador sigue ahí aunque no haya resultados para esta categoría.
     if (!p.$('#searchKeyword').length) {
       throw new CanarioError('la página de normativa de la Supersociedades ya no trae su buscador interno')
     }
     const items = extraerSociedades(p)
-    // Un vacío dentro del rango que el portal dice tener sí es un parseo roto.
     const declarado = totalSociedades(p)
     const { pagina } = recorteDe(o)
     if (declarado && (pagina - 1) * TAMANO_PAGINA < declarado && items.length === 0) {

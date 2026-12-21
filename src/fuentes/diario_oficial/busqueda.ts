@@ -3,7 +3,6 @@ import { leerFormulario, viewStateDe } from './formulario.ts'
 import { BASE, MAXIMO, POR_PAGINA, TIPOS, type Opciones, type Resultado } from './portal.ts'
 import { leerPagina, leerParcial } from './tabla.ts'
 
-// La Imprenta corta respuestas a mitad del cuerpo y a la segunda responde; un plazo agotado no se repite: serían otros 60 s.
 async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()
@@ -13,7 +12,6 @@ async function conReintento<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-// Abre sesión nueva por llamada: reutilizar ViewState/cookie contamina filtros (medido el 2026-09-28).
 export async function buscar(opts: Opciones): Promise<Resultado> {
   const r0 = await conReintento(() => pedir(BASE, 60_000))
   if (r0.status !== 200) {
@@ -51,7 +49,6 @@ export async function buscar(opts: Opciones): Promise<Resultado> {
   const salida = [...items]
   const viewState = viewStateDe(r1.cuerpo)
 
-  // Páginas siguientes por postback ajax del paginador (el POST normal siempre devuelve la 1).
   for (let first = POR_PAGINA; salida.length < objetivo && first < total; first += POR_PAGINA) {
     const r = await conReintento(() =>
       pedir(

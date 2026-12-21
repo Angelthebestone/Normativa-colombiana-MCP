@@ -1,6 +1,5 @@
 import { conservar } from '../cache/memoria.ts'
 
-// Solo cuenta repeticiones: olvidar las URLs más viejas acota la memoria de un proceso largo.
 const MAXIMO_URLS = 2000
 
 export function crearMetricas() {

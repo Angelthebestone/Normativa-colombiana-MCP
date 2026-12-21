@@ -3,7 +3,6 @@ import { PortalEnPausaError } from './errores.ts'
 import { BLOQUEO_MAXIMO_MS, ESPERA_MAXIMA_MS, pausa, type Pausa, type Ritmo } from './ritmo.ts'
 import { ConexionNoAceptada, RespuestaNoCompletada, TopeExcedido, type Cruda } from './transporte.ts'
 
-/** Qué anota el disyuntor por una petición que lanzó: el tope y la pausa pedida por el portal no son fallos. */
 export function falloDe(e: unknown): Fallo | undefined {
   const causa = e instanceof Error ? e.message : String(e)
   if (e instanceof RespuestaNoCompletada) return { tipo: 'respuesta_mala', causa }
@@ -12,10 +11,8 @@ export function falloDe(e: unknown): Fallo | undefined {
 }
 
 const SEGUNDOS_EN_MS = 1_000
-// Sin cabecera (o con una que no se entiende) se espera esto antes de reintentar una vez.
 const ESPERA_POR_DEFECTO: Pausa = { ms: 2_000, pedido: 'una pausa de 2 s' }
 
-// `null` es «no hay cabecera utilizable» (no es lo mismo que un 0 explícito, que autoriza reintentar ya).
 function esperaDe(cabecera: string): Pausa | null {
   if (!cabecera) return null
   const segundos = Number(cabecera)
@@ -24,7 +21,6 @@ function esperaDe(cabecera: string): Pausa | null {
   return Number.isNaN(fecha) ? null : pausaDe(Math.max(0, (fecha - Date.now()) / SEGUNDOS_EN_MS), cabecera)
 }
 
-// Una espera absurda (Retry-After: 1e306 o una fecha del año 2999) se bloquea como mucho BLOQUEO_MAXIMO_MS y el mensaje repite la cabecera tal cual.
 function pausaDe(segundos: number, cabecera: string): Pausa {
   const ms = segundos * SEGUNDOS_EN_MS
   if (ms <= BLOQUEO_MAXIMO_MS) return { ms: Math.max(0, ms), pedido: `una pausa de ${Math.ceil(Math.max(0, segundos))} s` }
@@ -38,7 +34,6 @@ function pausaDe(segundos: number, cabecera: string): Pausa {
 
 export const pideCalma = (status: number): boolean => status === 429 || status === 503
 
-// Errores de red de Node que dicen que la conexión no llegó a servir: no son una respuesta del portal.
 const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
   'ECONNREFUSED',
   'ECONNRESET',
@@ -50,7 +45,6 @@ const CODIGOS_DE_CONEXION: ReadonlySet<string> = new Set([
 ])
 
 const esFalloDeConexion = (e: unknown): boolean => {
-  // La respuesta ya empezó: repetir duplicaría una búsqueda lenta (SECOP, 60 s); solo se reintentan fallos anteriores.
   if (e instanceof RespuestaNoCompletada) return false
   return (
     e instanceof ConexionNoAceptada ||
@@ -70,16 +64,13 @@ export function crearReintento({ ritmo, disyuntor }: { ritmo: Ritmo; disyuntor: 
         try {
           r = await hacer()
         } catch (e) {
-          // Un fallo de conexión aislado se reintenta una vez: SUIN falló una y quedó 300 s sin consultarse (medido el 2026-12-15).
           if (intento > 0 || !esFalloDeConexion(e)) throw e
           await esperarTurno()
           continue
         }
         if (!pideCalma(r.status)) return r
         const pedido = esperaDe(r.retryAfter) ?? ESPERA_POR_DEFECTO
-        // La pausa vale para todas las peticiones al host, no solo para esta, y se anota dentro de la reserva.
         bloquear(host, pedido)
-        // Un segundo 429/503 vuelve tal cual; una pausa mayor que el plazo se devuelve, no se recorta en silencio.
         if (intento > 0 || pedido.ms > ESPERA_MAXIMA_MS) return r
         await pausa(pedido.ms)
         await esperarTurno()

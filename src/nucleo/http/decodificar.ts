@@ -1,4 +1,3 @@
-// La relatoría de la Corte sirve windows-1252 sin cabecera.
 export function decodificar(datos: Buffer, contentType = ''): string {
   const declarado =
     contentType.match(/charset=["']?([\w-]+)/i)?.[1] ??

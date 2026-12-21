@@ -1,4 +1,3 @@
-/** Herramienta `contratacion`: búsqueda de contratos publicados y ficha por `ref`, sin estado entre llamadas. */
 import { escribirFichaDeDominio, escribirListadoDeDominio, type ResultadoFuente } from '../../nucleo/respuesta/dominio.ts'
 import { SECOP, type FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 import type { Parametros } from './esquema.ts'
@@ -11,7 +10,6 @@ export { GUIA } from './guia.ts'
 
 const cabecera = { clave: SECOP.descriptor.clave, nombre: SECOP.descriptor.nombre }
 
-// Un fallo de la fuente va como sección «fallo», no como excepción, para que no se lea como «no hay contratos».
 async function consultar(filtro: FiltroContratos): Promise<ResultadoFuente> {
   try {
     const r = await SECOP.buscar(filtro)
@@ -24,7 +22,6 @@ async function consultar(filtro: FiltroContratos): Promise<ResultadoFuente> {
   }
 }
 
-/** @example escribir({ entidad: '890.201.222-0', desde: '2024-01-01', limite: 5 }) */
 export async function escribir(p: Parametros): Promise<string> {
   const pedido = pedidoDe(p)
   if (pedido.clase === 'ficha') {

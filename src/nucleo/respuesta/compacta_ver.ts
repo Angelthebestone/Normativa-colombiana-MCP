@@ -1,12 +1,9 @@
-/** Línea `Ver:`: remisiones agrupadas por tipo y año, sin repetir y en orden de aparición. */
-
 export type Remision =
   | { readonly clase: 'norma'; readonly tipo: string; readonly numero: string; readonly anio: string; readonly articulos: ReadonlyArray<string> }
   | { readonly clase: 'nombre'; readonly nombre: string; readonly articulos: ReadonlyArray<string> }
   | { readonly clase: 'sentencias'; readonly sentencias: ReadonlyArray<string> }
   | { readonly clase: 'literal'; readonly texto: string }
 
-// Solo los tipos cuyo plural es seguro; otro tipo no se agrupa y sale una vez por norma.
 const PLURAL: Readonly<Record<string, string>> = {
   Ley: 'Leyes',
   Decreto: 'Decretos',
@@ -24,7 +21,6 @@ type Grupo =
   | { readonly clase: 'sentencias'; readonly sentencias: string[] }
   | { readonly clase: 'literal'; readonly texto: string }
 
-/** «a», «a y b», «a, b y c». */
 const enumerar = (xs: ReadonlyArray<string>): string =>
   xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
 
@@ -35,7 +31,6 @@ const anadir = (destino: string[], nuevos: ReadonlyArray<string>): void => {
   for (const n of nuevos) if (!destino.includes(n)) destino.push(n)
 }
 
-// Clave de agrupación: tipo y año; un tipo sin plural conocido agrupa solo consigo mismo (misma norma).
 function claveDe(r: Remision): string {
   switch (r.clase) {
     case 'norma':
@@ -100,7 +95,6 @@ function textoDe(g: Grupo): string {
   }
 }
 
-/** La línea `Ver:` o `''` sin remisiones. O(n·k): el Map agrupa en O(1) y `anadir` deduplica con `includes`, k por grupo. */
 export function lineaVer(remisiones: ReadonlyArray<Remision>): string {
   const grupos = new Map<string, Grupo>()
   for (const r of remisiones) {

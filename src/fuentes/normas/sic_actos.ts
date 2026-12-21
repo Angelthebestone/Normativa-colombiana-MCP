@@ -1,4 +1,3 @@
-/** Lector directo de actos administrativos y sanciones desde el índice Elasticsearch de la SIC. */
 import { pedir } from '../../nucleo/http/index.ts'
 import { enBloquesDeLineas } from '../../nucleo/norma/documento.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'

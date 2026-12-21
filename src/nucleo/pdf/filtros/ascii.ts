@@ -45,7 +45,6 @@ export function ascii85(datos: Uint8Array): Uint8Array {
     const b = datos[i] ?? 0
     if (esBlanco(b)) continue
     if (b === 0x7e) {
-      // «~>» cierra el flujo: el grupo parcial anterior se vacía o se pierde (§7.4.3).
       cerrar()
       return salida.resultado()
     }

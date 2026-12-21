@@ -1,6 +1,5 @@
 export const BASE = 'https://svrpubindc.imprenta.gov.co/diario/index.xhtml'
 
-// Valores de <select name="tipoNorma_input"> leídos del portal el 2026-09-28.
 export const TIPOS = {
   ACTA: '10',
   ACUERDO: '16',
@@ -34,7 +33,6 @@ export type Opciones = {
   numero?: string | undefined
   desde?: string | undefined
   hasta?: string | undefined
-  // Medido el 2026-09-28: solo filtra acompañado de numeroNorma.
   tipo?: TipoNorma | undefined
   numeroNorma?: string | undefined
   limite?: number | undefined
@@ -42,6 +40,5 @@ export type Opciones = {
 
 export type Resultado = { items: Diario[]; total: number }
 
-// Medido el 2026-09-28: filas por página del portal.
 export const POR_PAGINA = 10
 export const MAXIMO = 50

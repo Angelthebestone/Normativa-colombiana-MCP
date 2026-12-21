@@ -1,6 +1,4 @@
-// Lo que se pidió, no lo que se encontró; la corte va siempre porque decide qué identificación aplica.
 type DatosDeLaProvidencia = {
-  /** El texto crudo: un `corte` inválido es un error del elemento y la etiqueta lo repite tal cual. */
   readonly corte?: string | undefined
   readonly tipo?: string | undefined
   readonly numero?: string | undefined

@@ -1,4 +1,3 @@
-// Medido el 2026-09-16: SUIN contesta 301 con Location igual a la misma URL.
 import { sinTildes } from '../parse/texto.ts'
 
 function numeroDelEpigrafe(epigrafe: string): string[] {
@@ -9,7 +8,6 @@ function numeroDelEpigrafe(epigrafe: string): string[] {
   return m ? [m[1]!] : []
 }
 
-// Se compara decodificado porque `%20` («DECRETO%201227») leía «201227» como un solo número.
 function numeroDelArchivo(url: string): string[] {
   const crudo = url.split(/[?#]/)[0]!.split('/').pop() ?? ''
   let nombre = crudo
@@ -26,7 +24,7 @@ export function advertenciaPortalRoto(epigrafe: string, url: string): string | n
   const delEpigrafe = numeroDelEpigrafe(epigrafe)
   if (!delEpigrafe.length) return null
   const delArchivo = numeroDelArchivo(url)
-  if (!delArchivo.length) return null // archivo genérico: no se puede afirmar nada
+  if (!delArchivo.length) return null
 
   const coincide = delArchivo.some((n) => delEpigrafe.includes(n) || n.includes(delEpigrafe[0]!))
   if (coincide) return null
@@ -38,7 +36,6 @@ type Diagnostico = { roto: boolean; motivo?: string }
 const MANTENIMIENTO =
   /en mantenimiento|bajo mantenimiento|en construcci[oó]n|fuera de servicio|service unavailable|under maintenance|temporalmente no disponible|sitio no disponible/i
 
-// Un 404 no entra: el documento puede no existir sin que el portal esté roto.
 export function diagnosticarRespuesta(
   pedida: string,
   status: number,
@@ -52,9 +49,8 @@ export function diagnosticarRespuesta(
     try {
       resuelto = new URL(destino, pedida).toString()
     } catch {
-      return { roto: false } // un Location que no es URL es del portal, no de su disponibilidad
+      return { roto: false }
     }
-    // La barra final es redirección canónica (Superfinanciera `/10115974` → `/10115974/`), no bucle.
     if (resuelto === new URL(pedida).toString()) return { roto: true, motivo: `${status} que apunta a la misma URL (bucle)` }
     return { roto: false }
   }

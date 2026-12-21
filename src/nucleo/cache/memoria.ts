@@ -5,7 +5,6 @@ export type Tope<T> = {
   readonly porPeso?: { readonly maximo: number; readonly medir: (valor: T) => number } | undefined
 }
 
-// El Map en orden de inserción hace de LRU (reinsertar al usar); un valor mayor que el tope no se guarda en memoria.
 export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T, tope: Tope<T>): T {
   const { entradas, porPeso } = tope
   const pesoDe = (v: T): number => (porPeso ? porPeso.medir(v) : 0)
@@ -26,7 +25,6 @@ export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T,
   return valor
 }
 
-// Medido el 2026-12-05: la mayor búsqueda del Gestor son 11,7 KB; 128 entradas acotan la memoria a pocos MB.
 const MAXIMO_ENTRADAS = 128
 const TOPE: Tope<Entrada> = { entradas: MAXIMO_ENTRADAS }
 

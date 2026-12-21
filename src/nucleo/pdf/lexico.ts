@@ -19,7 +19,6 @@ import {
 
 type DescifrarCadena = (bytes: Uint8Array) => Uint8Array
 
-// Niveles de anidamiento: 128 evita que 15.000 corchetes desborden la pila del proceso.
 const PROFUNDIDAD_MAXIMA = 128
 
 const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0x00
@@ -208,10 +207,8 @@ export class Lector {
     return Number(this.vista.toString('latin1', inicio, this.pos))
   }
 
-  // Si /Length no cuadra con endstream se busca el marcador, como hacen los lectores con PDF mal formados.
   leerFlujo(dict: PdfDiccionario, largo: number | undefined, num: number, gen: number): PdfFlujo {
     this.exigirPalabra('stream')
-    // Una sola marca de fin de línea tras «stream» (§7.3.8.1); algunos productores añaden espacios.
     while (this.byte === 0x20 || this.byte === 0x09) this.pos++
     if (this.byte === 0x0d) this.pos++
     if (this.byte === 0x0a) this.pos++
@@ -234,7 +231,6 @@ export class Lector {
     const i = this.vista.indexOf('endstream', inicio, 'latin1')
     if (i < 0) throw new PdfIlegibleError(`un flujo que empieza en ${inicio} no tiene «endstream»`)
     let fin = i
-    // El fin de línea anterior al marcador no es contenido (ISO 32000-1, §7.3.8.1).
     if (fin > inicio && (this.bytes[fin - 1] === 0x0a || this.bytes[fin - 1] === 0x0d)) fin--
     if (fin > inicio && this.bytes[fin - 1] === 0x0d && this.bytes[fin] === 0x0a) fin--
     return fin

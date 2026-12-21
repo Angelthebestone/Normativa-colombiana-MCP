@@ -3,7 +3,6 @@ export const RUTA = '/TitulacionRelatoria/ResultadoBuscadorProvidenciasTituladas
 const CORPORACION = '1100103'
 export const BUSCADOR = `${BASE}/TitulacionRelatoria/BuscadorProvidenciasTituladas.aspx`
 
-// Medido: searchMode 'phrase'/'and' dan error; en 'any' las comillas dan frase exacta.
 export function enlaceBusqueda(texto: string, pagina: number, exacto = true): string {
   const consulta = texto.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()
   const dic = JSON.stringify({

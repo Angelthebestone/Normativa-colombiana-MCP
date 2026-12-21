@@ -1,4 +1,3 @@
-/** Tope de salida de un filtro: 64 MB (el flujo real mayor mide 14,5 MB, 2026-12-05); se comprueba antes de reservar. */
 import { PdfIlegibleError } from '../errores.ts'
 
 export const TOPE_DESCOMPRIDO = 64 * 1024 * 1024
@@ -11,7 +10,6 @@ export function errorDeTope(que: string): PdfIlegibleError {
   )
 }
 
-/** Salida con crecimiento geométrico: un `number[]` de 64 MB ya ocupa ~512 MB. */
 export class SalidaAcotada {
   private buffer: Uint8Array
   private largo = 0

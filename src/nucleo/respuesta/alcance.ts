@@ -28,7 +28,6 @@ const SECTORIALES = {
   sic_gaceta: 'SIC Gaceta PI',
 } as const satisfies Record<string, string>
 
-// Nombres completos esperados por el arnés al comprobar el alcance.
 export const NOMBRE_FUENTE: Record<string, string> = {
   gestor: 'Gestor Normativo',
   corte: 'Corte Constitucional',
@@ -50,7 +49,6 @@ export const NOMBRE_FUENTE: Record<string, string> = {
 
 type Uso = { clave: string; detalle?: string }
 
-/** Solo la corte consultada: las demás están en `guia://jurisprudencia` y `catalogo://fuentes`, para no repetirlas. */
 export function alcance(consultadas: (string | Uso)[]): string {
   const usadas = consultadas.map((c) => (typeof c === 'string' ? { clave: c } : c))
   const si = usadas
@@ -81,7 +79,6 @@ export function leerFuentes(valor = process.env['FUENTES'] ?? ''): ReadonlySet<s
   return resultado
 }
 
-// `sectorial` agrupa a los reguladores: quitarla los quita todos y pedirla los pide todos.
 function activasDe({ negada, claves }: Lista): string[] {
   if (negada) {
     const sinSectoriales = claves.includes('sectorial')
@@ -92,7 +89,6 @@ function activasDe({ negada, claves }: Lista): string[] {
 
 export const activa = (clave: string): boolean => leerFuentes().has(clave)
 
-/** Las instituciones sin clave propia en FUENTES se encienden y apagan con `sectorial`. */
 export const activaComoFuente = (clave: string): boolean => activa(clave in NOMBRE_FUENTE ? clave : 'sectorial')
 
 export const apagadas = (): string[] => {

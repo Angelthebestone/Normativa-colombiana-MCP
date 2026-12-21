@@ -2,7 +2,6 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { enlaceVisor } from './enlace.ts'
 import { objetoDe, textoDe, textoOpcional } from './lectura.ts'
 
-// Medido el 2026-12-04: 1.820 documentos, todos con uno de estos cuatro procesos; cada literal se usa suelto por su clave.
 export const PROCESO_CONSUMIDOR = 'Acción de protección al consumidor'
 export const PROCESO_COMPETENCIA_DESLEAL = 'Proceso por competencia desleal'
 export const PROCESO_PROPIEDAD_INDUSTRIAL = 'Proceso por infracción de derechos de propiedad industrial'
@@ -17,14 +16,12 @@ const TIPOS_PROCESO = [
 ] as const
 export type TipoProceso = (typeof TIPOS_PROCESO)[number]
 
-// Medido el 2026-12-04: 1.601 sentencias y 219 autos; la suma es el total del índice.
 const TIPOS_PROVIDENCIA = ['Sentencia', 'Auto'] as const
 export type TipoProvidencia = (typeof TIPOS_PROVIDENCIA)[number]
 
 export type TemaSic = {
   readonly categoria: string
   readonly descriptor: string
-  // Medido el 2026-12-04: 69 de 1.820 providencias traen alguna entrada con restrictor.nombre vacío; la clave nunca falta.
   readonly restrictor: string | null
 }
 
@@ -38,7 +35,6 @@ export type ProvidenciaSic = {
   readonly url: string
 }
 
-// Lo que identifica una providencia en cualquier respuesta; el tesauro y los archivos solo vienen si se piden.
 type IdentidadSic = Pick<ProvidenciaSic, 'id' | 'tipoProceso' | 'tipoProvidencia' | 'fecha' | 'expediente'>
 
 export type ArchivoSic = { readonly nombre: string; readonly texto: string }
@@ -60,7 +56,6 @@ function tipoProvidenciaDe(valor: unknown): TipoProvidencia {
   throw new CanarioError(`la relatoría de la SIC devolvió el tipo de providencia "${String(valor)}"`)
 }
 
-// Medido el 2026-12-04: «2026-09-24». Si el índice empezara a mandar hora, se queda el día.
 function fechaDe(informacion: Record<string, unknown>): string {
   const fecha = textoDe(informacion['fecha_providencia'], 'informacion.fecha_providencia')
   if (!/^\d{4}-\d{2}-\d{2}/.test(fecha)) {
@@ -69,7 +64,6 @@ function fechaDe(informacion: Record<string, unknown>): string {
   return fecha.slice(0, 10)
 }
 
-// Medido el 2026-12-04: año «25» y número «170337» se publican juntos como «25-170337».
 function expedienteDe(informacion: Record<string, unknown>): string {
   const anio = textoDe(informacion['ano_expediente'], 'informacion.ano_expediente')
   const numero = textoDe(informacion['numero_expediente'], 'informacion.numero_expediente')
@@ -96,7 +90,6 @@ function temaDe(entrada: unknown): TemaSic {
 
 function temasDe(valor: unknown): readonly TemaSic[] {
   if (!Array.isArray(valor)) throw new CanarioError('la relatoría de la SIC no trae tesauro como lista')
-  // Conjunto y no `find` por entrada: el tesauro repite categoría y descriptor con otros restrictors.
   const vistos = new Set<string>()
   const temas: TemaSic[] = []
   for (const entrada of valor) {
@@ -142,7 +135,6 @@ function archivoDe(entrada: unknown): ArchivoSic {
   const archivo = objetoDe(entrada, 'un archivo de la providencia')
   const nombre = textoOpcional(archivo['nombre_original']) ?? textoOpcional(archivo['nombre_archivo'])
   if (!nombre) throw new CanarioError('la relatoría de la SIC no trae el nombre de un archivo de la providencia')
-  // El texto llega ya extraído en `contenido_archivo`; un archivo sin él se devuelve sin texto, no se descarta.
   return { nombre, texto: textoOpcional(archivo['contenido_archivo']) ?? '' }
 }
 

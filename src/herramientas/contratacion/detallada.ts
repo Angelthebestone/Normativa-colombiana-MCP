@@ -1,4 +1,3 @@
-/** Ficha ampliada de `contratacion` con el expediente original de SECOP II cuando `detallado: true`. */
 import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import type { Ficha } from '../../nucleo/respuesta/dominio.ts'
 import type {
@@ -10,7 +9,6 @@ import type {
 } from '../../fuentes/contratacion/catalogo.ts'
 import { camposBase, enlaceDe, pieBase, separarCampos, valorLegible, type Campo, type CampoCrudo } from './vista.ts'
 
-// La capa ampliada sale del expediente original (OCDS/ficha pública), no de datos.gov.co: su procedencia y sus límites se dicen aparte.
 const ADVERTENCIA_AMPLIADA =
   'Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; ' +
   'no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.'
@@ -92,7 +90,6 @@ function adjudicacionDe(ad: DetalleContrato['adjudicacion']): Campo[] {
 
 function contratoDe(c: Contrato, co: DetalleContrato['contrato']): Campo[] {
   if (!co) return []
-  // Las fechas del original solo aportan si la base no las tenía o si difieren; si son iguales, la ficha base ya las muestra.
   const fechaFirma = co.fechaFirma && co.fechaFirma !== c.fechaFirma ? co.fechaFirma : undefined
   const inicio = co.inicio && co.inicio !== c.fechaInicio ? co.inicio : undefined
   const fin = co.fin && co.fin !== c.fechaFin ? co.fin : undefined
@@ -147,7 +144,6 @@ function entidadDe(en: DetalleContrato['entidad']): Campo[] {
 function documentosDe(doc: DetalleContrato['documentos']): Campo[] {
   switch (doc.clase) {
     case 'no_leidos':
-      // Si la lectura falló, el aviso va al pie: nunca se presenta un fallo como «no hay documentos».
       return []
     case 'leidos': {
       if (doc.lista.length === 0) return [['Documentos y rutas de descarga', 'La ficha original no lista documentos descargables.']]
@@ -175,7 +171,6 @@ function avisosDe(doc: DetalleContrato['documentos']): string[] {
 }
 
 function enlacesDe(d: DetalleContrato, enlaceBase: string): Campo[] {
-  // El original puede repetir el mismo enlace de la ficha base: esa duplicación exacta se omite.
   const fichaOriginal = d.fichaOriginal && d.fichaOriginal !== enlaceBase ? d.fichaOriginal : undefined
   const expediente = d.expediente && d.expediente !== enlaceBase ? d.expediente : undefined
   return definidos([

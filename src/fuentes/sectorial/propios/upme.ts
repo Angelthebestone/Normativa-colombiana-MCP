@@ -6,12 +6,10 @@ import { esActoDePersonal } from '../actos_personal.ts'
 
 const API = 'https://www.upme.gov.co/wp-json/wp/v2/circular_resolucion'
 
-// Tope de `per_page` que el REST de la UPME sirve en una respuesta.
 export const TOPE = 50
 
 type DocumentoUpme = {
   titulo: string
-  // Número y año reales solo constan en el título; `date` del REST es publicación del portal.
   numero: string
   anio: string
   tipo: string
@@ -19,10 +17,8 @@ type DocumentoUpme = {
   url: string
 }
 
-
 type Cruda = { title?: { rendered?: string }; excerpt?: { rendered?: string }; date?: string; link?: string }
 
-// Fallback SearchWP (?q=): indexa el contenido de los PDF cuando el REST devuelve 0.
 function parsearPortal(html: string): DocumentoUpme[] {
   const $ = cheerio.load(html)
   const items: DocumentoUpme[] = []
@@ -62,7 +58,6 @@ export async function buscar(
   if (opts.texto?.trim()) p.set('search', opts.texto.trim())
 
   const r = deps.pedirRest ? await deps.pedirRest(`${API}?${p}`) : await pedir(`${API}?${p}`, 40_000, 'application/json')
-  // Pedir una página más allá del final devuelve 400: es un fin de lista, no un fallo.
   if (r.status === 400) return { total: 0, paginas: 0, items: [] }
   if (r.status !== 200) throw new Error(`El portal de la UPME respondió ${r.status}.`)
 
@@ -70,7 +65,6 @@ export async function buscar(
 
   const items = crudos.map((c) => {
     const titulo = textoDeFragmento(c.title?.rendered ?? '')
-    // Tipo con \S y no \w porque "Resolución" lleva tilde.
     const m = titulo.match(/^(\S+)\s+([\d-]+)\s*(?:de\s+)?(\d{4})?/i)
     return {
       titulo,

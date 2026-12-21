@@ -1,4 +1,3 @@
-// Viaja en initialize para guiar la elección de herramienta; debe ser corta porque ocupa contexto siempre.
 const CABECERA = 'Fuentes oficiales de normativa, jurisprudencia y contratación pública de Colombia (ver catalogo://fuentes).'
 
 const LINEA_DE: Readonly<Record<string, string>> = {
@@ -21,9 +20,7 @@ const REGLAS = `Reglas:
 
 type EstadoInstalacion = {
   readonly activas: ReadonlyArray<string>
-  /** Una línea por herramienta omitida, con el control que la apagó. */
   readonly omitidas: ReadonlyArray<string>
-  /** Nombres de las fuentes apagadas con FUENTES. */
   readonly apagadas: ReadonlyArray<string>
 }
 

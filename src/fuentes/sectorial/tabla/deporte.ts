@@ -1,4 +1,3 @@
-/** Adaptador de resoluciones y circulares del Ministerio del Deporte (MinDeporte). */
 import { primerAnio } from '../../../nucleo/fecha.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

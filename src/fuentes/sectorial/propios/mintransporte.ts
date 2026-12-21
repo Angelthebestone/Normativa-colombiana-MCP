@@ -1,5 +1,4 @@
 import { exigirAnio } from '../../../nucleo/fecha.ts'
-// Medido el 2026-10-14: tabla de actos desde 2025; catálogo antiguo para 2008-2024.
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
@@ -20,7 +19,6 @@ async function buscarTabla(opts: OpcionesSectorial, anio: string, pedirFn: typeo
 
   const $ = cargar(r.cuerpo)
   const filas = $('#tableActos tbody tr')
-  // Sin la tabla no hay forma de distinguir «no hay actos» de «la página cambió».
   if (!filas.length) throw new CanarioError('no se encontró la tabla #tableActos de actos administrativos')
 
   const todas: FilaActo[] = []

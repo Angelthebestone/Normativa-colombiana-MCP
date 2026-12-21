@@ -51,7 +51,6 @@ export function refATexto(ref: Ref): string {
   }
 }
 
-// La ruta es relativa a la base del Gestor y solo de archivos de `documentos/`: sin `..` ni subcarpetas (medido el 2026-12-06 en el Decreto 1625/2016).
 const RE_ANEXO_DE_GESTOR = /^(\d+):(documentos\/[A-Za-z0-9_.%()+-]+\.(?:pdf|docx?))$/i
 
 export function refDeTexto(texto: string): Ref {

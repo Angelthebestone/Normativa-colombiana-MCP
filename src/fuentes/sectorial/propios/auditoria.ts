@@ -1,4 +1,3 @@
-/** Adaptador de normatividad y conceptos jurídicos de la Auditoría General de la República (Liferay). */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

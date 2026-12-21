@@ -2,7 +2,6 @@ import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import type { ListaSic } from './pedido.ts'
 
-// Cuatro temas bastan para reconocer el asunto: el tesauro repite categoría y descriptor y una lista larga tapa la ficha.
 const TEMAS_VISIBLES = 4
 
 const PARA_LEER =

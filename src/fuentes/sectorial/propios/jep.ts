@@ -1,4 +1,3 @@
-/** Adaptador de Acuerdos del Órgano de Gobierno de la Jurisdicción Especial para la Paz (JEP, SharePoint OData). */
 import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { normalizarNumero } from '../../../nucleo/norma/identidad.ts'

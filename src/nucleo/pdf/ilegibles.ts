@@ -1,7 +1,4 @@
-/** Páginas sin /ToUnicode: se marcan ilegibles en vez de inventar texto (24 de 67 en la CREG 174 de 2021, medido el 2026-12-04). */
-
 export type PaginasSinTexto = {
-  /** Números 1-based, como los cuenta el lector y como los entiende `#page=N`. */
   readonly paginas: ReadonlyArray<number>
   readonly total: number
 }

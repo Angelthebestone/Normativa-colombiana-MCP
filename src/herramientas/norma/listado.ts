@@ -28,7 +28,6 @@ function bloque(h: Hallazgo): string {
     .join('\n')
 }
 
-// Solo propone cambiar lo que se pidió: «sin tipo» sin tipo o «indicando institucion» con institución confunden al agente.
 function sugerencia(c: ConsultaNorma): string {
   const pasos = [
     c.anio ? 'otro año' : '',

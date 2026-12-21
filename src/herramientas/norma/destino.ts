@@ -34,7 +34,6 @@ function candidatas(r: Cascada, unicas: ReadonlyArray<Hallazgo>, limite: number)
   )
 }
 
-// «la ley 57 de 1887 (dian)»: lo que se pidió en palabras, no como JSON.
 const descripcionDe = (c: ConsultaNorma): string =>
   [c.tipo ? `la ${c.tipo}` : 'la norma', c.numero, c.anio ? `de ${c.anio}` : '', c.institucion ? `(${c.institucion})` : '']
     .filter(Boolean)

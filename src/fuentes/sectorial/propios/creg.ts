@@ -32,7 +32,6 @@ const ROTULO: Record<Compilacion, string> = {
   todas: 'La compilación consultada no distingue el estado',
 }
 
-// Sin sufijo de año la página trae solo el año en curso (20 resoluciones vs 118 de 2025).
 const paginaDe = (compilacion: Compilacion, anio?: string): string => {
   const base = COMPILACIONES[compilacion]
   return anio && anio !== String(anioBogota()) ? base.replace(/\.html$/, `_${anio}.html`) : base
@@ -71,7 +70,6 @@ export async function buscar(
     todas.push({
       numero: (m?.[1] ?? '').replace(/_/g, '-'),
       anio: m?.[2] ?? '',
-      // Quita el nombre del icono Material Symbols que el HTML mete como texto.
       epigrafe: cerca
         .replace(/^(?:menu_book|local_library|early_on|vertical_align_top)\s*/i, '')
         .replace(/^Resoluci[óo]n\s+[\d_-]+\s+de\s+\d{4}\s*(?:CREG)?\s*/i, '')

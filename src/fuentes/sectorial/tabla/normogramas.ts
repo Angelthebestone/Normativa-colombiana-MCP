@@ -14,7 +14,6 @@ export const invima = adaptadorNormograma({
     'PDF o páginas HTML: el texto de las páginas HTML se lee con norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes — para la fecha completa hay que abrir la ficha. ' +
     'No publica vigencia.',
-  // Medido el 2026-10-14: JSON sin sesión; 671 con texto=vacunacion; «No se encontraron resultados.» llega con 200.
   apiBase: 'https://normograma.info/prueba-invima/buscador/',
   docsBase: 'https://normograma.invima.gov.co/compilacion/docs/',
   soportaAnio: true,
@@ -34,7 +33,6 @@ export const mineducacion = adaptadorNormograma({
     'buscador devuelve como mucho 10.000 resultados por consulta: afina el texto o el año si la consulta es ' +
     'amplia. Los documentos son páginas HTML: su texto se lee con norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia como dato.',
-  // Medido el 2026-10-14: los documentos viven en .../men/compilacion/compilacion/docs/ (las otras rutas dan 404).
   apiBase: 'https://normograma.info/prueba-men/buscador/',
   docsBase: 'https://normograma.info/men/compilacion/compilacion/docs/',
   soportaAnio: true,
@@ -55,9 +53,7 @@ export const cancilleria = adaptadorNormograma({
     'devuelve el enlace oficial y norma NO descarga el texto; ábrelo en el navegador o busca la misma ' +
     'norma por tipo, número y año sin institución. El buscador solo da el AÑO de cada acto, no el día ni el ' +
     'mes. No publica vigencia.',
-  // Medido el 2026-12-04: JSON sin sesión; «pasaporte» → 485 resultados en 3,2 s; el clausulado de año filtra (2020, 35 actos).
   apiBase: 'https://normograma.info/prueba-mre/buscador/',
-  // Medido el 2026-12-04: un link real del buscador (resolucion_minrelaciones_3959_2020.htm) responde 403 de Cloudflare aquí.
   docsBase: 'https://www.cancilleria.gov.co/normograma/compilacion/docs/',
   soportaAnio: true,
   lectura: {
@@ -83,9 +79,7 @@ export const mintic = adaptadorNormograma({
     'búsqueda amplia descarga varios MB y tarda decenas de segundos (medido el 2026-12-04: «resolucion», 3,8 MB ' +
     'y 16 s): acota con texto o año y usa limite. Los documentos son páginas HTML: su texto se lee con ' +
     'norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
-  // Medido el 2026-12-04: JSON sin sesión; el clausulado de año devuelve resultados (año 2015, 10 actos).
   apiBase: 'https://normograma.info/prueba-mintic/buscador/',
-  // Medido el 2026-12-04: un link del buscador (decreto_2640_2022.htm) responde 200 en esta ruta.
   docsBase: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/',
   soportaAnio: true,
 })
@@ -103,7 +97,6 @@ export const supersalud = adaptadorNormograma({
     'campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Supersalud. Los documentos son ' +
     'PDF o páginas HTML: el texto de las páginas HTML se lee con norma. El ' +
     'buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
-  // Medido el 2026-10-14: este motor NO acepta el clausulado de año; el del INVIMA y el del MEN sí.
   apiBase: 'https://normograma.info/prueba-sns/buscador/',
   docsBase: 'https://normograma.supersalud.gov.co/compilacion/docs/',
   soportaAnio: false,

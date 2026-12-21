@@ -1,4 +1,3 @@
-/** Adaptador de normatividad aeronáutica de la Aerocivil (buscador Nexura). */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

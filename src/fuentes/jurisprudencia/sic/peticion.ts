@@ -4,7 +4,6 @@ import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { urlConsulta } from './enlace.ts'
 import { esObjeto } from './lectura.ts'
 
-// Medido el 2026-12-04: una búsqueda tarda ~700 ms; 40 s deja margen sin colgar al cliente.
 const ESPERA_MS = 40_000
 
 type RespuestaSic = { readonly total: number; readonly hits: readonly unknown[] }

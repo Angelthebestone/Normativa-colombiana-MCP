@@ -40,7 +40,6 @@ export function identidadDeNorma(url: string, muestra = ''): Identidad {
   const enUrl = /(ley|decreto|resolucion|acuerdo|circular)[-_]?(\d{1,6})[-_]((?:19|20)\d{2})/.exec(nombre)
   if (enUrl) return { tipo: enUrl[1]!, anio: enUrl[3]! }
 
-  // Manda el título: el cuerpo cita otras leyes antes (p. ej. norma.php?i=31431).
   const titulo = /titulo-norma[^>]*>\s*([^<]{3,200})/i.exec(muestra)?.[1] ?? ''
   for (const texto of [titulo, muestra]) {
     if (!texto) continue

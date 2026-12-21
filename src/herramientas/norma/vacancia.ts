@@ -1,4 +1,3 @@
-// Medido el 2026-09-28 sobre 15 normas del Gestor y el CGP: solo entrada en vigor diferida (no afirma vigencia).
 import { segmentar } from '../../nucleo/norma/documento.ts'
 import { fechaBogota, mesDe } from '../../nucleo/fecha.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
@@ -89,7 +88,6 @@ function fechaEn(trozo: string): Hallada | null {
       const iso = isoDe(anio.anio, mes, dia)
       if (iso) return { iso, inicio: base + (antes?.index ?? 0), fin: m.index + m[0].length + anio.largo }
     }
-    // «Diario Oficial 48489 de julio 12 de 2012»: día y año al revés en ficha.
     const volteada = /^\s*(\d{1,2})\s+de\s+(\d{4})\b/.exec(t.slice(m.index + m[0].length))
     if (volteada?.[1] && volteada[2]) {
       const iso = isoDe(Number(volteada[2]), mes, Number(volteada[1]))
@@ -145,12 +143,10 @@ function clausulasDe(texto: string, plano: string): Detectada[] {
     const ini = v.index
     if (ini === undefined || /\bse\s+$/i.test(plano.slice(Math.max(0, ini - 3), ini))) continue
     const tras = ini + v[0].length
-    // 280 chars cubren la determinación más lejana medida (~230 chars con nombre de impuesto).
     const ventana = plano.slice(tras, tras + 280)
     const rel = RE_RELATIVA.exec(ventana)
     const inm = RE_INMEDIATA.exec(ventana)
     const fec = fechaEn(ventana)
-    // Gana la primera determinación tras cada verbo (por tramo).
     const opciones: Array<{ pos: number; fin: number; clausula: Clausula }> = []
     if (rel?.index !== undefined) {
       const n = Number(rel[1] ?? rel[2] ?? '') || numeroEnLetras(rel[3] ?? '') || Number(rel[4] ?? '')
@@ -167,7 +163,6 @@ function clausulasDe(texto: string, plano: string): Detectada[] {
     }
     const elegida = opciones.sort((a, b) => a.pos - b.pos)[0]
     if (!elegida) continue
-    // La cita arranca en la oración, o en el verbo si el sujeto pasa de 200 chars.
     const corte = Math.max(plano.lastIndexOf('.', ini - 1), plano.lastIndexOf(';', ini - 1), plano.lastIndexOf('\n', ini - 1))
     const desde = elegida.fin - (ini - corte) > 200 ? ini : corte + 1
     salida.push({ clausula: elegida.clausula, literal: colapsarEspacios(texto.slice(desde, elegida.fin)) })

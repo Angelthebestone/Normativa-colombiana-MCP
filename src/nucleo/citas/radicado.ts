@@ -27,12 +27,11 @@ const DEPARTAMENTOS: Record<string, string> = {
   '91': 'Amazonas', '94': 'Guainía', '95': 'Guaviare', '97': 'Vaupés', '99': 'Vichada',
 }
 
-// Medido el 2026-09-28 en SAMAI: solo estas parejas 6-9 fijan corporación y sala.
 const POR_PREFIJO: Record<string, { corporacion: Corporacion; etiqueta: string }> = {
-  '0315': { corporacion: 'consejo-de-estado', etiqueta: '' }, // 11, repartidos entre seis secciones
-  '0325': { corporacion: 'consejo-de-estado', etiqueta: 'Sección Segunda (Subsección B)' }, // 3
-  '0328': { corporacion: 'consejo-de-estado', etiqueta: 'Sección Quinta' }, // 7
-  '0203': { corporacion: 'corte-suprema', etiqueta: 'Sala de Casación Civil' }, // 5
+  '0315': { corporacion: 'consejo-de-estado', etiqueta: '' },
+  '0325': { corporacion: 'consejo-de-estado', etiqueta: 'Sección Segunda (Subsección B)' },
+  '0328': { corporacion: 'consejo-de-estado', etiqueta: 'Sección Quinta' },
+  '0203': { corporacion: 'corte-suprema', etiqueta: 'Sala de Casación Civil' },
 }
 
 const LARGO = 23

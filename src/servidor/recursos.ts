@@ -1,4 +1,3 @@
-/** Registro de recursos MCP sin depender de herramientas ni fuentes; `src/index.ts` compone los textos. */
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 export type RecursoTexto = {

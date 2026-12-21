@@ -1,19 +1,14 @@
-/** El NIT colombiano como identificador con marca y el filtro de identidad (nombre o NIT) de los dominios. */
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 
-/** Base del NIT sin puntuación, con su dígito de verificación si el usuario lo escribió: «890201222» o «890201222-0». */
 export type Nit = string & { readonly __marca: 'Nit' }
 
-/** Lo que un filtro `entidad` o `contratista` significa una vez leído en la frontera. */
 export type FiltroIdentidad =
   | { readonly clase: 'nit'; readonly nit: Nit }
   | { readonly clase: 'nombre'; readonly nombre: string }
 
-// Pesos de la DIAN (Orden Administrativa 4 de 1989) del dígito menos significativo al más.
 const PESOS_DV = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71] as const
 const DIGITOS_MINIMOS = 6
 const DIGITOS_MAXIMOS = 15
-// Con tres letras un nombre casa con demasiadas de los 5,7 millones de filas de SECOP (2026-12-15): no filtra.
 const LETRAS_MINIMAS_NOMBRE = 4
 const LARGO_MAXIMO_NOMBRE = 120
 
@@ -21,7 +16,6 @@ const FORMATO =
   'Un NIT son solo dígitos, con puntos, espacios o guion y el dígito de verificación opcional ' +
   '(ej. "890.201.222-0" o "890201222"); un nombre necesita al menos 4 letras (ej. "Municipio de Bucaramanga").'
 
-/** Dígito de verificación de la DIAN. O(n) en los dígitos de la base. */
 export function digitoDeVerificacion(base: string): number {
   const digitos = [...base].reverse()
   const suma = digitos.reduce((t, c, i) => t + Number(c) * (PESOS_DV[i] ?? 0), 0)
@@ -50,7 +44,6 @@ function nitDe(campo: string, valor: string): Nit {
   return (dv === undefined ? base : `${base}-${dv}`) as Nit
 }
 
-/** NIT si son dígitos con puntuación; nombre si hay letras. @example filtroDeIdentidad('entidad', '890.201.222-0') // nit '890201222-0' */
 export function filtroDeIdentidad(campo: string, valor: string): FiltroIdentidad {
   const limpio = valor.trim().replace(/\s+/g, ' ')
   if (/^(nit\.?\s*)?[\d.\s-]+$/i.test(limpio)) return { clase: 'nit', nit: nitDe(campo, limpio) }

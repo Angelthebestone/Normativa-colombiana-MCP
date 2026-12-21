@@ -10,15 +10,12 @@ export type Vista = {
   readonly limite: number
   readonly reanudar: (desde: number) => string
   readonly notas: Notas
-  /** Con cabecera: rótulos de procedencia y estructura de partes antes del texto. */
   readonly cabecera: boolean
   readonly exacto: boolean
 }
 
-// `ver` no cuenta para `limite_caracteres`: es la línea de remisiones compacta del párrafo.
 type BloqueDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string; readonly ver: string }
 
-// Constante (no limite_caracteres) para que los índices de bloque no cambien entre llamadas.
 const MAXIMO_BLOQUE = 2_000
 const MITAD_BLOQUE = MAXIMO_BLOQUE / 2
 const TRAMOS_EN_ESTRUCTURA = 10
@@ -40,7 +37,6 @@ function partirLargo(texto: string): string[] {
   return partes.filter(Boolean)
 }
 
-// La numeración de párrafos no depende de `notas`: un párrafo que solo era una nota cuenta aunque quede vacío.
 function bloquesDe(texto: string, mapa: ReadonlyArray<Tramo>, notas: Notas): BloqueDeProvidencia[] {
   const bloques: BloqueDeProvidencia[] = []
   let numero = 0

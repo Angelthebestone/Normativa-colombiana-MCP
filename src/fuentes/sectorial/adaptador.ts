@@ -96,7 +96,7 @@ function validar(a: Adaptador): void {
 
 export function registrar(...adaptadores: Adaptador[]): void {
   for (const a of adaptadores) {
-    validar(a) // antes de insertar: un alta fallida no contamina el mapa
+    validar(a)
     REGISTRO.set(a.id, a)
   }
 }
@@ -107,7 +107,6 @@ export const adaptador = (id: string): Adaptador | undefined => REGISTRO.get(id)
 
 export type Origen = Pick<Adaptador, 'nombre' | 'dominioPermitido'>
 
-// Sin ella, `url` a 127.0.0.1 salía desde el proceso (SSRF).
 export function exigirOrigen(a: Origen, url: string): URL {
   let u: URL
   try {

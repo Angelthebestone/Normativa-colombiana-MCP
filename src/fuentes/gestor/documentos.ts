@@ -8,11 +8,10 @@ export async function obtenerNorma(id: string | number): Promise<Norma> {
   return parseNorma(await traer(`${BASE_GESTOR}/norma.php?i=${n}`), n)
 }
 
-// Solo se pide el PDF cuando el HTML vino sin texto, para distinguir escaneo de vacío.
 export async function pdfEscaneado(id: string | number): Promise<boolean> {
   try {
     return pdfEsEscaneo(await traer(`${BASE_GESTOR}/norma_pdf.php?i=${entero(id)}`))
   } catch {
-    return false // sin PDF no hay nada que afirmar; se informa como "sin texto" a secas
+    return false
   }
 }

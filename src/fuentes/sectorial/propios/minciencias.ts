@@ -8,7 +8,6 @@ import { enPaginas, fusionar, porAnio, porAnioDesc, recorteDe } from '../listado
 
 const API = 'https://buscador.minciencias.gov.co:4000/search/'
 const MINCIENCIAS = 'https://minciencias.gov.co'
-// Medido el 2026-12-04: el índice entero son 782 documentos; 1.000 los trae en una respuesta (476 KB, 1,1 s).
 const TOPE_FILAS = 1000
 const SIN_TEXTO = '*'
 
@@ -34,7 +33,6 @@ function documentoDe(x: unknown): Documento | null {
   }
   const fuente = x['_source']
   const url = textoOpcional(fuente, 'url')
-  // Medido el 2026-12-04: hay filas sin url o con documentación vacía; las que no traen url https se omiten.
   if (!url.startsWith('https://')) return null
   const documentacion = textoOpcional(fuente, 'documentacion')
   const anioCrudo = textoOpcional(fuente, 'anio')
@@ -62,7 +60,6 @@ function loteDe(cuerpo: unknown): Lote {
   return { total, documentos, omitidos: lista.length - documentos.length }
 }
 
-// «Resolución N° 0242 de 2020», «Circular 14 de 2014»: el número va antes del año.
 const NUMERO_CON_N = /\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i
 const NUMERO_ANTES_DE = /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/
 
@@ -70,8 +67,6 @@ const numeroDe = (documentacion: string): string => {
   const crudo = NUMERO_CON_N.exec(documentacion)?.[1] ?? NUMERO_ANTES_DE.exec(documentacion)?.[1] ?? ''
   return crudo.replace(/[^\d-]/g, '')
 }
-
-// El campo "tema" llega con entidades HTML (`&nbsp;`), no con etiquetas.
 
 function anioDe(opts: OpcionesSectorial): number | undefined {
   const anio = exigirAnio(opts.anio)

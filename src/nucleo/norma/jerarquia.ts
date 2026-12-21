@@ -1,4 +1,3 @@
-/** Nivel en la pirámide derivado solo del tipo del título; un tipo desconocido no se hace pasar por resolución. */
 const NIVELES = ['constitucion', 'ley', 'decreto', 'resolucion', 'concepto', 'jurisprudencia'] as const
 
 type Nivel = (typeof NIVELES)[number]
@@ -34,7 +33,6 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
   ley: 'ley',
   'acto legislativo': 'ley',
   decreto: 'decreto',
-  // Medido el 2026-12-15: el Gestor tipa el Estatuto Tributario y el 267 de 2000 como «Decreto Ley»; tienen fuerza de ley.
   'decreto ley': 'ley',
   'decreto legislativo': 'ley',
   'decreto con fuerza de ley': 'ley',
@@ -55,7 +53,6 @@ const TIPO_A_NIVEL: Record<string, Nivel> = {
   auto: 'jurisprudencia',
 }
 
-// El tipo puede llegar con número («Decreto Ley 2106»): manda el prefijo más largo que sea un tipo conocido. O(p).
 function nivelDe(tipo: string): Nivel | undefined {
   const palabras = normalizar(tipo).split(/\s+/)
   for (let k = palabras.length; k > 0; k -= 1) {
@@ -85,7 +82,6 @@ const CARACTER: Record<Nivel, string> = {
 
 const caracterDelNivel = (nivel: Nivel): string => CARACTER[nivel]
 
-/** La línea de la cabecera; sin tipo, o con uno que la tabla no ubica, lo dice en vez de asignar nivel. */
 export function lineaDeNivel(tipo: string | undefined): string {
   if (!tipo) return ''
   const nivel = nivelDe(tipo)
@@ -98,17 +94,14 @@ export function lineaDeNivel(tipo: string | undefined): string {
   return `Nivel: ${ETIQUETA[nivel]}. ${caracterDelNivel(nivel)}`
 }
 
-// «(Inciso ADICIONADO por el Art. 1 del Decreto 027 de 2023)»: la acción y la norma que la causa, en la nota del portal.
 const NOTA_DE_REFORMA =
   /\([^()]*?\b(?:modificad|adicionad|sustituid|derogad|subrogad)[oa]s?\b[^()]*?\bpor\b[^()]*?\b(decreto(?:\s+(?:ley|legislativo))?|resoluci[oó]n|circular|acuerdo|ley|acto\s+legislativo)\s+(\d[\d.-]*)\s+de\s+(\d{4})/gi
 
-/** Un «Decreto» a secas puede ser decreto ley (el 2106/2019 reforma el E.T., medido el 2026-12-15): rango de ley para no acusar en falso. */
 function alcanceDeReforma(tipo: string, nivel: Nivel): Nivel {
   if (/acto\s+legislativo/i.test(tipo)) return 'constitucion'
   return nivel === 'decreto' ? 'ley' : nivel
 }
 
-/** «OJO» si la nota atribuye la reforma a una norma inferior (Decreto 027/2023 a la C.P., medido el 2026-12-15); no decide cuál rige. O(n). */
 export function avisosDeJerarquia(tipo: string | undefined, texto: string): string[] {
   const propio = tipo ? nivelDe(tipo) : undefined
   if (!propio) return []

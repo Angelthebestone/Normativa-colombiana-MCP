@@ -1,4 +1,3 @@
-/** Adaptador de la Relatoría de ANCP - Colombia Compra Eficiente (normativa y conceptos de contratación estatal). */
 import { sinTildes, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { identidadDeTitulo, presentarTipo } from '../../../nucleo/norma/identidad.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'

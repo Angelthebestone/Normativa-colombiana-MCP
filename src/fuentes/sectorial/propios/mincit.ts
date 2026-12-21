@@ -19,7 +19,6 @@ type Indice = { readonly seccion: Seccion; readonly slugs: ReadonlyArray<string>
 
 type Rango = { readonly desde: number; readonly hasta: number }
 
-
 type Pagina = { readonly seccion: Seccion; readonly slug: string; readonly url: string }
 
 type Eleccion = {
@@ -28,7 +27,6 @@ type Eleccion = {
   readonly conjuntas: boolean
   readonly disponibles: ReadonlyArray<string>
 }
-
 
 function rangoDeSlug(slug: string): Rango | undefined {
   const m = SLUG.exec(slug)
@@ -115,7 +113,6 @@ function notasDeSeleccion(anio: string, elecciones: ReadonlyArray<Eleccion>): st
   ].filter(Boolean)
 }
 
-// El portal escribe 0732 y el número se guarda normalizado: la búsqueda numérica se normaliza igual.
 function agujaDe(texto: string | undefined): string | undefined {
   const t = texto?.trim() ?? ''
   if (!t) return undefined
@@ -146,7 +143,6 @@ async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const omitidas = leidas.reduce((n, l) => n + l.omitidas, 0)
   const vacias = leidas.filter((l) => l.vacia).map((l) => `${l.p.seccion}/${l.p.slug}`)
 
-  // Sin número la clave de fusionar sería solo tipo y año: dos circulares conjuntas de fechas distintas se tomarían por una (medido el 2026-12-06).
   const { items: numerados, fusionadas } = fusionar(items.filter((a) => a.numero))
   const unicos = [...numerados, ...items.filter((a) => !a.numero)]
   const xs = filtrarPorTipo(porAnio(porTexto(unicos, agujaDe(opts.texto), todosLosCampos), anio), opts.tipo)

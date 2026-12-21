@@ -33,7 +33,6 @@ export const minagricultura = deListado({
   paginas: () => RUTAS_AGRO.map((c) => ({ url: `${AGRO}${c.ruta}`, tipo: c.tipo })),
   leer: (p) => {
     const arts = p.$('article.item_norm')
-    // El buscador sigue ahí sin filas: si desaparece, la plantilla cambió.
     if (!arts.length && !p.cuerpo.includes('cnt_form_search_norm')) {
       throw new CanarioError(`la página ${new URL(p.url).pathname} de MinAgricultura ya no trae su listado de normas`)
     }
@@ -69,7 +68,6 @@ export const minagricultura = deListado({
   },
 })
 
-
 const ICA = 'https://www.ica.gov.co'
 const RUTA_ICA = '/normatividad/normas-ica/resoluciones-oficinas-nacionales'
 
@@ -84,7 +82,6 @@ function filasIca(p: Pagina): ActoSectorial[] {
     const m = titulo.match(/(\d[\d.]*)\s+de\s+(\d{4})/i)
     const guion = titulo.indexOf(' - ')
     const epigrafe = (guion >= 0 ? titulo.slice(guion + 3) : titulo).replace(/^["“]+|["”]+$/g, '').trim()
-    // Cortar por «|» no basta: sin separador, «Expedición» se comía la nota de vigencia.
     const fecha =
       colapsarEspacios($row.text()).match(
         /Expedici[óo]n:\s*(\d{1,2}\s+de\s+\w+\s+de\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})/i,
@@ -149,7 +146,6 @@ export const ica = deListado({
         '("pagina" no tiene efecto aquí). Sirve para localizar un acto puntual, no para agotar un tema.'
       )
     }
-    // Fuera de rango devuelve página 1 en silencio: manda el marcador activo.
     const activa = colapsarEspacios(paginas[0]?.$('.page-item.active a').first().text() ?? '')
     const { pagina } = recorteDe(o)
     return [

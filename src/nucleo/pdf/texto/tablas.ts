@@ -1,5 +1,3 @@
-
-
 const WIN_ANSI_ALTO: Record<number, string> = {
   0x80: '€', 0x82: '‚', 0x83: 'ƒ', 0x84: '„', 0x85: '…', 0x86: '†', 0x87: '‡', 0x88: 'ˆ',
   0x89: '‰', 0x8a: 'Š', 0x8b: '‹', 0x8c: 'Œ', 0x8e: 'Ž', 0x91: '‘', 0x92: '’', 0x93: '“',
@@ -12,10 +10,8 @@ function winAnsi(): Map<number, string> {
   for (let c = 0x20; c <= 0x7e; c++) t.set(c, String.fromCharCode(c))
   for (const [c, s] of Object.entries(WIN_ANSI_ALTO)) t.set(Number(c), s)
   for (let c = 0xa0; c <= 0xff; c++) t.set(c, String.fromCharCode(c))
-  // Los huecos de CP1252 no tienen glifo; el espacio duro es el 0xA0.
   return t
 }
-
 
 const MAC_ALTO = [
   'ÄÅÇÉÑÖÜá', 'àâäãåçéè', 'êëíìîïñó', 'òôöõúùûü',
@@ -30,7 +26,6 @@ function macRoman(): Map<number, string> {
   for (let i = 0; i < 128; i++) t.set(0x80 + i, MAC_ALTO[i] ?? '')
   return t
 }
-
 
 const STANDARD_ALTO: Record<number, string> = {
   0xa1: '¡', 0xa2: '¢', 0xa3: '£', 0xa4: '⁄', 0xa5: '¥', 0xa6: 'ƒ', 0xa7: '§', 0xa8: '¤',
@@ -53,7 +48,6 @@ function standard(): Map<number, string> {
 
 const TABLAS = new Map<string, Map<number, string>>()
 
-/** Las tres de base de PDF. Se construyen una vez: hay páginas con 80 fuentes. */
 export function tablaDeCodificacion(nombre: string): Map<number, string> {
   const guardada = TABLAS.get(nombre)
   if (guardada) return guardada
@@ -61,7 +55,6 @@ export function tablaDeCodificacion(nombre: string): Map<number, string> {
   TABLAS.set(nombre, tabla)
   return tabla
 }
-
 
 const ACENTOS: Record<string, string> = {
   acute: '\u0301', grave: '\u0300', circumflex: '\u0302', tilde: '\u0303', dieresis: '\u0308',
@@ -115,7 +108,6 @@ for (const [base = '', letra = ''] of [
 export function unicodeDeGlifo(nombre: string): string | undefined {
   const directo = GLIFOS.get(nombre)
   if (directo !== undefined) return directo
-  // «uni00E1», «u1F600»: convención de la AGL para lo que no tiene nombre.
   const uni = /^uni([0-9A-Fa-f]{4})$/.exec(nombre)
   if (uni) return String.fromCharCode(Number.parseInt(uni[1]!, 16))
   const u = /^u([0-9A-Fa-f]{4,6})$/.exec(nombre)
@@ -127,7 +119,6 @@ export function esBlanco(unicode: string): boolean {
   return unicode === ' ' || unicode === '\u00a0' || unicode === '\t' || unicode === '\n' || unicode === '\r'
 }
 
-// Como pdf.js: `\s` es espacio, `\p{Cf}` se descarta y `\p{Mn}` no abre ni cierra línea (medido el 2026-12-04).
 type CategoriaChar = {
   readonly espacio: boolean
   readonly marcaInvisible: boolean

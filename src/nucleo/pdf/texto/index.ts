@@ -1,4 +1,3 @@
-/** La unión imita extractText(mergePages) de unpdf para no cambiar la salida. */
 import { DocumentoPdf } from '../documento.ts'
 import { textoDePagina } from './extraer.ts'
 

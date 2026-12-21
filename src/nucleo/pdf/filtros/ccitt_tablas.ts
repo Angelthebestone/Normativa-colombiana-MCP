@@ -1,5 +1,3 @@
-/** Tablas de carrera UIT-T T.4 (1D) y T.6 (2D), en binario para poder revisarlas a ojo. */
-
 export type CodigoCarrera = { readonly longitud: number; readonly codigo: number; readonly carrera: number }
 
 const c = (bits: string, carrera: number): CodigoCarrera => ({
@@ -8,7 +6,6 @@ const c = (bits: string, carrera: number): CodigoCarrera => ({
   carrera,
 })
 
-/** Carreras blancas de terminación (0–63). */
 export const BLANCAS_TERMINACION: ReadonlyArray<CodigoCarrera> = [
   c('00110101', 0), c('000111', 1), c('0111', 2), c('1000', 3),
   c('1011', 4), c('1100', 5), c('1110', 6), c('1111', 7),
@@ -28,7 +25,6 @@ export const BLANCAS_TERMINACION: ReadonlyArray<CodigoCarrera> = [
   c('01001011', 60), c('00110010', 61), c('00110011', 62), c('00110100', 63),
 ]
 
-/** Carreras blancas de relleno (64–1728). */
 export const BLANCAS_RELLENO: ReadonlyArray<CodigoCarrera> = [
   c('11011', 64), c('10010', 128), c('010111', 192), c('0110111', 256),
   c('00110110', 320), c('00110111', 384), c('01100100', 448), c('01100101', 512),
@@ -39,7 +35,6 @@ export const BLANCAS_RELLENO: ReadonlyArray<CodigoCarrera> = [
   c('010011010', 1600), c('011000', 1664), c('010011011', 1728),
 ]
 
-/** Carreras negras de terminación (0–63). */
 export const NEGRAS_TERMINACION: ReadonlyArray<CodigoCarrera> = [
   c('0000110111', 0), c('010', 1), c('11', 2), c('10', 3),
   c('011', 4), c('0011', 5), c('0010', 6), c('00011', 7),
@@ -59,7 +54,6 @@ export const NEGRAS_TERMINACION: ReadonlyArray<CodigoCarrera> = [
   c('000000101100', 60), c('000001011010', 61), c('000001100110', 62), c('000001100111', 63),
 ]
 
-/** Carreras negras de relleno (64–1728). */
 export const NEGRAS_RELLENO: ReadonlyArray<CodigoCarrera> = [
   c('0000001111', 64), c('000011001000', 128), c('000011001001', 192), c('000001011011', 256),
   c('000000110011', 320), c('000000110100', 384), c('000000110101', 448), c('0000001101100', 512),
@@ -70,7 +64,6 @@ export const NEGRAS_RELLENO: ReadonlyArray<CodigoCarrera> = [
   c('0000001011011', 1600), c('0000001100100', 1664), c('0000001100101', 1728),
 ]
 
-/** Rellenos extendidos, comunes a blanco y negro (1792–2560). */
 export const EXTENDIDAS: ReadonlyArray<CodigoCarrera> = [
   c('00000001000', 1792), c('00000001100', 1856), c('00000001101', 1920), c('000000010010', 1984),
   c('000000010011', 2048), c('000000010100', 2112), c('000000010101', 2176), c('000000010110', 2240),

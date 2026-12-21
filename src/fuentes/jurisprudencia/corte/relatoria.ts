@@ -4,7 +4,6 @@ import type { Providencia } from './providencia.ts'
 export const BASE = 'https://www.corteconstitucional.gov.co/relatoria'
 export const BUSCADOR = `${BASE}/buscador_new/`
 
-
 export async function pedir(url: string, plazo = 60_000): Promise<string> {
   let res: Awaited<ReturnType<typeof http>>
   try {
@@ -12,7 +11,6 @@ export async function pedir(url: string, plazo = 60_000): Promise<string> {
   } catch (e) {
     throw new Error(`No se pudo contactar la relatoría de la Corte Constitucional (${(e as Error).message}).`)
   }
-  // El sitio redirige a minúsculas; seguimos una sola vez.
   if (res.status >= 300 && res.status < 400) throw new Error(`La relatoría redirigió (${res.status}) para ${url}.`)
   if (res.status !== 200) throw new Error(`La relatoría de la Corte respondió ${res.status}.`)
   return res.cuerpo
@@ -32,10 +30,8 @@ type FuenteES = {
 }
 type HitES = { _id?: string; _source?: FuenteES }
 type BloqueHits = { total?: { value?: number }; hits?: HitES[] }
-// `parametros.rangomin` es el eco de la página pedida; con pagina=2 vale 101 (medido el 2026-12-04).
 type RespuestaES = { data?: { hits?: BloqueHits }; hits?: BloqueHits; parametros?: { rangomin?: number } }
 
-// Se compara sin tildes porque esbuild escapa la «ú» en el bundle y el servidor la trae literal.
 function extraerJson(bruto: string): { json: unknown; avisoFlexible: boolean } {
   const avisoFlexible = /no fue posible ejecutar b[úu]squedas flexibles/i.test(bruto)
   const inicio = bruto.search(/[{[]/)
@@ -58,7 +54,6 @@ export type Citacion = { sentencia: string; tipo: string; fecha: string; tema: s
 
 type RespuestaCitaciones = { citaciones?: { hits?: { total?: { value?: number }; hits?: HitES[] } } }
 
-// El buscador completo falla para citas; la ficha responde con el bloque de citaciones (medido 2026-09-28).
 export async function citantes(provId: string): Promise<{ total: number; items: Citacion[] }> {
   const url =
     `${BUSCADOR}?&prov_id=${encodeURIComponent(provId)}&buscar_por=&searchOption=&` +

@@ -1,4 +1,3 @@
-/** Adaptador de normatividad penitenciaria del INPEC (Liferay Document Library). */
 import { primerAnio } from '../../../nucleo/fecha.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

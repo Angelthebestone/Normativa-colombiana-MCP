@@ -1,4 +1,3 @@
-/** Una herramienta se registra solo con su dominio y alguna fuente activos en `FUENTES`: apagada, el cliente no carga su esquema. */
 import { activa } from '../respuesta/alcance.ts'
 import { leerLista, type DefinicionLista } from './lista.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type Dominio } from './tipos.ts'
@@ -27,10 +26,8 @@ export function leerDominios(valor = process.env['DOMINIOS'] ?? ''): ReadonlySet
   return resultado
 }
 
-/** Por qué una herramienta no está: el operador apagó el dominio o apagó todas sus fuentes. */
 export type Omision = { readonly herramienta: string; readonly dominio: Dominio; readonly motivo: 'DOMINIOS' | 'FUENTES' }
 
-/** `fuentes` son las claves del catálogo del dominio; `norma` nunca se omite porque el Gestor es fijo. */
 export function omisionDe(dominio: Dominio, fuentes: ReadonlyArray<string>): Omision | undefined {
   const herramienta = HERRAMIENTA_DE_DOMINIO[dominio]
   if (dominio === DOMINIO_FIJO) return undefined

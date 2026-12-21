@@ -1,15 +1,12 @@
-/** Lectura de un PDF escaneado: las páginas van como imágenes MCP; sin OCR ni transcripción. */
 import { pedirBytes } from '../../nucleo/http/index.ts'
 import { escaneoDe, type EscaneoPdf, type PaginaEscaneada } from '../../nucleo/pdf/escaneo.ts'
 import { PdfIlegibleError, PdfProtegidoError } from '../../nucleo/pdf/errores.ts'
 import type { BloqueImagen, Contenido } from '../../nucleo/respuesta/contenido.ts'
 
-/** Medido el 2026-12-04: 5 páginas son 153 KB y ~7.800 tokens; nunca se mandan más de las que caben en una respuesta. */
 const PAGINAS_POR_LLAMADA = 5
 
 type ResultadoEscaneo =
   | { readonly clase: 'paginas'; readonly contenido: Contenido }
-  /** El PDF no trae ni texto ni imagen que cubra la página: vale el aviso de siempre. */
   | { readonly clase: 'sin_texto' }
   | { readonly clase: 'fallo'; readonly motivo: string }
 
@@ -33,7 +30,6 @@ const rango = (paginas: ReadonlyArray<PaginaEscaneada>): string => {
   return primera === ultima ? `la página ${primera}` : `las páginas ${primera}–${ultima}`
 }
 
-/** Cabecera de la respuesta: páginas, enlace, llamada siguiente y que `desde` aquí es una página. */
 function cabecera(escaneo: EscaneoPdf, desde: number, url: string, ref: string): string {
   const total = escaneo.totalPaginas
   if (escaneo.fueraDeRango) {
@@ -48,7 +44,6 @@ function cabecera(escaneo: EscaneoPdf, desde: number, url: string, ref: string):
     `Documento escaneado: ${total} página(s). Se envían ${rango(escaneo.paginas)} de ${total}` +
       `${enviadas ? ` como ${enviadas === 1 ? 'una imagen' : `${enviadas} imágenes`}` : ''}; la imagen la lee el modelo, este servidor no hace OCR.`,
     primera === 1 ? `URL: ${url}` : `URL de la página ${primera}: ${url}#page=${primera}`,
-    // El `desde` de `norma` avanza bloques de texto; en un escaneo no hay bloques.
     'En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.',
     ...(siguen ? [`Para las siguientes: ${llamada}`] : ['No quedan páginas por enviar.']),
   ].join('\n')
@@ -68,7 +63,6 @@ export async function leerEscaneo(url: string, desde: number, ref: string): Prom
   const textos = escaneo.paginas.filter((p) => p.texto).map((p) => p.texto)
   const avisos = escaneo.paginas.filter((p) => !p.imagenes.length && !p.texto).map((p) => avisoPagina(url, p))
   const cuerpo = [...textos, ...avisos].join('\n\n')
-  // Sin páginas por leer no hay aviso que valga: si el desde se pasó del final, eso es lo que hay que decir.
   if (!imagenes.length && !cuerpo && !escaneo.fueraDeRango) return { clase: 'sin_texto' }
   return {
     clase: 'paginas',

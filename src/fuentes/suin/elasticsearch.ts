@@ -30,7 +30,6 @@ type DocIndice = {
   magistradosuprema?: string | null
 }
 
-
 export type RespuestaFichas = {
   hits?: {
     total?: { value?: number } | number

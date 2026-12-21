@@ -16,7 +16,6 @@ export type { Parametros } from './esquema.ts'
 const FORMA_LECTURA = 'por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"'
 const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución"'
 
-// Los parámetros sueltos no se reparten entre los elementos: o van dentro de cada uno o no van.
 const FUERA_DEL_LOTE = [
   'tipo',
   'numero',
@@ -37,7 +36,6 @@ function consultaDe(r: Resueltos): ConsultaNorma {
   return Object.fromEntries(Object.entries(campos).filter(([, v]) => v !== undefined))
 }
 
-// El nombre manda: «código de comercio» identifica la norma sin número ni año.
 function porNombre(r: Resueltos): Codigo | undefined {
   return r.tipo === undefined ? undefined : codigoPorNombre(r.tipo)
 }
@@ -72,7 +70,6 @@ function errorSinNormaIdentificada(paraLeer: ReadonlyArray<string>): ArgumentoIn
   )
 }
 
-// ANLA clasifica por tema en Eureka: el tema elige su sección y lo que no es sección se busca como palabras.
 function pedidoDeTemaAnla(r: Resueltos, tema: string, clave: SeccionAnla): Pedido {
   const sobra = pedidosDeLectura(r).filter((x) => x !== 'desde')
   if (sobra.length) throw errorSinNormaIdentificada(sobra)
@@ -89,7 +86,6 @@ function avisoSinSeccionAnla(r: Resueltos, tema: string): string {
   )
 }
 
-// tema solo lista; con una institución sectorial se degrada a palabras porque su normograma no tiene esa clasificación.
 function pedidoDeTema(r: Resueltos, tema: string): Pedido {
   if (r.palabras !== undefined) {
     throw new ArgumentoInvalidoError(
@@ -105,7 +101,6 @@ function pedidoDeTema(r: Resueltos, tema: string): Pedido {
         `${FORMA_LECTURA}; para buscar por texto libre dentro de ese tema, palabras="${tema}".`,
     )
   }
-  // ANLA va antes del rechazo de los parámetros de lectura: su `desde` es el salto de página de Eureka.
   if (r.institucion !== undefined && institucionDe(r.institucion)?.id === 'anla') {
     const clave = temaAnlaDe(tema)
     if (clave) return pedidoDeTemaAnla(r, tema, clave)
@@ -134,7 +129,6 @@ function ignoradosConRef(r: Resueltos): ReadonlyArray<string> {
   return sobran.length ? [`Se usó ref y se ignoró ${sobran.join(', ')}.`] : []
 }
 
-// Los parágrafos son de un artículo: sin `articulos` no hay de cuál separarlos.
 function paragrafosDe(r: Resueltos): PedidoParagrafos {
   if (r.paragrafos !== undefined && !r.articulos?.length) {
     throw new ArgumentoInvalidoError('«paragrafos» se usa con «articulos», por ejemplo articulos=["33"] y paragrafos="2".')
@@ -164,7 +158,6 @@ function lectura(r: Resueltos, via: Via): Pedido {
   }
 }
 
-// El esquema publicado es plano porque el SDK no sabe publicar uniones; la combinación se decide aquí, antes de la red.
 function pedidoDe(r: Resueltos): Pedido {
   if (r.historial_desde !== undefined && r.seccion !== 'historial') {
     throw new ArgumentoInvalidoError(
@@ -202,7 +195,6 @@ function pedidoDe(r: Resueltos): Pedido {
   return { clase: 'lista', consulta: consultaDe(r), limite: r.limite, avisos: [] }
 }
 
-// La llamada simple: el elemento llega del esquema publicado sin juzgar y `schema` lo valida aquí.
 function pedidoSimple(p: unknown): Pedido {
   return pedidoDe(schema.parse(p))
 }
@@ -225,7 +217,6 @@ function loteDe(normas: ReadonlyArray<ElementoPublicado>, r: Resueltos): Lote<Pe
 
 const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.filter((k) => p[k] !== undefined)
 
-// «comparar» lee el artículo de dos normas y las confronta: cada lado es una lectura de UN artículo, sin buscar ni sección.
 function ladoComparado(norma: ElementoPublicado, r: Resueltos, cual: 'primera' | 'segunda'): PedidoLectura {
   const pedido = pedidoSimple({ ...norma, limite: r.limite })
   if (pedido.clase !== 'lectura' || pedido.articulos.length !== 1 || pedido.buscar || pedido.seccion) {
@@ -253,12 +244,10 @@ function pedidoDeComparacion(normas: ReadonlyArray<ElementoPublicado> | undefine
   return { a: ladoComparado(primera, r, 'primera'), b: ladoComparado(segunda, r, 'segunda') }
 }
 
-// La comparación quita notas y cabecera y no busca ni pagina: estos parámetros no cambiarían nada.
 const SIN_EFECTO_AL_COMPARAR = ['notas', 'cabecera', 'exacto', 'limite_caracteres', 'paragrafos'] as const
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'normas', elementos: p.normas, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  // Cada elemento tiene su `elementoDe`: uno inválido no puede tumbar a los demás.
   const { normas, ...resto } = p
   const r = schema.parse({ ...resto, normas: undefined })
   if (r.comparar) return { clase: 'comparacion', ...pedidoDeComparacion(normas, r) }

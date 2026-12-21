@@ -6,7 +6,6 @@ import { pedirJson } from '../../nucleo/http/index.ts'
 import { COLECCIONES, INDICE, type RespuestaFichas } from './elasticsearch.ts'
 import { claveSuin, enlaceSuin } from './enlace.ts'
 
-// id es visualizacion (el clásico): el id del índice nuevo difiere en 1 para 619 leyes.
 export type Ficha = {
   id: string
   tipo: string
@@ -41,7 +40,6 @@ export function fichasDe(json: RespuestaFichas | null | undefined): Ficha[] {
     })
 }
 
-// Corte corto: la ficha es complemento y un portal caído tardaba ~21 s por ETIMEDOUT.
 const PLAZO_MS = 8_000
 
 export async function fichasPorNumero(
@@ -80,7 +78,6 @@ const normalizaTipo = (s: string): string => sinTildes(s).toUpperCase().replace(
 
 const sinCeros = (n: string): string => (/^\d+$/.test(n) ? String(Number(n)) : n)
 
-// "Decreto" casa con subtipo DECRETO LEY (comparten numeración anual); "Ley" no.
 export function esLaPedida(f: Ficha, tipo: string, numero: string, anio: string): boolean {
   const pedido = normalizaTipo(tipo)
   const tipoOk = pedido === f.tipo || pedido === normalizaTipo(f.subtipo) || pedido.startsWith(`${f.tipo} `)

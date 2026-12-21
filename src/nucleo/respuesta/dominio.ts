@@ -1,6 +1,3 @@
-/** Formato común de las herramientas de dominio: cada fuente distingue vacío, fallo y desactivación. */
-
-// Decisión de diseño, no medida: lo que un modelo lee de una vez sin perder el hilo.
 const TOPE_DOMINIO = 8_000
 
 export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref: string }
@@ -17,7 +14,6 @@ export type Listado = {
   readonly filtros: string
   readonly fuentes: ReadonlyArray<ResultadoFuente>
   readonly pagina: number
-  /** Qué se infiere de un vacío en este dominio: nunca que el hecho no exista. */
   readonly sobreVacio: string
   readonly advertencia: string
 }
@@ -60,12 +56,10 @@ const avisoDeRecorte = (total: number, quedan: number, pagina: number): string =
   `Recorté ${total - quedan} de ${total} elementos para no pasar de ${TOPE_DOMINIO} caracteres: ` +
   `repite con limite=${Math.max(1, quedan)} y avanza con pagina (ahora ${pagina}).`
 
-/** Quita elementos del final hasta caber en el tope, aviso incluido: nunca se recorta en silencio. */
 function acotar(partes: { cabeza: string; elementos: ReadonlyArray<string>; cola: string }, pagina: number): string {
   const total = partes.elementos.length
   const prefijo = [0]
   for (const e of partes.elementos) prefijo.push((prefijo.at(-1) ?? 0) + e.length)
-  // Longitud exacta del texto con k elementos: prefijo O(1) más el aviso y los separadores.
   const largoDe = (k: number): number => {
     const conAviso = k < total
     const cuantos = 2 + k + (conAviso ? 1 : 0)
@@ -77,7 +71,6 @@ function acotar(partes: { cabeza: string; elementos: ReadonlyArray<string>; cola
   return [partes.cabeza, ...partes.elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), partes.cola].join('\n\n')
 }
 
-/** El listado de una búsqueda de dominio; si fallan todas las fuentes, lo dice en la segunda línea. */
 export function escribirListadoDeDominio(l: Listado): string {
   const consultadas = l.fuentes.filter((f) => f.clase !== 'desactivada')
   const todasFallan = consultadas.length > 0 && consultadas.every((f) => f.clase === 'fallo')
@@ -98,7 +91,6 @@ type Campo = readonly [string, string]
 const recortarA = (valor: string, tope: number): string =>
   valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
 
-/** Tope común que recorta solo los k campos más largos, con el menor k que cabe; el aviso cuenta. O(c log c). Si nada cabe, 0. */
 function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
   const largos = campos.map(([, v]) => v.length).sort((a, b) => b - a)
   const aviso = avisoDeCampo(largos[0] ?? 0).length
@@ -112,7 +104,6 @@ function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
   return 0
 }
 
-/** Si la ficha no cabe, se recortan los campos más largos a un tope común, cada uno con su aviso; el pie no se toca. */
 export function escribirFichaDeDominio(f: Ficha): string {
   const cabeza = [primeraLinea('ficha', [f.fuente]), f.titulo]
   const cola = ['', ...f.pie]

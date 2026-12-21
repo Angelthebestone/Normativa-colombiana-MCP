@@ -1,8 +1,5 @@
-// Medido el 2026-09-24 (12 providencias): encabezados a renglón propio en mayúsculas; la Suprema usa RESUELVE: y ANTECEDENTES RELEVANTES.
 export const SECCIONES = {
-  // El PDF del Consejo (radicado 11001031500020250121501) une título y sección en un renglón (medido el 2026-12-15).
   antecedentes: /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes[ \t]*\.?)(?=\n)/,
-  // La T-719/03 parte «II.» y «Consideraciones…» en dos renglones; la C-337/11 cierra una frase con «consideraciones:» (medido el 2026-12-15).
   consideraciones:
     /\n[ \t]*(?:(?:[IVX]+\.?[ \t]*)?CONSIDERACIONES[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)/,
   decision: /\n[ \t]*(?:[IVX]+\.?[ \t]*)?(?:DECISI[ÓO]N|RESUELVE|FALLA)[ \t]*[.:]?[ \t]*(?=\n)/,
@@ -30,7 +27,6 @@ export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporació
 
 export type Tramo = { clave: ClaveTramo; etiqueta: string; desde: number; hasta: number }
 
-// Una sola clase: el grupo repetido de antes retrocedía exponencialmente («A Y » ×22 tardaba 324 ms, medido el 2026-12-06).
 const NOMBRE_FIRMANTE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*$/
 const FIN_DEL_FIRMANTE = /\bA\s+LA\s+(?:SENTENCIA|PROVIDENCIA|ACLARACI|SALVAMENTO)|\bREFERENCIA\b|\bEXPEDIENTE\b|\bM\.?\s*P\.?\b/i
 
@@ -43,7 +39,6 @@ function firmanteDelVoto(texto: string, desde: number): string {
   if (corte >= 0) resto = resto.slice(0, corte)
   const lineas: string[] = []
   for (const linea of resto.split('\n').map((x) => x.trim())) {
-    // Un voto conjunto separa los nombres con "Y" y un renglón en blanco (SU-020/22).
     if (!linea) {
       if (lineas.length && !/\s(?:Y|E)$/i.test(lineas.at(-1)!)) break
       continue
@@ -85,10 +80,8 @@ export function mapaDeSecciones(texto: string, encabezado: string = ROTULO_SECCI
   const tramos: Tramo[] = []
   for (const marca of marcas) {
     const ultimo = tramos.at(-1)
-    // Tras "III. DECISIÓN" viene "RESUELVE", que la continúa y no es otra sección; los votos sí se repiten.
     const repetible = marca.clave === 'salvamentos' || marca.clave === 'aclaraciones'
     if (ultimo && ultimo.clave === marca.clave && !repetible) continue
-    // Los antecedentes preceden a la motivación: un subtítulo «…Antecedentes» dentro de ella no abre sección (T-394/25).
     if (marca.clave === 'antecedentes' && tramos.some((t) => t.clave !== 'antecedentes')) continue
     const quien = repetible ? firmanteDelVoto(texto, marca.desde) : ''
     tramos.push({

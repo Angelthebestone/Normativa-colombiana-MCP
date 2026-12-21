@@ -56,7 +56,6 @@ function cabeceraCompleta(c: Cargada, d: DestinoRef): string {
     .join('\n')
 }
 
-// El detalle del disyuntor es ruido en la lectura compacta y no se repite si la vigencia ya dice que SUIN no está.
 function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   const fallo = /^No se pudo consultar: ([^(]+?)\s*\(/.exec(aviso)
   if (!fallo) return aviso
@@ -64,7 +63,6 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   return `No se pudo consultar: ${fallo[1]}.`
 }
 
-/** Lo que no puede faltar aunque no se pida la cabecera: vacancia, vigencia publicada, estado y fallos. */
 function avisosCriticos(c: Cargada, d: DestinoRef): string {
   const vigencia = c.vigencia?.compacta
   return [avisoDeVacancia(c), avisoDeFechas(c), c.estado ? `Estado: ${c.estado}` : '', vigencia ?? '', ...d.avisos.map((a) => avisoCompacto(a, vigencia))]
@@ -94,7 +92,6 @@ function ignoradosEnSenado(p: PedidoLectura): string {
   return sobran.length ? `Se ignoró ${sobran.join(', ')}: este código se lee del Senado artículo por artículo, tal como lo publica.\n\n` : ''
 }
 
-/** Solo un PDF puede paginarse; manda `urlPdf`, porque la URL no siempre acaba en «.pdf» (`norma_pdf.php?i=…`). */
 const hayPdfQuePaginar = (c: Cargada): boolean =>
   c.lectura.urlPdf !== undefined || /\.pdf($|[?#])/i.test(c.lectura.url)
 
@@ -126,7 +123,6 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     const providencias = await providenciasSobre(cargada.identidad ?? destino.hallazgo?.identidad)
     return { clase: 'lectura', texto: armar([ignorado, providencias]) }
   }
-  // El texto pudo salir de un PDF distinto de la URL de la lectura (Gestor, Minenergia).
   const urlPdf = cargada.lectura.urlPdf ?? cargada.lectura.url
   const sinTexto = cargada.lectura.sinTexto
   if (sinTexto) {
@@ -138,7 +134,6 @@ export async function escribirLectura(p: PedidoLectura): Promise<Respuesta> {
     const motivo = escaneo.clase === 'fallo' ? `\n(Las páginas no se pudieron entregar como imágenes: ${escaneo.motivo}.)` : ''
     return { clase: 'lectura', texto: armar([ignorado, `${sinTexto}${motivo}`]) }
   }
-  // El PDF pudo leer solo parte de sus páginas: decirlo antes del texto, no después.
   const sinLeer = cargada.lectura.ilegibles
   const aviso = sinLeer ? avisoPaginasSinTexto(sinLeer, (pagina) => `${urlPdf}#page=${pagina}`) : ''
   const completo = p.seccion ? { cargada, nota: '' } : await completarDelSenado(cargada, p.articulos)

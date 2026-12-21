@@ -131,9 +131,7 @@ export const UPME = fuente({
   origenes: ['https://docs.upme.gov.co', 'https://www.upme.gov.co'],
   cobertura: 'La UPME publica circulares y resoluciones como PDF, sin estado de vigencia.',
   async buscar(c, limite) {
-    // El portal no filtra por tipo y pagina: con tipo hay que pedir su tope y recortar aquí.
     const r = await upme.buscar({ texto: c.palabras ?? c.numero, limite: c.tipo ? upme.TOPE : limite })
-    // Nombramientos y encargos van mezclados con la regulación.
     const actos = filtrarPorTipo(
       r.items.filter((d) => !esActoDePersonal(d.epigrafe)),
       c.tipo,
@@ -151,7 +149,6 @@ export const ANH = fuente({
   async buscar(c) {
     const tipo = anh.tipoDe(c.tipo)
     const r = await anh.buscar({ texto: c.palabras, numero: c.numero, ...(tipo ? { tipo } : {}) })
-    // Dos de cada tres filas de la ANH son actos de personal (categoría «Administrativo»).
     const actos = r.items.filter((d) => !anh.ES_ADMINISTRATIVO(d.categoria)).map((d) => ({
       tipo: d.tipo,
       numero: d.numero,
@@ -184,14 +181,12 @@ export const ANLA = fuente({
   cobertura: 'Eureka solo agrupa la normativa de licenciamiento ambiental; se recorre su listado de leyes página a página.',
   async buscar(c, limite) {
     const texto = c.palabras ?? c.numero ?? ''
-    // Tipo y año se filtran mientras se recorre: filtrados después del corte por `limite`, se perdían los de páginas siguientes (Capy, PR #32).
     const acepta = (e: anla.EntradaAnla): boolean => filtrarPorTipo([actoDeEureka(e)], c.tipo).length > 0 && esDelAnio(identidadDeTitulo(e.cita), c)
     const r = texto || c.tipo || c.anio ? await anla.buscarEnLeyes({ texto, limite, acepta }) : { items: (await anla.listar('leyes')).items, leidas: 1, fin: 'limite' as const }
     return { actos: r.items.map(actoDeEureka), nota: NOTA_DEL_RECORRIDO[r.fin](r.leidas) }
   },
 })
 
-// Eureka agrupa la normativa de licenciamiento por tema; `leyes` es su cajón general y la única clasificación temática.
 export type { SeccionAnla }
 
 export const TEMAS_ANLA: ReadonlyArray<SeccionAnla> = Object.keys(anla.SECCIONES) as SeccionAnla[]
@@ -215,7 +210,6 @@ type PaginaEureka = {
   readonly siguiente: number | null
 }
 
-/** Una página de una sección de Eureka. El salto lo da el portal: no se calcula. */
 export async function paginaEureka(clave: SeccionAnla, desde: number): Promise<PaginaEureka> {
   const r = await anla.listar(clave, desde)
   return { entradas: r.items, desde: r.desde, siguiente: r.siguiente }

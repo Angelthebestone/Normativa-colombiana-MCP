@@ -1,9 +1,7 @@
-
 export type Matriz = readonly [number, number, number, number, number, number]
 
 export const IDENTIDAD: Matriz = [1, 0, 0, 1, 0, 0]
 
-/** Compone como `Util.transform` de pdf.js: aplica `m2` y luego `m1`. */
 export function componer(m1: Matriz, m2: Matriz): Matriz {
   return [
     m1[0] * m2[0] + m1[2] * m2[1],

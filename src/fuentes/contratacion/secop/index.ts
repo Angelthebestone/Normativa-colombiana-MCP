@@ -1,4 +1,3 @@
-/** SECOP II en dos capas: datos.gov.co para búsqueda y ficha base; API OCDS y ficha pública para el detalle ampliado. */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { descriptorPublico } from '../../../nucleo/dominios/tipos.ts'
 import type { Contrato, FiltroContratos, PaginaContratos } from '../tipos.ts'
@@ -6,7 +5,6 @@ import { URL_CONJUNTO, urlDeBusqueda, urlDeFicha } from './consulta.ts'
 import { detallar } from './detalle.ts'
 import { contratoDe, filasDe, ID_CONTRATO } from './mapeo.ts'
 
-// Por NIT ordenado por fecha, 5–22 s y una vez más de 30 s (medido el 2026-12-15); ordenar por :id mezcla años y la API v3 exige token.
 const PLAZO_MS = 60_000
 
 async function filas(url: string): Promise<ReadonlyArray<Contrato>> {
@@ -14,7 +12,6 @@ async function filas(url: string): Promise<ReadonlyArray<Contrato>> {
   return filasDe(r.status, r.cuerpo).map(contratoDe)
 }
 
-/** Un identificador repetido no se muestra dos veces ni gasta un puesto del límite. O(n) con un Set. */
 function sinRepetidos(contratos: ReadonlyArray<Contrato>): { unicos: Contrato[]; repetidos: number } {
   const vistos = new Set<string>()
   const unicos = contratos.filter((c) => !vistos.has(c.id) && vistos.add(c.id))
@@ -24,7 +21,6 @@ function sinRepetidos(contratos: ReadonlyArray<Contrato>): { unicos: Contrato[];
 async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
   const crudas = await filas(urlDeBusqueda(filtro))
   const { unicos, repetidos } = sinRepetidos(crudas)
-  // Se pidieron limite + 1 filas: si llegaron todas hay otra página, aunque una repetida deje menos únicas.
   return { contratos: unicos.slice(0, filtro.limite), hayMas: crudas.length > filtro.limite, repetidos }
 }
 

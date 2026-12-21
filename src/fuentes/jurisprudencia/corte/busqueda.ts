@@ -4,10 +4,8 @@ import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { BUSCADOR, aProvidencia, pedirJson } from './relatoria.ts'
 import { prefijo, type Providencia, type TipoProvidencia } from './providencia.ts'
 
-// El backend rompe «flexible» con varias palabras; se reintenta de menor a mayor frecuencia y una palabra desconocida va primero.
 const frecuencia = (palabra: string): number => FRECUENCIA.get(sinTildes(palabra).toLowerCase()) ?? 0
 
-// Heurística sin medir para las palabras fuera de FRECUENCIA: a igual frecuencia, la más larga va primero.
 function nucleosDelTermino(termino: string): string[] {
   const minusculas = termino.split(' ').filter(Boolean).map((p) => p.toLowerCase())
   const candidatas = [...new Set(sinVacias(minusculas))]
@@ -15,10 +13,8 @@ function nucleosDelTermino(termino: string): string[] {
   return candidatas.sort((a, b) => frecuencia(a) - frecuencia(b) || b.length - a.length)
 }
 
-// Cada núcleo es una petición más al ritmo de siempre, alrededor de 1 s.
 const MAXIMO_NUCLEOS = 3
 
-// Medida el 2026-08-06 en la relatoría.
 const FRECUENCIA = new Map<string, number>([
   ['debido', 36954], ['proceso', 47149], ['inspeccion', 6637], ['policia', 7744], ['querella', 987],
   ['amparo', 30025], ['policivo', 1944], ['mora', 6554], ['policiva', 1944], ['plazo', 17553],
@@ -28,10 +24,8 @@ const FRECUENCIA = new Map<string, number>([
   ['cumplimiento', 41045], ['entrega', 10861], ['ficticia', 1395], ['renuencia', 1449],
 ])
 
-// Medido el 2026-12-04: el orden cambia con maxprov, así que una página se pide entera (100) y `limite` solo recorta.
 const BLOQUE = 100
 
-// Con pagina=2 la relatoría echa rangomin:101 y arranca ahí: el documento del índice 100 queda fuera.
 function comprobarPagina(json: { parametros?: { rangomin?: number } } | null, pagina: number): void {
   if (pagina <= 1) return
   const eco = json?.parametros?.rangomin
@@ -61,12 +55,10 @@ async function consultar(
     accion: 'search',
     tipo: 'json',
   })
-  // Pagina 1 es la respuesta de siempre: no se manda el parámetro.
   if (pagina > 1) p.set('pagina', String(pagina))
 
   const { json, avisoFlexible } = await pedirJson(`${BUSCADOR}?${p}`)
   const hits = Array.isArray(json) ? undefined : json?.data?.hits
-  // Sin aviso flexible y sin bloque de resultados el portal cambió: no es un vacío.
   if (!avisoFlexible && !hits) {
     throw new CanarioError(
       json === null
@@ -90,13 +82,10 @@ type Consulta = {
   total: number
   items: Providencia[]
   avisoFlexible: boolean
-  /** Términos consultados cuando la frase no se indexa, del más raro al más común. */
   nucleos?: string[]
-  /** Cuántas de las providencias traídas aparecen en todas las consultas de núcleos. */
   enTodos?: number
 }
 
-/** Una consulta larga se reducía a «esquema» y daba 1229 providencias (medido el 2026-12-15): se cruzan núcleos de bloque entero. O(k·n). */
 async function combinarNucleos(
   candidatos: ReadonlyArray<string>,
   o: { desde: string | undefined; hasta: string | undefined; pagina: number; avisoFlexible: boolean },
@@ -117,7 +106,6 @@ async function combinarNucleos(
   if (!usados.length) return { total: 0, items: [], avisoFlexible: o.avisoFlexible }
   const ordenadas = [...cuentas.values()].sort((a, b) => b.n - a.n || a.orden - b.orden)
   const enTodos = ordenadas.filter((c) => c.n === usados.length).length
-  // La unión de los núcleos puede pasar la cuenta de cualquiera de ellos: «9 coinciden» con 10 mostradas (tesoro quimbaya, 2026-12-16).
   return { total: Math.max(total, cuentas.size), items: ordenadas.map((c) => c.p), avisoFlexible: o.avisoFlexible, nucleos: usados, enTodos }
 }
 
@@ -135,7 +123,6 @@ export async function buscar(opts: {
   const limite = Math.min(Math.max(opts.limite ?? 10, 1), 100)
   const pagina = Math.max(Math.trunc(opts.pagina ?? 1), 1)
   const quiere = opts.tipos?.length ? new Set(opts.tipos.map((t) => t.toUpperCase())) : null
-  // La API no filtra por tipo: se pide el bloque entero y se recorta local; `delTipo` dice sobre cuántas se filtró.
   const maxprov = pagina > 1 || quiere ? BLOQUE : limite
 
   const r = await consultar(termino, opts.desde, opts.hasta, maxprov, pagina)

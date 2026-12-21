@@ -1,4 +1,3 @@
-/** Lector de fichas del Normograma ICBF: sigue el enlace al archivo Word/PDF y traslada el texto. */
 import { pedir } from '../../nucleo/http/index.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'

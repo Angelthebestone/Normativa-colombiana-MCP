@@ -21,12 +21,10 @@ export async function buscar(
 }> {
   const q = limpiarTermino(texto)
   if (!q) throw new Error('Indica un término para buscar en el Consejo de Estado.')
-  // El enlace cuenta las páginas desde cero; hacia fuera se numeran desde uno, como las rotula la página.
   const n = Math.max(1, Math.trunc(pagina))
   const url = enlaceBusqueda(q, n - 1, exacto)
   const r = await pedir(url, 120_000)
 
-  // SAMAI da 500 al agotar timeout, no por cambio de marcado.
   if (r.status >= 500) {
     throw new Error(
       `SAMAI no respondió a tiempo (error ${r.status}): su buscador agota el tiempo con consultas amplias. ` +
@@ -37,7 +35,6 @@ export async function buscar(
 
   const res = parsear(r.cuerpo, Math.min(Math.max(limite, 1), 10), url)
 
-  // Medido («qwertyzzz»): 200 con ResultadoBusqueda1 y sin rótulo es 0 resultados; sin armazón es fallo.
   if (res.paginas < 0) {
     if (/ResultadoBusqueda1/.test(r.cuerpo) && !new RegExp(`${RAIZ}HypRadicado_\\d+"`).test(r.cuerpo)) res.paginas = 0
     else {
@@ -46,7 +43,6 @@ export async function buscar(
       )
     }
   }
-  // Con paginación y sin ninguna fila legible el fallo es del parseo: parece "no hay providencias".
   if (!res.items.length && res.paginas > 0 && n <= res.paginas) {
     throw new CanarioError(
       `SAMAI dice tener ${res.paginas} página(s) de resultados pero no se pudo leer ninguna providencia ` +
@@ -54,7 +50,6 @@ export async function buscar(
     )
   }
 
-  // Frase exacta primero y OR si no devuelve nada.
   if (!res.items.length && exacto && q.trim().split(/\s+/).length > 1) {
     const urlOr = enlaceBusqueda(q, n - 1, false)
     const r2 = await pedir(urlOr, 120_000)
@@ -82,7 +77,6 @@ export async function buscar(
     }
   }
 
-  // SAMAI une con OR; en modo exacto se exige todo localmente.
   const { items, exigidos, omitidos } = exacto
     ? contienenTodas(res.items, q)
     : { items: res.items, exigidos: [] as string[], omitidos: 0 }
@@ -98,13 +92,10 @@ export async function buscar(
   return { ...res, items, pagina: n, url, ...(nota ? { nota } : {}), omitidos }
 }
 
-// Medido el 2026-09-28: por radicado no aparece PaginaActualLabel; se valida armazón y filas.
 export async function porRadicado(formateado: string): Promise<{ items: Providencia[]; url: string }> {
-  // Una sola página y CON guiones, que es como SAMAI lo indexa: el radicado es una frase, no una consulta.
   const url = enlaceBusqueda(formateado, 0, true)
   const r = await pedir(url, 120_000)
 
-  // Un 500 es su consulta agotando el tiempo, no un cambio de marcado.
   if (r.status >= 500) {
     throw new Error(
       `SAMAI no respondió a tiempo (error ${r.status}): su buscador agota el tiempo con consultas amplias. ` +
@@ -114,17 +105,14 @@ export async function porRadicado(formateado: string): Promise<{ items: Providen
   if (r.status !== 200) throw new Error(`SAMAI respondió ${r.status}.`)
 
   const res = parsear(r.cuerpo, 10, url)
-  // Las filas se cuentan del HTML crudo, no de `items`: si están pero no se leen, `items` viene vacío.
   const hayFilas = new RegExp(`${RAIZ}HypRadicado_\\d+"`).test(r.cuerpo)
   const hayArmazon = /ResultadoBusqueda1/.test(r.cuerpo)
 
-  // Sin el armazón la respuesta ni siquiera es la página de resultados: es un cambio de marcado.
   if (!res.items.length && !hayArmazon) {
     throw new CanarioError(
       'SAMAI respondió sin el armazón de resultados: el enlace permanente de búsqueda dejó de devolver resultados',
     )
   }
-  // Con armazón y filas, pero ninguna legible: el fallo es del parseo y parece "no hay providencias".
   if (!res.items.length && hayFilas) {
     throw new CanarioError(
       `SAMAI devolvió filas de resultados pero no se pudo leer ninguna providencia ` +

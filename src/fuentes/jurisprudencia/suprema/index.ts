@@ -1,4 +1,3 @@
-// Dos trampas medidas: ruta inventada da 200 con mantenimiento, y sin typeOfQuery devuelve null.
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
@@ -69,7 +68,6 @@ export async function buscar(opts: {
   distintas: number
   descartadas?: string[]
 }> {
-  // Sin quitar stopwords, "de" sola devuelve 69.454 providencias.
   const { usadas, descartadas } = quitarStopwords(opts.texto)
   if (!usadas) throw new Error('El término solo contiene palabras vacías; indica una palabra distintiva.')
   const texto = usadas.trim()
@@ -83,7 +81,6 @@ export async function buscar(opts: {
     variables: {
       q: {
         query: texto,
-        // La sala viaja en los dos campos: así la pide su propio front.
         typeOfQuery: sala,
         roomTutelas: sala,
         start: Math.max(0, opts.desde ?? 0),
@@ -99,7 +96,6 @@ export async function buscar(opts: {
 
   if (j.errors?.length) throw new CanarioError(`el buscador de la Corte Suprema rechazó la consulta: ${j.errors[0]?.message}`)
   const r = j.data?.getSearchResult
-  // `null` sin error es su forma de decir "faltan filtros"; no es "sin resultados".
   if (r === null || r === undefined) {
     throw new CanarioError('la Corte Suprema devolvió una respuesta vacía (suele faltar la sala)')
   }
@@ -132,7 +128,6 @@ export async function buscar(opts: {
 const CONTENIDO =
   'query($p:SearchPreviewDocument!){getContentSearch(previewDocument:$p){title id contentText}}'
 
-// Medido: con `.` getContentSearch devuelve todos los pasajes (659.513 chars HTML).
 const TODO = '.'
 
 export type TextoProvidencia = { texto: string; ruta: string }
@@ -146,13 +141,10 @@ export async function obtenerTexto(ruta: string, sala: Sala): Promise<TextoProvi
   if (j.errors?.length) throw new CanarioError(`la Corte Suprema rechazó la petición de texto: ${j.errors[0]?.message}`)
   const d = j.data?.getContentSearch
   if (!d) throw new CanarioError('la respuesta de texto de la Corte Suprema no trae el documento')
-  // Su "no existe" es 200 con id "-1".
   if (!d.id || d.id === '-1' || d.contentText === 'No se encontraron resultados') return null
 
-  // Quita <mark> de `text: "."` porque parte números ("46498") en varios tags.
   const html = (d.contentText ?? '').replace(/<\/?mark\b[^>]*>/gi, '')
   const texto = textoDe(cargar(`<body>${html}</body>`), 'body')
   if (!texto) return null
-  // `title` no se devuelve: su backend guarda ahí basura ("sdñlfmñksdaf" en la SL3772-2018).
   return { texto, ruta }
 }

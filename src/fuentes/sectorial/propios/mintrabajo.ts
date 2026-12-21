@@ -13,7 +13,6 @@ import { enPaginaServida, fusionar, porAnio, porAnioDesc, porTexto, recorteDe, t
 const BASE = 'https://www.mintrabajo.gov.co'
 const RUTA = '/web/guest/marco-legal'
 
-// Primer grupo de cifras que no sea el año tras «de»: cubre «Ley 9 de 1979» y «Decreto Único 1072 de 2015».
 const NUMERO = /(?<!\bde\s)\b(\d{1,6})\b/i
 const ANIO = /\b((?:19|20)\d{2})\b/
 const ANIO_TRAS_DE = /\bde\s+((?:19|20)\d{2})\b/i
@@ -31,7 +30,6 @@ function leerFilas($: cheerio.CheerioAPI, filas: cheerio.Cheerio<AnyNode>): { it
     const norma = celda($tr, 1)
     const epigrafe = celda($tr, 2)
     const fecha = celda($tr, 3)
-    // Filas viejas traen «Descargar» sin href: el acto sin enlace se descarta.
     const href = $tr.find('a[href]').attr('href') ?? ''
     if (!tipo || !norma || !href) return
     const numero = norma.match(NUMERO)?.[1] ?? ''
@@ -40,7 +38,6 @@ function leerFilas($: cheerio.CheerioAPI, filas: cheerio.Cheerio<AnyNode>): { it
       norma.match(ANIO_TRAS_DE)?.[1] ??
       (suelto && suelto !== numero ? suelto : (fecha.match(ANIO)?.[0] ?? ''))
     const hrefAbsoluto = href.startsWith('http') ? href : new URL(href, BASE).toString()
-    // Se compara con la celda «Norma»: el modificatorio cita al modificado y no es discordancia.
     const aviso = advertenciaPortalRoto(`${tipo} ${norma}`, hrefAbsoluto)
     items.push({
       tipo,
@@ -57,7 +54,6 @@ function leerFilas($: cheerio.CheerioAPI, filas: cheerio.Cheerio<AnyNode>): { it
 async function buscar(opts: OpcionesSectorial): Promise<ResultadoSectorial> {
   const url = `${BASE}${RUTA}`
   const r = await pedir(url, 90_000)
-  // Si llega aquí, la página cambió: un vacío se leería como «no hay normativa».
   if (r.status === 302) throw new CanarioError('la página de normatividad del Mintrabajo redirige (302) a otra ruta')
   if (r.status !== 200) throw new Error(`El portal del Mintrabajo respondió ${r.status}.`)
 

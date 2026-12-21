@@ -9,7 +9,6 @@ export const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as 
 
 export type Corte = (typeof CORTES)[number]
 
-// Las claves de FUENTES que hay detrás de cada corte; el Gestor no interviene en esta herramienta.
 export const FUENTE = {
   constitucional: 'corte',
   suprema: 'suprema',
@@ -25,7 +24,6 @@ type IdentidadConstitucional = {
   readonly anio: string
 }
 
-// La identidad de la Constitucional se guarda para reanudar la lectura con los mismos tres campos; con ruta, con la ruta.
 export type ViaLectura =
   | {
       readonly corte: 'constitucional'
@@ -43,7 +41,6 @@ export type ParamsLectura = {
   readonly desde: number
   readonly limiteCaracteres: number
   readonly notas: Notas
-  /** Con `false` (defecto) el texto va primero y la procedencia en una línea final. */
   readonly cabecera: boolean
   readonly exacto: boolean
   readonly avisos: ReadonlyArray<string>
@@ -99,7 +96,6 @@ export type Pedido =
   | { readonly clase: 'lectura'; readonly via: ViaLectura; readonly params: ParamsLectura }
   | { readonly clase: 'citada_por'; readonly sentencia: string; readonly limite: number }
 
-// Lo que pide la llamada: una providencia, una lista o el lote que las pide todas de una vez.
 export type Consulta = Pedido | Lote<Pedido>
 
 export type Respuesta = { readonly clase: 'lista' | 'lectura' | 'citada_por'; readonly texto: string }

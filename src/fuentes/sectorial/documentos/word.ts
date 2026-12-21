@@ -13,14 +13,12 @@ async function documentoXml(bytes: Uint8Array): Promise<Uint8Array | null> {
     const entrada = entradasZip(bytes).get('word/document.xml')
     return entrada ? await leerEntradaZip(bytes, entrada) : null
   } catch {
-    return null // ZIP roto o sin word/document.xml: no hay texto que extraer
+    return null
   }
 }
 
-
 function xmlATexto(xml: string): string {
   const conSaltos = xml
-    // Los códigos de campo (TOC, HYPERLINK…) duplican el resultado visible.
     .replace(/<w:instrText\b[\s\S]*?<\/w:instrText>/gi, ' ')
     .replace(/<w:br\b[^>]*\/>/gi, '\n')
     .replace(/<w:tab\b[^>]*\/>/gi, ' ')

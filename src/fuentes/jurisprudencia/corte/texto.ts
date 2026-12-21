@@ -11,7 +11,6 @@ export async function obtenerTexto(ruta: string): Promise<{ url: string; texto: 
   }
   const url = `${BASE}/${limpia}`
   const html = await pedir(url)
-  // Ruta inexistente devuelve el armazón de la SPA Angular (no 404).
   if (html.includes('data-beasties-container') || /<title>\s*CORTE CONSTITUCIONAL DE COLOMBIA/i.test(html)) {
     throw new NoExisteProvidencia(limpia)
   }

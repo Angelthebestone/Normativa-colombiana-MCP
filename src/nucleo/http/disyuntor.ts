@@ -1,4 +1,3 @@
-// Fallo de conexión abre tras el único reintento (reintento.ts); 5xx abre tras 3 fallos seguidos (60 s).
 const DEGRADADO_MS = 60_000
 const UMBRAL_FALLOS = 3
 const SIN_CONEXION_MS = 5 * 60_000
@@ -26,7 +25,6 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
   function persistir(): void {
     const vigentes = new Map<string, { hasta: number; causa: string }>()
     for (const [host, b] of breakers) {
-      // El fichero es el de fallos de conexión: una pausa de 60 s por 5xx no debe revivir como 300 s.
       if (b.pausaMs !== SIN_CONEXION_MS) continue
       if (b.hasta !== null && b.hasta > Date.now()) vigentes.set(host, { hasta: b.hasta, causa: b.ultimo })
     }
@@ -60,7 +58,6 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
       b.fallos = 0
       b.hasta = null
     }
-    // Una respuesta mala no acorta una pausa por «sin conexión» (300 s, persistida) que sigue abierta.
     if (tipo === 'respuesta_mala' && b.hasta !== null && b.pausaMs === SIN_CONEXION_MS) return
     b.ultimo = causa
     if (tipo === 'sin_conexion') {
@@ -89,7 +86,6 @@ export function crearDisyuntor(memoria: Memoria = sinMemoria) {
 
 export type Disyuntor = ReturnType<typeof crearDisyuntor>
 
-// Se anuncia la pausa fija y no lo que falta: eso depende del reloj y la misma llamada respondería distinto.
 export function errorDegradado(host: string, { pausaMs, causa }: Extract<EstadoHost, { degradado: true }>): Error {
   return new Error(
     `La fuente ${host} está degradada: no respondió (${causa}). Sus llamadas se cortan ${pausaMs / 1000} s desde ese fallo ` +

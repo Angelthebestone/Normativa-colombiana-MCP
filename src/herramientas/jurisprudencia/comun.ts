@@ -19,7 +19,6 @@ export const CLAVES_PROCESO = ['consumidor', 'competencia_desleal', 'propiedad_i
 
 export type ClaveProceso = (typeof CLAVES_PROCESO)[number]
 
-// Los cuatro literales del índice con el nombre corto que escribe el agente; el literal es de la fuente.
 export const PROCESO: Record<ClaveProceso, TipoProceso> = {
   consumidor: PROCESO_CONSUMIDOR,
   competencia_desleal: PROCESO_COMPETENCIA_DESLEAL,
@@ -60,7 +59,6 @@ const CAMPOS: ReadonlyArray<keyof Crudo> = [
   'cabecera',
 ]
 
-/** Los campos que el llamante puso y que este modo no admite. */
 export function sobrantes(r: Crudo, permitidos: ReadonlyArray<keyof Crudo>): (keyof Crudo)[] {
   return CAMPOS.filter((k) => r[k] !== undefined && !permitidos.includes(k))
 }
@@ -76,7 +74,6 @@ export function noAplica(campos: ReadonlyArray<string>, modo: string, corte: Cor
   )
 }
 
-/** Los tipos de la Constitucional, uno o varios separados por comas, con los nombres que acepta la relatoría. */
 export function tiposDe(valor: string): TipoProvidencia[] {
   const partes = valor
     .split(/[,\s]+/)
@@ -121,7 +118,6 @@ export function anioDe(valor: string, campo: string): string {
   return anio
 }
 
-// Un año suelto es el rango del año entero: «desde=2018» es 2018-01-01 y «hasta=2021», 2021-12-31.
 function fechaDe(valor: string, campo: 'desde' | 'hasta'): string {
   const fecha = valor.trim()
   if (/^\d{4}$/.test(fecha)) return `${fecha}-${campo === 'desde' ? '01-01' : '12-31'}`
@@ -188,7 +184,6 @@ export const paginaDe = (valor: number | undefined): number => Math.max(Math.tru
 
 const COMILLAS = /^["«“](.+)["»”]$/s
 
-/** Quita las comillas de la frase exacta. `exacto`, si se pasó, manda sobre las comillas y el defecto. */
 export function palabrasDe(palabras: string, exacto: boolean | undefined, porDefecto = false): {
   readonly texto: string
   readonly comillas: boolean
@@ -215,11 +210,9 @@ function bloqueDe(valor: string | undefined): number {
   return bloque
 }
 
-// La lectura y la lista comparten el esquema plano, así que aquí se decide qué significa cada campo.
 export const seccionDe = (r: Crudo): SeccionLectura | undefined =>
   r.seccion === 'citada_por' ? undefined : r.seccion
 
-/** `buscar` recorre la providencia entera: una `seccion` a la vez no se aplica y se dice. */
 export const avisoSeccionConBuscar = (
   seccion: SeccionLectura | undefined,
   buscar: string | undefined,

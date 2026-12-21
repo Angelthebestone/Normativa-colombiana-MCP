@@ -58,7 +58,6 @@ export async function conAlternativas<T, R = T[]>(
   if (sinTildesTermino !== termino) variantes.push(sinTildesTermino)
   const sinonimo = TESAURO[sinTildesTermino.toLowerCase()]?.[0]
   if (sinonimo && !variantes.includes(sinonimo)) variantes.push(sinonimo)
-  // Los portales guardan el texto desarrollado: "SMLMV" a secas no rinde.
   const abreviatura = desarrollarAbreviaturas(termino)
   if (abreviatura && !variantes.includes(abreviatura.desarrollo)) variantes.push(abreviatura.desarrollo)
 
@@ -71,7 +70,6 @@ export async function conAlternativas<T, R = T[]>(
     const its = aItems(r)
     const declaracion = v === termino ? [] : [abreviatura && v === abreviatura.desarrollo ? `${v} = ${abreviatura.abreviatura}` : v]
     if (its.length >= umbral) return { items: its, variantesUsadas: declaracion, resultado: r as R }
-    // La original se conserva aunque rinda 0: trae metadatos de la fuente.
     if (v === termino || its.length > mejores.length) {
       mejores = its
       conQue = v

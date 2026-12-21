@@ -13,15 +13,6 @@ export class NoExisteProvidenciaSic extends Error {
   }
 }
 
-/**
- * Texto completo de una providencia de la SIC, un elemento por archivo publicado.
- *
- * ```ts
- * const { archivos } = await leerPorId('-v3pLqIBhJPyt2Nw3IQu')
- * ```
- *
- * @throws NoExisteProvidenciaSic si el índice no tiene ese id.
- */
 export async function leerPorId(id: string): Promise<TextoSic> {
   const limpio = id.trim()
   if (!limpio) {

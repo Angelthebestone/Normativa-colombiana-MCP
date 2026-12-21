@@ -19,7 +19,6 @@ type Lado =
 
 const sin = (motivo: string): Lado => ({ clase: 'sin', motivo })
 
-// Un lado solo se compara si es un texto del que se pudo sacar el artículo pedido; lo demás se dice y no se compara.
 async function ladoDe(p: PedidoLectura): Promise<Lado> {
   const destino = await destinoDe(p)
   if (destino.clase === 'candidatas' || destino.clase === 'vacio') return sin(destino.texto)
@@ -48,7 +47,6 @@ const AVISO =
   'Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice ' +
   'cuál de las dos normas prima ni cuál rige.'
 
-// Notas de editor del Gestor: el art. 14 de las Leyes 1437 y 1755 solo difería en ellas y salían 10 diferencias (medido el 2026-12-15).
 const NOTA_DE_EDITOR = [
   /^nota\b/i,
   /^(?:jurisprudencia\s+)?vigencia$|^notas?\s+(?:de\s+vigencia|del\s+editor)$|^concordancias$|^legislaci[oó]n\s+anterior$/i,

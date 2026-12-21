@@ -12,7 +12,6 @@ export type TextoProvidencia = {
   paginas: number
   urlVisor: string
   fichero: string
-  /** Páginas con glifos sin mapa de caracteres: se dicen, no se inventan. */
   ilegibles: PaginasSinTexto
 }
 
@@ -21,7 +20,6 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   const r = await pedir(urlVisor, 90_000)
   if (r.status !== 200) return null
 
-  // La URL del blob suelta en el HTML va sin firma (409 PublicAccessNotPermitted); la firmada viene en init.
   const m = r.cuerpo.match(/VerProvidenciaViewer\.init\([^,]+,\s*(\{[\s\S]*?\})\s*\)/)
   if (!m) return null
   const cfg = jsonDe<{ url?: string; filename?: string; forceZip?: boolean }>(
@@ -31,7 +29,6 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   if (!cfg.url) return null
 
   const fichero = cfg.filename ?? ''
-  // Algunas actuaciones van comprimidas o en otro formato: decirlo vale más que devolver basura.
   if (cfg.forceZip || !/\.pdf($|\?)/i.test(cfg.url)) {
     return { texto: '', paginas: 0, urlVisor, fichero, ilegibles: { paginas: [], total: 0 } }
   }
@@ -39,7 +36,6 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   const pdf = await pedirBytes(cfg.url, 120_000)
   if (pdf.status !== 200) return null
 
-  // Lector propio (src/nucleo/pdf/): el .mcpb viaja sin node_modules ni binarios nativos.
   const leido = textoDePdf(pdf.datos)
   return {
     texto: leido.texto.trim(),
@@ -50,7 +46,6 @@ export async function obtenerTexto(token: string): Promise<TextoProvidencia | nu
   }
 }
 
-// El token caduca en una hora; el id no. Se pide un token nuevo buscando el radicado (búsqueda en copia una hora).
 export async function textoPorId(id: IdProvidencia): Promise<{ readonly prov: Providencia; readonly doc: TextoProvidencia | null } | null> {
   const { items } = await porRadicado(radicadoOMuere(id.slice(0, id.indexOf(':'))).formateado)
   const prov = items.find((p) => p.id === id)

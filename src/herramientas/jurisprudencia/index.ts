@@ -14,7 +14,6 @@ import { escribirListaSuprema } from './suprema.ts'
 export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
 export { GUIA } from './guia.ts'
 
-// La primera línea lo dice porque un listado de candidatas se lee como la providencia si nada lo advierte.
 const MODO = {
   lectura: 'Lectura de una providencia.',
   lista: 'Lista de providencias.',
@@ -55,7 +54,6 @@ function corteDe(pedido: Pedido): Corte {
   return pedido.clase === 'citada_por' ? 'constitucional' : pedido.corte
 }
 
-// El texto de una llamada simple con su línea de modo; cada elemento de un lote lleva la suya.
 async function textoDelPedido(pedido: Pedido): Promise<Contenido> {
   const corte = corteDe(pedido)
   if (!activa(FUENTE[corte])) return soloTexto(`${MODO[pedido.clase]}\n${avisoApagada(FUENTE[corte])}`)

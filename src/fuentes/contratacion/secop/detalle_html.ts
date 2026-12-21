@@ -1,4 +1,3 @@
-/** Parseo puro de la ficha HTML de contrato de SECOP II a documentos descargables. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -12,12 +11,10 @@ const TABLA_VERSION = /grdContractVersionsGrid/i
 const FICHA_DETALLE =
   'https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index' +
   '?UniqueIdentifier={id}&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true'
-// Ruta pública de descarga directa verificada el 2026-12-16: responde application/pdf sin cookie de sesión.
 const RUTA_DESCARGA =
   'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index' +
   '?DocumentId={id}&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier='
 
-// Textos de ancla que son solo acciones, no nombres de archivo (medido en las fichas de 2026-12-16).
 const TEXTOS_ACCION = new Set([
   'download',
   'downloaddetail',
@@ -30,13 +27,11 @@ const TEXTOS_ACCION = new Set([
   'detalle',
 ])
 
-/** La ficha ampliada solo existe para contratos electrónicos SECOP II (CO1.PCCNTR.número). */
 export function fichaOriginalDe(id: string): string | undefined {
   if (!ID_CONTRATO.test(id)) return undefined
   return FICHA_DETALLE.replace('{id}', encodeURIComponent(id))
 }
 
-/** Página de desafío del WAF (Azure/ReCaptcha): la lectura de documentos se devuelve como aviso, no como canario. */
 export const esDesafioWaf = (html: string): boolean =>
   /azure\s*waf/i.test(html) || (/recaptcha/i.test(html) && !html.includes('grdContractDocument'))
 
@@ -46,13 +41,11 @@ function esTextoDeAccion(texto: string): boolean {
 }
 
 function idDeOnclick(onclick: string): string | undefined {
-  // El id es el único literal JS de solo dígitos (`'documentId=' + '…'` o `'id=' + '…'`); el mkey contiguo lleva letras.
   return /['"](\d{5,})['"]/.exec(onclick)?.[1]
 }
 
 const rutaDescarga = (id: string): string => RUTA_DESCARGA.replace('{id}', encodeURIComponent(id))
 
-/** Sin tabla de documentos en una página que no es desafío, lanza CanarioError: cambió la estructura. */
 export function documentosDe(html: string): ReadonlyArray<DocumentoContrato> {
   const $ = cargar(html)
   if (!$(TABLA_DOCUMENTOS).length) {
@@ -69,7 +62,6 @@ export function documentosDe(html: string): ReadonlyArray<DocumentoContrato> {
     const $a = $(el)
     const onclick = $a.attr('onclick') ?? ''
     const id = idDeOnclick(onclick)
-    // Un enlace de descarga sin id legible es un parseo roto, no un duplicado: si no, la ficha diría que no hay documentos.
     if (!id) throw new CanarioError(`SECOP II (community.secop.gov.co): el enlace DownloadFinalDocument no trae un id de documento legible («${onclick.slice(0, 80)}»).`)
     if (vistos.has(id)) return
     vistos.add(id)

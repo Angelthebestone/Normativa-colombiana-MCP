@@ -14,7 +14,6 @@ export type Providencia = {
   url: string
 }
 
-
 export type TipoProvidencia = 'C' | 'T' | 'SU' | 'A'
 
 const SINONIMOS_TIPO: Record<string, TipoProvidencia> = {

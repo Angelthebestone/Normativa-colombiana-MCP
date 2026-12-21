@@ -69,7 +69,6 @@ export function leerCadenaLiteral(bytes: Uint8Array, inicio: number): Trozo {
       nivel--
       if (nivel === 0) return { bytes: Uint8Array.from(salida), fin: pos }
     }
-    // Un fin de línea dentro de la cadena es un solo \n (tabla 3 de la especificación).
     if (b === 0x0d) {
       if (bytes[pos] === 0x0a) pos++
       salida.push(0x0a)

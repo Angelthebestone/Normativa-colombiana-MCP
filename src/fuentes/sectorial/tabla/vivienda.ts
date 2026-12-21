@@ -1,4 +1,3 @@
-/** Adaptador de normativa del Ministerio de Vivienda, Ciudad y Territorio (Drupal Views). */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
@@ -36,7 +35,6 @@ function extraerMinvivienda(p: Pagina): ActoSectorial[] {
     const href = pdfHref || fichaHref
     if (!titulo || !href) return
 
-    // El portal escribe «Resolución 1049 - 2026» y también «Resolución 1045 de 2026» (medido el 2026-12-16).
     const m = titulo.match(/^([A-Za-zÁÉÍÓÚáéíóúñÑ]+)\s+(\d[\w]*)\s*(?:-|de)\s*(\d{4})/i)
     const fechaTxt = colapsarEspacios($f.find('.views-field-field-legal-regulation-date .field-content').text())
     const fechaIso = fechaTxt.match(/(\d{2})\/(\d{2})\/(\d{4})/)

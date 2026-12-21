@@ -1,4 +1,3 @@
-/** De la respuesta Socrata al tipo `Contrato`: canario en la frontera, campos ausentes como `undefined`. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
 import type { Contrato } from '../tipos.ts'
@@ -17,7 +16,6 @@ function obligatorio(fila: Fila, campo: string): string {
   return v
 }
 
-// Solo el enlace que publica la propia plataforma SECOP: otra URL en la fila no es un enlace oficial.
 function enlace(fila: Fila): string | undefined {
   const v = fila['urlproceso']
   const url = typeof v === 'object' && v !== null && 'url' in v && typeof v.url === 'string' ? v.url : undefined
@@ -55,7 +53,6 @@ export function contratoDe(fila: Fila): Contrato {
   return { id, entidad: obligatorio(fila, 'nombre_entidad'), ...opcionales }
 }
 
-/** Un 400 por columna o un 404 por recurso es el portal que cambió; otro estado es un fallo de la fuente. */
 export function filasDe(status: number, cuerpo: string): ReadonlyArray<Fila> {
   if (status === 200) {
     const filas = listaJson<unknown>(cuerpo, QUE)

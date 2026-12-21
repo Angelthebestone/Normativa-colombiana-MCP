@@ -25,7 +25,6 @@ try {
   process.exit(1)
 }
 
-// El texto cierra con la fecha y el descargo; las imágenes de un escaneo van después, tal cual se leyeron.
 const txt = (s: string | Contenido) => {
   const c = typeof s === 'string' ? soloTexto(s) : s
   return {
@@ -36,7 +35,6 @@ const txt = (s: string | Contenido) => {
   }
 }
 
-// Lo apagado se dice en las instrucciones para que el modelo no busque herramientas omitidas.
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
   {
@@ -48,7 +46,6 @@ const server = new McpServer(
   },
 )
 
-// Registra llamadas a stderr (stdout es JSON-RPC) y omite fuentes apagadas; los `as never` son por inputSchema genérico.
 type Registrar = typeof server.registerTool
 const registrarOriginal = server.registerTool.bind(server) as Registrar
 server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown[]) => unknown) =>
@@ -68,7 +65,6 @@ server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown
         anotar(true)
         return r
       } catch (e) {
-        // Se anota y se relanza: el enrutado de errores del SDK no cambia.
         anotar(false, e instanceof Error ? `${e.name}: ${e.message}` : String(e))
         throw e
       }
@@ -97,7 +93,6 @@ registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
 registrarHerramienta('contratacion', contratacion)
 
 registrarPrompts(server)
-// Una guía por herramienta registrada: la de un dominio apagado no se anuncia.
 const GUIAS: ReadonlyArray<RecursoTexto & { readonly herramienta: string }> = [
   {
     herramienta: 'norma',

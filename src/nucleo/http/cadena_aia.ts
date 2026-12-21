@@ -18,7 +18,6 @@ function firmadoPor(c: X509Certificate, emisor: X509Certificate, ahora: Date): b
   return c.checkIssued(emisor) && c.verify(emisor.publicKey) && estaVigente(emisor, ahora)
 }
 
-// Solo HTTP a nombre público: evita sondear IP/localhost de la red del usuario.
 function urlDelEmisor(c: X509Certificate): URL | null {
   const declarada = EMISORES_AIA.exec(c.infoAccess ?? '')?.[1]
   if (!declarada) return null
@@ -37,7 +36,6 @@ export function leerCertificado(bytes: Buffer): X509Certificate | null {
   }
 }
 
-// Cada eslabón se añade a ca de TLS: se verifica firma hasta raíz de Node antes de aceptarlo.
 export async function completarCadena(hoja: X509Certificate, opciones: OpcionesCadena): Promise<X509Certificate[] | null> {
   const { raices, descargar, ahora } = opciones
   const eslabones: X509Certificate[] = []

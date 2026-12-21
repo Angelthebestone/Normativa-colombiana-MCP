@@ -1,4 +1,3 @@
-/** Un PDF ilegible: el error dice qué se esperaba; nunca se devuelve texto vacío. */
 export class PdfIlegibleError extends Error {
   constructor(motivo: string) {
     super(`No se pudo leer el PDF: ${motivo}`)
@@ -6,7 +5,6 @@ export class PdfIlegibleError extends Error {
   }
 }
 
-/** El PDF pide una contraseña que no se tiene (distinto de estar roto). */
 export class PdfProtegidoError extends Error {
   constructor() {
     super(

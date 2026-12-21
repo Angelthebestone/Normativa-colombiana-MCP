@@ -1,11 +1,9 @@
-/** Cómo se lee un contrato publicado: listado corto con `ref` y ficha completa con sus límites. */
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../nucleo/dominios/nit.ts'
 import { codificarRef } from '../../nucleo/dominios/referencia.ts'
 import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import type { Elemento, Ficha } from '../../nucleo/respuesta/dominio.ts'
 import type { Contrato, FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
 
-// Un objeto de contrato llega a 2.000 caracteres; en el listado basta para reconocerlo, la ficha lo trae entero.
 const OBJETO_EN_LISTADO = 280
 
 export const ADVERTENCIA =
@@ -16,7 +14,6 @@ export const ADVERTENCIA =
 export const SOBRE_VACIO =
   'Un vacío no prueba que el contrato no exista ni que la entidad no haya contratado: SECOP II no cubre SECOP I ni la Tienda Virtual.'
 
-/** «118400000» → «118.400.000»; el separador decimal del portal (punto) pasa a coma. */
 export function valorLegible(valor: string): string {
   const [entero = '', decimales] = valor.split('.')
   const agrupado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -101,7 +98,6 @@ export function fichaDe(c: Contrato, descriptor: DescriptorFuente, conjunto: str
   }
 }
 
-// Un DV que no cuadra no se rechaza: se dice y se busca por la base, con el DV escrito y con el calculado.
 function notaDeDv(nit: Nit): string {
   const escrito = dvEscrito(nit)
   const calculado = digitoDeVerificacion(baseDeNit(nit))

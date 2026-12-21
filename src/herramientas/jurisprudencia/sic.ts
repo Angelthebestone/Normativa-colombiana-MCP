@@ -127,7 +127,6 @@ function porExpediente(r: Crudo, expediente: string): Pedido {
   }
 }
 
-// `tema` es el tesauro y `palabras` el texto completo: o una o la otra, nunca las dos.
 function consultaDeTexto(r: Crudo): { readonly palabras?: string | undefined; readonly tema?: string | undefined } {
   if (r.palabras !== undefined && r.tema !== undefined) {
     throw new ArgumentoInvalidoError(

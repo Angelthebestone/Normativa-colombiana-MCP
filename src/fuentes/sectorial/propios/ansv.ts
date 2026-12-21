@@ -34,7 +34,6 @@ const LISTADOS: Readonly<Record<string, string>> = {
   Acuerdo: 'acuerdos',
 }
 
-// El título repite «Tipo número de año:»; el epígrafe empieza tras ese prefijo.
 const epigrafeDe = (titulo: string, numero: string): string => {
   const corte = titulo.indexOf(':')
   if (corte < 0) return titulo
@@ -68,7 +67,6 @@ export const ansv = deListado({
   },
   leer: (p) => {
     const filas = p.$('#normativas-list')
-    // Con cero coincidencias Drupal no pinta el view-header ni el listado, solo el formulario de filtros.
     if (!filas.length) {
       if (p.cuerpo.includes('views-exposed-form-normativas')) return []
       throw new CanarioError(`el listado de ${p.tipo} de la ANSV (${new URL(p.url).pathname}) ya no trae sus filas (#normativas-list)`)
@@ -81,7 +79,6 @@ export const ansv = deListado({
       const fecha = ($fila.find('.normativa-field-expedicion time').first().attr('datetime') ?? '').slice(0, 10)
       const titulo = colapsarEspacios($fila.find('.normativa-field-title').first().text())
       if (!numero && !titulo) return
-      // Algunas filas enlazan «principal.pdf, anexo.zip»; se usa el principal.
       const enlace = ($fila.find('.normativa-field-archivo a[href]').first().attr('href') ?? '').split(',')[0]?.trim()
       const href = enlace || ($fila.find('.normativa-field-path a[href]').first().attr('href') ?? '')
       items.push({

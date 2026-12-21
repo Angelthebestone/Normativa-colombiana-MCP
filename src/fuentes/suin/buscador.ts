@@ -4,7 +4,6 @@ import { pedirJson } from '../../nucleo/http/index.ts'
 import { COLECCIONES, INDICE, type Coleccion, type RespuestaFichas } from './elasticsearch.ts'
 import { enlaceSuin } from './enlace.ts'
 
-// `materia` va como frase porque el campo junta varias con "|" (medido el 2026-10-14).
 export type ResultadoSuin = {
   id: string
   titulo: string
@@ -52,7 +51,6 @@ export function consultaBusqueda(opts: {
   if (opts.vigencia) filtro.push({ term: { 'estado.keyword': opts.vigencia } })
   if (opts.sector) filtro.push({ term: { 'sector.keyword': opts.sector } })
   const debe: Record<string, unknown>[] = []
-  // cross_fields + 2<75%: con OR "LEY 909 DE 2004" daba 89.151 hits; exige todo hasta 2 palabras y 75% si hay más.
   if (texto) {
     debe.push({ multi_match: { query: texto, fields: CAMPOS_TEXTO, type: 'cross_fields', minimum_should_match: '2<75%' } })
   }
@@ -79,7 +77,6 @@ export function resultadosDe(json: RespuestaFichas | null | undefined): { total:
       const jurisprudencia = d.configid != null && d.configid !== COLECCIONES.normas
       return {
         id,
-        // Al `name` de una providencia le sobran el sello de tiempo del final y los "null" de campos vacíos.
         titulo: plano(
           (jurisprudencia ? (d.name ?? d.titulo ?? '') : (d.titulo ?? d.name ?? ''))
             .replace(/\s+\d{9,}\s*$/, '')

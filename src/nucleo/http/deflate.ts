@@ -1,10 +1,8 @@
 import { Transform } from 'node:stream'
 import { createInflate, createInflateRaw } from 'node:zlib'
 
-// Medido el 2026-12-06: www.mincit.gov.co (IIS) manda `Content-Encoding: deflate` sin cabecera zlib (deflate crudo), y createInflate falla con «incorrect header check».
 const tieneCabeceraZlib = ([cmf = 0, flg = 0]: Buffer): boolean => (cmf & 0x0f) === 8 && ((cmf << 8) | flg) % 31 === 0
 
-/** Descomprime `deflate` con o sin cabecera zlib: lo decide por los dos primeros bytes. */
 export function descompresorDeflate(): Transform {
   let interno: Transform | undefined
   let inicio = Buffer.alloc(0)

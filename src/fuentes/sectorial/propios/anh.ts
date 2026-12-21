@@ -31,7 +31,6 @@ export const ES_ADMINISTRATIVO = (categoria: string): boolean => /^administrativ
 
 const esClaveAnh = (clave: string): clave is TipoAnh => Object.hasOwn(TIPOS, clave)
 
-/** La clave de `TIPOS` que corresponde al tipo pedido; sin coincidencia, el portal no filtra. */
 export const tipoDe = (tipo: string | undefined): TipoAnh | undefined => {
   if (!tipo?.trim()) return undefined
   return Object.keys(TIPOS).find((clave): clave is TipoAnh => esClaveAnh(clave) && tipoCompatible(tipo, clave))
@@ -72,7 +71,6 @@ export async function buscar(
     const celdas = $tr.find('td').map((__, td) => colapsarEspacios($(td).text())).get()
     const pdf = $tr.find('a[href$=".pdf"]').first().attr('href') ?? ''
     const ficha = $tr.find('a[title="Detalle"], a[href*="/normatividad2/normatividad/"]').last().attr('href') ?? ''
-    // El portal escribe "None" cuando no hay categoría: es ausencia, no un dato.
     const categoria = colapsarEspacios($tr.text().match(/Disponible en:\s*([^]{0,80}?)\s*Acciones/)?.[1] ?? '').replace(/^none$/i, '')
     const epigrafe = colapsarEspacios($tr.find('.block-paragraph').text()) || celdas[4] || ''
     if (!celdas[1] && !epigrafe) return

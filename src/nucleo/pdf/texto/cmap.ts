@@ -3,9 +3,7 @@ import { Lector } from '../lexico.ts'
 
 type MapaUnicode = {
   readonly mapa: ReadonlyMap<number, string>
-  /** Bytes por código de origen si el CMap lo declara (Identity-H: 2). */
   readonly longitudOrigen: number | undefined
-  /** `<0000> <FFFF> <0000>`: el código ya es el Unicode y no se guardan 65.536 entradas. */
   readonly identidad: boolean
 }
 
@@ -123,7 +121,6 @@ function leerBfrange(c: Cursor, mapa: Map<number, string>): boolean {
     if (actual?.tipo === 'hex') {
       const destino = siguienteHex(c)
       if (!destino) return identidad
-      // Solo 0x0000–0xFFFF completo es identidad; uno parcial se expande o un bfchar declarado desaparecería.
       if (
         primero === 0 &&
         ultimo === 0xffff &&
@@ -167,7 +164,6 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
       continue
     }
     if (token.valor === 'begincodespacerange') {
-      // La palabra clave se consume primero: si no, la longitud del código queda sin declarar.
       c.i++
       const bajo = siguienteHex(c)
       const alto = siguienteHex(c)
@@ -189,13 +185,6 @@ export function leerToUnicode(datos: Uint8Array): MapaUnicode {
   return { mapa, longitudOrigen, identidad }
 }
 
-/**
- * Texto de un código según su /ToUnicode; `null` si el CMap no lo mapea.
- *
- * ```ts
- * unicodeDe({ mapa: new Map([[0x41, 'X']]), longitudOrigen: 1, identidad: true }, 0x41) // 'X'
- * ```
- */
 export function unicodeDe(mapaUnicode: MapaUnicode, codigo: number): string | null {
   const propio = mapaUnicode.mapa.get(codigo)
   if (propio !== undefined) return propio

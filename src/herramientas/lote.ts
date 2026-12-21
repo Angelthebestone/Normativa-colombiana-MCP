@@ -1,16 +1,12 @@
-/** El formato del lote es contrato de `norma` y `jurisprudencia` y los escenarios lo comparan byte a byte. */
 import { z } from 'zod'
 import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
 import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
 
-// Diez elementos son 80.000 caracteres de respuesta: lo que un modelo lee sin perder el hilo.
 export const MAXIMO_POR_LOTE = 10
 
-/** Descripción del original, formato aparte: el campo publicado conserva lo que lee un agente. */
 export const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
   original.description === undefined ? publicado : publicado.describe(original.description)
 
-// Un elemento se valida y se ejecuta solo: su fallo se escribe en su sitio y no tumba el resto.
 type Elemento<T> =
   | { readonly clase: 'pedido'; readonly etiqueta: string; readonly pedido: T }
   | { readonly clase: 'error'; readonly etiqueta: string; readonly error: Error }
@@ -26,7 +22,6 @@ type DefinicionDeLote = {
   readonly ejemplo: string
 }
 
-// La validación de un elemento puede lanzar y el resto se lee igual; el ZodError se guarda y sale en su elemento.
 function comoError(e: unknown): Error {
   if (e instanceof z.ZodError) return new ArgumentoInvalidoError(e.issues.map((i) => i.message).join(' '))
   return e instanceof Error ? e : new Error(String(e))
@@ -40,7 +35,6 @@ export function elementoDe<T>(etiqueta: string, validar: () => T): Elemento<T> {
   }
 }
 
-// Los parámetros sueltos no se reparten a los elementos: se rechaza antes de salir a la red.
 export function comprobarLote({ que, elementos, sobran, ejemplo }: DefinicionDeLote): void {
   if (!Array.isArray(elementos)) return
   if (elementos.length === 0) {
@@ -71,7 +65,6 @@ async function escribirLote<T>(
   asentar: (pedido: T) => Promise<Contenido>,
 ): Promise<Contenido> {
   const bloques: string[] = []
-  // Las imágenes de un elemento escaneado van detrás del texto del lote entero, en su orden.
   const imagenes: BloqueImagen[] = []
   let leidas = 0
   let conError = 0
@@ -98,7 +91,6 @@ async function escribirLote<T>(
 
 const esPedidoSimple = <T extends object>(consulta: T | Lote<T>): consulta is T => !('elementos' in consulta)
 
-// El texto de la llamada: cada elemento del lote si los pide varios, el pedido simple si no.
 export function escribirConsulta<T extends object>(
   consulta: T | Lote<T>,
   rotulo: Rotulo,

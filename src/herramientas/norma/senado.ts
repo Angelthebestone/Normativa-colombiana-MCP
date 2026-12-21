@@ -1,4 +1,3 @@
-// Medido el 2026-09-28: Senado solo habla HTTP plano; apartes tachados son inexequibles/derogados.
 import { articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
@@ -42,7 +41,6 @@ export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<str
   let leidos = 0
   let tachados = false
   let fuentePrevia = ''
-  // En serie, no en paralelo: es el mismo portal y su ritmo es una petición por segundo.
   for (const numero of articulos) {
     const r = await articuloDelSenado(archivo, numero)
     if (!r.ok) {
@@ -55,7 +53,6 @@ export async function leerDelSenado(codigo: Codigo, articulos: ReadonlyArray<str
     }
     leidos++
     tachados ||= r.tachados
-    // El estado es de la norma y va una vez; la fuente solo se repite si cambia la fecha de actualización.
     const fuente = `Fuente: Secretaría del Senado${r.actualizacion ? `. Última actualización: ${r.actualizacion}` : ''}`
     partes.push([...(fuente === fuentePrevia ? [] : [fuente]), `URL: ${r.url}`, '', r.texto].join('\n'))
     fuentePrevia = fuente

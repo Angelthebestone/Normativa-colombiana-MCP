@@ -1,4 +1,3 @@
-/** Adaptador de Normatividad_Nuevo del Ministerio de Salud y Protección Social (SharePoint OData). */
 import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { filtrarPorTipo, identidadDeTitulo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'

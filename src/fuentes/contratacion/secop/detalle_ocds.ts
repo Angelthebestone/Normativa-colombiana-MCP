@@ -1,11 +1,9 @@
-/** Mapeo puro del release OCDS a `DetalleContrato`: lo ausente o «No Definido» se omite; la forma inesperada lanza `CanarioError`. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import type { Contrato, DetalleContrato, ItemProceso, Monto, TransaccionContrato } from '../tipos.ts'
 import { esUrlOportunidadSecop, esUrlSecop, fechaDe, limpiar, montoDeValor, PATRON_ID_SECOP, texto } from './campos.ts'
 
 const FUENTE = 'API pública OCDS de ANCP-CCE (apiocds.colombiacompra.gov.co)'
 const URL_RELEASE = 'https://apiocds.colombiacompra.gov.co/apiCCE-2.0/rest/release/id'
-// El endpoint /release/id pide el proceso de compra (proceso_de_compra de Socrata, p. ej. CO1.BDOS.6888276).
 const PROCESO_VALIDO = new RegExp(`^${PATRON_ID_SECOP.source}$`)
 
 export const esProcesoOcdsValido = (p: unknown): p is string => typeof p === 'string' && PROCESO_VALIDO.test(p)
@@ -27,7 +25,6 @@ const objeto = (r: Reg | undefined, k: string): Reg | undefined => { const v = r
 const arreglo = (r: Reg | undefined, k: string): unknown[] => { const v = r?.[k]; return Array.isArray(v) ? v : [] }
 const rolesDe = (p: Reg): ReadonlyArray<string> => arreglo(p, 'roles').map(texto).filter((r): r is string => r !== undefined)
 
-// numberOfTenderers y quantity pueden llegar como número; el tipo de salida los publica como texto.
 function textoONumero(v: unknown): string | undefined {
   const n = numero(v)
   return n === undefined ? texto(v) : String(n)
@@ -205,12 +202,10 @@ function expedienteDe(tender: Reg | undefined, base: Contrato): string | undefin
   const urlProceso = docs.find((d) => texto(d['title']) === 'URLProceso')
   const url = texto(urlProceso?.['url'])
   if (esUrlOportunidadSecop(url)) return url
-  // La fila Socrata ya trae el enlace oficial; sirve de referer y expediente si la OCDS no publica el del proceso.
   if (esUrlSecop(base.enlace)) return base.enlace
   return undefined
 }
 
-/** Exige el contrato con `awardID === base.id`: sin él, el release no es del contrato pedido o el campo cambió. */
 export function mapearRelease(json: unknown, base: Contrato): Omit<DetalleContrato, 'documentos'> {
   if (!esReg(json)) throw new CanarioError(`${FUENTE}: la respuesta no es un objeto JSON.`)
   const releases = arreglo(json, 'releases')

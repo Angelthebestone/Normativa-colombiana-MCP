@@ -7,8 +7,6 @@ import { CAMPOS_DE_LECTURA, limiteDe, noAplica, paginaDe, palabrasDe, paramsLect
 import type { Crudo } from './esquema.ts'
 import type { ListaConsejo, Pedido, Respuesta } from './pedido.ts'
 
-// SAMAI pagina por problema jurídico, no por caso: esta memoria evita contar dos veces el mismo radicado en una búsqueda.
-
 const SIN_DESTINO =
   'Indica qué buscar con palabras o tema, un radicado de 23 dígitos o el id de una providencia, por ejemplo ' +
   '{corte:"consejo_estado", palabras:"nulidad electoral"} o {corte:"consejo_estado", ' +
@@ -159,7 +157,6 @@ function agrupar(items: ReadonlyArray<consejo.Providencia>): Map<string, consejo
 
 type Titulacion = consejo.Providencia['titulaciones'][number]
 
-// SAMAI repite el mismo problema y respuesta en cada tema de la relatoría (medido el 2026-12-16): se escribe una vez.
 function lineasDeTitulaciones(ts: ReadonlyArray<Titulacion>): string[] {
   return ts.flatMap((t, i) => {
     const previo = ts[i - 1]

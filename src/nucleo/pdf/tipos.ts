@@ -1,4 +1,3 @@
-
 type PdfNulo = { readonly clase: 'nulo' }
 type PdfBooleano = { readonly clase: 'booleano'; readonly valor: boolean }
 type PdfNumero = { readonly clase: 'numero'; readonly valor: number }

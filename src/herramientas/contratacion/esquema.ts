@@ -14,10 +14,8 @@ export const DESCRIPCION =
 
 export const LIMITE_POR_DEFECTO = 5
 export const LIMITE_MAXIMO = 10
-// Socrata pagina con $offset: 1.000 páginas de 10 son 10.000 contratos, más de lo que una consulta acotada pide.
 export const PAGINA_MAXIMA = 1_000
 
-// Los rangos se comprueban en `pedido.ts` para que el error explique el rango y cómo seguir, no solo «≤ 10».
 export const schema = estricto({
   palabras: textoNoVacio('palabras').optional().describe('Texto libre en los campos del contrato (objeto, entidad, contratista…)'),
   entidad: textoNoVacio('entidad').optional().describe('Entidad contratante por nombre o NIT ("890.201.222-0")'),

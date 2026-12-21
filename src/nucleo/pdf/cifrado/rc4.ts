@@ -1,4 +1,3 @@
-/** RC4 (el cifrado de PDF 1.1–1.4 con V1/V2). node:crypto ya no lo trae: son veinte líneas. */
 export function rc4(clave: Uint8Array, datos: Uint8Array): Uint8Array {
   const s = new Uint8Array(256)
   for (let i = 0; i < 256; i++) s[i] = i

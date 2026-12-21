@@ -1,4 +1,3 @@
-/** Adaptador de normatividad del Consejo Nacional Electoral (CNE) en PhocaDownload. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'

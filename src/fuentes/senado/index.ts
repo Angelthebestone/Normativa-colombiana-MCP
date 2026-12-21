@@ -3,7 +3,6 @@ import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { pedir } from '../../nucleo/http/index.ts'
 
-// HTTP plano (medido 2026-09-28): el puerto 443 no abre; el llamador debe declarar que no hay cifrado.
 export const BASE_SENADO = 'http://www.secretariasenado.gov.co/senado/basedoc'
 
 type ResultadoArticulo =
@@ -22,7 +21,7 @@ function parsearIndice(html: string, archivo: string): Map<string, string> {
   for (const m of sel.matchAll(new RegExp(OPCION, 'gi'))) {
     const valor = /value\s*=\s*"([^"]*)"/i.exec(m[1] ?? '')?.[1] ?? ''
     const texto = (m[2] ?? '').replace(/<[^<>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
-    if (!/^\d+$/.test(texto)) continue // las opciones «TITULO XVII» separan secciones, no son artículos
+    if (!/^\d+$/.test(texto)) continue
     const parte = /_pr(\d+)/.exec(valor)?.[1]
     mapa.set(texto, parte ? `${archivo}_pr${parte}.html` : `${archivo}.html`)
   }
@@ -30,7 +29,6 @@ function parsearIndice(html: string, archivo: string): Map<string, string> {
   return mapa
 }
 
-// El <select> omite 14 artículos (medido 2026-09-28); las partes son contiguas y el vecino menor acierta en los 11 publicados.
 function parteDe(mapa: Map<string, string>, numero: string): string | undefined {
   const directo = mapa.get(numero)
   if (directo !== undefined) return directo
@@ -47,7 +45,6 @@ function parteDe(mapa: Map<string, string>, numero: string): string | undefined 
   return vecino === undefined ? undefined : mapa.get(String(vecino))
 }
 
-// Frontera hasta el siguiente ancla (artículo o encabezado como Nivel091) para no colar el capítulo siguiente.
 function extraerArticulo(html: string, numero: string): { texto: string; tachados: boolean } | null {
   const cortes: { numero: string | null; index: number }[] = []
   for (const m of html.matchAll(new RegExp(ANCLA, 'gi'))) {
@@ -67,7 +64,6 @@ function extraerArticulo(html: string, numero: string): { texto: string; tachado
 function limpiar(fragmento: string): { texto: string; tachados: boolean } {
   const $ = cargar(fragmento)
   $('a[title="Ir al inicio"]').remove()
-  // Cajas vacías rellenadas por JS y de copia prohibida: se descartan.
   $('.caja_vja_encabezado, table.caja_vja_v').remove()
   $('a.antsig').each((_, el) => {
     const $p = $(el).closest('p')
@@ -161,7 +157,6 @@ export type ResultadoDocumento =
   | { ok: true; archivo: string; texto: string; url: string; actualizacion: string; tachados: boolean }
   | { ok: false; razon: 'no-respondio' | 'formato'; detalle: string }
 
-/** Lee la portada HTML de un código o ley del Senado cuando se accede por `ref: senado:<archivo>`. */
 export async function documento(archivo: string): Promise<ResultadoDocumento> {
   const url = `${BASE_SENADO}/${archivo}.html`
   const r = await pedirHtml(url)

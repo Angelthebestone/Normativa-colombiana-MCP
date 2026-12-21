@@ -1,4 +1,3 @@
-/** Adaptadores normativos del sector Hacienda y Planeación: Fogafín y DNP. */
 import { primerAnio } from '../../../nucleo/fecha.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -8,13 +7,11 @@ import { deListado, filtrarPorTextoYAnio, type Pagina, type Pedido } from '../li
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
-// Fogafín numera aparte las de su Junta Directiva y su Director: «Resolución Junta Directiva: 001 de 2026» (medido el 2026-12-16).
 const RE_ACT_FISCAL =
   /^(?<tipo>ley|decreto|resoluci[oó]n|circular\s+externa|circular|carta\s+circular)(?:\s+(?<organo>junta\s+directiva|directora?|externa))?\s*:?\s+(?:n(?:o|°|º)?\.?\s*)?(?<numero>\d+(?:[-_]\d+)?)\b/i
 
 const ORGANO: Readonly<Record<string, string>> = { 'junta directiva': ' de Junta Directiva', director: ' del Director', directora: ' de la Directora' }
 
-/** «Resolución» con su órgano si lo trae, para que dos «001 de 2026» no se lean como el mismo acto. */
 function tipoDeFila(m: RegExpExecArray, porDefecto: string): string {
   const organo = sinTildes(m.groups?.['organo'] ?? '').toLowerCase().replace(/\s+/g, ' ')
   return `${tipoFiscal(m.groups?.['tipo'] ?? '', porDefecto)}${ORGANO[organo] ?? ''}`

@@ -1,4 +1,3 @@
-/** Adaptador de directivas, circulares y resoluciones de la Procuraduría General de la Nación (SharePoint OData). */
 import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'

@@ -76,7 +76,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
       throw e
     }
 
-    // 304: la copia sigue vigente; se actualiza la fecha para quien vuelva a leerla.
     if (r.status === 304 && copia) {
       restablecer(host)
       anotarRed(0)
@@ -93,14 +92,12 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     }
 
     const texto = decodificar(r.datos, r.contentType)
-    // Bucle 301 (SUIN) o página de mantenimiento cuenta como 5xx.
     const diag = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
     if (r.status >= 500 || diag.roto) {
       anotarFallo(host, {
         tipo: 'respuesta_mala',
         causa: r.status >= 500 ? `HTTP ${r.status}` : (diag.motivo ?? 'respuesta rota del portal'),
       })
-      // Una página de mantenimiento con 200 tampoco es el documento: ni se devuelve ni se cachea.
       const d = degradarO()
       if (d) return d
       if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
@@ -119,7 +116,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
     return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
   }
 
-  // Fusión de GET idénticos en vuelo (POST no se fusionan).
   const enVuelo = new Map<string, Promise<Respuesta>>()
 
   function pedir(
@@ -141,7 +137,6 @@ export function crearPedir({ copias, disyuntor, metricas, reintento }: DepsPedir
 
   async function pedirJson<T>(url: string, cuerpo: unknown, timeout = 40_000): Promise<T> {
     const r = await pedir(url, timeout, 'application/json', {}, JSON.stringify(cuerpo))
-    // Corte Suprema responde 200 con página de mantenimiento: se valida el JSON.
     try {
       return JSON.parse(r.cuerpo) as T
     } catch {

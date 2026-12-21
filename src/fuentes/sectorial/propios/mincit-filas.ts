@@ -63,7 +63,6 @@ function identidadNumerada(titulo: string, fechaCelda: string): Identidad | unde
   return { tipo, numero, anio, fecha: fechaDeTitulo(corte >= 0 ? resto.slice(0, corte) : resto) }
 }
 
-// Medido el 2026-12-06: 7 de las 12 circulares conjuntas no llevan número («Circular conjunta del 11 de abril de 2020: …»).
 function identidadSinNumero(titulo: string): Identidad | undefined {
   const m = /^(.+?)\s+del?\s+(\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+((?:19|20)\d{2}))\b/i.exec(titulo)
   if (!m) return undefined
@@ -87,7 +86,6 @@ function actoDe($: cheerio.CheerioAPI, tr: AnyNode): ActoSectorial | null {
   const u = urlDe(href)
   if (!identidad || !u) return null
   const columna = fechaISO(fechaCelda)
-  // Medido el 2026-12-06: leyes/1973 da 26/09/2011 como expedición de la Ley 8 de 1973; sin día en el título se deja el año.
   const fecha = identidad.fecha || (columna.startsWith(`${identidad.anio}-`) ? columna : identidad.anio)
   const aviso = advertenciaPortalRoto(titulo, u.toString())
   return {

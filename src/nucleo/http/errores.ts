@@ -1,4 +1,3 @@
-/** El portal respondió 200 pero con una página de mantenimiento o un bucle de redirección. */
 export class PortalRotoError extends Error {
   constructor(host: string, motivo: string) {
     super(
@@ -9,7 +8,6 @@ export class PortalRotoError extends Error {
   }
 }
 
-/** El portal pidió una pausa más larga de la que una llamada puede esperar; queda vigente para el host. */
 export class PortalEnPausaError extends Error {
   constructor(host: string, pedido: string, restanteMs: number) {
     super(

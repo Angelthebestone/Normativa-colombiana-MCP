@@ -27,7 +27,6 @@ function hallazgo(a: { readonly tipo: string; readonly numero: string; readonly 
 }
 
 async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
-  // El portal busca en el texto completo: con número no hace falta el filtro de identificación.
   const r = await minenergia.buscar({
     texto: c.palabras ?? c.numero,
     anio: c.anio,

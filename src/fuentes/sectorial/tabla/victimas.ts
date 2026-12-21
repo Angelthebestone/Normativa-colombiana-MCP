@@ -17,7 +17,6 @@ function leerItemVictimas($n: cheerio.Cheerio<AnyNode>): ActoSectorial | null {
   if (!href) return null
   const titulo = colapsarEspacios($n.find('h2.elementor-heading-title').first().text()) || colapsarEspacios($n.find('h1').first().text())
   if (!titulo) return null
-  // La clase de la taxonomía es la señal fiable y también el `tipo`.
   const categoria = colapsarEspacios($n.find('p.elementor-heading-title').first().text())
   const fecha = colapsarEspacios($n.find('time').first().text())
   return {
@@ -74,7 +73,6 @@ export const unidadvictimas = deListado({
     const agujaCategoria = sinTildes(categoria).toLowerCase()
     return leidos
       .filter((x) => {
-        // El texto del `p` es el respaldo cuando el slug no coincide («Infografías»).
         const enClase = Boolean(x.slug) && (x.slug.includes(agujaCategoria) || agujaCategoria.includes(x.slug))
         return enClase || sinTildes(x.acto.tipo).toLowerCase().includes(agujaCategoria)
       })

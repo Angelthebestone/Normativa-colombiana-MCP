@@ -10,7 +10,6 @@ import { pedidoSuprema } from './suprema.ts'
 
 export type { Parametros } from './esquema.ts'
 
-// Los parámetros sueltos no se reparten entre los elementos: o van dentro de cada uno o no van.
 const FUERA_DEL_LOTE = [
   'corte',
   'tipo',
@@ -40,7 +39,6 @@ const FALTA_CORTE =
   EJEMPLO_LOTE +
   '.'
 
-// El esquema publicado es plano porque el SDK no publica uniones; la combinación se decide aquí, antes de la red, con el ejemplo pegado al motivo.
 function pedidoDe(r: Crudo, corte: Corte): Pedido {
   if (r.seccion === 'citada_por' && corte !== 'constitucional') {
     throw new ArgumentoInvalidoError(
@@ -73,7 +71,6 @@ function loteDe(providencias: ReadonlyArray<ElementoPublicado>, r: Crudo): Lote<
       ...(r.notas === undefined ? {} : { notas: r.notas }),
       ...(r.cabecera === undefined ? {} : { cabecera: r.cabecera }),
     }
-    // El elemento llega del esquema publicado sin juzgar: `schema` lo valida aquí para que el error salga en su elemento.
     return elementoDe(etiquetaDe(providencia), () => {
       const p = schema.parse(conTope)
       if (p.corte === undefined) throw new ArgumentoInvalidoError(FALTA_CORTE)
@@ -87,7 +84,6 @@ const sobranDelLote = (p: Parametros): ReadonlyArray<string> => FUERA_DEL_LOTE.f
 
 export function validada(p: Parametros): Consulta {
   comprobarLote({ que: 'providencias', elementos: p.providencias, sobran: sobranDelLote(p), ejemplo: EJEMPLO_LOTE })
-  // Los elementos no se validan en el parseo de arriba: cada uno tiene su `elementoDe`.
   const { providencias, ...resto } = p
   const r = schema.parse({ ...resto, providencias: undefined })
   if (providencias !== undefined) return loteDe(providencias, r)

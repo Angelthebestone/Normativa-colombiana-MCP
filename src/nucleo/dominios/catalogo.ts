@@ -1,9 +1,7 @@
-/** Reglas del catálogo único de fuentes: qué descriptor se admite y cómo se presenta en `catalogo://fuentes`. */
 import type { DescriptorFuente } from './tipos.ts'
 
 const CAMPOS_TEXTO = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] as const
 
-/** `registradas` son las claves que el servidor sabe activar o apagar con FUENTES. O(n) con un Set. */
 export function erroresDeCatalogo(
   descriptores: ReadonlyArray<DescriptorFuente>,
   registradas: ReadonlySet<string>,
@@ -23,7 +21,6 @@ export function erroresDeCatalogo(
   return errores
 }
 
-/** El arranque no sigue con un catálogo inválido. */
 export function validarCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, registradas: ReadonlySet<string>): void {
   const errores = erroresDeCatalogo(descriptores, registradas)
   if (errores.length) throw new Error(`catálogo de fuentes inválido: ${errores.join('; ')}.`)
@@ -39,12 +36,10 @@ function lineaDeDescriptor(d: DescriptorFuente, activa: boolean): string {
 type TextoCatalogo = {
   readonly descriptores: ReadonlyArray<DescriptorFuente>
   readonly activa: (clave: string) => boolean
-  /** Herramienta de cada dominio presente, para decir cómo se consulta la fuente. */
   readonly herramientaDe: (dominio: DescriptorFuente['dominio']) => string | undefined
   readonly anexo: string
 }
 
-/** `catalogo://fuentes`: una sección por dominio, derivada de los descriptores, más el anexo de cobertura. */
 export function textoDeCatalogo(t: TextoCatalogo): string {
   const dominios = [...new Set(t.descriptores.map((d) => d.dominio))]
   const secciones = dominios.map((dominio) => {

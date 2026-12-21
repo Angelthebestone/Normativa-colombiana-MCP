@@ -1,4 +1,3 @@
-/** Modos inferidos de `contratacion`: búsqueda o ficha, decididos y validados antes de salir a la red. */
 import { filtroDeIdentidad } from '../../nucleo/dominios/nit.ts'
 import { decodificarRef } from '../../nucleo/dominios/referencia.ts'
 import { esFechaIso } from '../../nucleo/fecha.ts'
@@ -36,7 +35,6 @@ function entero(campo: 'limite' | 'pagina', valor: number | undefined, rango: re
 }
 
 function busqueda(p: Parametros): Pedido {
-  // `detallado` es solo de ficha: rechazarlo en búsqueda (incluso false) evita que se ignore en silencio.
   if (p.detallado !== undefined) {
     throw new ArgumentoInvalidoError(
       `«detallado» solo aplica a la lectura de una ficha con ref; en modo búsqueda no se acepta, ni siquiera en false. ` +
@@ -74,7 +72,6 @@ function ficha(ref: string, p: Parametros): Pedido {
         'Quita esos parámetros, o quita ref para buscar. No se consultó ningún portal.',
     )
   }
-  // La herramienta solo se registra cuando SECOP está activa (FUENTES); por eso la ref solo puede ser `secop`.
   const r = decodificarRef(ref, {
     dominio: 'contratacion',
     fuentes: new Map([[SECOP.descriptor.clave, SECOP.esId]]),
@@ -83,7 +80,6 @@ function ficha(ref: string, p: Parametros): Pedido {
   return { clase: 'ficha', id: r.id, detallado: p.detallado === true }
 }
 
-/** @example pedidoDe({ entidad: '890.201.222-0', limite: 5 }) // búsqueda por NIT */
 export function pedidoDe(p: Parametros): Pedido {
   return p.ref !== undefined ? ficha(p.ref, p) : busqueda(p)
 }

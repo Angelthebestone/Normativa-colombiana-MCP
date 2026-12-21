@@ -74,12 +74,10 @@ function formatear(r: Resultado, p: Params, fechas: { desde: string | null; hast
   )
 }
 
-// Una línea por respuesta; lo que no dice el listado y por qué el PDF no es citable está en la guía.
 const CIERRE =
   'No dice qué normas contiene cada diario ni trae texto ni PDF citable, y un vacío no prueba que la norma no exista ' +
   '(guia://buscar_diario_oficial).'
 
-// Un argumento que no se puede cumplir es un error (isError), como en las otras herramientas, y no sale a la red.
 const noConsultado = (texto: string): ArgumentoInvalidoError => new ArgumentoInvalidoError(`${texto} No se consultó ningún portal.`)
 
 const DIARIO = /^\d{1,3}(?:\.?\d{3})*$/
@@ -100,7 +98,6 @@ function fechaDe(campo: 'desde' | 'hasta', crudo: string | undefined): string | 
   )
 }
 
-// Una norma se publica en su año o, si es de fin de año, en enero del siguiente (medido: Decreto 2663 de 1991, Diario 40183).
 function rangoDelAnio(p: Params, anio: string): { desde: string; hasta: string } {
   if (!/^\d{4}$/.test(anio.trim())) throw noConsultado(`"anio" es el año de la norma con cuatro cifras, como "1991": «${anio}» no lo es.`)
   if (!p.tipo || !p.numero) throw noConsultado('"anio" acota una norma: va con "tipo" y "numero", por ejemplo tipo="decreto", numero="2663", anio="1991".')
@@ -123,7 +120,6 @@ function rangoDe(p: Params): { desde: string | null; hasta: string | null } {
 
 export async function escribir(p: Params): Promise<string> {
   const tipo = p.tipo ? tipoDelPortal(p.tipo) : undefined
-  // Medido: número sin tipo es ignorado por el portal (devuelve los mismos 100 diarios sin filtro).
   if (p.numero && !p.tipo) {
     throw noConsultado(
       `Falta "tipo": el portal ignora "numero" si no va acompañado del tipo de norma, así que la consulta ` +

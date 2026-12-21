@@ -9,7 +9,6 @@ import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, filtrarPorTextoYAnio, porAnio, porTexto, type Pagina, type Pedido } from '../listado.ts'
 
-
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const URL_NORMATIVAS = `${PARQUES}/normativas/`
 
@@ -33,7 +32,6 @@ function contenedores($: cheerio.CheerioAPI, $panel: cheerio.Cheerio<AnyNode>) {
 }
 
 function extraerParques($unidad: cheerio.Cheerio<AnyNode>, tipo: string): ActoSectorial | null {
-  // Va primero: el ícono que lo precede trae un href relativo incompleto.
   const $a = $unidad.find('a.documento-normativa[href]').first().length
     ? $unidad.find('a.documento-normativa[href]').first()
     : $unidad.find('a[href]:not([href^="#"])').first()

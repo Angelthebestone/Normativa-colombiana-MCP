@@ -1,4 +1,3 @@
-/** Adaptador de Posiciones y Conceptos Jurídicos Internos de la Superservicios (SIJ). */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'

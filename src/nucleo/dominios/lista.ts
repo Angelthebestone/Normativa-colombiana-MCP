@@ -1,16 +1,12 @@
-/** Sintaxis común de `FUENTES` y `DOMINIOS`: una lista de claves que se quieren o una de claves que se quitan. */
-
 export type Lista = { readonly negada: boolean; readonly claves: ReadonlyArray<string> }
 
 export type DefinicionLista = {
   readonly variable: string
   readonly elegibles: ReadonlyArray<string>
-  /** Lo que nunca se apaga y por qué; si aparece en la lista, el arranque lo explica. */
   readonly fija: { readonly clave: string; readonly motivo: string }
   readonly ejemplos: { readonly positivo: string; readonly negado: string }
 }
 
-/** `undefined` si la variable está vacía: todo activo. Lanza si mezcla formas o nombra claves que no existen. */
 export function leerLista(valor: string, def: DefinicionLista): Lista | undefined {
   const fichas = valor
     .split(/[\s,;]+/)

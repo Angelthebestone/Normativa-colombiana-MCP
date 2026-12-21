@@ -22,7 +22,6 @@ export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
 
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
-// Nombres con que se pide una parte en la práctica: «resuelve» es la decisión y «considerandos», las consideraciones.
 const SINONIMOS: Readonly<Record<string, string>> = { resuelve: 'decision', 'decisión': 'decision', resolutiva: 'decision', considerandos: 'consideraciones' }
 const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (Object.hasOwn(SINONIMOS, v.trim().toLowerCase()) ? SINONIMOS[v.trim().toLowerCase()] : v) : v)
 
@@ -30,7 +29,6 @@ export const EJEMPLO_LOTE =
   '{providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, ' +
   '{corte:"sic", expediente:"21-266213"}]}'
 
-// Lo que identifica una providencia. Es el mismo objeto en la llamada simple y en cada elemento de un lote.
 const CAMPOS = {
   tipo: z
     .string()
@@ -144,7 +142,6 @@ export const schema = estricto({
     .describe(`Hasta ${MAXIMO_POR_LOTE} providencias con corte e identificación; fuera solo limite, limite_caracteres, notas y cabecera, que valen para todas`),
 })
 
-// El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({
   corte: sinFormato(ELEMENTO.shape.corte, z.string().optional()),
   tipo: sinFormato(CAMPOS.tipo, z.string().optional()),

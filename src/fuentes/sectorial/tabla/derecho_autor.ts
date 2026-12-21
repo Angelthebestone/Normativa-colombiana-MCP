@@ -1,4 +1,3 @@
-/** Adaptador de resoluciones, circulares y directivas de la Dirección Nacional de Derecho de Autor (DNDA). */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'
 import type { ActoSectorial } from '../adaptador.ts'

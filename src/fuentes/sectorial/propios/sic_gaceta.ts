@@ -1,4 +1,3 @@
-/** Adaptador de la Gaceta de la Propiedad Industrial (SIPI — Superintendencia de Industria y Comercio). */
 import { exigirAnio, mesDe, primerAnio } from '../../../nucleo/fecha.ts'
 import { pedir, type Respuesta } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'

@@ -1,9 +1,7 @@
-/** `seccion="historial"`: las reformas que el Gestor anota, citadas tal cual, con el artículo al que afectan. */
 import { articuloPorNumero } from '../../nucleo/norma/documento.ts'
 import { historial, type Cambio } from '../../nucleo/parse/historial.ts'
 import type { Cargada } from './cargada.ts'
 
-// `en` es el artículo de esta norma que la nota reforma; sin él, «artículo 1» sería solo el de la norma que reforma.
 type Anotado = { readonly cambio: Cambio; readonly en?: string }
 
 const lineaDe = ({ cambio: x, en }: Anotado): string =>
@@ -12,7 +10,6 @@ const lineaDe = ({ cambio: x, en }: Anotado): string =>
 
 const CIERRE = 'Son las notas del propio portal, citadas tal cual; no se deduce cuál rige hoy.'
 
-/** Las líneas que caben en `limite` y, si no caben todas, cuántas quedaron fuera y cómo pedirlas. O(n). */
 function acotadas(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
   const lineas: string[] = []
   let usados = 0
@@ -29,10 +26,8 @@ function acotadas(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
   return `${lineas.join('\n')}${aviso}`
 }
 
-// `pista` dice cómo pedir lo que no cupo: por artículo solo queda acotar por año.
 type Pedido = { readonly donde: string; readonly desde: number | undefined; readonly limite: number; readonly pista: string }
 
-// Las notas sin año se cuentan aparte: no se pueden situar antes ni después de un año dado.
 function cambiosDesde(anotados: ReadonlyArray<Anotado>, p: Pedido & { readonly desde: number }): string {
   const conAnio = anotados.filter((a) => a.cambio.anio !== '' && Number(a.cambio.anio) >= p.desde)
   const sinAnio = anotados.filter((a) => a.cambio.anio === '').length
@@ -59,7 +54,6 @@ function cambiosDe(anotados: ReadonlyArray<Anotado>, p: Pedido): string {
 
 const anotadosDe = (texto: string, en?: string): Anotado[] => historial(texto).map((cambio) => (en ? { cambio, en } : { cambio }))
 
-// Toda la norma: cada nota con el artículo en que aparece; las del encabezado van como «Encabezado».
 function deLaNorma(c: Cargada): Anotado[] {
   const { epigrafe, considerandos, bloques } = c.documento
   return [...anotadosDe(`${epigrafe}\n${considerandos}`, 'Encabezado'), ...bloques.flatMap((b) => anotadosDe(b.texto, b.rotulo))]

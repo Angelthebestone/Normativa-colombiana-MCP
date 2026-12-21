@@ -62,7 +62,6 @@ export const ant = deListado({
   },
   leer: (p, o) => {
     const articulos = p.$('article.pxc-norma')
-    // Con filtro, la página sin filas es un vacío legítimo; sin filtro, el listado dejó de estar.
     if (!articulos.length) {
       if (o.texto?.trim()) return []
       throw new CanarioError('no se encontró el listado de normativa (article.pxc-norma)')

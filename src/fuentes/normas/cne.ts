@@ -1,4 +1,3 @@
-/** Lector de PDFs PhocaDownload del CNE (`?download=...`, sin sufijo `.pdf` en la ruta). */
 import { cne } from '../sectorial/tabla/electoral.ts'
 import { deSectorial } from './actos.ts'
 import { lecturaPdf } from './lectura_pdf.ts'

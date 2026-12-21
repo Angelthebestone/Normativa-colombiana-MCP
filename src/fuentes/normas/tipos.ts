@@ -6,7 +6,6 @@ import { identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
 export type Busqueda = {
   readonly hallazgos: ReadonlyArray<Hallazgo>
   readonly nota?: string
-  /** La fuente no cubre esta consulta y no se le preguntó: no es un «sin resultado». */
   readonly omitida?: string
   readonly cobertura?: string
   readonly limitaciones?: string
@@ -19,17 +18,13 @@ export type Lectura = {
   readonly url: string
   readonly texto: string
   readonly sinTexto?: string
-  /** Páginas del PDF con glifos sin mapa de caracteres: se dicen, no se inventan. */
   readonly ilegibles?: PaginasSinTexto
-  /** El PDF del que salió el texto (o del que se puede sacar), si no es la URL de la lectura. */
   readonly urlPdf?: string
   readonly ficha: ReadonlyArray<string>
   readonly notas?: ReadonlyArray<NotaDeArticulo>
-  /** La cita formal que se puede componer con lo que la fuente publica; sin ficha de fechas, no hay. */
   readonly cita?: CitaOficial
 }
 
-// El título de estas fuentes trae tipo, número y año; si los trae, son la identidad del hallazgo.
 export function hallazgoDe(
   ref: Ref,
   d: { titulo: string; resumen: string; url: string; emisor: string; estado?: string | undefined },

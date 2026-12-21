@@ -25,18 +25,15 @@ export type Vista = {
   readonly paragrafos: PedidoParagrafos
 }
 
-/** Un bloque ya compacto: `texto` es lo que mide `limite_caracteres`; `ver` y `original` no cuentan. */
 type Compacto = Bloque & { readonly ver: string; readonly original: string }
 
 const compacto = (b: Bloque, notas: Notas): Compacto => ({ rotulo: b.rotulo, original: b.texto, ...compactar(b.texto, notas) })
 
 const EPIGRAFE_MAXIMO = 1500
-// Por debajo de esto es la fórmula («EL CONGRESO DE COLOMBIA DECRETA»), no considerandos.
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 const SUGERIDOS = 5
 
-// El Gestor anota en el encabezado «Reglamentado por el Decreto 306 de 1992» o «(Ley derogada a partir del…)» (medido el 2026-12-16).
 const MARCA_DE_ENCABEZADO =
   /^\(?\s*(?:(?:Ley|Decreto|Resoluci[oó]n|Acuerdo|Circular)\s+)?(?:Reglamentad|Modificad|Derogad|Subrogad|Adicionad|Sustituid|Compilad|Suspendid|Declarad|Corregid|Aclarad)/i
 
@@ -50,7 +47,6 @@ function listaDeRotulos(bloques: ReadonlyArray<Bloque>): string {
   return `${rotulos.slice(0, ROTULOS_LISTADOS).join(', ')}${resto > 0 ? ` … y ${resto} más (último: ${rotulos.at(-1)})` : ''}`
 }
 
-// Con notas="completas" la caja sale entera; si no, se resume: la marca queda y salen los títulos citados y los textos viejos.
 function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bloque>, modo: Notas): string[] {
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   return notas
@@ -58,7 +54,6 @@ function notasDe(notas: ReadonlyArray<NotaDeArticulo>, bloques: ReadonlyArray<Bl
     .map((n) => `Nota de la fuente, ${n.articulo}: ${notaDeCaja(n.nota, modo)}`)
 }
 
-// El portal a veces publica un artículo sin uno de sus numerales: se dice y se remite al PDF, no se inventa.
 function numeracionIncompleta(b: Compacto): string[] {
   const faltan = numeralesQueFaltan(b.original)
   if (!faltan.length) return []
@@ -78,14 +73,10 @@ function imagenesOmitidas(b: Compacto, pdf: string | undefined): string[] {
   ]
 }
 
-// El art. 240 del E.T. trae «(21D)» y «(3UD)» por «(ID)» y «(UD)», símbolo dañado (medido el 2026-12-15): se marca, no se adivina.
 function simbolosDanados(b: Compacto): string[] {
-  // La «I» de la sigla también llega como «1»: «(21D)» es Σ + «ID».
   const sigla = (m: RegExpMatchArray): string => `(${(m[2] ?? '').replace(/1/g, 'I')})`
   const candidatos = [...b.original.matchAll(/\((\d)([A-Z1][A-Z]{1,3})\)/g)]
-  // UTF-8 leído como Latin-1 en el origen («(UDÂ£», mismo artículo): se cita la secuencia, no se repara.
   const mojibake = [...b.original.matchAll(/\S{0,4}[ÂÃ][\u0080-¿]/g)].map((m) => m[0])
-  // «(1IVA)» no es daño: Σ/≤ rotos llegan como 2 o 3 (art. 240 del ET, medido el 2026-12-15).
   const iDelanteraRedundante = (m: RegExpMatchArray): boolean => m[1] === '1' && (m[2] ?? '').startsWith('I')
   const danados = [
     ...new Set([
@@ -112,7 +103,6 @@ function cuerpo(c: Cargada, bloques: ReadonlyArray<Compacto>, notas: Notas): str
   return [...avisos, ...bloques.flatMap((b) => [b.texto, b.ver])].filter(Boolean).join('\n')
 }
 
-/** Lo que distingue el trozo siguiente de una lectura del texto entero: la búsqueda o la sección que se pagina. */
 type Paginado = { readonly buscar?: string; readonly seccion?: 'considerandos' }
 
 function reanudacion(v: Vista, de: Paginado, siguiente: number): string {
@@ -131,7 +121,6 @@ function formatearPagina(c: Cargada, p: Pagina<Compacto>, v: Vista, de: Paginado
   return `${rango}\n${cuerpo(c, p.bloques, v.notas)}\n${sigue}`
 }
 
-// El trozo se mide por el largo compactado: compactar cambia el largo y el crudo metería otros bloques.
 function paginaPerezosa(c: Cargada, crudos: ReadonlyArray<Bloque>, v: Vista, de: Paginado): string {
   const elegidos: Compacto[] = []
   let usados = 0
@@ -155,10 +144,8 @@ function pagina(c: Cargada, bloques: ReadonlyArray<Compacto>, v: Vista, de: Pagi
   return formatearPagina(c, paginar(bloques, v.desde, v.limite), v, de)
 }
 
-
 const numeroDe = (b: Bloque): string => numeroDeRotulo(b.rotulo)
 
-/** Vecinos por prefijo («2.4.1.9.*») en vez de 40 rótulos; es aproximado y lo dice. O(n·k), k niveles del número pedido. */
 function sugerencia(bloques: ReadonlyArray<Bloque>, numero: string): string {
   const partes = numero.split('.')
   for (let n = partes.length - 1; n > 0; n--) {
@@ -205,7 +192,6 @@ function busqueda(c: Cargada, termino: string, v: Vista): string {
 function ignorados(v: Vista): string[] {
   if (v.seccion === 'considerandos') return [v.articulos.length ? 'articulos' : '', v.buscar ? 'buscar' : ''].filter(Boolean)
   const sobraBuscar = v.buscar && (v.seccion === 'historial' || v.articulos.length)
-  // Con artículos o historial se pagina por artículo, no por bloque: `desde` no se usa.
   const sobraDesde = v.desde > 0 && (v.seccion === 'historial' || v.articulos.length > 0)
   return [...(sobraBuscar ? ['buscar'] : []), ...(sobraDesde ? ['desde'] : [])]
 }

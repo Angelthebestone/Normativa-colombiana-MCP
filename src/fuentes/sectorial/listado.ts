@@ -60,7 +60,6 @@ export const porTexto = (
 export const porAnio = (xs: readonly ActoSectorial[], anio: string | undefined): ActoSectorial[] =>
   anio ? xs.filter((a) => a.anio === anio) : [...xs]
 
-// Los portales agrupan por tipo; un listado sin palabras se ordena por año para que lo más reciente vaya primero.
 export const porAnioDesc = (xs: readonly ActoSectorial[]): ActoSectorial[] =>
   [...xs].sort((a, b) => (a.anio === b.anio ? 0 : a.anio < b.anio ? 1 : -1))
 

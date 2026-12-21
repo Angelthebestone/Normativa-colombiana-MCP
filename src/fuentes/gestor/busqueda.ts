@@ -19,13 +19,10 @@ type Encontrado = {
   total: number
   items: Resultado[]
   nota?: string | undefined
-  /** El Gestor no cubre la consulta (no tiene esa entidad): no se consultó y no cuenta como vacío. */
   omitido?: string | undefined
-  /** La institución con la que se filtró en el portal; sin ella, los resultados no están atribuidos. */
   institucion?: string | undefined
 }
 
-// La caché devuelve `unknown`: lo recuperado se estrecha aquí en vez de afirmarlo con `as`.
 type Guardado = { total: number; items: Resultado[] }
 
 const esResultado = (v: unknown): v is Resultado =>
@@ -40,7 +37,6 @@ const esGuardado = (v: unknown): v is Guardado => {
   return typeof total === 'number' && Array.isArray(items) && items.every(esResultado)
 }
 
-// Solo cachea resultados no vacíos (un vacío puede ser fallo pasajero) y copia el arreglo porque se muta.
 async function consultar(
   p: URLSearchParams,
   termino = '',
@@ -54,7 +50,6 @@ async function consultar(
   return r
 }
 
-// El buscador une con OR y no descarta vacías; quitarlas evita resultados de relleno.
 const avisoPalabrasVacias = (descartadas: ReadonlyArray<string>): string =>
   `Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`
 
@@ -78,7 +73,6 @@ async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: stri
   return { p, notas }
 }
 
-// Medido el 2026-12-04: `entidad1` junto a `palabras` devuelve 0 documentos; la entidad se lista sin palabras y se filtra aquí.
 type ConHeno = { readonly item: Resultado; readonly heno: string }
 const conHeno = (items: ReadonlyArray<Resultado>): ConHeno[] =>
   items.map((item) => ({ item, heno: sinTildes(`${item.titulo} ${item.resumen}`).toLowerCase() }))
@@ -87,7 +81,6 @@ function porPalabras(items: ReadonlyArray<ConHeno>, terminos: ReadonlyArray<stri
   return items.filter(({ heno }) => terminos.every((t) => heno.includes(t))).map(({ item }) => item)
 }
 
-/** El portal une con OR y ordena a su manera (medido el 2026-12-15): se reordena, estable, por palabras en título y resumen. O(n·m). */
 function porCoincidencias(
   items: ReadonlyArray<ConHeno>,
   terminos: ReadonlyArray<string>,
@@ -126,7 +119,6 @@ async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): P
         'filtraron las palabras en título y resumen.',
     )
   } else if (f.palabras) {
-    // Todas las palabras eran vacías: el mismo aviso que da la ruta sin entidad.
     const { descartadas } = quitarStopwords(f.palabras)
     if (descartadas.length) notas.push(avisoPalabrasVacias(descartadas))
   }
@@ -150,15 +142,12 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
   return buscarSinEntidad(f)
 }
 
-// El Gestor identifica «Acto Legislativo» con tipdoc=2, el id de la tabla de citas (medido el 2026-12-16 en consulta_avanzada.php).
 const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo') ?? '')
 
-// Se compara el `tipdoc` ya resuelto, no el texto de quien llama: cubre id, nombre, mayúsculas y tildes.
 const esActoLegislativo = (p: URLSearchParams): boolean => p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO
 
 type Pagina = Awaited<ReturnType<typeof consultar>>
 
-// `nrodoc` compara texto exacto: `nrodoc=1` da 0 y `nrodoc=01` el Acto Legislativo 01 de 2016 (medido el 2026-12-16, id Gestor 75874).
 async function conCeroSiHaceFalta(p: URLSearchParams, palabras: string, r: Pagina): Promise<{ p: URLSearchParams; r: Pagina }> {
   const nro = p.get('nrodoc')
   if (r.items.length || !esActoLegislativo(p) || !nro || nro.length !== 1) return { p, r }
@@ -167,7 +156,6 @@ async function conCeroSiHaceFalta(p: URLSearchParams, palabras: string, r: Pagin
   return { p: conCero, r: await consultar(conCero, palabras) }
 }
 
-// El portal no normaliza tildes (`gestión` ≠ `gestion`): se consulta también la variante sin tildes.
 async function conVarianteSinTildes(p: URLSearchParams, palabras: string, r: Pagina): Promise<Pagina & { nota?: string }> {
   const conTilde = p.get('palabras') ?? ''
   if (!palabras || !tieneTildes(conTilde)) return r
@@ -181,7 +169,6 @@ async function conVarianteSinTildes(p: URLSearchParams, palabras: string, r: Pag
     const nota = 'Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.'
     return { total: r.total + extra.length, items: [...r.items, ...extra], nota }
   } catch (e) {
-    // El fallo de la variante sin tildes no tumba la búsqueda, pero tampoco se traga: se anota a stderr.
     process.stderr.write(
       `${JSON.stringify({ ts: new Date().toISOString(), evento: 'gestor_busqueda_sin_tildes', error: e instanceof Error ? e.message : String(e) })}
 `,
@@ -190,7 +177,6 @@ async function conVarianteSinTildes(p: URLSearchParams, palabras: string, r: Pag
   }
 }
 
-/** `pedidas` son las palabras tal como salieron hacia el portal, para decir cuáles no casó ningún resultado. */
 function ordenadosPorPalabras(items: Pagina['items'], palabras: string, pedidas: string): { items: Pagina['items']; notas: string[] } {
   if (!palabras || !items.length) return { items, notas: [] }
   const orden = porCoincidencias(conHeno(items), terminosSignificativos(palabras))

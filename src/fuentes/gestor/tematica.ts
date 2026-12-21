@@ -16,16 +16,12 @@ export type DocumentoTematico = {
 }
 
 export type Tematica = {
-  /** Temas y subtemas que anuncia el portal, tengan normas o no. */
   readonly declarados: number
   readonly normas: ReadonlyArray<DocumentoTematico>
-  /** Conceptos de Función Pública: se leen con `norma` por su ref `gestor:<id>`. */
   readonly conceptos: ReadonlyArray<DocumentoTematico>
-  /** Providencias: solo se cuentan, porque leerlas es la herramienta `jurisprudencia`. */
   readonly jurisprudencia: number
 }
 
-// Cada documento es una llamada info_restrictor(...) en el onclick; las celdas sin documentos no la traen (medido el 2026-12-04).
 const FILA = /info_restrictor\('([^']*)','([^']*)','([^']*)',\d+,(\d+)\)/
 const TEMAS = /temas y subtemas encontrados:\s*(\d+)/i
 
@@ -67,7 +63,6 @@ function documentosDe($: cheerio.CheerioAPI, celda: cheerio.Cheerio<AnyNode>): D
   return documentos
 }
 
-// Un documento se repite cuando el portal lo clasifica en varios temas: se lista una vez por tema y subtema.
 const clave = (d: DocumentoTematico): string => `${d.tema}\u0000${d.subtema}\u0000${d.id}`
 
 function acumular(

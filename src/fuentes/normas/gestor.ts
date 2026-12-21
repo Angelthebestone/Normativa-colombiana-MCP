@@ -11,8 +11,6 @@ import { extraerTextoWord } from '../sectorial/documentos/word.ts'
 import { refATexto } from '../../nucleo/norma/consulta.ts'
 import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura, type NotaDeArticulo } from './tipos.ts'
 
-
-// Con número no se filtra por «decreto»: «Decreto Ley» comparte numeración y perdería el Estatuto Tributario.
 function tipoParaElPortal(c: ConsultaNorma): string | number | undefined {
   if (!c.tipo || (c.numero && normalizarTipo(c.tipo).startsWith('decreto'))) return undefined
   return idTipo(c.tipo) ?? c.tipo
@@ -28,11 +26,9 @@ async function buscar(c: ConsultaNorma): Promise<Busqueda> {
     tipo: tipoParaElPortal(c),
     numero: c.numero,
     anio: c.anio,
-    // Con numero manda la numeración nacional: la Ley 909 pedida con institucion tiene que salir.
     institucion: c.numero ? undefined : c.institucion,
   })
   if (r.omitido) return { hallazgos: [], omitida: r.omitido }
-  // El Gestor ya filtró por entidad; decírselo a `esDeLaInstitucion` evita que descarte, p. ej., sus resoluciones.
   return { hallazgos: r.items.map((x) => hallazgo(x, r.institucion ?? x.titulo)), ...(r.nota ? { nota: r.nota } : {}) }
 }
 
@@ -52,7 +48,6 @@ function ficha(n: Norma): string[] {
   return [...fechas, ...desajuste, `PDF: ${n.urlPdf}`]
 }
 
-// Se dice dónde está cada archivo y cómo leerlo; no se descargan hasta que se piden (cada uno es una petición más al portal).
 function notasDeAnexos(n: Norma): { notas: NotaDeArticulo[]; ficha: string[] } {
   const notas: NotaDeArticulo[] = []
   const ficha: string[] = []
@@ -90,7 +85,6 @@ async function leer(id: string): Promise<Lectura> {
 
 const ORIGEN_DEL_GESTOR = { nombre: 'Gestor Normativo de Función Pública', dominioPermitido: BASE_GESTOR } as const
 
-// Un anexo es un PDF o un Word que el portal sirve junto a la norma; si es un escaneo se dice y no se inventa su contenido.
 async function leerAnexo(id: string, ruta: string): Promise<Lectura> {
   const url = `${BASE_GESTOR}/${ruta}`
   const titulo = `Anexo ${decodeURIComponent(ruta.slice('documentos/'.length))} de la norma gestor:${id}`

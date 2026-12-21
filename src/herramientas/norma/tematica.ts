@@ -6,7 +6,6 @@ const SEPARADOR = ' › '
 
 type Filtro = Pick<PedidoTema, 'tipo' | 'anio'>
 
-/** Lo que se lista de la consulta temática, antes o después de filtrar y de recortar por `limite`. */
 type Listado = {
   readonly normas: ReadonlyArray<DocumentoTematico>
   readonly conceptos: ReadonlyArray<DocumentoTematico>
@@ -14,7 +13,6 @@ type Listado = {
 
 const identidad = (d: { readonly titulo: string }) => identidadDeTitulo(d.titulo)
 
-// El filtro es por título porque la consulta temática no acepta tipo ni año; Gestor y Eureka traen ambos en el título.
 export function pasaElFiltro(d: { readonly titulo: string }, f: Filtro): boolean {
   if (f.tipo === undefined && f.anio === undefined) return true
   const i = identidad(d)
@@ -24,7 +22,6 @@ export function pasaElFiltro(d: { readonly titulo: string }, f: Filtro): boolean
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`
 
-/** Cómo se describe un filtro local en la respuesta: la usan el tema del Gestor y la sección de Eureka. */
 export const filtroTexto = (f: Filtro): string =>
   [f.tipo === undefined ? '' : `tipo «${f.tipo}»`, f.anio === undefined ? '' : `año «${f.anio}»`]
     .filter(Boolean)
@@ -32,7 +29,6 @@ export const filtroTexto = (f: Filtro): string =>
 
 const total = (l: Listado): number => l.normas.length + l.conceptos.length
 
-// Las providencias se cuentan, no se listan: se leen con otra herramienta.
 function providencias(t: Tematica): string {
   if (!t.jurisprudencia) return ''
   return (
@@ -55,7 +51,6 @@ const agrupar = (documentos: ReadonlyArray<DocumentoTematico>): string => {
   return [...porGrupo].map(([titulo, lineas]) => `${titulo}\n${lineas.join('\n')}`).join('\n\n')
 }
 
-// `limite` es un tope del listado entero: las normas van primero y los conceptos reciben el resto.
 function recortar(filtrado: Listado, limite: number): Listado {
   const normas = filtrado.normas.slice(0, limite)
   return { normas, conceptos: filtrado.conceptos.slice(0, Math.max(0, limite - normas.length)) }
@@ -94,7 +89,6 @@ const SECCIONES = [
   { rotulo: 'Conceptos', clave: 'conceptos' },
 ] as const
 
-// El rótulo lleva el recorte de su sección para que un tope global no esconda cuántos documentos hay.
 function seccion(rotulo: string, documentos: ReadonlyArray<DocumentoTematico>, hay: number): string {
   const titulo = documentos.length === hay ? rotulo : `${rotulo} (${documentos.length} de ${hay})`
   return documentos.length

@@ -2,9 +2,7 @@ import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
 import type { TipoProceso, TipoProvidencia } from './providencia.ts'
 
 export const LIMITE_POR_DEFECTO = 10
-// Tope de 20: el listado no pide el texto completo y una página mayor no aporta al agente.
 export const TOPE_LIMITE = 20
-// Medido el 2026-12-04: from=10000&size=20 responde 400 y from=9980 responde 200 (max_result_window de Elasticsearch).
 const VENTANA_MAXIMA = 10_000
 export const ANIO_MINIMO = 1900
 export const ANIO_MAXIMO = 2100
@@ -21,7 +19,6 @@ export type FiltrosSic = {
   readonly pagina?: number | undefined
 }
 
-// Lista blanca: `partes` y `archivos[].entidades` traen nombres y documentos de las partes, y no se piden.
 const CAMPOS_LISTADO = [
   'informacion.fecha_providencia',
   'informacion.tipo_proceso',
@@ -33,7 +30,6 @@ const CAMPOS_LISTADO = [
   'tesauro.restrictor.nombre',
 ] as const
 
-// El texto del fallo es público y se lee; el nombre del archivo sirve para citarlo.
 const CAMPOS_LECTURA = [
   ...CAMPOS_LISTADO,
   'archivos.nombre_original',
@@ -74,7 +70,6 @@ function filtrosElastic(filtros: FiltrosSic): Record<string, unknown>[] {
   if (filtros.tipoProvidencia) {
     lista.push({ term: { 'informacion.tipo_providencia.keyword': filtros.tipoProvidencia } })
   }
-  // El expediente se publica partido en año (2 dígitos) y número; se exigen los dos, no una coincidencia parcial.
   if (filtros.expediente) {
     lista.push({ term: { 'informacion.ano_expediente': filtros.expediente.anio } })
     lista.push({ term: { 'informacion.numero_expediente': filtros.expediente.numero } })
@@ -84,13 +79,6 @@ function filtrosElastic(filtros: FiltrosSic): Record<string, unknown>[] {
   return lista
 }
 
-/**
- * Arma la consulta de Elasticsearch de la relatoría, sin red.
- *
- * ```ts
- * const consulta = construirConsulta({ texto: 'garantía', limite: 3 })
- * ```
- */
 export function construirConsulta(filtros: FiltrosSic): Record<string, unknown> {
   const texto = filtros.texto?.trim() ?? ''
   const tema = filtros.tema?.trim() ?? ''
@@ -127,7 +115,6 @@ export function construirConsulta(filtros: FiltrosSic): Record<string, unknown> 
     size: limite,
     track_total_hits: true,
     _source: CAMPOS_LISTADO,
-    // Sin consulta de texto no hay puntuación que ordene: lo más reciente primero.
     ...(texto || tema ? {} : { sort: [{ 'informacion.fecha_providencia': 'desc' }] }),
     query: { bool: { filter: filtrosElastic(filtros), must } },
   }

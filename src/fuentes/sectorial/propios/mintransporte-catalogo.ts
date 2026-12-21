@@ -12,7 +12,6 @@ const POR_PAGINA = 100
 export const normaliza = (s: string): string => sinTildes(s).toLowerCase()
 export const palabrasDe = (texto?: string): string[] => (texto ? normaliza(texto).split(/\s+/).filter(Boolean) : [])
 
-// Medido el 2026-10-14: rutas del catálogo antiguo por año.
 const ANIOS: Record<number, { res?: string; dec?: string; dt?: string }> = {
   2016: { dec: '/documentos/287/2016/' },
   2017: { dec: '/documentos/302/2017/' },

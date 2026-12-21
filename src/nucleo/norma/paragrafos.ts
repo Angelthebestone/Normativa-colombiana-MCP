@@ -1,4 +1,3 @@
-/** Los parágrafos de un artículo: qué pide `paragrafos` y cómo se separan del cuerpo, sin E/S. */
 import { ArgumentoInvalidoError } from '../parse/errores.ts'
 import { sinTildes } from '../parse/texto.ts'
 
@@ -10,18 +9,15 @@ export type PedidoParagrafos =
 
 type Paragrafo = { readonly clave: string; readonly texto: string }
 
-// Formas medidas en el Gestor y la CREG el 2026-12-16: «PARÁGRAFO 1.», «PARÁGRAFO TRANSITORIO 3.», «PARÁGRAFO 1o. TRANSITORIO.», «Parágrafo.».
 const ETIQUETA = String.raw`(?:N[oº°]|\d+[ \t]*[oº°]?|TRANSITORIO|[ÚU]NICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO|D[EÉ]CIMO)`
 const ENCABEZADO = new RegExp(String.raw`^[ \t]*PAR[AÁ]GRAFO((?:\.?[ \t]+${ETIQUETA})*)[ \t]*[.:\-–]`, 'gim')
 
-// Un selector es «parágrafo» opcional y etiquetas de ETIQUETA, ya sin tildes y en minúscula: «2», «1o», «transitorio 2», «unico», «paragrafo primero». Sin repartos ambiguos: con `\d+\s*` repetido, 40 dígitos y una «x» bloqueaban el proceso (Capy en el PR #34).
 const SELECTOR = /^(?:paragrafo\.?\s*)?(?:(?:n[oº°]\.?|\d+(?!\d)(?:\s*[oº°])?|transitorio|unico|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\.?\s*)+$/
 
 const ORDINALES: Readonly<Record<string, string>> = {
   primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
 }
 
-/** «1o.», «Transitorio 2», «1o. TRANSITORIO», «No. 1», «PRIMERO», «» → «1», «transitorio 2», «transitorio 1», «1», «1», «unico». */
 function claveDe(etiqueta: string): string {
   const palabras = sinTildes(etiqueta).toLowerCase().replace(/par[aá]grafo/g, ' ').split(/[^a-z0-9]+/).filter(Boolean)
   const transitorio = palabras.includes('transitorio')
@@ -29,16 +25,13 @@ function claveDe(etiqueta: string): string {
   return [transitorio ? 'transitorio' : '', numero ?? ''].filter(Boolean).join(' ') || 'unico'
 }
 
-// Tras el último parágrafo, una nota sobre el artículo entero abre la cola (notas y TEXTO ANTERIOR del art. 176 C.P., 2026-12-16).
 const COLA = /^[ \t]*(?:\((?:Art[ií]culo[ \t]+)?(?:modificad|adicionad|derogad|subrogad|sustituid|reglamentad|declarad|corregid)|TEXTO ANTERIOR:)/im
-// La versión anterior del artículo entero, como la deja la pestaña «Norma Anterior» del Gestor (art. 64 C.P.).
 const ARTICULO_ANTERIOR = /^[ \t]*TEXTO ANTERIOR:[ \t]*ART[IÍ]CULO/im
 const LINEA_ANTERIOR = /^[ \t]*TEXTO ANTERIOR:/gim
 
 type Inicio = { readonly pos: number; readonly clave: string }
 type Partes = { readonly cuerpo: string; readonly paragrafos: ReadonlyArray<Paragrafo>; readonly cola: string }
 
-/** Dónde empieza el texto viejo: el artículo anterior entero o el «TEXTO ANTERIOR» que precede a un parágrafo de clave repetida. */
 function inicioDelTextoViejo(texto: string, inicios: ReadonlyArray<Inicio>): number {
   const articulo = ARTICULO_ANTERIOR.exec(texto)?.index ?? texto.length
   const vistas = new Set<string>()
@@ -48,7 +41,6 @@ function inicioDelTextoViejo(texto: string, inicios: ReadonlyArray<Inicio>): num
   return Math.min(articulo, antes)
 }
 
-/** Cuerpo, parágrafos vigentes y cola del artículo; una nota entre parágrafos va con el que la precede. O(n). */
 function partirParagrafos(texto: string): Partes {
   const inicios = [...texto.matchAll(ENCABEZADO)].map((m) => ({ pos: m.index, clave: claveDe(m[1] ?? '') }))
   const viejo = inicioDelTextoViejo(texto, inicios)
@@ -62,17 +54,14 @@ function partirParagrafos(texto: string): Partes {
   return { cuerpo: texto.slice(0, primero.pos).trim(), paragrafos, cola: texto.slice(fin).trim() }
 }
 
-// Sin el cuerpo, de la cola solo quedan las notas: el texto anterior del artículo entero no es un parágrafo.
 const notasDe = (cola: string): string => cola.split('\n').filter((l) => /^\s*\(/.test(l)).join('\n')
 
-/** Lee `paragrafos` en la frontera. @example pedidoDeParagrafos('1, transitorio 2') // algunos: ['1', 'transitorio 2'] */
 export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos {
   if (valor === undefined) return { clase: 'todos' }
   const limpio = sinTildes(valor).trim().toLowerCase()
   if (limpio === 'sin') return { clase: 'sin' }
   if (limpio === 'solo') return { clase: 'solo' }
   const piezas = limpio.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean)
-  // «2-3» daba solo el 2 y «xyz» el parágrafo único (Capy en el PR #32, 2026-12-17): cada pieza se valida entera.
   const malas = piezas.filter((p) => !SELECTOR.test(p))
   if (!piezas.length || malas.length) {
     const cuales = malas.length ? `No entiendo ${malas.map((m) => `«${m}»`).join(', ')}. ` : ''
@@ -85,7 +74,6 @@ export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos 
 
 const casa = (clave: string, pedida: string): boolean => clave === pedida || (pedida === 'transitorio' && clave.startsWith('transitorio'))
 
-/** El texto del artículo según `paragrafos` y, si algo se quitó o no existe, el aviso que lo dice. */
 export function conParagrafos(texto: string, rotulo: string, pedido: PedidoParagrafos): { readonly texto: string; readonly aviso: string } {
   if (pedido.clase === 'todos') return { texto, aviso: '' }
   const { cuerpo, paragrafos, cola } = partirParagrafos(texto)

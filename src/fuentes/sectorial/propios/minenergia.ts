@@ -12,7 +12,6 @@ import { recorteDe } from '../listado.ts'
 
 const PORTAL = 'https://normativame.minenergia.gov.co'
 const CONSULTA = `${PORTAL}/loader.php`
-// Medido el 2026-12-04: `genPag` es 1-based y cada página trae 10 filas; el portal no declara el total.
 const POR_PAGINA = 10
 const PAGINAS_MAXIMAS = 10
 const CABECERAS = ['Nombre estandar', 'Tipo de Norma', 'Vigencia', 'Resumen'] as const
@@ -21,7 +20,6 @@ const SIN_RESULTADOS = 'No se encontraron registros'
 const NOMBRE = 'Sistema de Información Normativa del Ministerio de Minas y Energía'
 const ORIGEN: Origen = { nombre: NOMBRE, dominioPermitido: new URL(PORTAL).origin }
 
-// Ids del <select name="id_tiponorma"> de lFuncion=avanzado (medido el 2026-12-04).
 const TIPOS: ReadonlyArray<{ readonly id: string; readonly nombre: string }> = [
   { id: '1', nombre: 'Resolución' },
   { id: '2', nombre: 'Decreto' },
@@ -51,7 +49,6 @@ const idDeTipo = (tipo: string): string => {
 
 const anioDe = (opciones: OpcionesSectorial): string => exigirAnio(opciones.anio)
 
-// Con palabras, `avanzado` mezcla tipos (devuelve OR con el id_tiponorma); el tipo se filtra en local.
 const usaAvanzado = (texto: string, tipo: string): boolean => Boolean(tipo) && !texto
 
 type Consulta = { readonly texto: string; readonly tipo: string; readonly anio: string; readonly pagina: number }
@@ -116,7 +113,7 @@ async function buscar(opciones: OpcionesSectorial): Promise<ResultadoSectorial> 
   const texto = opciones.texto?.trim() ?? ''
   const tipo = opciones.tipo?.trim() ?? ''
   const anio = anioDe(opciones)
-  if (tipo) idDeTipo(tipo) // falla antes de la red si el tipo no existe
+  if (tipo) idDeTipo(tipo)
 
   const items: ActoSectorial[] = []
   let omitidos = 0
@@ -182,7 +179,6 @@ const datoDe = ($: ReturnType<typeof cargar>, etiqueta: string): string => {
 
 const pdfDe = ($: ReturnType<typeof cargar>): string | undefined => {
   const src = $('iframe[src]').first().attr('src') ?? ''
-  // Medido el 2026-12-04: el src llega con el prefijo roto «public_html/».
   const ruta = src.replace(/^\/?public_html\//, '').trim()
   if (!ruta) return undefined
   const url = new URL(ruta, PORTAL).toString()

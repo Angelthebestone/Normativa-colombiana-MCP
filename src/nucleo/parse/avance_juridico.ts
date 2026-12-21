@@ -1,7 +1,3 @@
-// Medido el 2026-12-03 (CREG 70/1998, 30/2018, 174/2021 y DIAN 165/2023): fuera de .panel-fondo-documento quedan menú y visor.
-// Medido el 2026-12-06 (DIAN 1165/2019, Supersalud 1035/2022): las cajas «Concordancias», «Doctrina Concordante», «Notas de
-// Vigencia», «Notas del Editor», «Legislación Anterior» y «Jurisprudencia» llegan como <table> vacía y las llena un fichero
-// `js/<documento>.js` con una función insRowN() por caja; sin leerlo, el texto sale sin las notas de vigencia.
 import { segmentar } from '../norma/documento.ts'
 import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
@@ -20,16 +16,12 @@ const CAJA = '[class*="caja_vja"]'
 const FILA = /^\s*description\[0\]\s*=\s*"(.*)";\s*$/
 const FUNCION = /^\s*function\s+insRow(\d+)\s*\(/
 const MARCA = /^⟦NOTA (\d+)⟧$/gm
-// Una nota más larga se corta diciéndolo: el texto íntegro está en el enlace.
 const CARACTERES_POR_NOTA = 6000
 
-// Lo mismo que el selector ENCABEZADO sin cargar el DOM: en el DUR 1625 de la DIAN (6,5 MB) cheerio tardaba ~400 ms y esto <1 ms (medido el 2026-12-16).
 const ENCABEZADO_EN_CRUDO = /<a\b[^>]*\bclass\s*=\s*["']?[^"'>]*caja_vja_encabezado/i
 
-/** Si la página trae cajas de notas, su contenido está en el fichero de datos del documento. O(n) sin construir el DOM. */
 export const traeCajas = (html: string): boolean => ENCABEZADO_EN_CRUDO.test(html)
 
-// Las cajas de un documento por número de insRowN: el HTML de cada una, tal como lo inserta la página.
 function cajasDelFichero(js: string): ReadonlyMap<number, string> {
   const cajas = new Map<number, string>()
   let actual: number | undefined
@@ -42,11 +34,9 @@ function cajasDelFichero(js: string): ReadonlyMap<number, string> {
   return cajas
 }
 
-/** Una nota más larga que el tope se corta diciéndolo; se corta al mostrarla, después de resumirla. */
 export const cortarNota = (s: string): string =>
   s.length > CARACTERES_POR_NOTA ? `${s.slice(0, CARACTERES_POR_NOTA)}… (nota cortada; sigue en el enlace)` : s
 
-// Cada <p> de la caja es una anotación (una norma, un concepto): se separan para que no se lean como una sola.
 const textoDeCaja = (html: string): string =>
   textoDe(cargar(`<div id="caja">${html}</div>`), '#caja')
     .split(/\n/)
@@ -69,10 +59,6 @@ function leerCajas(js: string | null, encontradas: ReadonlyArray<Caja>): Readonl
   return textos
 }
 
-/**
- * El texto del documento y, aparte, lo que dicen sus cajas: las de antes del primer artículo van a la ficha y las demás
- * quedan como nota del artículo al que siguen. Devuelve null si la página no es de este visor.
- */
 export function leerAvanceJuridico(html: string, js: string | null): DocumentoAvance | null {
   const $ = cargar(html)
   if (!$('.panel-fondo-documento').length) return null
@@ -81,8 +67,6 @@ export function leerAvanceJuridico(html: string, js: string | null): DocumentoAv
     const n = /insRow(\d+)/.exec($(a).attr('href') ?? '')?.[1]
     if (n === undefined) throw new CanarioError(`una caja de notas no dice a qué función de datos corresponde: ${$(a).text().trim()}`)
     encontradas.push({ n: Number(n), etiqueta: colapsarEspacios($(a).text()) })
-    // La marca sustituye a la caja entera si el encabezado va dentro de una, para que `$(CAJA).remove()` no la borre, y lleva un salto
-    // antes: sin él, un encabezado en línea con texto previo dejaría la marca pegada a ese texto y no se reconocería.
     const $caja = $(a).parents(CAJA).first()
     const destino = $caja.length ? $caja : $(a)
     destino.replaceWith(`<p>\n⟦NOTA ${n}⟧</p>`)

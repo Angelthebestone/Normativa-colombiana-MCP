@@ -5,7 +5,6 @@ import { leerToUnicode, unicodeDe } from './cmap.ts'
 import type { Matriz } from './matriz.ts'
 import { tablaDeCodificacion, unicodeDeGlifo } from './tablas.ts'
 
-/** Medido el 2026-12-04: sin /Widths ni /MissingWidth no hay métrica y el avance medio evita saltos. */
 const ANCHO_MEDIO = 500
 
 export type FuentePdf = {
@@ -13,9 +12,7 @@ export type FuentePdf = {
   readonly vertical: boolean
   readonly matriz: Matriz
   readonly codigos: (bytes: Uint8Array) => ReadonlyArray<number>
-  /** Texto del código, o null si la fuente no lo mapea (página ilegible, no inventada). */
   readonly unicode: (codigo: number) => string | null
-  /** Avance en milésimas de em por defecto (la matriz de la fuente lo escala). */
   readonly ancho: (codigo: number) => number
 }
 

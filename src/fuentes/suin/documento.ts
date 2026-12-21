@@ -34,7 +34,6 @@ type RespuestaDocumento = {
   } | null
 }
 
-// En normas el articulado es el último div; devuelve espacio tras "Artículo N." para el índice.
 export function documentoDe(json: RespuestaDocumento | null | undefined, id: string): DocumentoSuin {
   const d = json?.data
   if (!d || typeof d.textoHtml !== 'string') throw new CanarioError('el documento de SUIN no trae data.textoHtml')
@@ -61,7 +60,6 @@ export function documentoDe(json: RespuestaDocumento | null | undefined, id: str
     .map((li) => plano($(li).text()))
     .filter(Boolean)
 
-  // Las fechas van en parejas de párrafos (rótulo, valor) en la tabla del estado de vigencia.
   const fechas: Record<string, string> = {}
   const parrafos = $('table#toc p')
     .toArray()
@@ -84,7 +82,6 @@ export function documentoDe(json: RespuestaDocumento | null | undefined, id: str
   return {
     id,
     titulo,
-    // En las providencias el API manda el texto literal "null" en todos estos campos (medido el 2026-10-14).
     epigrafe: d.epigrafe === 'null' ? '' : plano(d.epigrafe ?? ''),
     estado: d.vigencia === 'null' ? '' : plano(d.vigencia ?? ''),
     entidad: d.entidadEmisora === 'null' ? '' : plano(d.entidadEmisora ?? ''),

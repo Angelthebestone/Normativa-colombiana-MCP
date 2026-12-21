@@ -13,7 +13,6 @@ export async function textoDePdfSectorial(a: Origen, url: string): Promise<Texto
   if (r.status !== 200) throw new Error(`El PDF respondió ${r.status}.`)
   const bytes = r.datos
 
-  // Un PDF con páginas de imagen no tiene texto: afirmar lo contrario sería inventar contenido.
   if (pdfEsEscaneo(bytes.toString('latin1'))) return { escaneo: true, url }
 
   const leido = textoDePdf(bytes)

@@ -1,4 +1,3 @@
-/** Página escaneada como imagen MCP; JBIG2 y JPX no se soportan y se dice. */
 import type { DocumentoPdf, PaginaPdf } from './documento.ts'
 import { ImagenNoSoportadaError, PdfIlegibleError } from './errores.ts'
 import { aplicarFiltros } from './filtros/index.ts'
@@ -21,7 +20,6 @@ type ImagenesPagina = {
   readonly noSoportadas: ReadonlyArray<string>
 }
 
-/** Medido el 2026-12-04: la página escaneada es una sola imagen que ocupa el 99 % del área. */
 const COBERTURA_MINIMA = 0.6
 const MAXIMO_IMAGENES = 3
 const MAXIMO_PROFUNDIDAD = 4
@@ -32,7 +30,6 @@ const areaDeCaja = (caja: readonly [number, number, number, number]): number =>
   Math.abs((caja[2] - caja[0]) * (caja[3] - caja[1]))
 
 function cajaImagen(ctm: Matriz): readonly [number, number, number, number] {
-  // El XObject se dibuja en el cuadrado unitario transformado por la CTM.
   const esquinas: ReadonlyArray<readonly [number, number]> = [
     [0, 0],
     [1, 0],

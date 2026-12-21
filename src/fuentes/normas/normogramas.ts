@@ -11,10 +11,8 @@ import { refDe, hallazgoDe, type Busqueda, type FuenteNorma, type Lectura } from
 
 const COBERTURA_CREG = 'La CREG solo publica aquí resoluciones, por año (desde 1994); no busca dentro del articulado.'
 const TODAS_DE_UN_ANIO = 1000
-// medido el 2026-12-06: «decreto 1165 de 2019» devuelve 1.291 documentos y el decreto es posterior al 1.000.
 const TODAS_LAS_DE_LA_DIAN = Number.MAX_SAFE_INTEGER
 
-// La CREG escribe «101 072» donde índice y fichero dicen «101-72» (medido el 2026-12-15): solo se muestra así; la identidad sigue normalizada.
 const conCerosCreg = (numero: string): string => numero.replace(/^(\d+)-(\d{1,2})$/, (_, p: string, n: string) => `${p}-${n.padStart(3, '0')}`)
 
 function deCreg(x: creg.ResolucionCreg): Hallazgo {
@@ -35,7 +33,6 @@ async function enCompilacion(compilacion: creg.Compilacion, c: ConsultaNorma): P
     const r = await creg.buscar(compilacion, filtro, TODAS_DE_UN_ANIO, c.anio)
     return r.items.map(deCreg).filter((h) => esDeLaConsulta(h, c))
   } catch (e) {
-    // Un año sin resoluciones derogadas no tiene esa página; en las vigentes sí sería raro y se dice.
     if (e instanceof creg.SinCompilacionError && compilacion === 'derogadas') return []
     throw e
   }
@@ -67,21 +64,17 @@ export const CREG: FuenteNorma = {
 }
 
 function deDian(d: dian.DocDian): Hallazgo {
-  // Su campo `tipo` viene en plural («Resoluciones»); el nombre, no: «Resolución 165 de 2023 DIAN».
   return hallazgoDe(
     { fuente: 'dian', link: d.link },
     { titulo: d.nombre, resumen: d.epigrafe, url: d.url, emisor: d.entidad },
   )
 }
 
-// Consulta «Datos identificadores» de la DIAN: 1 resultado en 449 B frente a 1.291 en 520 KB con texto libre (medido el 2026-12-06).
 const porIdentificacion = (numero: string, anio: string | undefined): string =>
   `(nombre contains (${[...normalizarNumero(numero).split('-'), ...(anio ? [anio] : [])].join(' AND ')}))`
 
 async function buscarDian(c: ConsultaNorma, limite: number): Promise<Busqueda> {
-  // El buscador no filtra por tipo ni por año: sin palabras o número no hay consulta que hacer.
   const texto = c.palabras ?? (c.numero ? porIdentificacion(c.numero, c.anio) : '')
-  // Llegan tipos mezclados: se piden todas las coincidencias y el tipo se aplica antes de recortar a `limite`.
   const pedidos = c.numero || c.tipo ? TODAS_LAS_DE_LA_DIAN : limite
   const r = await dian.buscar(sinTildes(texto), pedidos)
   const delTipo = filtrarPorTipo(r.items, c.tipo).map(deDian)

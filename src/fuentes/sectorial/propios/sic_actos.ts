@@ -1,4 +1,3 @@
-/** Adaptador del Buscador de Actos Administrativos y Sanciones de la SIC (Elasticsearch JSON). */
 import { exigirAnio } from '../../../nucleo/fecha.ts'
 import { pedirJson } from '../../../nucleo/http/index.ts'
 import { normalizarNumero } from '../../../nucleo/norma/identidad.ts'

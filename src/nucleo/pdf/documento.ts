@@ -32,7 +32,6 @@ export class DocumentoPdf {
   private escaneado: Map<number, EntradaXref> | undefined
   private paginasCache: PaginaPdf[] | undefined
 
-  /** `catalogo` va sin resolver en las instancias de sondeo: solo se usa `resolver` para leer /Encrypt. */
   private constructor(bytes: Uint8Array, xref: Xref, cifrado: Cifrado | undefined, catalogo: PdfDiccionario | undefined) {
     this.bytes = bytes
     this.xref = xref
@@ -44,7 +43,6 @@ export class DocumentoPdf {
     const cabecera = Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.byteLength, 1024)).toString('latin1')
     if (!CABECERA.test(cabecera)) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
     const xref = leerXref(bytes)
-    // El /Encrypt no va cifrado ni en /ObjStm; el catálogo sí, y se descifra antes de descomprimirlo (ISO 32000-1, §7.6.1).
     const sonda = new DocumentoPdf(bytes, xref, undefined, undefined)
     const cifrado = sonda.cifradoDe(xref.trailer)
     const conClave = cifrado ? new DocumentoPdf(bytes, xref, cifrado, undefined) : sonda
@@ -59,7 +57,6 @@ export class DocumentoPdf {
     return root
   }
 
-  /** El /Encrypt no va cifrado; /ID[0] es la sal que comparten todos los objetos. */
   private cifradoDe(trailer: PdfDiccionario): Cifrado | undefined {
     const referencia = campo(trailer, 'Encrypt')
     if (referencia === undefined) return undefined
@@ -102,7 +99,6 @@ export class DocumentoPdf {
     try {
       return this.enOffset(entrada.offset, num)
     } catch (e) {
-      // Un offset de la xref que no cuadra es lo habitual en PDF editados a mano.
       const alternativa = this.offsetEscaneado(num)
       if (alternativa === undefined || alternativa === entrada.offset) throw e
       return this.enOffset(alternativa, num)
@@ -145,7 +141,6 @@ export class DocumentoPdf {
     return obj
   }
 
-  /** /Length puede ser una referencia; si no se puede resolver, se busca `endstream`. */
   private largoDeFlujo(dict: PdfDiccionario): number | undefined {
     const valor = campo(dict, 'Length')
     if (valor === undefined) return undefined
@@ -180,7 +175,6 @@ export class DocumentoPdf {
     this.flujosDeObjetos.set(numFlujo, objetos)
     for (const [numeroObjeto, offset] of pares) {
       if (offset < 0 || primero + offset >= datos.length) continue
-      // Las cadenas dentro de un /ObjStm ya vienen descifradas con el flujo.
       const interno = new Lector(datos, primero + offset)
       objetos.set(numeroObjeto, interno.leerObjeto(true))
     }

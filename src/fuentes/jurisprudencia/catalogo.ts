@@ -1,4 +1,3 @@
-/** Descriptores del dominio `jurisprudencia`: una entrada por corte, sin mover sus adaptadores. */
 import { descriptorPublico, type DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 
 const providencias = (d: Omit<DescriptorFuente, 'dominio' | 'acceso'>): DescriptorFuente => descriptorPublico('jurisprudencia', d)

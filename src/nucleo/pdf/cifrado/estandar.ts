@@ -58,7 +58,6 @@ function claveR34(
   return Buffer.from(clave.subarray(0, longitud))
 }
 
-/** Algoritmos 2.A (R5) y 2.B (R6): hash de la contraseña con la sal de /U. */
 function hashR56(password: Uint8Array, salt: Uint8Array, r: number, udata: Uint8Array): Uint8Array {
   const inicial = createHash('sha256')
   inicial.update(password)
@@ -84,7 +83,6 @@ function hashR56(password: Uint8Array, salt: Uint8Array, r: number, udata: Uint8
   return k.subarray(0, 32)
 }
 
-/** Algoritmo 6: la /U demuestra que la contraseña vacía es la de usuario. */
 function verificarU(r: number, clave: Uint8Array, u: Uint8Array, id: Uint8Array): boolean {
   if (r === 2) return iguales(rc4(clave, RELLENO), u.subarray(0, 32))
   let x = md5(RELLENO, id)
@@ -115,10 +113,8 @@ function clavePorObjeto(clave: Uint8Array, num: number, gen: number, aes: boolea
   return md5(clave, objeto).subarray(0, Math.min(clave.length + 5, 16))
 }
 
-/** /Length está en bits; en /CF algunos productores lo escriben en bytes (16 o 32). */
 const longitudDe = (valor: number): number => Math.max(5, Math.min(16, valor < 40 ? valor : Math.trunc(valor / 8)))
 
-// La clave es la del /Encrypt superior; el /Length de cada /CF no la da (ISO 32000-1, §7.6.3.3).
 function filtrosCripto(
   enc: PdfDiccionario,
   v: number,

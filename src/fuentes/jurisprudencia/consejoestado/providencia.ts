@@ -33,7 +33,6 @@ export function contienenTodas(items: Providencia[], frase: string): { items: Pr
 
 export type IdProvidencia = string & { readonly __marca: 'IdProvidencia' }
 
-// Medido el 2026-12-03: el token es «cabecera,carga,firma» en base64url; la carga lleva NumProceso, guid y exp (una hora).
 const RE_ID = /^(\d{23}):([0-9A-F]{64})$/
 
 function campoTexto(carga: unknown, campo: string): string | null {

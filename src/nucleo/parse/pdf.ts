@@ -1,7 +1,5 @@
-/** Por debajo de este texto solo hay membrete (encabezado, firma, pie): se trata como «sin texto». */
 export const CARACTERES_MINIMOS_DE_TEXTO = 200
 
-// Sin fuentes incrustadas y con páginas como imágenes es un escaneo que requiere OCR.
 export function pdfEsEscaneo(pdf: string): boolean {
   if (!pdf.includes('%PDF')) return false
   return !/\/FontFile\d?\b/.test(pdf) && /\/(DCTDecode|CCITTFaxDecode|JPXDecode|JBIG2Decode)\b/.test(pdf)

@@ -1,4 +1,3 @@
-/** Adaptador de normatividad de la Comisión Nacional de Disciplina Judicial (CNDJ). */
 import { primerAnio } from '../../../nucleo/fecha.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -13,7 +12,6 @@ const RE_CNDJ = /^(acuerdo|ley)\s+(?:n(?:o|°|º)?\.?\s*)?(\d+(?:[-_]\d+)?)\b/i
 
 function normalizarEnlace(href: string): string {
   const u = new URL(href, BASE)
-  // Medido el 2026-12-15: dos enlaces heredados apuntan a uat.cndj.gov.co (certificado vencido); www.cndj.gov.co sirve la misma ruta HTTP 200.
   if (u.hostname === 'uat.cndj.gov.co') u.hostname = 'www.cndj.gov.co'
   return u.toString()
 }

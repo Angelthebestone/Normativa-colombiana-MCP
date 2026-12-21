@@ -24,7 +24,6 @@ export const EJEMPLO_COMPARAR =
 export const EJEMPLO_LOTE =
   '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
-// Lo que identifica y acota una norma; el mismo objeto en la llamada simple y en cada elemento del lote.
 const IDENTIFICACION = {
   tipo: z
     .string()
@@ -117,7 +116,6 @@ export const schema = estricto({
     .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
 })
 
-// El SDK valida el elemento publicado antes de la herramienta; los formatos se comprueban en `elementoDe` para no tumbar el lote (medido el 2026-12-05).
 const ELEMENTO_PUBLICADO = estricto({
   tipo: sinFormato(IDENTIFICACION.tipo, z.string().optional()),
   numero: sinFormato(IDENTIFICACION.numero, z.coerce.string().optional()),

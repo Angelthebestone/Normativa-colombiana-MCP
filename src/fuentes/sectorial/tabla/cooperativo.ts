@@ -1,4 +1,3 @@
-/** Adaptador de resoluciones generales y circulares externas de la Supersolidaria. */
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { identidadDeTitulo } from '../../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../../nucleo/parse/texto.ts'

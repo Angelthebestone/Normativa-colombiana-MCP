@@ -1,4 +1,3 @@
-/** Adaptador de resoluciones de la Dirección General Marítima (DIMAR — REMAC y normativa marítima). */
 import { exigirAnio, primerAnio } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'

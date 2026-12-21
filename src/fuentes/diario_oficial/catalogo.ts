@@ -1,4 +1,3 @@
-/** Descriptor del dominio `diario`: la consulta de ediciones de la Imprenta Nacional. */
 import { descriptorPublico, type DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 
 export const DESCRIPTORES_DIARIO: ReadonlyArray<DescriptorFuente> = [

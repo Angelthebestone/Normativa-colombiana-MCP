@@ -1,5 +1,3 @@
-// Medido el 2026-09-24: el Gestor no publica ETag/Last-Modified y el ETag de IIS cambia por nodo en la Corte.
-
 import type { Disco } from './disco.ts'
 import { conservar, type Tope } from './memoria.ts'
 import type { Copia } from './tipos.ts'
@@ -20,16 +18,13 @@ export function politicaDeCopia(url: string, metodo: 'GET' | 'POST', contentType
   return esDocumento ? 'documento' : 'busqueda'
 }
 
-// Medido el 2026-12-04: con solo el tope de entradas, 64 cuerpos del caso malo pasan de 32 MB; V8 usa dos bytes fuera de Latin-1.
 const MAX_COPIAS = 64
 const MAXIMO_CARACTERES = 4_000_000
-// Lo desalojado sigue en disco si hay CACHE_DIR, así que no sube el ritmo; con CACHE_DIR=off solo se pierde la copia en memoria.
 const TOPE: Tope<Copia> = {
   entradas: MAX_COPIAS,
   porPeso: { maximo: MAXIMO_CARACTERES, medir: (c) => c.cuerpo.length },
 }
 
-// Medido el 2026-09-24: If-Modified-Since va primero (Supersalud da 304) porque con If-None-Match ignora fecha (RFC 9110 §13.1.3).
 export function cabecerasCondicionales(copia: Copia): Record<string, string> {
   const ultima = copia.cabeceras['last-modified']
   if (ultima) return { 'If-Modified-Since': ultima }
@@ -59,12 +54,11 @@ export function crearCopias(disco: Disco) {
   }
 
   function refrescarCopia(clave: string, fecha: number, vence: number): Copia | null {
-    // Pudo desalojarse de memoria durante el 304: la fecha nueva también debe sobrevivir al reinicio.
     const previa = copias.get(clave) ?? leerDeDisco(clave)
     if (!previa) return null
     const actualizada = { ...previa, fecha, vence }
     ponerEnMemoria(clave, actualizada)
-    escribirEnDisco(clave, actualizada) // la fecha nueva también sobrevive al reinicio
+    escribirEnDisco(clave, actualizada)
     return actualizada
   }
 

@@ -3,10 +3,8 @@ import { codigoDe } from '../../nucleo/norma/codigos.ts'
 import { articuloPorNumero, numeralesQueFaltan, numeroDeRotulo, type Bloque } from '../../nucleo/norma/documento.ts'
 import type { Cargada } from './cargada.ts'
 
-// La Constitución tiene 2 artículos con hueco en el Gestor (medido el 2026-12-15); el tope evita decenas de peticiones al Senado.
 const MAXIMO_COMPLETADOS = 5
 
-/** El Gestor publica el art. 40 de la Constitución sin su numeral 1 y el Senado lo trae (medido el 2026-12-15): se sustituye y se dice. */
 export async function completarDelSenado(
   c: Cargada,
   articulos: ReadonlyArray<string>,

@@ -26,7 +26,6 @@ const paeth = (a: number, b: number, c: number): number => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c
 }
 
-/** Fila del predictor: Columns/Colors/BitsPerComponent vienen del PDF y se validan antes de reservar. */
 function bytesPorFila(p: Predictor): number {
   for (const [clave, valor] of [
     ['Columns', p.columns],

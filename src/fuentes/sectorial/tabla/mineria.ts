@@ -3,7 +3,6 @@ import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts
 import type { ActoSectorial } from '../adaptador.ts'
 import { deListado, recorteDe } from '../listado.ts'
 
-
 const ANM = 'https://www.anm.gov.co'
 
 const VISTAS_ANM: ReadonlyArray<{ tipo: string; ruta: string; campoTexto: string; campoAnio?: string }> = [
@@ -33,15 +32,13 @@ export const anm = deListado({
       const p = new URLSearchParams()
       const texto = o.texto ? limpiarTermino(o.texto) : ''
       if (texto) p.set(v.campoTexto, texto)
-      // Medido: el «filtro de año» de circulares es vigencia y devuelve 0 filas.
       if (o.anio && v.campoAnio) p.set(v.campoAnio, o.anio)
-      p.set('page', String(pagina - 1)) // el paginador de Drupal empieza en 0
+      p.set('page', String(pagina - 1))
       return { url: `${ANM}${v.ruta}?${p}`, tipo: v.tipo }
     })
   },
   leer: (p) => {
     const $ = p.$
-    // Sin filas, Drupal omite la tabla pero deja el formulario de la vista (medido el 2026-12-16 con «zzzzqqq»).
     if (!$('table.views-view-table').length) {
       if ($('form[id^="views-exposed-form-tabla-"]').length) return []
       throw new CanarioError(`«${new URL(p.url).pathname}» de la ANM ya no trae su tabla de actos`)
@@ -50,10 +47,9 @@ export const anm = deListado({
     $('table.views-view-table tbody tr').each((_, tr) => {
       const $tr = $(tr)
       const titulo = colapsarEspacios($tr.find('.views-field-title').text())
-      if (!titulo) return // fila de cabecera u otra cosa que no es un acto
+      if (!titulo) return
       const descripcion = colapsarEspacios($tr.find('[class*="views-field-field-descripcion"]').first().text())
       const vigencia = colapsarEspacios($tr.find('.views-field-field-vigencia-texto').text())
-      // El PDF está en el último td, sin clase distintiva.
       const href = $tr.find('td').last().find('a[href]').first().attr('href') ?? ''
       items.push({
         tipo: p.tipo,

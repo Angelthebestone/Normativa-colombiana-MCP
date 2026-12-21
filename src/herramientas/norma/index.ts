@@ -13,7 +13,6 @@ import { escribirTema } from './tematica.ts'
 export { TITULO, DESCRIPCION, ANOTACIONES, esquemaPublicado as schema } from './esquema.ts'
 export { GUIA } from './guia.ts'
 
-// La primera línea lo dice porque un listado de candidatas se lee como la norma si nada lo advierte.
 const MODO = {
   lectura: 'Lectura de una norma.',
   lista: 'Lista de normas.',
@@ -43,13 +42,11 @@ function escribirPedido(pedido: Pedido): Promise<Respuesta> {
 const conModo = (pedido: Pedido, r: Respuesta): boolean =>
   llevaLineaDeModo(r.clase, pedido.clase === 'lectura' && pedido.cabecera)
 
-// El texto de una llamada simple con su línea de modo; en un lote cada elemento lleva la suya y las imágenes van detrás.
 async function contenidoDelPedido(pedido: Pedido): Promise<Contenido> {
   const r = await escribirPedido(pedido)
   return { texto: conModo(pedido, r) ? `${MODO[r.clase]}\n${r.texto}` : r.texto, imagenes: r.imagenes ?? [] }
 }
 
-// El aviso fijo de SUIN caído sale una vez por respuesta, no una por norma del lote.
 function unaVez(texto: string, linea: string): string {
   let vista = false
   return texto

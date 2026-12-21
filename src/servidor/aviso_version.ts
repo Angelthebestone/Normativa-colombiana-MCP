@@ -22,7 +22,7 @@ async function consultarRegistro(): Promise<string | null> {
     if (r.status !== 200) return null
     return (JSON.parse(r.cuerpo) as { version?: string }).version ?? null
   } catch {
-    return null // el registro es un lujo, no un requisito
+    return null
   }
 }
 
@@ -39,7 +39,7 @@ function crearAvisoVersion(versionActual: string) {
   let disponible: string | null = null
   return {
     iniciar() {
-      if (iniciada || versionActual === 'dev') return // sin empaquetar no hay versión que comparar
+      if (iniciada || versionActual === 'dev') return
       iniciada = true
       void consultarRegistro().then((ultima) => {
         if (ultima && esVersionNueva(versionActual, ultima)) disponible = ultima

@@ -1,4 +1,3 @@
-/** Adaptador del Normograma y Conceptos Jurídicos del ICBF (Drupal Views). */
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'

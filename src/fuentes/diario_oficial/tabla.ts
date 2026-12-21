@@ -24,7 +24,6 @@ function totalDeclarado($: cheerio.CheerioAPI): number {
 }
 
 export function leerPagina(html: string): { items: Diario[]; total: number } {
-  // Una sola lectura del HTML: la tabla, el paginador y las filas salen del mismo documento.
   const $ = cargar(html)
   if (!$('#dtbDiariosOficiales').length) {
     throw new CanarioError('la respuesta del Diario Oficial ya no trae la tabla dtbDiariosOficiales')

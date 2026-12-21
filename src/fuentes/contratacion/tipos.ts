@@ -1,14 +1,11 @@
-/** Formas de un contrato publicado, de su filtro de búsqueda, de la página y del expediente ampliado de SECOP II. */
 import type { FiltroIdentidad } from '../../nucleo/dominios/nit.ts'
 
-/** Un campo ausente en la fuente es `undefined`: se omite al escribir, nunca se rellena. */
 export type Contrato = {
   readonly id: string
   readonly entidad: string
   readonly nitEntidad?: string
   readonly referencia?: string
   readonly contratista?: string
-  /** Solo si la fuente lo declara NIT: el número de una cédula no se muestra. */
   readonly nitContratista?: string
   readonly objeto?: string
   readonly tipo?: string
@@ -37,7 +34,6 @@ export type FiltroContratos = {
 export type PaginaContratos = {
   readonly contratos: ReadonlyArray<Contrato>
   readonly hayMas: boolean
-  /** Filas repetidas por identificador que no se mostraron ni gastaron el límite. */
   readonly repetidos: number
 }
 
@@ -48,13 +44,11 @@ export type Monto = {
 
 export type DocumentoContrato = {
   readonly nombre: string
-  /** Ruta oficial de descarga directa de SECOP II para este documento. */
   readonly ruta: string
 }
 
 export type DocumentosExpediente =
   | { readonly clase: 'leidos'; readonly lista: ReadonlyArray<DocumentoContrato> }
-  /** Motivo por el que no se pudo leer la lista de documentos de la ficha original; nunca se calla como vacío. */
   | { readonly clase: 'no_leidos'; readonly motivo: string }
 
 export type TransaccionContrato = {
@@ -70,7 +64,6 @@ export type ItemProceso = {
   readonly valorUnitario?: Monto
 }
 
-/** Expediente ampliado de SECOP II original para la ficha con `detallado: true`. */
 export type DetalleContrato = {
   readonly ocid?: string
   readonly planeacion?: {

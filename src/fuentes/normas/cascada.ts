@@ -1,4 +1,3 @@
-// En secuencia, no en paralelo, para no gastar peticiones innecesarias.
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { esDeLaConsulta, esDelAnio } from '../../nucleo/norma/identidad.ts'
@@ -29,12 +28,10 @@ function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
 function pasos(c: ConsultaNorma): FuenteNorma[] {
   const propia = c.institucion ? POR_INSTITUCION.get(c.institucion) : undefined
   if (!propia) return c.numero ? [...GENERALES, ...RESPALDOS] : [...GENERALES]
-  // Un listado manda el normograma de la institución; el Gestor tiene al Mintrabajo duplicado y su circular más reciente es de 2018 (medido el 2026-12-04).
   if (!c.numero && !c.palabras) return [propia, ...GENERALES]
   return [...GENERALES, propia]
 }
 
-// Con normograma propio, que el Gestor no tenga la entidad es lo esperado y no se dice; sin él, sí.
 const avisoDeOmitida = (c: ConsultaNorma, fuente: FuenteNorma, razon: string): string[] =>
   c.institucion && POR_INSTITUCION.has(c.institucion) ? [] : [`${fuente.nombre}: ${razon}`]
 
@@ -55,7 +52,6 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       r = await fuente.buscar(c, limite)
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
-      // Un argumento inválido no se reintenta en otra fuente sin ese filtro: devolvería normas de otra consulta.
       if (error instanceof ArgumentoInvalidoError) throw error
       errores.push(error)
       fallos.push(`${fuente.nombre} (${error.message})`)
@@ -66,7 +62,6 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       continue
     }
     const hallazgos = r.hallazgos.filter((h) => esDeLaConsulta(h, c))
-    // Varios portales ignoran `anio`: se descarta lo de otro año y se dice cuánto, para que una lista corta no se lea como «no hay más».
     const deOtroAnio = c.numero ? 0 : r.hallazgos.filter((h) => !esDelAnio(h.identidad, c)).length
     const sinAnio = c.numero || !c.anio ? 0 : hallazgos.filter((h) => !h.identidad).length
     if (deOtroAnio) notas.push(`${fuente.nombre}: no filtra por año; se descartaron ${deOtroAnio} resultado(s) que no son de ${c.anio}.`)

@@ -36,13 +36,11 @@ import { supertransporte } from './tabla/transporte.ts'
 import { unidadvictimas } from './tabla/victimas.ts'
 
 registrar(
-  // Primario: agropecuario y extractivo
   minagricultura,
   minenergia,
   ica,
   anm,
   ant,
-  // Secundario y terciario: industria, comercio, consumo, salud y servicios
   mincit,
   dnda,
   minsalud,
@@ -54,7 +52,6 @@ registrar(
   invima,
   superfinanciera,
   supersalud,
-  // Transversales: contratación, control fiscal, trabajo, educación, transporte, víctimas y ambiente
   ancp,
   auditoria,
   cne,

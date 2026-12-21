@@ -8,7 +8,6 @@ import { refDe, type FuenteNorma, type Lectura } from './tipos.ts'
 
 const NOMBRE = mincit.nombre
 
-// Medido el 2026-12-06: cada /getattachment/<guid>/<nombre>.aspx responde 301 a /mincit_files/...pdf.
 async function resolverPdf(url: string): Promise<string> {
   let actual = url
   for (let salto = 0; salto < 3; salto++) {

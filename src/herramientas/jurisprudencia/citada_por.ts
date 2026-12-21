@@ -5,7 +5,6 @@ import { anioDe, limiteDe, noAplica, numeroDeSentencia, sobrantes, tiposDe } fro
 import type { Crudo } from './esquema.ts'
 import type { Pedido, Respuesta } from './pedido.ts'
 
-// Medido en C-055/22: el portal topa citaciones en 100.
 const TOPE_PORTAL = 100
 
 const ADVERTENCIAS =
@@ -94,7 +93,6 @@ function formatearLinea(base: corte.Providencia, cit: Citaciones, limite: number
   const mostradas = ordenarCitantes(cit.items).slice(0, limite)
   const faltan = Math.max(0, cit.total - mostradas.length)
   const recorte = faltan > 0 ? ` Quedan ${faltan}: repite con limite=${Math.min(cit.total, TOPE_PORTAL)}.` : ''
-  // Dos cifras distintas: lo que cuenta la relatoría y lo máximo que el portal entrega en una relación.
   const tope =
     cit.total > TOPE_PORTAL
       ? ` ${cit.total} es el total que cuenta la relatoría; ${TOPE_PORTAL} es lo máximo que entrega su relación, así que ` +

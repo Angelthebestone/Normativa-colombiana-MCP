@@ -1,4 +1,3 @@
-/** Codificador PNG con zlib; el deflado es determinista para que el SHA-256 de la prueba no cambie. */
 import { deflateSync } from 'node:zlib'
 
 const FIRMA = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -42,7 +41,7 @@ function cabecera(ancho: number, alto: number, bits: number, canales: 1 | 3): Bu
 export function pngDesdeFilas1Bit(filas: Uint8Array, ancho: number, alto: number, porFila: number): Buffer {
   const crudo = Buffer.alloc((porFila + 1) * alto)
   for (let y = 0; y < alto; y++) {
-    crudo[y * (porFila + 1)] = 0 // filtro None
+    crudo[y * (porFila + 1)] = 0
     Buffer.from(filas.buffer, filas.byteOffset + y * porFila, porFila).copy(crudo, y * (porFila + 1) + 1)
   }
   return Buffer.concat([

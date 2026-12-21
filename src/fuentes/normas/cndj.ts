@@ -1,4 +1,3 @@
-/** Lector de PDFs Liferay de la CNDJ (`/documents/d/...`, sin sufijo `.pdf` en la ruta). */
 import { cndj } from '../sectorial/tabla/disciplinario.ts'
 import { deSectorial } from './actos.ts'
 import { lecturaPdf } from './lectura_pdf.ts'

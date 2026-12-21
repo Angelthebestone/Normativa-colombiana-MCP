@@ -47,7 +47,6 @@ function buscarStartxref(bytes: Uint8Array): number | undefined {
   }
 }
 
-// La entrada más nueva gana; en híbridos se sigue /Prev y /XRefStm.
 function leerCadena(bytes: Uint8Array, offset: number, entradas: Map<number, EntradaXref>): PdfDiccionario {
   let actual = offset
   let trailer: PdfDiccionario | undefined
@@ -79,7 +78,6 @@ function leerCadena(bytes: Uint8Array, offset: number, entradas: Map<number, Ent
   return trailer
 }
 
-// En híbridos, el flujo /XRef trae lo que la tabla clásica marca libre; se aplica después.
 function agregar(entradas: Map<number, EntradaXref>, num: number, entrada: EntradaXref, reemplazarLibres = false): void {
   const previa = entradas.get(num)
   if (previa === undefined || (reemplazarLibres && previa.clase === 'libre' && entrada.clase !== 'libre')) {
@@ -155,7 +153,6 @@ function filtrosDe(dict: PdfDiccionario): Filtros {
   return { nombres, parms }
 }
 
-/** `/W` da el ancho de cada campo; `/Index` las subsecciones (por defecto 0..Size). */
 function procesarFlujoXref(datos: Uint8Array, dict: PdfDiccionario, entradas: Map<number, EntradaXref>, reemplazarLibres: boolean): void {
   const w = campo(dict, 'W')
   if (w?.clase !== 'arreglo') throw new PdfIlegibleError('el flujo xref no tiene /W')
@@ -195,7 +192,6 @@ function leerCampo(datos: Uint8Array, pos: number, ancho: number): number {
   return valor
 }
 
-/** Último recurso: cada `N G obj` del fichero, con la última aparición como la buena. */
 export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaXref>; trailer: PdfDiccionario | undefined } {
   const entradas = new Map<number, EntradaXref>()
   const vista = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -205,7 +201,7 @@ export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaX
   for (let m = re.exec(texto); m; m = re.exec(texto)) {
     const num = Number(m[1])
     const gen = Number(m[2])
-    const inicio = m.index + m[0].length - 3 // posición de «obj»
+    const inicio = m.index + m[0].length - 3
     const offset = m.index + m[0].indexOf(m[1]!)
     entradas.set(num, { clase: 'offset', offset, gen })
     try {
@@ -227,7 +223,6 @@ export function reconstruir(bytes: Uint8Array): { entradas: Map<number, EntradaX
     }
   }
   const campos = new Map<string, PdfObjeto>()
-  // El último trailer del fichero es el más nuevo y sus campos ganan.
   for (const t of trailers) for (const [k, v] of t.campos) campos.set(k, v)
   if (!campos.has('Root')) {
     for (const [num] of entradas) {

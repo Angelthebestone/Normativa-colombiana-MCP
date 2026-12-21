@@ -3,7 +3,6 @@ import * as cheerio from 'cheerio/slim'
 const LINEA_BASURA =
   /mso-|MsoNormal|X-NONE|Style Definitions|^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
 
-// Basta que la primera línea sea reconocible: Word nunca empieza por CORTE.
 const INICIO_REAL =
   /^(LEY|DECRETO|RESOLUCI[ÓO]N|CIRCULAR|ACUERDO|SENTENCIA|CONCEPTO|AUTO|DIRECTIVA|CONSTITUCI[ÓO]N|ACTO|ART[ÍI]CULO|CORTE|SALA|RADICACI[ÓO]N|EL |LA |LOS |POR |REP[ÚU]BLICA|MINISTERIO|DEPARTAMENTO)/i
 
@@ -13,7 +12,7 @@ function quitarPreambuloWord(lineas: string[]): string[] {
   while (i < lineas.length && descartadas < 40) {
     const l = lineas[i]!
     if (l === '') {
-      i++ // los renglones en blanco no gastan el presupuesto
+      i++
       continue
     }
     if (INICIO_REAL.test(l) || l.length >= 40) break
@@ -48,7 +47,6 @@ export function cargar(html: string): cheerio.CheerioAPI {
   const limpio = html
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|xml|o:p)\b[\s\S]*?<\/\1>/gi, ' ')
-    // Fogafín mezcla «Resolución» en NFC y NFD (2026-12-16); solo el texto: un href crudo en NFD apunta a otro fichero.
     .replace(/(?<=>)[^<>]+(?=<)/g, (texto) => texto.normalize('NFC'))
   const $ = cheerio.load(limpio)
   $('.material-symbols-outlined').remove()

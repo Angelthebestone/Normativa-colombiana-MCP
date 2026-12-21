@@ -1,4 +1,3 @@
-/** Lector de fichas Liferay Document Library (`view_file/...`) del INPEC. */
 import { pedir } from '../../nucleo/http/index.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
