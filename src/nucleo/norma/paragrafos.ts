@@ -14,6 +14,9 @@ type Paragrafo = { readonly clave: string; readonly texto: string }
 const ETIQUETA = String.raw`(?:N[oº°]|\d+[ \t]*[oº°]?|TRANSITORIO|[ÚU]NICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO|D[EÉ]CIMO)`
 const ENCABEZADO = new RegExp(String.raw`^[ \t]*PAR[AÁ]GRAFO((?:\.?[ \t]+${ETIQUETA})*)[ \t]*[.:\-–]`, 'gim')
 
+// Un selector es «parágrafo» opcional y etiquetas de ETIQUETA, ya sin tildes y en minúscula: «2», «1o», «transitorio 2», «unico», «paragrafo primero». Sin repartos ambiguos: con `\d+\s*` repetido, 40 dígitos y una «x» bloqueaban el proceso (Capy en el PR #34).
+const SELECTOR = /^(?:paragrafo\.?\s*)?(?:(?:n[oº°]\.?|\d+(?!\d)(?:\s*[oº°])?|transitorio|unico|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\.?\s*)+$/
+
 const ORDINALES: Readonly<Record<string, string>> = {
   primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
 }
@@ -68,11 +71,16 @@ export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos 
   const limpio = sinTildes(valor).trim().toLowerCase()
   if (limpio === 'sin') return { clase: 'sin' }
   if (limpio === 'solo') return { clase: 'solo' }
-  const claves = limpio.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean).map(claveDe)
-  if (!claves.length) {
-    throw new ArgumentoInvalidoError('«paragrafos» va como "sin", "solo" o los parágrafos que quieres, por ejemplo "2" o "1, transitorio 2".')
+  const piezas = limpio.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean)
+  // «2-3» daba solo el 2 y «xyz» el parágrafo único (Capy en el PR #32, 2026-12-17): cada pieza se valida entera.
+  const malas = piezas.filter((p) => !SELECTOR.test(p))
+  if (!piezas.length || malas.length) {
+    const cuales = malas.length ? `No entiendo ${malas.map((m) => `«${m}»`).join(', ')}. ` : ''
+    throw new ArgumentoInvalidoError(
+      `${cuales}«paragrafos» va como "sin", "solo" o los parágrafos que quieres separados por comas, por ejemplo "2", "2, 3" o "1, transitorio 2".`,
+    )
   }
-  return { clase: 'algunos', claves }
+  return { clase: 'algunos', claves: piezas.map(claveDe) }
 }
 
 const casa = (clave: string, pedida: string): boolean => clave === pedida || (pedida === 'transitorio' && clave.startsWith('transitorio'))

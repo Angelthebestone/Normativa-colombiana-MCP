@@ -1,0 +1,2 @@
+isError
+No entiendo «2-3». «paragrafos» va como "sin", "solo" o los parágrafos que quieres separados por comas, por ejemplo "2", "2, 3" o "1, transitorio 2".
