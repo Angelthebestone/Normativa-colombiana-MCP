@@ -1,267 +1,183 @@
-import { cargarCifrado, type Cifrado } from './cifrado/estandar.ts'
+import { cargarCifrado, type Cifrado } from './cifrado.ts'
 import { PdfIlegibleError } from './errores.ts'
 import { aplicarFiltros } from './filtros/index.ts'
-import { Lector } from './lexico.ts'
-import { paginasDe, type PaginaPdf } from './paginas.ts'
-export type { PaginaPdf } from './paginas.ts'
-import { reconstruir, type EntradaXref, type Xref, leerXref } from './xref.ts'
-import {
-  NULO,
-  arregloDe,
-  booleanoDe,
-  bytesDe,
-  campo,
-  dictDe,
-  esFlujo,
-  nombreDe,
-  numeroDe,
-  type PdfDiccionario,
-  type PdfObjeto,
-} from './tipos.ts'
+import { Lector, vistaDe } from './lexico.ts'
+import { arregloDe, bytesDe, dictDe, filtrosDe, Flujo, nombreDe, numeroDe, Referencia, type Diccionario, type Objeto } from './tipos.ts'
+import { leerXref, reconstruir, type Entrada, type Xref } from './xref.ts'
 
-const CABECERA = /%PDF-\d\.\d/
+type Caja = readonly [number, number, number, number]
+export type PaginaPdf = { readonly num: number; readonly dict: Diccionario; readonly recursos: Diccionario | undefined; readonly caja: Caja }
+
+const CARTA: Caja = [0, 0, 612, 792]
+const MAXIMO_NIVELES = 64
+const MAXIMO_PAGINAS = 100_000
+
+function cajaDe(nodo: Diccionario): Caja | undefined {
+  const [a, b, c, d] = arregloDe(nodo.get('MediaBox')).map(numeroDe)
+  return a === undefined || b === undefined || c === undefined || d === undefined ? undefined : [a, b, c, d]
+}
 
 export class DocumentoPdf {
-  readonly bytes: Uint8Array
-  private readonly xref: Xref
-  private readonly catalogo: PdfDiccionario | undefined
-  private readonly cifrado: Cifrado | undefined
-  private readonly cache = new Map<number, PdfObjeto>()
-  private readonly enCurso = new Set<number>()
-  private readonly flujosDeObjetos = new Map<number, Map<number, PdfObjeto>>()
-  private escaneado: Map<number, EntradaXref> | undefined
-  private paginasCache: PaginaPdf[] | undefined
+  readonly paginas: ReadonlyArray<PaginaPdf>
+  readonly #bytes: Uint8Array
+  readonly #xref: Xref
+  readonly #objetos = new Map<number, Objeto>()
+  readonly #enCurso = new Set<number>()
+  readonly #flujosDeObjetos = new Map<number, ReadonlyMap<number, Objeto>>()
+  #cifrado: Cifrado | undefined
+  #escaneado: ReadonlyMap<number, Entrada> | undefined
 
-  private constructor(bytes: Uint8Array, xref: Xref, cifrado: Cifrado | undefined, catalogo: PdfDiccionario | undefined) {
-    this.bytes = bytes
-    this.xref = xref
-    this.cifrado = cifrado
-    this.catalogo = catalogo
+  constructor(bytes: Uint8Array) {
+    if (!/%PDF-\d\.\d/.test(vistaDe(bytes).toString('latin1', 0, 1024))) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
+    this.#bytes = bytes
+    this.#xref = leerXref(bytes)
+    this.#cifrado = this.#leerCifrado()
+    // Lo leído para abrir el cifrado se leyó sin descifrar.
+    this.#objetos.clear()
+    this.#flujosDeObjetos.clear()
+    const catalogo = this.dict(this.#xref.trailer.get('Root'))
+    if (!catalogo) throw new PdfIlegibleError('el trailer no apunta a un catálogo (/Root): el PDF está incompleto')
+    this.paginas = this.#leerPaginas(catalogo)
   }
 
-  static cargar(bytes: Uint8Array): DocumentoPdf {
-    const cabecera = Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.byteLength, 1024)).toString('latin1')
-    if (!CABECERA.test(cabecera)) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
-    const xref = leerXref(bytes)
-    const sonda = new DocumentoPdf(bytes, xref, undefined, undefined)
-    const cifrado = sonda.cifradoDe(xref.trailer)
-    const conClave = cifrado ? new DocumentoPdf(bytes, xref, cifrado, undefined) : sonda
-    return new DocumentoPdf(bytes, xref, cifrado, conClave.resolverCatalogo())
-  }
-
-  private resolverCatalogo(): PdfDiccionario {
-    const root = dictDe(this.resolver(campo(this.xref.trailer, 'Root') ?? NULO))
-    if (!root) {
-      throw new PdfIlegibleError('el trailer no apunta a un catálogo (/Root): el PDF está incompleto')
-    }
-    return root
-  }
-
-  private cifradoDe(trailer: PdfDiccionario): Cifrado | undefined {
-    const referencia = campo(trailer, 'Encrypt')
-    if (referencia === undefined) return undefined
-    const enc = dictDe(this.resolver(referencia))
+  #leerCifrado(): Cifrado | undefined {
+    const { trailer } = this.#xref
+    if (!trailer.has('Encrypt')) return undefined
+    const enc = this.dict(trailer.get('Encrypt'))
     if (!enc) throw new PdfIlegibleError('el trailer declara /Encrypt pero no es un diccionario')
-    const id = bytesDe(arregloDe(campo(trailer, 'ID'))[0])
-    return cargarCifrado(enc, id, (obj) => this.resolver(obj))
+    return cargarCifrado(enc, bytesDe(arregloDe(trailer.get('ID'))[0]), (o) => this.resolver(o))
   }
 
-  get totalPaginas(): number {
-    return this.paginas().length
-  }
-
-  paginas(): PaginaPdf[] {
-    if (!this.paginasCache) {
-      if (!this.catalogo) throw new PdfIlegibleError('el catálogo no se resolvió al abrir el documento')
-      this.paginasCache = paginasDe(this, this.catalogo)
+  #leerPaginas(catalogo: Diccionario): PaginaPdf[] {
+    const raiz = this.dict(catalogo.get('Pages'))
+    if (!raiz) throw new PdfIlegibleError('el catálogo no tiene /Pages: no hay páginas que leer')
+    const paginas: PaginaPdf[] = []
+    const visitados = new Set<number>()
+    const recorrer = (dict: Diccionario, heredado: Pick<PaginaPdf, 'recursos' | 'caja'>, nivel: number): void => {
+      if (paginas.length > MAXIMO_PAGINAS) throw new PdfIlegibleError('el árbol de páginas declara más de 100.000 páginas')
+      if (nivel > MAXIMO_NIVELES) throw new PdfIlegibleError('el árbol de páginas supera 64 niveles')
+      const propio = { recursos: this.dict(dict.get('Resources')) ?? heredado.recursos, caja: cajaDe(dict) ?? heredado.caja }
+      const hijos = arregloDe(dict.get('Kids'))
+      if (!hijos.length) paginas.push({ num: paginas.length + 1, dict, ...propio })
+      for (const hijo of hijos) {
+        if (hijo instanceof Referencia && visitados.size === visitados.add(hijo.num).size) continue
+        const d = this.dict(hijo)
+        if (d) recorrer(d, propio, nivel + 1)
+      }
     }
-    return this.paginasCache
+    recorrer(raiz, { recursos: undefined, caja: CARTA }, 0)
+    return paginas
   }
 
-  objeto(num: number): PdfObjeto {
-    const guardado = this.cache.get(num)
-    if (guardado) return guardado
-    if (this.enCurso.has(num)) return NULO
-    this.enCurso.add(num)
+  #objeto(num: number): Objeto {
+    const guardado = this.#objetos.get(num)
+    if (guardado !== undefined) return guardado
+    // Un objeto que se necesita a sí mismo para leerse es nulo.
+    if (this.#enCurso.has(num)) return null
+    this.#enCurso.add(num)
     try {
-      const obj = this.leerObjeto(num)
-      this.cache.set(num, obj)
+      const obj = this.#leerObjeto(num)
+      this.#objetos.set(num, obj)
       return obj
     } finally {
-      this.enCurso.delete(num)
+      this.#enCurso.delete(num)
     }
   }
 
-  private leerObjeto(num: number): PdfObjeto {
-    const entrada = this.entrada(num)
-    if (!entrada || entrada.clase === 'libre') return NULO
-    if (entrada.clase === 'comprimido') return this.deFlujoDeObjetos(entrada, num)
+  #leerObjeto(num: number): Objeto {
+    const entrada = this.#xref.entradas.has(num) ? this.#xref.entradas.get(num) : this.#entradaEscaneada(num)
+    if (entrada === undefined || entrada === null) return null
+    if (typeof entrada === 'object') {
+      const obj = this.#objetosDe(entrada.flujo).get(num)
+      if (obj === undefined) throw new PdfIlegibleError(`el objeto ${num} no está en el flujo de objetos ${entrada.flujo}`)
+      return obj
+    }
     try {
-      return this.enOffset(entrada.offset, num)
+      return this.#enPosicion(entrada, num)
     } catch (e) {
-      const alternativa = this.offsetEscaneado(num)
-      if (alternativa === undefined || alternativa === entrada.offset) throw e
-      return this.enOffset(alternativa, num)
+      const otra = this.#entradaEscaneada(num)
+      if (typeof otra !== 'number' || otra === entrada) throw e
+      return this.#enPosicion(otra, num)
     }
   }
 
-  private entrada(num: number): EntradaXref | undefined {
-    const e = this.xref.entradas.get(num)
-    if (e) return e
-    this.escanear()
-    return this.escaneado?.get(num)
+  #entradaEscaneada(num: number): Entrada | undefined {
+    this.#escaneado ??= reconstruir(this.#bytes).entradas
+    return this.#escaneado.get(num)
   }
 
-  private offsetEscaneado(num: number): number | undefined {
-    this.escanear()
-    const e = this.escaneado?.get(num)
-    return e?.clase === 'offset' ? e.offset : undefined
+  #enPosicion(pos: number, esperado: number): Objeto {
+    const cabecera = new Lector(this.#bytes, pos)
+    const [num, gen] = [cabecera.leerNumero(), cabecera.leerNumero()]
+    cabecera.exigirPalabra('obj')
+    if (num !== esperado) throw new PdfIlegibleError(`la xref apunta al objeto ${num} donde debía estar el ${esperado}`)
+    const cifrado = this.#cifrado
+    const lector = new Lector(this.#bytes, cabecera.pos, cifrado && ((b) => cifrado.descifrarCadena(b, num, gen)))
+    const obj = lector.leerObjeto()
+    return obj instanceof Map && lector.mirarPalabra() === 'stream' ? lector.leerFlujo(obj, this.#largoDe(obj), num, gen) : obj
   }
 
-  private escanear(): void {
-    if (this.escaneado) return
-    this.escaneado = reconstruir(this.bytes).entradas
-  }
-
-  private enOffset(offset: number, esperado: number): PdfObjeto {
-    const base = new Lector(this.bytes, offset)
-    const num = base.leerNumero()
-    const gen = base.leerNumero()
-    base.exigirPalabra('obj')
-    if (num !== esperado) {
-      throw new PdfIlegibleError(`la xref apunta al objeto ${num} donde debía estar el ${esperado}`)
-    }
-    const descifrar = this.cifrado?.descifrarCadena
-    const lector = new Lector(this.bytes, base.pos, descifrar ? (b) => descifrar(b, num, gen) : undefined)
-    const obj = lector.leerObjeto(true)
-    if (obj.clase === 'diccionario' && lector.mirarPalabra() === 'stream') {
-      const largo = this.largoDeFlujo(obj)
-      return lector.leerFlujo(obj, largo, num, gen)
-    }
-    return obj
-  }
-
-  private largoDeFlujo(dict: PdfDiccionario): number | undefined {
-    const valor = campo(dict, 'Length')
-    if (valor === undefined) return undefined
-    if (valor.clase === 'numero') return valor.valor
-    if (valor.clase !== 'referencia') return undefined
+  #largoDe(dict: Diccionario): number | undefined {
     try {
-      return numeroDe(this.resolver(valor))
+      return this.numero(dict, 'Length')
     } catch {
-      return undefined
+      return undefined // Sin /Length legible, el flujo llega hasta `endstream`.
     }
   }
 
-  private deFlujoDeObjetos(entrada: Extract<EntradaXref, { clase: 'comprimido' }>, num: number): PdfObjeto {
-    const objetos = this.objetosDelFlujo(entrada.flujo)
-    const obj = objetos.get(num)
-    if (!obj) throw new PdfIlegibleError(`el objeto ${num} no está en el flujo de objetos ${entrada.flujo}`)
-    return obj
-  }
-
-  private objetosDelFlujo(numFlujo: number): Map<number, PdfObjeto> {
-    const guardado = this.flujosDeObjetos.get(numFlujo)
-    if (guardado) return guardado
-    const obj = this.objeto(numFlujo)
-    if (!esFlujo(obj)) throw new PdfIlegibleError(`la xref dice que los objetos están en el flujo ${numFlujo}, que no es un flujo`)
-    const datos = this.flujo(numFlujo)
-    const n = numeroDe(this.resolver(campo(obj.dict, 'N') ?? NULO)) ?? 0
-    const primero = numeroDe(this.resolver(campo(obj.dict, 'First') ?? NULO)) ?? 0
-    const lector = new Lector(datos, 0)
-    const pares: Array<[number, number]> = []
-    for (let i = 0; i < n; i++) pares.push([lector.leerNumero(), lector.leerNumero()])
-    const objetos = new Map<number, PdfObjeto>()
-    this.flujosDeObjetos.set(numFlujo, objetos)
-    for (const [numeroObjeto, offset] of pares) {
-      if (offset < 0 || primero + offset >= datos.length) continue
-      const interno = new Lector(datos, primero + offset)
-      objetos.set(numeroObjeto, interno.leerObjeto(true))
-    }
+  #objetosDe(numFlujo: number): ReadonlyMap<number, Objeto> {
+    const guardados = this.#flujosDeObjetos.get(numFlujo)
+    if (guardados) return guardados
+    const flujo = this.#objeto(numFlujo)
+    if (!(flujo instanceof Flujo)) throw new PdfIlegibleError(`la xref dice que los objetos están en el flujo ${numFlujo}, que no es un flujo`)
+    const datos = this.datosDe(flujo)
+    const primero = this.numero(flujo.dict, 'First') ?? 0
+    const indice = new Lector(datos)
+    const pares = Array.from({ length: this.numero(flujo.dict, 'N') ?? 0 }, () => [indice.leerNumero(), primero + indice.leerNumero()] as const)
+    const objetos = new Map(pares.filter(([, pos]) => pos >= primero && pos < datos.length).map(([num, pos]) => [num, new Lector(datos, pos).leerObjeto()]))
+    this.#flujosDeObjetos.set(numFlujo, objetos)
     return objetos
   }
 
-  resolver(obj: PdfObjeto): PdfObjeto {
-    let actual = obj
-    for (let i = 0; i < 64 && actual.clase === 'referencia'; i++) actual = this.objeto(actual.num)
+  resolver(obj: Objeto | undefined): Objeto {
+    let actual = obj ?? null
+    for (let i = 0; i < MAXIMO_NIVELES && actual instanceof Referencia; i++) actual = this.#objeto(actual.num)
     return actual
   }
 
-  dictDe(obj: PdfObjeto | undefined): PdfDiccionario | undefined {
-    return obj === undefined ? undefined : dictDe(this.resolver(obj))
+  dict(obj: Objeto | undefined): Diccionario | undefined {
+    return dictDe(this.resolver(obj))
   }
 
-  nombre(campoDe: PdfDiccionario | undefined, clave: string): string | undefined {
-    const v = campoDe === undefined ? undefined : campo(campoDe, clave)
-    return v === undefined ? undefined : nombreDe(this.resolver(v))
+  arreglo(d: Diccionario | undefined, clave: string): ReadonlyArray<Objeto> {
+    return arregloDe(this.resolver(d?.get(clave)))
   }
 
-  numero(campoDe: PdfDiccionario | undefined, clave: string): number | undefined {
-    const v = campoDe === undefined ? undefined : campo(campoDe, clave)
-    return v === undefined ? undefined : numeroDe(this.resolver(v))
+  nombre(d: Diccionario | undefined, clave: string): string | undefined {
+    return nombreDe(this.resolver(d?.get(clave)))
   }
 
-  booleano(campoDe: PdfDiccionario | undefined, clave: string): boolean | undefined {
-    const v = campoDe === undefined ? undefined : campo(campoDe, clave)
-    return v === undefined ? undefined : booleanoDe(this.resolver(v))
+  numero(d: Diccionario | undefined, clave: string): number | undefined {
+    return numeroDe(this.resolver(d?.get(clave)))
   }
 
-  flujoCrudo(num: number): { dict: PdfDiccionario; datos: Uint8Array } {
-    const obj = this.objeto(num)
-    if (!esFlujo(obj)) throw new PdfIlegibleError(`el objeto ${num} debía ser un flujo y no lo es`)
-    const metadatos = nombreDe(campo(obj.dict, 'Type')) === 'Metadata'
-    const datos = this.cifrado ? this.cifrado.descifrarFlujo(obj.crudo, obj.num, obj.gen, metadatos) : obj.crudo
-    return { dict: obj.dict, datos }
+  filtros(dict: Diccionario): ReturnType<typeof filtrosDe> {
+    return filtrosDe(dict, (o) => this.resolver(o))
   }
 
-  flujo(num: number): Uint8Array {
-    const { dict, datos } = this.flujoCrudo(num)
-    const filtros = this.filtros(dict)
-    return aplicarFiltros(datos, filtros.nombres, filtros.parms)
+  /** Los bytes de un flujo ya descifrados, sin quitarle los filtros. */
+  crudoDe({ dict, crudo, num, gen }: Flujo): Uint8Array {
+    return this.#cifrado ? this.#cifrado.descifrarFlujo(crudo, num, gen, dict.get('Type') === 'Metadata') : crudo
   }
 
-  filtros(dict: PdfDiccionario): { nombres: string[]; parms: ReadonlyArray<PdfDiccionario | undefined> } {
-    const filtro = campo(dict, 'Filter')
-    const parms = campo(dict, 'DecodeParms')
-    const f = filtro === undefined ? undefined : this.resolver(filtro)
-    const p = parms === undefined ? undefined : this.resolver(parms)
-    return {
-      nombres: nombresDe(f),
-      parms: parmsDe(p).map((x) => this.dictDe(x)),
-    }
+  datosDe(flujo: Flujo): Uint8Array {
+    const { nombres, parms } = this.filtros(flujo.dict)
+    return aplicarFiltros(this.crudoDe(flujo), nombres, parms)
   }
 
-  contenidoDePagina(dict: PdfDiccionario): Uint8Array {
-    const ref = campo(dict, 'Contents')
-    if (ref === undefined) return new Uint8Array(0)
-    const obj = this.resolver(ref)
-    if (obj.clase === 'flujo') return this.flujo(obj.num)
-    if (obj.clase !== 'arreglo') return new Uint8Array(0)
-    const partes: Uint8Array[] = []
-    for (const x of obj.items) {
-      const r = this.resolver(x)
-      if (r.clase === 'flujo') partes.push(this.flujo(r.num))
-    }
-    return Buffer.concat(partes)
-  }
-
-  get catalog(): PdfDiccionario {
-    if (!this.catalogo) throw new PdfIlegibleError('el catálogo no se resolvió al abrir el documento')
-    return this.catalogo
+  contenidoDe({ dict }: PaginaPdf): Uint8Array {
+    const contenido = this.resolver(dict.get('Contents'))
+    if (contenido instanceof Flujo) return this.datosDe(contenido)
+    return Buffer.concat(arregloDe(contenido).map((x) => this.resolver(x)).filter((x) => x instanceof Flujo).map((f) => this.datosDe(f)))
   }
 }
-
-function nombresDe(f: PdfObjeto | undefined): string[] {
-  if (f === undefined) return []
-  if (f.clase === 'nombre') return [f.valor]
-  if (f.clase !== 'arreglo') return []
-  return f.items.flatMap((x) => (x.clase === 'nombre' ? [x.valor] : []))
-}
-
-function parmsDe(p: PdfObjeto | undefined): ReadonlyArray<PdfObjeto> {
-  if (p === undefined) return []
-  if (p.clase === 'diccionario') return [p]
-  if (p.clase !== 'arreglo') return []
-  return p.items
-}
-

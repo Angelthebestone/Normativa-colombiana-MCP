@@ -20,9 +20,7 @@ export const codificarRef = (fuente: string, id: string): string => `${fuente}:$
 
 function invalida(texto: string, motivo: string, contexto: ContextoRef): ArgumentoInvalidoError {
   return new ArgumentoInvalidoError(
-    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un ` +
-      `listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. ` +
-      'No se consultó ningún portal.',
+    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. No se consultó ningún portal.`,
   )
 }
 

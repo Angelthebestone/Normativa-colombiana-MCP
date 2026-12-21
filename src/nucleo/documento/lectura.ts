@@ -1,0 +1,84 @@
+import { Memoria } from '../cache/memoria.ts'
+import { exigirOrigen, pedir, pedirBytes, pedirOk, type Origen } from '../http/index.ts'
+import type { Lectura } from '../norma/fuente.ts'
+import { leerAvanceJuridico, traeCajas, type DocumentoAvance } from '../parse/avance_juridico.ts'
+import { CanarioError } from '../parse/errores.ts'
+import { cargar, textoDe } from '../parse/limpieza.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo } from '../parse/pdf.ts'
+import { decodificarEntidades } from '../parse/texto.ts'
+import { textoDePdf } from '../pdf/texto/index.ts'
+import { entradasZip, esZip, leerEntradaZip } from './zip.ts'
+
+type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas'> & { readonly ficha?: ReadonlyArray<string> }
+
+const avances = new Memoria<{ readonly notas: string; readonly documento: DocumentoAvance | null }>({ entradas: 4 })
+
+/** El documento de un visor de Avance Jurídico con las notas de su fichero de datos, o null si la página no es de ese visor. */
+export async function leerDocumentoAvance(url: string, html: string): Promise<DocumentoAvance | null> {
+  if (!traeCajas(html)) return leerAvanceJuridico(html, null)
+  const datos = url.replace(/\/([^/?#]+)\.html?(?:[?#].*)?$/i, '/js/$1.js')
+  const r = await pedir(datos, { plazo: 90_000 })
+  if (r.status !== 200) throw new CanarioError(`el fichero de notas ${datos} respondió ${r.status}; la página trae cajas de notas`)
+  const leido = avances.obtener(html)
+  if (leido?.notas === r.cuerpo) return leido.documento
+  return avances.poner(html, { notas: r.cuerpo, documento: leerAvanceJuridico(html, r.cuerpo) }).documento
+}
+
+export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {
+  exigirOrigen(o, url)
+  const { status, datos } = await pedirBytes(url)
+  if (status !== 200) throw new Error(`El PDF respondió ${status}.`)
+  const leido = pdfEsEscaneo(datos) ? undefined : textoDePdf(datos)
+  const texto = leido?.texto.trim()
+  if (!leido || !texto) return { texto: '', sinTexto: avisoSinTexto(0, url, true), urlPdf: url }
+  return { texto, urlPdf: url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+}
+
+const ACEPTA_WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,*/*'
+const OLE2 = Buffer.from([0xd0, 0xcf, 0x11, 0xe0])
+
+function textoDeXml(xml: string): string {
+  const conSaltos = xml
+    .replace(/<w:instrText\b[\s\S]*?<\/w:instrText>|<w:tab\b[^>]*\/>/gi, ' ')
+    .replace(/<w:br\b[^>]*\/>|<\/w:p>/gi, '\n')
+    .replace(/<[^<>]+>/g, '')
+  return decodificarEntidades(conSaltos).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+/** El texto de un .docx, o undefined si es un .doc binario o no trae ninguno. */
+export async function textoDeWord(o: Origen, url: string): Promise<string | undefined> {
+  exigirOrigen(o, url)
+  const { status, datos } = await pedirBytes(url, { accept: ACEPTA_WORD })
+  if (status !== 200) throw new Error(`El documento Word respondió ${status}.`)
+  if (datos.subarray(0, 4).equals(OLE2)) return undefined
+  if (!esZip(datos)) throw new Error(`El documento en ${url} no es un .docx (ZIP) ni un .doc binario (OLE2): no se puede extraer su texto.`)
+  try {
+    const entrada = entradasZip(datos).get('word/document.xml')
+    return entrada && (textoDeXml(new TextDecoder().decode(await leerEntradaZip(datos, entrada))) || undefined)
+  } catch {
+    return undefined
+  }
+}
+
+async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
+  exigirOrigen(o, url)
+  const ruta = url.split(/[?#]/)[0]!
+  if (/\.pdf(?:$|\/)/i.test(ruta)) return cuerpoPdf(o, url)
+  if (/\.(docx?|zip)$/i.test(ruta)) {
+    const texto = await textoDeWord(o, url)
+    return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office no se pueden leer aquí).` }
+  }
+  const { cuerpo } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
+  const avance = await leerDocumentoAvance(url, cuerpo)
+  const texto = avance?.texto ?? textoDe(cargar(cuerpo).find('body'))
+  if (texto.length < CARACTERES_MINIMOS_DE_TEXTO) return { texto: '', sinTexto: avisoSinTexto(texto.length, url) }
+  return { texto, ficha: avance?.ficha, notas: avance?.notas }
+}
+
+const lectura = (titulo: string, url: string, { ficha = [], ...cuerpo }: Cuerpo): Lectura => ({ titulo, url, ...cuerpo, ficha })
+
+/** Lee un acto por su enlace: PDF, Word, visor de Avance Jurídico o página HTML. */
+export const leerActo = async (o: Origen, url: string): Promise<Lectura> => lectura(`Acto de ${o.nombre}`, url, await cuerpoDe(o, url))
+
+export const leerPdf = async (o: Origen, titulo: string, url: string, urlPdf = url): Promise<Lectura> =>
+  lectura(titulo, exigirOrigen(o, url), await cuerpoPdf(o, exigirOrigen(o, urlPdf)))

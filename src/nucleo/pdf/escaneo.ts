@@ -1,6 +1,6 @@
 import { DocumentoPdf } from './documento.ts'
 import { imagenesDePagina, type ImagenPagina } from './imagenes.ts'
-import { textoDePagina } from './texto/extraer.ts'
+import { textoDePagina } from './texto/lector.ts'
 
 export type PaginaEscaneada = {
   readonly num: number
@@ -9,25 +9,16 @@ export type PaginaEscaneada = {
   readonly texto: string
 }
 
-export type EscaneoPdf = {
-  readonly totalPaginas: number
-  readonly paginas: ReadonlyArray<PaginaEscaneada>
-  readonly fueraDeRango: boolean
-}
+export type EscaneoPdf = { readonly totalPaginas: number; readonly paginas: ReadonlyArray<PaginaEscaneada>; readonly fueraDeRango: boolean }
 
+/** El texto o, si no lo tienen, las imágenes de unas páginas. */
 export function escaneoDe(bytes: Uint8Array, desde: number, cuantas: number): EscaneoPdf {
-  const doc = DocumentoPdf.cargar(bytes)
-  const todas = doc.paginas()
-  const primera = desde > 0 ? desde : 1
-  const elegidas = todas.slice(primera - 1, primera - 1 + cuantas)
-  return {
-    totalPaginas: todas.length,
-    paginas: elegidas.map((pagina) => {
-      const texto = textoDePagina(doc, pagina).texto.trim()
-      if (texto) return { num: pagina.num, imagenes: [], noSoportadas: [], texto }
-      const { imagenes, cubierta, noSoportadas } = imagenesDePagina(doc, pagina)
-      return { num: pagina.num, imagenes: cubierta ? imagenes : [], noSoportadas, texto: '' }
-    }),
-    fueraDeRango: elegidas.length === 0,
-  }
+  const doc = new DocumentoPdf(bytes)
+  const primera = Math.max(desde, 1) - 1
+  const elegidas = doc.paginas.slice(primera, primera + cuantas)
+  const paginas = elegidas.map((pagina) => {
+    const texto = textoDePagina(doc, pagina).texto.trim()
+    return { num: pagina.num, texto, ...(texto ? { imagenes: [], noSoportadas: [] } : imagenesDePagina(doc, pagina)) }
+  })
+  return { totalPaginas: doc.paginas.length, paginas, fueraDeRango: !elegidas.length }
 }

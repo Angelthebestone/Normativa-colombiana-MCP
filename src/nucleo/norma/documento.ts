@@ -1,3 +1,4 @@
+import { recordando } from '../cache/memoria.ts'
 import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from '../parse/articulos.ts'
 import { sinTildes } from '../parse/texto.ts'
 import { sinVacias } from '../parse/stopwords.ts'
@@ -97,7 +98,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
 }
 
-export function segmentar(texto: string): Documento {
+export const segmentar = recordando((texto): Documento => {
   const inicios = partes(texto)
   if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafos(texto) }
   const bloques = inicios.map(({ pos, rotulo }, i) => ({
@@ -105,7 +106,7 @@ export function segmentar(texto: string): Documento {
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
   }))
   return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
-}
+})
 
 export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
   const elegidos: B[] = []
@@ -121,23 +122,29 @@ export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: numb
 
 const normalizar = (s: string): string => sinTildes(s).toLowerCase()
 
-const escapar = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const CON_TILDE: Readonly<Record<string, string>> = { a: '[aáàäâ]', e: '[eéèëê]', i: '[iíìïî]', o: '[oóòöô]', u: '[uúùüû]', n: '[nñ]', c: '[cç]', ' ': '\\s+' }
+const LETRA = '[a-z0-9áàäâéèëêíìïîóòöôúùüûñç]'
 
-const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<![a-z0-9])${escapar(frase)}(?![a-z0-9])`)
+const patronDe = (frase: string): string => [...frase].map((c) => CON_TILDE[c] ?? c.replace(/[.*+?^${}()|[\]\\]/, '\\$&')).join('')
+
+// Busca sobre el texto tal cual, sin quitarle las tildes: normalizar cada bloque costaba más que la búsqueda.
+const palabraCompleta = (frase: string): RegExp => new RegExp(`(?<!${LETRA})${patronDe(frase)}(?!${LETRA})`, 'i')
 
 const palabrasDeBusqueda = (termino: string): string[] => sinVacias(normalizar(termino).split(/[^a-z0-9]+/).filter(Boolean))
 
-export function buscarBloques<B extends Bloque>(
-  bloques: ReadonlyArray<B>,
-  termino: string,
-  opciones: { readonly exacto?: boolean } = {},
-): B[] {
+type OpcionesDeBusqueda<B extends Bloque, L extends Bloque> = { readonly exacto?: boolean; readonly leer: (bloque: B) => L }
+
+/** Los bloques que contienen el término, ya leídos con `leer`. */
+export function buscarBloques<B extends Bloque, L extends Bloque>(bloques: ReadonlyArray<B>, termino: string, { exacto, leer }: OpcionesDeBusqueda<B, L>): L[] {
   const frase = normalizar(termino).replace(/\s+/g, ' ').trim()
-  const patrones = opciones.exacto ? (frase ? [palabraCompleta(frase)] : []) : palabrasDeBusqueda(termino).map(palabraCompleta)
+  const patrones = (exacto ? [frase].filter(Boolean) : palabrasDeBusqueda(termino)).map(palabraCompleta)
   if (!patrones.length) return []
-  return bloques.filter((b) => {
-    const t = normalizar(b.texto).replace(/\s+/g, ' ')
-    return patrones.every((p) => p.test(t))
+  // Leer un bloque solo quita notas: si le falta una palabra antes, también después.
+  const sueltas = exacto ? frase.split(' ').map((p) => new RegExp(patronDe(p), 'i')) : patrones
+  return bloques.flatMap((b) => {
+    if (!sueltas.every((p) => p.test(b.texto))) return []
+    const leido = leer(b)
+    return patrones.every((p) => p.test(leido.texto)) ? [leido] : []
   })
 }
 

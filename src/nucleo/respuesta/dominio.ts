@@ -4,11 +4,7 @@ export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray
 
 type Fuente = { readonly clave: string; readonly nombre: string }
 
-export type ResultadoFuente =
-  | (Fuente & { readonly clase: 'resultados'; readonly elementos: ReadonlyArray<Elemento>; readonly hayMas: boolean; readonly nota?: string })
-  | (Fuente & { readonly clase: 'vacio'; readonly nota?: string })
-  | (Fuente & { readonly clase: 'fallo'; readonly motivo: string })
-  | (Fuente & { readonly clase: 'desactivada' })
+export type ResultadoFuente = Fuente & ({ readonly elementos: ReadonlyArray<Elemento>; readonly hayMas: boolean; readonly nota?: string } | { readonly fallo: string })
 
 export type Listado = {
   readonly filtros: string
@@ -25,63 +21,39 @@ export type Ficha = {
   readonly pie: ReadonlyArray<string>
 }
 
-const nombreDe = (f: Fuente): string => `${f.nombre} (${f.clave})`
-
 const primeraLinea = (modo: string, fuentes: ReadonlyArray<Fuente>): string =>
-  `Modo: ${modo}. Fuentes: ${fuentes.map(nombreDe).join(', ')}.`
+  `Modo: ${modo}. Fuentes: ${fuentes.map((f) => `${f.nombre} (${f.clave})`).join(', ')}.`
 
 function cabeceraDeFuente(r: ResultadoFuente, pagina: number, sobreVacio: string): string {
-  switch (r.clase) {
-    case 'resultados': {
-      const mas = r.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'
-      return `${r.nombre}: ${r.elementos.length} en la página ${pagina}; ${mas}.${r.nota ? ` ${r.nota}` : ''}`
-    }
-    case 'vacio':
-      return `${r.nombre} respondió vacío para estos filtros (página ${pagina}). ${sobreVacio}${r.nota ? ` ${r.nota}` : ''}`
-    case 'fallo':
-      return `${r.nombre} FALLÓ: ${r.motivo} No es un vacío: no se sabe qué publica; reintenta más tarde.`
-    case 'desactivada':
-      return `${r.nombre} está DESACTIVADA en esta instalación (FUENTES): no se consultó. No es un vacío ni un fallo.`
-    default: {
-      const imposible: never = r
-      return imposible
-    }
-  }
+  if ('fallo' in r) return `${r.nombre} FALLÓ: ${r.fallo} No es un vacío: no se sabe qué publica; reintenta más tarde.`
+  const nota = r.nota ? ` ${r.nota}` : ''
+  if (!r.elementos.length) return `${r.nombre} respondió vacío para estos filtros (página ${pagina}). ${sobreVacio}${nota}`
+  return `${r.nombre}: ${r.elementos.length} en la página ${pagina}; ${r.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'}.${nota}`
 }
 
 const textoDe = (e: Elemento, n: number): string =>
   [`${n}. ${e.titulo}`, ...e.lineas.map((l) => `   ${l}`), `   ref: ${e.ref}`].join('\n')
 
 const avisoDeRecorte = (total: number, quedan: number, pagina: number): string =>
-  `Recorté ${total - quedan} de ${total} elementos para no pasar de ${TOPE_DOMINIO} caracteres: ` +
-  `repite con limite=${Math.max(1, quedan)} y avanza con pagina (ahora ${pagina}).`
+  `Recorté ${total - quedan} de ${total} elementos para no pasar de ${TOPE_DOMINIO} caracteres: repite con limite=${Math.max(1, quedan)} y avanza con pagina (ahora ${pagina}).`
 
-function acotar(partes: { cabeza: string; elementos: ReadonlyArray<string>; cola: string }, pagina: number): string {
-  const total = partes.elementos.length
-  const prefijo = [0]
-  for (const e of partes.elementos) prefijo.push((prefijo.at(-1) ?? 0) + e.length)
-  const largoDe = (k: number): number => {
-    const conAviso = k < total
-    const cuantos = 2 + k + (conAviso ? 1 : 0)
-    const aviso = conAviso ? avisoDeRecorte(total, k, pagina).length : 0
-    return partes.cabeza.length + partes.cola.length + (prefijo[k] ?? 0) + aviso + (cuantos - 1) * 2
-  }
+/** Quita elementos del final hasta que el listado quepa en el tope; si quitó, lo dice. */
+function acotar(cabeza: string, elementos: ReadonlyArray<string>, cola: string, pagina: number): string {
+  const total = elementos.length
+  const con = (k: number): string => [cabeza, ...elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), cola].join('\n\n')
   let k = total
-  while (k > 0 && largoDe(k) > TOPE_DOMINIO) k -= 1
-  return [partes.cabeza, ...partes.elementos.slice(0, k), ...(k < total ? [avisoDeRecorte(total, k, pagina)] : []), partes.cola].join('\n\n')
+  while (k > 0 && con(k).length > TOPE_DOMINIO) k--
+  return con(k)
 }
 
 export function escribirListadoDeDominio(l: Listado): string {
-  const consultadas = l.fuentes.filter((f) => f.clase !== 'desactivada')
-  const todasFallan = consultadas.length > 0 && consultadas.every((f) => f.clase === 'fallo')
   const cabeza = [
     primeraLinea('búsqueda', l.fuentes),
     `Filtros: ${l.filtros}.`,
-    ...(todasFallan ? ['Fallaron todas las fuentes consultadas: no se sabe si hay registros; no es un vacío.'] : []),
+    ...(l.fuentes.every((f) => 'fallo' in f) ? ['Fallaron todas las fuentes consultadas: no se sabe si hay registros; no es un vacío.'] : []),
     ...l.fuentes.map((f) => cabeceraDeFuente(f, l.pagina, l.sobreVacio)),
   ].join('\n')
-  const elementos = l.fuentes.flatMap((f) => (f.clase === 'resultados' ? f.elementos : []))
-  return acotar({ cabeza, elementos: elementos.map((e, i) => textoDe(e, i + 1)), cola: l.advertencia }, l.pagina)
+  return acotar(cabeza, l.fuentes.flatMap((f) => ('fallo' in f ? [] : f.elementos)).map((e, i) => textoDe(e, i + 1)), l.advertencia, l.pagina)
 }
 
 const avisoDeCampo = (quitados: number): string => ` [Recorté ${quitados} caracteres de este campo para no pasar de ${TOPE_DOMINIO}.]`

@@ -2,160 +2,104 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
-import type { Copia } from './tipos.ts'
-
-export const ARCHIVO_DE_VEREDICTOS = 'sin-conexion.json'
+import { mensajeDe, registrar } from '../registro.ts'
 
 const NOMBRE = 'normativa-colombia'
-const APAGADA = /^(?:off|0|false|no)$/i
+const VEREDICTOS = 'sin-conexion'
+const MAX_FICHEROS = 500
+const MAX_BYTES = 256 * 1024 * 1024
+const PODAR_CADA = 32
 
-const errorDe = (e: unknown): string => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
-
-function avisar(accion: string, detalle: Record<string, string>): void {
-  process.stderr.write(`${JSON.stringify({ ts: new Date().toISOString(), evento: 'cache_disco', accion, ...detalle })}\n`)
-}
-
-const noEsta = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'ENOENT'
-
-export function directorio(): string | null {
-  const configurado = process.env['CACHE_DIR']?.trim()
-  if (configurado) return APAGADA.test(configurado) ? null : configurado
-  return delSistema()
-}
-
-let raizDelSistema: string | null | undefined
-
-function delSistema(): string | null {
-  if (raizDelSistema !== undefined) return raizDelSistema
-  let resuelto: string | null = null
-  let error = ''
-  try {
-    resuelto = rutaDelSistema()
-  } catch (e) {
-    error = errorDe(e)
-  }
-  if (!resuelto) {
-    avisar('directorio', { motivo: 'sin directorio de caché del sistema: la caché queda solo en memoria', ...(error ? { error } : {}) })
-  }
-  raizDelSistema = resuelto
-  return resuelto
-}
+const avisar = (accion: string, detalle: Record<string, string>): void => registrar({ evento: 'cache_disco', accion, ...detalle })
 
 function rutaDelSistema(): string | null {
-  if (process.platform === 'win32') {
-    const base = process.env['LOCALAPPDATA']?.trim()
-    return base ? join(base, NOMBRE) : null
-  }
+  const { LOCALAPPDATA, XDG_CACHE_HOME } = process.env
+  if (process.platform === 'win32') return LOCALAPPDATA?.trim() ? join(LOCALAPPDATA.trim(), NOMBRE) : null
   if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', NOMBRE)
-  const xdg = process.env['XDG_CACHE_HOME']?.trim()
+  const xdg = XDG_CACHE_HOME?.trim()
   return join(xdg && isAbsolute(xdg) ? xdg : join(homedir(), '.cache'), NOMBRE)
 }
 
-const archivoDe = (clave: string): string => createHash('sha256').update(clave).digest('hex') + '.json'
-
-function esCopia(x: unknown): x is Copia {
-  if (!x || typeof x !== 'object') return false
-  const c = x as Record<string, unknown>
-  const cabeceras = c['cabeceras']
-  return (
-    typeof c['cuerpo'] === 'string' &&
-    typeof c['status'] === 'number' &&
-    Number.isFinite(c['fecha']) &&
-    Number.isFinite(c['vence']) &&
-    !!cabeceras &&
-    typeof cabeceras === 'object' &&
-    Object.values(cabeceras).every((v) => typeof v === 'string')
-  )
+function resolverDirectorio(): string | null {
+  const configurado = process.env['CACHE_DIR']?.trim()
+  if (configurado) return /^(?:off|0|false|no)$/i.test(configurado) ? null : configurado
+  const ruta = rutaDelSistema()
+  if (!ruta) avisar('directorio', { motivo: 'sin directorio de caché del sistema: la caché queda solo en memoria' })
+  return ruta
 }
+
+let resuelto: string | null | undefined
+const directorio = (): string | null => (resuelto === undefined ? (resuelto = resolverDirectorio()) : resuelto)
+
+const archivoDe = (clave: string): string => `${clave === VEREDICTOS ? clave : createHash('sha256').update(clave).digest('hex')}.json`
 
 function olvidar(ruta: string): boolean {
   try {
     unlinkSync(ruta)
     return true
   } catch {
+    // Otro proceso ya lo borró o lo tiene abierto: no cuenta como espacio liberado.
     return false
   }
 }
 
-const MAX_FICHEROS_EN_DISCO = 500
-const MAX_BYTES_EN_DISCO = 256 * 1024 * 1024
-
-export function crearDisco() {
-  let escrituras = 0
-
-  function leerDeDisco(clave: string): Copia | null {
-    const dir = directorio()
-    if (!dir) return null
-    const ruta = join(dir, archivoDe(clave))
-    let crudo: string
-    try {
-      crudo = readFileSync(ruta, 'utf8')
-    } catch (e) {
-      if (!noEsta(e)) avisar('leer', { ruta, error: errorDe(e) })
-      return null
-    }
-    let copia: Copia | null = null
-    try {
-      const x: unknown = JSON.parse(crudo)
-      if (esCopia(x)) copia = x
-      else avisar('descartar', { ruta, motivo: 'no tiene forma de copia' })
-    } catch {
-      avisar('descartar', { ruta, motivo: 'JSON ilegible' })
-    }
-    if (!copia) olvidar(ruta)
-    return copia
+/** Lo guardado con esa clave si pasa `esValido`; lo ilegible se borra y se registra. */
+export function leerDeDisco<T>(clave: string, esValido: (x: unknown) => x is T): T | undefined {
+  const dir = directorio()
+  if (!dir) return undefined
+  const ruta = join(dir, archivoDe(clave))
+  try {
+    const x: unknown = JSON.parse(readFileSync(ruta, 'utf8'))
+    if (esValido(x)) return x
+    avisar('descartar', { ruta, motivo: 'no tiene la forma esperada' })
+  } catch (e) {
+    if (e instanceof Error && 'code' in e && e.code === 'ENOENT') return undefined
+    avisar('leer', { ruta, error: mensajeDe(e) })
   }
-
-  function podar(): void {
-    const dir = directorio()
-    if (!dir) return
-    escrituras++
-    try {
-      const nombres = readdirSync(dir)
-      for (const n of nombres) if (n.endsWith('.tmp')) olvidar(join(dir, n))
-
-      const ficheros = nombres.filter((n) => n.endsWith('.json') && n !== ARCHIVO_DE_VEREDICTOS)
-      if (ficheros.length <= MAX_FICHEROS_EN_DISCO && escrituras % 32 !== 0) return
-
-      const conTamano = ficheros
-        .map((n) => {
-          const ruta = join(dir, n)
-          const info = statSync(ruta)
-          return { ruta, bytes: info.size, mtime: info.mtimeMs }
-        })
-        .sort((a, b) => a.mtime - b.mtime)
-
-      let quedan = conTamano.length
-      let bytes = conTamano.reduce((suma, f) => suma + f.bytes, 0)
-      for (const f of conTamano) {
-        if (quedan <= MAX_FICHEROS_EN_DISCO && bytes <= MAX_BYTES_EN_DISCO) break
-        if (olvidar(f.ruta)) {
-          quedan -= 1
-          bytes -= f.bytes
-        }
-      }
-    } catch (e) {
-      avisar('podar', { ruta: dir, error: errorDe(e) })
-    }
-  }
-
-  function escribirEnDisco(clave: string, copia: Copia): void {
-    const dir = directorio()
-    if (!dir) return
-    const ruta = join(dir, archivoDe(clave))
-    const temporal = `${ruta}.${process.pid}.tmp`
-    try {
-      mkdirSync(dir, { recursive: true })
-      writeFileSync(temporal, JSON.stringify(copia), 'utf8')
-      renameSync(temporal, ruta)
-    } catch (e) {
-      avisar('escribir', { ruta, error: errorDe(e) })
-      olvidar(temporal)
-    }
-    podar()
-  }
-
-  return { leerDeDisco, escribirEnDisco }
+  olvidar(ruta)
+  return undefined
 }
 
-export type Disco = ReturnType<typeof crearDisco>
+let escrituras = 0
+
+function podar(dir: string): void {
+  if (escrituras++ % PODAR_CADA) return
+  const nombres = readdirSync(dir)
+  for (const n of nombres) if (n.endsWith('.tmp')) olvidar(join(dir, n))
+  const ficheros = nombres
+    .filter((n) => n.endsWith('.json') && n !== archivoDe(VEREDICTOS))
+    .map((n) => ({ ruta: join(dir, n), info: statSync(join(dir, n)) }))
+    .sort((a, b) => a.info.mtimeMs - b.info.mtimeMs)
+  let quedan = ficheros.length
+  let bytes = ficheros.reduce((suma, f) => suma + f.info.size, 0)
+  for (const { ruta, info } of ficheros) {
+    if (quedan <= MAX_FICHEROS && bytes <= MAX_BYTES) return
+    if (!olvidar(ruta)) continue
+    quedan--
+    bytes -= info.size
+  }
+}
+
+export function escribirEnDisco(clave: string, valor: unknown): void {
+  const dir = directorio()
+  if (!dir) return
+  const ruta = join(dir, archivoDe(clave))
+  const temporal = `${ruta}.${process.pid}.tmp`
+  try {
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(temporal, JSON.stringify(valor), 'utf8')
+    renameSync(temporal, ruta)
+    podar(dir)
+  } catch (e) {
+    avisar('escribir', { ruta, error: mensajeDe(e) })
+    olvidar(temporal)
+  }
+}
+
+export type Veredictos = Record<string, { readonly hasta: number; readonly causa: string }>
+
+const sonVeredictos = (x: unknown): x is Veredictos =>
+  typeof x === 'object' && x !== null && Object.values(x).every((v) => typeof v?.hasta === 'number' && typeof v.causa === 'string')
+
+export const leerVeredictos = (): Veredictos => leerDeDisco(VEREDICTOS, sonVeredictos) ?? {}
+export const guardarVeredictos = (v: Veredictos): void => escribirEnDisco(VEREDICTOS, v)

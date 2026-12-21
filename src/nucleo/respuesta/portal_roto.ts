@@ -1,61 +1,32 @@
 import { sinTildes } from '../parse/texto.ts'
+import { leerUrl } from '../url.ts'
 
-function numeroDelEpigrafe(epigrafe: string): string[] {
-  const normal = sinTildes(epigrafe).toLowerCase()
-  const m = normal.match(
-    /\b(?:ley|decreto|resolucion|circular|acuerdo|acto|auto|sentencia)\s+(?:n[ºo°.]*\s*)?(\d{1,6})\b/,
-  )
-  return m ? [m[1]!] : []
-}
-
-function numeroDelArchivo(url: string): string[] {
+function archivoDe(url: string): string {
   const crudo = url.split(/[?#]/)[0]!.split('/').pop() ?? ''
-  let nombre = crudo
   try {
-    nombre = decodeURIComponent(crudo)
+    return decodeURIComponent(crudo)
   } catch {
+    return crudo // Un «%» suelto en el nombre no es un código: se lee tal cual.
   }
-  return [...nombre.matchAll(/\b(\d{3,6})\b/g)]
-    .map((m) => m[1]!)
-    .filter((n) => !/^(19|20)\d{2}$/.test(n))
 }
 
+/** Avisa cuando el número de un epígrafe no es el del archivo que enlaza. */
 export function advertenciaPortalRoto(epigrafe: string, url: string): string | null {
-  const delEpigrafe = numeroDelEpigrafe(epigrafe)
-  if (!delEpigrafe.length) return null
-  const delArchivo = numeroDelArchivo(url)
-  if (!delArchivo.length) return null
-
-  const coincide = delArchivo.some((n) => delEpigrafe.includes(n) || n.includes(delEpigrafe[0]!))
-  if (coincide) return null
-  return `Advertencia: el número del epígrafe (${delEpigrafe[0]}) no coincide con el del archivo enlazado (${delArchivo[0]}): ${url}. Verifica antes de citar.`
+  const numero = /\b(?:ley|decreto|resolucion|circular|acuerdo|acto|auto|sentencia)\s+(?:n[ºo°.]*\s*)?(\d{1,6})\b/.exec(sinTildes(epigrafe).toLowerCase())?.[1]
+  const delArchivo = [...archivoDe(url).matchAll(/\b\d{3,6}\b/g)].map(([n]) => n).filter((n) => !/^(19|20)\d{2}$/.test(n))
+  if (!numero || !delArchivo.length || delArchivo.some((n) => n.includes(numero))) return null
+  return `Advertencia: el número del epígrafe (${numero}) no coincide con el del archivo enlazado (${delArchivo[0]}): ${url}. Verifica antes de citar.`
 }
-
-type Diagnostico = { roto: boolean; motivo?: string }
 
 const MANTENIMIENTO =
   /en mantenimiento|bajo mantenimiento|en construcci[oó]n|fuera de servicio|service unavailable|under maintenance|temporalmente no disponible|sitio no disponible/i
 
-export function diagnosticarRespuesta(
-  pedida: string,
-  status: number,
-  cabeceras: Record<string, string>,
-  cuerpo: string,
-): Diagnostico {
+/** Por qué una respuesta no es el documento pedido, o `undefined` si puede serlo. */
+export function diagnosticarRespuesta(pedida: string, status: number, cabeceras: Record<string, string>, cuerpo: string): string | undefined {
   if (status >= 300 && status < 400) {
-    const destino = cabeceras['location']
-    if (!destino) return { roto: true, motivo: `redirige con ${status} sin decir a dónde` }
-    let resuelto: string
-    try {
-      resuelto = new URL(destino, pedida).toString()
-    } catch {
-      return { roto: false }
-    }
-    if (resuelto === new URL(pedida).toString()) return { roto: true, motivo: `${status} que apunta a la misma URL (bucle)` }
-    return { roto: false }
+    const { location } = cabeceras
+    if (!location) return `redirige con ${status} sin decir a dónde`
+    return leerUrl(location, pedida)?.toString() === new URL(pedida).toString() ? `${status} que apunta a la misma URL (bucle)` : undefined
   }
-  if (status === 503 || MANTENIMIENTO.test(cuerpo.slice(0, 2000))) {
-    return { roto: true, motivo: status === 503 ? '503 del portal' : 'página de mantenimiento' }
-  }
-  return { roto: false }
+  return MANTENIMIENTO.test(cuerpo.slice(0, 2000)) ? 'página de mantenimiento' : undefined
 }

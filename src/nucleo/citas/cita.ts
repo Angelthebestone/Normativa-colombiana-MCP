@@ -95,7 +95,7 @@ export function parsearCita(original: string): Cita | null {
   const anioBruto = m[4]
   const institucion = institucionDe(m[2] ?? m[5] ?? '')?.id
   return {
-    ...(institucion ? { institucion } : {}),
+    institucion,
     tipo: tipoTexto,
     numero: normalizarNumero(m[3]!),
     anio: anioBruto ? (anioBruto.length === 4 ? anioBruto : expandirAnio(anioBruto)) : undefined,

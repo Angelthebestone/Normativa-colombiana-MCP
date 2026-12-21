@@ -1,41 +1,16 @@
 import { DocumentoPdf } from '../documento.ts'
-import { textoDePagina } from './extraer.ts'
+import { textoDePagina } from './lector.ts'
 
-type PaginaTexto = {
-  readonly num: number
-  readonly texto: string
-  readonly ilegible: boolean
-}
+/** El texto de un PDF y los números de las páginas con letras que no se pudieron leer. */
+export type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonly ilegibles: ReadonlyArray<number> }
 
-export type TextoPdf = {
-  readonly paginas: ReadonlyArray<PaginaTexto>
-  readonly totalPaginas: number
-  readonly texto: string
-  readonly ilegibles: ReadonlyArray<number>
-}
-
-export function normalizar(texto: string): string {
-  return texto
-    .replace(/[^\S\n]+/g, ' ')
-    .replace(/ ?\n ?/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-}
-
-function extraerTexto(doc: DocumentoPdf): TextoPdf {
-  const paginas = doc.paginas().map((p) => {
-    const r = textoDePagina(doc, p)
-    return { num: p.num, texto: r.texto, ilegible: r.ilegible }
-  })
+export function textoDePdf(bytes: Uint8Array): TextoPdf {
+  const doc = new DocumentoPdf(bytes)
+  const paginas = doc.paginas.map((p) => ({ num: p.num, ...textoDePagina(doc, p) }))
+  const texto = paginas.map((p) => p.texto).join('\n')
   return {
-    paginas,
+    texto: texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n'),
     totalPaginas: paginas.length,
-    texto: normalizar(paginas.map((p) => p.texto).join('\n')),
     ilegibles: paginas.filter((p) => p.ilegible).map((p) => p.num),
   }
 }
-
-export function textoDePdf(bytes: Uint8Array): TextoPdf {
-  return extraerTexto(DocumentoPdf.cargar(bytes))
-}
-
-export { DocumentoPdf } from '../documento.ts'

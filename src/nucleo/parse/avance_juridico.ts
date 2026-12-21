@@ -3,90 +3,76 @@ import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
 import { colapsarEspacios } from './texto.ts'
 
-type NotaDeCaja = { readonly articulo: string; readonly nota: string }
+export type NotaDeArticulo = { readonly articulo: string; readonly nota: string }
 
-export type DocumentoAvance = {
-  readonly texto: string
-  readonly ficha: ReadonlyArray<string>
-  readonly notas: ReadonlyArray<NotaDeCaja>
+/** La nota se interpreta al leerla: una compilación trae miles y se muestran las de unos pocos artículos. */
+class NotaDeCaja implements NotaDeArticulo {
+  readonly articulo: string
+  readonly #etiqueta: string
+  readonly #crudo: string
+  constructor(articulo: string, etiqueta: string, crudo: string) {
+    this.articulo = articulo
+    this.#etiqueta = etiqueta
+    this.#crudo = crudo
+  }
+
+  get nota(): string {
+    const contenido = textoDeCaja(this.#crudo)
+    return contenido && `${this.#etiqueta}: ${contenido}`
+  }
 }
 
-const ENCABEZADO = 'a[class*="caja_vja_encabezado"]'
+export type DocumentoAvance = { readonly texto: string; readonly ficha: ReadonlyArray<string>; readonly notas: ReadonlyArray<NotaDeArticulo> }
+
 const CAJA = '[class*="caja_vja"]'
-const FILA = /^\s*description\[0\]\s*=\s*"(.*)";\s*$/
-const FUNCION = /^\s*function\s+insRow(\d+)\s*\(/
-const MARCA = /^⟦NOTA (\d+)⟧$/gm
 const CARACTERES_POR_NOTA = 6000
 
-const ENCABEZADO_EN_CRUDO = /<a\b[^>]*\bclass\s*=\s*["']?[^"'>]*caja_vja_encabezado/i
-
-export const traeCajas = (html: string): boolean => ENCABEZADO_EN_CRUDO.test(html)
-
-function cajasDelFichero(js: string): ReadonlyMap<number, string> {
-  const cajas = new Map<number, string>()
-  let actual: number | undefined
-  for (const linea of js.split(/\r?\n/)) {
-    const f = FUNCION.exec(linea)
-    if (f) actual = Number(f[1])
-    const d = actual === undefined ? null : FILA.exec(linea)
-    if (d && actual !== undefined) cajas.set(actual, d[1] ?? '')
-  }
-  return cajas
-}
+export const traeCajas = (html: string): boolean => /<a\b[^>]*\bclass\s*=\s*["']?[^"'>]*caja_vja_encabezado/i.test(html)
 
 export const cortarNota = (s: string): string =>
   s.length > CARACTERES_POR_NOTA ? `${s.slice(0, CARACTERES_POR_NOTA)}… (nota cortada; sigue en el enlace)` : s
 
-const textoDeCaja = (html: string): string =>
-  textoDe(cargar(`<div id="caja">${html}</div>`), '#caja')
-    .split(/\n/)
-    .map(colapsarEspacios)
-    .filter(Boolean)
-    .join('; ')
-
-type Caja = { readonly n: number; readonly etiqueta: string }
-
-function leerCajas(js: string | null, encontradas: ReadonlyArray<Caja>): ReadonlyMap<number, string> {
-  if (!encontradas.length) return new Map()
-  if (js === null) throw new CanarioError('el documento trae cajas de notas y no se leyó su fichero de datos')
-  const datos = cajasDelFichero(js)
-  const textos = new Map<number, string>()
-  for (const { n, etiqueta } of encontradas) {
-    const html = datos.get(n)
-    if (html === undefined) throw new CanarioError(`el fichero de datos no trae la caja ${n} («${etiqueta}») de la página`)
-    textos.set(n, textoDeCaja(html))
+// El fichero js/ de la página trae una función insRow<n> por caja, con su HTML en description[0].
+function cajasDelFichero(js: string): ReadonlyMap<number, string> {
+  const cajas = new Map<number, string>()
+  let actual: number | undefined
+  for (const linea of js.split(/\r?\n/)) {
+    const f = /^\s*function\s+insRow(\d+)\s*\(/.exec(linea)
+    if (f) actual = Number(f[1])
+    const d = actual === undefined ? null : /^\s*description\[0\]\s*=\s*"(.*)";\s*$/.exec(linea)
+    if (d && actual !== undefined) cajas.set(actual, d[1]!)
   }
-  return textos
+  return cajas
 }
 
+const textoDeCaja = (html: string): string => textoDe(cargar(html)).split('\n').map(colapsarEspacios).filter(Boolean).join('; ')
+
+/** El documento de un visor de Avance Jurídico, o null si la página no es de ese visor. */
 export function leerAvanceJuridico(html: string, js: string | null): DocumentoAvance | null {
-  const $ = cargar(html)
-  if (!$('.panel-fondo-documento').length) return null
-  const encontradas: Caja[] = []
-  $(ENCABEZADO).each((_, a) => {
-    const n = /insRow(\d+)/.exec($(a).attr('href') ?? '')?.[1]
-    if (n === undefined) throw new CanarioError(`una caja de notas no dice a qué función de datos corresponde: ${$(a).text().trim()}`)
-    encontradas.push({ n: Number(n), etiqueta: colapsarEspacios($(a).text()) })
-    const $caja = $(a).parents(CAJA).first()
-    const destino = $caja.length ? $caja : $(a)
-    destino.replaceWith(`<p>\n⟦NOTA ${n}⟧</p>`)
+  const pagina = cargar(html)
+  const panel = pagina.find('.panel-fondo-documento')
+  if (!panel.length) return null
+  const cajas = pagina.find('a[class*="caja_vja_encabezado"]').mapa((a) => {
+    const etiqueta = colapsarEspacios(a.text())
+    const n = /insRow(\d+)/.exec(a.attr('href') ?? '')?.[1]
+    if (n === undefined) throw new CanarioError(`una caja de notas no dice a qué función de datos corresponde: ${etiqueta}`)
+    const caja = a.parent().closest(CAJA)
+    ;(caja.length ? caja : a).reemplazar(`\n⟦NOTA ${n}⟧\n`)
+    return { n: Number(n), etiqueta }
   })
-  $(`table${CAJA}`).remove()
-  $(CAJA).remove()
-  const textos = leerCajas(js, encontradas)
-  const marcado = textoDe($, '.panel-fondo-documento')
-  const seg = segmentar(marcado)
-  const dueno = new Map<number, string>()
-  for (const b of seg.bloques) for (const m of b.texto.matchAll(MARCA)) dueno.set(Number(m[1]), b.rotulo)
+  pagina.find(CAJA).reemplazar()
+  if (cajas.length && js === null) throw new CanarioError('el documento trae cajas de notas y no se leyó su fichero de datos')
+  const datos = cajasDelFichero(js ?? '')
+  const marcado = textoDe(panel)
+  const dueno = new Map(segmentar(marcado).bloques.flatMap((b) => [...b.texto.matchAll(/^⟦NOTA (\d+)⟧$/gm)].map((m) => [Number(m[1]), b.rotulo] as const)))
   const ficha: string[] = []
-  const notas: NotaDeCaja[] = []
-  for (const { n, etiqueta } of encontradas) {
-    const contenido = textos.get(n) ?? ''
-    if (!contenido) continue
+  const notas: NotaDeArticulo[] = []
+  for (const { n, etiqueta } of cajas) {
+    const crudo = datos.get(n)
+    if (crudo === undefined) throw new CanarioError(`el fichero de datos no trae la caja ${n} («${etiqueta}») de la página`)
     const articulo = dueno.get(n)
-    if (articulo === undefined) ficha.push(`${etiqueta} (copiado tal cual del normograma): ${cortarNota(contenido)}`)
-    else notas.push({ articulo, nota: `${etiqueta}: ${contenido}` })
+    if (articulo !== undefined) notas.push(new NotaDeCaja(articulo, etiqueta, crudo))
+    else if (textoDeCaja(crudo)) ficha.push(`${etiqueta} (copiado tal cual del normograma): ${cortarNota(textoDeCaja(crudo))}`)
   }
-  const texto = marcado.replace(/^⟦NOTA \d+⟧\n?/gm, '').replace(/\n{3,}/g, '\n\n').trim()
-  return { texto, ficha, notas }
+  return { texto: marcado.replace(/^⟦NOTA \d+⟧\n?/gm, '').replace(/\n{3,}/g, '\n\n').trim(), ficha, notas }
 }

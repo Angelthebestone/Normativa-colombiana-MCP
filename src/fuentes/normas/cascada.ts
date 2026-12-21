@@ -2,12 +2,12 @@ import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { esDeLaConsulta, esDelAnio } from '../../nucleo/norma/identidad.ts'
 import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
-import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
-import type { Busqueda, FuenteNorma } from './tipos.ts'
+import type { Busqueda, FuenteNorma } from '../../nucleo/norma/fuente.ts'
 
 export type Cascada = {
-  readonly fuente: FuenteNorma | null
+  readonly fuente?: string
   readonly hallazgos: ReadonlyArray<Hallazgo>
   readonly sinResultado: ReadonlyArray<string>
   readonly fallos: ReadonlyArray<string>
@@ -17,11 +17,7 @@ export type Cascada = {
 function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
   if (!c.institucion) return c
   const i = institucionDe(c.institucion)
-  if (!i) {
-    throw new ArgumentoInvalidoError(
-      `No conozco la institución "${c.institucion}". Usa una de: ${INSTITUCIONES.map((x) => x.id).join(', ')}.`,
-    )
-  }
+  exigir(i, `No conozco la institución "${c.institucion}". Usa una de: ${INSTITUCIONES.map((x) => x.id).join(', ')}.`)
   return { ...c, institucion: i.id }
 }
 
@@ -71,12 +67,12 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
       if (r.cobertura) notas.push(`Cobertura de ${fuente.nombre}: ${r.cobertura}`)
       notas.push(`Limitaciones de ${fuente.nombre}: ${r.limitaciones}`)
     }
-    if (hallazgos.length) return { fuente, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
+    if (hallazgos.length) return { fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
     sinResultado.push(fuente.nombre)
     if (r.cobertura && !r.limitaciones && c.institucion) notas.push(`Qué no cubre ${fuente.nombre}: ${r.cobertura}`)
   }
   const roto = errores.find((e) => e instanceof CanarioError)
   if (roto) throw roto
   if (errores.length && !sinResultado.length) throw new Error(`No se pudo consultar ninguna fuente: ${fallos.join('; ')}`)
-  return { fuente: null, hallazgos: [], sinResultado, fallos, notas }
+  return { hallazgos: [], sinResultado, fallos, notas }
 }

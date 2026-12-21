@@ -1,143 +1,81 @@
 import './arranque.ts'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
-import { z } from 'zod'
-
-import { apagadas, DESCARGO, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
-import { bloquesMcp, soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
+import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
+import type { z } from 'zod'
+import { catalogoDeFuentes, herramientaActiva, HERRAMIENTAS_ACTIVAS, OMISIONES } from './catalogo.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
 import * as contratacion from './herramientas/contratacion/index.ts'
 import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
-import { redResumen, VERSION } from './nucleo/http/index.ts'
-import { avisoVersion, iniciarAvisoVersion } from './servidor/aviso_version.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
+import { redResumen, VERSION } from './nucleo/http/index.ts'
+import { registrar } from './nucleo/registro.ts'
+import { apagadas, DESCARGO, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
+import { buscarVersionNueva, tomarAvisoVersion } from './servidor/aviso_version.ts'
 import { instrucciones } from './servidor/instrucciones.ts'
 import { registrarPrompts } from './servidor/prompts.ts'
-import { registrarRecursos, type RecursoTexto } from './servidor/recursos.ts'
-import { catalogoDeFuentes, herramientaActiva, HERRAMIENTAS_ACTIVAS, lineasDeOmision, validarAlArrancar } from './catalogo.ts'
 
-try {
-  validarAlArrancar()
-} catch (e) {
-  process.stderr.write(`normativa-colombia no arranca: ${(e as Error).message}\n`)
-  process.exit(1)
-}
-
-const txt = (s: string | Contenido) => {
-  const c = typeof s === 'string' ? soloTexto(s) : s
-  return {
-    content: bloquesMcp({
-      texto: `${c.texto}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${avisoVersion()}`,
-      imagenes: c.imagenes,
-    }),
-  }
-}
+// Abrir la conexión con npm retrasaba 90 ms la respuesta al primer mensaje del cliente (medido el 2026-12-21).
+const ESPERA_VERSION_MS = 1000
 
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
-  {
-    instructions: instrucciones({
-      activas: HERRAMIENTAS_ACTIVAS,
-      omitidas: lineasDeOmision(),
-      apagadas: apagadas().map((k) => NOMBRE_FUENTE[k] ?? k),
-    }),
-  },
+  { instructions: instrucciones({ activas: HERRAMIENTAS_ACTIVAS, omitidas: OMISIONES, apagadas: apagadas().map((k) => NOMBRE_FUENTE[k] ?? k) }) },
 )
 
-type Registrar = typeof server.registerTool
-const registrarOriginal = server.registerTool.bind(server) as Registrar
-server.registerTool = ((nombre: string, config: unknown, handler: (...a: unknown[]) => unknown) =>
-  !herramientaActiva(nombre) ? undefined : registrarOriginal(
-    nombre as never,
-    config as never,
-    (async (...args: unknown[]) => {
-      const t0 = performance.now()
-      const anotar = (ok: boolean, error?: string) => {
-        const red = redResumen()
-        process.stderr.write(
-          `${JSON.stringify({ ts: new Date().toISOString(), herramienta: nombre, ms: Math.round(performance.now() - t0), ok, peticiones: red.peticiones, bytes: red.bytes, repetidas: red.repetidas, copias: red.copias, ...(error ? { error } : {}) })}\n`,
-        )
-      }
-      try {
-        const r = await handler(...args)
-        anotar(true)
-        return r
-      } catch (e) {
-        anotar(false, e instanceof Error ? `${e.name}: ${e.message}` : String(e))
-        throw e
-      }
-    }) as never,
-  )) as Registrar
-
-type HerramientaV2<S extends z.ZodTypeAny> = {
-  TITULO: string
-  DESCRIPCION: string
-  ANOTACIONES: ToolAnnotations
-  schema: S
-  escribir: (p: z.infer<S>) => Promise<string | Contenido>
+function resultadoDe(salida: string | Contenido): CallToolResult {
+  const { texto, imagenes } = typeof salida === 'string' ? soloTexto(salida) : salida
+  return {
+    content: [
+      { type: 'text', text: `${texto}\n\nConsulta del ${fechaBogota()}. ${DESCARGO}${tomarAvisoVersion()}` },
+      ...imagenes.map(({ datos, mimeType }) => ({ type: 'image' as const, data: Buffer.from(datos).toString('base64'), mimeType })),
+    ],
+  }
 }
 
-function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: HerramientaV2<S>) {
-  return server.registerTool(
-    nombre,
-    { title: m.TITULO, description: m.DESCRIPCION, annotations: m.ANOTACIONES, inputSchema: m.schema },
-    (async (p: z.infer<S>) => txt(await m.escribir(p))) as never,
-  )
+/** Ejecuta una herramienta y anota en stderr cuánto tardó y qué red gastó. */
+async function anotando(herramienta: string, ejecutar: () => Promise<string | Contenido>): Promise<CallToolResult> {
+  const inicio = performance.now()
+  let error: string | undefined
+  try {
+    return resultadoDe(await ejecutar())
+  } catch (e) {
+    error = String(e)
+    throw e
+  } finally {
+    registrar({ ts: new Date().toISOString(), herramienta, ms: Math.round(performance.now() - inicio), ok: error === undefined, ...redResumen(), error })
+  }
 }
 
-registrarHerramienta('norma', norma)
-registrarHerramienta('jurisprudencia', jurisprudencia)
-registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial)
-registrarHerramienta('contratacion', contratacion)
+type Herramienta<S extends z.ZodTypeAny> = {
+  readonly TITULO: string
+  readonly DESCRIPCION: string
+  readonly ANOTACIONES: ToolAnnotations
+  readonly GUIA: string
+  readonly schema: S
+  escribir(p: z.infer<S>): Promise<string | Contenido>
+}
 
+function registrarRecurso(nombre: string, uri: string, titulo: string, descripcion: string, texto: () => string): void {
+  const mimeType = 'text/markdown'
+  server.registerResource(nombre, uri, { title: titulo, description: descripcion, mimeType }, ({ href }) => ({ contents: [{ uri: href, mimeType, text: texto() }] }))
+}
+
+function registrarHerramienta<S extends z.ZodTypeAny>(nombre: string, m: Herramienta<S>, sobreLaGuia: string): void {
+  if (!herramientaActiva(nombre)) return
+  const { TITULO: title, DESCRIPCION: description, ANOTACIONES: annotations, schema } = m
+  server.registerTool<z.ZodTypeAny, z.ZodTypeAny>(nombre, { title, description, annotations, inputSchema: schema }, (p: z.infer<S>) => anotando(nombre, () => m.escribir(p)))
+  registrarRecurso(`guia-${nombre.replaceAll('_', '-')}`, `guia://${nombre}`, `Guía de uso de ${nombre}`, sobreLaGuia, () => m.GUIA)
+}
+
+registrarHerramienta('norma', norma, 'Modos, códigos, secciones, lote, comparación y ejemplos de norma.')
+registrarHerramienta('jurisprudencia', jurisprudencia, 'Cortes, identificaciones, secciones, citada_por, filtros y ejemplos.')
+registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial, 'Filtros, volumen y alcance de la consulta del Diario Oficial.')
+registrarHerramienta('contratacion', contratacion, 'Modos, filtros, NIT, paginación, ejemplos y límites de SECOP II.')
+registrarRecurso('catalogo-fuentes', 'catalogo://fuentes', 'Catálogo de fuentes oficiales', 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.', catalogoDeFuentes)
 registrarPrompts(server)
-const GUIAS: ReadonlyArray<RecursoTexto & { readonly herramienta: string }> = [
-  {
-    herramienta: 'norma',
-    nombre: 'guia-norma',
-    uri: 'guia://norma',
-    titulo: 'Guía de uso de norma',
-    descripcion: 'Modos, códigos, secciones, lote, comparación y ejemplos de norma.',
-    texto: () => norma.GUIA,
-  },
-  {
-    herramienta: 'jurisprudencia',
-    nombre: 'guia-jurisprudencia',
-    uri: 'guia://jurisprudencia',
-    titulo: 'Guía de uso de jurisprudencia',
-    descripcion: 'Cortes, identificaciones, secciones, citada_por, filtros y ejemplos.',
-    texto: () => jurisprudencia.GUIA,
-  },
-  {
-    herramienta: 'buscar_diario_oficial',
-    nombre: 'guia-buscar-diario-oficial',
-    uri: 'guia://buscar_diario_oficial',
-    titulo: 'Guía de uso de buscar_diario_oficial',
-    descripcion: 'Filtros, volumen y alcance de la consulta del Diario Oficial.',
-    texto: () => buscarDiarioOficial.GUIA,
-  },
-  {
-    herramienta: 'contratacion',
-    nombre: 'guia-contratacion',
-    uri: 'guia://contratacion',
-    titulo: 'Guía de uso de contratacion',
-    descripcion: 'Modos, filtros, NIT, paginación, ejemplos y límites de SECOP II.',
-    texto: () => contratacion.GUIA,
-  },
-]
-
-registrarRecursos(server, [
-  ...GUIAS.filter((g) => herramientaActiva(g.herramienta)),
-  {
-    nombre: 'catalogo-fuentes',
-    uri: 'catalogo://fuentes',
-    titulo: 'Catálogo de fuentes oficiales',
-    descripcion: 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.',
-    texto: catalogoDeFuentes,
-  },
-])
 
 await server.connect(new StdioServerTransport())
-iniciarAvisoVersion()
+setTimeout(buscarVersionNueva, ESPERA_VERSION_MS).unref()

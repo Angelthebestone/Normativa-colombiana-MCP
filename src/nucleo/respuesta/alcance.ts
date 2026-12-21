@@ -1,7 +1,6 @@
-import { leerLista, type DefinicionLista, type Lista } from '../dominios/lista.ts'
+import { elegidasDe } from '../dominios/lista.ts'
 
-export const DESCARGO =
-  'Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.'
+export const DESCARGO = 'Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.'
 
 const SECTORIALES = {
   ancp: 'ANCP - Colombia Compra Eficiente',
@@ -26,7 +25,7 @@ const SECTORIALES = {
   dnp: 'DNP',
   sic_actos: 'SIC Actos y Sanciones',
   sic_gaceta: 'SIC Gaceta PI',
-} as const satisfies Record<string, string>
+}
 
 export const NOMBRE_FUENTE: Record<string, string> = {
   gestor: 'Gestor Normativo',
@@ -47,55 +46,27 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   secop: 'SECOP II (Colombia Compra Eficiente)',
 }
 
-type Uso = { clave: string; detalle?: string }
-
-export function alcance(consultadas: (string | Uso)[]): string {
-  const usadas = consultadas.map((c) => (typeof c === 'string' ? { clave: c } : c))
-  const si = usadas
-    .map((u) => `${NOMBRE_FUENTE[u.clave] ?? u.clave}${u.detalle ? ` (${u.detalle})` : ''}`)
-    .join(', ')
-  return usadas.length ? `Alcance: consulté ${si}.` : 'Alcance: sin consultar ninguna fuente.'
-}
-
-const CLAVES_SECTORIALES: ReadonlySet<string> = new Set(Object.keys(SECTORIALES))
+/** Qué se consultó y con qué resultado; sin fuente, que no se consultó ninguna. */
+export const alcance = (clave?: string, detalle = ''): string => (clave ? `Alcance: consulté ${NOMBRE_FUENTE[clave] ?? clave} (${detalle}).` : 'Alcance: sin consultar ninguna fuente.')
 
 const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
 
-const DEFINICION_FUENTES: DefinicionLista = {
-  variable: 'FUENTES',
-  elegibles: APAGABLES,
-  fija: { clave: 'gestor', motivo: 'El Gestor Normativo no se puede apagar: es el corpus principal.' },
-  ejemplos: { positivo: 'corte,suin', negado: '-creg,-anh' },
-}
+let activas: ReadonlySet<string> | undefined
 
-const CACHE_FUENTES = new Map<string, ReadonlySet<string>>()
-
-export function leerFuentes(valor = process.env['FUENTES'] ?? ''): ReadonlySet<string> {
-  const cacheado = CACHE_FUENTES.get(valor)
-  if (cacheado) return cacheado
-  const lista = leerLista(valor, DEFINICION_FUENTES)
-  const resultado = new Set(['gestor', ...(lista ? activasDe(lista) : APAGABLES)])
-  CACHE_FUENTES.set(valor, resultado)
-  return resultado
-}
-
-function activasDe({ negada, claves }: Lista): string[] {
-  if (negada) {
-    const sinSectoriales = claves.includes('sectorial')
-    return APAGABLES.filter((k) => !claves.includes(k) && !(sinSectoriales && CLAVES_SECTORIALES.has(k)))
-  }
-  return [...new Set(claves.flatMap((c) => (c === 'sectorial' ? [c, ...CLAVES_SECTORIALES] : [c])))]
-}
+export const leerFuentes = (): ReadonlySet<string> =>
+  (activas ??= elegidasDe('FUENTES', {
+    elegibles: APAGABLES,
+    fija: 'gestor',
+    motivo: 'El Gestor Normativo no se puede apagar: es el corpus principal.',
+    ejemplos: ['corte,suin', '-creg,-anh'],
+    grupos: { sectorial: Object.keys(SECTORIALES) },
+  }))
 
 export const activa = (clave: string): boolean => leerFuentes().has(clave)
 
 export const activaComoFuente = (clave: string): boolean => activa(clave in NOMBRE_FUENTE ? clave : 'sectorial')
 
-export const apagadas = (): string[] => {
-  const on = leerFuentes()
-  return APAGABLES.filter((k) => !on.has(k))
-}
+export const apagadas = (): string[] => APAGABLES.filter((k) => !activa(k))
 
-export function avisoApagada(clave: string): string {
-  return `${NOMBRE_FUENTE[clave] ?? clave} está DESACTIVADA en esta instalación (variable FUENTES): no se consultó. No es un vacío ni un fallo de la fuente.`
-}
+export const avisoApagada = (clave: string): string =>
+  `${NOMBRE_FUENTE[clave] ?? clave} está DESACTIVADA en esta instalación (variable FUENTES): no se consultó. No es un vacío ni un fallo de la fuente.`

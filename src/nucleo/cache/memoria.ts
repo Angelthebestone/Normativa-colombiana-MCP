@@ -1,51 +1,52 @@
-type Entrada = { valor: unknown; vence: number }
+export const HORA_MS = 3_600_000
+export const TTL_BUSQUEDA_MS = HORA_MS
 
-export type Tope<T> = {
-  readonly entradas: number
-  readonly porPeso?: { readonly maximo: number; readonly medir: (valor: T) => number } | undefined
-}
+type Entrada<T> = { readonly valor: T; readonly vence: number; readonly peso: number }
 
-export function conservar<T>(guardadas: Map<string, T>, clave: string, valor: T, tope: Tope<T>): T {
-  const { entradas, porPeso } = tope
-  const pesoDe = (v: T): number => (porPeso ? porPeso.medir(v) : 0)
-  if (porPeso && pesoDe(valor) > porPeso.maximo) {
-    guardadas.delete(clave)
+/** Caché LRU acotada por entradas y, si se pide, por peso. */
+export class Memoria<T> {
+  readonly #entradas = new Map<string, Entrada<T>>()
+  readonly #tope: { readonly entradas: number; readonly peso?: number; readonly medir?: (valor: T) => number }
+  #peso = 0
+
+  constructor(tope: { entradas: number; peso?: number; medir?: (valor: T) => number }) {
+    this.#tope = tope
+  }
+
+  obtener(clave: string): T | undefined {
+    const e = this.#entradas.get(clave)
+    if (!e) return undefined
+    this.#entradas.delete(clave)
+    if (Date.now() > e.vence) {
+      this.#peso -= e.peso
+      return undefined
+    }
+    this.#entradas.set(clave, e)
+    return e.valor
+  }
+
+  poner(clave: string, valor: T, ttlMs = Infinity): T {
+    const { entradas, peso: maximo = Infinity, medir = () => 0 } = this.#tope
+    const peso = medir(valor)
+    this.#quitar(clave)
+    if (peso > maximo) return valor
+    this.#entradas.set(clave, { valor, vence: Date.now() + ttlMs, peso })
+    this.#peso += peso
+    for (const vieja of this.#entradas.keys()) {
+      if ((this.#entradas.size <= entradas && this.#peso <= maximo) || vieja === clave) break
+      this.#quitar(vieja)
+    }
     return valor
   }
-  guardadas.delete(clave)
-  guardadas.set(clave, valor)
-  let peso = 0
-  if (porPeso) for (const v of guardadas.values()) peso += pesoDe(v)
-  for (const [vieja, v] of guardadas) {
-    if (guardadas.size <= entradas && (!porPeso || peso <= porPeso.maximo)) break
-    if (vieja === clave) break
-    guardadas.delete(vieja)
-    peso -= pesoDe(v)
+
+  #quitar(clave: string): void {
+    this.#peso -= this.#entradas.get(clave)?.peso ?? 0
+    this.#entradas.delete(clave)
   }
-  return valor
 }
 
-const MAXIMO_ENTRADAS = 128
-const TOPE: Tope<Entrada> = { entradas: MAXIMO_ENTRADAS }
-
-export function crearMemoria() {
-  const entradas = new Map<string, Entrada>()
-
-  function obtener(clave: string): unknown | null {
-    const e = entradas.get(clave)
-    if (!e) return null
-    if (Date.now() > e.vence) {
-      entradas.delete(clave)
-      return null
-    }
-    return conservar(entradas, clave, e, TOPE).valor
-  }
-
-  function poner(clave: string, valor: unknown, ttlMs: number): void {
-    const ahora = Date.now()
-    for (const [k, e] of entradas) if (ahora > e.vence) entradas.delete(k)
-    conservar(entradas, clave, { valor, vence: ahora + ttlMs }, TOPE)
-  }
-
-  return { obtener, poner }
+/** `leer` con memoria de sus últimos resultados: cada tramo de un documento vuelve a pedir la misma página. */
+export function recordando<T>(leer: (texto: string) => T, entradas = 8): (texto: string) => T {
+  const leidos = new Memoria<T>({ entradas })
+  return (texto) => leidos.obtener(texto) ?? leidos.poner(texto, leer(texto))
 }

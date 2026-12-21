@@ -39,9 +39,9 @@ const NOMBRE_CONSTITUCION = 'Constitución Política de Colombia'
 
 export const nombreCanonico = (titulo: string): string => (CONSTITUCION.test(titulo.trim()) ? NOMBRE_CONSTITUCION : titulo)
 
-export function citaNorma(datos: DatosDeCita): CitaOficial | null {
+export function citaNorma(datos: DatosDeCita): CitaOficial | undefined {
   const titulo = datos.titulo.replace(/\s+/g, ' ').trim()
-  if (!titulo) return null
+  if (!titulo) return undefined
   if (CONSTITUCION.test(titulo)) return { cita: NOMBRE_CONSTITUCION, faltan: [] }
 
   const m = RE_TITULO.exec(titulo)

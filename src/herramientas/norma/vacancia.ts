@@ -1,14 +1,8 @@
-import { segmentar } from '../../nucleo/norma/documento.ts'
 import { fechaBogota, mesDe } from '../../nucleo/fecha.ts'
+import type { Bloque } from '../../nucleo/norma/documento.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 
-type Vacancia =
-  | { readonly tipo: 'rige' }
-  | { readonly tipo: 'aun_no_rige'; readonly desde: string; readonly clausula: string }
-  | { readonly tipo: 'aun_no_rige_en_parte'; readonly desde: string; readonly clausula: string }
-  | { readonly tipo: 'no_consta' }
-
-export type Opciones = { readonly publicacion?: string; readonly expedicion?: string; readonly hoy?: Date }
+export type Vacancia = { readonly desde: string; readonly clausula: string; readonly enParte: boolean }
 
 const NUMEROS: Record<string, number> = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
@@ -44,16 +38,9 @@ function numeroDeTexto(txt: string): number | null {
   return dig?.[1] ? Number(dig[1]) : numeroEnLetras(txt)
 }
 
-function isoDe(anio: number, mes: number, dia: number): string | null {
-  if (anio < 1800 || anio > 2200 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null
+function isoDe(anio: number, mes: number, dia: number): string | undefined {
   const d = new Date(Date.UTC(anio, mes - 1, dia))
-  if (d.getUTCFullYear() !== anio || d.getUTCMonth() !== mes - 1 || d.getUTCDate() !== dia) return null
-  return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
-}
-
-const isoCanonico = (s: string | undefined): string | undefined => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((s ?? '').trim())
-  return m ? (isoDe(Number(m[1]), Number(m[2]), Number(m[3])) ?? undefined) : undefined
+  return anio >= 1800 && anio <= 2200 && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia ? d.toISOString().slice(0, 10) : undefined
 }
 
 const RE_MES = /\bde\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g
@@ -75,7 +62,7 @@ function anioTras(cola: string): { anio: number; largo: number } | null {
 
 type Hallada = { readonly iso: string; readonly inicio: number; readonly fin: number }
 
-function fechaEn(trozo: string): Hallada | null {
+function fechaEn(trozo: string): Hallada | undefined {
   const t = sinTildes(trozo).toLowerCase()
   for (const m of t.matchAll(RE_MES)) {
     const mes = mesDe(m[1] ?? '')
@@ -94,28 +81,19 @@ function fechaEn(trozo: string): Hallada | null {
       if (iso) return { iso, inicio: m.index, fin: m.index + m[0].length + volteada[0].length }
     }
   }
-  return null
+  return undefined
 }
 
-const sumarMeses = (base: string, meses: number): string => {
+/** La fecha de base más un plazo; un mes corto se queda en su último día. */
+function sumar(base: string, { plazo, unidad }: { readonly plazo: number; readonly unidad: 'meses' | 'dias' }): string {
   const [a = 0, m = 1, d = 1] = base.split('-').map(Number)
-  const total = m - 1 + meses
-  const anio = a + Math.floor(total / 12)
-  const mes = ((total % 12) + 12) % 12 + 1
-  const ultimo = new Date(Date.UTC(anio, mes, 0)).getUTCDate()
-  return `${anio}-${String(mes).padStart(2, '0')}-${String(Math.min(d, ultimo)).padStart(2, '0')}`
-}
-const sumarDias = (base: string, dias: number): string => {
-  const [a = 0, m = 1, d = 1] = base.split('-').map(Number)
-  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10)
+  const [mes, dia] = unidad === 'dias' ? [m - 1, d + plazo] : [m - 1 + plazo, Math.min(d, new Date(Date.UTC(a, m + plazo, 0)).getUTCDate())]
+  return new Date(Date.UTC(a, mes, dia)).toISOString().slice(0, 10)
 }
 
-export function fechasDeFicha(ficha: ReadonlyArray<string>): { publicacion?: string; expedicion?: string } {
-  const valor = (campo: RegExp): string | undefined =>
-    fechaEn(ficha.find((l) => campo.test(l))?.replace(campo, '') ?? '')?.iso ?? undefined
-  const publicacion = valor(/^medio de publicaci[oó]n\s*:/i)
-  const expedicion = valor(/^fecha de expedici[oó]n\s*:/i)
-  return { ...(publicacion ? { publicacion } : {}), ...(expedicion ? { expedicion } : {}) }
+function fechaDeFicha(ficha: ReadonlyArray<string>, campo: RegExp): string | undefined {
+  const linea = ficha.find((l) => campo.test(l))
+  return linea && fechaEn(linea.replace(campo, ''))?.iso
 }
 
 const VERBO = String.raw`(?:rige|rigen|regir(?:a|an|e|en|ia|ian)?|entrar(?:a|an|on)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|entra(?:n)?\s+(?:en\s+vigor|en\s+vigencia|a\s+regir)|(?:empezar|comenzar|principiar)(?:a|an|o|on)?\s+a\s+regir)`
@@ -124,6 +102,9 @@ const RE_PROPIA = new RegExp(
   String.raw`(?:^|[\n.;:”"'’]\s*)(?:la\s+presente\s+ley|esta\s+ley|el\s+presente\s+codigo|el\s+presente\s+decreto|el\s+presente\s+acto\s+legislativo|el\s+presente\s+estatuto|la\s+presente\s+resolucion|el\s+presente\s+acuerdo|la\s+presente\s+ordenanza|el\s+presente\s+reglamento)\s[^.;:]{0,140}?\b${VERBO}\b`,
   'i',
 )
+// Lo que tiene todo artículo con cláusula: descarta los demás sin quitarles las tildes.
+const RE_VIGENCIA = /rig|reg|vig/i
+const RE_SUJETO = /presente|esta\s+ley/i
 const RE_INMEDIATA = /(su|la)\s+(publicacion|promulgacion|sancion|expedicion)/i
 const RE_RELATIVA = new RegExp(
   String.raw`(?:\((\d{1,3})\)|(\d{1,3})|(${Object.keys(NUMEROS).join('|')}))\s*(?:\((\d{1,3})\)\s*)?(mes(?:es)?|anos?|dias?)\s*(?:despues\s+de|siguientes?(?:\s+(?:a|al|de))?|contados?\s+a\s+partir\s+de|de)\s+(?:su\s+|la\s+|el\s+)?(publicacion|promulgacion|sancion|expedicion|entrada\s+en\s+vigencia)`,
@@ -179,59 +160,41 @@ function esDeVigencia(texto: string): boolean {
   )
 }
 
-const clave = (c: Clausula): string =>
-  c.tipo === 'inmediata' ? 'inmediata' : c.tipo === 'fecha' ? `fecha:${c.iso}` : `relativa:${c.plazo}:${c.unidad}`
-
 type Anclas = { readonly publicacion: string | undefined; readonly expedicion: string | undefined }
-type Evaluada =
-  | { readonly estado: 'cumplida' }
-  | { readonly estado: 'indeterminada' }
-  | { readonly estado: 'pendiente'; readonly desde: string; readonly literal: string }
 
-function evaluar(d: Detectada, anclas: Anclas, hoy: string): Evaluada {
-  const c = d.clausula
-  if (c.tipo === 'inmediata') return { estado: 'cumplida' }
-  if (c.tipo === 'fecha') return c.iso > hoy ? { estado: 'pendiente', desde: c.iso, literal: d.literal } : { estado: 'cumplida' }
-  const base = c.ancla === 'publicacion' ? (anclas.publicacion ?? anclas.expedicion) : (anclas.expedicion ?? anclas.publicacion)
-  if (!base) return { estado: 'indeterminada' }
-  const desde = c.unidad === 'dias' ? sumarDias(base, c.plazo) : sumarMeses(base, c.plazo)
-  return desde > hoy ? { estado: 'pendiente', desde, literal: d.literal } : { estado: 'cumplida' }
+/** Desde cuándo rige una cláusula: `''` si ya rige al publicarse y `undefined` si falta la fecha de la que cuenta. */
+function inicioDe(c: Clausula, { publicacion, expedicion }: Anclas): string | undefined {
+  if (c.tipo === 'inmediata') return ''
+  if (c.tipo === 'fecha') return c.iso
+  const base = c.ancla === 'publicacion' ? (publicacion ?? expedicion) : (expedicion ?? publicacion)
+  return base && sumar(base, c)
 }
 
-function fechaEnNota(texto: string): string | undefined {
-  const m = /nota:\s*publicad[oa]\s+en\s+el\s+diario\s+oficial[^\n]{0,140}/i.exec(sinTildes(texto))
-  return m?.[0] ? (fechaEn(m[0])?.iso ?? undefined) : undefined
+function anclasDe(ficha: ReadonlyArray<string>, texto: string, hayPlazo: boolean): Anclas {
+  const publicada = fechaDeFicha(ficha, /^medio de publicaci[oó]n\s*:/i)
+  const nota = hayPlazo ? /nota:\s*publicad[oa]\s+en\s+el\s+diario\s+oficial[^\n]{0,140}/i.exec(sinTildes(texto))?.[0] : undefined
+  return { publicacion: publicada ?? (nota && fechaEn(nota)?.iso), expedicion: fechaDeFicha(ficha, /^fecha de expedici[oó]n\s*:/i) ?? publicada }
 }
 
-export function vacanciaDe(texto: string, opciones: Opciones = {}): Vacancia {
-  const hoy = fechaBogota(opciones.hoy ?? new Date())
-  const detectadas: Detectada[] = []
-  for (const bloque of segmentar(texto).bloques) {
-    const plano = sinTildes(bloque.texto)
-    if (!esDeVigencia(bloque.texto) && !RE_PROPIA.test(plano)) continue
-    detectadas.push(...clausulasDe(bloque.texto, plano))
-  }
-  if (!detectadas.length) return { tipo: 'no_consta' }
+function clausulasDeVigencia({ texto }: Bloque): Detectada[] {
+  if (!RE_VIGENCIA.test(texto)) return []
+  const titulada = esDeVigencia(texto)
+  if (!titulada && !RE_SUJETO.test(texto)) return []
+  const plano = sinTildes(texto)
+  return titulada || RE_PROPIA.test(plano) ? clausulasDe(texto, plano) : []
+}
 
-  const relativa = detectadas.some((d) => d.clausula.tipo === 'relativa')
-  const anclas: Anclas = {
-    publicacion: isoCanonico(opciones.publicacion) ?? (relativa ? fechaEnNota(texto) : undefined),
-    expedicion: isoCanonico(opciones.expedicion) ?? isoCanonico(opciones.publicacion),
-  }
-  const vistas = new Set<string>()
-  const evaluadas: Evaluada[] = []
-  for (const d of detectadas) {
-    const k = clave(d.clausula)
-    if (vistas.has(k)) continue
-    vistas.add(k)
-    evaluadas.push(evaluar(d, anclas, hoy))
-  }
+const halladas = new WeakMap<ReadonlyArray<Bloque>, ReadonlyArray<Detectada>>()
 
-  const pendientes = evaluadas
-    .filter((e): e is Extract<Evaluada, { estado: 'pendiente' }> => e.estado === 'pendiente')
-    .sort((a, b) => a.desde.localeCompare(b.desde))
-  const primera = pendientes[0]
-  if (!primera) return evaluadas.some((e) => e.estado === 'indeterminada') ? { tipo: 'no_consta' } : { tipo: 'rige' }
-  const tipo = evaluadas.every((e) => e.estado === 'pendiente') ? 'aun_no_rige' : 'aun_no_rige_en_parte'
-  return { tipo, desde: primera.desde, clausula: primera.literal }
+/** La vacancia que declara la propia norma, si a hoy no rige toda o en parte; nada si rige o no consta. */
+export function vacanciaDe(bloques: ReadonlyArray<Bloque>, texto: string, ficha: ReadonlyArray<string>): Vacancia | undefined {
+  const detectadas = halladas.get(bloques) ?? bloques.flatMap(clausulasDeVigencia)
+  halladas.set(bloques, detectadas)
+  if (!detectadas.length) return undefined
+  const hoy = fechaBogota()
+  const anclas = anclasDe(ficha, texto, detectadas.some((d) => d.clausula.tipo === 'relativa'))
+  const inicios = detectadas.map((d) => ({ desde: inicioDe(d.clausula, anclas), clausula: d.literal }))
+  const pendientes = inicios.filter((x): x is { desde: string; clausula: string } => x.desde !== undefined && x.desde > hoy)
+  const [primera] = pendientes.sort((a, b) => a.desde.localeCompare(b.desde))
+  return primera && { ...primera, enParte: pendientes.length < inicios.length }
 }

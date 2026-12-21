@@ -2,50 +2,21 @@ import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
 import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
 import { anexoDeCobertura, clavesDeInstitucion, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
-import { textoDeCatalogo, validarCatalogo } from './nucleo/dominios/catalogo.ts'
-import { lineaDeOmision, omisionDe, type Omision } from './nucleo/dominios/controles.ts'
-import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente, type Dominio } from './nucleo/dominios/tipos.ts'
-import { activaComoFuente, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { textoDeCatalogo } from './nucleo/dominios/catalogo.ts'
+import { omisionDe } from './nucleo/dominios/controles.ts'
+import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/tipos.ts'
+import { NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
 
-export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
-  ...descriptoresDeNorma(),
-  ...DESCRIPTORES_JURISPRUDENCIA,
-  ...DESCRIPTORES_DIARIO,
-  ...DESCRIPTORES_CONTRATACION,
-]
+export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [...descriptoresDeNorma(), ...DESCRIPTORES_JURISPRUDENCIA, ...DESCRIPTORES_DIARIO, ...DESCRIPTORES_CONTRATACION]
 
-export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set([
-  ...Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'sectorial'),
-  ...clavesDeInstitucion(),
-])
+export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set([...Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'sectorial'), ...clavesDeInstitucion()])
 
-export const validarAlArrancar = (): void => validarCatalogo(DESCRIPTORES, CLAVES_REGISTRADAS)
+const omisiones = new Map<string, string | undefined>(DOMINIOS.map((d) => [HERRAMIENTA_DE_DOMINIO[d], omisionDe(d, DESCRIPTORES.filter((f) => f.dominio === d).map((f) => f.clave))]))
 
-const fuentesDe = (dominio: Dominio): ReadonlyArray<string> =>
-  DESCRIPTORES.filter((d) => d.dominio === dominio).map((d) => d.clave)
+export const OMISIONES: ReadonlyArray<string> = [...omisiones.values()].filter((o) => o !== undefined)
 
-const OMISIONES: ReadonlyArray<Omision> = DOMINIOS.map((d) => omisionDe(d, fuentesDe(d))).filter(
-  (o) => o !== undefined,
-)
+export const herramientaActiva = (nombre: string): boolean => omisiones.get(nombre) === undefined
 
-const omitidas = new Set(OMISIONES.map((o) => o.herramienta))
+export const HERRAMIENTAS_ACTIVAS: ReadonlyArray<string> = [...omisiones.keys()].filter(herramientaActiva)
 
-export const herramientaActiva = (nombre: string): boolean => !omitidas.has(nombre)
-
-export const HERRAMIENTAS_ACTIVAS: ReadonlyArray<string> = DOMINIOS.map((d) => HERRAMIENTA_DE_DOMINIO[d]).filter(
-  herramientaActiva,
-)
-
-export const lineasDeOmision = (): ReadonlyArray<string> => OMISIONES.map(lineaDeOmision)
-
-export function catalogoDeFuentes(): string {
-  return textoDeCatalogo({
-    descriptores: DESCRIPTORES,
-    activa: activaComoFuente,
-    herramientaDe: (d) => {
-      const herramienta = HERRAMIENTA_DE_DOMINIO[d]
-      return herramientaActiva(herramienta) ? herramienta : undefined
-    },
-    anexo: anexoDeCobertura(),
-  })
-}
+export const catalogoDeFuentes = (): string => textoDeCatalogo(DESCRIPTORES, herramientaActiva, anexoDeCobertura())

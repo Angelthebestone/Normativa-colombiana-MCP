@@ -1,35 +1,33 @@
 import { z } from 'zod'
 
+import { PROCESOS } from '../../fuentes/jurisprudencia/sic/index.ts'
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { CLAVES_TRAMO } from '../../nucleo/parse/secciones.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS } from '../../nucleo/respuesta/lectura.ts'
-import { MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
-import { CLAVES_PROCESO } from './comun.ts'
-import { CORTES } from './pedido.ts'
+import { elementoPublicado, MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 
 export const TITULO = 'Leer una providencia o buscar jurisprudencia'
 
-export const DESCRIPCION =
-  'Lista o lee providencias de Corte Constitucional, Suprema, Consejo de Estado y SIC; normas van en norma y Diario Oficial en buscar_diario_oficial. ' +
-  'corte es obligatoria (salvo en providencias). ' +
-  'Lee por tipo+numero+anio o ruta (Constitucional), ruta+sala (Suprema), id o radicado (Consejo), id o expediente (SIC); palabras o tema solo listan. ' +
-  'seccion, buscar y desde/limite_caracteres acotan lectura; seccion="citada_por" (Constitucional) lista citantes; providencias (hasta 10) lee en lote. ' +
-  'Devuelve texto con enlace y fecha sin afirmar vigencia. Más en guia://jurisprudencia.'
+export const DESCRIPCION = 'Lista o lee providencias de Corte Constitucional, Suprema, Consejo de Estado y SIC; normas van en norma y Diario Oficial en buscar_diario_oficial. corte es obligatoria (salvo en providencias). Lee por tipo+numero+anio o ruta (Constitucional), ruta+sala (Suprema), id o radicado (Consejo), id o expediente (SIC); palabras o tema solo listan. seccion, buscar y desde/limite_caracteres acotan lectura; seccion="citada_por" (Constitucional) lista citantes; providencias (hasta 10) lee en lote. Devuelve texto con enlace y fecha sin afirmar vigencia. Más en guia://jurisprudencia.'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
+export type Corte = (typeof CORTES)[number]
 
 const SECCIONES = [...CLAVES_TRAMO, 'citada_por'] as const
 
 const SINONIMOS: Readonly<Record<string, string>> = { resuelve: 'decision', 'decisión': 'decision', resolutiva: 'decision', considerandos: 'consideraciones' }
-const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (Object.hasOwn(SINONIMOS, v.trim().toLowerCase()) ? SINONIMOS[v.trim().toLowerCase()] : v) : v)
+const seccionCanonica = (v: unknown): unknown => (typeof v === 'string' ? (SINONIMOS[v.trim().toLowerCase()] ?? v) : v)
 
-export const EJEMPLO_LOTE =
-  '{providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, ' +
-  '{corte:"sic", expediente:"21-266213"}]}'
+export const EJEMPLO_LOTE = '{providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}'
 
-const CAMPOS = {
+const SECCION = z
+  .preprocess(seccionCanonica, z.enum(SECCIONES).optional())
+  .describe('Parte de la providencia (salvamentos/aclaraciones son votos particulares); "citada_por" solo Constitucional')
+const BUSCAR = textoNoVacio('buscar').optional().describe('Solo en lectura: bloques con todas estas palabras (ignora seccion)')
+
+const CAMPOS_DE_IDENTIDAD = {
   tipo: z
     .string()
     .optional()
@@ -63,29 +61,16 @@ const CAMPOS = {
     .string()
     .optional()
     .describe('SIC: expediente ("21-266213"); lee si hay una o lista si hay varias'),
-  seccion: z
-    .preprocess(seccionCanonica, z.enum(SECCIONES).optional())
-    .describe('Parte de la providencia (salvamentos/aclaraciones son votos particulares); "citada_por" solo Constitucional'),
-  buscar: textoNoVacio('buscar')
-    .optional()
-    .describe('Solo en lectura: bloques con todas estas palabras (ignora seccion)'),
 } as const
 
-const ELEMENTO = estricto({ corte: z.enum(CORTES).describe('Corte de ESTA providencia'), ...CAMPOS })
+const ELEMENTO = { corte: z.enum(CORTES).describe('Corte de ESTA providencia'), ...CAMPOS_DE_IDENTIDAD, seccion: SECCION, buscar: BUSCAR }
 
 export const schema = estricto({
   corte: z
     .enum(CORTES)
     .optional()
     .describe('Obligatoria salvo en providencias'),
-  tipo: CAMPOS.tipo,
-  numero: CAMPOS.numero,
-  anio: CAMPOS.anio,
-  ruta: CAMPOS.ruta,
-  sala: CAMPOS.sala,
-  radicado: CAMPOS.radicado,
-  id: CAMPOS.id,
-  expediente: CAMPOS.expediente,
+  ...CAMPOS_DE_IDENTIDAD,
   palabras: textoNoVacio('palabras')
     .optional()
     .describe('Texto libre. Solo lista; no se combina con identificación ni tema'),
@@ -93,7 +78,7 @@ export const schema = estricto({
     .optional()
     .describe('Tesauro en SIC; palabras en las demás. Solo lista; no se combina con palabras'),
   tipo_proceso: z
-    .enum(CLAVES_PROCESO)
+    .enum(Object.keys(PROCESOS) as [keyof typeof PROCESOS])
     .optional()
     .describe('Solo SIC: tipo de proceso'),
   magistrado: z.string().optional().describe('Solo Suprema: magistrado ponente'),
@@ -101,8 +86,8 @@ export const schema = estricto({
     .boolean()
     .optional()
     .describe('Suprema y Consejo: frase exacta (activa por defecto)'),
-  seccion: CAMPOS.seccion,
-  buscar: CAMPOS.buscar,
+  seccion: SECCION,
+  buscar: BUSCAR,
   desde: z.coerce
     .string()
     .optional()
@@ -137,24 +122,12 @@ export const schema = estricto({
     .describe('Solo lectura: "resumen" (defecto, línea Ver:), "completas" o "ninguna"'),
   cabecera: z.boolean().optional().describe('Solo lectura: true añade la cabecera y la estructura de partes'),
   providencias: z
-    .array(ELEMENTO)
+    .array(estricto(ELEMENTO))
     .optional()
     .describe(`Hasta ${MAXIMO_POR_LOTE} providencias con corte e identificación; fuera solo limite, limite_caracteres, notas y cabecera, que valen para todas`),
 })
 
-const ELEMENTO_PUBLICADO = estricto({
-  corte: sinFormato(ELEMENTO.shape.corte, z.string().optional()),
-  tipo: sinFormato(CAMPOS.tipo, z.string().optional()),
-  numero: sinFormato(CAMPOS.numero, z.string().optional()),
-  anio: sinFormato(CAMPOS.anio, z.coerce.string().optional()),
-  ruta: sinFormato(CAMPOS.ruta, z.string().optional()),
-  sala: sinFormato(CAMPOS.sala, z.string().optional()),
-  radicado: sinFormato(CAMPOS.radicado, z.string().optional()),
-  id: sinFormato(CAMPOS.id, z.string().optional()),
-  expediente: sinFormato(CAMPOS.expediente, z.string().optional()),
-  seccion: sinFormato(CAMPOS.seccion, z.string().optional()),
-  buscar: sinFormato(CAMPOS.buscar, z.string().optional()),
-})
+const ELEMENTO_PUBLICADO = elementoPublicado(ELEMENTO, { anio: z.coerce.string().optional() })
 
 export const esquemaPublicado = estricto({
   ...schema.shape,
@@ -162,5 +135,5 @@ export const esquemaPublicado = estricto({
 })
 
 export type Parametros = z.infer<typeof esquemaPublicado>
-export type ElementoPublicado = z.infer<typeof ELEMENTO_PUBLICADO>
+export type Elemento = { readonly [K in keyof typeof ELEMENTO]?: string }
 export type Crudo = z.infer<typeof schema>

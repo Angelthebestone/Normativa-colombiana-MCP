@@ -1,94 +1,51 @@
+import { guardarVeredictos, leerVeredictos } from '../cache/disco.ts'
+
 const DEGRADADO_MS = 60_000
 const UMBRAL_FALLOS = 3
 const SIN_CONEXION_MS = 5 * 60_000
 
-export type Memoria = {
-  readonly leer: () => ReadonlyMap<string, { readonly hasta: number; readonly causa: string }>
-  readonly guardar: (vigentes: ReadonlyMap<string, { readonly hasta: number; readonly causa: string }>) => void
-}
-const sinMemoria: Memoria = { leer: () => new Map(), guardar: () => {} }
-
 export type Fallo = { readonly tipo: 'sin_conexion' | 'respuesta_mala'; readonly causa: string }
 
-type Breaker = { fallos: number; pausaMs: number; hasta: number | null; ultimo: string }
+type Corte = { fallos: number; pausaMs: number; hasta: number; ultimo: string }
 
-type EstadoHost =
-  | { readonly degradado: false }
-  | { readonly degradado: true; readonly pausaMs: number; readonly causa: string }
-
-export function crearDisyuntor(memoria: Memoria = sinMemoria) {
-  const breakers = new Map<string, Breaker>()
-  for (const [host, { hasta, causa }] of memoria.leer()) {
-    if (hasta > Date.now()) breakers.set(host, { fallos: 0, pausaMs: SIN_CONEXION_MS, hasta, ultimo: causa })
-  }
-
-  function persistir(): void {
-    const vigentes = new Map<string, { hasta: number; causa: string }>()
-    for (const [host, b] of breakers) {
-      if (b.pausaMs !== SIN_CONEXION_MS) continue
-      if (b.hasta !== null && b.hasta > Date.now()) vigentes.set(host, { hasta: b.hasta, causa: b.ultimo })
-    }
-    memoria.guardar(vigentes)
-  }
-
-  function breaker(host: string): Breaker {
-    let b = breakers.get(host)
-    if (!b) {
-      b = { fallos: 0, pausaMs: 0, hasta: null, ultimo: '' }
-      breakers.set(host, b)
-    }
-    return b
-  }
-
-  function estadoDe(host: string): EstadoHost {
-    const b = breaker(host)
-    const ahora = Date.now()
-    if (b.hasta !== null && ahora >= b.hasta) {
-      b.fallos = 0
-      b.hasta = null
-    }
-    if (b.hasta === null) return { degradado: false }
-    return { degradado: true, pausaMs: b.pausaMs, causa: b.ultimo }
-  }
-
-  function anotarFallo(host: string, { tipo, causa }: Fallo): void {
-    const b = breaker(host)
-    const ahora = Date.now()
-    if (b.hasta !== null && ahora >= b.hasta) {
-      b.fallos = 0
-      b.hasta = null
-    }
-    if (tipo === 'respuesta_mala' && b.hasta !== null && b.pausaMs === SIN_CONEXION_MS) return
-    b.ultimo = causa
-    if (tipo === 'sin_conexion') {
-      b.hasta = ahora + SIN_CONEXION_MS
-      b.pausaMs = SIN_CONEXION_MS
-      b.fallos = 0
-      persistir()
-      return
-    }
-    b.fallos += 1
-    if (b.fallos >= UMBRAL_FALLOS) {
-      b.hasta = ahora + DEGRADADO_MS
-      b.pausaMs = DEGRADADO_MS
-      b.fallos = 0
-    }
-  }
-
-  function restablecer(host: string): void {
-    const estaba = breakers.get(host)?.hasta
-    breakers.delete(host)
-    if (estaba) persistir()
-  }
-
-  return { estadoDe, anotarFallo, restablecer }
+const cortes = new Map<string, Corte>()
+for (const [host, { hasta, causa }] of Object.entries(leerVeredictos())) {
+  if (hasta > Date.now()) cortes.set(host, { fallos: 0, pausaMs: SIN_CONEXION_MS, hasta, ultimo: causa })
 }
 
-export type Disyuntor = ReturnType<typeof crearDisyuntor>
+const abierto = (c: Corte | undefined): c is Corte => c !== undefined && c.hasta > Date.now()
 
-export function errorDegradado(host: string, { pausaMs, causa }: Extract<EstadoHost, { degradado: true }>): Error {
+function persistir(): void {
+  const vigentes = [...cortes].filter(([, c]) => c.pausaMs === SIN_CONEXION_MS && abierto(c))
+  guardarVeredictos(Object.fromEntries(vigentes.map(([host, c]) => [host, { hasta: c.hasta, causa: c.ultimo }])))
+}
+
+/** Lanza si la fuente acaba de fallar: su llamada no sale a la red hasta que pase el plazo. */
+export function errorSiDegradada(host: string): Error | undefined {
+  const c = cortes.get(host)
+  if (!abierto(c)) return undefined
   return new Error(
-    `La fuente ${host} está degradada: no respondió (${causa}). Sus llamadas se cortan ${pausaMs / 1000} s desde ese fallo ` +
-      `y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.`,
+    `La fuente ${host} está degradada: no respondió (${c.ultimo}). Sus llamadas se cortan ${c.pausaMs / 1000} s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.`,
   )
+}
+
+export function anotarFallo(host: string, { tipo, causa }: Fallo): void {
+  const previo = cortes.get(host)
+  const sinConexion = tipo === 'sin_conexion'
+  if (!sinConexion && abierto(previo) && previo.pausaMs === SIN_CONEXION_MS) return
+  const c = previo && (previo.hasta === 0 || abierto(previo)) ? previo : { fallos: 0, pausaMs: 0, hasta: 0, ultimo: '' }
+  cortes.set(host, c)
+  c.ultimo = causa
+  c.fallos++
+  if (!sinConexion && c.fallos < UMBRAL_FALLOS) return
+  c.fallos = 0
+  c.pausaMs = sinConexion ? SIN_CONEXION_MS : DEGRADADO_MS
+  c.hasta = Date.now() + c.pausaMs
+  if (sinConexion) persistir()
+}
+
+export function restablecer(host: string): void {
+  const estaba = cortes.get(host)?.hasta
+  cortes.delete(host)
+  if (estaba) persistir()
 }

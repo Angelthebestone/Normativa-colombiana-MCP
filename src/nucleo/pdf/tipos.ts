@@ -1,80 +1,40 @@
-type PdfNulo = { readonly clase: 'nulo' }
-type PdfBooleano = { readonly clase: 'booleano'; readonly valor: boolean }
-type PdfNumero = { readonly clase: 'numero'; readonly valor: number }
-export type PdfNombre = { readonly clase: 'nombre'; readonly valor: string }
-type PdfCadena = { readonly clase: 'cadena'; readonly bytes: Uint8Array }
-type PdfReferencia = { readonly clase: 'referencia'; readonly num: number; readonly gen: number }
-type PdfArreglo = { readonly clase: 'arreglo'; readonly items: ReadonlyArray<PdfObjeto> }
-export type PdfDiccionario = { readonly clase: 'diccionario'; readonly campos: ReadonlyMap<string, PdfObjeto> }
+/** Los objetos de un PDF con los tipos de JavaScript: un nombre es un `string`, una cadena son bytes y un diccionario, un `Map`. */
+export type Objeto = null | boolean | number | string | Uint8Array | Referencia | Flujo | ReadonlyArray<Objeto> | Diccionario
+export type Diccionario = ReadonlyMap<string, Objeto>
 
-export type PdfFlujo = {
-  readonly clase: 'flujo'
-  readonly dict: PdfDiccionario
+export class Referencia {
+  readonly num: number
+  constructor(num: number) {
+    this.num = num
+  }
+}
+
+export class Flujo {
+  readonly dict: Diccionario
   readonly crudo: Uint8Array
   readonly num: number
   readonly gen: number
+  constructor(dict: Diccionario, crudo: Uint8Array, num: number, gen: number) {
+    this.dict = dict
+    this.crudo = crudo
+    this.num = num
+    this.gen = gen
+  }
 }
 
-export type PdfObjeto =
-  | PdfNulo
-  | PdfBooleano
-  | PdfNumero
-  | PdfNombre
-  | PdfCadena
-  | PdfReferencia
-  | PdfArreglo
-  | PdfDiccionario
-  | PdfFlujo
+export const arregloDe = (o: Objeto | undefined): ReadonlyArray<Objeto> => (Array.isArray(o) ? o : [])
+export const nombreDe = (o: Objeto | undefined): string | undefined => (typeof o === 'string' ? o : undefined)
+export const numeroDe = (o: Objeto | undefined): number | undefined => (typeof o === 'number' && Number.isFinite(o) ? o : undefined)
+export const bytesDe = (o: Objeto | undefined): Uint8Array | undefined => (o instanceof Uint8Array ? o : undefined)
+export const dictDe = (o: Objeto | undefined): Diccionario | undefined => (o instanceof Flujo ? o.dict : o instanceof Map ? o : undefined)
 
-export const NULO: PdfNulo = { clase: 'nulo' }
-export const nombre = (valor: string): PdfNombre => ({ clase: 'nombre', valor })
-export const numero = (valor: number): PdfNumero => ({ clase: 'numero', valor })
-export const cadena = (bytes: Uint8Array): PdfCadena => ({ clase: 'cadena', bytes })
-export const referencia = (num: number, gen = 0): PdfReferencia => ({ clase: 'referencia', num, gen })
-export const arreglo = (items: ReadonlyArray<PdfObjeto>): PdfArreglo => ({ clase: 'arreglo', items })
+export const numeroEn = (d: Diccionario | undefined, clave: string, defecto: number): number => numeroDe(d?.get(clave)) ?? defecto
 
-export function diccionario(campos: ReadonlyMap<string, PdfObjeto>): PdfDiccionario {
-  return { clase: 'diccionario', campos }
+/** Los filtros de un flujo y sus parámetros, con `resolver` para los que vienen por referencia. */
+export function filtrosDe(d: Diccionario, resolver: (o: Objeto | undefined) => Objeto): { readonly nombres: ReadonlyArray<string>; readonly parms: ReadonlyArray<Diccionario | undefined> } {
+  const [filtro, parms] = [resolver(d.get('Filter')), resolver(d.get('DecodeParms'))]
+  return {
+    nombres: typeof filtro === 'string' ? [filtro] : arregloDe(filtro).filter((x) => typeof x === 'string'),
+    parms: parms instanceof Map ? [parms] : arregloDe(parms).map((x) => dictDe(resolver(x))),
+  }
 }
-
-export function esFlujo(obj: PdfObjeto): obj is PdfFlujo {
-  return obj.clase === 'flujo'
-}
-
-export function dictDe(obj: PdfObjeto | undefined): PdfDiccionario | undefined {
-  if (obj === undefined) return undefined
-  return obj.clase === 'flujo' ? obj.dict : obj.clase === 'diccionario' ? obj : undefined
-}
-
-export function campo(dict: PdfDiccionario | undefined, clave: string): PdfObjeto | undefined {
-  return dict?.campos.get(clave)
-}
-
-export function nombreDe(obj: PdfObjeto | undefined): string | undefined {
-  return obj?.clase === 'nombre' ? obj.valor : undefined
-}
-
-export function numeroDe(obj: PdfObjeto | undefined): number | undefined {
-  return obj?.clase === 'numero' && Number.isFinite(obj.valor) ? obj.valor : undefined
-}
-
-export function booleanoDe(obj: PdfObjeto | undefined): boolean | undefined {
-  return obj?.clase === 'booleano' ? obj.valor : undefined
-}
-
-export function arregloDe(obj: PdfObjeto | undefined): ReadonlyArray<PdfObjeto> {
-  return obj?.clase === 'arreglo' ? obj.items : []
-}
-
-export function bytesDe(obj: PdfObjeto | undefined): Uint8Array | undefined {
-  return obj?.clase === 'cadena' ? obj.bytes : undefined
-}
-
-export function numeroEn(dict: PdfDiccionario | undefined, clave: string, porDefecto: number): number {
-  return numeroDe(campo(dict, clave)) ?? porDefecto
-}
-
-export function booleanoEn(dict: PdfDiccionario | undefined, clave: string, porDefecto: boolean): boolean {
-  return booleanoDe(campo(dict, clave)) ?? porDefecto
-}
-

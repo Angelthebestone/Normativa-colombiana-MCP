@@ -7,16 +7,12 @@ const CON_TILDE_EN = new RegExp(`[${CON_TILDE}]`, 'g')
 
 export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => TILDES[c] ?? c)
 
-export const colapsarEspacios = (s: string): string => s.replace(/\s+/g, ' ').trim()
+export const colapsarEspacios = (s: string): string => s.replace(/\s{2,}|[^\S ]/g, ' ').trim()
 
 export const paraComparar = (s: string): string => sinTildes(s).toLowerCase().trim()
 
-export const tieneTildes = (s: string): boolean => sinTildes(s) !== s
-
 export const limpiarTermino = (s: string): string =>
   s.replace(/["'<>;%\\?&]/g, ' ').replace(/\s+/g, ' ').trim()
-
-export const aplanar = (s: string): string => (' ' + s).slice(1)
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 

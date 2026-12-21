@@ -1,150 +1,176 @@
-import type * as cheerio from 'cheerio/slim'
-
+import { primerAnio } from '../../nucleo/fecha.ts'
+import type { Nodo } from '../../nucleo/html/index.ts'
+import { Memoria, TTL_BUSQUEDA_MS } from '../../nucleo/cache/memoria.ts'
+import { pedirOk } from '../../nucleo/http/index.ts'
+import { filtrarPorTipo, identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
+import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
-import { filtrarPorTipo } from '../../nucleo/norma/identidad.ts'
-import { sinTildes } from '../../nucleo/parse/texto.ts'
-import { claveActo, similitudEpigrafes } from './deduplicar.ts'
-import { pedir } from '../../nucleo/http/index.ts'
-import type { ActoSectorial, Adaptador, Metadatos, OpcionesSectorial, ResultadoSectorial } from './adaptador.ts'
-import { regulador } from './adaptador.ts'
+import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
+import { regulador, type ActoSectorial, type Adaptador, type Metadatos, type OpcionesSectorial } from './adaptador.ts'
 
-const POR_DEFECTO = 20
-const TOPE = 100
-
-export type Pedido = { readonly url: string; readonly tipo?: string | undefined; readonly timeout?: number | undefined }
-
-export type Pagina = Pedido & { readonly $: cheerio.CheerioAPI; readonly cuerpo: string; readonly tipo: string }
-
-type Recuento = {
-  readonly coinciden: number
-  readonly mostrados: number
-  readonly fusionadas: number
-  readonly descartados: number
-  readonly paginas: readonly Pagina[]
+export type Pedido = {
+  readonly url: string
+  readonly tipo?: string
+  readonly plazo?: number
+  readonly cabeceras?: Record<string, string>
+  readonly cuerpo?: string
+  // Las palabras buscadas, si la página se lee distinto cuando es un resultado de búsqueda.
+  readonly texto?: string
+  readonly rechazo?: (status: number) => Error | undefined
 }
 
-export type Listado = {
-  paginas(opts: OpcionesSectorial): ReadonlyArray<Pedido>
-  leer(pagina: Pagina, opts: OpcionesSectorial): ActoSectorial[]
-  filtrar?(xs: ActoSectorial[], opts: OpcionesSectorial): ActoSectorial[]
-  descartar?(a: ActoSectorial): boolean
-  fusionar?: true
-  recorte?: 'local'
-  aviso?: 'pagina' | 'limite'
-  unir?: string
-  total?(r: Recuento, opts: OpcionesSectorial): number | undefined
-  nota?(r: Recuento, opts: OpcionesSectorial): string | undefined
+export type Pagina = Pedido & { readonly raiz: Nodo; readonly html: string; readonly tipo: string }
+
+type Recuento = { readonly leidos: number; readonly fusionadas: number; readonly descartados: number; readonly total: number; readonly declarado: ReadonlyArray<number | undefined> }
+
+type Listado = Metadatos & {
+  paginas(o: OpcionesSectorial): ReadonlyArray<Pedido>
+  extraer(p: Pagina): ActoSectorial[]
+  // Un recuento que la página trae escrito y que usan `total` o `nota`.
+  declara?(p: Pagina): number | undefined
+  readonly campos?: (a: ActoSectorial) => string
+  readonly filtrar?: (xs: ActoSectorial[], o: OpcionesSectorial) => ActoSectorial[]
+  readonly descartar?: (a: ActoSectorial) => boolean
+  readonly fusionar?: true
+  readonly enOrdenDelPortal?: true
+  total?(r: Recuento, o: OpcionesSectorial): number | undefined
+  nota?(r: Recuento, o: OpcionesSectorial): string | undefined
 }
 
-type Recorte = { readonly pagina: number; readonly limite: number }
+export const limpio = (n: { text(): string }): string => colapsarEspacios(n.text())
 
-export const recorteDe = (o: OpcionesSectorial): Recorte => ({
-  pagina: Math.max(1, Math.trunc(o.pagina ?? 1)),
-  limite: Math.min(Math.max(o.limite ?? POR_DEFECTO, 1), TOPE),
-})
+/** El texto de cada celda de una fila. */
+export const celdasDe = (fila: Nodo): string[] => fila.find('td').mapa(limpio)
 
-export const enPaginas = (xs: readonly ActoSectorial[], { pagina, limite }: Recorte): ActoSectorial[] =>
-  xs.slice((pagina - 1) * limite, pagina * limite)
-
-export const enPaginaServida = (xs: readonly ActoSectorial[], limite: number): ActoSectorial[] => xs.slice(0, limite)
-
-export const porTexto = (
-  xs: readonly ActoSectorial[],
-  texto: string | undefined,
-  campos: (a: ActoSectorial) => string,
-): ActoSectorial[] => {
-  const aguja = sinTildes(texto?.trim() ?? '').toLowerCase()
-  return aguja ? xs.filter((a) => sinTildes(campos(a)).toLowerCase().includes(aguja)) : [...xs]
+export const conTexto = (url: string, params: Readonly<Record<string, string | undefined>>): string => {
+  const p = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => Boolean(e[1])))
+  return p.size ? `${url}?${p}` : url
 }
 
-export const porAnio = (xs: readonly ActoSectorial[], anio: string | undefined): ActoSectorial[] =>
-  anio ? xs.filter((a) => a.anio === anio) : [...xs]
-
-export const porAnioDesc = (xs: readonly ActoSectorial[]): ActoSectorial[] =>
-  [...xs].sort((a, b) => (a.anio === b.anio ? 0 : a.anio < b.anio ? 1 : -1))
+/** El primer valor cuyo prefijo abre el tipo pedido, sin tildes ni mayúsculas. @example segunTipo('Resoluciones', [['resolucion', 1]], 0) // 1 */
+export const segunTipo = <T>(tipo: string | undefined, casos: ReadonlyArray<readonly [string, T]>, defecto: T): T => {
+  const t = paraComparar(tipo ?? '')
+  return t ? (casos.find(([prefijo]) => t.startsWith(prefijo))?.[1] ?? defecto) : defecto
+}
 
 export const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
-export const filtrarPorTextoYAnio = (xs: readonly ActoSectorial[], o: OpcionesSectorial): ActoSectorial[] =>
-  porAnio(porTexto(xs, o.texto, todosLosCampos), o.anio)
-
-export function fusionar(items: readonly ActoSectorial[]): { items: ActoSectorial[]; fusionadas: number } {
-  const unicos: ActoSectorial[] = []
-  const vistos = new Map<string, string>()
-  let fusionadas = 0
-  for (const a of items) {
-    const clave = claveActo(a)
-    const previo = vistos.get(clave)
-    if (previo !== undefined && similitudEpigrafes(previo, a.epigrafe) >= 0.6) {
-      fusionadas++
-      continue
-    }
-    vistos.set(clave, a.epigrafe)
-    unicos.push(a)
-  }
-  return { items: unicos, fusionadas }
+export const porTexto = (xs: ReadonlyArray<ActoSectorial>, texto = '', campos = todosLosCampos): ActoSectorial[] => {
+  const aguja = paraComparar(texto)
+  return xs.filter((a) => paraComparar(campos(a)).includes(aguja))
 }
 
-export function avisoDeRecorte(total: number, mostrados: number, consejo: 'pagina' | 'limite'): string | undefined {
-  if (total <= mostrados) return undefined
-  return consejo === 'pagina'
-    ? `Coinciden ${total}; se muestran ${mostrados}. Usa pagina para ver más.`
-    : `Coinciden ${total}; se muestran ${mostrados}. Sube limite para ver más.`
-}
+export const porAnio = (xs: ReadonlyArray<ActoSectorial>, anio: string | undefined): ActoSectorial[] => xs.filter((a) => !anio || a.anio === anio)
 
-async function cargarPagina({ url, tipo, timeout = 40_000 }: Pedido, fuente: string): Promise<Pagina> {
-  const r = await pedir(url, timeout)
-  if (r.status !== 200) throw new Error(`El portal de ${fuente} respondió ${r.status} al pedir ${url}.`)
-  return { url, tipo: tipo ?? '', $: cargar(r.cuerpo), cuerpo: r.cuerpo }
-}
+export const porAnioDesc = (xs: ReadonlyArray<ActoSectorial>): ActoSectorial[] => [...xs].sort((a, b) => (a.anio === b.anio ? 0 : a.anio < b.anio ? 1 : -1))
 
-async function buscarListado(fila: Listado & Metadatos, opts: OpcionesSectorial): Promise<ResultadoSectorial> {
-  const pedidos = fila.paginas(opts)
-  const paginas = await Promise.all(pedidos.map((p) => cargarPagina(p, fila.nombre)))
-  const leidos = paginas.flatMap((p) => fila.leer(p, opts))
-  const descartar = fila.descartar
-  const utiles = descartar ? leidos.filter((a) => !descartar(a)) : leidos
-  const { items: unicos, fusionadas } = fila.fusionar === true ? fusionar(utiles) : { items: utiles, fusionadas: 0 }
-  const items = fila.filtrar ? fila.filtrar(unicos, opts) : porTexto(unicos, opts.texto, todosLosCampos)
-  const delTipo = filtrarPorTipo(items, opts.tipo)
-  const ordenados = opts.texto ? delTipo : porAnioDesc(delTipo)
-
-  const recorte = recorteDe(opts)
-  const mostrados = fila.recorte === 'local' ? enPaginas(ordenados, recorte) : enPaginaServida(ordenados, recorte.limite)
-  const r: Recuento = {
-    coinciden: ordenados.length,
-    mostrados: mostrados.length,
-    fusionadas,
-    descartados: leidos.length - utiles.length,
-    paginas,
-  }
-  const total = fila.total ? fila.total(r, opts) : r.coinciden
-  const notas = [fila.nota?.(r, opts), fila.aviso ? avisoDeRecorte(r.coinciden, r.mostrados, fila.aviso) : undefined].filter(
-    (n): n is string => Boolean(n),
-  )
-
-  return {
-    items: mostrados,
-    ...(total === undefined ? {} : { total }),
-    url: pedidos.map((p) => p.url).join(fila.unir ?? ' , '),
-    ...(notas.length ? { nota: notas.join(' ') } : {}),
-  }
-}
-
-export const deListado = (fila: Listado & Metadatos): Adaptador =>
-  regulador({
-    id: fila.id,
-    nombre: fila.nombre,
-    sector: fila.sector,
-    portal: fila.portal,
-    ...(fila.acceso ? { acceso: fila.acceso } : {}),
-    tiposDocumento: fila.tiposDocumento,
-    advertencia: fila.advertencia,
-    ...(fila.dominiosDocumento ? { dominiosDocumento: fila.dominiosDocumento } : {}),
-    ...(fila.lectura ? { lectura: fila.lectura } : {}),
-    ...(fila.cobertura ? { cobertura: fila.cobertura } : {}),
-    ...(fila.limitaciones ? { limitaciones: fila.limitaciones } : {}),
-    ...(fila.areas ? { areas: fila.areas } : {}),
-    ...(fila.canario ? { canario: fila.canario } : {}),
-    buscar: (opts) => buscarListado(fila, opts),
+function similitud(a: string, b: string): number {
+  const palabras = (s: string): string[] => paraComparar(s).split(' ').filter(Boolean)
+  const [xs, ys] = [palabras(a), palabras(b)]
+  if (!xs.length || !ys.length) return xs.length === ys.length ? 1 : 0
+  const cuenta = new Map<string, number>()
+  for (const y of ys) cuenta.set(y, (cuenta.get(y) ?? 0) + 1)
+  const comunes = xs.filter((x) => {
+    const n = cuenta.get(x) ?? 0
+    cuenta.set(x, n - 1)
+    return n > 0
   })
+  return (2 * comunes.length) / (xs.length + ys.length)
+}
+
+export function fusionar(items: ReadonlyArray<ActoSectorial>): { items: ActoSectorial[]; fusionadas: number } {
+  const vistos = new Map<string, string>()
+  const unicos = items.filter((a) => {
+    const clave = `${a.tipo}|${a.numero}|${a.anio}`
+    const previo = vistos.get(clave)
+    if (previo !== undefined && similitud(previo, a.epigrafe) >= 0.6) return false
+    vistos.set(clave, a.epigrafe)
+    return true
+  })
+  return { items: unicos, fusionadas: items.length - unicos.length }
+}
+
+type Datos = Partial<ActoSectorial> & { readonly epigrafe: string }
+
+export const acto = (d: Datos & { readonly url: string }): ActoSectorial => ({ ...d, tipo: d.tipo || 'Norma', numero: d.numero ?? '', anio: d.anio ?? '', fecha: d.fecha || d.anio || '' })
+
+/** Un acto por fila con enlace; sin `repetidos`, cada URL sale una vez. */
+export function actosDe(
+  p: Pick<Pagina, 'raiz'>,
+  o: {
+    readonly filas: string | Nodo
+    readonly base: string
+    readonly falta?: string
+    readonly ninguna?: string
+    readonly enlace?: string | ((fila: Nodo) => string | undefined)
+    readonly url?: (href: string) => string
+    readonly saltar?: (texto: string) => boolean
+    readonly repetidos?: true
+    leer(fila: Nodo, url: string): Datos | null
+  },
+): ActoSectorial[] {
+  const filas = typeof o.filas === 'string' ? p.raiz.find(o.filas) : o.filas
+  if (!filas.length && o.falta) throw new CanarioError(o.falta)
+  const { enlace } = o
+  const hrefDe = typeof enlace === 'function' ? enlace : (f: Nodo) => (enlace ? f.find(enlace).first() : f).attr('href')
+  const vistos = new Set<string>()
+  const actos: ActoSectorial[] = []
+  filas.cada((fila) => {
+    const href = hrefDe(fila)?.trim()
+    if (!href || o.saltar?.(limpio(fila))) return
+    const url = o.url ? o.url(href) : new URL(href, o.base).toString()
+    if (vistos.has(url)) return
+    if (!o.repetidos) vistos.add(url)
+    const datos = o.leer(fila, url)
+    if (datos) actos.push(acto({ url, ...datos }))
+  })
+  if (filas.length && !actos.length && o.ninguna) throw new CanarioError(o.ninguna)
+  return actos
+}
+
+const NUMERADO = (tipos: string): RegExp => new RegExp(String.raw`^(${tipos})\s+(?:n(?:o|°|º)?\.?\s*)?(\d+(?:[-_]\d+)?)\b`, 'i')
+
+/** Número y año de un título; `tipos` admite además «Tipo No. 12», que `identidadDeTitulo` no lee. */
+export function identificar(titulo: string, tipos = ''): { tipo?: string; crudo?: string; numero: string; anio: string } {
+  const id = identidadDeTitulo(titulo)
+  const m = tipos ? NUMERADO(tipos).exec(titulo) : null
+  return { tipo: id?.tipo, crudo: m?.[1], numero: id?.numero ?? m?.[2] ?? '', anio: id?.anio || primerAnio(titulo) }
+}
+
+const PAGINAS_LEIDAS = 40
+
+/** Un lector que pide e interpreta cada página una sola vez por hora: lo que devuelve depende solo de la clave. */
+export function leerUnaVez<A extends ReadonlyArray<unknown>, T extends object>(leer: (...claves: A) => Promise<T>): (...claves: A) => Promise<T> {
+  const leidas = new Memoria<T>({ entradas: PAGINAS_LEIDAS })
+  return async (...claves) => {
+    const clave = JSON.stringify(claves)
+    return leidas.obtener(clave) ?? leidas.poner(clave, await leer(...claves), TTL_BUSQUEDA_MS)
+  }
+}
+
+type Leida = { readonly actos: ReadonlyArray<ActoSectorial>; readonly declarado?: number }
+
+const lectorDe = (f: Listado) =>
+  leerUnaVez(async (p: Pedido): Promise<Leida> => {
+    const { url, tipo = '', texto, ...opciones } = p
+    const { cuerpo } = await pedirOk(`El portal de ${f.emisor ?? f.nombre}`, url, opciones)
+    const pagina: Pagina = { url, tipo, texto, raiz: cargar(cuerpo), html: cuerpo }
+    return { actos: f.extraer(pagina), declarado: f.declara?.(pagina) }
+  })
+
+async function buscarListado(f: Listado, leer: ReturnType<typeof lectorDe>, o: OpcionesSectorial): ReturnType<Adaptador['buscar']> {
+  const paginas = await Promise.all(f.paginas(o).map((p) => leer(p)))
+  const leidos = paginas.flatMap((p) => p.actos)
+  const utiles = f.descartar ? leidos.filter((a) => !f.descartar?.(a)) : leidos
+  const { items: unicos, fusionadas } = f.fusionar ? fusionar(utiles) : { items: utiles, fusionadas: 0 }
+  const filtrados = f.filtrar ? f.filtrar(unicos, o) : porAnio(porTexto(unicos, o.texto, f.campos), o.anio)
+  const delTipo = f.enOrdenDelPortal ? filtrados : filtrarPorTipo(filtrados, o.tipo)
+  const ordenados = f.enOrdenDelPortal || o.texto ? delTipo : porAnioDesc(delTipo)
+  const r: Recuento = { leidos: leidos.length, fusionadas, descartados: leidos.length - utiles.length, total: ordenados.length, declarado: paginas.map((p) => p.declarado) }
+  return { items: ordenados.slice(0, o.limite), total: f.total ? f.total(r, o) : r.total, nota: f.nota?.(r, o) }
+}
+
+export function deListado(f: Listado): Adaptador {
+  const leer = lectorDe(f)
+  return regulador({ ...f, buscar: (o) => buscarListado(f, leer, o) })
+}

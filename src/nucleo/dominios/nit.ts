@@ -12,9 +12,7 @@ const DIGITOS_MAXIMOS = 15
 const LETRAS_MINIMAS_NOMBRE = 4
 const LARGO_MAXIMO_NOMBRE = 120
 
-const FORMATO =
-  'Un NIT son solo dígitos, con puntos, espacios o guion y el dígito de verificación opcional ' +
-  '(ej. "890.201.222-0" o "890201222"); un nombre necesita al menos 4 letras (ej. "Municipio de Bucaramanga").'
+const FORMATO = 'Un NIT son solo dígitos, con puntos, espacios o guion y el dígito de verificación opcional (ej. "890.201.222-0" o "890201222"); un nombre necesita al menos 4 letras (ej. "Municipio de Bucaramanga").'
 
 export function digitoDeVerificacion(base: string): number {
   const digitos = [...base].reverse()

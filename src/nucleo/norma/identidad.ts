@@ -108,8 +108,5 @@ export function publicacionIncoherente(anio: string | undefined, ficha: Readonly
     .flatMap((r) => [...r.matchAll(PUBLICACION)].map((m) => Number(m[1])))
     .find((a) => a < propio)
   if (!anterior) return ''
-  return (
-    `OJO: la fuente sitúa su publicación en el Diario Oficial en ${anterior}, antes de su año (${propio}): es un ` +
-    'dato incoherente de la fuente. Verifica la fecha en el Diario Oficial antes de citarla.'
-  )
+  return (`OJO: la fuente sitúa su publicación en el Diario Oficial en ${anterior}, antes de su año (${propio}): es un dato incoherente de la fuente. Verifica la fecha en el Diario Oficial antes de citarla.`)
 }

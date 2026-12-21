@@ -1,0 +1,111 @@
+import { primerAnio } from '../../../nucleo/fecha.ts'
+import { pedirOk } from '../../../nucleo/http/index.ts'
+import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
+import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
+import { listaJson } from '../../../nucleo/parse/json.ts'
+import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
+import { regulador, type Adaptador, type Metadatos } from '../adaptador.ts'
+import { acto, actosDe, deListado, limpio } from '../listado.ts'
+
+type Hit = { readonly nombre?: string; readonly link?: string; readonly epigrafe?: string; readonly tipo?: string; readonly year?: string; readonly numero?: string }
+type Normograma = Metadatos & { readonly buscador: string; readonly docs: string; readonly sinAnio?: true }
+
+/** Un normograma de Avance Jurídico: un mismo buscador JSON con los documentos en el dominio de cada entidad. */
+const normograma = (f: Normograma): Adaptador =>
+  regulador({
+    ...f,
+    async buscar({ texto = '', anio, tipo, limite }) {
+      const palabras = sinTildes(limpiarTermino(texto))
+      const consulta = [palabras, anio && !f.sinAnio && `(year contains (${anio}~~${anio}))`].filter(Boolean).join(' AND ')
+      if (!consulta) throw new ArgumentoInvalidoError(`${f.nombre} no permite listar sin palabras: indica palabras o numero para consultar su normograma.`)
+      const url = `https://normograma.info/${f.buscador}/buscador/Buscar.ashx?&texto=${encodeURIComponent(consulta)}`
+      const cuerpo = (await pedirOk(`El buscador del normograma del ${f.nombre}`, url)).cuerpo.trim()
+      if (cuerpo === 'No se encontraron resultados.') return { items: [], total: 0 }
+      const actos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${f.nombre}`).map((h) =>
+        acto({ tipo: h.tipo?.trim() || 'Sin clasificar', numero: h.numero?.trim(), anio: h.year?.trim(), epigrafe: (h.epigrafe ?? h.nombre ?? '').trim(), url: h.link ? new URL(h.link, f.docs).toString() : url }),
+      )
+      const items = filtrarPorTipo(actos, tipo)
+      return { items: items.slice(0, limite), total: items.length }
+    },
+  })
+
+export const invima = normograma({
+  id: 'invima',
+  nombre: 'INVIMA',
+  cobertura: 'Salud — vigilancia sanitaria de medicamentos, alimentos y dispositivos médicos; tipos: Ley, Decreto, Resolución, Concepto, Sentencia.',
+  advertencia: 'Esta fuente NO es solo lo que emite el INVIMA: es la compilación jurídica completa del sector salud que el buscador de su normograma indexa (leyes, decretos y resoluciones del Ministerio de Salud, conceptos, jurisprudencia de las altas cortes, y las actas de las salas especializadas del propio INVIMA). El campo "tipo" de cada resultado dice de qué se trata; no asumas que todo es un acto del INVIMA. Los documentos son PDF o páginas HTML: el texto de las páginas HTML se lee con norma. El buscador solo da el AÑO de cada acto, no el día ni el mes — para la fecha completa hay que abrir la ficha. No publica vigencia.',
+  portal: 'https://normograma.invima.gov.co/compilacion/herramientas_busqueda.html',
+  buscador: 'prueba-invima',
+  docs: 'https://normograma.invima.gov.co/compilacion/docs/',
+})
+
+export const mineducacion = normograma({
+  id: 'mineducacion',
+  nombre: 'Ministerio de Educación Nacional',
+  cobertura: 'Educación: preescolar, básica, media y superior; tipos: Resoluciones, Circulares, Directivas, Conceptos.',
+  advertencia: 'Esta fuente NO es solo lo que emite el Ministerio de Educación: es la compilación jurídica del sector educación que su normograma indexa (leyes, decretos de la Presidencia, resoluciones de otros ministerios, del ICETEX y del ICFES, acuerdos de universidades públicas, conceptos y jurisprudencia de las altas cortes). Los campos "tipo" y el epígrafe dicen de qué se trata; no asumas que todo es un acto del MEN. El buscador devuelve como mucho 10.000 resultados por consulta: afina el texto o el año si la consulta es amplia. Los documentos son páginas HTML: su texto se lee con norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia como dato.',
+  portal: 'https://normograma.info/men/compilacion/index.html',
+  buscador: 'prueba-men',
+  docs: 'https://normograma.info/men/compilacion/compilacion/docs/',
+})
+
+export const cancilleria = normograma({
+  id: 'cancilleria',
+  nombre: 'Ministerio de Relaciones Exteriores',
+  cobertura: 'relaciones exteriores, pasaportes, visas y asuntos consulares; tipos: Leyes, Decretos, Resoluciones, Circulares, Conceptos.',
+  advertencia: 'Esta fuente NO es solo lo que emite la Cancillería: es la compilación jurídica del sector de relaciones exteriores que su normograma indexa (leyes y decretos de la Presidencia, resoluciones y actos de otras entidades del sector). El campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Cancillería. El buscador responde, pero los documentos viven en www.cancilleria.gov.co, que devuelve 403 con el desafío «Just a moment» de Cloudflare a la lectura automática (medido el 2026-12-04): norma devuelve el enlace oficial y norma NO descarga el texto; ábrelo en el navegador o busca la misma norma por tipo, número y año sin institución. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
+  portal: 'https://www.cancilleria.gov.co/normograma/compilacion/herramientas_busqueda.html',
+  buscador: 'prueba-mre',
+  docs: 'https://www.cancilleria.gov.co/normograma/compilacion/docs/',
+  bloqueada: {
+    razon: 'el portal responde 403 con el desafío «Just a moment» de Cloudflare a toda lectura automática (medido el 2026-12-04).',
+    sugerencia: 'Para leer el texto desde aquí, busca la misma norma por tipo, número y año sin institución: la cascada consultará el Gestor Normativo y SUIN-Juriscol.',
+  },
+})
+
+export const mintic = normograma({
+  id: 'mintic',
+  nombre: 'Ministerio de Tecnologías de la Información y las Comunicaciones',
+  cobertura: 'TIC: telecomunicaciones, espectro, gobierno digital y servicios postales; tipos: Leyes, Decretos, Resoluciones, Circulares, Conceptos.',
+  advertencia: 'Esta fuente NO es solo lo que emite el MinTIC: es la compilación jurídica del sector que su normograma indexa (leyes y decretos de la Presidencia, resoluciones y conceptos de otras entidades del sector, y actos de la DIAN). Medido el 2026-12-04: la búsqueda «resolucion» devuelve, entre otros, la Resolución 227 de 2025 de la DIAN. El campo "tipo" dice de qué se trata; no asumas que todo es un acto del MinTIC. Una búsqueda amplia descarga varios MB y tarda decenas de segundos (medido el 2026-12-04: «resolucion», 3,8 MB y 16 s): acota con texto o año y usa limite. Los documentos son páginas HTML: su texto se lee con norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
+  portal: 'https://normograma.mintic.gov.co/mintic/compilacion/herramientas_busqueda.html',
+  buscador: 'prueba-mintic',
+  docs: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/',
+})
+
+export const supersalud = normograma({
+  id: 'supersalud',
+  nombre: 'Superintendencia Nacional de Salud',
+  cobertura: 'Salud: aseguramiento, prestación de servicios y protección al usuario; tipos: Ley, Decreto, Resolución, Circular, Concepto.',
+  advertencia: 'Esta fuente NO es solo lo que emite la Supersalud: es la compilación jurídica del sector salud que el normograma de la entidad indexa (leyes, decretos y resoluciones del Ministerio de Salud, conceptos y jurisprudencia de las altas cortes), con varias entidades en el campo "entidad" de cada resultado. El campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Supersalud. Los documentos son PDF o páginas HTML: el texto de las páginas HTML se lee con norma. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
+  portal: 'https://normograma.supersalud.gov.co/compilacion/herramientas_busqueda.html',
+  buscador: 'prueba-sns',
+  docs: 'https://normograma.supersalud.gov.co/compilacion/docs/',
+  sinAnio: true,
+})
+
+const SIJ = 'https://normograma.superservicios.gov.co/sij/'
+
+export const superservicios = deListado({
+  id: 'superservicios',
+  nombre: 'Superintendencia de Servicios Públicos Domiciliarios',
+  cobertura: 'Consulta las 676 Posiciones y Conceptos Jurídicos Internos publicados en el Sistema de Información Jurídica (SIJ) de la Superservicios en PDF.',
+  limitaciones: 'El portal principal www.superservicios.gov.co bloquea peticiones automáticas con Incapsula WAF y el compilado externo de conceptos unificados en normograma.info responde HTTP 500 (medido el 2026-12-15), por lo que esta fuente solo consulta los memorandos/posiciones en PDF alojados en normograma.superservicios.gov.co/sij/. Algunos PDF son escaneados (se entregan como imágenes) y la vigencia declarada en el epígrafe es literal del portal.',
+  portal: 'https://normograma.superservicios.gov.co/',
+  paginas: () => [{ url: `${SIJ}posiciones_listado_sij.html` }],
+  extraer: (p) =>
+    actosDe(p, {
+      filas: '.contenedor-documento',
+      base: SIJ,
+      falta: 'el SIJ de Superservicios ya no trae tarjetas .contenedor-documento en posiciones_listado_sij.html',
+      ninguna: 'las tarjetas del SIJ de Superservicios ya no contienen enlaces onclick legibles',
+      enlace: (f) => /'([^']+\.(?:pdf|html?))'/i.exec(f.attr('onclick') ?? '')?.[1],
+      repetidos: true,
+      leer(f) {
+        const titulo = limpio(f.find('.id-documento'))
+        if (!titulo) return null
+        const m = /^([A-Za-zÁÉÍÓÚáéíóúñÑ]+)\s+(\d[\d-]*)\s+de\s+(\d{4})/i.exec(titulo)
+        return { tipo: m?.[1] ?? 'Concepto', numero: m?.[2], anio: m?.[3] ?? primerAnio(titulo), epigrafe: [titulo, limpio(f.find('.epigrafe-documento'))].filter(Boolean).join(' — ') }
+      },
+    }),
+})

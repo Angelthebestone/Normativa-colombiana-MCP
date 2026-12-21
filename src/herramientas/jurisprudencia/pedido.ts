@@ -1,101 +1,45 @@
-import type { Notas } from '../../nucleo/respuesta/compacta.ts'
-import type { Sala } from '../../fuentes/jurisprudencia/suprema/index.ts'
-import type { FiltrosSic } from '../../fuentes/jurisprudencia/sic/index.ts'
-import type { TipoProvidencia as TipoCorte } from '../../fuentes/jurisprudencia/corte/index.ts'
-import type { ClaveTramo } from '../../nucleo/parse/secciones.ts'
-import type { Lote } from '../lote.ts'
+import { esFechaIso } from '../../nucleo/fecha.ts'
+import { exigir } from '../../nucleo/parse/errores.ts'
+import type { Corte, Crudo } from './esquema.ts'
 
-export const CORTES = ['constitucional', 'suprema', 'consejo_estado', 'sic'] as const
-
-export type Corte = (typeof CORTES)[number]
-
-export const FUENTE = {
-  constitucional: 'corte',
-  suprema: 'suprema',
-  consejo_estado: 'consejo',
-  sic: 'sic_relatoria',
-} as const satisfies Record<Corte, string>
-
-export type SeccionLectura = ClaveTramo
-
-type IdentidadConstitucional = {
-  readonly tipo: TipoCorte
-  readonly numero: string
-  readonly anio: string
+/** Un pedido ya validado: qué modo anuncia y cómo se escribe. Una lista que acaba leyendo la única devuelve su lectura. */
+export type Pedido = {
+  readonly clase: 'lista' | 'lectura' | 'citada_por'
+  readonly cabecera?: boolean
+  readonly escribir: () => Promise<string | { readonly lectura: string }>
 }
 
-export type ViaLectura =
-  | {
-      readonly corte: 'constitucional'
-      readonly ruta: string
-      readonly rotulo: string
-      readonly identidad?: IdentidadConstitucional | undefined
-    }
-  | { readonly corte: 'suprema'; readonly ruta: string; readonly sala: Sala }
-  | { readonly corte: 'consejo_estado'; readonly id: string }
-  | { readonly corte: 'sic'; readonly id: string }
+type Campo = keyof Crudo
 
-export type ParamsLectura = {
-  readonly seccion?: SeccionLectura | undefined
-  readonly buscar?: string | undefined
-  readonly desde: number
-  readonly limiteCaracteres: number
-  readonly notas: Notas
-  readonly cabecera: boolean
-  readonly exacto: boolean
-  readonly avisos: ReadonlyArray<string>
+export const CAMPOS_DE_LECTURA: ReadonlyArray<Campo> = ['seccion', 'buscar', 'desde', 'limite_caracteres', 'notas', 'cabecera', 'exacto']
+
+export const puestos = (r: Crudo, campos: ReadonlyArray<Campo>): Campo[] => campos.filter((k) => r[k] !== undefined)
+
+/** Rechaza los campos que ese modo no usa, con la alternativa. */
+export function soloAdmite(r: Crudo, corte: Corte, modo: string, permitidos: ReadonlyArray<Campo>, alternativa: string): void {
+  const sobran = (Object.keys(r) as Campo[]).filter((k) => r[k] !== undefined && k !== 'corte' && !permitidos.includes(k))
+  exigir(!sobran.length, `«${sobran.join('», «')}» no ${sobran.length === 1 ? 'aplica' : 'aplican'} a ${modo} con corte="${corte}". ${alternativa}`)
 }
 
-export type ListaConstitucional = {
-  readonly corte: 'constitucional'
-  readonly palabras: string
-  readonly tipos: ReadonlyArray<TipoCorte>
-  readonly desde?: string | undefined
-  readonly hasta?: string | undefined
-  readonly pagina: number
-  readonly limite: number
-  readonly avisos: ReadonlyArray<string>
+export function anioDe(valor: string, campo: string): string {
+  const anio = valor.trim()
+  exigir(/^\d{4}$/.test(anio), `«${campo}» va como año de cuatro dígitos (por ejemplo 2015): recibí «${valor}».`)
+  return anio
 }
 
-export type ListaSuprema = {
-  readonly corte: 'suprema'
-  readonly palabras: string
-  readonly sala: Sala
-  readonly anio?: string | undefined
-  readonly magistrado?: string | undefined
-  readonly exacto: boolean
-  readonly pagina: number
-  readonly limite: number
-  readonly avisos: ReadonlyArray<string>
+export function fechaDe(valor: string | undefined, campo: 'desde' | 'hasta'): string | undefined {
+  const fecha = valor?.trim()
+  if (fecha === undefined || /^\d{4}$/.test(fecha)) return fecha && `${fecha}-${campo === 'desde' ? '01-01' : '12-31'}`
+  exigir(esFechaIso(fecha), `«${campo}» va como fecha AAAA-MM-DD que exista o año AAAA (por ejemplo 2024-01-31 o 2024): recibí «${valor}».`)
+  return fecha
 }
 
-export type ListaConsejo = {
-  readonly corte: 'consejo_estado'
-  readonly texto?: string | undefined
-  readonly radicado?: string | undefined
-  readonly exacto: boolean
-  readonly pagina: number
-  readonly limite: number
-  readonly avisos: ReadonlyArray<string>
+/** Las palabras sin las comillas que piden frase exacta. */
+export function palabrasDe(palabras: string): { readonly texto: string; readonly comillas: boolean } {
+  const entre = /^["«“](.+)["»”]$/s.exec(palabras.trim())?.[1]
+  return { texto: (entre ?? palabras).trim(), comillas: entre !== undefined }
 }
 
-export type ListaSic = {
-  readonly corte: 'sic'
-  readonly filtros: FiltrosSic
-  readonly porExpediente: boolean
-  readonly seccion?: SeccionLectura | undefined
-  readonly buscar?: string | undefined
-  readonly limiteCaracteres: number
-  readonly avisos: ReadonlyArray<string>
-}
+export const conAvisos = (avisos: ReadonlyArray<string>, texto: string): string => (avisos.length ? `${avisos.join('\n')}\n\n${texto}` : texto)
 
-export type PedidoLista = ListaConstitucional | ListaSuprema | ListaConsejo | ListaSic
-
-export type Pedido =
-  | ({ readonly clase: 'lista' } & PedidoLista)
-  | { readonly clase: 'lectura'; readonly via: ViaLectura; readonly params: ParamsLectura }
-  | { readonly clase: 'citada_por'; readonly sentencia: string; readonly limite: number }
-
-export type Consulta = Pedido | Lote<Pedido>
-
-export type Respuesta = { readonly clase: 'lista' | 'lectura' | 'citada_por'; readonly texto: string }
+export const recortado = (texto: string, maximo: number): string => (texto.length > maximo ? `${texto.slice(0, maximo)}…` : texto)

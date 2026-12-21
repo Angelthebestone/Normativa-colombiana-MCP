@@ -1,61 +1,41 @@
-import * as cheerio from 'cheerio/slim'
+import { leerHtml, type Nodo } from '../html/index.ts'
 
-const LINEA_BASURA =
-  /mso-|MsoNormal|X-NONE|Style Definitions|^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
+export const IMAGEN_NO_REPRODUCIDA = '[Imagen no reproducida en texto'
 
+const RESTO_DE_WORD = /mso-|MsoNormal|X-NONE|Style Definitions/i
+const LINEA_SUELTA =
+  /^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
+const LINEA_BASURA = new RegExp(`${RESTO_DE_WORD.source}|${LINEA_SUELTA.source}`, 'i')
 const INICIO_REAL =
   /^(LEY|DECRETO|RESOLUCI[ÓO]N|CIRCULAR|ACUERDO|SENTENCIA|CONCEPTO|AUTO|DIRECTIVA|CONSTITUCI[ÓO]N|ACTO|ART[ÍI]CULO|CORTE|SALA|RADICACI[ÓO]N|EL |LA |LOS |POR |REP[ÚU]BLICA|MINISTERIO|DEPARTAMENTO)/i
-
-function quitarPreambuloWord(lineas: string[]): string[] {
-  let i = 0
-  let descartadas = 0
-  while (i < lineas.length && descartadas < 40) {
-    const l = lineas[i]!
-    if (l === '') {
-      i++
-      continue
-    }
-    if (INICIO_REAL.test(l) || l.length >= 40) break
-    descartadas++
-    i++
-  }
-  return descartadas > 0 && i < lineas.length ? lineas.slice(i) : lineas
-}
-
 const DESCARGO = /Los datos publicados tienen prop[óo]sitos exclusivamente informativos[^.]*\./i
+const MAXIMO_DE_PREAMBULO = 40
+
+function sinPreambuloDeWord(lineas: ReadonlyArray<string>): ReadonlyArray<string> {
+  const utiles = lineas.flatMap((l, i) => (l ? [i] : [])).slice(0, MAXIMO_DE_PREAMBULO + 1)
+  const primera = utiles.findIndex((i, n) => n === MAXIMO_DE_PREAMBULO || INICIO_REAL.test(lineas[i]!) || lineas[i]!.length >= 40)
+  return primera > 0 ? lineas.slice(utiles[primera]) : lineas
+}
 
 function limpiarTexto(bruto: string): string {
-  const lineas = bruto
-    .replace(/ /g, ' ')
-    .split('\n')
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
-    .filter((l) => !LINEA_BASURA.test(l))
-
-  const utiles = quitarPreambuloWord(lineas)
-
-  let t = utiles.join('\n').replace(/\n{3,}/g, '\n\n').trim()
-
-  const m = t.match(DESCARGO)
-  if (m && t.indexOf(m[0]) < 400) t = t.slice(t.indexOf(m[0]) + m[0].length).trim()
-
-  return t
+  const basura = RESTO_DE_WORD.test(bruto) ? LINEA_BASURA : LINEA_SUELTA
+  const lineas: string[] = []
+  for (const cruda of bruto.replaceAll('\u00a0', ' ').replaceAll('\t', ' ').split('\n')) {
+    const recortada = cruda.trim()
+    const linea = recortada.includes('  ') ? recortada.replace(/ {2,}/g, ' ') : recortada
+    if (!linea || !basura.test(linea)) lineas.push(linea)
+  }
+  const t = sinPreambuloDeWord(lineas).join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  const m = DESCARGO.exec(t.slice(0, 3000))
+  return m && m.index < 400 ? t.slice(m.index + m[0].length).trim() : t
 }
 
-const BLOQUES = 'p,div,br,tr,li,h1,h2,h3,h4,h5,h6,table,blockquote'
-
-export function cargar(html: string): cheerio.CheerioAPI {
-  const limpio = html
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|xml|o:p)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/(?<=>)[^<>]+(?=<)/g, (texto) => texto.normalize('NFC'))
-  const $ = cheerio.load(limpio)
-  $('.material-symbols-outlined').remove()
-  return $
+/** La página sin guiones, comentarios, restos de Word ni nombres de iconos. */
+export function cargar(html: string): Nodo {
+  const pagina = leerHtml(html)
+  if (html.includes('material-symbols-outlined')) pagina.find('.material-symbols-outlined').reemplazar()
+  return pagina
 }
 
-export function textoDe($: cheerio.CheerioAPI, selector: string): string {
-  const $c = $(selector).first()
-  if (!$c.length) return ''
-  $c.find(BLOQUES).after('\n')
-  return limpiarTexto($c.text())
-}
+/** El texto del primer elemento, con un salto de línea tras cada bloque. */
+export const textoDe = (n: Nodo): string => limpiarTexto(n.textoConSaltos())

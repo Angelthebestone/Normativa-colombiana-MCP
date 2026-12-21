@@ -1,35 +1,20 @@
 import type { DocumentoPdf, PaginaPdf } from '../documento.ts'
 import { PdfIlegibleError } from '../errores.ts'
-import { arregloDe, bytesDe, campo, type PdfDiccionario, type PdfObjeto } from '../tipos.ts'
+import { arregloDe, bytesDe, Flujo, nombreDe, type Diccionario, type Objeto } from '../tipos.ts'
 import { cargarFuente, type FuentePdf } from './fuente.ts'
-import { AcumuladorTexto } from './layout.ts'
-import { IDENTIDAD, avanzarMatriz, componer, type Matriz } from './matriz.ts'
-import { tokensContenido } from './operadores.ts'
+import { AcumuladorTexto, type Estado } from './layout.ts'
+import { avanzar, componer, IDENTIDAD, matrizDe, matrizO, numeroA } from './matriz.ts'
+import { recorrerContenido } from './operadores.ts'
 
-export type ResultadoPagina = { readonly texto: string; readonly ilegible: boolean }
+type Ops = ReadonlyArray<Objeto>
+type Contexto = { readonly recursos: Diccionario | undefined; readonly pila: Estado[]; readonly nivel: number }
 
-type Estado = {
-  ctm: Matriz
-  fuente: FuentePdf | null
-  fuentePara: string | null
-  nombreFuente: string
-  tamano: number
-  escalaHorizontal: number
-  espaciadoCaracter: number
-  espaciadoPalabra: number
-  interlineado: number
-  subida: number
-  matrizTexto: Matriz
-  matrizLinea: Matriz
-}
+const MAXIMO_NIVEL = 8
+const VACIO = new Uint8Array(0)
 
-const MAXIMO_PROFUNDIDAD = 8
-const MAXIMO_OPERACIONES = 2_000_000
-
-const estadoInicial = (): Estado => ({
+const ESTADO_INICIAL: Estado = {
   ctm: IDENTIDAD,
-  fuente: null,
-  fuentePara: null,
+  fuente: undefined,
   nombreFuente: '',
   tamano: 0,
   escalaHorizontal: 1,
@@ -39,241 +24,116 @@ const estadoInicial = (): Estado => ({
   subida: 0,
   matrizTexto: IDENTIDAD,
   matrizLinea: IDENTIDAD,
-})
-
-const numero = (ops: ReadonlyArray<PdfObjeto>, i: number): number => {
-  const valor = ops[i]
-  return valor?.clase === 'numero' ? valor.valor : 0
 }
 
-const matrizDe = (ops: ReadonlyArray<PdfObjeto>): Matriz => [numero(ops, 0), numero(ops, 1), numero(ops, 2), numero(ops, 3), numero(ops, 4), numero(ops, 5)]
+const irALinea = (e: Estado, tx: number, ty: number): void => void (e.matrizTexto = e.matrizLinea = avanzar(e.matrizLinea, tx, ty))
+const nuevaLinea = (e: Estado): void => irALinea(e, 0, -e.interlineado)
 
-export class LectorContenido {
-  private readonly doc: DocumentoPdf
-  private readonly acumulador = new AcumuladorTexto()
-  private readonly fuentes = new Map<PdfObjeto, FuentePdf | null>()
-  private ilegible = false
+class LectorContenido {
+  readonly #doc: DocumentoPdf
+  readonly #acumulador = new AcumuladorTexto()
+  readonly #fuentes = new Map<Objeto, FuentePdf | undefined>()
 
   constructor(doc: DocumentoPdf) {
-    this.doc = doc
+    this.#doc = doc
   }
 
-  leer(pagina: PaginaPdf): ResultadoPagina {
-    const datos = this.doc.contenidoDePagina(pagina.dict)
-    this.procesar(datos, estadoInicial(), pagina.recursos, 0)
-    const { items, ilegible } = this.acumulador.terminar()
-    const texto = items.map((i) => i.str + (i.hasEOL ? '\n' : '')).join('')
-    return { texto, ilegible: ilegible || this.ilegible }
+  leer(pagina: PaginaPdf): { readonly texto: string; readonly ilegible: boolean } {
+    this.#procesar(this.#doc.contenidoDe(pagina), { ...ESTADO_INICIAL }, pagina.recursos, 0)
+    return this.#acumulador.terminar()
   }
 
-  private fuenteDe(recursos: PdfDiccionario | undefined, nombre: string): FuentePdf | null {
-    const fuentes = recursos ? this.doc.dictDe(campo(recursos, 'Font')) : undefined
-    const ref = fuentes ? campo(fuentes, nombre) : undefined
-    if (ref === undefined) return null
-    if (this.fuentes.has(ref)) return this.fuentes.get(ref) ?? null
-    let fuente: FuentePdf | null = null
+  #procesar(datos: Uint8Array, estado: Estado, recursos: Diccionario | undefined, nivel: number): void {
+    if (nivel > MAXIMO_NIVEL) return this.#acumulador.marcarIlegible()
+    const contexto = { recursos, nivel, pila: [] }
+    recorrerContenido(datos, (operador, ops) => this.#operadores.get(operador)?.(estado, ops, contexto))
+  }
+
+  readonly #operadores = new Map(Object.entries<(e: Estado, ops: Ops, c: Contexto) => void>({
+    q: (e, _, { pila }) => void pila.push({ ...e }),
+    Q: (e, _, { pila }) => void Object.assign(e, pila.pop()),
+    cm: (e, ops) => void (e.ctm = componer(e.ctm, matrizDe(ops))),
+    BT: (e) => void (e.matrizTexto = e.matrizLinea = IDENTIDAD),
+    Do: (e, ops, c) => this.#formulario(ops[0], e, c),
+    gs: (e, ops, c) => this.#estadoGrafico(ops[0], e, c),
+    Tf: (e, ops, { recursos }) => {
+      e.nombreFuente = nombreDe(ops[0]) ?? ''
+      e.tamano = numeroA(ops, 1)
+      e.fuente = this.#fuente(this.#doc.dict(recursos?.get('Font'))?.get(e.nombreFuente))
+    },
+    Tc: (e, ops) => void (e.espaciadoCaracter = numeroA(ops, 0)),
+    Tw: (e, ops) => void (e.espaciadoPalabra = numeroA(ops, 0)),
+    Tz: (e, ops) => void (e.escalaHorizontal = numeroA(ops, 0) / 100),
+    TL: (e, ops) => void (e.interlineado = numeroA(ops, 0)),
+    Ts: (e, ops) => void (e.subida = numeroA(ops, 0)),
+    Td: (e, ops) => irALinea(e, numeroA(ops, 0), numeroA(ops, 1)),
+    TD: (e, ops) => {
+      e.interlineado = -numeroA(ops, 1)
+      irALinea(e, numeroA(ops, 0), numeroA(ops, 1))
+    },
+    Tm: (e, ops) => void (e.matrizTexto = e.matrizLinea = matrizDe(ops)),
+    'T*': nuevaLinea,
+    Tj: (e, ops) => this.#cadena(ops[0], e),
+    TJ: (e, ops) => this.#arreglo(ops[0], e),
+    "'": (e, ops) => {
+      nuevaLinea(e)
+      this.#cadena(ops[0], e)
+    },
+    '"': (e, ops) => {
+      e.espaciadoPalabra = numeroA(ops, 0)
+      e.espaciadoCaracter = numeroA(ops, 1)
+      nuevaLinea(e)
+      this.#cadena(ops[2], e)
+    },
+  }))
+
+  #cadena(obj: Objeto | undefined, e: Estado): void {
+    const bytes = bytesDe(obj)
+    if (bytes) this.#acumulador.mostrar(bytes, e)
+  }
+
+  // Un número en TJ mueve la letra siguiente: es el avance extra de la cadena que lo precede.
+  #arreglo(obj: Objeto | undefined, e: Estado): void {
+    const escala = ((e.fuente?.vertical ? 1 : -1) * e.tamano) / 1000
+    let pendiente: Uint8Array = VACIO
+    for (const item of arregloDe(obj)) {
+      if (item instanceof Uint8Array) pendiente = pendiente.length ? Buffer.concat([pendiente, item]) : item
+      else if (typeof item === 'number' && item !== 0) {
+        this.#acumulador.mostrar(pendiente, e, item * escala)
+        pendiente = VACIO
+      }
+    }
+    if (pendiente.length) this.#acumulador.mostrar(pendiente, e)
+  }
+
+  #fuente(ref: Objeto | undefined): FuentePdf | undefined {
+    if (ref === undefined || this.#fuentes.has(ref)) return this.#fuentes.get(ref!)
+    let fuente: FuentePdf | undefined
     try {
-      const dict = this.doc.dictDe(ref)
-      fuente = dict ? cargarFuente(this.doc, dict) : null
+      const dict = this.#doc.dict(ref)
+      fuente = dict && cargarFuente(this.#doc, dict)
     } catch (e) {
       if (!(e instanceof PdfIlegibleError)) throw e
-      this.ilegible = true
+      this.#acumulador.marcarIlegible()
     }
-    this.fuentes.set(ref, fuente)
+    this.#fuentes.set(ref, fuente)
     return fuente
   }
 
-  private mostrar(bytes: Uint8Array, estado: Estado, extraSpacing = 0): void {
-    if (!estado.fuente) {
-      this.ilegible = true
-      return
-    }
-    this.acumulador.mostrar(bytes, estado.fuente, estado, estado.ctm, estado.nombreFuente, extraSpacing)
+  #formulario(obj: Objeto | undefined, e: Estado, { recursos, nivel }: Contexto): void {
+    const forma = this.#doc.resolver(obj)
+    if (!(forma instanceof Flujo) || this.#doc.nombre(forma.dict, 'Subtype') !== 'Form') return
+    const ctm = componer(e.ctm, matrizO(this.#doc.arreglo(forma.dict, 'Matrix'), IDENTIDAD))
+    this.#procesar(this.#doc.datosDe(forma), { ...e, ctm, matrizTexto: IDENTIDAD, matrizLinea: IDENTIDAD }, this.#doc.dict(forma.dict.get('Resources')) ?? recursos, nivel + 1)
   }
 
-  private procesar(datos: Uint8Array, estado: Estado, recursos: PdfDiccionario | undefined, profundidad: number): void {
-    if (profundidad > MAXIMO_PROFUNDIDAD) {
-      this.ilegible = true
-      return
-    }
-    const pila: Estado[] = []
-    let operandos: PdfObjeto[] = []
-    let operaciones = 0
-    for (const token of tokensContenido(datos)) {
-      if (++operaciones > MAXIMO_OPERACIONES) throw new PdfIlegibleError('la página tiene más de 2 millones de operaciones')
-      if (token.tipo === 'operando') {
-        operandos.push(token.valor)
-        continue
-      }
-      this.operador(token.valor, operandos, estado, recursos, pila, profundidad)
-      operandos = []
-    }
-  }
-
-  private operador(
-    op: string,
-    ops: ReadonlyArray<PdfObjeto>,
-    estado: Estado,
-    recursos: PdfDiccionario | undefined,
-    pila: Estado[],
-    profundidad: number,
-  ): void {
-    switch (op) {
-      case 'q':
-        pila.push({ ...estado, ctm: [...estado.ctm] as Matriz, matrizTexto: [...estado.matrizTexto] as Matriz, matrizLinea: [...estado.matrizLinea] as Matriz })
-        return
-      case 'Q': {
-        const previo = pila.pop()
-        if (previo) Object.assign(estado, previo)
-        return
-      }
-      case 'cm':
-        estado.ctm = componer(estado.ctm, matrizDe(ops))
-        return
-      case 'BT':
-        estado.matrizTexto = IDENTIDAD
-        estado.matrizLinea = IDENTIDAD
-        return
-      case 'Do':
-        this.formulario(ops[0], estado, recursos, profundidad)
-        return
-      case 'gs':
-        this.estadoGrafico(ops[0], estado, recursos)
-        return
-      default:
-        this.operadorTexto(op, ops, estado, recursos)
-    }
-  }
-
-  private ajustarEstado(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): boolean {
-    switch (op) {
-      case 'Tf': {
-        const nombre = ops[0]?.clase === 'nombre' ? ops[0].valor : ''
-        estado.nombreFuente = nombre
-        estado.tamano = numero(ops, 1)
-        if (estado.fuentePara !== nombre) {
-          estado.fuente = this.fuenteDe(recursos, nombre)
-          estado.fuentePara = nombre
-        }
-        return true
-      }
-      case 'Tc':
-        estado.espaciadoCaracter = numero(ops, 0)
-        return true
-      case 'Tw':
-        estado.espaciadoPalabra = numero(ops, 0)
-        return true
-      case 'Tz':
-        estado.escalaHorizontal = numero(ops, 0) / 100
-        return true
-      case 'TL':
-        estado.interlineado = numero(ops, 0)
-        return true
-      case 'Ts':
-        estado.subida = numero(ops, 0)
-        return true
-      case 'Td':
-      case 'TD': {
-        if (op === 'TD') estado.interlineado = -numero(ops, 1)
-        estado.matrizLinea = avanzarMatriz(estado.matrizLinea, numero(ops, 0), numero(ops, 1))
-        estado.matrizTexto = estado.matrizLinea
-        return true
-      }
-      case 'Tm':
-        estado.matrizTexto = matrizDe(ops)
-        estado.matrizLinea = estado.matrizTexto
-        return true
-      default:
-        return false
-    }
-  }
-
-  private operadorTexto(op: string, ops: ReadonlyArray<PdfObjeto>, estado: Estado, recursos: PdfDiccionario | undefined): void {
-    if (this.ajustarEstado(op, ops, estado, recursos)) return
-    switch (op) {
-      case 'T*':
-        this.retorno(estado)
-        return
-      case 'Tj':
-        this.mostrarCadena(ops[0], estado)
-        return
-      case 'TJ':
-        this.mostrarArreglo(ops[0], estado)
-        return
-      case "'":
-        this.retorno(estado)
-        this.mostrarCadena(ops[0], estado)
-        return
-      case '"':
-        estado.espaciadoPalabra = numero(ops, 0)
-        estado.espaciadoCaracter = numero(ops, 1)
-        this.retorno(estado)
-        this.mostrarCadena(ops[2], estado)
-        return
-      default:
-    }
-  }
-
-  private mostrarCadena(obj: PdfObjeto | undefined, estado: Estado): void {
-    const bytes = bytesDe(obj)
-    if (bytes) this.mostrar(bytes, estado)
-  }
-
-  private retorno(estado: Estado): void {
-    estado.matrizLinea = avanzarMatriz(estado.matrizLinea, 0, -estado.interlineado)
-    estado.matrizTexto = estado.matrizLinea
-  }
-
-  private mostrarArreglo(obj: PdfObjeto | undefined, estado: Estado): void {
-    const signo = estado.fuente?.vertical ? 1 : -1
-    const escala = (signo * estado.tamano) / 1000
-    let pendiente: Uint8Array = new Uint8Array(0)
-    for (const item of arregloDe(obj)) {
-      if (item.clase === 'cadena') {
-        pendiente = Buffer.concat([pendiente, item.bytes])
-        continue
-      }
-      if (item.clase !== 'numero' || item.valor === 0) continue
-      this.mostrar(pendiente, estado, item.valor * escala)
-      pendiente = new Uint8Array(0)
-    }
-    if (pendiente.length) this.mostrar(pendiente, estado, 0)
-  }
-
-  private formulario(obj: PdfObjeto | undefined, estado: Estado, recursos: PdfDiccionario | undefined, profundidad: number): void {
-    if (!obj) return
-    const resuelto = this.doc.resolver(obj)
-    if (resuelto.clase !== 'flujo' || this.doc.nombre(resuelto.dict, 'Subtype') !== 'Form') return
-    const m = this.doc.resolver(campo(resuelto.dict, 'Matrix') ?? { clase: 'nulo' })
-    const valores = m.clase === 'arreglo' ? m.items.map((x) => (x.clase === 'numero' ? x.valor : 0)) : []
-    const matriz: Matriz =
-      valores.length >= 6
-        ? [valores[0] ?? 1, valores[1] ?? 0, valores[2] ?? 0, valores[3] ?? 1, valores[4] ?? 0, valores[5] ?? 0]
-        : IDENTIDAD
-    const propios = this.doc.dictDe(campo(resuelto.dict, 'Resources')) ?? recursos
-    const copia: Estado = { ...estado, ctm: componer(estado.ctm, matriz), matrizTexto: IDENTIDAD, matrizLinea: IDENTIDAD }
-    this.procesar(this.doc.flujo(resuelto.num), copia, propios, profundidad + 1)
-  }
-
-  private estadoGrafico(obj: PdfObjeto | undefined, estado: Estado, recursos: PdfDiccionario | undefined): void {
-    if (!obj || recursos === undefined) return
-    const gs = this.doc.dictDe(campo(recursos, 'ExtGState'))
-    const nombre = obj.clase === 'nombre' ? obj.valor : ''
-    const dic = gs ? this.doc.dictDe(campo(gs, nombre)) : undefined
-    const fuente = dic ? this.doc.resolver(campo(dic, 'Font') ?? { clase: 'nulo' }) : undefined
-    if (fuente?.clase !== 'arreglo') return
-    const tamano = fuente.items[1]
-    if (tamano?.clase === 'numero') estado.tamano = tamano.valor
-    const primera = fuente.items[0]
-    if (primera?.clase !== 'referencia' && primera?.clase !== 'diccionario') return
-    const dict = this.doc.dictDe(primera)
-    if (!dict) return
-    try {
-      estado.fuente = cargarFuente(this.doc, dict)
-      estado.fuentePara = null
-    } catch (e) {
-      if (!(e instanceof PdfIlegibleError)) throw e
-      this.ilegible = true
-    }
+  #estadoGrafico(obj: Objeto | undefined, e: Estado, { recursos }: Contexto): void {
+    const grafico = this.#doc.dict(this.#doc.dict(recursos?.get('ExtGState'))?.get(nombreDe(obj) ?? ''))
+    const [ref, tamano] = this.#doc.arreglo(grafico, 'Font')
+    if (typeof tamano === 'number') e.tamano = tamano
+    e.fuente = this.#fuente(ref) ?? e.fuente
   }
 }
+
+/** El texto de una página y si le quedó algo sin poder leer. */
+export const textoDePagina = (doc: DocumentoPdf, pagina: PaginaPdf): { readonly texto: string; readonly ilegible: boolean } => new LectorContenido(doc).leer(pagina)

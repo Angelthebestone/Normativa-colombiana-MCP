@@ -1,58 +1,19 @@
-import type { DescriptorFuente } from './tipos.ts'
+import { activaComoFuente } from '../respuesta/alcance.ts'
+import { HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './tipos.ts'
 
-const CAMPOS_TEXTO = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] as const
+const lineaDe = (d: DescriptorFuente): string =>
+  `- ${d.nombre} (\`${d.clave}\`, ${activaComoFuente(d.clave) ? 'activa' : 'desactivada por FUENTES'}; acceso público): ${d.cobertura} Limitaciones: ${d.limitaciones} Capacidades: ${d.capacidades.join(', ')}. Portal: ${d.portal}`
 
-export function erroresDeCatalogo(
-  descriptores: ReadonlyArray<DescriptorFuente>,
-  registradas: ReadonlySet<string>,
-): string[] {
-  const errores: string[] = []
-  const vistas = new Set<string>()
-  for (const d of descriptores) {
-    const quien = d.clave.trim() || `(sin clave, ${d.nombre})`
-    if (vistas.has(d.clave)) errores.push(`la fuente "${quien}" está repetida`)
-    vistas.add(d.clave)
-    for (const campo of CAMPOS_TEXTO) {
-      if (!d[campo].trim()) errores.push(`la fuente "${quien}" no declara ${campo}`)
-    }
-    if (!d.capacidades.length) errores.push(`la fuente "${quien}" no declara ninguna capacidad`)
-    if (!registradas.has(d.clave)) errores.push(`la fuente "${quien}" no está en el registro de FUENTES`)
-  }
-  return errores
-}
-
-export function validarCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, registradas: ReadonlySet<string>): void {
-  const errores = erroresDeCatalogo(descriptores, registradas)
-  if (errores.length) throw new Error(`catálogo de fuentes inválido: ${errores.join('; ')}.`)
-}
-
-function lineaDeDescriptor(d: DescriptorFuente, activa: boolean): string {
-  return (
-    `- ${d.nombre} (\`${d.clave}\`, ${activa ? 'activa' : 'desactivada por FUENTES'}; acceso ${d.acceso}): ` +
-    `${d.cobertura} Limitaciones: ${d.limitaciones} Capacidades: ${d.capacidades.join(', ')}. Portal: ${d.portal}`
-  )
-}
-
-type TextoCatalogo = {
-  readonly descriptores: ReadonlyArray<DescriptorFuente>
-  readonly activa: (clave: string) => boolean
-  readonly herramientaDe: (dominio: DescriptorFuente['dominio']) => string | undefined
-  readonly anexo: string
-}
-
-export function textoDeCatalogo(t: TextoCatalogo): string {
-  const dominios = [...new Set(t.descriptores.map((d) => d.dominio))]
-  const secciones = dominios.map((dominio) => {
-    const herramienta = t.herramientaDe(dominio)
-    const titulo = `## Dominio ${dominio}${herramienta ? ` (herramienta \`${herramienta}\`)` : ' (sin herramienta en esta instalación)'}`
-    const lineas = t.descriptores.filter((d) => d.dominio === dominio).map((d) => lineaDeDescriptor(d, t.activa(d.clave)))
-    return [titulo, ...lineas].join('\n')
+export function textoDeCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, herramientaActiva: (nombre: string) => boolean, anexo: string): string {
+  const secciones = [...new Set(descriptores.map((d) => d.dominio))].map((dominio) => {
+    const herramienta = HERRAMIENTA_DE_DOMINIO[dominio]
+    const donde = herramientaActiva(herramienta) ? `herramienta \`${herramienta}\`` : 'sin herramienta en esta instalación'
+    return [`## Dominio ${dominio} (${donde})`, ...descriptores.filter((d) => d.dominio === dominio).map(lineaDe)].join('\n')
   })
   return [
     '# Catálogo de fuentes oficiales',
-    'Cada fuente declara dominio, acceso, cobertura, limitaciones y capacidades. Solo se registran fuentes de acceso público. ' +
-      'En `norma`, las instituciones se eligen con `institucion` y su clave.',
+    'Cada fuente declara dominio, acceso, cobertura, limitaciones y capacidades. Solo se registran fuentes de acceso público. En `norma`, las instituciones se eligen con `institucion` y su clave.',
     ...secciones,
-    t.anexo,
+    anexo,
   ].join('\n\n')
 }

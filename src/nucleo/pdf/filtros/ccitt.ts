@@ -1,119 +1,106 @@
 import { ImagenNoSoportadaError, PdfIlegibleError } from '../errores.ts'
-import { BLANCAS_RELLENO, BLANCAS_TERMINACION, EXTENDIDAS, NEGRAS_RELLENO, NEGRAS_TERMINACION, type CodigoCarrera } from './ccitt_tablas.ts'
+import { BITS_DE_CARRERA, CARRERAS_BLANCAS, CARRERAS_NEGRAS } from './ccitt_tablas.ts'
 import { errorDeTope, TOPE_DESCOMPRIDO } from './limites.ts'
 
 const CAMBIOS_EXTRA = 16
+const AVANCES_NULOS = 8
 
-type OpcionesCcitt = {
-  readonly k: number
-  readonly columnas: number
-  readonly filas: number
-  readonly negroEs1: boolean
-  readonly alinearBytes: boolean
-}
+type OpcionesCcitt = { readonly k: number; readonly columnas: number; readonly filas: number; readonly negroEs1: boolean; readonly alinearBytes: boolean }
+type MapaBits = { readonly datos: Uint8Array; readonly ancho: number; readonly alto: number; readonly porFila: number }
 
-export type MapaBits = {
-  readonly datos: Uint8Array
-  readonly ancho: number
-  readonly alto: number
-  readonly porFila: number
-}
+const noSoportado = (como: string): ImagenNoSoportadaError => new ImagenNoSoportadaError(`La página escaneada usa CCITTFaxDecode ${como}, que este lector no decodifica.`)
+const danado = (que: string): PdfIlegibleError => new PdfIlegibleError(`CCITTFaxDecode: ${que}`)
 
 class Bits {
-  private pos = 0
-  private readonly datos: Uint8Array
+  #pos = 0
+  readonly #datos: Uint8Array
+  readonly #total: number
   constructor(datos: Uint8Array) {
-    this.datos = datos
+    this.#datos = datos
+    this.#total = datos.length * 8
   }
-  bit(): number {
-    const byte = this.datos[this.pos >> 3]
-    if (byte === undefined) return -1
-    const valor = (byte >> (7 - (this.pos & 7))) & 1
-    this.pos++
-    return valor
+
+  /** Los próximos `n` bits sin avanzar; pasado el final, ceros. */
+  ver(n: number): number {
+    const i = this.#pos >> 3
+    const d = this.#datos
+    const ventana = ((d[i] ?? 0) << 16) | ((d[i + 1] ?? 0) << 8) | (d[i + 2] ?? 0)
+    return (ventana >> (24 - (this.#pos & 7) - n)) & ((1 << n) - 1)
   }
+
+  /** Avanza `n` bits; falso si no quedaban tantos. */
+  avanzar(n: number): boolean {
+    this.#pos = Math.min(this.#pos + n, this.#total + 1)
+    return this.#pos <= this.#total
+  }
+
   get agotado(): boolean {
-    return this.pos >= this.datos.length * 8
+    return this.#pos >= this.#total
   }
+
   alinear(): void {
-    this.pos = (this.pos + 7) & ~7
+    this.#pos = (this.#pos + 7) & ~7
   }
 }
-
-const mapa = (terminacion: ReadonlyArray<CodigoCarrera>, relleno: ReadonlyArray<CodigoCarrera>): Map<number, number> => {
-  const m = new Map<number, number>()
-  for (const c of [...terminacion, ...relleno, ...EXTENDIDAS]) m.set((c.longitud << 16) | c.codigo, c.carrera)
-  return m
-}
-
-const BLANCAS = mapa(BLANCAS_TERMINACION, BLANCAS_RELLENO)
-const NEGRAS = mapa(NEGRAS_TERMINACION, NEGRAS_RELLENO)
 
 function carrera(bits: Bits, negra: boolean): number {
-  const tabla = negra ? NEGRAS : BLANCAS
-  let total = 0
-  for (;;) {
-    let codigo = 0
-    let valor: number | undefined
-    for (let longitud = 1; longitud <= 13; longitud++) {
-      const b = bits.bit()
-      if (b < 0) throw new PdfIlegibleError('CCITTFaxDecode: el flujo termina dentro de una carrera')
-      codigo = (codigo << 1) | b
-      valor = tabla.get((longitud << 16) | codigo)
-      if (valor !== undefined) break
-    }
-    if (valor === undefined) throw new PdfIlegibleError('CCITTFaxDecode: carrera sin código en las tablas T.4')
-    total += valor
-    if (valor < 64) return total
+  const tabla = negra ? CARRERAS_NEGRAS : CARRERAS_BLANCAS
+  for (let total = 0; ; ) {
+    const v = tabla[bits.ver(BITS_DE_CARRERA)]!
+    if (!bits.avanzar(v & 15 || BITS_DE_CARRERA)) throw danado('el flujo termina dentro de una carrera')
+    if (!v) throw danado('carrera sin código en las tablas T.4')
+    total += v >> 4
+    if (v >> 4 < 64) return total
   }
 }
 
-function pintarFila(destino: Uint8Array, cambios: ReadonlyArray<number>, columnas: number): void {
+/** Pone a uno los bits de `desde` a `hasta`. */
+function blanquear(fila: Uint8Array, desde: number, hasta: number): void {
+  for (let i = desde; i < hasta; ) {
+    if (!(i & 7) && hasta - i >= 8) {
+      fila.fill(0xff, i >> 3, hasta >> 3)
+      i = hasta & ~7
+    } else {
+      fila[i >> 3]! |= 0x80 >> (i & 7)
+      i++
+    }
+  }
+}
+
+function pintarFila(fila: Uint8Array, cambios: ReadonlyArray<number>, columnas: number): void {
   let x = 0
-  let blanco = true
-  for (const cambio of cambios) {
-    const fin = Math.min(Math.max(cambio, x), columnas)
-    if (blanco) {
-      for (let i = x; i < fin; i++) destino[i >> 3] = (destino[i >> 3] ?? 0) | (0x80 >> (i & 7))
-    }
+  for (let i = 0; i <= cambios.length; i++) {
+    const fin = Math.min(Math.max(cambios[i] ?? columnas, x), columnas)
+    if (i % 2 === 0) blanquear(fila, x, fin)
     x = fin
-    blanco = !blanco
-  }
-  if (blanco) {
-    for (let i = x; i < columnas; i++) destino[i >> 3] = (destino[i >> 3] ?? 0) | (0x80 >> (i & 7))
   }
 }
 
-const primeroMayorOIgual = (cambios: ReadonlyArray<number>, x: number): number => {
-  let bajo = 0
-  let alto = cambios.length
-  while (bajo < alto) {
-    const medio = (bajo + alto) >> 1
-    if ((cambios[medio] ?? 0) < x) bajo = medio + 1
-    else alto = medio
-  }
-  return bajo
+const PASAR = 'pasar'
+const HORIZONTAL = 'horizontal'
+// Los modos 2D de T.6: un número es el desplazamiento vertical respecto de la fila anterior.
+const MODOS: ReadonlyArray<readonly [codigo: string, modo: number | typeof PASAR | typeof HORIZONTAL]> = [
+  ['1', 0], ['011', 1], ['010', -1], ['000011', 2], ['000010', -2], ['0000011', 3], ['0000010', -3], ['001', HORIZONTAL], ['0001', PASAR],
+]
+const BITS_DE_MODO = 7
+const EXTENSION = 1
+const MODO_DE = Array.from({ length: 1 << BITS_DE_MODO }, (_, v) => MODOS.find(([codigo]) => v.toString(2).padStart(BITS_DE_MODO, '0').startsWith(codigo)))
+
+function leerModo(bits: Bits): (typeof MODOS)[number][1] | undefined {
+  const v = bits.ver(BITS_DE_MODO)
+  const m = MODO_DE[v]
+  if (!bits.avanzar(m ? m[0].length : BITS_DE_MODO)) return undefined
+  if (m) return m[1]
+  if (v === EXTENSION) throw noSoportado('en modo de extensión (no se ha visto en el corpus)')
+  throw danado('modo 2D desconocido')
 }
 
-type Modo = { readonly tipo: 'pasar' } | { readonly tipo: 'horizontal' } | { readonly tipo: 'vertical'; readonly d: number } | { readonly tipo: 'fin' }
-
-const VERTICALES: ReadonlyMap<string, number> = new Map([
-  ['1', 0], ['011', 1], ['010', -1], ['000011', 2], ['000010', -2], ['0000011', 3], ['0000010', -3],
-])
-
-function leerModo(bits: Bits): Modo {
-  let codigo = ''
-  for (let i = 0; i < 7; i++) {
-    const b = bits.bit()
-    if (b < 0) return { tipo: 'fin' }
-    codigo += b
-    const d = VERTICALES.get(codigo)
-    if (d !== undefined) return { tipo: 'vertical', d }
-    if (codigo === '001') return { tipo: 'horizontal' }
-    if (codigo === '0001') return { tipo: 'pasar' }
-    if (codigo === '0000001') throw new ImagenNoSoportadaError('CCITTFaxDecode en modo de extensión (no se ha visto en el corpus)')
-  }
-  throw new PdfIlegibleError(`CCITTFaxDecode: modo 2D desconocido (${codigo})`)
+// El primer cambio de la fila anterior a la derecha de `x` y del color contrario: entre filas solo avanza.
+function indiceDeB1(referencia: ReadonlyArray<number>, desde: number, x: number, color: number): number {
+  let i = Math.max(0, desde - 1)
+  while (i > 0 && referencia[i - 1]! > x) i--
+  while (i < referencia.length && referencia[i]! <= x) i++
+  return i % 2 === color ? i : i + 1
 }
 
 function linea2D(bits: Bits, referencia: ReadonlyArray<number>, columnas: number): number[] {
@@ -121,99 +108,70 @@ function linea2D(bits: Bits, referencia: ReadonlyArray<number>, columnas: number
   let a0 = -1
   let color = 0
   let pegados = 0
+  let indice = 0
   while (a0 < columnas) {
     const modo = leerModo(bits)
-    if (modo.tipo === 'fin') {
+    if (modo === undefined) {
       if (a0 < 0) return cambios
-      throw new PdfIlegibleError('CCITTFaxDecode: el flujo termina a mitad de una fila')
+      throw danado('el flujo termina a mitad de una fila')
     }
-    const i = primeroMayorOIgual(referencia, a0 + 1)
-    const indice = (i % 2 === 0 ? 1 : 0) === color ? i + 1 : i
-    const b1 = referencia[indice] ?? columnas
-    const desde = a0 < 0 ? 0 : a0
-    if (modo.tipo === 'pasar') {
-      const b2 = referencia[indice + 1] ?? columnas
-      if (b2 < a0) throw new PdfIlegibleError('CCITTFaxDecode: la línea retrocede (flujo dañado)')
-      if (b2 <= a0) pegados++
-      else pegados = 0
-      a0 = b2
-    } else if (modo.tipo === 'horizontal') {
-      const a1 = Math.min(desde + carrera(bits, color === 1), columnas)
-      const a2 = Math.min(a1 + carrera(bits, color === 0), columnas)
-      cambios.push(a1, a2)
-      if (a2 <= a0) pegados++
-      else pegados = 0
-      a0 = a2
+    const previo = a0
+    if (modo === HORIZONTAL) {
+      const a1 = Math.min(Math.max(a0, 0) + carrera(bits, color === 1), columnas)
+      a0 = Math.min(a1 + carrera(bits, color === 0), columnas)
+      cambios.push(a1, a0)
     } else {
-      const a1 = Math.min(Math.max(b1 + modo.d, 0), columnas)
-      if (a1 < a0) throw new PdfIlegibleError('CCITTFaxDecode: la línea retrocede (flujo dañado)')
-      cambios.push(a1)
-      if (a1 <= a0) pegados++
-      else pegados = 0
-      a0 = a1
-      color = 1 - color
+      indice = indiceDeB1(referencia, indice, a0, color)
+      a0 = modo === PASAR ? (referencia[indice + 1] ?? columnas) : Math.min(Math.max((referencia[indice] ?? columnas) + modo, 0), columnas)
+      if (a0 < previo) throw danado('la línea retrocede (flujo dañado)')
+      if (modo !== PASAR) {
+        cambios.push(a0)
+        color = 1 - color
+      }
     }
-    if (pegados > 8) throw new PdfIlegibleError('CCITTFaxDecode: la línea no avanza (flujo dañado)')
-    if (cambios.length > columnas + CAMBIOS_EXTRA) {
-      throw new PdfIlegibleError('CCITTFaxDecode: la línea cambia más veces que píxeles (flujo dañado)')
-    }
+    pegados = a0 <= previo ? pegados + 1 : 0
+    if (pegados > AVANCES_NULOS) throw danado('la línea no avanza (flujo dañado)')
+    if (cambios.length > columnas + CAMBIOS_EXTRA) throw danado('la línea cambia más veces que píxeles (flujo dañado)')
   }
   return cambios
 }
 
 function linea1D(bits: Bits, columnas: number): number[] {
   const cambios: number[] = []
-  let x = 0
-  let negra = false
   let pegados = 0
-  while (x < columnas) {
-    const carreraLeida = carrera(bits, negra)
-    if (carreraLeida === 0) {
-      if (++pegados > 4) throw new PdfIlegibleError('CCITTFaxDecode: la línea no avanza (flujo dañado)')
-    } else {
-      pegados = 0
-    }
-    x = Math.min(x + carreraLeida, columnas)
+  for (let x = 0; x < columnas; ) {
+    const largo = carrera(bits, cambios.length % 2 === 1)
+    pegados = largo ? 0 : pegados + 1
+    if (pegados > AVANCES_NULOS / 2) throw danado('la línea no avanza (flujo dañado)')
+    x = Math.min(x + largo, columnas)
     cambios.push(x)
-    if (cambios.length > columnas + CAMBIOS_EXTRA) {
-      throw new PdfIlegibleError('CCITTFaxDecode: la línea cambia más veces que píxeles (flujo dañado)')
-    }
-    negra = !negra
   }
   return cambios
 }
 
+/** Las filas de una imagen de fax (T.4 de una dimensión o T.6), un bit por píxel. */
 export function decodificarCcitt(datos: Uint8Array, o: OpcionesCcitt): MapaBits {
-  if (o.k > 0) {
-    throw new ImagenNoSoportadaError(`CCITTFaxDecode con K=${o.k} (grupo 3 mixto)`)
-  }
+  if (o.k > 0) throw noSoportado(`con K=${o.k} (grupo 3 mixto)`)
   const columnas = Math.max(1, Math.trunc(o.columnas))
   const porFila = Math.ceil(columnas / 8)
   const filas = Math.max(0, Math.trunc(o.filas))
   if (!filas) throw new PdfIlegibleError('CCITTFaxDecode sin /Rows: no se sabe cuántas filas tiene la imagen')
-  if (!Number.isFinite(porFila * filas) || porFila * filas > TOPE_DESCOMPRIDO) {
-    throw errorDeTope(`CCITTFaxDecode (${columnas} columnas × ${filas} filas)`)
-  }
+  if (!(porFila * filas <= TOPE_DESCOMPRIDO)) throw errorDeTope(`CCITTFaxDecode (${columnas} columnas × ${filas} filas)`)
   const salida = new Uint8Array(porFila * filas)
   const bits = new Bits(datos)
   let anteriores: number[] = []
   for (let y = 0; y < filas; y++) {
     if (o.alinearBytes) bits.alinear()
-    const cambios = o.k < 0 ? linea2D(bits, anteriores, columnas) : linea1D(bits, columnas)
-    pintarFila(salida.subarray(y * porFila, (y + 1) * porFila), cambios, columnas)
-    anteriores = cambios
-    if (bits.agotado && y + 1 < filas) {
+    anteriores = o.k < 0 ? linea2D(bits, anteriores, columnas) : linea1D(bits, columnas)
+    pintarFila(salida.subarray(y * porFila, (y + 1) * porFila), anteriores, columnas)
+    if (bits.agotado) {
       salida.fill(0xff, (y + 1) * porFila)
       break
     }
   }
-  if (o.negroEs1) for (let i = 0; i < salida.length; i++) salida[i] = (salida[i] ?? 0) ^ 0xff
-  if (columnas % 8 !== 0) {
-    const mascara = (0xff << (8 - (columnas % 8))) & 0xff
-    for (let y = 0; y < filas; y++) {
-      const i = y * porFila + porFila - 1
-      salida[i] = (salida[i] ?? 0) & mascara
-    }
-  }
+  if (o.negroEs1) for (let i = 0; i < salida.length; i++) salida[i]! ^= 0xff
+  // Los bits que sobran al final de cada fila no son píxeles.
+  const mascara = (0xff << (porFila * 8 - columnas)) & 0xff
+  if (mascara !== 0xff) for (let i = porFila - 1; i < salida.length; i += porFila) salida[i]! &= mascara
   return { datos: salida, ancho: columnas, alto: filas, porFila }
 }

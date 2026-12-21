@@ -1,52 +1,13 @@
 import { articuloPorNumero } from '../../nucleo/norma/documento.ts'
-import { diferenciaDeTextos, type Cambio } from '../../nucleo/norma/diferencia.ts'
-import { refATexto } from '../../nucleo/norma/consulta.ts'
+import { diferenciaDeTextos } from '../../nucleo/norma/diferencia.ts'
 import { compactar } from '../../nucleo/respuesta/compacta.ts'
-import { cargarNorma } from './cargada.ts'
-import { destinoDe } from './destino.ts'
-import type { PedidoComparacion, PedidoLectura, Respuesta } from './pedido.ts'
+import { destinoDe } from './lectura.ts'
+import type { PedidoLectura } from './pedido.ts'
 
-type Lado =
-  | {
-      readonly clase: 'articulo'
-      readonly titulo: string
-      readonly url: string
-      readonly ref: string
-      readonly rotulo: string
-      readonly texto: string
-    }
-  | { readonly clase: 'sin'; readonly motivo: string }
+type Lado = { readonly dicho: string; readonly texto?: string }
 
-const sin = (motivo: string): Lado => ({ clase: 'sin', motivo })
-
-async function ladoDe(p: PedidoLectura): Promise<Lado> {
-  const destino = await destinoDe(p)
-  if (destino.clase === 'candidatas' || destino.clase === 'vacio') return sin(destino.texto)
-  if (destino.clase === 'senado') {
-    return sin(`«${destino.codigo.nombre}» se lee del Senado artículo por artículo y no se compara aquí.`)
-  }
-  const cargada = await cargarNorma(destino.ref, destino.hallazgo)
-  const titulo = destino.hallazgo?.titulo ?? cargada.lectura.titulo
-  if (cargada.lectura.sinTexto) return sin(`${titulo} es un PDF escaneado: no hay texto que comparar.`)
-  const numero = p.articulos[0] ?? ''
-  const bloque = articuloPorNumero(cargada.documento.bloques, numero)
-  if (!bloque) return sin(`No encontré el artículo ${numero} en ${titulo}.`)
-  return { clase: 'articulo', titulo, url: cargada.lectura.url, ref: refATexto(destino.ref), rotulo: bloque.rotulo, texto: bloque.texto }
-}
-
-const ROTULO_DE_CAMBIO: Record<Cambio['clase'], string> = {
-  cambiado: 'CAMBIADO',
-  soloEnA: 'SOLO EN A',
-  soloEnB: 'SOLO EN B',
-}
-
-const rotuloDeLado = (nombre: 'A' | 'B', l: Lado): string =>
-  l.clase === 'articulo' ? `${nombre}: ${l.rotulo} de ${l.titulo}\n   ${l.url}\n   ref: ${l.ref}` : `${nombre}: ${l.motivo}`
-
-const AVISO =
-  'Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice ' +
-  'cuál de las dos normas prima ni cuál rige.'
-
+const ROTULO_DE_CAMBIO = { cambiado: 'CAMBIADO', soloEnA: 'SOLO EN A', soloEnB: 'SOLO EN B' } as const
+const AVISO = 'Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice cuál de las dos normas prima ni cuál rige.'
 const NOTA_DE_EDITOR = [
   /^nota\b/i,
   /^(?:jurisprudencia\s+)?vigencia$|^notas?\s+(?:de\s+vigencia|del\s+editor)$|^concordancias$|^legislaci[oó]n\s+anterior$/i,
@@ -54,28 +15,34 @@ const NOTA_DE_EDITOR = [
   /^(?:sentencia\s+)?(?:SU|[CT])[-.]?\s?\d+\s+de\s+\d{4}\.?$/i,
 ]
 
-const normativo = (texto: string): string =>
-  compactar(texto, 'ninguna')
-    .texto.split('\n')
-    .filter((l) => !NOTA_DE_EDITOR.some((r) => r.test(l.trim())))
-    .join('\n')
+async function ladoDe(p: PedidoLectura): Promise<Lado> {
+  const destino = await destinoDe(p)
+  if ('lista' in destino) return { dicho: destino.lista }
+  if ('vacio' in destino) return { dicho: destino.vacio }
+  if ('senado' in destino) return { dicho: `«${destino.senado.nombre}» se lee del Senado artículo por artículo y no se compara aquí.` }
+  const { titulo, lectura, documento, ref } = destino.norma
+  if (lectura.sinTexto) return { dicho: `${titulo} es un PDF escaneado: no hay texto que comparar.` }
+  const [numero = ''] = p.articulos
+  const bloque = articuloPorNumero(documento.bloques, numero)
+  if (!bloque) return { dicho: `No encontré el artículo ${numero} en ${titulo}.` }
+  return { dicho: `${bloque.rotulo} de ${titulo}\n   ${lectura.url}\n   ref: ${ref}`, texto: bloque.texto }
+}
 
-export async function escribirComparacion(p: PedidoComparacion): Promise<Respuesta> {
-  const a = await ladoDe(p.a)
-  const b = await ladoDe(p.b)
-  const cabecera = `${rotuloDeLado('A', a)}\n${rotuloDeLado('B', b)}`
-  if (a.clase === 'sin' || b.clase === 'sin') {
-    return { clase: 'comparacion', texto: `${cabecera}\n\nNo se comparó: falta el texto de un lado.` }
-  }
+const normativo = (texto: string): string =>
+  compactar(texto, 'ninguna').texto.split('\n').filter((l) => !NOTA_DE_EDITOR.some((r) => r.test(l.trim()))).join('\n')
+
+/** En qué difieren, palabra por palabra, un artículo de cada norma. */
+export async function escribirComparacion(pedidoA: PedidoLectura, pedidoB: PedidoLectura): Promise<string> {
+  const a = await ladoDe(pedidoA)
+  const b = await ladoDe(pedidoB)
+  const cabecera = `A: ${a.dicho}\nB: ${b.dicho}`
+  if (a.texto === undefined || b.texto === undefined) return `${cabecera}\n\nNo se comparó: falta el texto de un lado.`
   const { iguales, cambios } = diferenciaDeTextos(normativo(a.texto), normativo(b.texto))
   if (!cambios.length) {
     const soloNotas = diferenciaDeTextos(a.texto, b.texto).cambios.length > 0
-    const igual = soloNotas
-      ? 'El texto normativo es idéntico; solo difieren las notas del editor'
-      : 'Los dos artículos son textualmente iguales'
-    return { clase: 'comparacion', texto: `${cabecera}\n\n${igual} (${iguales} párrafo(s)).` }
+    const igual = soloNotas ? 'El texto normativo es idéntico; solo difieren las notas del editor' : 'Los dos artículos son textualmente iguales'
+    return `${cabecera}\n\n${igual} (${iguales} párrafo(s)).`
   }
   const lineas = cambios.map((c) => `${ROTULO_DE_CAMBIO[c.clase]}: ${c.texto}`)
-  const resumen = `${iguales} párrafo(s) iguales y ${cambios.length} con diferencias.`
-  return { clase: 'comparacion', texto: `${cabecera}\n\n${resumen}\n\n${lineas.join('\n\n')}\n\n${AVISO}` }
+  return [cabecera, `${iguales} párrafo(s) iguales y ${cambios.length} con diferencias.`, ...lineas, AVISO].join('\n\n')
 }

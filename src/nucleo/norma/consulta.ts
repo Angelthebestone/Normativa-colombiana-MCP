@@ -68,7 +68,6 @@ export function refDeTexto(texto: string): Ref {
     if (entidad && url.length) return { fuente, entidad, url: url.join(':') }
   }
   throw new ArgumentoInvalidoError(
-    `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, gestor_anexo:<id>:documentos/<archivo>.pdf, suin:<id>, creg:docs/<archivo>.htm, ` +
-      `dian:<archivo>.htm, senado:<archivo>, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
+    `ref "${texto}" no tiene una forma válida. Formas: gestor:<id>, gestor_anexo:<id>:documentos/<archivo>.pdf, suin:<id>, creg:docs/<archivo>.htm, dian:<archivo>.htm, senado:<archivo>, sectorial:<entidad>:<url>. Copia la ref tal como la devuelve norma.`,
   )
 }

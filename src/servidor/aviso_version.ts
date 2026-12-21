@@ -1,60 +1,34 @@
-import { VERSION, pedir } from '../nucleo/http/index.ts'
+import { pedir, VERSION } from '../nucleo/http/index.ts'
+import { mensajeDe, registrar } from '../nucleo/registro.ts'
 
 const REGISTRO = 'https://registry.npmjs.org/normativa-colombia-mcp/latest'
-const ESPERA_REGISTRO_MS = 3000
 const RELEASES = 'https://github.com/Angelthebestone/Normativa-colombiana-MCP/releases/latest'
+const PLAZO_MS = 3000
 
-const trozos = (v: string): number[] => v.split('.').map((n) => Number(n) || 0)
+let pendiente = ''
 
-function esVersionNueva(actual: string, nueva: string): boolean {
-  const a = trozos(actual)
-  const b = trozos(nueva)
-  for (let i = 0; i < 3; i++) {
-    const diferencia = (b[i] ?? 0) - (a[i] ?? 0)
-    if (diferencia !== 0) return diferencia > 0
-  }
-  return false
+function esPosterior(nueva: string, actual: string): boolean {
+  const [a, b] = [nueva, actual].map((v) => v.split('.').map((n) => Number(n) || 0))
+  const i = [0, 1, 2].find((k) => (a?.[k] ?? 0) !== (b?.[k] ?? 0))
+  return i !== undefined && (a?.[i] ?? 0) > (b?.[i] ?? 0)
 }
 
-async function consultarRegistro(): Promise<string | null> {
+/** Pregunta a npm si hay una versión posterior; sin respuesta no se avisa de nada. */
+export async function buscarVersionNueva(): Promise<void> {
+  if (VERSION === 'dev') return
   try {
-    const r = await pedir(REGISTRO, ESPERA_REGISTRO_MS, 'application/json')
-    if (r.status !== 200) return null
-    return (JSON.parse(r.cuerpo) as { version?: string }).version ?? null
-  } catch {
-    return null
+    const r = await pedir(REGISTRO, { plazo: PLAZO_MS, accept: 'application/json' })
+    const { version = '' } = r.status === 200 ? (JSON.parse(r.cuerpo) as { version?: string }) : {}
+    if (!esPosterior(version, VERSION)) return
+    pendiente = `\n\nHay una versión nueva de esta extensión: ${VERSION} → ${version}. Con npx, reinicia el cliente (si no se actualiza, usa el argumento normativa-colombia-mcp@latest); con el .mcpb, descarga el nuevo de ${RELEASES}. Este aviso no se repite.`
+  } catch (e) {
+    registrar({ aviso: 'no se pudo consultar la última versión en npm', error: mensajeDe(e) })
   }
 }
 
-function textoAviso(actual: string, nueva: string): string {
-  return (
-    `\n\nHay una versión nueva de esta extensión: ${actual} → ${nueva}. ` +
-    `Con npx, reinicia el cliente (si no se actualiza, usa el argumento normativa-colombia-mcp@latest); ` +
-    `con el .mcpb, descarga el nuevo de ${RELEASES}. Este aviso no se repite.`
-  )
+/** El aviso de versión nueva, una sola vez por proceso. */
+export function tomarAvisoVersion(): string {
+  const aviso = pendiente
+  pendiente = ''
+  return aviso
 }
-
-function crearAvisoVersion(versionActual: string) {
-  let iniciada = false
-  let disponible: string | null = null
-  return {
-    iniciar() {
-      if (iniciada || versionActual === 'dev') return
-      iniciada = true
-      void consultarRegistro().then((ultima) => {
-        if (ultima && esVersionNueva(versionActual, ultima)) disponible = ultima
-      })
-    },
-    tomar() {
-      if (!disponible) return ''
-      const nueva = disponible
-      disponible = null
-      return textoAviso(versionActual, nueva)
-    },
-  }
-}
-
-const delProceso = crearAvisoVersion(VERSION)
-
-export const iniciarAvisoVersion = delProceso.iniciar
-export const avisoVersion = delProceso.tomar

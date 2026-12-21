@@ -1,57 +1,27 @@
 import { PdfIlegibleError } from '../errores.ts'
 
-export const TOPE_DESCOMPRIDO = 64 * 1024 * 1024
-
 const MB = 1024 * 1024
+export const TOPE_DESCOMPRIDO = 64 * MB
 
-export function errorDeTope(que: string): PdfIlegibleError {
-  return new PdfIlegibleError(
-    `${que} produce más de ${TOPE_DESCOMPRIDO / MB} MB al descomprimir: el flujo es una bomba de compresión`,
-  )
-}
+export const errorDeTope = (que: string): PdfIlegibleError =>
+  new PdfIlegibleError(`${que} produce más de ${TOPE_DESCOMPRIDO / MB} MB al descomprimir: el flujo es una bomba de compresión`)
 
+/** Junta lo que va descomprimiendo un filtro y se niega a pasar del tope. */
 export class SalidaAcotada {
-  private buffer: Uint8Array
-  private largo = 0
-  private readonly que: string
-
-  constructor(que: string) {
-    this.que = que
-    this.buffer = new Uint8Array(1024)
-  }
-
-  private reservar(n: number): void {
-    const total = this.largo + n
-    if (total > TOPE_DESCOMPRIDO) throw errorDeTope(this.que)
-    if (total <= this.buffer.length) return
-    let capacidad = this.buffer.length
-    while (capacidad < total) capacidad *= 2
-    const nuevo = new Uint8Array(Math.min(capacidad, TOPE_DESCOMPRIDO))
-    nuevo.set(this.buffer.subarray(0, this.largo))
-    this.buffer = nuevo
+  readonly #trozos: Uint8Array[] = []
+  readonly #filtro: string
+  #largo = 0
+  constructor(filtro: string) {
+    this.#filtro = filtro
   }
 
   escribir(bytes: Uint8Array): void {
-    if (!bytes.length) return
-    this.reservar(bytes.length)
-    this.buffer.set(bytes, this.largo)
-    this.largo += bytes.length
-  }
-
-  escribirByte(byte: number): void {
-    this.reservar(1)
-    this.buffer[this.largo] = byte & 0xff
-    this.largo += 1
-  }
-
-  escribirRepetido(byte: number, veces: number): void {
-    if (veces <= 0) return
-    this.reservar(veces)
-    this.buffer.fill(byte, this.largo, this.largo + veces)
-    this.largo += veces
+    this.#largo += bytes.length
+    if (this.#largo > TOPE_DESCOMPRIDO) throw errorDeTope(this.#filtro)
+    this.#trozos.push(bytes)
   }
 
   resultado(): Uint8Array {
-    return this.buffer.subarray(0, this.largo)
+    return Buffer.concat(this.#trozos, this.#largo)
   }
 }

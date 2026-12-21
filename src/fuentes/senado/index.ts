@@ -1,178 +1,174 @@
+import { primerAnio } from '../../nucleo/fecha.ts'
+import type { Nodo } from '../../nucleo/html/index.ts'
+import { pedir, pedirOk } from '../../nucleo/http/index.ts'
+import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import { refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
+import { esDeLaConsulta, identidadDeTitulo, normalizarNumero } from '../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
-import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
-import { pedir } from '../../nucleo/http/index.ts'
+import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
+import { mensajeDe } from '../../nucleo/registro.ts'
 
 export const BASE_SENADO = 'http://www.secretariasenado.gov.co/senado/basedoc'
 
-type ResultadoArticulo =
-  | { ok: true; archivo: string; numero: string; texto: string; url: string; actualizacion: string; tachados: boolean }
-  | { ok: false; razon: 'no-existe' | 'no-respondio' | 'formato'; detalle: string }
+const NOMBRE = 'Secretaría del Senado'
+const PLAZO_MS = 40_000
+const [CODIGOS, ESTATUTOS, CONSTITUCION, LEYES] = ['7835', '18204', '1001', '1183'] as const
+const FIJAS = [
+  ['ley_0005_1992', 'Ley 5 de 1992 — Reglamento del Congreso (Senado y Cámara)', 'ley', '5', '1992'],
+  ['ley_1801_2016', 'Ley 1801 de 2016 — Código Nacional de Seguridad y Convivencia Ciudadana', 'ley', '1801', '2016'],
+  ['constitucion_politica_1991', 'Constitución Política de Colombia de 1991', 'constitución', '1', '1991'],
+] as const
 
-const ANCLA = String.raw`<a\b[^>]*\sname\s*=\s*["']?([\w-]+)["']?[^>]*>`
-const ANCLA_ARTICULO = String.raw`<a\b[^>]*\sname\s*=\s*["']?\d+["']?[^>]*>`
-const OPCION = String.raw`<option\b([^>]*)>([\s\S]*?)(?=<\/option>|<option\b|<\/select>)`
-const esArticulo = (nombre: string): boolean => /^\d+$/.test(nombre)
+const urlDe = (archivo: string): string => `${BASE_SENADO}/${archivo}.html`
 
-function parsearIndice(html: string, archivo: string): Map<string, string> {
-  const sel = /<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0]
-  if (!sel) throw new CanarioError(`el índice del Senado de "${archivo}" ya no trae el <select> de artículos`)
-  const mapa = new Map<string, string>()
-  for (const m of sel.matchAll(new RegExp(OPCION, 'gi'))) {
-    const valor = /value\s*=\s*"([^"]*)"/i.exec(m[1] ?? '')?.[1] ?? ''
-    const texto = (m[2] ?? '').replace(/<[^<>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
-    if (!/^\d+$/.test(texto)) continue
-    const parte = /_pr(\d+)/.exec(valor)?.[1]
-    mapa.set(texto, parte ? `${archivo}_pr${parte}.html` : `${archivo}.html`)
-  }
-  if (!mapa.size) throw new CanarioError(`el <select> del índice de "${archivo}" no trae ninguna opción de artículo`)
-  return mapa
-}
+const LINEA_CON_ESPACIOS = /[ \t]+/g
 
-function parteDe(mapa: Map<string, string>, numero: string): string | undefined {
-  const directo = mapa.get(numero)
-  if (directo !== undefined) return directo
-  const n = Number(numero)
-  if (!Number.isInteger(n)) return undefined
-  let menor: number | undefined
-  let mayor: number | undefined
-  for (const clave of mapa.keys()) {
-    const k = Number(clave)
-    if (k < n && (menor === undefined || k > menor)) menor = k
-    if (k > n && (mayor === undefined || k < mayor)) mayor = k
-  }
-  const vecino = menor ?? mayor
-  return vecino === undefined ? undefined : mapa.get(String(vecino))
-}
-
-function extraerArticulo(html: string, numero: string): { texto: string; tachados: boolean } | null {
-  const cortes: { numero: string | null; index: number }[] = []
-  for (const m of html.matchAll(new RegExp(ANCLA, 'gi'))) {
-    const nombre = m[1] ?? ''
-    cortes.push({ numero: esArticulo(nombre) ? nombre : null, index: m.index! })
-  }
-  cortes.sort((a, b) => a.index - b.index)
-  const i = cortes.findIndex((c) => c.numero === numero)
-  if (i < 0) return null
-  const inicio = cortes[i]!.index
-  let fin = i + 1 < cortes.length ? cortes[i + 1]!.index : html.length
-  const finDocumento = html.indexOf('<!--Fin documento-->')
-  if (finDocumento > inicio) fin = Math.min(fin, finDocumento)
-  return limpiar(html.slice(inicio, fin))
-}
-
-function limpiar(fragmento: string): { texto: string; tachados: boolean } {
-  const $ = cargar(fragmento)
-  $('a[title="Ir al inicio"]').remove()
-  $('.caja_vja_encabezado, table.caja_vja_v').remove()
-  $('a.antsig').each((_, el) => {
-    const $p = $(el).closest('p')
-    if ($p.length) $p.remove()
-    else $(el).remove()
+function textoLimpio(pagina: Nodo): string {
+  pagina.find('a[title="Ir al inicio"], .caja_vja_encabezado, table.caja_vja_v').reemplazar()
+  pagina.find('a.antsig').cada((a) => {
+    const p = a.closest('p')
+    ;(p.length ? p : a).reemplazar()
   })
-  $('s').each((_, el) => {
-    const $el = $(el)
-    $el.replaceWith(`~~${$el.text()}~~`)
-  })
-  $('br').replaceWith('\n')
-  $('p,div,li,tr,table,blockquote,h1,h2,h3,h4,h5,h6').each((_, el) => {
-    $(el).append('\n\n')
-  })
-  const texto = $.root()
-    .text()
+  pagina.find('s').cada((s) => s.reemplazar(`~~${s.text()}~~`))
+  return pagina
+    .textoConSaltos('\n\n')
     .replace(/\u00a0/g, ' ')
     .split('\n')
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+    .map((l) => l.replace(LINEA_CON_ESPACIOS, ' ').trim())
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  return { texto, tachados: /~~/.test(texto) }
 }
 
-function fechaDeActualizacion(html: string): string {
-  const txt = colapsarEspacios(cargar(html)('#update_date').text())
-  return /Última actualizaci[óo]n:\s*(.*?)\s*(?:Derechos de autor|$)/i.exec(txt)?.[1]?.trim() ?? ''
+const actualizacionDe = (html: string): string => {
+  const pie = /<[^>]*\bid\s*=\s*["']?update_date\b[\s\S]{0,4000}/i.exec(html)?.[0]
+  return pie ? (/Última actualizaci[óo]n:\s*(.*?)\s*(?:Derechos de autor|$)/i.exec(colapsarEspacios(cargar(pie).find('#update_date').text()))?.[1]?.trim() ?? '') : ''
 }
 
-async function pedirHtml(url: string): Promise<{ status: number; cuerpo: string } | { fallo: string }> {
-  try {
-    const r = await pedir(url, 40_000)
-    return { status: r.status, cuerpo: r.cuerpo }
-  } catch (e) {
-    return { fallo: (e as Error).message }
-  }
+function partesPorArticulo(html: string, archivo: string): Map<number, string> {
+  const lista = /<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0]
+  if (!lista) throw new CanarioError(`el índice del Senado de "${archivo}" ya no trae el <select> de artículos`)
+  const opciones = cargar(lista)
+    .find('option')
+    .mapa((o) => ({ numero: colapsarEspacios(o.text()), parte: /_pr\d+/.exec(o.attr('value') ?? '')?.[0] ?? '' }))
+    .filter((o) => /^\d+$/.test(o.numero))
+  if (!opciones.length) throw new CanarioError(`el <select> del índice de "${archivo}" no trae ninguna opción de artículo`)
+  return new Map(opciones.map((o) => [Number(o.numero), `${archivo}${o.parte}`]))
 }
 
-export async function articulo(archivo: string, numero: string): Promise<ResultadoArticulo> {
-  const num = String(numero).trim()
-  const urlIndice = `${BASE_SENADO}/${archivo}.html`
+// El artículo que el índice omite se busca en la parte de su vecino anterior o, si no hay, del siguiente.
+function parteDe(partes: ReadonlyMap<number, string>, numero: string): string | undefined {
+  const n = Number(numero)
+  if (!Number.isInteger(n)) return undefined
+  const previos = [...partes.keys()].filter((k) => k <= n)
+  return partes.get(previos.length ? Math.max(...previos) : Math.min(...partes.keys()))
+}
 
-  const idx = await pedirHtml(urlIndice)
-  if ('fallo' in idx) return { ok: false, razon: 'no-respondio', detalle: `${urlIndice}: ${idx.fallo}` }
-  if (idx.status !== 200) {
-    return { ok: false, razon: 'no-respondio', detalle: `el índice respondió ${idx.status} en ${urlIndice}` }
-  }
+function fragmentoDe(html: string, numero: string): string | undefined {
+  const anclas = [...html.matchAll(/<a\b[^>]*\sname\s*=\s*["']?([\w-]+)["']?[^>]*>/gi)]
+  const i = anclas.findIndex((a) => a[1] === numero)
+  if (i < 0) return undefined
+  const inicio = anclas[i]!.index
+  const finDocumento = html.indexOf('<!--Fin documento-->', inicio)
+  return html.slice(inicio, Math.min(anclas[i + 1]?.index ?? html.length, finDocumento < 0 ? html.length : finDocumento))
+}
 
-  const mapa = parsearIndice(idx.cuerpo, archivo)
-  const parte = parteDe(mapa, num)
-  if (parte === undefined) {
-    return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" no lista el artículo ${num}` }
-  }
+export type Articulo =
+  | { readonly ok: true; readonly texto: string; readonly url: string; readonly actualizacion: string }
+  | { readonly ok: false; readonly razon: 'no-existe' | 'no-respondio'; readonly detalle: string }
 
-  const urlParte = `${BASE_SENADO}/${parte}`
-  let htmlParte = idx.cuerpo
-  if (parte !== `${archivo}.html`) {
-    const r = await pedirHtml(urlParte)
-    if ('fallo' in r) return { ok: false, razon: 'no-respondio', detalle: `${urlParte}: ${r.fallo}` }
-    if (r.status !== 200) return { ok: false, razon: 'no-respondio', detalle: `la parte respondió ${r.status} en ${urlParte}` }
-    htmlParte = r.cuerpo
-  }
-
-  const extraido = extraerArticulo(htmlParte, num)
-  if (!extraido) {
-    if (!new RegExp(ANCLA_ARTICULO, 'i').test(htmlParte)) {
-      throw new CanarioError(`la parte ${parte} del Senado ya no trae anclas de artículo`)
-    }
-    return {
-      ok: false,
-      razon: 'no-existe',
-      detalle:
-        `el artículo ${num} no está en el articulado publicado de "${archivo}" (parte ${parte}): ` +
-        `el portal lo omite tanto del índice como del texto`,
+/** Un artículo de un código del Senado; distingue «no existe» de «el portal no respondió». */
+export async function articulo(archivo: string, numero: string): Promise<Articulo> {
+  const traer = async (url: string, que: string): Promise<{ html: string } | { fallo: string }> => {
+    try {
+      const { status, cuerpo } = await pedir(url, { plazo: PLAZO_MS })
+      return status === 200 ? { html: cuerpo } : { fallo: `${que} respondió ${status} en ${url}` }
+    } catch (e) {
+      return { fallo: `${url}: ${mensajeDe(e)}` }
     }
   }
+  const indice = await traer(urlDe(archivo), 'el índice')
+  if ('fallo' in indice) return { ok: false, razon: 'no-respondio', detalle: indice.fallo }
+  const parte = parteDe(partesPorArticulo(indice.html, archivo), numero)
+  if (!parte) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" no lista el artículo ${numero}` }
+  const pagina = parte === archivo ? indice : await traer(urlDe(parte), 'la parte')
+  if ('fallo' in pagina) return { ok: false, razon: 'no-respondio', detalle: pagina.fallo }
+  const fragmento = fragmentoDe(pagina.html, numero)
+  if (fragmento) return { ok: true, texto: textoLimpio(cargar(fragmento)), url: `${urlDe(parte)}#${numero}`, actualizacion: actualizacionDe(pagina.html) }
+  if (!/<a\b[^>]*\sname\s*=\s*["']?\d+["']?[^>]*>/i.test(pagina.html)) throw new CanarioError(`la parte ${parte}.html del Senado ya no trae anclas de artículo`)
+  const detalle = `el artículo ${numero} no está en el articulado publicado de "${archivo}" (parte ${parte}.html): el portal lo omite tanto del índice como del texto`
+  return { ok: false, razon: 'no-existe', detalle }
+}
 
+function hallazgo(archivo: string, titulo: string, descripcion: string): Hallazgo {
+  const id = identidadDeTitulo(titulo)
+  const m = /\b(ley|decreto|codigo|estatuto|constitucion|acto legislativo)\s*(?:no\.?\s*)?(\d+)\s+de\s+(\d{4})/.exec(paraComparar(titulo))
+  const anio = id?.anio || m?.[3] || primerAnio(archivo) || primerAnio(titulo)
+  const numero = id?.numero ?? normalizarNumero(m?.[2] ?? '')
   return {
-    ok: true,
-    archivo,
-    numero: num,
-    texto: extraido.texto,
-    url: `${urlParte}#${num}`,
-    actualizacion: fechaDeActualizacion(htmlParte),
-    tachados: extraido.tachados,
+    ref: { fuente: 'senado', archivo },
+    titulo,
+    resumen: descripcion.replace(/^[-–—\s]+/, '') || 'Secretaría del Senado (HTML sin cifrar)',
+    url: urlDe(archivo),
+    emisor: NOMBRE,
+    identidad: numero && anio ? { tipo: id?.tipo ?? m?.[1] ?? 'ley', numero, anio } : undefined,
   }
 }
 
-export type ResultadoDocumento =
-  | { ok: true; archivo: string; texto: string; url: string; actualizacion: string; tachados: boolean }
-  | { ok: false; razon: 'no-respondio' | 'formato'; detalle: string }
+async function listarRama(rama: string): Promise<Hallazgo[]> {
+  const url = `${BASE_SENADO}/arbol/${rama}.html`
+  const { cuerpo } = await pedirOk('El índice del Senado', url, { plazo: 25_000 })
+  return cargar(cuerpo)
+    .find('a[href*="../"]')
+    .mapa((a) => {
+      const archivo = /^\.\.\/([a-z0-9_]+)\.html$/i.exec(a.attr('href')?.trim() ?? '')?.[1]
+      const titulo = colapsarEspacios(a.text())
+      if (!archivo || !titulo) return null
+      return hallazgo(archivo, titulo, colapsarEspacios(a.next('.arbol_doc').text() || a.parent().find('.arbol_doc').first().text()))
+    })
+}
 
-export async function documento(archivo: string): Promise<ResultadoDocumento> {
-  const url = `${BASE_SENADO}/${archivo}.html`
-  const r = await pedirHtml(url)
-  if ('fallo' in r) return { ok: false, razon: 'no-respondio', detalle: `${url}: ${r.fallo}` }
-  if (r.status !== 200) return { ok: false, razon: 'no-respondio', detalle: `la norma respondió ${r.status} en ${url}` }
-  const $ = cargar(r.cuerpo)
-  $('select, script, style, header, footer, nav').remove()
-  const cuerpo = $.html()
-  const limpio = limpiar(cuerpo)
-  if (!limpio.texto) throw new CanarioError(`la página del Senado (${url}) llegó vacía tras limpiar`)
+function ramasPara({ tipo = '' }: ConsultaNorma): ReadonlyArray<string> {
+  const t = paraComparar(tipo)
+  if (t.includes('constitucion')) return [CONSTITUCION]
+  if (t.includes('estatuto')) return [ESTATUTOS, CODIGOS]
+  if (t.includes('codigo')) return [CODIGOS]
+  return t.includes('ley') ? [LEYES, CODIGOS] : [CODIGOS, ESTATUTOS, CONSTITUCION, LEYES]
+}
+
+async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
+  const listadas = (await Promise.all(ramasPara(c).map(listarRama))).flat()
+  if (!listadas.length) throw new CanarioError('el árbol normativo de la Secretaría del Senado ya no devuelve enlaces ../<norma>.html')
+  const fijas = FIJAS.map(([archivo, titulo, tipo, numero, anio]) => ({
+    ...hallazgo(archivo, titulo, 'Secretaría del Senado (articulado en HTML sin cifrar)'),
+    identidad: { tipo, numero, anio },
+  }))
+  const aguja = paraComparar(c.palabras ?? '')
+  const unicos = [...new Map([...fijas, ...listadas].map((h) => [h.url, h])).values()]
   return {
-    ok: true,
-    archivo,
-    texto: limpio.texto,
+    hallazgos: unicos.filter((h) => esDeLaConsulta(h, c) && paraComparar(`${h.titulo} ${h.resumen} ${h.url}`).includes(aguja)).slice(0, limite),
+    cobertura:
+      'Consulta la Constitución Política de 1991, el Reglamento del Congreso (Ley 5 de 1992), el Código Nacional de Seguridad y Convivencia (Ley 1801 de 2016), códigos, estatutos generales y leyes en SecretariadelSenado.',
+    limitaciones:
+      'Sirve únicamente HTML HTTP sin cifrar (sin TLS; no incluye leyes recientes ausentes del índice estático). No afirma vigencia propia; para lectura por artículo usa tipo+numero+anio o el nombre del código.',
+  }
+}
+
+async function leer(archivo: string): Promise<Lectura> {
+  const url = urlDe(archivo)
+  const { cuerpo } = await pedirOk('La Secretaría del Senado', url)
+  const pagina = cargar(cuerpo)
+  pagina.find('select, header, footer, nav').reemplazar()
+  const texto = textoLimpio(pagina)
+  if (!texto) throw new CanarioError(`la página del Senado (${url}) llegó vacía tras limpiar`)
+  const actualizacion = actualizacionDe(cuerpo)
+  return {
+    titulo: `Norma ${archivo} — ${NOMBRE}`,
     url,
-    actualizacion: fechaDeActualizacion(r.cuerpo),
-    tachados: limpio.tachados,
+    ficha: actualizacion ? [`Última actualización: ${actualizacion}`] : [],
+    texto: `Aviso: Secretaría del Senado sirve texto en HTTP sin cifrar.\n\n${texto}`,
   }
 }
+
+export const SENADO: FuenteNorma = { clave: 'senado', nombre: NOMBRE, buscar, leer: (ref) => leer(refDe(ref, 'senado').archivo) }

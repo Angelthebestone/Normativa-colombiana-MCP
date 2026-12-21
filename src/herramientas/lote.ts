@@ -1,100 +1,52 @@
 import { z } from 'zod'
-import { ArgumentoInvalidoError } from '../nucleo/parse/errores.ts'
+import { exigir } from '../nucleo/parse/errores.ts'
+import { estricto } from '../nucleo/parse/normalizar.ts'
 import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
+import { mensajeDe } from '../nucleo/registro.ts'
 
 export const MAXIMO_POR_LOTE = 10
 
-export const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S =>
-  original.description === undefined ? publicado : publicado.describe(original.description)
+export const sinFormato = <S extends z.ZodTypeAny>(original: z.ZodTypeAny, publicado: S): S => (original.description === undefined ? publicado : publicado.describe(original.description))
 
-type Elemento<T> =
-  | { readonly clase: 'pedido'; readonly etiqueta: string; readonly pedido: T }
-  | { readonly clase: 'error'; readonly etiqueta: string; readonly error: Error }
+/** El elemento de un lote como se publica: sin formatos, para que uno mal escrito no tumbe a los demás. */
+export const elementoPublicado = (campos: z.ZodRawShape, formas: Readonly<Record<string, z.ZodTypeAny>>): z.AnyZodObject =>
+  estricto(Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, sinFormato(v, formas[k] ?? z.string().optional())])))
 
-export type Lote<T> = { readonly clase: 'lote'; readonly elementos: ReadonlyArray<Elemento<T>> }
+type Forma<E> = { readonly que: 'normas' | 'providencias'; readonly elementos: ReadonlyArray<E>; readonly sobran: ReadonlyArray<string>; readonly ejemplo: string }
 
-type Rotulo = { readonly singular: string; readonly plural: string }
-
-type DefinicionDeLote = {
-  readonly que: string
-  readonly elementos: ReadonlyArray<unknown> | undefined
-  readonly sobran: ReadonlyArray<string>
-  readonly ejemplo: string
+type Lote<E> = Forma<E> & {
+  etiquetaDe(elemento: E): string
+  escribir(elemento: E): Promise<Contenido>
 }
 
-function comoError(e: unknown): Error {
-  if (e instanceof z.ZodError) return new ArgumentoInvalidoError(e.issues.map((i) => i.message).join(' '))
-  return e instanceof Error ? e : new Error(String(e))
-}
-
-export function elementoDe<T>(etiqueta: string, validar: () => T): Elemento<T> {
-  try {
-    return { clase: 'pedido', etiqueta, pedido: validar() }
-  } catch (e) {
-    return { clase: 'error', etiqueta, error: comoError(e) }
-  }
-}
-
-export function comprobarLote({ que, elementos, sobran, ejemplo }: DefinicionDeLote): void {
-  if (!Array.isArray(elementos)) return
-  if (elementos.length === 0) {
-    throw new ArgumentoInvalidoError(
-      `«${que}» llegó vacío: pide al menos un elemento, por ejemplo {${que}:[{…}]}, o usa la llamada de siempre.`,
-    )
-  }
-  if (elementos.length > MAXIMO_POR_LOTE) {
-    throw new ArgumentoInvalidoError(
-      `«${que}» admite hasta ${MAXIMO_POR_LOTE} elementos por llamada y llegaron ${elementos.length}: pide los ` +
-        `primeros ${MAXIMO_POR_LOTE} y el resto en otra llamada.`,
-    )
-  }
-  if (!sobran.length) return
-  throw new ArgumentoInvalidoError(
-    `«${que}» pide varios documentos en una llamada y cada elemento lleva su propia identificación: no se ` +
-      `combina con «${sobran.join('», «')}». Usa la llamada de siempre para ese campo, o quita lo que sobra y ` +
-      `deja el lote. Ejemplo: ${ejemplo}.`,
+/** Rechaza un lote vacío, demasiado largo o mezclado con los campos de un pedido simple. */
+export function exigirLote({ que, elementos: { length: n }, sobran, ejemplo }: Forma<unknown>): void {
+  exigir(n, `«${que}» llegó vacío: pide al menos un elemento, por ejemplo {${que}:[{…}]}, o usa la llamada de siempre.`)
+  exigir(n <= MAXIMO_POR_LOTE, `«${que}» admite hasta ${MAXIMO_POR_LOTE} elementos por llamada y llegaron ${n}: pide los primeros ${MAXIMO_POR_LOTE} y el resto en otra llamada.`)
+  exigir(
+    !sobran.length,
+    `«${que}» pide varios documentos en una llamada y cada elemento lleva su propia identificación: no se combina con «${sobran.join('», «')}». Usa la llamada de siempre para ese campo, o quita lo que sobra y deja el lote. Ejemplo: ${ejemplo}.`,
   )
 }
 
-const cabeceraDelLote = (cuantos: number, rotulo: Rotulo): string =>
-  `Lote de ${cuantos} ${cuantos === 1 ? rotulo.singular : rotulo.plural}.`
-
-async function escribirLote<T>(
-  lote: Lote<T>,
-  rotulo: Rotulo,
-  asentar: (pedido: T) => Promise<Contenido>,
-): Promise<Contenido> {
+/** Escribe cada elemento en orden; el que falla dice por qué y no detiene a los demás. */
+export async function escribirLote<E>({ que, elementos, etiquetaDe, escribir }: Lote<E>): Promise<Contenido> {
+  const n = elementos.length
   const bloques: string[] = []
   const imagenes: BloqueImagen[] = []
   let leidas = 0
-  let conError = 0
-  for (const [indice, elemento] of lote.elementos.entries()) {
-    const cabecera = `${indice + 1}. ${elemento.etiqueta}`
-    if (elemento.clase === 'error') {
-      conError += 1
-      bloques.push(`${cabecera}\nError: ${elemento.error.message}`)
-      continue
-    }
+  for (const [i, elemento] of elementos.entries()) {
+    let cuerpo: string
     try {
-      const r = await asentar(elemento.pedido)
-      bloques.push(`${cabecera}\n${r.texto}`)
+      const r = await escribir(elemento)
+      cuerpo = r.texto
       imagenes.push(...r.imagenes)
-      leidas += 1
+      leidas++
     } catch (e) {
-      conError += 1
-      bloques.push(`${cabecera}\nError: ${e instanceof Error ? e.message : String(e)}`)
+      cuerpo = `Error: ${e instanceof z.ZodError ? e.issues.map((x) => x.message).join(' ') : mensajeDe(e)}`
     }
+    bloques.push(`${i + 1}. ${etiquetaDe(elemento)}\n${cuerpo}`)
   }
-  const resumen = `${leidas} ${leidas === 1 ? 'leída' : 'leídas'}, ${conError} con error.`
-  return { texto: `${cabeceraDelLote(lote.elementos.length, rotulo)}\n\n${bloques.join('\n\n')}\n\n${resumen}`, imagenes }
-}
-
-const esPedidoSimple = <T extends object>(consulta: T | Lote<T>): consulta is T => !('elementos' in consulta)
-
-export function escribirConsulta<T extends object>(
-  consulta: T | Lote<T>,
-  rotulo: Rotulo,
-  asentar: (pedido: T) => Promise<Contenido>,
-): Promise<Contenido> {
-  return esPedidoSimple(consulta) ? asentar(consulta) : escribirLote(consulta, rotulo, asentar)
+  const cabecera = `Lote de ${n} ${n === 1 ? que.slice(0, -1) : que}.`
+  return { texto: [cabecera, ...bloques, `${leidas} ${leidas === 1 ? 'leída' : 'leídas'}, ${n - leidas} con error.`].join('\n\n'), imagenes }
 }

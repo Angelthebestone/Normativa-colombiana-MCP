@@ -82,30 +82,22 @@ function clausulaContratista(f: FiltroIdentidad): string {
   return `documento_proveedor in (${[...formas, ...conGuion].map(literal).join(', ')})`
 }
 
-function clausulas(f: FiltroContratos): string[] {
-  return [
-    ...(f.entidad ? [clausulaEntidad(f.entidad)] : []),
-    ...(f.contratista ? [clausulaContratista(f.contratista)] : []),
-    ...(f.desde ? [`fecha_de_firma >= ${literal(`${f.desde}T00:00:00`)}`] : []),
-    ...(f.hasta ? [`fecha_de_firma <= ${literal(`${f.hasta}T23:59:59.999`)}`] : []),
-  ]
-}
-
-function textoIndexado(f: FiltroContratos): string {
-  const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
-  return [f.palabras ?? '', ...nombres].join(' ').trim()
-}
-
 export function urlDeBusqueda(f: FiltroContratos): string {
+  const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
+  const texto = [f.palabras, ...nombres].filter(Boolean).join(' ')
+  const donde = [
+    f.entidad && clausulaEntidad(f.entidad),
+    f.contratista && clausulaContratista(f.contratista),
+    f.desde && `fecha_de_firma >= ${literal(`${f.desde}T00:00:00`)}`,
+    f.hasta && `fecha_de_firma <= ${literal(`${f.hasta}T23:59:59.999`)}`,
+  ].filter(Boolean)
   const params = new URLSearchParams({
     $select: COLUMNAS.join(','),
     $order: ORDEN,
     $limit: String(f.limite + 1),
     $offset: String((f.pagina - 1) * f.limite),
   })
-  const donde = clausulas(f)
   if (donde.length) params.set('$where', donde.join(' AND '))
-  const texto = textoIndexado(f)
   if (texto) params.set('$q', texto)
   return `${URL_RECURSO}?${params.toString()}`
 }

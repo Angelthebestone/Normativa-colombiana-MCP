@@ -1,87 +1,54 @@
-import { Lector } from '../lexico.ts'
-import type { PdfObjeto } from '../tipos.ts'
+import { PdfIlegibleError } from '../errores.ts'
+import { esBlanco, Lector, vistaDe } from '../lexico.ts'
+import type { Objeto } from '../tipos.ts'
 
-type TokenContenido =
-  | { readonly tipo: 'operando'; readonly valor: PdfObjeto }
-  | { readonly tipo: 'operador'; readonly valor: string }
+const MAXIMO_OPERACIONES = 2_000_000
+const CONSTANTES = new Set(['true', 'false', 'null'])
+const TRAS_IMAGEN = '/[<('
 
-const esBlanco = (b: number): boolean => b === 0x20 || b === 0x0a || b === 0x0d || b === 0x09 || b === 0x0c || b === 0
-
-function saltarImagenEnLinea(lector: Lector, vista: Buffer): void {
+// Una imagen incrustada va de BI a EI, con sus bytes en crudo tras ID.
+function saltarImagen(lector: Lector, datos: Buffer): void {
   for (;;) {
     lector.saltarEspacios()
     if (lector.byte < 0) return
-    if (lector.byte === 0x2f) {
-      lector.leerNombre()
-      continue
-    }
-    if (lector.byte === 0x28) {
-      lector.leerCadenaLiteral()
-      continue
-    }
-    if (lector.byte === 0x3c || lector.byte === 0x5b) {
+    if (lector.enObjeto()) {
       lector.leerObjeto(false)
       continue
     }
     const palabra = lector.leerPalabra()
+    if (palabra === 'EI') return
     if (palabra === 'ID') break
     if (!palabra) lector.pos++
-    if (palabra === 'EI') return
   }
   if (esBlanco(lector.byte)) lector.pos++
-  for (let i = lector.pos + 1; i + 1 < vista.length; i++) {
-    if (vista[i] !== 0x45 || vista[i + 1] !== 0x49) continue
-    const antes = vista[i - 1] ?? 0
-    const despues = vista[i + 2]
-    if (!esBlanco(antes)) continue
-    if (despues !== undefined && !esBlanco(despues) && despues !== 0x2f && despues !== 0x5b && despues !== 0x3c && despues !== 0x28) continue
+  for (let i = lector.pos; (i = datos.indexOf('EI', i + 1, 'latin1')) >= 0; ) {
+    const despues = datos[i + 2]
+    if (!esBlanco(datos[i - 1]) || (despues !== undefined && !esBlanco(despues) && !TRAS_IMAGEN.includes(String.fromCharCode(despues)))) continue
     lector.pos = i + 2
     return
   }
-  lector.pos = vista.length
+  lector.pos = datos.length
 }
 
-export function* tokensContenido(datos: Uint8Array): Generator<TokenContenido> {
+/** Recorre un flujo de contenido y entrega cada operador con sus operandos. */
+export function recorrerContenido(datos: Uint8Array, operar: (operador: string, operandos: ReadonlyArray<Objeto>) => void): void {
   const lector = new Lector(datos)
-  const vista = Buffer.from(datos.buffer, datos.byteOffset, datos.byteLength)
-  for (;;) {
+  let operandos: Objeto[] = []
+  for (let n = 0; ; n++) {
     lector.saltarEspacios()
-    const b = lector.byte
-    if (b < 0) return
-    if (b === 0x2f) {
-      yield { tipo: 'operando', valor: lector.leerNombre() }
-      continue
+    if (lector.byte < 0) return
+    if (n >= MAXIMO_OPERACIONES) throw new PdfIlegibleError('la página tiene más de 2 millones de operaciones')
+    if (lector.enNumero()) operandos.push(lector.leerNumero())
+    else if (lector.enObjeto()) operandos.push(lector.leerObjeto(false))
+    else {
+      const palabra = lector.leerPalabra()
+      if (!palabra) lector.pos++
+      else if (CONSTANTES.has(palabra)) operandos.push(null)
+      else {
+        if (palabra === 'BI') saltarImagen(lector, vistaDe(datos))
+        operar(palabra, operandos)
+        operandos = []
+      }
     }
-    if (b === 0x28) {
-      yield { tipo: 'operando', valor: { clase: 'cadena', bytes: lector.leerCadenaLiteral() } }
-      continue
-    }
-    if (b === 0x3c || b === 0x5b) {
-      yield { tipo: 'operando', valor: lector.leerObjeto(false) }
-      continue
-    }
-    if (b === 0x5d || b === 0x3e || b === 0x29 || b === 0x7b || b === 0x7d) {
-      lector.pos++
-      continue
-    }
-    if (b === 0x2b || b === 0x2d || b === 0x2e || (b >= 0x30 && b <= 0x39)) {
-      yield { tipo: 'operando', valor: { clase: 'numero', valor: lector.leerNumero() } }
-      continue
-    }
-    const palabra = lector.leerPalabra()
-    if (!palabra) {
-      lector.pos++
-      continue
-    }
-    if (palabra === 'BI') {
-      saltarImagenEnLinea(lector, vista)
-      yield { tipo: 'operador', valor: 'BI' }
-      continue
-    }
-    if (palabra === 'true' || palabra === 'false' || palabra === 'null') {
-      yield { tipo: 'operando', valor: { clase: 'booleano', valor: palabra === 'true' } }
-      continue
-    }
-    yield { tipo: 'operador', valor: palabra }
   }
 }
