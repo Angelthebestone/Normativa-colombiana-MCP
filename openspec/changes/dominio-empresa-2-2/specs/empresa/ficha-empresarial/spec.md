@@ -114,7 +114,7 @@ Cada adaptador de empresa SHALL lanzar `CanarioError` si el portal o su API deja
 - **THEN** el valor se trata como texto literal y la petición sigue yendo solo al host permitido del adaptador
 
 ### Requirement: Superficie, controles y documentación de 2.2
-`empresa` SHALL caber en el presupuesto de 2.1 con cinco herramientas, descripción de 600 caracteres o menos, `guia://empresa` en recursos y entrada en `instructions`. `DOMINIOS=-empresa` SHALL omitir la herramienta y declararlo; la versión SHALL actualizar README, manifiesto y CHANGELOG sin cambiar las herramientas de 2.1–2.1.
+`empresa` SHALL caber en el presupuesto de 2.1 con cinco herramientas, descripción de 600 caracteres o menos, `guia://empresa` en recursos y entrada en `instructions`. `DOMINIOS=-empresa` SHALL omitir la herramienta y declararlo; la versión SHALL actualizar README, manifiesto y CHANGELOG sin cambiar las herramientas de 2.1.
 
 #### Scenario: Presupuesto con cinco herramientas
 - **WHEN** se ejecuta `npm run check` con `empresa` registrada
