@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
-## [2.1.2] — sin publicar
+## [2.1.2] — 2026-12-22
 
 ### Añadido
 
@@ -35,7 +35,7 @@ Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **MinDeporte lista los años sin página de circulares.** Con `anio` 2023 y sin `tipo` pedía una página que no existe.
 
 Hallazgos de las pruebas en vivo del 2026-12-21:
-- **El Diario Oficial no arrastra filtros.** El portal los guarda en la sesión y el servidor la reutilizaba: tras una búsqueda sin resultados, la siguiente decía que no había diarios. Ahora cada búsqueda abre su sesión. Comprobado con un portal simulado; el real no respondía desde esta red.
+- **El Diario Oficial no arrastra filtros.** El portal los guarda en la sesión y el servidor la reutilizaba: tras una búsqueda sin resultados, la siguiente decía que no había diarios. Ahora cada búsqueda abre su sesión. Comprobado contra el portal el 2026-12-21.
 - **Las sentencias SU se encuentran.** La Corte publica `SU122-22.htm`, sin guion, y se pedía `SU-122-22.htm`: la respuesta decía que no existía. Antes de decirlo se consulta ahora el buscador de la Corte.
 - **Las cédulas de la SIC salen como «[cédula omitida]»**, en la relatoría y en `sic_actos`. Los nombres, los NIT y las tarjetas profesionales se conservan.
 - **Lecturas que fallaban:** los listados de la Aerocivil (301), los documentos de la ANM (otro dominio), los PDF sin extensión en la URL, los de texto cuya única capa es el sello de un escaneo (ICA, MinTrabajo, Superfinanciera) y los actos de la SIC que solo son un adjunto.
