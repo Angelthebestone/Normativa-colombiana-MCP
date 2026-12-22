@@ -1,4 +1,4 @@
-import { segmentar } from '../norma/documento.ts'
+import { partirEnBloques } from '../norma/documento.ts'
 import { CanarioError } from './errores.ts'
 import { cargar, textoDe } from './limpieza.ts'
 import { colapsarEspacios } from './texto.ts'
@@ -33,22 +33,24 @@ export const cortarNota = (s: string): string =>
   s.length > CARACTERES_POR_NOTA ? `${s.slice(0, CARACTERES_POR_NOTA)}… (nota cortada; sigue en el enlace)` : s
 
 // El fichero js/ de la página trae una función insRow<n> por caja, con su HTML en description[0].
+const LINEA_DE_CAJA = /^[^\S\n]*(?:function[^\S\n]+insRow(\d+)[^\S\n]*\(|description\[0\][^\S\n]*=[^\S\n]*"(.*)";[^\S\n]*$)/gm
+
 function cajasDelFichero(js: string): ReadonlyMap<number, string> {
   const cajas = new Map<number, string>()
   let actual: number | undefined
-  for (const linea of js.split(/\r?\n/)) {
-    const f = /^\s*function\s+insRow(\d+)\s*\(/.exec(linea)
-    if (f) actual = Number(f[1])
-    const d = actual === undefined ? null : /^\s*description\[0\]\s*=\s*"(.*)";\s*$/.exec(linea)
-    if (d && actual !== undefined) cajas.set(actual, d[1]!)
+  for (const m of js.matchAll(LINEA_DE_CAJA)) {
+    if (m[1] !== undefined) actual = Number(m[1])
+    else if (actual !== undefined) cajas.set(actual, m[2]!)
   }
   return cajas
 }
 
 const textoDeCaja = (html: string): string => textoDe(cargar(html)).split('\n').map(colapsarEspacios).filter(Boolean).join('; ')
 
-/** El documento de un visor de Avance Jurídico, o null si la página no es de ese visor. */
-export function leerAvanceJuridico(html: string, js: string | null): DocumentoAvance | null {
+type Caja = { readonly n: number; readonly etiqueta: string }
+
+// El árbol de la página muere al volver: segmentar y armar las notas ya no lo necesitan.
+function marcar(html: string): { readonly marcado: string; readonly cajas: ReadonlyArray<Caja> } | null {
   const pagina = cargar(html)
   const panel = pagina.find('.panel-fondo-documento')
   if (!panel.length) return null
@@ -61,10 +63,17 @@ export function leerAvanceJuridico(html: string, js: string | null): DocumentoAv
     return { n: Number(n), etiqueta }
   })
   pagina.find(CAJA).reemplazar()
+  return { marcado: textoDe(panel), cajas }
+}
+
+/** El documento de un visor de Avance Jurídico, o null si la página no es de ese visor. */
+export function leerAvanceJuridico(html: string, js: string | null): DocumentoAvance | null {
+  const marcada = marcar(html)
+  if (!marcada) return null
+  const { marcado, cajas } = marcada
   if (cajas.length && js === null) throw new CanarioError('el documento trae cajas de notas y no se leyó su fichero de datos')
   const datos = cajasDelFichero(js ?? '')
-  const marcado = textoDe(panel)
-  const dueno = new Map(segmentar(marcado).bloques.flatMap((b) => [...b.texto.matchAll(/^⟦NOTA (\d+)⟧$/gm)].map((m) => [Number(m[1]), b.rotulo] as const)))
+  const dueno = new Map(partirEnBloques(marcado).bloques.flatMap((b) => [...b.texto.matchAll(/^⟦NOTA (\d+)⟧$/gm)].map((m) => [Number(m[1]), b.rotulo] as const)))
   const ficha: string[] = []
   const notas: NotaDeArticulo[] = []
   for (const { n, etiqueta } of cajas) {
