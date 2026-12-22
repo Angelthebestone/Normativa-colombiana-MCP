@@ -17,14 +17,14 @@ function sinPreambuloDeWord(lineas: ReadonlyArray<string>): ReadonlyArray<string
   return primera > 0 ? lineas.slice(utiles[primera]) : lineas
 }
 
+function lineaLimpia(cruda: string): string {
+  const linea = cruda.trim()
+  return linea.includes('  ') ? linea.replace(/ {2,}/g, ' ') : linea
+}
+
 function limpiarTexto(bruto: string): string {
   const basura = RESTO_DE_WORD.test(bruto) ? LINEA_BASURA : LINEA_SUELTA
-  const lineas: string[] = []
-  for (const cruda of bruto.replaceAll('\u00a0', ' ').replaceAll('\t', ' ').split('\n')) {
-    const recortada = cruda.trim()
-    const linea = recortada.includes('  ') ? recortada.replace(/ {2,}/g, ' ') : recortada
-    if (!linea || !basura.test(linea)) lineas.push(linea)
-  }
+  const lineas = bruto.replaceAll('\u00a0', ' ').replaceAll('\t', ' ').split('\n').map(lineaLimpia).filter((l) => !l || !basura.test(l))
   const t = sinPreambuloDeWord(lineas).join('\n').replace(/\n{3,}/g, '\n\n').trim()
   const m = DESCARGO.exec(t.slice(0, 3000))
   return m && m.index < 400 ? t.slice(m.index + m[0].length).trim() : t

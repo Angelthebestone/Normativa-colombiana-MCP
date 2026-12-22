@@ -1,3 +1,4 @@
+import { recordando } from '../cache/memoria.ts'
 import type { ConsultaNorma, Hallazgo, Identidad } from './consulta.ts'
 import { institucionDe, nombraInstitucion } from './instituciones.ts'
 import { sinTildes } from '../parse/texto.ts'
@@ -38,11 +39,7 @@ const enSingular = (palabra: string): string => {
   return palabra.endsWith('es') && CONSONANTES_DE_PLURAL_EN_ES.has(antesDeEs) ? palabra.slice(0, -2) : palabra.slice(0, -1)
 }
 
-const tipoEnSingular = (tipo: string): string =>
-  normalizarTipo(tipo)
-    .split(' ')
-    .map(enSingular)
-    .join(' ')
+const tipoEnSingular = recordando((tipo) => normalizarTipo(tipo).split(' ').map(enSingular).join(' '), 128)
 
 export const tipoCompatible = (pedido: string, hallado: string): boolean => {
   const p = tipoEnSingular(pedido)
