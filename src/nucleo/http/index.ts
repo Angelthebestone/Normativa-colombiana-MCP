@@ -22,6 +22,8 @@ export type Opciones = {
   readonly accept?: string
   readonly cabeceras?: Record<string, string>
   readonly cuerpo?: string
+  // Una página que abre sesión no se guarda ni se comparte: la copia arrastraría los filtros de la consulta anterior.
+  readonly abreSesion?: true
 }
 
 const red = { peticiones: 0, bytes: 0, repetidas: 0, copias: 0 }
@@ -57,13 +59,13 @@ function deCopia({ status, cuerpo, cabeceras }: Copia): Respuesta {
   return { status, cuerpo, cookies: '', cabeceras }
 }
 
-async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo }: Opciones): Promise<Respuesta> {
+async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo, abreSesion }: Opciones): Promise<Respuesta> {
   const { host } = new URL(url)
   if (pedidas.obtener(url)) red.repetidas++
   pedidas.poner(url, true)
   const esGet = cuerpo === undefined
   const clave = esGet ? url : `${url} ${cuerpo}`
-  const copia = obtenerCopia(clave)
+  const copia = abreSesion ? undefined : obtenerCopia(clave)
   if (copia && Date.now() < copia.vence) return deCopia(copia)
 
   const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}
@@ -83,7 +85,7 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
     throw new Error(`El portal ${host} no está sirviendo el documento (${rotura}); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.`)
   }
   anotarExito(host, r.datos.length)
-  const ttl = r.status === 200 ? ttlDe({ url, esGet, contentType: r.contentType, cuerpo: texto }, fecha) : undefined
+  const ttl = r.status === 200 && !abreSesion ? ttlDe({ url, esGet, contentType: r.contentType, cuerpo: texto }, fecha) : undefined
   if (ttl !== undefined) guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
   return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
 }
@@ -92,7 +94,7 @@ const enVuelo = new Map<string, Promise<Respuesta>>()
 
 /** Pide un texto con caché, ritmo por host y plazo; dos GET iguales a la vez comparten una sola petición. */
 export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> {
-  if (opciones.cuerpo !== undefined) return pedirUna(url, opciones)
+  if (opciones.cuerpo !== undefined || opciones.abreSesion) return pedirUna(url, opciones)
   const clave = JSON.stringify([url, opciones])
   const enCurso = enVuelo.get(clave) ?? pedirUna(url, opciones).finally(() => enVuelo.delete(clave))
   enVuelo.set(clave, enCurso)

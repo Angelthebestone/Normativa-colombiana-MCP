@@ -117,8 +117,8 @@ const camposDeFiltro = ({ numero, desde, hasta, tipo, numeroNorma }: Filtros): C
 
 /** Los diarios publicados que cumplen los filtros, del más reciente al más antiguo. */
 export async function buscar(f: Filtros): Promise<Resultado> {
-  const inicio = await pedirConReintento(BASE)
-  if (inicio.status !== 200) throw new Error(`La consulta del Diario Oficial respondió ${inicio.status}. `)
+  const inicio = await pedirConReintento(BASE, { abreSesion: true })
+  if (inicio.status !== 200) throw new Error(`La consulta del Diario Oficial respondió ${inicio.status} al pedir ${BASE}.`)
   const { url, campos } = formularioDe(inicio.cuerpo)
   const filtros = { ...campos, ...camposDeFiltro(f) }
   const enviar = (accept: string, cabeceras: Campos, cuerpo: Campos): Promise<Respuesta> =>

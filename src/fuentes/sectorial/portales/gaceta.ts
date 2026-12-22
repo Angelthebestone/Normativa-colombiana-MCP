@@ -25,7 +25,7 @@ function abrirSesion() {
 
   async function pedirEnSesion(url: string, cabeceras: Record<string, string> = {}, cuerpo?: string): Promise<Respuesta> {
     const Cookie = [...galletas].map(([k, v]) => `${k}=${v}`).join('; ')
-    const r = await pedir(url, { plazo: 25_000, cabeceras: { ...(Cookie ? { Cookie } : {}), ...cabeceras }, cuerpo })
+    const r = await pedir(url, { plazo: 25_000, cabeceras: { ...(Cookie ? { Cookie } : {}), ...cabeceras }, cuerpo, abreSesion: true })
     for (const par of r.cookies.split('; ')) if (par.indexOf('=') > 0) galletas.set(par.slice(0, par.indexOf('=')), par.slice(par.indexOf('=') + 1))
     return r
   }
