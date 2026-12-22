@@ -1,4 +1,4 @@
-import { ArgumentoInvalidoError } from '../parse/errores.ts'
+import { ArgumentoInvalidoError, exigir } from '../parse/errores.ts'
 import { sinTildes } from '../parse/texto.ts'
 
 export type PedidoParagrafos =
@@ -12,10 +12,18 @@ type Paragrafo = { readonly clave: string; readonly texto: string }
 const ETIQUETA = String.raw`(?:N[oº°]|\d+[ \t]*[oº°]?|TRANSITORIO|[ÚU]NICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO|D[EÉ]CIMO)`
 const ENCABEZADO = new RegExp(String.raw`^[ \t]*PAR[AÁ]GRAFO((?:\.?[ \t]+${ETIQUETA})*)[ \t]*[.:\-–]`, 'gim')
 
-const SELECTOR = /^(?:paragrafo\.?\s*)?(?:(?:n[oº°]\.?|\d+(?!\d)(?:\s*[oº°])?|transitorio|unico|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\.?\s*)+$/
-
 const ORDINALES: Readonly<Record<string, string>> = {
   primero: '1', segundo: '2', tercero: '3', cuarto: '4', quinto: '5', sexto: '6', septimo: '7', octavo: '8', noveno: '9', decimo: '10',
+}
+
+const PALABRAS_DE_SELECTOR: ReadonlySet<string> = new Set([...Object.keys(ORDINALES), 'transitorio', 'unico', 'no', 'n°', 'nº'])
+// Ningún selector real se acerca: «paragrafo transitorio 12» son 24 caracteres.
+const LARGO_MAXIMO = 120
+
+/** «2», «1 °», «No. 1» o «transitorio 2», palabra a palabra: una sola expresión para todo retrocedía sin fin con «no.» repetido. */
+function esSelector(pieza: string): boolean {
+  const palabras = pieza.replace(/^paragrafo\b/, '').split(/[\s.]+/).filter(Boolean)
+  return palabras.length > 0 && palabras.every((p, i) => /^\d+[oº°]?$/.test(p) || PALABRAS_DE_SELECTOR.has(p) || (/^[oº°]$/.test(p) && /\d$/.test(palabras[i - 1] ?? '')))
 }
 
 function claveDe(etiqueta: string): string {
@@ -61,8 +69,9 @@ export function pedidoDeParagrafos(valor: string | undefined): PedidoParagrafos 
   const limpio = sinTildes(valor).trim().toLowerCase()
   if (limpio === 'sin') return { clase: 'sin' }
   if (limpio === 'solo') return { clase: 'solo' }
+  exigir(limpio.length <= LARGO_MAXIMO, `«paragrafos» admite hasta ${LARGO_MAXIMO} caracteres; pide los parágrafos separados por comas, por ejemplo "2, 3".`)
   const piezas = limpio.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean)
-  const malas = piezas.filter((p) => !SELECTOR.test(p))
+  const malas = piezas.filter((p) => !esSelector(p))
   if (!piezas.length || malas.length) {
     const cuales = malas.length ? `No entiendo ${malas.map((m) => `«${m}»`).join(', ')}. ` : ''
     throw new ArgumentoInvalidoError(

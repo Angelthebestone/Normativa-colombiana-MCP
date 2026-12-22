@@ -9,6 +9,7 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **`paragrafos` rechaza lo que no entiende.** `"2-3"` devolvía solo el parágrafo 2 y `"xyz"` el «parágrafo unico»; ahora cada selector se valida y el error muestra el formato `"2, 3"`.
+- **`paragrafos` no bloquea el servidor.** Un texto con «no.» repetido 24 veces lo dejaba 8 s sin responder; ahora se valida palabra a palabra en menos de 1 ms y se rechazan los textos de más de 120 caracteres.
 - **SECOP grita si no lee el id de un documento.** Un enlace de descarga con el id en otro formato desaparecía como duplicado y la ficha decía que no había documentos; ahora lanza `CanarioError`.
 - **ANLA filtra el año durante el recorrido.** Con `anio` y un `limite` pequeño, el recorte por `limite` se quedaba con normas de otro año y la respuesta salía vacía (Decreto Ley 262 de 2000).
 
