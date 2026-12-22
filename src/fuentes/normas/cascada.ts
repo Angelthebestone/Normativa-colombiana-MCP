@@ -48,7 +48,7 @@ function anotar(fuente: FuenteNorma, r: Busqueda, hallazgos: ReadonlyArray<Halla
 /** Lo que una fuente tiene para la consulta; deja en la marcha sus avisos y fallos. */
 async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, m: Marcha): Promise<ReadonlyArray<Hallazgo>> {
   if (!activa(fuente.clave)) {
-    m.notas.push(avisoApagada(fuente.clave))
+    m.notas.push(avisoApagada(fuente.clave, fuente.nombre))
     return []
   }
   let r: Busqueda

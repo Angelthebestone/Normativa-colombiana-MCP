@@ -21,17 +21,15 @@ export const POR_INSTITUCION: ReadonlyMap<string, FuenteNorma> = new Map([
 
 const POR_REF: Readonly<Record<Exclude<Ref['fuente'], 'sectorial'>, FuenteNorma>> = { gestor: GESTOR, gestor_anexo: GESTOR, suin: SUIN, creg: CREG, dian: DIAN, senado: SENADO }
 
-function fuenteDeRef(ref: Ref): FuenteNorma {
+export function fuenteDeRef(ref: Ref): FuenteNorma {
   if (ref.fuente !== 'sectorial') return POR_REF[ref.fuente]
   const f = POR_INSTITUCION.get(ref.entidad)
   if (!f) throw new Error(`No hay una fuente "${ref.entidad}". Instituciones: ${[...POR_INSTITUCION.keys()].join(', ')}.`)
   return f
 }
 
-export const claveDeRef = (ref: Ref): string => fuenteDeRef(ref).clave
-
 export async function leerRef(ref: Ref): Promise<{ lectura: Lectura; fuente: FuenteNorma }> {
   const fuente = fuenteDeRef(ref)
-  if (!activa(fuente.clave)) throw new Error(avisoApagada(fuente.clave))
+  if (!activa(fuente.clave)) throw new Error(avisoApagada(fuente.clave, fuente.nombre))
   return { lectura: await fuente.leer(ref), fuente }
 }

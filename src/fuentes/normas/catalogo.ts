@@ -2,7 +2,6 @@ import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import { COBERTURA } from '../../nucleo/norma/cobertura.ts'
 import type { Adaptador } from '../sectorial/adaptador.ts'
 import { ADAPTADORES } from '../sectorial/registro.ts'
-import { POR_INSTITUCION } from './registro.ts'
 
 const PROPIAS: ReadonlyArray<DescriptorFuente> = [
   {
@@ -96,8 +95,6 @@ export function descriptoresDeNorma(): ReadonlyArray<DescriptorFuente> {
   const instituciones = ADAPTADORES.filter((a) => !propias.has(a.id))
   return [...PROPIAS, ...instituciones.map(deAdaptador)]
 }
-
-export const clavesDeInstitucion = (): ReadonlyArray<string> => [...POR_INSTITUCION.keys()]
 
 export function anexoDeCobertura(): string {
   return [

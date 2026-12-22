@@ -3,7 +3,6 @@ import type { Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { refDe, type FuenteNorma } from '../../nucleo/norma/fuente.ts'
 import { filtrarPorTipo, normalizarNumero, normalizarTipo, presentarTipo } from '../../nucleo/norma/identidad.ts'
 import { LecturaBloqueadaError } from '../../nucleo/parse/errores.ts'
-import { NOMBRE_FUENTE } from '../../nucleo/respuesta/alcance.ts'
 import type { ActoSectorial, Adaptador } from '../sectorial/adaptador.ts'
 
 const CUANTOS_CON_NUMERO = 50
@@ -24,7 +23,7 @@ function hallazgo(entidad: string, emisor: string, a: ActoSectorial): Hallazgo {
 export function deSectorial(a: Adaptador): FuenteNorma {
   const nombre = a.emisor ?? a.nombre
   return {
-    clave: a.id in NOMBRE_FUENTE ? a.id : 'sectorial',
+    clave: a.id,
     nombre,
     async buscar(c, pedidos) {
       const limite = c.numero && !a.limiteExacto ? CUANTOS_CON_NUMERO : pedidos

@@ -3,15 +3,16 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import type { z } from 'zod'
-import { catalogoDeFuentes, herramientaActiva, HERRAMIENTAS_ACTIVAS, OMISIONES } from './catalogo.ts'
+import { catalogoDeFuentes, FUENTES_APAGADAS, herramientaActiva, HERRAMIENTAS_ACTIVAS, OMISIONES } from './catalogo.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
 import * as contratacion from './herramientas/contratacion/index.ts'
 import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
+import { avisosDeControles } from './nucleo/dominios/controles.ts'
 import { fechaBogota } from './nucleo/fecha.ts'
 import { redResumen, VERSION } from './nucleo/http/index.ts'
 import { registrar } from './nucleo/registro.ts'
-import { apagadas, DESCARGO, NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { DESCARGO } from './nucleo/respuesta/alcance.ts'
 import { soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
 import { buscarVersionNueva, tomarAvisoVersion } from './servidor/aviso_version.ts'
 import { instrucciones } from './servidor/instrucciones.ts'
@@ -22,7 +23,7 @@ const ESPERA_VERSION_MS = 1000
 
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
-  { instructions: instrucciones({ activas: HERRAMIENTAS_ACTIVAS, omitidas: OMISIONES, apagadas: apagadas().map((k) => NOMBRE_FUENTE[k] ?? k) }) },
+  { instructions: instrucciones({ activas: HERRAMIENTAS_ACTIVAS, omitidas: OMISIONES, apagadas: FUENTES_APAGADAS, ignorado: avisosDeControles() }) },
 )
 
 function resultadoDe(salida: string | Contenido): CallToolResult {
@@ -75,7 +76,8 @@ registrarHerramienta('jurisprudencia', jurisprudencia, 'Cortes, identificaciones
 registrarHerramienta('buscar_diario_oficial', buscarDiarioOficial, 'Filtros, volumen y alcance de la consulta del Diario Oficial.')
 registrarHerramienta('contratacion', contratacion, 'Modos, filtros, NIT, paginación, ejemplos y límites de SECOP II.')
 registrarRecurso('catalogo-fuentes', 'catalogo://fuentes', 'Catálogo de fuentes oficiales', 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.', catalogoDeFuentes)
-registrarPrompts(server)
+// Los cinco prompts piden leer o buscar con norma.
+if (herramientaActiva('norma')) registrarPrompts(server)
 
 await server.connect(new StdioServerTransport())
 setTimeout(buscarVersionNueva, ESPERA_VERSION_MS).unref()

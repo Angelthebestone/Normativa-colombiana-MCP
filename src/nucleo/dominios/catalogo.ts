@@ -1,8 +1,8 @@
-import { activaComoFuente } from '../respuesta/alcance.ts'
+import { activa } from '../respuesta/alcance.ts'
 import { HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './tipos.ts'
 
 const lineaDe = (d: DescriptorFuente): string =>
-  `- ${d.nombre} (\`${d.clave}\`, ${activaComoFuente(d.clave) ? 'activa' : 'desactivada por FUENTES'}; acceso publico): ${d.cobertura} Limitaciones: ${d.limitaciones} Capacidades: ${d.capacidades.join(', ')}. Portal: ${d.portal}`
+  `- ${d.nombre} (\`${d.clave}\`, ${activa(d.clave) ? 'activa' : 'desactivada por FUENTES'}; acceso publico): ${d.cobertura} Limitaciones: ${d.limitaciones} Capacidades: ${d.capacidades.join(', ')}. Portal: ${d.portal}`
 
 export function textoDeCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, herramientaActiva: (nombre: string) => boolean, anexo: string): string {
   const secciones = [...new Set(descriptores.map((d) => d.dominio))].map((dominio) => {

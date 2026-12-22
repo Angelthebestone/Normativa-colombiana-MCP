@@ -7,9 +7,14 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Añadido
 
+- **Cada fuente se apaga por separado y las cuatro herramientas también.** 21 portales (MinTrabajo, MinEducación, la SIC…) solo se apagaban juntos con `-sectorial`; ahora las 57 fuentes tienen su clave en `FUENTES`, incluido el Gestor Normativo (`-gestor`). `DOMINIOS=-norma` quita `norma`. Las configuraciones que ya funcionaban dan lo mismo. En Claude Desktop, el campo **Dominios** se llama ahora **Herramientas**.
 - **Actualización automática del `.mcpb`, que se puede apagar.** Al abrirse descarga de npm la versión nueva, comprueba la huella SHA-512 que publica el registro y la usa en el siguiente inicio; si no arranca, vuelve a la instalada y no la reintenta. Campo **Actualización automática** en Claude Desktop o variable `ACTUALIZACION_AUTOMATICA` (solo `true` la enciende, así que `npx` y los checkouts locales no cambian). Las versiones se guardan en la carpeta de caché. La 2.1.1 y anteriores no la tienen: hay que instalar esta a mano una vez.
 
 ### Corregido
+
+- **Una clave mal escrita en `FUENTES` o `DOMINIOS` ya no impide arrancar.** Se ignora y se avisa con las parecidas.
+- **Una fuente apagada no se consulta nunca.** `tema` consultaba el Gestor y Eureka (ANLA), y los artículos incompletos se tomaban del Senado, sin mirar `FUENTES`.
+- **Los ejemplos del `.mcpb` nombran `norma`** y no `buscar_normas` ni `leer_norma`, que ya no existen.
 
 Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **`paragrafos` rechaza lo que no entiende.** `"2-3"` devolvía solo el parágrafo 2 y `"xyz"` el «parágrafo unico»; ahora cada selector se valida y el error muestra el formato `"2, 3"`.
