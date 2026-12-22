@@ -1,3 +1,4 @@
+import { primerAnio } from '../../../nucleo/fecha.ts'
 import { normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
@@ -34,11 +35,12 @@ export const parques = deListado({
           const todo = limpio(f)
           const epigrafe = colapsarEspacios(todo.replace(titulo, '')) || titulo
           const aviso = advertenciaPortalRoto(titulo, url)
+          const fecha = FECHA_PARQUES.map((re) => re.exec(todo)?.[1]).find(Boolean)
           return {
             tipo,
-            numero: /(\d[\d.\-/]*)/.exec(titulo)?.[1],
-            anio: (titulo.match(ANIOS) ?? todo.match(ANIOS))?.at(-1),
-            fecha: FECHA_PARQUES.map((re) => re.exec(todo)?.[1]).find(Boolean),
+            numero: tipo === 'Circular' ? /circular[-_ ](\d+)/i.exec(`${titulo} ${url}`)?.[1] : /(\d[\d.\-/]*)/.exec(titulo)?.[1],
+            anio: (tipo === 'Circular' && primerAnio(fecha ?? '')) || (titulo.match(ANIOS) ?? todo.match(ANIOS))?.at(-1),
+            fecha,
             epigrafe: aviso ? `${epigrafe} ⚠ ${aviso}` : epigrafe,
           }
         },
@@ -76,7 +78,7 @@ export const minambiente = deListado({
         const epigrafe = limpio($a.closest('.row')) || titulo
         if (!epigrafe) return null
         const { tipo, numero, anio } = identificar(titulo || epigrafe, 'resoluci[oó]n|decreto|circular|ley')
-        return { tipo: p.tipo || tipo, numero: normalizarNumero(numero), anio: anio || identificar(epigrafe).anio, epigrafe }
+        return { tipo: p.tipo || tipo, numero: normalizarNumero(numero), anio: anio || identificar(epigrafe, 'resoluci[oó]n|decreto|circular|ley').anio, epigrafe }
       },
     }),
 })
@@ -89,6 +91,7 @@ export const anm = deListado({
   cobertura: 'minería; tipos: Resolución, Circular.',
   advertencia: 'Solo cubre resoluciones y circulares propias de la ANM, que son las que la entidad expide. No incluye leyes ni decretos (el portal los enlaza, pero son del Congreso y la Presidencia), ni su normograma propio, ni el texto de los actos: son PDF, no texto extraíble. El filtro de año en resoluciones usa la fecha de publicación en el portal, no el año que lleva el número del acto (una "Resolución 0484 de 2012" puede figurar publicada en 2013). El filtro de año no se aplica a circulares porque el campo del formulario del portal no filtra por año pese a decir que lo hace. El "[Vigencia según el portal: …]" que llevan algunos epígrafes es el texto que la ANM escribió en esa fila, NO una verificación de esta extensión ni una consulta a SUIN: no lo cites como estado de vigencia comprobado.',
   portal: ANM,
+  dominiosDocumento: [ANM, 'https://saportalanm.blob.core.windows.net'],
   paginas({ texto, anio }) {
     const descripcion = texto && limpiarTermino(texto)
     return [

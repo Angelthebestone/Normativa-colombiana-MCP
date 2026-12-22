@@ -16,7 +16,7 @@ La búsqueda siempre usa datos.gov.co: \`detallado\` no cambia sus filtros ni su
   - \`detallado\` no aplica en búsqueda: si se pasa sin \`ref\` (incluso \`detallado:false\`), se rechaza con un error y no se consulta ningún portal. Para ampliar hay que usar \`detallado:true\` en la ficha.
 - **Ficha** (\`ref\`): la ref de un resultado, tal cual. No se combina con filtros, \`limite\` ni \`pagina\`.
   - Sin \`detallado\` o con \`detallado:false\`: ficha base de datos.gov.co.
-  - Con \`detallado:true\`: ficha ampliada con el expediente original de SECOP II. Si la fuente original falla, el error llega a la respuesta con su mensaje, no como una ficha vacía.
+  - Con \`detallado:true\`: ficha ampliada con el expediente original de SECOP II. Si la API OCDS no tiene el proceso, sale la ficha base con un aviso; si falla de otro modo, el error llega a la respuesta con su mensaje.
 
 ## Ejemplos
 - \`{entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}\`

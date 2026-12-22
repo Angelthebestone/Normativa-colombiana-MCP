@@ -4,7 +4,8 @@ Gestor Normativo de Función Pública publica el Artículo 135 sin su numeral 7;
 Artículo 40 a Artículo 197 (7 de 13 bloques)
 El texto mostrado contiene 1 marca(s) de derogatoria. Verifica si el aparte que te interesa sigue vigente.
 Contiene 5 nota(s) de "Modificado por". El texto original pudo haber cambiado.
-Contiene 3 nota(s) de control constitucional (exequibilidad condicionada, inexequibilidad o inhibición). El aparte afectado puede no regir tal como está escrito: lee la sentencia citada.
+Contiene 1 nota(s) de control constitucional (exequibilidad condicionada, inexequibilidad o inhibición). El aparte afectado puede no regir tal como está escrito: lee la sentencia citada.
+Contiene 2 nota(s) que declaran exequible el texto o un aparte: el alcance de esa decisión está en la sentencia citada.
 ARTICULO 40. Todo ciudadano tiene derecho a participar en la conformación, ejercicio y control del poder político. Para hacer efectivo este derecho puede:
 1. Elegir y ser elegido.
 2. Tomar parte en elecciones, plebiscitos, referendos, consultas populares y otras formas de participación democrática.

@@ -18,6 +18,19 @@ Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **Los conceptos de la Auditoría se leen enteros y de cualquier año (2001-2026).** Solo se leía la carpeta de 2026 y sus 10 primeros documentos; ahora 91 de 91 en 2021 y 79 de 79 en 2025 (medido el 2026-12-21), con el año de su carpeta cuando el nombre del archivo no lo trae.
 - **MinDeporte lista los años sin página de circulares.** Con `anio` 2023 y sin `tipo` pedía una página que no existe.
 
+Hallazgos de las pruebas en vivo del 2026-12-21:
+- **El Diario Oficial no arrastra filtros.** El portal los guarda en la sesión y el servidor la reutilizaba: tras una búsqueda sin resultados, la siguiente decía que no había diarios. Ahora cada búsqueda abre su sesión. Comprobado con un portal simulado; el real no respondía desde esta red.
+- **Las sentencias SU se encuentran.** La Corte publica `SU122-22.htm`, sin guion, y se pedía `SU-122-22.htm`: la respuesta decía que no existía. Antes de decirlo se consulta ahora el buscador de la Corte.
+- **Las cédulas de la SIC salen como «[cédula omitida]»**, en la relatoría y en `sic_actos`. Los nombres, los NIT y las tarjetas profesionales se conservan.
+- **Lecturas que fallaban:** los listados de la Aerocivil (301), los documentos de la ANM (otro dominio), los PDF sin extensión en la URL, los de texto cuya única capa es el sello de un escaneo (ICA, MinTrabajo, Superfinanciera) y los actos de la SIC que solo son un adjunto.
+- **Números y años equivocados** en listados de MinAmbiente, la SIC, Parques Nacionales y Minciencias.
+- **SECOP sin expediente OCDS:** con `detallado`, un 404 de la API devuelve la ficha básica con un aviso, no un error.
+- **Los PDF largos respetan `limite_caracteres`:** un párrafo de más de 2.000 caracteres se parte.
+- **Los artículos de una resolución empiezan en su parte resolutiva**, no en los que cita en los considerandos.
+- **`paragrafos: "no."` se rechaza;** se leía como «único».
+- **Avisos más exactos:** una nota que solo declara exequible el texto ya no se anuncia como posible inexequibilidad, los salvamentos y aclaraciones de voto se señalan y el estado de la ficha del portal acompaña la lectura.
+- **Tildes y entidades:** las páginas de la SNR con trozos en windows-1252 y los títulos con `&hellip;` se leen bien.
+
 - **El servidor arranca en Node 18 y 20.** `package.json` declara `node >=18`, pero la 2.1.1 usaba `URL.parse` (Node 22) al cargar los adaptadores y salía sin contestar `initialize` (medido el 2026-12-21 con Node 18.20.8).
 
 ### Cambiado

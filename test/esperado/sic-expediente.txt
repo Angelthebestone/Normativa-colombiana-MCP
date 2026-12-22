@@ -1,4 +1,4 @@
-Bloques 0 a 5 de 22; Párrafo 1 a Párrafo 3 (parte 2 de 15): 8565 caracteres; quedan 24212. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", desde=6.
+Bloques 0 a 5 de 22; Párrafo 1 a Párrafo 3 (parte 2 de 15): 8565 caracteres; quedan 24218. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", desde=6.
 --- encabezado de la providencia (corporación, partes y proceso) ---
 MINISTERIO DE COMERCIO, INDUSTRIA Y TURISMO SUPERINTENDENCIA DE INDUSTRIA' Y COMERCIO DELEGATURA PARA ASUNTOS J URISDICCIONALES BOGOTÁ D.C., 28/04/2022 SENTENCIA NÚMERO 4490 Acción de Protección al Consumidor Radicado No. 21-266213 Demandante: PEDRO ALBERTO CADENA URIBE Demandado: LG ELECTRONICS COLOMBIA LIMITADA Estando el expediente al Despacho a causa de encontrarse vencido el término de traslado de la demanda, procede la Delegatura para A suntos Jurisdiccionales a proferir sentencia escrita, teniendo en cuenta que en el presente asunto se cumplen todos los presupuestos contenidos en el inciso 2° del parágrafo 3° del
 artículo 390 del Código General del Proceso.

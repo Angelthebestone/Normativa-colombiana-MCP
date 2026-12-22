@@ -1,6 +1,6 @@
 13 de los 22 bloques contienen "garantía".
 ATENCIÓN: los bloques salen de 3 partes de la providencia (antecedentes; consideraciones de la mayoría; decisión). Cada uno va bajo el rótulo de la suya: solo las consideraciones de la mayoría son doctrina de la Sala.
-Bloques 0 a 4 de 13; Párrafo 2 (parte 1 de 3) a Párrafo 3 (parte 6 de 15): 8786 caracteres; quedan 12307. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", desde=5.
+Bloques 0 a 4 de 13; Párrafo 2 (parte 1 de 3) a Párrafo 3 (parte 6 de 15): 8786 caracteres; quedan 12313. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", desde=5.
 --- antecedentes ---
 ANTECEDENTES
 1.

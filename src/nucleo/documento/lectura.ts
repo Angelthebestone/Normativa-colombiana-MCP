@@ -1,10 +1,11 @@
 import { Memoria } from '../cache/memoria.ts'
+import type { Nodo } from '../html/index.ts'
 import { exigirOrigen, pedir, pedirBytes, pedirOk, type Origen } from '../http/index.ts'
 import type { Lectura } from '../norma/fuente.ts'
 import { leerAvanceJuridico, traeCajas, type DocumentoAvance } from '../parse/avance_juridico.ts'
 import { CanarioError } from '../parse/errores.ts'
 import { cargar, textoDe } from '../parse/limpieza.ts'
-import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo } from '../parse/pdf.ts'
+import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo, pdfSoloTraeSello } from '../parse/pdf.ts'
 import { decodificarEntidades } from '../parse/texto.ts'
 import { textoDePdf } from '../pdf/texto/index.ts'
 import { entradasZip, esZip, leerEntradaZip } from './zip.ts'
@@ -30,7 +31,7 @@ export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {
   if (status !== 200) throw new Error(`El PDF respondió ${status}.`)
   const leido = pdfEsEscaneo(datos) ? undefined : textoDePdf(datos)
   const texto = leido?.texto.trim()
-  if (!leido || !texto) return { texto: '', sinTexto: avisoSinTexto(0, url, true), urlPdf: url }
+  if (!leido || !texto || pdfSoloTraeSello(datos, texto)) return { texto: '', sinTexto: avisoSinTexto(0, url, true), urlPdf: url }
   return { texto, urlPdf: url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
 }
 
@@ -60,6 +61,17 @@ export async function textoDeWord(o: Origen, url: string): Promise<string | unde
   }
 }
 
+// Lo que la propia página marca como contenido, para no leer su menú; si no marca nada, entera.
+const CONTENIDOS = ['[itemprop="articleBody"]', '[data-elementor-type="single-post"]', 'main']
+
+function textoPrincipal(pagina: Nodo): string {
+  for (const selector of CONTENIDOS) {
+    const texto = textoDe(pagina.find(selector))
+    if (texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return texto
+  }
+  return textoDe(pagina.find('body'))
+}
+
 async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
   exigirOrigen(o, url)
   const ruta = url.split(/[?#]/)[0]!
@@ -69,8 +81,10 @@ async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
     return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office no se pueden leer aquí).` }
   }
   const { cuerpo } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
+  // Hay portales que sirven el PDF en una ruta sin extensión: se reconoce por su firma.
+  if (cuerpo.startsWith('%PDF-')) return cuerpoPdf(o, url)
   const avance = await leerDocumentoAvance(url, cuerpo)
-  const texto = avance?.texto ?? textoDe(cargar(cuerpo).find('body'))
+  const texto = avance?.texto ?? textoPrincipal(cargar(cuerpo))
   if (texto.length < CARACTERES_MINIMOS_DE_TEXTO) return { texto: '', sinTexto: avisoSinTexto(texto.length, url) }
   return { texto, ficha: avance?.ficha, notas: avance?.notas }
 }

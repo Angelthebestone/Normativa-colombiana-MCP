@@ -24,5 +24,7 @@ export type Expediente = {
   readonly fichaOriginal: string
   readonly oportunidad?: string
   readonly ocid?: string
+  // Por qué falta la parte que publica la API OCDS.
+  readonly sinRelease?: string
   readonly documentos: { readonly lista: ReadonlyArray<{ readonly nombre: string; readonly ruta: string }> } | { readonly noLeidos: string }
 }

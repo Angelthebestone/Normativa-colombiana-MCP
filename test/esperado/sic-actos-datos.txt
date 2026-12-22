@@ -3,7 +3,7 @@ Fuente: SIC Actos y Sanciones
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 SIC Actos y Sanciones: Coinciden 4; se muestran 3. Sube limite para ver más.
 Cobertura de SIC Actos y Sanciones: Consulta las resoluciones administrativas sancionatorias, recursos y sentencias indexados en el Buscador de Actos Administrativos de la SIC (protección de datos personales, consumidor, competencia, cámaras y metrología legal), con texto completo.
-Limitaciones de SIC Actos y Sanciones: Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. No afirma firmeza ni vigencia.
+Limitaciones de SIC Actos y Sanciones: Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. Los números de cédula se omiten del texto. No afirma firmeza ni vigencia.
 
 - Resolución 3619 de 2023 — SIC Actos y Sanciones
   GRUPO DE TRABAJO DE INVESTIGACIONES ADMINISTRATIVAS DE PROTECCIÓN DE DATOS PERSONALES — RESUELVE RECURSO DE APELACION: CONFIRMA — Rad. 22-60828

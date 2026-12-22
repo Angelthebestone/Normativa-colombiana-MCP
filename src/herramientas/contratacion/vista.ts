@@ -77,6 +77,7 @@ export function fichaDe(c: Contrato, e?: Expediente): Ficha {
       `Cobertura: ${descriptor.cobertura}`,
       `Limitaciones: ${descriptor.limitaciones}`,
       ADVERTENCIA,
+      ...(e?.sinRelease ? [`Aviso de la capa ampliada: ${e.sinRelease}`] : []),
       ...(e && 'noLeidos' in e.documentos ? [`Aviso de la capa ampliada: ${e.documentos.noLeidos}`] : []),
       ...(e ? [ADVERTENCIA_AMPLIADA] : []),
     ],

@@ -136,7 +136,7 @@ const NUMERADO = (tipos: string): RegExp => new RegExp(String.raw`^(${tipos})\s+
 export function identificar(titulo: string, tipos = ''): { tipo?: string; crudo?: string; numero: string; anio: string } {
   const id = identidadDeTitulo(titulo)
   const m = tipos ? NUMERADO(tipos).exec(titulo) : null
-  return { tipo: id?.tipo, crudo: m?.[1], numero: id?.numero ?? m?.[2] ?? '', anio: id?.anio || primerAnio(titulo) }
+  return { tipo: id?.tipo, crudo: m?.[1], numero: id?.numero ?? m?.[2] ?? '', anio: id?.anio || primerAnio(m ? titulo.slice(m[0].length) : titulo) }
 }
 
 const PAGINAS_LEIDAS = 40

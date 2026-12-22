@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { pedirOk } from '../../../nucleo/http/index.ts'
+import { sinCedulas } from '../../../nucleo/parse/cedulas.ts'
 import { conForma, jsonDe } from '../../../nucleo/parse/json.ts'
 
 const RELATORIA = 'https://relatoria.sic.gov.co'
@@ -59,7 +60,7 @@ function providenciaDe({ _id: id, _source: { informacion: i, tesauro, archivos }
     fecha: i.fecha_providencia.slice(0, 10),
     expediente: `${i.ano_expediente}-${i.numero_expediente}`,
     temas: [...new Set(tesauro.map((t) => [t.categoria.nombre, t.descriptor.nombre, t.restrictor.nombre].filter(Boolean).join(' › ')))],
-    archivos: archivos.map((a) => ({ nombre: a.nombre_original || a.nombre_archivo || 'archivo sin nombre', texto: a.contenido_archivo ?? '' })),
+    archivos: archivos.map((a) => ({ nombre: a.nombre_original || a.nombre_archivo || 'archivo sin nombre', texto: sinCedulas(a.contenido_archivo ?? '') })),
   }
 }
 

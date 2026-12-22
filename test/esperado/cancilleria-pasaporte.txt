@@ -6,7 +6,7 @@ Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (
 Ministerio de Relaciones Exteriores: Coinciden 491; se muestran 3. Sube limite para ver más.
 
 - Resoluciones 3959 de 2020 — Ministerio de Relaciones Exteriores
-  Por la cual se regulan las disposiciones referentes a los pasaportes y al documento de viaje colombiano y se deroga la Resoluci�
+  Por la cual se regulan las disposiciones referentes a los pasaportes y al documento de viaje colombiano y se deroga la Resoluci…
   ref: sectorial:cancilleria:https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_3959_2020.htm
   https://www.cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_3959_2020.htm
 - Resoluciones 6888 de 2021 — Ministerio de Relaciones Exteriores

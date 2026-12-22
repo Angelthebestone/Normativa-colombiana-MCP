@@ -60,8 +60,13 @@ const avisoDeCampo = (quitados: number): string => ` [Recorté ${quitados} carac
 
 type Campo = readonly [string, string]
 
-const recortarA = (valor: string, tope: number): string =>
-  valor.length <= tope ? valor : `${valor.slice(0, tope)}${avisoDeCampo(valor.length - tope)}`
+// Una lista se corta por renglón, para no partir un enlace.
+function recortarA(valor: string, tope: number): string {
+  if (valor.length <= tope) return valor
+  const renglon = valor.lastIndexOf('\n', tope)
+  const corte = renglon > 0 ? renglon : tope
+  return `${valor.slice(0, corte)}${avisoDeCampo(valor.length - corte)}`
+}
 
 function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
   const largos = campos.map(([, v]) => v.length).sort((a, b) => b - a)

@@ -34,7 +34,7 @@ export const DESCRIPTORES_JURISPRUDENCIA: ReadonlyArray<DescriptorFuente> = [
     nombre: 'Relatoría de la SIC',
     portal: 'https://relatoria.sic.gov.co',
     cobertura: 'Fallos de la Delegatura para Asuntos Jurisdiccionales de la SIC con texto completo y tesauro.',
-    limitaciones: 'Se omiten partes y datos personales; el tesauro solo cubre la relatoría de la SIC.',
+    limitaciones: 'Se omiten los números de cédula; los nombres salen como los publica la SIC; el tesauro solo cubre la relatoría de la SIC.',
     capacidades: ['buscar', 'leer'],
   },
 ]

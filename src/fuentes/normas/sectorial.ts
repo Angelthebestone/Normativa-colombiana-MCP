@@ -31,7 +31,7 @@ export function deSectorial(a: Adaptador): FuenteNorma {
       const r = await a.buscar({ texto: c.numero ?? c.palabras, numero: c.numero, anio: c.anio, tipo: c.tipo, limite })
       const actos = filtrarPorTipo(r.items, c.tipo)
       const hayMas = (r.total ?? 0) > r.items.length && actos.length === r.items.length && !r.nota?.includes('se muestran')
-      const recorte = hayMas ? `Coinciden ${r.total}; se muestran ${r.items.length}. Sube limite para ver más.` : ''
+      const recorte = hayMas ? `Coinciden ${r.total}; se muestran ${r.items.length}. ${r.items.length < CUANTOS_CON_NUMERO ? 'Sube limite para ver más' : 'Afina las palabras, el tipo o el año'}.` : ''
       return {
         hallazgos: actos.filter((x) => x.url).map((x) => hallazgo(a.id, nombre, x)),
         cobertura: a.notaDeBusqueda ?? ('advertencia' in a ? a.advertencia : a.cobertura),

@@ -175,7 +175,7 @@ export const unidadvictimas = deListado({
       },
     }),
   filtrar: (xs, { texto }) => porTexto(xs, texto, (a) => `${a.tipo} ${a.anio} ${a.fecha} ${a.epigrafe}`),
-  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Usa pagina para ver más.` : undefined),
+  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.` : undefined),
 })
 
 const VIVIENDA = 'https://www.minvivienda.gov.co'

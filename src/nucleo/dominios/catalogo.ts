@@ -12,7 +12,7 @@ export function textoDeCatalogo(descriptores: ReadonlyArray<DescriptorFuente>, h
   })
   return [
     '# Catálogo de fuentes oficiales',
-    'Cada fuente declara dominio, acceso, cobertura, limitaciones y capacidades. Solo se registran fuentes de acceso público. En `norma`, las instituciones se eligen con `institucion` y su clave.',
+    'Cada fuente declara dominio, acceso, cobertura, limitaciones y capacidades. Solo se registran fuentes de acceso público. En `norma`, las instituciones se eligen con `institucion` y su clave; `gestor` y `suin` son generales, se consultan solas y no van en `institucion`.',
     ...secciones,
     anexo,
   ].join('\n\n')

@@ -156,11 +156,9 @@ function delRelease(json: unknown, base: Contrato): Pick<Expediente, 'campos' | 
   return { campos, ocid: texto(release['ocid']), oportunidad: oportunidadDe(release, base) }
 }
 
-async function leerRelease(proceso: string): Promise<unknown> {
+async function leerRelease(proceso: string): Promise<unknown | undefined> {
   const r = await pedir(`${URL_RELEASE}/${encodeURIComponent(proceso)}`, { plazo: PLAZO_MS, accept: 'application/json' })
-  if (r.status === 404) {
-    throw new Error(`API OCDS de ANCP-CCE: no se encontró el proceso ${proceso} (HTTP 404). Verifica el identificador de proceso de compra; la fuente original no tiene ese release.`)
-  }
+  if (r.status === 404) return undefined
   if (r.status !== 200) throw new Error(`API OCDS de ANCP-CCE respondió HTTP ${r.status} al consultar el proceso ${proceso}. Reintenta más tarde.`)
   return jsonDe(r.cuerpo, `API OCDS de ANCP-CCE (apiocds.colombiacompra.gov.co): la respuesta del proceso ${proceso}`)
 }
@@ -196,6 +194,10 @@ export async function expedienteDe(contrato: Contrato): Promise<Expediente> {
     )
   }
   const fichaOriginal = `https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=${encodeURIComponent(id)}&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true`
-  const release = delRelease(await leerRelease(proceso), contrato)
-  return { ...release, fichaOriginal, documentos: await leerDocumentos(fichaOriginal, release.oportunidad ?? 'https://community.secop.gov.co/') }
+  const json = await leerRelease(proceso)
+  const release =
+    json === undefined
+      ? { campos: [], sinRelease: `La API OCDS de ANCP-CCE no tiene el proceso ${proceso} de este contrato (HTTP 404): faltan planeación, adjudicación y ejecución. La ficha base de arriba sí es la publicada.` }
+      : delRelease(json, contrato)
+  return { ...release, fichaOriginal, documentos: await leerDocumentos(fichaOriginal, ('oportunidad' in release && release.oportunidad) || 'https://community.secop.gov.co/') }
 }

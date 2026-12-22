@@ -70,7 +70,7 @@ export const ica = deListado({
   nota: (_r, { texto }) =>
     texto
       ? 'Buscador propio del ICA: cruza todas las categorías de normatividad (leyes, decretos, resoluciones, conceptos jurídicos…) pero medido, SIEMPRE limita a 5 resultados sin importar el término, y no pagina ("pagina" no tiene efecto aquí). Sirve para localizar un acto puntual, no para agotar un tema.'
-      : 'Listado por defecto: solo "Resoluciones MSF y RT" (los actos sanitarios/fitosanitarios propios del ICA), una de ~10 categorías del portal. Usa "texto" para llegar a las demás vía el buscador del portal.',
+      : 'Listado por defecto: solo "Resoluciones MSF y RT" (los actos sanitarios/fitosanitarios propios del ICA), una de ~10 categorías del portal. Usa palabras para llegar a las demás vía el buscador del portal.',
 })
 
 const ANT = 'https://www.ant.gov.co'
@@ -112,5 +112,5 @@ export const ant = deListado({
     })
   },
   filtrar: (xs) => xs,
-  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Usa pagina para ver más.` : undefined),
+  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.` : undefined),
 })

@@ -112,6 +112,7 @@ export function rutaDeSentencia(texto: string): string | null {
   const c = parsearCita(texto)
   if (c?.tipo === 'auto' && c.anio && !c.institucion) return `autos/${c.anio}/A${c.numero.padStart(3, '0')}-${c.anio.slice(-2)}.htm`
   if (!c?.sentencia || !c.anio) return null
-  const archivo = c.sentencia.replace('/', '-')
+  // La relatoría escribe las de unificación sin guion: SU039-97 y SU122-22 (medido el 2026-12-21).
+  const archivo = c.sentencia.replace('/', '-').replace(/^SU-/, 'SU')
   return archivo.startsWith('A-') ? `autos/${c.anio}/A${archivo.slice(2)}.htm` : `${c.anio}/${archivo}.htm`
 }

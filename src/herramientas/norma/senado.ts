@@ -14,7 +14,7 @@ async function vigencia(c: Codigo): Promise<string> {
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
   const f = await suin.ficha(c.tipo, c.numero, c.anio)
   if (f.ok) return `Estado de vigencia de la norma según SUIN-Juriscol (ficha consultada hoy): ${f.ficha.estado || 'no lo publica'} — ${f.ficha.url}`
-  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : f.detalle}).`
+  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : `SUIN-Juriscol no respondió: ${f.detalle}`}).`
 }
 
 /** Un código que se lee del Senado, artículo por artículo. */
