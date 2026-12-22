@@ -1,11 +1,11 @@
-import { anioBogota, fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
+import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
 import { pedirOk } from '../../../nucleo/http/index.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { actosDe, conTexto, deListado, limpio, porAnio, porTexto, segunTipo, type Pagina, leerUnaVez } from '../listado.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, type Pagina, leerUnaVez } from '../listado.ts'
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
@@ -123,10 +123,10 @@ const tablaFinanciera = leerUnaVez(async (url: string, falta: string) => {
   return filas.mapa((tr) => tr.find('td').mapa((td) => ({ texto: limpio(td), href: td.find('a[href]').attr('href') }))).filter((celdas) => celdas.length >= 3)
 })
 
-async function aniosFinanciera(): Promise<Map<string, string[]>> {
+async function aniosFinanciera(): Promise<{ anio: string; urls: string[] }[]> {
   const filas = await tablaFinanciera(INDICE_FINANCIERA, 'la página de circulares, cartas circulares y resoluciones ya no trae su tabla de años')
-  const anios = new Map(filas.filter(([a]) => /^\d{4}$/.test(a!.texto)).map((celdas) => [celdas[0]!.texto, celdas.map((c) => new URL(c.href ?? '', INDICE_FINANCIERA).toString())]))
-  if (!anios.size) throw new CanarioError('la tabla de años de circulares de la Superfinanciera no trajo ningún año legible')
+  const anios = filas.filter(([a]) => /^\d{4}$/.test(a!.texto)).map((celdas) => ({ anio: celdas[0]!.texto, urls: celdas.map((c) => new URL(c.href ?? '', INDICE_FINANCIERA).toString()) }))
+  if (!anios.length) throw new CanarioError('la tabla de años de circulares de la Superfinanciera no trajo ningún año legible')
   return anios
 }
 
@@ -136,13 +136,8 @@ export const superfinanciera = regulador({
   cobertura: 'Sector financiero, asegurador y bursátil; tipos: Circular Externa, Carta Circular, Resolución.',
   advertencia: 'Solo cubre Circulares Externas, Cartas Circulares y Resoluciones desde 2005 (antes de eso, nada publicado aquí). No incluye la Circular Básica Jurídica, la Financiera ni la Contable y Financiera: esas son compilaciones vivas que se actualizan por capítulos, no actos individuales con número y fecha propios, y no aparecen en este listado. Los documentos son PDF sin texto extraíble aquí. La "fecha" que da el portal por fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia.',
   portal: INDICE_FINANCIERA,
-  async buscar({ anio = String(anioBogota()), texto = '', tipo, limite }) {
-    const anios = await aniosFinanciera()
-    const urls = anios.get(anio)
-    if (!urls) {
-      const publicados = [...anios.keys()].sort()
-      throw new Error(`La Superfinanciera no publica circulares para ${anio}. Cubre de ${publicados[0]} a ${publicados.at(-1)}.`)
-    }
+  async buscar({ anio: pedido, texto = '', tipo, limite }) {
+    const [{ anio, urls }] = delAnioPedido('La Superfinanciera', await aniosFinanciera(), pedido)
     const actos = await Promise.all(
       TIPOS_FINANCIERA.map(async (t, i): Promise<ActoSectorial[]> => {
         const filas = await tablaFinanciera(urls[i]!, `la página de ${t.toLowerCase()}s de ${anio} ya no trae su tabla de actos`)

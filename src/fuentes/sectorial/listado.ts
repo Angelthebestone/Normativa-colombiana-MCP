@@ -161,13 +161,13 @@ export const indiceAnual = leerUnaVez(async (quien: string, indice: string, enla
     return anio ? { anio, url } : null
   })
   if (!paginas.length) throw new CanarioError(`el índice de ${quien} (${indice}) ya no enlaza sus páginas por año`)
-  return paginas
+  return [...new Map(paginas.map((p) => [p.url, p])).values()]
 })
 
 /** Las páginas del año pedido: lo elige quien consulta y, si falta o no existe, el error dice cuáles hay. */
-export function delAnioPedido<P extends PaginaAnual>(quien: string, paginas: ReadonlyArray<P>, anio: string | undefined): ReadonlyArray<P> {
-  const pedidas = paginas.filter((p) => p.anio === anio)
-  if (pedidas.length) return pedidas
+export function delAnioPedido<P extends { readonly anio: string }>(quien: string, paginas: ReadonlyArray<P>, anio: string | undefined): readonly [P, ...P[]] {
+  const [primera, ...otras] = paginas.filter((p) => p.anio === anio)
+  if (primera) return [primera, ...otras]
   const publicados = [...new Set(paginas.map((p) => p.anio))].sort().reverse().join(', ')
   throw new ArgumentoInvalidoError(`${anio ? `${quien} no publica el año ${anio}` : `${quien} publica por año: indica anio`}. Años publicados: ${publicados}.`)
 }

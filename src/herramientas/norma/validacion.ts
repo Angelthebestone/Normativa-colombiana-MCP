@@ -15,7 +15,7 @@ import type { Pedido, PedidoLectura, Via } from './pedido.ts'
 import { escribirTema, escribirTemaAnla } from './temas.ts'
 
 const FORMA_LECTURA = 'por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"'
-const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución"'
+const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución" y anio="2021"'
 
 function consultaDe({ tipo, numero, anio, institucion, palabras }: Resueltos): ConsultaNorma {
   return Object.fromEntries(Object.entries({ tipo, numero, anio, institucion, palabras }).filter(([, v]) => v !== undefined))
