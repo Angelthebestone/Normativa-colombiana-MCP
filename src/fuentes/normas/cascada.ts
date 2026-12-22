@@ -73,13 +73,46 @@ async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, 
   return []
 }
 
+/** El portal de la institución, si aún falta por consultar tras el acierto de una fuente general. */
+const propiaPendiente = (c: ConsultaNorma, acertada: FuenteNorma): FuenteNorma | undefined => {
+  const propia = c.institucion && !c.numero ? POR_INSTITUCION.get(c.institucion) : undefined
+  return propia === acertada || !GENERALES.includes(acertada) ? undefined : propia
+}
+
+/** Con resultados ya en la mano, un argumento que le falta al portal propio es un aviso y no un error. */
+async function enSuPortal(propia: FuenteNorma, c: ConsultaNorma, limite: number, m: Marcha): Promise<ReadonlyArray<Hallazgo>> {
+  try {
+    return await consultar(propia, c, limite, m)
+  } catch (e) {
+    if (!(e instanceof ArgumentoInvalidoError)) throw e
+    m.fallos.push(`${propia.nombre} (${e.message})`)
+    return []
+  }
+}
+
+const claveDe = ({ identidad: i, url }: Hallazgo): string => (i ? `${i.tipo}|${i.numero}|${i.anio}` : url)
+
+/** Alterna las dos listas para que ninguna tape a la otra; una norma repetida se queda en la general. O(n). */
+function repartir(generales: ReadonlyArray<Hallazgo>, propios: ReadonlyArray<Hallazgo>, limite: number): { readonly lista: ReadonlyArray<Hallazgo>; readonly sobran: boolean } {
+  const vistas = new Set(generales.map(claveDe))
+  const nuevos = propios.filter((h) => !vistas.has(claveDe(h)))
+  const lista = Array.from({ length: Math.max(generales.length, nuevos.length) }, (_, k) => [generales[k], nuevos[k]]).flat().filter((h) => h !== undefined)
+  return { lista: lista.slice(0, limite), sobran: lista.length > limite }
+}
+
 export async function enCascada(consulta: ConsultaNorma, limite: number): Promise<Cascada> {
   const c = normalizarConsulta(consulta)
   const m: Marcha = { sinResultado: [], fallos: [], notas: [], errores: [] }
   const { sinResultado, fallos, notas } = m
   for (const fuente of pasos(c)) {
     const hallazgos = await consultar(fuente, c, limite, m)
-    if (hallazgos.length) return { fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
+    if (!hallazgos.length) continue
+    const propia = propiaPendiente(c, fuente)
+    const propios = propia ? await enSuPortal(propia, c, limite, m) : []
+    if (!propia || !propios.length) return { fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
+    const { lista, sobran } = repartir(hallazgos, propios, limite)
+    if (sobran) notas.push(`Los ${limite} resultados se reparten entre las dos fuentes y quedan más sin mostrar: sube limite o afina las palabras.`)
+    return { fuente: `${fuente.nombre} y ${propia.nombre}`, hallazgos: lista, sinResultado, fallos, notas }
   }
   const roto = m.errores.find((e) => e instanceof CanarioError)
   if (roto) throw roto

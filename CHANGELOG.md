@@ -28,6 +28,7 @@ Hallazgos de las pruebas en vivo del 2026-12-21:
 - **Los PDF largos respetan `limite_caracteres`:** un párrafo de más de 2.000 caracteres se parte.
 - **Los artículos de una resolución empiezan en su parte resolutiva**, no en los que cita en los considerandos.
 - **`paragrafos: "no."` se rechaza;** se leía como «único».
+- **Buscar palabras en una institución consulta también su portal.** Si el Gestor Normativo tenía algún resultado, el portal propio no se miraba y no se decía: MinTrabajo con «teletrabajo» daba 2 normas y ahora 6; MinAmbiente con «licencia ambiental», 1 y ahora 8 (medido el 2026-12-21). Las dos listas se alternan sin repetir normas y, si no caben en `limite`, se avisa.
 - **Avisos más exactos:** una nota que solo declara exequible el texto ya no se anuncia como posible inexequibilidad, los salvamentos y aclaraciones de voto se señalan y el estado de la ficha del portal acompaña la lectura.
 - **Tildes y entidades:** las páginas de la SNR con trozos en windows-1252 y los títulos con `&hellip;` se leen bien.
 
