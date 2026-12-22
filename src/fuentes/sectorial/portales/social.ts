@@ -7,7 +7,7 @@ import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porTexto, segunTipo, type Pagina } from '../listado.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../listado.ts'
 
 const MINTRABAJO = 'https://www.mintrabajo.gov.co'
 const filasMintrabajo = (p: Pagina): Nodo =>
@@ -205,7 +205,7 @@ export const minvivienda = deListado({
       },
     })
   },
-  filtrar: (xs, { anio }) => xs.filter((a) => !anio || a.anio === anio),
+  filtrar: (xs, { anio }) => porAnio(xs, anio),
 })
 
 const SNR = 'https://www.supernotariado.gov.co/transparencia'
@@ -242,6 +242,6 @@ export const snr = deListado({
       },
     })
   },
-  filtrar: (xs, { anio }) => xs.filter((a) => !anio || a.anio === anio),
+  filtrar: (xs, { anio }) => porAnio(xs, anio),
   enOrdenDelPortal: true,
 })
