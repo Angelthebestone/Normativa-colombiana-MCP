@@ -3,7 +3,7 @@ import { leerHtml, type Nodo } from '../html/index.ts'
 export const IMAGEN_NO_REPRODUCIDA = '[Imagen no reproducida en texto'
 
 const RESTO_DE_WORD = /mso-|MsoNormal|X-NONE|Style[ \t\u00a0]Definitions/i
-const ESPACIOS_RAROS = /[\t\u00a0]| {2}/
+const ESPACIOS_RAROS = /[\t\u00a0]/
 const ESPACIOS_JUNTOS = /[\t\u00a0 ]{2,}|[\t\u00a0]/g
 const LINEA_SUELTA =
   /^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
@@ -20,17 +20,18 @@ function sinPreambuloDeWord(lineas: ReadonlyArray<string>): ReadonlyArray<string
 }
 
 // Tabuladores y espacios duros valen como espacio; se normalizan por línea para no copiar el texto entero.
-function lineaLimpia(cruda: string): string {
+function lineaLimpia(cruda: string, hayRaros: boolean): string {
   const linea = cruda.trim()
-  return ESPACIOS_RAROS.test(linea) ? linea.replace(ESPACIOS_JUNTOS, ' ') : linea
+  return linea.includes('  ') || (hayRaros && ESPACIOS_RAROS.test(linea)) ? linea.replace(ESPACIOS_JUNTOS, ' ') : linea
 }
 
 function limpiarTexto(bruto: string): string {
   const basura = RESTO_DE_WORD.test(bruto) ? LINEA_BASURA : LINEA_SUELTA
+  const hayRaros = ESPACIOS_RAROS.test(bruto)
   const lineas: string[] = []
   for (let i = 0, fin = 0; fin >= 0; i = fin + 1) {
     fin = bruto.indexOf('\n', i)
-    const linea = lineaLimpia(bruto.slice(i, fin < 0 ? undefined : fin))
+    const linea = lineaLimpia(bruto.slice(i, fin < 0 ? undefined : fin), hayRaros)
     if (linea ? !basura.test(linea) : lineas.at(-1) !== '') lineas.push(linea)
   }
   const t = sinPreambuloDeWord(lineas).join('\n').trim()

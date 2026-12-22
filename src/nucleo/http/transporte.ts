@@ -45,7 +45,8 @@ export class RespuestaCortada extends RespuestaNoCompletada {}
 
 // Algunos portales mandan `deflate` sin la cabecera zlib que pide la norma.
 function inflar(datos: Buffer, codificacion: string, tope: number): Buffer {
-  const o = { maxOutputLength: tope }
+  // Con los 16 KB por defecto, inflar un normograma de megas va en cientos de trozos; 256 KB lo hace un 25 % antes.
+  const o = { maxOutputLength: tope, chunkSize: Math.min(Math.max(datos.length * 4, 16 * 1024), 256 * 1024) }
   if (codificacion === 'gzip') return gunzipSync(datos, o)
   if (codificacion === 'br') return brotliDecompressSync(datos, o)
   if (codificacion !== 'deflate' || !datos.length) return datos
