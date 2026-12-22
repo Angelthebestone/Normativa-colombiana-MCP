@@ -103,7 +103,7 @@ const RE_PROPIA = new RegExp(
   'i',
 )
 // Lo que tiene todo artículo con cláusula: descarta los demás sin quitarles las tildes.
-const RE_VIGENCIA = /rig|reg|vig/i
+const RE_VIGENCIA = /\br[ií]ge|\bregir|vigen|vigor/i
 const RE_SUJETO = /presente|esta\s+ley/i
 const RE_INMEDIATA = /(su|la)\s+(publicacion|promulgacion|sancion|expedicion)/i
 const RE_RELATIVA = new RegExp(
