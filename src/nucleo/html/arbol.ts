@@ -158,30 +158,25 @@ const REGLAS: ReadonlyMap<string, Regla> = new Map<string, Regla>([
 // Los rangos con algún carácter que NFC cambia; sin ellos no hace falta normalizar.
 // oxlint-disable-next-line no-misleading-character-class -- son rangos de combinantes, no una letra con su tilde
 const DESCOMPUESTO = /[\u0300-\u036f\u0374-\u1fff\u2000\u2001\u20d0-\u20ff\u2126\u212a\u212b\u2329\u232a\u2adc\u3000-\udbff\uf900-\ufaff\ufb1d-\ufb4f]/
-const MAYOR = 62
 const BARRA = 47
-const IGUAL = 61
 const esLetra = (c: number): boolean => (c >= 97 && c <= 122) || (c >= 65 && c <= 90)
 
+// Con expresiones y no letra a letra: el árbol del Decreto 1625 se arma un 18 % antes (2026-12-21).
+// Los caracteres de control separan atributos igual que el espacio.
+// oxlint-disable-next-line no-control-regex -- es el rango de «hasta el espacio»
+const NOMBRE = /[^\x00- />]*/y
 function finDeNombre(html: string, desde: number): number {
-  let i = desde
-  for (let c = html.charCodeAt(i); c > 32 && c !== BARRA && c !== MAYOR; c = html.charCodeAt(++i));
-  return i
+  NOMBRE.lastIndex = desde
+  NOMBRE.test(html)
+  return NOMBRE.lastIndex
 }
 
 // Un «>» dentro de un valor entre comillas no cierra la etiqueta.
+// oxlint-disable-next-line no-control-regex -- es el rango de «hasta el espacio»
+const HASTA_EL_CIERRE = /[^>=]*(?:=(?:[\x00- ]*(?:"[^"]*"|'[^']*')|(?![\x00- ]*["']))[^>=]*)*>/y
 function finDeEtiqueta(html: string, desde: number): number {
-  let trasIgual = false
-  for (let i = desde; i < html.length; i++) {
-    const c = html.charCodeAt(i)
-    if (c === MAYOR) return i
-    if (trasIgual && (c === 34 || c === 39)) {
-      i = html.indexOf(html[i]!, i + 1)
-      if (i < 0) return -1
-    }
-    if (c > 32) trasIgual = c === IGUAL
-  }
-  return -1
+  HASTA_EL_CIERRE.lastIndex = desde
+  return HASTA_EL_CIERRE.test(html) ? HASTA_EL_CIERRE.lastIndex - 1 : -1
 }
 
 // El orden es el del documento, así que basta una pasada desde el final para saber dónde acaba cada elemento.

@@ -14,7 +14,8 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 La salida no cambia: se comparó contra `main` en las llamadas grabadas, los PDF y SUIN simulado.
 
-- **Leer el Decreto 1625 gasta menos memoria.** Contra la DIAN en vivo, el pico de Node baja de 224-228 a 146-148 MB y a los 8 s quedan 111-113 MB (Node 25, 2026-12-21). Tiene un precio en esa lectura: la CPU de todo el proceso sube de 1,47 a 2,11 s y el reloj unos 0,1 s, porque V8 ahorra memoria mientras procesa páginas de más de 5 M de caracteres y recoge un segundo después.
+- **Leer el Decreto 1625 gasta menos memoria.** Contra la DIAN en vivo, el pico de Node baja de 224-228 MB a unos 150 (146-157 en casi todas las lecturas, una de 176; depende de lo rápido que llegue la descarga) y a los 8 s quedan 111-120 MB (Node 25, 2026-12-21 y 22). Con respuestas grabadas, sin red de por medio, son 135 y 99 MB. Tiene un precio en esa lectura: la CPU de todo el proceso sube de 1,47 a 2,11 s y el reloj unos 0,1 s, porque V8 ahorra memoria mientras procesa páginas de más de 5 M de caracteres y recoge un segundo después.
+- **El árbol de una página se arma antes.** El del Decreto 1625, en 67 ms en vez de 81, con la misma memoria.
 - **Menos peticiones con la caché de disco apagada.** La caché en memoria admite 6 M de caracteres en vez de 4 M: 393 → 379 en las llamadas grabadas. Con la caché de disco, que es lo normal, no cambia.
 
 ### Corregido
