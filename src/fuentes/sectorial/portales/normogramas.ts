@@ -22,7 +22,7 @@ const normograma = (f: Normograma): Adaptador =>
       const cuerpo = (await pedirOk(`El buscador del normograma del ${f.nombre}`, url)).cuerpo.trim()
       if (cuerpo === 'No se encontraron resultados.') return { items: [], total: 0 }
       const actos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${f.nombre}`).map((h) =>
-        acto({ tipo: h.tipo?.trim() || 'Sin clasificar', numero: h.numero?.trim(), anio: h.year?.trim(), epigrafe: (h.epigrafe ?? h.nombre ?? '').trim(), url: h.link ? new URL(h.link, f.docs).toString() : url }),
+        acto({ tipo: h.tipo?.trim() || 'Sin clasificar', numero: h.numero?.trim(), anio: h.year?.trim(), epigrafe: (h.epigrafe ?? h.nombre ?? '').trim().replace(/\ufffd$/, '…'), url: h.link ? new URL(h.link, f.docs).toString() : url }),
       )
       const items = filtrarPorTipo(actos, tipo)
       return { items: items.slice(0, limite), total: items.length }

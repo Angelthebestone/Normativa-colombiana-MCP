@@ -1,5 +1,7 @@
 import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
-import { pedirOk } from '../../../nucleo/http/index.ts'
+import { leerActo, leerPdf } from '../../../nucleo/documento/lectura.ts'
+import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
+import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
@@ -163,10 +165,9 @@ const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda
 
 function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   const adyacente = /(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i.exec(titulo)
-  const numero = (adyacente ?? /No\.?\s*(\d[\d.]*)/i.exec(titulo))?.[1]?.replace(/\./g, '')
-  return { numero, anio: adyacente?.[2] ?? titulo.match(/(?:19|20)\d{2}/g)?.at(-1) }
+  const numero = (adyacente ?? /(?:No\.?|resoluci[oó]n|circular|decreto|ley)\s*(\d[\d.]*)/i.exec(titulo))?.[1]?.replace(/\./g, '')
+  return { numero, anio: adyacente?.[2] ?? (fechaEscrita(titulo).slice(0, 4) || titulo.match(/(?:19|20)\d{2}/g)?.at(-1)) }
 }
-
 
 export const sic = deListado({
   id: 'sic',
@@ -204,6 +205,12 @@ export const sic = deListado({
         ? 'La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.'
         : 'Sin texto de búsqueda solo se listan Resoluciones: sin palabra clave la vista la domina el nombramiento de personal, no la normativa.'
     }`,
+  async leer(pedida): Promise<Lectura> {
+    const url = exigirOrigen(sic, pedida)
+    const pagina = cargar((await pedirOk('La SIC', url)).cuerpo)
+    const pdf = pagina.find('.sic--adjuntos a[href*=".pdf"]').attr('href')
+    return pdf ? leerPdf(sic, limpio(pagina.find('h1').first()), url, new URL(pdf, url).toString()) : leerActo(sic, url)
+  },
 })
 
 const SOCIEDADES = 'https://www.supersociedades.gov.co/web/nuestra-entidad/normativa'

@@ -73,7 +73,7 @@ export const dimar = deListado({
 })
 
 const AEROCIVIL = 'https://www.aerocivil.gov.co'
-const PORTAL_AEROCIVIL = `${AEROCIVIL}/normatividad`
+const PORTAL_AEROCIVIL = `${AEROCIVIL}/normatividad/`
 const TIPOS_AEROCIVIL: Readonly<Record<string, string>> = {
   acuerdo: '31', anexo: '39', circular: '30', conpes: '40', convenio: '26', decision: '29', decreto: '2', guia: '35', ley: '1', norma: '38', protocolo: '32', rac: '13', resolucion: '43', sentencia: '28',
 }
@@ -93,7 +93,7 @@ export const aerocivil = regulador({
     const token = cargar(inicio.cuerpo).find('input[name="sxToken"]').attr('value')?.trim()
     if (!token) throw new CanarioError('el formulario de Aerocivil ya no entrega el campo sxToken')
     const formulario = new URLSearchParams({ sxToken: token, 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' })
-    const { cuerpo } = await pedirOk('El buscador de Aerocivil', `${PORTAL_AEROCIVIL}/resultados/3D`, {
+    const { cuerpo } = await pedirOk('El buscador de Aerocivil', `${PORTAL_AEROCIVIL}resultados/3D`, {
       cabeceras: { 'Content-Type': 'application/x-www-form-urlencoded', ...(inicio.cookies ? { Cookie: inicio.cookies } : {}) },
       cuerpo: formulario.toString(),
     })
@@ -163,7 +163,7 @@ export const ansv = deListado({
     const listados = listadosAnsv(tipo)
     return [
       `Se consultaron ${listados.length === 1 ? `el listado de ${listados[0]![1]}` : 'los listados de leyes, decretos, resoluciones y acuerdos'}.`,
-      'El portal pagina de 10 en 10 y se leyó la página 1 de cada listado: el total es el del portal; pide pagina para recorrer el resto.',
+      'El portal pagina de 10 en 10 y se leyó la página 1 de cada listado: el total es el del portal; afina las palabras, el tipo o el año para llegar al resto.',
       texto && 'El texto se busca con el filtro del portal (combine).',
       anio && 'El año se filtra en local sobre las filas descargadas.',
       descartados && `${descartados} acto(s) de personal omitido(s).`,

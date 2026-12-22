@@ -92,7 +92,7 @@ async function leerCatalogo(secciones: ReadonlyArray<Seccion>): Promise<{ docs: 
   return { docs, sinLeer }
 }
 
-const masPaginas = (total: number, limite: number): string | false => total > limite && `Coinciden ${total}; se muestran ${limite} (página 1). Sube limite o pagina para ver más.`
+const masPaginas = (total: number, limite: number): string | false => total > limite && `Coinciden ${total}; se muestran ${limite} (página 1). Sube limite (hasta 50) o afina las palabras.`
 
 async function buscarAntiguo(anio: string, { texto, tipo, limite }: OpcionesSectorial): Promise<ResultadoSectorial> {
   const secciones = seccionesDe(anio)
