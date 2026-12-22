@@ -10,6 +10,13 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 - **Cada fuente se apaga por separado y las cuatro herramientas también.** 21 portales (MinTrabajo, MinEducación, la SIC…) solo se apagaban juntos con `-sectorial`; ahora las 57 fuentes tienen su clave en `FUENTES`, incluido el Gestor Normativo (`-gestor`). `DOMINIOS=-norma` quita `norma`. Las configuraciones que ya funcionaban dan lo mismo. En Claude Desktop, el campo **Dominios** se llama ahora **Herramientas**.
 - **Actualización automática del `.mcpb`, que se puede apagar.** Al abrirse descarga de npm la versión nueva, comprueba la huella SHA-512 que publica el registro y la usa en el siguiente inicio; si no arranca, vuelve a la instalada y no la reintenta. Campo **Actualización automática** en Claude Desktop o variable `ACTUALIZACION_AUTOMATICA` (solo `true` la enciende, así que `npx` y los checkouts locales no cambian). Las versiones se guardan en la carpeta de caché. La 2.1.1 y anteriores no la tienen: hay que instalar esta a mano una vez.
 
+### Rendimiento
+
+La salida no cambia: se comparó contra `main` en las llamadas grabadas, los PDF y SUIN simulado.
+
+- **Leer el Decreto 1625 gasta menos memoria.** El pico de Node baja de 227 a 132 MB y a los 8 s quedan 105 MB en vez de 225 (respuestas grabadas, 2026-12-21). A cambio, esa lectura tarda unos 180 ms más: V8 ahorra memoria mientras procesa páginas de más de 2 M de caracteres.
+- **Menos peticiones con la caché de disco apagada.** La caché en memoria admite 6 M de caracteres en vez de 4 M: 393 → 379 en las llamadas grabadas. Con la caché de disco, que es lo normal, no cambia.
+
 ### Corregido
 
 - **Una clave mal escrita en `FUENTES` o `DOMINIOS` ya no impide arrancar.** Se ignora y se avisa con las parecidas.
