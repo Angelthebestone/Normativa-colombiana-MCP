@@ -2,7 +2,7 @@ Lista de normas.
 Fuente: SIC Gaceta de la Propiedad Industrial (SIPI)
 SIC Gaceta de la Propiedad Industrial (SIPI): Coinciden 10; se muestran 3. Sube limite para ver más.
 Cobertura de SIC Gaceta de la Propiedad Industrial (SIPI): Consulta las ediciones publicadas de la Gaceta de la Propiedad Industrial en SIPI (Signos Distintivos, Patentes/Trazados y Diseños Industriales) y lee sus cuadros Excel (.xlsx) mediante descarga oficial Save.ashx.
-Limitaciones de SIC Gaceta de la Propiedad Industrial (SIPI): Sin año ni número de gaceta en palabras consulta las ediciones de 2026; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.
+Limitaciones de SIC Gaceta de la Propiedad Industrial (SIPI): Hay que indicar anio o el número de la gaceta en palabras; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.
 
 - Gaceta 1055 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
   Gaceta de la Propiedad Industrial N° 1055 (Signos Distintivos, 13 enero 2025)
