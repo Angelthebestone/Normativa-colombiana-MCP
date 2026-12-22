@@ -1,3 +1,4 @@
+import { recordando } from '../../nucleo/cache/memoria.ts'
 import { primerAnio } from '../../nucleo/fecha.ts'
 import type { Nodo } from '../../nucleo/html/index.ts'
 import { pedir, pedirOk } from '../../nucleo/http/index.ts'
@@ -116,18 +117,19 @@ function hallazgo(archivo: string, titulo: string, descripcion: string): Hallazg
   }
 }
 
-async function listarRama(rama: string): Promise<Hallazgo[]> {
-  const url = `${BASE_SENADO}/arbol/${rama}.html`
-  const { cuerpo } = await pedirOk('El índice del Senado', url, { plazo: 25_000 })
-  return cargar(cuerpo)
+const hallazgosDeRama = recordando((html): Hallazgo[] =>
+  cargar(html)
     .find('a[href*="../"]')
     .mapa((a) => {
       const archivo = /^\.\.\/([a-z0-9_]+)\.html$/i.exec(a.attr('href')?.trim() ?? '')?.[1]
       const titulo = colapsarEspacios(a.text())
       if (!archivo || !titulo) return null
       return hallazgo(archivo, titulo, colapsarEspacios(a.next('.arbol_doc').text() || a.parent().find('.arbol_doc').first().text()))
-    })
-}
+    }),
+)
+
+const listarRama = async (rama: string): Promise<Hallazgo[]> =>
+  hallazgosDeRama((await pedirOk('El índice del Senado', `${BASE_SENADO}/arbol/${rama}.html`, { plazo: 25_000 })).cuerpo)
 
 function ramasPara({ tipo = '' }: ConsultaNorma): ReadonlyArray<string> {
   const t = paraComparar(tipo)

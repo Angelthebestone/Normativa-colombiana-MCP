@@ -19,7 +19,7 @@ export async function traer(url: string, siNoExiste = 'El portal redirigió la c
   return r.cuerpo
 }
 
-type Opcion = { readonly id: string; readonly nombre: string }
+type Opcion = { readonly id: string; readonly nombre: string; readonly comparable: string }
 type Catalogos = { readonly tipos: ReadonlyArray<Opcion>; readonly entidades: ReadonlyArray<Opcion> }
 
 let guardados: Catalogos | undefined
@@ -34,6 +34,7 @@ async function catalogos(): Promise<Catalogos> {
       .find('option')
       .mapa((o) => ({ id: (o.attr('value') ?? '').trim(), nombre: o.text().trim() }))
       .filter((o) => o.id && o.nombre)
+      .map((o) => ({ ...o, comparable: normalizarNombre(o.nombre) }))
   }
   const c = { tipos: opciones('tipodoc'), entidades: opciones('entidad1') }
   if (c.tipos.length < 10) throw new CanarioError(`el catálogo de tipos trae ${c.tipos.length} opciones`)
@@ -44,7 +45,7 @@ export async function idDeTipo(tipo: string): Promise<string | undefined> {
   if (/^\d+$/.test(tipo)) return tipo
   const buscado = paraComparar(tipo)
   const { tipos } = await catalogos()
-  return (tipos.find((o) => paraComparar(o.nombre) === buscado) ?? tipos.find((o) => paraComparar(o.nombre).includes(buscado)))?.id
+  return (tipos.find((o) => o.comparable === buscado) ?? tipos.find((o) => o.comparable.includes(buscado)))?.id
 }
 
 // Cómo rotula el portal a las entidades que no se llaman como su alias.
@@ -57,5 +58,5 @@ export async function entidadesDe(institucion: string): Promise<string[]> {
   const i = institucionDe(institucion)
   if (!i) return []
   const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(normalizarNombre))
-  return (await catalogos()).entidades.filter((e) => nombres.has(normalizarNombre(e.nombre))).map((e) => e.id)
+  return (await catalogos()).entidades.filter((e) => nombres.has(e.comparable)).map((e) => e.id)
 }

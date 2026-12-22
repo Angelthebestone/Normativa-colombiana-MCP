@@ -18,16 +18,19 @@ export class Elemento {
   #crudo: string
   #atributos: Map<string, string> | undefined
 
-  constructor(padre: Elemento | null, nombre: string, crudo: string) {
+  constructor(padre: Elemento | null, nombre: string, crudo: string, inicio: number, pagina = padre!.pagina) {
     this.padre = padre
     this.nombre = nombre
     this.#crudo = crudo
-    this.pagina = padre?.pagina ?? new Pagina()
+    this.pagina = pagina
+    this.inicio = inicio
     this.hasta = this.pagina.elementos.push(this)
     this.orden = this.hasta - 1
   }
 
   readonly pagina: Pagina
+  // Dónde está su etiqueta en el código de la página.
+  readonly inicio: number
   readonly orden: number
   // Los descendientes son los que van de `orden` a `hasta`: recorrerlos no baja por el árbol.
   hasta: number
@@ -48,6 +51,12 @@ export class Elemento {
     return this.#atributos.get(nombre)
   }
 
+  /** Si esa posición del código cae en sus atributos. */
+  trae(posicion: number): boolean {
+    const desde = this.inicio + 1 + this.nombre.length
+    return posicion >= desde && posicion < desde + this.#crudo.length
+  }
+
   /** Falso si ningún atributo puede contener `valor`: evita leerlos en casi todos los nodos que un selector descarta. */
   puedeTraer(valor: string): boolean {
     return this.#crudo.length > valor.length && (this.#crudo.includes(valor) || this.#crudo.includes('&'))
@@ -61,32 +70,51 @@ export class Elemento {
   }
 }
 
-function agrupar(elementos: ReadonlyArray<Elemento>, claveDe: (e: Elemento) => string | undefined): Map<string, Elemento[]> {
-  const grupos = new Map<string, Elemento[]>()
-  for (const e of elementos) {
-    const clave = claveDe(e)
-    if (clave === undefined) continue
-    const grupo = grupos.get(clave)
-    if (grupo) grupo.push(e)
-    else grupos.set(clave, [e])
-  }
-  return grupos
-}
-
 /** Los elementos de una página en el orden del documento, con índices que se arman la primera vez que se usan. */
 export class Pagina {
   readonly elementos: Elemento[] = []
+  readonly #html: string
+  readonly #conLiteral = new Map<string, Elemento[]>()
   #porNombre: Map<string, Elemento[]> | undefined
-  #porId: Map<string, Elemento[]> | undefined
+
+  constructor(html: string) {
+    this.#html = html
+  }
 
   conNombre(nombre: string): ReadonlyArray<Elemento> {
-    this.#porNombre ??= agrupar(this.elementos, (e) => e.nombre)
+    if (!this.#porNombre) {
+      this.#porNombre = new Map()
+      for (const e of this.elementos) {
+        const grupo = this.#porNombre.get(e.nombre)
+        if (grupo) grupo.push(e)
+        else this.#porNombre.set(e.nombre, [e])
+      }
+    }
     return this.#porNombre.get(nombre) ?? []
   }
 
-  conId(id: string): ReadonlyArray<Elemento> {
-    this.#porId ??= agrupar(this.elementos, (e) => (e.puedeTraer('id') || e.puedeTraer('ID') ? e.atributo('id') : undefined))
-    return this.#porId.get(id) ?? []
+  /** Los elementos con ese literal en los atributos: se busca en el código y no elemento por elemento. O(página + apariciones · log elementos). */
+  conLiteral(literal: string): ReadonlyArray<Elemento> {
+    const sabidos = this.#conLiteral.get(literal)
+    if (sabidos) return sabidos
+    const hallados: Elemento[] = []
+    for (let i = this.#html.indexOf(literal); i >= 0; i = this.#html.indexOf(literal, i + literal.length)) {
+      const e = this.#elementoEn(i)
+      if (e !== hallados.at(-1) && e?.trae(i)) hallados.push(e)
+    }
+    this.#conLiteral.set(literal, hallados)
+    return hallados
+  }
+
+  // El último elemento que empieza antes de esa posición.
+  #elementoEn(posicion: number): Elemento | undefined {
+    let [bajo, alto] = [0, this.elementos.length - 1]
+    while (bajo < alto) {
+      const medio = (bajo + alto + 1) >> 1
+      if (this.elementos[medio]!.inicio <= posicion) bajo = medio
+      else alto = medio - 1
+    }
+    return this.elementos[bajo]
   }
 }
 
@@ -171,12 +199,13 @@ function buscarDesde(patron: RegExp, html: string, desde: number): RegExpExecArr
 
 /** Arma el árbol de una página, con el mismo tratamiento de etiquetas sin cerrar que htmlparser2 (medido contra 296 páginas de portales). O(n). */
 class Lectura {
-  readonly raiz = new Elemento(null, '#documento', '')
+  readonly raiz: Elemento
   readonly #html: string
   readonly #componer: boolean
-  #actual = this.raiz
+  #actual: Elemento
 
   constructor(html: string) {
+    this.raiz = this.#actual = new Elemento(null, '#documento', '', -1, new Pagina(html))
     this.#html = html
     this.#componer = DESCOMPUESTO.test(html)
   }
@@ -188,20 +217,21 @@ class Lectura {
     this.#actual.hijos.push(new Texto(decodificar && t.includes('&') ? decodeHTML(t) : t))
   }
 
-  #abrir(nombre: string, crudo: string, regla?: Regla): void {
+  #abrir(nombre: string, crudo: string, inicio: number): void {
+    const regla = REGLAS.get(nombre)
     while (regla?.cierra?.has(this.#actual.nombre)) this.#actual = this.#actual.padre!
-    const nuevo = new Elemento(this.#actual, nombre, crudo)
+    const nuevo = new Elemento(this.#actual, nombre, crudo, inicio)
     this.#actual.hijos.push(nuevo)
     if (!regla?.vacio) this.#actual = nuevo
   }
 
-  #cerrar(nombre: string): void {
-    if (nombre === 'br') return void this.#actual.hijos.push(new Elemento(this.#actual, 'br', ''))
+  #cerrar(nombre: string, inicio: number): void {
+    if (nombre === 'br') return void this.#actual.hijos.push(new Elemento(this.#actual, 'br', '', inicio))
     let e: Elemento | null = this.#actual
     while (e && e.nombre !== nombre) e = e.padre
     if (e) this.#actual = e.padre!
     else if (nombre === 'p') {
-      this.#abrir('p', '', REGLAS.get('p'))
+      this.#abrir('p', '', inicio)
       this.#actual = this.#actual.padre!
     }
   }
@@ -215,7 +245,7 @@ class Lectura {
   #cierreOMarca(corte: number): number {
     const html = this.#html
     if (html.charCodeAt(corte + 1) === BARRA) {
-      if (esLetra(html.charCodeAt(corte + 2))) this.#cerrar(html.slice(corte + 2, finDeNombre(html, corte + 2)).toLowerCase())
+      if (esLetra(html.charCodeAt(corte + 2))) this.#cerrar(html.slice(corte + 2, finDeNombre(html, corte + 2)).toLowerCase(), corte)
     }
     const marca = html.startsWith('<!--', corte) ? '-->' : html.startsWith('<![CDATA[', corte) ? ']]>' : '>'
     const fin = html.indexOf(marca, corte + (marca === '-->' ? 4 : 2))
@@ -236,7 +266,7 @@ class Lectura {
     }
     const fin = finDeEtiqueta(html, finNombre)
     if (fin < 0) return -1
-    this.#abrir(nombre, fin > finNombre ? html.slice(finNombre, fin) : '', regla)
+    this.#abrir(nombre, fin > finNombre ? html.slice(finNombre, fin) : '', corte)
     if (html.charCodeAt(fin - 1) === BARRA && this.#actual.nombre === nombre && this.#estaEnSvg()) this.#actual = this.#actual.padre!
     else if (regla?.crudo) {
       const cierre = buscarDesde(regla.crudo, html, fin + 1)?.index ?? html.length

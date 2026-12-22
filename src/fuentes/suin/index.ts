@@ -43,7 +43,7 @@ function fichaDe(d: Registro): Ficha | null {
   }
 }
 
-async function consultar(size: number, filtro: ReadonlyArray<object>, must: ReadonlyArray<object> = []): Promise<Ficha[]> {
+async function consultar(size: number, filtro: ReadonlyArray<object>, must?: ReadonlyArray<object>): Promise<Ficha[]> {
   const filter = [{ term: { configid: COLECCION_DE_NORMAS } }, ...filtro]
   const json = await pedirJson<{ hits?: { hits?: { _source?: Registro }[] } }>(INDICE, { size, query: { bool: { filter, must } } }, PLAZO_MS)
   const hits = json.hits?.hits

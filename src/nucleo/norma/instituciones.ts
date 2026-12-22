@@ -1,3 +1,4 @@
+import { recordando } from '../cache/memoria.ts'
 import { sinTildes } from '../parse/texto.ts'
 
 type Institucion = { readonly id: string; readonly alias: ReadonlyArray<string> }
@@ -63,10 +64,10 @@ export const PATRON_INSTITUCION = INSTITUCIONES.flatMap((i) => i.alias)
   .sort((a, b) => b.length - a.length)
   .join('|')
 
-export const institucionDe = (nombre: string): Institucion | undefined => {
+export const institucionDe = recordando((nombre): Institucion | undefined => {
   const buscado = normalizarNombre(nombre)
-  return INSTITUCIONES.find((i) => i.id === buscado || i.alias.includes(buscado))
-}
+  return INSTITUCIONES.find((i) => i.alias.includes(buscado))
+}, 64)
 
 /** Si el texto nombra a la institución por alguno de sus alias, como palabra completa. */
 export const nombraInstitucion = (texto: string, { alias }: Institucion): boolean => new RegExp(String.raw`\b(?:${alias.join('|')})\b`).test(normalizarNombre(texto))

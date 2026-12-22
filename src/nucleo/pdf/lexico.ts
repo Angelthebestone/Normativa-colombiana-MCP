@@ -8,7 +8,9 @@ const CONSTANTES: Readonly<Record<string, Objeto>> = { true: true, false: false,
 const ESCAPES: ReadonlyMap<number, number> = new Map(Object.entries({ n: 10, r: 13, t: 9, b: 8, f: 12 }).map(([c, b]) => [c.charCodeAt(0), b]))
 
 // Qué es cada byte en la sintaxis de PDF: regular, blanco o delimitador.
-const [REGULAR, BLANCO, DELIMITADOR] = [0, 1, 2]
+const REGULAR = 0
+const BLANCO = 1
+const DELIMITADOR = 2
 const CLASE = new Uint8Array(256)
 for (const b of [0, 9, 10, 12, 13, 32]) CLASE[b] = BLANCO
 for (const c of '()<>[]{}/%') CLASE[c.charCodeAt(0)] = DELIMITADOR
