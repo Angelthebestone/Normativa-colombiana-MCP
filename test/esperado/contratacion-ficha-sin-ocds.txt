@@ -1,0 +1,80 @@
+Modo: ficha. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
+Contrato 20231022 — MUNICIPIO DE SOGAMOSO
+Entidad: MUNICIPIO DE SOGAMOSO (NIT 891855130)
+Referencia del contrato: 20231022
+Identificador en SECOP: CO1.PCCNTR.5704105
+Contratista: CONSORCIO VIAL SAN JOAQUÍN
+Objeto: MEJORAMIENTO DE LA VÍA QUE CONDUCE AL RELLENO SANITARIO DEL MUNICIPIO DE SOGAMOSO; DEPARTAMENTO DE BOYACÁ.
+Tipo de contrato: Obra
+Modalidad: Licitación pública Obra Publica
+Fecha de firma: 2023-12-30
+Fecha de inicio: 2024-05-14
+Fecha de fin: 2024-12-20
+Valor del contrato: 2.112.870.670,46
+Estado publicado: terminado
+Ubicación: Sogamoso, Boyacá
+Proceso de compra: CO1.BDOS.5185083
+Última actualización en SECOP: 2025-07-11
+Enlace oficial: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.5285205&isFromPublicArea=True&isModal=true&asPopupView=true
+ref: secop:CO1.PCCNTR.5704105:89ffd5
+Planeación — justificación: MEJORAMIENTO DE LA VÍA QUE CONDUCE AL RELLENO SANITARIO DEL MUNICIPIO DE SOGAMOSO, DEPARTAMENTO DE BOYACÁ
+Planeación — presupuesto: 2.289.674.043 COP
+Planeación — portafolio: ID Portafolio: CO1.BDOS.5185083
+Planeación — fuente de financiación: Distribuido
+Planeación — meta: Inversión
+Planeación — CDP asignado: 2.289.674.043,36
+Planeación — CDP vigente: 0
+Proceso — estado: active
+Proceso — modalidad: Licitación pública Obra Publica
+Proceso — justificación de la modalidad: No Defenido
+Proceso — valor del proceso: 2.289.674.043 COP
+Proceso — presentación desde: 2023-11-21
+Proceso — presentación hasta: 2023-12-14
+Proceso — oferentes: 2
+Proceso — descripción: MEJORAMIENTO DE LA VÍA QUE CONDUCE AL RELLENO SANITARIO DEL MUNICIPIO DE SOGAMOSO, DEPARTAMENTO DE BOYACÁ
+Proceso — ítems: Servicio de mantenimiento de calles y carreteras — 1 UN — 2.112.870.670,46
+Condiciones — pago anticipado: No
+Condiciones — valor del anticipo: 0
+Condiciones — obligaciones ambientales: No
+Condiciones — obligaciones poscontractuales: No
+Adjudicación — estado: terminado
+Adjudicación — fecha: 2023-12-30
+Adjudicación — valor: 2.112.870.670 COP
+Adjudicación — proveedores: CONSORCIO VIAL SAN JOAQUÍN
+Contrato — referencia en SECOP II original: 20231022
+Contrato — estado OCDS: active
+Contrato — valor en SECOP II original: 2.112.870.670 COP
+Ejecución — inicio: 2024-05-14
+Ejecución — fin: 2024-12-20
+Ejecución — Valor facturado: 1.836.873.134 COP
+Ejecución — Pendiente de pago: 2.112.870.670 COP
+Ejecución — Valor pagado: 0 COP
+Ejecución — Valor amortizado: 0 COP
+Ejecución — Pendiente de amortización: 0 COP
+Ejecución — Pendiente de ejecución: 2.112.870.670 COP
+Ejecución — transacciones: 2023-11-21 — 0 COP — MUNICIPIO DE SOGAMOSO
+Entidad — caracterización: Dependencia: MUNICIPIO DE SOGAMOSO · Orden: Territorial Centralizada · Nivel: Territorial
+Documentos y rutas de descarga (39): 1. CDP.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580821&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+2. ESTUDIOS PREVIOS.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580825&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+3. MATRIZ DE RIESGO.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580827&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+4. ANALISIS DEL SECTOR.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580829&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+RESOLUCIÓN Y ACTA DE AUDIENCIA L-014-2023.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580832&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+Rut Consorcio Vial San Joaquin.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580834&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+Anexo 5- Minuta del Contrato CCE-EICP-IDI-05 Licitacion.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580837&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+20231022 SOLICITUD MODIFICACION.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580839&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+SOLICITUD DE PRORROGA 20231022.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580841&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+OTRO SI No1 PRORROGA 1 CONTRATO DE OBRA 20231022.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580843&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+OTROSI No. 2 MODIFICACION CONTRATO.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580847&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+20231022 ACTA DE LIQUIDACION FINAL.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580850&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+20231022 aprobacion manual 2.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580737&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
+20231022 aprobacion polizas manual.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580729&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= [Recorté 4738 caracteres de este campo para no pasar de 8000.]
+Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.5704105&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
+Expediente SECOP II: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.5215383&isFromPublicArea=True&isModal=true&asPopupView=true
+Identificador OCDS: ocds-k50g02-CO1.BDOS.5185083
+
+Cobertura: Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista «SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, condiciones, adjudicación, contrato, ejecución, entidad y expediente, y la ficha pública de SECOP II (community.secop.gov.co) para los documentos descargables.
+Limitaciones: La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la ficha HTML pública de SECOP II: la lista de documentos puede no estar disponible si el WAF de Azure bloquea la lectura o la ficha responde error (se devuelve un aviso con la URL, no una lista vacía silenciosa); la API OCDS puede no tener el release de un proceso: entonces sale la ficha base con un aviso. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.
+Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

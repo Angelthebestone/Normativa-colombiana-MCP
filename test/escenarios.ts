@@ -282,4 +282,12 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
     herramienta: 'jurisprudencia',
     argumentos: { providencias: [{ tipo: 'C', numero: '337', anio: '2011' }, { corte: 'constitucional', tipo: 'T', numero: '025', anio: '2004', seccion: 'decision' }], limite_caracteres: 600 },
   },
+  { nombre: 'su-122-22-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'SU', numero: '122', anio: '2022', seccion: 'decision', limite_caracteres: 800 } },
+  { nombre: 'contratacion-ficha-sin-ocds', herramienta: 'contratacion', argumentos: { ref: 'secop:CO1.PCCNTR.5704105:89ffd5', detallado: true } },
+  { nombre: 'error-paragrafos-solo-no', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '100', anio: '1993', articulos: ['33'], paragrafos: 'no. no.' } },
+  {
+    nombre: 'anm-circular-028-leer',
+    herramienta: 'norma',
+    argumentos: { ref: 'sectorial:anm:https://saportalanm.blob.core.windows.net/public-files/file_circulares/2026-12-15-Circular-028-2026.pdf', limite_caracteres: 2000 },
+  },
 ]
