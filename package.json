@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/construir.ts",
-    "test:red": "npm run build && node --test test/red-portales.ts",
+    "test:red": "npm run build && node --test test/actualizacion.ts test/red-portales.ts",
     "medir": "npm run build && node scripts/medir.ts",
     "completitud": "node scripts/completitud.ts --red",
     "pack": "npm run build && npx @anthropic-ai/mcpb pack . normativa-colombia.mcpb",

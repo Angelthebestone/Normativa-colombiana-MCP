@@ -39,9 +39,9 @@ export class Cliente {
   private siguiente = 1
   private readonly pendientes = new Map<number, (r: Respuesta) => void>()
 
-  constructor(entorno: Record<string, string>, esperaMs = 180_000) {
+  constructor(entorno: Record<string, string>, esperaMs = 180_000, servidor = SERVIDOR) {
     this.esperaMs = esperaMs
-    this.proc = spawn(process.execPath, [SERVIDOR], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...entorno } })
+    this.proc = spawn(process.execPath, [servidor], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...entorno } })
     this.proc.unref()
     this.proc.stderr.resume()
     this.proc.stdout.on('data', (d: Buffer) => {
