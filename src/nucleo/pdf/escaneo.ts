@@ -2,7 +2,7 @@ import { DocumentoPdf } from './documento.ts'
 import { imagenesDePagina, type ImagenPagina } from './imagenes.ts'
 import { textoDePagina } from './texto/lector.ts'
 
-export type PaginaEscaneada = {
+type PaginaEscaneada = {
   readonly num: number
   readonly imagenes: ReadonlyArray<ImagenPagina>
   readonly noSoportadas: ReadonlyArray<string>

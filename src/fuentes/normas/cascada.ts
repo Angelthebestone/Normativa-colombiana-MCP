@@ -73,21 +73,25 @@ async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, 
   return []
 }
 
-/** El portal de la institución, si aún falta por consultar tras el acierto de una fuente general; sin palabras ya fue el primero. */
-const propiaPendiente = (c: ConsultaNorma, acertada: FuenteNorma): FuenteNorma | undefined => {
-  const propia = c.institucion && c.palabras && !c.numero ? POR_INSTITUCION.get(c.institucion) : undefined
-  return propia === acertada || !GENERALES.includes(acertada) ? undefined : propia
+type Adelantada = { readonly hallazgos: ReadonlyArray<Hallazgo>; readonly marcha: Marcha; readonly error?: unknown }
+
+const marchaNueva = (): Marcha => ({ sinResultado: [], fallos: [], notas: [], errores: [] })
+
+/** Consulta una fuente con su propia marcha; nunca rechaza, para que nadie deje un fallo sin recoger si otra lanza antes. */
+async function adelantar(fuente: FuenteNorma, c: ConsultaNorma, limite: number): Promise<Adelantada> {
+  const marcha = marchaNueva()
+  try {
+    return { hallazgos: await consultar(fuente, c, limite, marcha), marcha }
+  } catch (error) {
+    return { hallazgos: [], marcha, error }
+  }
 }
 
-/** Con resultados ya en la mano, un argumento que le falta al portal propio es un aviso y no un error. */
-async function enSuPortal(propia: FuenteNorma, c: ConsultaNorma, limite: number, m: Marcha): Promise<ReadonlyArray<Hallazgo>> {
-  try {
-    return await consultar(propia, c, limite, m)
-  } catch (e) {
-    if (!(e instanceof ArgumentoInvalidoError)) throw e
-    m.fallos.push(`${propia.nombre} (${e.message})`)
-    return []
-  }
+function volcar(destino: Marcha, { marcha }: Adelantada): void {
+  destino.sinResultado.push(...marcha.sinResultado)
+  destino.fallos.push(...marcha.fallos)
+  destino.notas.push(...marcha.notas)
+  destino.errores.push(...marcha.errores)
 }
 
 const claveDe = ({ identidad: i, url }: Hallazgo): string => (i ? `${tipoEnSingular(i.tipo)}|${i.numero}|${i.anio}` : url)
@@ -100,22 +104,39 @@ function repartir(generales: ReadonlyArray<Hallazgo>, propios: ReadonlyArray<Hal
   return { lista: lista.slice(0, limite), sobran: lista.length > limite }
 }
 
+/** Une lo de una fuente general con lo del portal propio; un argumento que a este le falta es un aviso y no un error. */
+function juntar(general: FuenteNorma, hallazgos: ReadonlyArray<Hallazgo>, propia: FuenteNorma, suya: Adelantada, limite: number, m: Marcha): Cascada {
+  if (suya.error instanceof ArgumentoInvalidoError) m.fallos.push(`${propia.nombre} (${suya.error.message})`)
+  else if (suya.error) throw suya.error
+  if (!suya.hallazgos.length) return { ...m, fuente: general.nombre, hallazgos: hallazgos.slice(0, limite) }
+  const { lista, sobran } = repartir(hallazgos, suya.hallazgos, limite)
+  if (sobran) m.notas.push(`Los ${limite} resultados se reparten entre las dos fuentes y quedan más sin mostrar: sube limite o afina las palabras.`)
+  return { ...m, fuente: `${general.nombre} y ${propia.nombre}`, hallazgos: lista }
+}
+
 export async function enCascada(consulta: ConsultaNorma, limite: number): Promise<Cascada> {
   const c = normalizarConsulta(consulta)
-  const m: Marcha = { sinResultado: [], fallos: [], notas: [], errores: [] }
-  const { sinResultado, fallos, notas } = m
+  const m = marchaNueva()
+  // Con palabras el portal propio se consulta siempre: se pide a la vez que las generales, que están en otros dominios.
+  const propia = c.institucion && c.palabras && !c.numero ? POR_INSTITUCION.get(c.institucion) : undefined
+  const enCurso = propia && adelantar(propia, c, limite)
   for (const fuente of pasos(c)) {
+    if (fuente === propia) continue
     const hallazgos = await consultar(fuente, c, limite, m)
     if (!hallazgos.length) continue
-    const propia = propiaPendiente(c, fuente)
-    const propios = propia ? await enSuPortal(propia, c, limite, m) : []
-    if (!propia || !propios.length) return { fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite), sinResultado, fallos, notas }
-    const { lista, sobran } = repartir(hallazgos, propios, limite)
-    if (sobran) notas.push(`Los ${limite} resultados se reparten entre las dos fuentes y quedan más sin mostrar: sube limite o afina las palabras.`)
-    return { fuente: `${fuente.nombre} y ${propia.nombre}`, hallazgos: lista, sinResultado, fallos, notas }
+    if (!propia || !enCurso) return { ...m, fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite) }
+    const suya = await enCurso
+    volcar(m, suya)
+    return juntar(fuente, hallazgos, propia, suya, limite, m)
+  }
+  const suya = await enCurso
+  if (propia && suya) {
+    volcar(m, suya)
+    if (suya.error) throw suya.error
+    if (suya.hallazgos.length) return { ...m, fuente: propia.nombre, hallazgos: suya.hallazgos.slice(0, limite) }
   }
   const roto = m.errores.find((e) => e instanceof CanarioError)
   if (roto) throw roto
-  if (m.errores.length && !sinResultado.length) throw new Error(`No se pudo consultar ninguna fuente: ${fallos.join('; ')}`)
-  return { hallazgos: [], sinResultado, fallos, notas }
+  if (m.errores.length && !m.sinResultado.length) throw new Error(`No se pudo consultar ninguna fuente: ${m.fallos.join('; ')}`)
+  return { ...m, hallazgos: [] }
 }

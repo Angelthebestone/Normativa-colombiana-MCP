@@ -97,7 +97,7 @@ export function escribirEnDisco(clave: string, valor: unknown): void {
   }
 }
 
-export type Veredictos = Record<string, { readonly hasta: number; readonly causa: string }>
+type Veredictos = Record<string, { readonly hasta: number; readonly causa: string }>
 
 const sonVeredictos = (x: unknown): x is Veredictos =>
   typeof x === 'object' && x !== null && Object.values(x).every((v) => typeof v?.hasta === 'number' && typeof v.causa === 'string')

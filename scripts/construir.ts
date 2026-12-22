@@ -29,6 +29,17 @@ const SIN_AJV: Plugin = {
   },
 }
 
+// Los esquemas de herramientas son Zod v3: el conversor a JSON Schema de zod/v4 nunca se ejecuta (objectFromShape({}) sí usa zod/v4-mini).
+const SIN_ZOD_V4_JSON: Plugin = {
+  name: 'sin-zod-v4-json',
+  setup(b) {
+    const no = "throw new Error('Este servidor no convierte esquemas zod/v4 a JSON Schema.')"
+    b.onLoad({ filter: /node_modules[\\/]zod[\\/]v4[\\/]core[\\/]to-json-schema\.js$/ }, () => ({
+      contents: `export function toJSONSchema() { ${no} }`,
+    }))
+  },
+}
+
 // `server/` está ignorado por git y esbuild no borra lo que ya no genera: se vacía antes (medido el 2026-12-04).
 rmSync('server', { recursive: true, force: true })
 mkdirSync('server', { recursive: true })
@@ -43,7 +54,7 @@ const r = await build({
   entryNames: '[name]',
   // Medido: 1099 KB → 583 KB y ~20 ms menos de arranque; sin `keepNames` porque el enrutado usa `instanceof`.
   minify: true,
-  plugins: [SIN_AJV],
+  plugins: [SIN_AJV, SIN_ZOD_V4_JSON],
   banner: { js: BANNER },
   define: { __VERSION__: JSON.stringify(version) },
   logLevel: 'info',

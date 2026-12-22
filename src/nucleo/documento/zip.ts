@@ -1,7 +1,7 @@
 import { inflateRaw } from 'node:zlib'
 import { promisify } from 'node:util'
 
-export type EntradaZip = { readonly metodo: number; readonly comprimido: number; readonly offLocal: number }
+type EntradaZip = { readonly metodo: number; readonly comprimido: number; readonly offLocal: number }
 
 const FIN = 0x06054b50
 const CENTRAL = 0x02014b50

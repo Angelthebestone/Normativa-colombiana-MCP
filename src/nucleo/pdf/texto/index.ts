@@ -2,7 +2,7 @@ import { DocumentoPdf } from '../documento.ts'
 import { textoDePagina } from './lector.ts'
 
 /** El texto de un PDF y los números de las páginas con letras que no se pudieron leer. */
-export type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonly ilegibles: ReadonlyArray<number> }
+type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonly ilegibles: ReadonlyArray<number> }
 
 export function textoDePdf(bytes: Uint8Array): TextoPdf {
   const doc = new DocumentoPdf(bytes)

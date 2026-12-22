@@ -58,7 +58,7 @@ async function fichasPorNumero(numero: string, anio?: string): Promise<Ficha[]> 
   return (await consultar(anio ? 20 : 50, filtro)).filter((f) => f.tipo && f.numero && f.anio)
 }
 
-export type EstadoFicha =
+type EstadoFicha =
   | { readonly ok: true; readonly ficha: Ficha }
   | { readonly ok: false; readonly razon: 'no-consta' }
   | { readonly ok: false; readonly razon: 'ficha-caida'; readonly detalle: string }
@@ -80,7 +80,7 @@ export async function ficha(tipo: string, numero: string, anio: string): Promise
   }
 }
 
-export type Afectacion = { readonly articulo: string; readonly accion: string; readonly por: string }
+type Afectacion = { readonly articulo: string; readonly accion: string; readonly por: string }
 
 type Documento = {
   readonly titulo: string
