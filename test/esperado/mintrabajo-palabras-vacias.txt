@@ -1,19 +1,21 @@
 Lista de normas.
-Fuente: Gestor Normativo de Función Pública
+Fuente: Gestor Normativo de Función Pública y Ministerio del Trabajo
 Gestor Normativo de Función Pública: Se ignoraron palabras vacías (de, la): el buscador del portal las une con OR e inundan el resultado.
+Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces). Coinciden 416; se muestran 3. Sube limite para ver más.
+Los 3 resultados se reparten entre las dos fuentes y quedan más sin mostrar: sube limite o afina las palabras.
 
 - Decreto 223 de 2026
   subroga el Capítulo 3 del Título 6 de la Parte 2 del Libro 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo, y se reglamentan las prácticas laborales y el contrato de aprendizaje
   ref: gestor:272856
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=272856
+- Leyes 2381 de 2024 — Ministerio del Trabajo
+  "Por medio de la cual se establece el sistema de protección social integral para la vejez, invalidez y muerte de origen común, y se dictan otras disposiciones"
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/ley-2381-de-16-de-julio-de-2024-se-establece-el-sistema-de-proteccion-social-integral-para-la-vejez-invalidez-y-muerte-de-origen-comun-y-se-dictan-otras-disposiciones
+  https://www.mintrabajo.gov.co/documents/d/guest/ley-2381-de-16-de-julio-de-2024-se-establece-el-sistema-de-proteccion-social-integral-para-la-vejez-invalidez-y-muerte-de-origen-comun-y-se-dictan-otras-disposiciones
 - Decreto 234 de 2026
   se subroga el Capítulo 7 del Título 2 de la Parte 2 del Libro 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo y se dictan disposiciones sobre negociación colectiva unificada por niveles, con las organizaciones de trabajadores del sector privado, las y los trabajadores oficiales
   ref: gestor:272876
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=272876
-- Decreto 271 de 2026
-  Se adiciona el capitulo 8 al titulo 9 de la parte 2 del libro 2 del Decreto Único Reglamentario del sector trabajo 1072 de 2015 en relación con la Red de Protección Social para la vida de las personas Recicladoras de Oficio.
-  ref: gestor:273396
-  https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=273396
 
 Para leer una: norma con su ref.
 
