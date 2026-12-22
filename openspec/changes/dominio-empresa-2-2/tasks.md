@@ -20,7 +20,7 @@ Cada tarea es un commit de refactor con `npm run check` en verde y `test/esperad
 
 ## 0b. Comportamiento (D0): cambia la salida, commit y escenario propios
 
-- [ ] 0.1 Año en curso: MinDeporte, Gaceta de la SIC y Auditoría usan `anioBogota()` en consulta, nota y canario (`specs/sectorial/anio-en-curso`); es comportamiento, no refactor: va con su escenario y antes del 2027-01-01.
+- [x] 0.1 Sin año fijo: MinDeporte, Gaceta de la SIC y Auditoría piden `anio` a quien consulta y dicen qué años publica el portal (`specs/sectorial/anio-en-curso`). Decidido el 2026-12-21: el año lo elige el agente, no el servidor.
 - [ ] 0.15 Pistas de comportamiento (anexo A2 y A3): medir por qué la CREG sale «101-72» si el CHANGELOG de la 2.1 promete «101-072» y unificar el camino; medir dónde acaba el resuelve del Auto 004/09 (536.723 caracteres en «decision») y, si se traga los anexos, cortarlos con su escenario.
 
 ## 1. Sondeo y fuente SIIS

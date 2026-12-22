@@ -7,7 +7,7 @@ import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, conTexto, deListado, identificar, limpio, porTexto, segunTipo, type Pagina } from '../listado.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porTexto, segunTipo, type Pagina } from '../listado.ts'
 
 const MINTRABAJO = 'https://www.mintrabajo.gov.co'
 const filasMintrabajo = (p: Pagina): Nodo =>
@@ -57,25 +57,26 @@ export const mintrabajo = deListado({
 
 const DEPORTE = 'https://www.mindeporte.gov.co'
 const RES_DEPORTE = `${DEPORTE}/transparencia-y-acceso-a-informacion-publica/2-normativa/2-1-normatividad/normatividad-general-y-reglamentaria/resoluciones`
-const CIRC_DEPORTE = `${DEPORTE}/mindeporte/quienes-somos/dependencias/direccion-inspeccion-vigilancia-y-control/grupo-interno-de-trabajo-deporte-profesional/documentos-y-circulares-`
+const CIRC_DEPORTE = `${DEPORTE}/mindeporte/quienes-somos/dependencias/direccion-inspeccion-vigilancia-y-control/grupo-interno-de-trabajo-deporte-profesional`
+const RESOLUCIONES_DEPORTE = { url: RES_DEPORTE, enlaces: 'a[href*="/resoluciones/"]', tipo: 'Resolución' }
+const CIRCULARES_DEPORTE = { url: CIRC_DEPORTE, enlaces: 'a[href*="/documentos-y-circulares-"]', tipo: 'Circular' }
 
 export const mindeporte = deListado({
   id: 'mindeporte',
   nombre: 'Ministerio del Deporte (MinDeporte)',
   cobertura: 'Consulta las resoluciones generales (por año) y circulares de deporte profesional publicadas por el Ministerio del Deporte en PDF en /files/.',
-  limitaciones: 'Sin año consulta resoluciones de 2026 y 2025 y circulares de 2026 (índices Laravel por año); con año consulta ese año específico. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.',
+  limitaciones: 'El portal separa sus actos por año: hay que indicar anio, y sin él se responde qué años publica. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.',
   portal: RES_DEPORTE,
-  paginas({ anio, tipo }) {
-    const anios = anio ? [anio] : ['2026', '2025']
-    const resoluciones = anios.map((a) => ({ url: `${RES_DEPORTE}/${a}`, tipo: 'Resolución' }))
-    const circulares = [{ url: `${CIRC_DEPORTE}${anios[0]}`, tipo: 'Circular' }]
-    return segunTipo(tipo, [['circular', circulares], ['resolucion', resoluciones]], [...resoluciones, ...circulares])
+  async paginas({ anio, tipo }) {
+    const indices = segunTipo(tipo, [['circular', [CIRCULARES_DEPORTE]], ['resolucion', [RESOLUCIONES_DEPORTE]]], [RESOLUCIONES_DEPORTE, CIRCULARES_DEPORTE])
+    const publicadas = await Promise.all(indices.map(async (i) => (await indiceAnual('MinDeporte', i.url, i.enlaces)).map((p) => ({ ...p, tipo: i.tipo }))))
+    return delAnioPedido('MinDeporte', publicadas.flat(), anio).map(({ url, tipo: clase }) => ({ url, tipo: clase }))
   },
   extraer: (p) =>
     actosDe(p, {
       filas: 'a[href*="/files/"][href$=".pdf"], a[href*="/files/"][href*=".pdf?"]',
       base: DEPORTE,
-      falta: /resoluciones\/202[56]$|circulares-2026$/.test(p.url) ? `la página de MinDeporte (${p.url}) ya no contiene enlaces PDF en /files/` : undefined,
+      falta: `la página de MinDeporte (${p.url}) ya no contiene enlaces PDF en /files/`,
       leer($a) {
         const parrafos = $a.closest('ul').prev('a').find('p')
         const [nombre, descripcion, fecha] = [0, 1, 2].map((i) => limpio(parrafos.eq(i))) as [string, string, string]

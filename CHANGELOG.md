@@ -13,6 +13,10 @@ Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:
 - **SECOP grita si no lee el id de un documento.** Un enlace de descarga con el id en otro formato desaparecía como duplicado y la ficha decía que no había documentos; ahora lanza `CanarioError`.
 - **ANLA filtra el año durante el recorrido.** Con `anio` y un `limite` pequeño, el recorte por `limite` se quedaba con normas de otro año y la respuesta salía vacía (Decreto Ley 262 de 2000).
 
+- **Ninguna fuente lleva un año escrito en el código: lo elige quien consulta.** MinDeporte, la Gaceta de la SIC y los conceptos de la Auditoría buscaban en 2026 si faltaba `anio`, y desde enero habrían dado normas viejas como si fueran las últimas. Ahora piden `anio` (la Gaceta, `anio` o el número de edición); MinDeporte y la Auditoría leen del portal qué años publica y los dicen en el error.
+- **Los conceptos de la Auditoría se leen enteros y de cualquier año (2001-2026).** Solo se leía la carpeta de 2026 y sus 10 primeros documentos; ahora 91 de 91 en 2021 y 79 de 79 en 2025 (medido el 2026-12-21), con el año de su carpeta cuando el nombre del archivo no lo trae.
+- **MinDeporte lista los años sin página de circulares.** Con `anio` 2023 y sin `tipo` pedía una página que no existe.
+
 - **El servidor arranca en Node 18 y 20.** `package.json` declara `node >=18`, pero la 2.1.1 usaba `URL.parse` (Node 22) al cargar los adaptadores y salía sin contestar `initialize` (medido el 2026-12-21 con Node 18.20.8).
 
 ### Cambiado
