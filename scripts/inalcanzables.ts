@@ -1,14 +1,15 @@
-/** Ficheros de src/ que el bundle no alcanza desde src/index.ts; sale con 1 si hay alguno. */
+/** Ficheros de src/ que el bundle no alcanza desde src/index.ts ni desde src/lanzador.ts; sale con 1 si hay alguno. */
 
 import { join } from 'node:path'
 import { build, transform } from 'esbuild'
 import { readdirSync, readFileSync } from 'node:fs'
 
 const r = await build({
-  entryPoints: ['src/index.ts'],
+  entryPoints: ['src/index.ts', 'src/lanzador.ts'],
   bundle: true,
   platform: 'node',
   format: 'esm',
+  outdir: 'server',
   write: false,
   metafile: true,
   packages: 'external',

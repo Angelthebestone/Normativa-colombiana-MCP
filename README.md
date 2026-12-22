@@ -48,7 +48,9 @@ La más sencilla si usas Claude Desktop: no requiere instalar Node ni editar arc
 2. Abre Claude Desktop, ve a **Configuración → Extensiones**, arrastra el archivo a la ventana y confirma.
 3. *(Opcional)* En la configuración de la extensión **Normativa Colombia**, el campo **Fuentes** permite apagar fuentes (por ejemplo `-creg,-anh,-upme,-anla,-sectorial`) o dejar solo algunas (`corte,suin`). Si queda vacío, activa todas.
 
-**Actualizaciones:** un paquete `.mcpb` no se actualiza solo. Cuando npm publica una versión más nueva, la primera respuesta de la sesión muestra el aviso con el enlace al último release.
+**Actualizaciones:** desde la 2.1.2, la extensión se actualiza sola. Al abrirse mira npm; si hay una versión más nueva, la descarga, comprueba su huella SHA-512 y la usa en el siguiente inicio del cliente. Si la versión descargada no arranca, vuelve a la instalada. Para impedirlo, apaga el campo **Actualización automática** de la extensión: solo avisará, con el enlace al último release. Con `CACHE_DIR=off` tampoco descarga nada. Quien tenga la 2.1.1 o anterior instala la 2.1.2 a mano una vez.
+
+Fuera del `.mcpb` está apagada: con `npx` ya basta `@latest`. Se enciende con la variable `ACTUALIZACION_AUTOMATICA=true`.
 
 ### Opción B: cualquier otro cliente MCP, desde npm (recomendada)
 

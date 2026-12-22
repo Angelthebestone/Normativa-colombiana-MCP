@@ -5,6 +5,10 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ## [2.1.2] — sin publicar
 
+### Añadido
+
+- **Actualización automática del `.mcpb`, que se puede apagar.** Al abrirse descarga de npm la versión nueva, comprueba la huella SHA-512 que publica el registro y la usa en el siguiente inicio; si no arranca, vuelve a la instalada y no la reintenta. Campo **Actualización automática** en Claude Desktop o variable `ACTUALIZACION_AUTOMATICA` (solo `true` la enciende, así que `npx` y los checkouts locales no cambian). Las versiones se guardan en la carpeta de caché. La 2.1.1 y anteriores no la tienen: hay que instalar esta a mano una vez.
+
 ### Corregido
 
 Hallazgos de Capy en el PR #32, reproducidos el 2026-12-17:

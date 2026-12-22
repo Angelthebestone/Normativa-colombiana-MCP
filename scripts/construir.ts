@@ -29,14 +29,6 @@ const SIN_AJV: Plugin = {
   },
 }
 
-// El shebang va en el fichero que se ejecuta; `import * as` para que un Node sin esos exports no rompa el arranque.
-const LANZADOR = `#!/usr/bin/env node
-import * as modulo from 'node:module'
-modulo.enableCompileCache?.()
-await import('./servidor.js')
-modulo.flushCompileCache?.()
-`
-
 // `server/` está ignorado por git y esbuild no borra lo que ya no genera: se vacía antes (medido el 2026-12-04).
 rmSync('server', { recursive: true, force: true })
 mkdirSync('server', { recursive: true })
@@ -57,8 +49,20 @@ const r = await build({
   logLevel: 'info',
 })
 
-if (r.errors.length) process.exit(1)
-writeFileSync('server/index.js', LANZADOR)
+// El lanzador va aparte y sin banner: elige qué servidor cargar antes de leer ninguno.
+const l = await build({
+  entryPoints: { index: 'src/lanzador.ts' },
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node18',
+  outdir: 'server',
+  minify: true,
+  define: { __VERSION__: JSON.stringify(version) },
+  logLevel: 'info',
+})
+
+if (r.errors.length || l.errors.length) process.exit(1)
 // autoridades.ts lee los certificados de respaldo junto a su módulo, en src/ y en el bundle.
 copyFileSync('src/nucleo/http/respaldo.pem', 'server/respaldo.pem')
 

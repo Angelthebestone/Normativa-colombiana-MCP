@@ -29,7 +29,8 @@ function resolverDirectorio(): string | null {
 }
 
 let resuelto: string | null | undefined
-const directorio = (): string | null => (resuelto === undefined ? (resuelto = resolverDirectorio()) : resuelto)
+/** La carpeta de caché del equipo; `null` si está apagada con CACHE_DIR. */
+export const directorioDeCache = (): string | null => (resuelto === undefined ? (resuelto = resolverDirectorio()) : resuelto)
 
 const archivoDe = (clave: string): string => `${clave === VEREDICTOS ? clave : createHash('sha256').update(clave).digest('hex')}.json`
 
@@ -45,7 +46,7 @@ function olvidar(ruta: string): boolean {
 
 /** Lo guardado con esa clave si pasa `esValido`; lo ilegible se borra y se registra. */
 export function leerDeDisco<T>(clave: string, esValido: (x: unknown) => x is T): T | undefined {
-  const dir = directorio()
+  const dir = directorioDeCache()
   if (!dir) return undefined
   const ruta = join(dir, archivoDe(clave))
   try {
@@ -81,7 +82,7 @@ function podar(dir: string): void {
 }
 
 export function escribirEnDisco(clave: string, valor: unknown): void {
-  const dir = directorio()
+  const dir = directorioDeCache()
   if (!dir) return
   const ruta = join(dir, archivoDe(clave))
   const temporal = `${ruta}.${process.pid}.tmp`
