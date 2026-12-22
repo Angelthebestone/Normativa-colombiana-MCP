@@ -1,4 +1,5 @@
 import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { Memoria } from '../cache/memoria.ts'
 import type { Nodo } from '../html/index.ts'
 import { exigirOrigen, pedir, pedirBytes, pedirOk, type Origen } from '../http/index.ts'
@@ -18,12 +19,21 @@ const avances = new Memoria<{ readonly notas: string; readonly documento: Docume
 // El Decreto 1625 (6,5 M de caracteres) llevaba el proceso a 205 MB; con V8 ahorrando memoria se queda en 134 (medido el 2026-12-21).
 const PAGINA_GRANDE = 2_000_000
 
+// Ocioso, V8 no devuelve lo que dejó el análisis: se le pide una recogida ya enviada la respuesta.
+function recoger(): void {
+  setFlagsFromString('--expose-gc')
+  runInNewContext('gc')()
+}
+
 function conPocaMemoria<T>(grande: boolean, hacer: () => T): T {
   if (grande) setFlagsFromString('--optimize-for-size')
   try {
     return hacer()
   } finally {
-    if (grande) setFlagsFromString('--no-optimize-for-size')
+    if (grande) {
+      setFlagsFromString('--no-optimize-for-size')
+      setTimeout(recoger, 1000).unref()
+    }
   }
 }
 
