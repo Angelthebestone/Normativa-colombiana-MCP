@@ -151,15 +151,27 @@ export async function citantes(id: string): Promise<{ total: number; items: Prov
   throw new Error(`La relatoría no devolvió la relación de citaciones de la providencia ${id} (respuesta sin el bloque esperado). No se puede afirmar que nadie la cite.`)
 }
 
-/** El texto de una providencia por su ruta o su cita, o `undefined` si la relatoría no la tiene. */
-export async function leer(rutaOCita: string): Promise<{ readonly url: string; readonly texto: string } | undefined> {
-  const limpia = rutaOCita.replace(/^https?:\/\/[^/]+\/relatoria\//i, '').replace(/^\/+/, '')
-  const ruta = /^[\w./-]+\.html?$/i.test(limpia) ? limpia : rutaDeSentencia(rutaOCita)
-  if (!ruta) throw new Error(`Ruta de providencia inválida: ${rutaOCita}. Se espera "2024/T-099-24.htm" o la cita "T-099/24".`)
+type Leida = { readonly url: string; readonly texto: string }
+
+async function leerRuta(ruta: string): Promise<Leida | undefined> {
   const url = `${BASE}/${ruta}`
   const html = await traer(url)
   const esPortada = html.includes('data-beasties-container') || /<title>\s*CORTE CONSTITUCIONAL DE COLOMBIA/i.test(html)
   return esPortada ? undefined : { url, texto: textoDe(cargar(html).find('body')) }
+}
+
+/** El texto de una providencia por su ruta o su cita, o `undefined` si la relatoría no la tiene. */
+export async function leer(rutaOCita: string): Promise<Leida | undefined> {
+  const limpia = rutaOCita.replace(/^https?:\/\/[^/]+\/relatoria\//i, '').replace(/^\/+/, '')
+  const ruta = /^[\w./-]+\.html?$/i.test(limpia) ? limpia : rutaDeSentencia(rutaOCita)
+  if (!ruta) throw new Error(`Ruta de providencia inválida: ${rutaOCita}. Se espera "2024/T-099-24.htm" o la cita "T-099/24".`)
+  const leida = await leerRuta(ruta)
+  if (leida) return leida
+  // El nombre del archivo no siempre sigue la regla: antes de negar una sentencia se pregunta su ruta al buscador.
+  const sentencia = parsearCita(ruta.split('/').at(-1)!.replace(/\.html?$/i, ''))?.sentencia
+  const v = sentencia ? await verificar(sentencia) : undefined
+  if (v?.estado === 'no-medido') throw new Error(`La relatoría no tiene ${sentencia} en la ruta "${ruta}" y no se pudo buscar otra (${v.motivo}). No se puede afirmar que no exista.`)
+  return v?.estado === 'existe' && v.providencia.ruta && v.providencia.ruta !== ruta ? leerRuta(v.providencia.ruta) : undefined
 }
 
 export type Verificacion =
