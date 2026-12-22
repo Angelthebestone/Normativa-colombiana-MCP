@@ -1,7 +1,7 @@
 import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedir, pedirBytes, type Respuesta } from '../../../nucleo/http/index.ts'
 import { enBloquesDeLineas } from '../../../nucleo/norma/documento.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, decodificarEntidades, paraComparar } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
@@ -116,23 +116,23 @@ export const sicGaceta = regulador({
   id: 'sic_gaceta',
   nombre: 'SIC Gaceta de la Propiedad Industrial (SIPI)',
   cobertura: 'Consulta las ediciones publicadas de la Gaceta de la Propiedad Industrial en SIPI (Signos Distintivos, Patentes/Trazados y Diseños Industriales) y lee sus cuadros Excel (.xlsx) mediante descarga oficial Save.ashx.',
-  limitaciones: 'Sin año ni número de gaceta en palabras consulta las ediciones de 2026; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.',
+  limitaciones: 'Hay que indicar anio o el número de la gaceta en palabras; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.',
   portal: PORTAL,
   async buscar({ texto = '', tipo = '', anio, limite }) {
+    const numero = /^\d+$/.test(texto) ? texto : ''
+    exigir(anio || numero, 'La Gaceta de la SIC se consulta por año o por número de edición: indica anio, o el número de la gaceta en palabras.')
     const sesion = abrirSesion()
     const buscador = await sesion.enviar(await sesion.abrir(), 'lnkRegistryActivitySearch', {})
     const pista = paraComparar(`${tipo} ${texto}`)
     const [, codigo, publicacion] = PUBLICACIONES.find(([re]) => re.test(pista))!
-    const numero = /^\d+$/.test(texto) ? texto : ''
-    const periodo = anio ?? (numero ? '' : '2026')
     const { html } = await sesion.enviar(buscador, 'lnkbtnJournalSearch', {
       ctl00$MainContent$ddlDomain: codigo,
       ...(numero ? { ctl00$MainContent$txtJounalNb: numero } : {}),
-      ...(periodo ? { ctl00$MainContent$txtActivityStart: `01/01/${periodo}`, ctl00$MainContent$txtActivityEnd: `31/12/${periodo}` } : {}),
+      ...(anio ? { ctl00$MainContent$txtActivityStart: `01/01/${anio}`, ctl00$MainContent$txtActivityEnd: `31/12/${anio}` } : {}),
     })
     const extraidas = extraer(html, publicacion)
     const items = numero ? extraidas : porTexto(extraidas, texto)
-    return { items: items.slice(0, limite), total: items.length, nota: anio || numero ? undefined : 'Sin año ni número se consultaron las ediciones de 2026.' }
+    return { items: items.slice(0, limite), total: items.length }
   },
   async leer(pedida) {
     const url = exigirOrigen(sicGaceta, pedida)

@@ -1,11 +1,11 @@
-import { anioBogota, fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
+import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
 import { pedirOk } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero, tipoCompatible, filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { esActoDePersonal, regulador } from '../adaptador.ts'
-import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, porAnio, porTexto } from '../listado.ts'
+import { actosDe, celdasDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto } from '../listado.ts'
 
 const SUPER = 'https://www.supertransporte.gov.co/index.php'
 
@@ -15,13 +15,10 @@ export const supertransporte = deListado({
   cobertura: 'transporte, tránsito e infraestructura; tipos: Resolución, Circular.',
   advertencia: 'Cubre las resoluciones y circulares que la Supertransporte publica por año en su portal (resoluciones generales y circulares). NO cubre la Biblioteca Jurídica (un iframe a una aplicación con backend de acceso restringido), ni las circulares conjuntas con otras entidades, ni documentos sin listado anual. Los enlaces son PDF: este adaptador no lee el texto del documento.',
   portal: `${SUPER}/transparencia-normatividad/`,
-  paginas: ({ anio = anioBogota() }) => [
-    {
-      url: `${SUPER}/resoluciones-generales/${anio}/`,
-      plazo: 60_000,
-      rechazo: (status) => (status === 404 ? new Error(`La Supertransporte no publica resoluciones del año ${anio} en su portal.`) : undefined),
-    },
-  ],
+  async paginas({ anio }) {
+    const publicadas = await indiceAnual('la Supertransporte', `${SUPER}/resoluciones-generales/`, 'a[href*="/resoluciones-generales/"]')
+    return delAnioPedido('La Supertransporte', publicadas, anio).map(({ url }) => ({ url, plazo: 60_000 }))
+  },
   extraer: (p) =>
     actosDe(p, {
       filas: '.tab-resolutions .resolution',

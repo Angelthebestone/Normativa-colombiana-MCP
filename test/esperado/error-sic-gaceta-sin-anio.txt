@@ -1,0 +1,2 @@
+isError
+La Gaceta de la SIC se consulta por año o por número de edición: indica anio, o el número de la gaceta en palabras.

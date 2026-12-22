@@ -1,0 +1,2 @@
+isError
+La CREG publica sus resoluciones por año, desde 1994: indica anio.

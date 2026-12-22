@@ -7,7 +7,7 @@ import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { regulador } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, celdasDe, deListado, fusionar, limpio, porAnio, porAnioDesc, porTexto, segunTipo } from '../listado.ts'
+import { actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, type Pedido } from '../listado.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
 const DNDA = 'https://www.derechodeautor.gov.co'
@@ -181,14 +181,23 @@ const BUSCADOR_AGR = (texto = ''): string =>
     [`_${PORTLET}_repositoryId`]: '20123',
     [`_${PORTLET}_searchFolderId`]: '119348',
   })}`
-const CONCEPTOS_2026 = `${NORMATIVIDAD_AGR}/conceptos-juridicos/-/document_library/h6j3F7UA67se/view/3809705`
+// El portal muestra 10 por página y admite hasta 200 (medido el 2026-12-21: 91 de 91 conceptos de 2021).
+const POR_CARPETA = 200
+const VISOR_DE_CONCEPTOS = 'com_liferay_document_library_web_portlet_DLPortlet_INSTANCE_h6j3F7UA67se'
+const TODOS = `_${VISOR_DE_CONCEPTOS}_deltaEntry=${POR_CARPETA}`
+const CARPETAS_DE_CONCEPTOS = `${NORMATIVIDAD_AGR}/conceptos-juridicos?p_p_id=${VISOR_DE_CONCEPTOS}&p_p_lifecycle=0&${TODOS}`
 
-function datosDeArchivo(nombre: string, esConcepto: boolean) {
+async function carpetaDeConceptos(anio: string | undefined): Promise<Pedido[]> {
+  const carpetas = await indiceAnual('la Auditoría General', CARPETAS_DE_CONCEPTOS, 'a[href*="/document_library/"][href*="/view/"]')
+  return delAnioPedido('La Auditoría General (conceptos)', carpetas, anio).map((c) => ({ url: `${c.url.split('?')[0]}?${TODOS}`, anio: c.anio }))
+}
+
+function datosDeArchivo(nombre: string, carpeta?: string) {
   const concepto = /Concepto\s+(\d+(?:\.\d+)*)[.-](\d{4})/i.exec(nombre)
   const resolucion = /Res(?:oluci[oó]n)?[_\s]+(?:Org[aá]nica|Reglamentaria|Ordinaria)?[_\s]*(\d+)[_\s-]+(\d{4})/i.exec(nombre)
   const circular = /Circular[_\s]+(\d+)[_\s-]+(\d{4})/i.exec(nombre)
-  const [tipo, m] = esConcepto || /\bconcepto\b/i.test(nombre) ? ['Concepto', concepto] : !resolucion && circular ? ['Circular', circular] : ['Resolución', resolucion]
-  return { tipo: tipo as string, numero: (m as RegExpExecArray | null)?.[1], anio: (m as RegExpExecArray | null)?.[2] ?? primerAnio(nombre), epigrafe: nombre }
+  const [tipo, m] = carpeta || /\bconcepto\b/i.test(nombre) ? ['Concepto', concepto] : !resolucion && circular ? ['Circular', circular] : ['Resolución', resolucion]
+  return { tipo: tipo as string, numero: (m as RegExpExecArray | null)?.[1], anio: (m as RegExpExecArray | null)?.[2] ?? carpeta ?? primerAnio(nombre), epigrafe: nombre }
 }
 
 const enConceptos = (tipo: string | undefined, texto: string | undefined): boolean => (tipo ? segunTipo(tipo, [['concepto', true]], false) : !texto)
@@ -197,9 +206,9 @@ export const auditoria = deListado({
   id: 'auditoria',
   nombre: 'Auditoría General de la República',
   cobertura: 'Consulta las resoluciones (orgánicas, reglamentarias y ordinarias), circulares y conceptos jurídicos de la Auditoría General de la República en su biblioteca documental pública (PDF).',
-  limitaciones: 'Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Sin palabras y sin tipo lista los conceptos recientes de 2026; sin palabras y con tipo consulta el buscador de Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.',
+  limitaciones: 'Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Los conceptos están en una carpeta por año: hay que indicar anio, y sin él se responde qué años publica; sin palabras y con tipo consulta el buscador de Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.',
   portal: `${NORMATIVIDAD_AGR}/resoluciones`,
-  paginas: ({ texto, tipo }) => [{ url: enConceptos(tipo, texto) ? CONCEPTOS_2026 : BUSCADOR_AGR(texto) }],
+  paginas: ({ texto, tipo, anio }) => (enConceptos(tipo, texto) ? carpetaDeConceptos(anio) : [{ url: BUSCADOR_AGR(texto) }]),
   extraer: (p) =>
     actosDe(p, {
       filas: 'a[href*="/documents/"]',
@@ -209,9 +218,10 @@ export const auditoria = deListado({
       leer($a, url) {
         const archivo = url.split('?')[0]!.split('/').find((x) => /\.pdf$/i.test(x)) ?? ''
         const nombre = colapsarEspacios(decodeURIComponent(archivo.replace(/\+/g, ' ')) || $a.text()).replace(/\.pdf$/i, '')
-        return nombre ? datosDeArchivo(nombre, p.url === CONCEPTOS_2026) : null
+        return nombre ? datosDeArchivo(nombre, p.anio) : null
       },
     }),
-  filtrar: (xs, { texto, tipo, anio }) => porAnio(filtrarPorTipo(enConceptos(tipo, texto) ? porTexto(xs, texto, (a) => `${a.tipo} ${a.numero} ${a.anio} ${a.epigrafe}`) : xs, tipo), anio),
+  filtrar: (xs, { texto, tipo, anio }) =>
+    enConceptos(tipo, texto) ? porTexto(xs, texto, (a) => `${a.tipo} ${a.numero} ${a.anio} ${a.epigrafe}`) : porAnio(filtrarPorTipo(xs, tipo), anio),
   enOrdenDelPortal: true,
 })

@@ -141,7 +141,7 @@ export const mintransporte = regulador({
     const coinciden = filtrarPorTipo(porAnio([...temas.keys()], anio), tipo).filter((a) => contiene(`${a.epigrafe} ${temas.get(a)} ${a.numero}`, texto))
     const avisos = [
       masPaginas(coinciden.length, limite),
-      !anio && 'Sin anio solo se consulta la tabla de actos 2025–2026. Para 2016–2024 indica anio: el catálogo antiguo se lee por año.',
+      !anio && `Sin anio solo se consulta la tabla de actos recientes (desde ${ANIO_TABLA}). Para 2016–2024 indica anio: el catálogo antiguo se lee por año.`,
       omitidas && `${omitidas} fila(s) de la tabla no tienen la forma esperada y se omitieron.`,
     ]
     return { items: coinciden.slice(0, limite), total: coinciden.length, nota: avisos.filter(Boolean).join(' ') }

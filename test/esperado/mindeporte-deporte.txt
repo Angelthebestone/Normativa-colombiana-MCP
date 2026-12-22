@@ -3,7 +3,7 @@ Fuente: Ministerio del Deporte (MinDeporte)
 No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
 Ministerio del Deporte (MinDeporte): Coinciden 15; se muestran 3. Sube limite para ver más.
 Cobertura de Ministerio del Deporte (MinDeporte): Consulta las resoluciones generales (por año) y circulares de deporte profesional publicadas por el Ministerio del Deporte en PDF en /files/.
-Limitaciones de Ministerio del Deporte (MinDeporte): Sin año consulta resoluciones de 2026 y 2025 y circulares de 2026 (índices Laravel por año); con año consulta ese año específico. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.
+Limitaciones de Ministerio del Deporte (MinDeporte): El portal separa sus actos por año: hay que indicar anio, y sin él se responde qué años publica. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.
 
 - Resolución 1254 de 2026 — Ministerio del Deporte (MinDeporte)
   Resolución 001254 del 15 de diciembre de 2026

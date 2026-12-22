@@ -1,2 +1,2 @@
 isError
-Indica qué norma leer o qué listar, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"; para listar, por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución".
+Indica qué norma leer o qué listar, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"; para listar, por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución" y anio="2021".

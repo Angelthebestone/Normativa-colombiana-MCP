@@ -3,7 +3,7 @@ import type { Nodo } from '../../nucleo/html/index.ts'
 import { Memoria, TTL_BUSQUEDA_MS } from '../../nucleo/cache/memoria.ts'
 import { pedirOk } from '../../nucleo/http/index.ts'
 import { filtrarPorTipo, identidadDeTitulo } from '../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type Adaptador, type Metadatos, type OpcionesSectorial } from './adaptador.ts'
@@ -11,6 +11,8 @@ import { regulador, type ActoSectorial, type Adaptador, type Metadatos, type Opc
 export type Pedido = {
   readonly url: string
   readonly tipo?: string
+  // El año de la carpeta del portal, si la página es de uno solo.
+  readonly anio?: string
   readonly plazo?: number
   readonly cabeceras?: Record<string, string>
   readonly cuerpo?: string
@@ -24,7 +26,7 @@ export type Pagina = Pedido & { readonly raiz: Nodo; readonly html: string; read
 type Recuento = { readonly leidos: number; readonly fusionadas: number; readonly descartados: number; readonly total: number; readonly declarado: ReadonlyArray<number | undefined> }
 
 type Listado = Metadatos & {
-  paginas(o: OpcionesSectorial): ReadonlyArray<Pedido>
+  paginas(o: OpcionesSectorial): ReadonlyArray<Pedido> | Promise<ReadonlyArray<Pedido>>
   extraer(p: Pagina): ActoSectorial[]
   // Un recuento que la página trae escrito y que usan `total` o `nota`.
   declara?(p: Pagina): number | undefined
@@ -148,18 +150,40 @@ export function leerUnaVez<A extends ReadonlyArray<unknown>, T extends object>(l
   }
 }
 
+type PaginaAnual = { readonly anio: string; readonly url: string }
+
+/** Las páginas que un portal separa por año, leídas de su propio índice. */
+export const indiceAnual = leerUnaVez(async (quien: string, indice: string, enlaces: string): Promise<PaginaAnual[]> => {
+  const { cuerpo } = await pedirOk(`El portal de ${quien}`, indice)
+  const paginas = cargar(cuerpo).find(enlaces).mapa((a): PaginaAnual | null => {
+    const url = new URL(a.attr('href') ?? '', indice).toString()
+    const anio = (/\b\d{4}$/.exec(limpio(a)) ?? /\b\d{4}$/.exec(url))?.[0]
+    return anio ? { anio, url } : null
+  })
+  if (!paginas.length) throw new CanarioError(`el índice de ${quien} (${indice}) ya no enlaza sus páginas por año`)
+  return [...new Map(paginas.map((p) => [p.url, p])).values()]
+})
+
+/** Las páginas del año pedido: lo elige quien consulta y, si falta o no existe, el error dice cuáles hay. */
+export function delAnioPedido<P extends { readonly anio: string }>(quien: string, paginas: ReadonlyArray<P>, anio: string | undefined): readonly [P, ...P[]] {
+  const [primera, ...otras] = paginas.filter((p) => p.anio === anio)
+  if (primera) return [primera, ...otras]
+  const publicados = [...new Set(paginas.map((p) => p.anio))].sort().reverse().join(', ')
+  throw new ArgumentoInvalidoError(`${anio ? `${quien} no publica el año ${anio}` : `${quien} publica por año: indica anio`}. Años publicados: ${publicados}.`)
+}
+
 type Leida = { readonly actos: ReadonlyArray<ActoSectorial>; readonly declarado?: number }
 
 const lectorDe = (f: Listado) =>
   leerUnaVez(async (p: Pedido): Promise<Leida> => {
-    const { url, tipo = '', texto, ...opciones } = p
+    const { url, tipo = '', anio, texto, ...opciones } = p
     const { cuerpo } = await pedirOk(`El portal de ${f.emisor ?? f.nombre}`, url, opciones)
-    const pagina: Pagina = { url, tipo, texto, raiz: cargar(cuerpo), html: cuerpo }
+    const pagina: Pagina = { url, tipo, anio, texto, raiz: cargar(cuerpo), html: cuerpo }
     return { actos: f.extraer(pagina), declarado: f.declara?.(pagina) }
   })
 
 async function buscarListado(f: Listado, leer: ReturnType<typeof lectorDe>, o: OpcionesSectorial): ReturnType<Adaptador['buscar']> {
-  const paginas = await Promise.all(f.paginas(o).map((p) => leer(p)))
+  const paginas = await Promise.all((await f.paginas(o)).map((p) => leer(p)))
   const leidos = paginas.flatMap((p) => p.actos)
   const utiles = f.descartar ? leidos.filter((a) => !f.descartar?.(a)) : leidos
   const { items: unicos, fusionadas } = f.fusionar ? fusionar(utiles) : { items: utiles, fusionadas: 0 }

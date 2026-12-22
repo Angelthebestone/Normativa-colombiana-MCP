@@ -1,10 +1,9 @@
-import { anioBogota } from '../../nucleo/fecha.ts'
 import { leerDocumentoAvance } from '../../nucleo/documento/lectura.ts'
 import { pedirOk } from '../../nucleo/http/index.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
 import { refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, normalizarNumero, tipoCompatible } from '../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
 
@@ -23,8 +22,7 @@ class SinCompilacionError extends Error {}
 
 async function listar(compilacion: Compilacion, c: ConsultaNorma): Promise<Hallazgo[]> {
   const { archivo, estado } = COMPILACIONES[compilacion]
-  const anio = c.anio && c.anio !== String(anioBogota()) ? `_${c.anio}` : ''
-  const url = `${BASE}resoluciones_por_orden_cronologico_${archivo}${anio}.html`
+  const url = `${BASE}resoluciones_por_orden_cronologico_${archivo}_${c.anio}.html`
   const sinCompilacion = new SinCompilacionError(`La CREG no publica la compilación "${compilacion}" para el año ${c.anio}. Cubre desde 1994 hasta hoy.`)
   const { cuerpo } = await pedirOk('El gestor normativo de la CREG', url, { plazo: 60_000, rechazo: (s) => (s === 404 ? sinCompilacion : undefined) })
   const enlaces = cargar(cuerpo).find('a[href*="docs/resolucion_creg_"]')
@@ -62,12 +60,10 @@ const derogadas = (c: ConsultaNorma): Promise<Hallazgo[]> =>
 
 async function buscar(c: ConsultaNorma): Promise<Busqueda> {
   if (c.tipo && !tipoCompatible('resolucion', c.tipo)) return { hallazgos: [], cobertura: COBERTURA }
+  exigir(c.anio, 'La CREG publica sus resoluciones por año, desde 1994: indica anio.')
   const vigentes = await listar('vigentes', c)
-  const notas = [
-    c.anio ? '' : `Sin año, la CREG solo se consultó para ${anioBogota()}: indica anio.`,
-    vigentes.length && !c.numero ? 'Hay resoluciones vigentes: no se consultaron las derogadas de esa búsqueda.' : '',
-  ].filter(Boolean)
-  return { hallazgos: vigentes.length ? vigentes : await derogadas(c), cobertura: COBERTURA, nota: notas.join(' ') || undefined }
+  const nota = vigentes.length && !c.numero ? 'Hay resoluciones vigentes: no se consultaron las derogadas de esa búsqueda.' : undefined
+  return { hallazgos: vigentes.length ? vigentes : await derogadas(c), cobertura: COBERTURA, nota }
 }
 
 async function leer(ruta: string): Promise<Lectura> {

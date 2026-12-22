@@ -202,7 +202,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'minsalud-tipo-concepto', herramienta: 'norma', argumentos: { institucion: 'minsalud', tipo: 'concepto', limite: 2 } },
   { nombre: 'minsalud-tipo-ley', herramienta: 'norma', argumentos: { institucion: 'minsalud', tipo: 'ley', limite: 2 } },
   { nombre: 'auditoria-tipo-resolucion', herramienta: 'norma', argumentos: { institucion: 'auditoria', tipo: 'resolucion', limite: 2 } },
-  { nombre: 'sic-gaceta-palabras', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta', palabras: 'zzzqwerty', limite: 2 } },
+  { nombre: 'sic-gaceta-palabras', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta', anio: '2025', palabras: 'zzzqwerty', limite: 2 } },
+  { nombre: 'error-creg-sin-anio', herramienta: 'norma', argumentos: { institucion: 'creg' } },
+  { nombre: 'supertransporte-2020', herramienta: 'norma', argumentos: { institucion: 'supertransporte', anio: '2020', limite: 3 } },
+  { nombre: 'error-sic-gaceta-sin-anio', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta' } },
+  { nombre: 'auditoria-conceptos-2021', herramienta: 'norma', argumentos: { institucion: 'auditoria', tipo: 'concepto', anio: '2021', limite: 2 } },
   {
     nombre: 'sic-gaceta-leer',
     herramienta: 'norma',
