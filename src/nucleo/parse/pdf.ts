@@ -2,8 +2,13 @@ export const CARACTERES_MINIMOS_DE_TEXTO = 200
 
 const FILTROS_DE_IMAGEN = ['/DCTDecode', '/CCITTFaxDecode', '/JPXDecode', '/JBIG2Decode']
 
+const traeImagenes = (pdf: Buffer): boolean => FILTROS_DE_IMAGEN.some((f) => pdf.includes(f))
+
 /** Un PDF sin fuentes incrustadas y con imágenes: sus páginas son fotos. */
-export const pdfEsEscaneo = (pdf: Buffer): boolean => pdf.includes('%PDF') && !pdf.includes('/FontFile') && FILTROS_DE_IMAGEN.some((f) => pdf.includes(f))
+export const pdfEsEscaneo = (pdf: Buffer): boolean => pdf.includes('%PDF') && !pdf.includes('/FontFile') && traeImagenes(pdf)
+
+/** Un escaneo con un sello encima: el poco texto que trae no es el del documento. */
+export const pdfSoloTraeSello = (pdf: Buffer, texto: string): boolean => texto.length < CARACTERES_MINIMOS_DE_TEXTO && traeImagenes(pdf)
 
 export const avisoSinTexto = (caracteres: number, url: string, escaneo = false): string =>
   escaneo

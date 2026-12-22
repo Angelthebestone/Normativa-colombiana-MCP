@@ -51,6 +51,16 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
   return inicios
 }
 
+const RE_DISPOSITIVA = /^[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
+
+/** Sin los artículos de otras normas que copian los considerandos: los propios empiezan en el 1, tras «RESUELVE». */
+function propios(texto: string, inicios: ReturnType<typeof iniciosDeArticulo>): typeof inicios {
+  const corte = RE_DISPOSITIVA.exec(texto)?.index
+  if (corte === undefined || inicios[0]?.numero === '1') return inicios
+  const tras = inicios.filter((a) => a.pos > corte)
+  return tras[0]?.numero === '1' ? tras : inicios
+}
+
 function partirCabeza(cabeza: string): { epigrafe: string; considerandos: string } {
   const m = RE_FIN_EPIGRAFE.exec(cabeza)
   if (!m || m.index < 20) return { epigrafe: cabeza.trim(), considerandos: '' }
@@ -63,6 +73,12 @@ export const parrafos = (texto: string): Bloque[] =>
     .map((t) => t.trim())
     .filter(Boolean)
     .map((t, i) => ({ rotulo: `Párrafo ${i + 1}`, texto: t }))
+
+const PARRAFO_MAXIMO = 2000
+
+/** Los párrafos de un acto sin artículos; el texto de un PDF llega sin líneas en blanco y se corta por renglones. */
+const parrafosAcotados = (texto: string): Bloque[] =>
+  parrafos(parrafos(texto).map((p) => (p.texto.length > PARRAFO_MAXIMO ? enBloquesDeLineas(p.texto.split('\n'), PARRAFO_MAXIMO) : p.texto)).join('\n\n'))
 
 export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): string {
   const bloques: string[] = []
@@ -89,7 +105,7 @@ export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): 
 }
 
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
-  const articulos = iniciosDeArticulo(texto).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const articulos = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const primero = articulos[0]?.pos
   if (primero === undefined) return []
   const anexos = [...texto.matchAll(RE_ANEXO)]
@@ -100,7 +116,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
 
 export const segmentar = recordando((texto): Documento => {
   const inicios = partes(texto)
-  if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafos(texto) }
+  if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafosAcotados(texto) }
   const bloques = inicios.map(({ pos, rotulo }, i) => ({
     rotulo,
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),

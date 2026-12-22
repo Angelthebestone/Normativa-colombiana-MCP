@@ -1,3 +1,5 @@
+import { decodeHTMLStrict } from 'entities/lib/decode.js'
+
 const CON_TILDE = 'áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑçÇ'
 const SIN_TILDE = 'aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnNcC'
 const TILDES: Record<string, string> = {}
@@ -14,17 +16,6 @@ export const paraComparar = (s: string): string => sinTildes(s).toLowerCase().tr
 export const limpiarTermino = (s: string): string =>
   s.replace(/["'<>;%\\?&]/g, ' ').replace(/\s+/g, ' ').trim()
 
-const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-export function decodificarEntidades(s: string): string {
-  return s.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp);/g, (m, e: string) => {
-    if (e.startsWith('#')) {
-      const hex = e[1] === 'x' || e[1] === 'X'
-      const n = Number.parseInt(e.slice(hex ? 2 : 1), hex ? 16 : 10)
-      return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m
-    }
-    return ENTIDADES[e] ?? m
-  })
-}
+export const decodificarEntidades = (s: string): string => (s.includes('&') ? decodeHTMLStrict(s).replaceAll('\u00a0', ' ') : s)
 
 export const textoDeFragmento = (s: string): string => colapsarEspacios(decodificarEntidades(s.replace(/<[^<>]+>/g, ' ')))
