@@ -5,6 +5,7 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 ## Modos (la primera línea de la respuesta dice si es una lectura o una lista)
 - **LEE**: \`tipo\`+\`numero\` (y \`anio\`) o \`ref\`, si hay UNA coincidencia. Con varias, las lista con su \`ref\` y no elige.
 - **SOLO LISTA**: \`palabras\`, \`tema\`, o \`tipo\` o \`institucion\` sin \`numero\`. \`tema\` es la clasificación oficial del Gestor y no identifica una norma; donde no hay, se busca como palabras y se dice. Con \`institucion="anla"\`, \`tema\` elige las secciones temáticas de Eureka ("licencia ambiental", "cambio climatico", "biodiversidad"…), que agrupan también jurisprudencia y cartillas.
+- **El año lo eliges tú**: las fuentes que publican por año (CREG, Superfinanciera, Supertransporte, MinDeporte, conceptos de la Auditoría, Gaceta de la SIC) piden \`anio\`.
 - **Códigos por nombre en \`tipo\`**: "código de comercio", "código civil", "estatuto tributario", etc. El Código Civil se lee del Senado artículo por artículo.
 
 ## Dentro de una norma identificada
@@ -17,7 +18,7 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 - \`cabecera\`: por defecto la lectura empieza por el texto y cierra con una línea de procedencia (enlace oficial y fecha de consulta). Con \`cabecera: true\` añade al inicio la cita oficial, el nivel en la pirámide normativa, la vigencia publicada, las fechas, el medio de publicación y el PDF.
 
 ## Varias a la vez
-- \`normas\`: hasta 10 elementos, cada uno con su identificación (\`tipo\`+\`numero\`+\`anio\`, \`ref\` o código) y su \`articulos\`, \`buscar\` o \`seccion\`; un elemento que falla sale con su error y los demás se leen. No se combina con parámetros sueltos salvo \`limite\` y \`limite_caracteres\`.
+- \`normas\`: hasta 10 elementos, cada uno con su identificación (\`tipo\`+\`numero\`+\`anio\`, \`ref\` o código) y su \`articulos\`, \`buscar\` o \`seccion\`; un elemento que falla sale con su error y los demás se leen. No se combina con parámetros sueltos salvo \`limite\`, \`limite_caracteres\`, \`notas\`, \`cabecera\`, \`exacto\` y \`paragrafos\`, que valen para todos.
 - \`comparar: true\` con exactamente dos \`normas\` de UN artículo cada una: diferencia literal por párrafo y palabra (\`[-sale-] {+entra+}\`); no dice cuál prima ni cuál rige.
 
 ## Qué devuelve

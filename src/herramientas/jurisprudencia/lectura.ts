@@ -17,6 +17,9 @@ type ParteDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiq
 const MAXIMO_BLOQUE = 2_000
 const TRAMOS_EN_ESTRUCTURA = 10
 
+const VOTOS: ReadonlySet<ClaveTramo> = new Set(['salvamentos', 'aclaraciones'])
+const AVISO_DE_VOTO = '\nATENCIÓN: es un voto particular, no la doctrina de la Sala: esa está en las consideraciones de la mayoría.'
+
 const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
 export const cargada = (cabecera: ReadonlyArray<string>, texto: string, encabezado = ENCABEZADO_PROVIDENCIA): Cargada => ({ cabecera, texto, tramos: mapaDeSecciones(texto, encabezado) })
@@ -92,7 +95,7 @@ function eleccion(bloques: ReadonlyArray<ParteDeProvidencia>, v: Vista): { reado
   if (v.seccion) {
     const suyos = bloques.filter((b) => b.seccion === v.seccion)
     if (!suyos.length) return `No encontré la sección "${v.seccion}". Esta providencia trae: ${listaDePartes(bloques, 'seccion').join(', ')}.`
-    return { bloques: suyos, contexto: `Sección "${v.seccion}": ${suyos.length} bloques, ${caracteres(suyos)} caracteres de los ${caracteres(bloques)} de la providencia.` }
+    return { bloques: suyos, contexto: `Sección "${v.seccion}": ${suyos.length} bloques, ${caracteres(suyos)} caracteres de los ${caracteres(bloques)} de la providencia.${VOTOS.has(v.seccion) ? AVISO_DE_VOTO : ''}` }
   }
   return { bloques, contexto: v.cabecera ? `Texto total: ${caracteres(bloques)} caracteres en ${bloques.length} bloques.` : '' }
 }

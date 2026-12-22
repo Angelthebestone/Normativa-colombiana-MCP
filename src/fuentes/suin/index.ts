@@ -15,6 +15,8 @@ const LEXIS = 'https://lexis.minjusticia.gov.co'
 const INDICE = `${LEXIS}/elasticsearch/documents_pdn/_search`
 const COLECCION_DE_NORMAS = 30
 const PLAZO_MS = 8_000
+// Un documento tarda más que una búsqueda en salir, pero sin plazo propio una caída costaba 42 s (medido el 2026-12-21).
+const PLAZO_DOCUMENTO_MS = 15_000
 const CAMPOS_TEXTO =
   'name^5 epigrafe^2 anio^2 materia^2 tipo tipodocumento numero sector subtipo estado entidad accionante demandante magistradoponente consejeroponente magistradosuprema normademandada documentofuente numerodiariooficial numeroradicacionproceso'
 
@@ -128,7 +130,9 @@ function documentoDe(json: RespuestaDocumento, id: string): Documento {
 }
 
 export async function documento(id: string): Promise<Documento | null> {
-  const r = await pedir(`${LEXIS}/suin-search/api/documentos/${id}`, { accept: 'application/json' })
+  const r = await pedir(`${LEXIS}/suin-search/api/documentos/${id}`, { plazo: PLAZO_DOCUMENTO_MS, accept: 'application/json' }).catch((e: unknown) => {
+    throw new Error(`SUIN-Juriscol no respondió al pedir el documento ${id} (${mensajeDe(e)}). No es que la norma no exista: vuelve a intentarlo o búscala con norma por tipo, número y año.`)
+  })
   if (r.status === 204 || (r.status === 200 && !r.cuerpo.trim())) return null
   if (r.status !== 200) throw new Error(`SUIN-Juriscol respondió ${r.status} al pedir el documento ${id}.`)
   return documentoDe(jsonDe<RespuestaDocumento>(r.cuerpo, 'el documento de SUIN'), id)

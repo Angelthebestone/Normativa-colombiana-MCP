@@ -112,7 +112,8 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
   const fechas = publicacionIncoherente(n.identidad?.anio, lectura.ficha, lectura.texto) ?? undefined
   const titulo = nombreCanonico(n.titulo)
   if (!completa) {
-    const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, vigencia?.compacta, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
+    const deFicha = lectura.ficha.filter((l) => /^Estado\b/.test(l))
+    const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, vigencia?.compacta, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
     return enLineas(...criticos, ...partes, `${titulo} — ${n.fuente} — ${lectura.url} — ref: ${n.ref}`)
   }
   const { cita } = lectura

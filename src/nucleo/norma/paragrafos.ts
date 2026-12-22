@@ -23,7 +23,8 @@ const LARGO_MAXIMO = 120
 /** «2», «1 °», «No. 1» o «transitorio 2», palabra a palabra: una sola expresión para todo retrocedía sin fin con «no.» repetido. */
 function esSelector(pieza: string): boolean {
   const palabras = pieza.replace(/^paragrafo\b/, '').split(/[\s.]+/).filter(Boolean)
-  return palabras.length > 0 && palabras.every((p, i) => /^\d+[oº°]?$/.test(p) || PALABRAS_DE_SELECTOR.has(p) || (/^[oº°]$/.test(p) && /\d$/.test(palabras[i - 1] ?? '')))
+  // «no.» solo acompaña a un número: sin nada más no nombra ningún parágrafo.
+  return palabras.some((p) => !/^n[oº°]$/.test(p)) && palabras.every((p, i) => /^\d+[oº°]?$/.test(p) || PALABRAS_DE_SELECTOR.has(p) || (/^[oº°]$/.test(p) && /\d$/.test(palabras[i - 1] ?? '')))
 }
 
 function claveDe(etiqueta: string): string {

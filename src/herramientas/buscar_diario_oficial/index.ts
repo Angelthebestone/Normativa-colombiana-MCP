@@ -50,7 +50,7 @@ function formatear(r: Resultado, p: Params, { desde, hasta }: Rango): string {
   const mostrados = r.items.length
   const faltan = r.total - mostrados
   const listado = r.items.map((d, i) => `${i + 1}. Diario ${d.numero} — ${d.tipoEdicion} — ${d.fecha}`).join('\n')
-  return `${cabecera}\n${r.total} diario(s) con esos filtros; se muestran ${mostrados}${faltan > 0 ? ` (los ${mostrados} más recientes: el portal los sirve de 10 en 10)` : ''}:\n${listado}\n${faltan > 0 ? `Faltan ${faltan}. Sube "limite" (hasta ${MAXIMO}) o afina los filtros.\n` : ''}Cita: «Diario Oficial No. ${primero.numero} del ${primero.fecha}»; ábrelo por su número en ${BASE}. ${CIERRE}`
+  return `${cabecera}\n${r.total} diario(s) con esos filtros; se muestran ${mostrados}${faltan > 0 ? ` (los ${mostrados} más recientes: el portal los sirve de 10 en 10)` : ''}:\n${listado}\n${faltan > 0 ? `Faltan ${faltan}. ${mostrados < MAXIMO ? `Sube "limite" (hasta ${MAXIMO}) o afina` : 'Afina'} los filtros.\n` : ''}Cita: «Diario Oficial No. ${primero.numero} del ${primero.fecha}»; ábrelo por su número en ${BASE}. ${CIERRE}`
 }
 
 function tipoDelPortal(tipo: string): keyof typeof TIPOS {
