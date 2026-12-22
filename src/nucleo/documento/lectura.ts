@@ -16,13 +16,14 @@ type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'not
 
 const avances = new Memoria<{ readonly notas: string; readonly documento: DocumentoAvance | null }>({ entradas: 4 })
 
-// El Decreto 1625 (6,5 M de caracteres) llevaba el proceso a 205 MB; con V8 ahorrando memoria se queda en 134 (medido el 2026-12-21).
-const PAGINA_GRANDE = 2_000_000
+// El Decreto 1625 (6,5 M de caracteres) pasa de 205 a 135 MB de pico con V8 ahorrando memoria, a cambio de CPU (2026-12-21).
+const PAGINA_GRANDE = 5_000_000
 
 // Ocioso, V8 no devuelve lo que dejó el análisis: se le pide una recogida ya enviada la respuesta.
 function recoger(): void {
   setFlagsFromString('--expose-gc')
   runInNewContext('gc')()
+  setFlagsFromString('--no-expose-gc')
 }
 
 function conPocaMemoria<T>(grande: boolean, hacer: () => T): T {
