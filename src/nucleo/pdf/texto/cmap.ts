@@ -5,7 +5,7 @@ import { Lector } from '../lexico.ts'
 type Token = Uint8Array | string
 type Tramo = { readonly primero: number; readonly ultimo: number; readonly textoDe: (codigo: number) => string }
 
-export type MapaUnicode = { readonly unicode: (codigo: number) => string | undefined; readonly longitud: number | undefined }
+type MapaUnicode = { readonly unicode: (codigo: number) => string | undefined; readonly longitud: number | undefined }
 
 const MAXIMO_TRAMO = 0x10000
 const UTF16 = new TextDecoder('utf-16be')

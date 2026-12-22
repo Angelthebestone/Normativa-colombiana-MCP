@@ -4,7 +4,7 @@ const DEGRADADO_MS = 60_000
 const UMBRAL_FALLOS = 3
 const SIN_CONEXION_MS = 5 * 60_000
 
-export type Fallo = { readonly tipo: 'sin_conexion' | 'respuesta_mala'; readonly causa: string }
+type Fallo = { readonly tipo: 'sin_conexion' | 'respuesta_mala'; readonly causa: string }
 
 type Corte = { fallos: number; pausaMs: number; hasta: number; ultimo: string }
 

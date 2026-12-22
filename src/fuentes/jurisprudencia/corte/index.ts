@@ -174,7 +174,7 @@ export async function leer(rutaOCita: string): Promise<Leida | undefined> {
   return v?.estado === 'existe' && v.providencia.ruta && v.providencia.ruta !== ruta ? leerRuta(v.providencia.ruta) : undefined
 }
 
-export type Verificacion =
+type Verificacion =
   | { readonly estado: 'existe'; readonly providencia: Providencia }
   | { readonly estado: 'no-existe'; readonly sondeos: ReadonlyArray<string> }
   | { readonly estado: 'no-medido'; readonly motivo: string }

@@ -75,7 +75,7 @@ function fragmentoDe(html: string, numero: string): string | undefined {
   return html.slice(inicio, Math.min(anclas[i + 1]?.index ?? html.length, finDocumento < 0 ? html.length : finDocumento))
 }
 
-export type Articulo =
+type Articulo =
   | { readonly ok: true; readonly texto: string; readonly url: string; readonly actualizacion: string }
   | { readonly ok: false; readonly razon: 'no-existe' | 'no-respondio'; readonly detalle: string }
 

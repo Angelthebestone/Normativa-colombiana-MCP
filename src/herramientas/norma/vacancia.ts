@@ -2,7 +2,7 @@ import { fechaBogota, mesDe } from '../../nucleo/fecha.ts'
 import type { Bloque } from '../../nucleo/norma/documento.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 
-export type Vacancia = { readonly desde: string; readonly clausula: string; readonly enParte: boolean }
+type Vacancia = { readonly desde: string; readonly clausula: string; readonly enParte: boolean }
 
 const NUMEROS: Record<string, number> = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,

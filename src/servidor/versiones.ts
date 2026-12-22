@@ -5,7 +5,7 @@ import { directorioDeCache } from '../nucleo/cache/disco.ts'
 const FORMA = /^\d+\.\d+\.\d+$/
 const ROTA = 'rota'
 
-export type Descargada = { readonly version: string; readonly dir: string; readonly rota: boolean }
+type Descargada = { readonly version: string; readonly dir: string; readonly rota: boolean }
 
 /** Solo un «true» explícito la enciende: npx ya se actualiza con @latest y un checkout local no debe cambiar de código solo. */
 export const seActualizaSola = (): boolean => process.env['ACTUALIZACION_AUTOMATICA']?.trim().toLowerCase() === 'true'

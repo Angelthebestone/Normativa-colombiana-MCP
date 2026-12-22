@@ -55,7 +55,7 @@ export const segunTipo = <T>(tipo: string | undefined, casos: ReadonlyArray<read
   return t ? (casos.find(([prefijo]) => t.startsWith(prefijo))?.[1] ?? defecto) : defecto
 }
 
-export const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
+const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
 export const porTexto = (xs: ReadonlyArray<ActoSectorial>, texto = '', campos = todosLosCampos): ActoSectorial[] => {
   const aguja = paraComparar(texto)

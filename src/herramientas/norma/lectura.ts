@@ -30,7 +30,7 @@ type Vigencia = { readonly completa: string; readonly compacta: string }
 
 type Cargada = { readonly lectura: Lectura; readonly documento: Documento; readonly fuente: string; readonly identidad?: Identidad; readonly vigencia?: Vigencia }
 
-export type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly avisos: ReadonlyArray<string> }
+type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly avisos: ReadonlyArray<string> }
 
 const guardadas = new Memoria<Cargada>({ entradas: 32, peso: 8_000_000, medir: (c) => c.lectura.texto.length })
 
