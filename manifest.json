@@ -29,7 +29,8 @@
       ],
       "env": {
         "FUENTES": "${user_config.fuentes}",
-        "DOMINIOS": "${user_config.dominios}"
+        "DOMINIOS": "${user_config.dominios}",
+        "ACTUALIZACION_AUTOMATICA": "${user_config.actualizacion_automatica}"
       }
     }
   },
@@ -47,6 +48,13 @@
       "description": "Vacío: todos. Para quitar herramientas enteras: \"-contratacion\" o \"-jurisprudencia,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma va siempre). Claves: jurisprudencia, diario, contratacion. Un dominio quitado no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
       "required": false,
       "default": ""
+    },
+    "actualizacion_automatica": {
+      "type": "boolean",
+      "title": "Actualización automática",
+      "description": "Activada: descarga de npm cada versión nueva, comprueba su huella y la usa al reiniciar. Desactivada: solo avisa de que hay una versión nueva.",
+      "required": false,
+      "default": true
     }
   },
   "tools": [
