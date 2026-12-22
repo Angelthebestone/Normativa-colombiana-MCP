@@ -1,10 +1,8 @@
-import { leerDominios } from './nucleo/dominios/controles.ts'
-import { mensajeDe } from './nucleo/registro.ts'
-import { leerFuentes } from './nucleo/respuesta/alcance.ts'
+import { avisosDeControles } from './nucleo/dominios/controles.ts'
+import { mensajeDe, registrar } from './nucleo/registro.ts'
 
 try {
-  leerFuentes()
-  leerDominios()
+  for (const aviso of avisosDeControles()) registrar({ aviso })
 } catch (e) {
   process.stderr.write(`normativa-colombia no arranca: ${mensajeDe(e)}\n`)
   process.exit(1)

@@ -1,5 +1,5 @@
 import { enCascada } from '../../fuentes/normas/cascada.ts'
-import { claveDeRef, leerRef } from '../../fuentes/normas/registro.ts'
+import { fuenteDeRef, leerRef } from '../../fuentes/normas/registro.ts'
 import { articulo as articuloDelSenado } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
@@ -73,8 +73,8 @@ const descripcionDe = (c: ConsultaNorma): string =>
 export async function destinoDe(p: PedidoLectura): Promise<Destino> {
   if ('ref' in p.via) {
     const ref = refDeTexto(p.via.ref)
-    const clave = claveDeRef(ref)
-    if (!activa(clave)) return { vacio: `${avisoApagada(clave)}\n\nNo se consultó la fuente de la ref ${p.via.ref}.` }
+    const { clave, nombre } = fuenteDeRef(ref)
+    if (!activa(clave)) return { vacio: `${avisoApagada(clave, nombre)}\n\nNo se consultó la fuente de la ref ${p.via.ref}.` }
     return { norma: await cargar(ref, undefined, p.avisos) }
   }
   const { consulta, codigo } = p.via
@@ -163,6 +163,10 @@ async function completarDelSenado(n: NormaCargada, articulos: ReadonlyArray<stri
   const sustitutos = new Map<string, string>()
   const notas: string[] = []
   for (const b of candidatos.filter((c) => numeralesQueFaltan(c.texto).length).slice(0, MAXIMO_COMPLETADOS)) {
+    if (!activa('senado')) {
+      notas.push(`${n.fuente} publica el ${b.rotulo} sin su numeral ${numeralesQueFaltan(b.texto).join(', ')} y no se completó: ${avisoApagada('senado')}`)
+      continue
+    }
     const r = await articuloDelSenado(archivo, numeroDeRotulo(b.rotulo))
     if (!r.ok || numeralesQueFaltan(r.texto).length) continue
     sustitutos.set(b.rotulo, r.texto)

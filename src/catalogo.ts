@@ -1,15 +1,19 @@
 import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
 import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
-import { anexoDeCobertura, clavesDeInstitucion, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
+import { anexoDeCobertura, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
 import { textoDeCatalogo } from './nucleo/dominios/catalogo.ts'
 import { omisionDe } from './nucleo/dominios/controles.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/tipos.ts'
-import { NOMBRE_FUENTE } from './nucleo/respuesta/alcance.ts'
+import { apagadas, CLAVES } from './nucleo/respuesta/alcance.ts'
 
 export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [...descriptoresDeNorma(), ...DESCRIPTORES_JURISPRUDENCIA, ...DESCRIPTORES_DIARIO, ...DESCRIPTORES_CONTRATACION]
 
-export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set([...Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'sectorial'), ...clavesDeInstitucion()])
+export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set(CLAVES)
+
+const nombres = new Map(DESCRIPTORES.map((d) => [d.clave, d.nombre]))
+
+export const FUENTES_APAGADAS: ReadonlyArray<string> = apagadas((k) => nombres.get(k) ?? k)
 
 const omisiones = new Map<string, string | undefined>(DOMINIOS.map((d) => [HERRAMIENTA_DE_DOMINIO[d], omisionDe(d, DESCRIPTORES.filter((f) => f.dominio === d).map((f) => f.clave))]))
 

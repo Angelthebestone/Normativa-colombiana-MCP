@@ -1,32 +1,9 @@
-import { elegidasDe } from '../dominios/lista.ts'
+import { elegidasDe, type Eleccion } from '../dominios/lista.ts'
+import { INSTITUCIONES } from '../norma/instituciones.ts'
 
 export const DESCARGO = 'Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.'
 
-const SECTORIALES = {
-  ancp: 'ANCP - Colombia Compra Eficiente',
-  minsalud: 'MinSalud',
-  supersolidaria: 'Supersolidaria',
-  superservicios: 'Superservicios',
-  auditoria: 'Auditoría General de la República',
-  minvivienda: 'MinVivienda',
-  snr: 'SNR',
-  aerocivil: 'Aerocivil',
-  icbf: 'ICBF',
-  dnda: 'DNDA',
-  cne: 'CNE',
-  procuraduria: 'Procuraduría',
-  cndj: 'CNDJ',
-  inpec: 'INPEC',
-  minambiente: 'MinAmbiente',
-  jep: 'JEP',
-  mindeporte: 'MinDeporte',
-  dimar: 'DIMAR',
-  fogafin: 'Fogafín',
-  dnp: 'DNP',
-  sic_actos: 'SIC Actos y Sanciones',
-  sic_gaceta: 'SIC Gaceta PI',
-}
-
+/** Las fuentes con nombre propio; las demás son los portales sectoriales, que se nombran en su adaptador. */
 export const NOMBRE_FUENTE: Record<string, string> = {
   gestor: 'Gestor Normativo',
   corte: 'Corte Constitucional',
@@ -41,32 +18,30 @@ export const NOMBRE_FUENTE: Record<string, string> = {
   anh: 'ANH',
   upme: 'UPME',
   anla: 'ANLA',
-  ...SECTORIALES,
-  sectorial: 'reguladores sectoriales',
   secop: 'SECOP II (Colombia Compra Eficiente)',
 }
 
 /** Qué se consultó y con qué resultado; sin fuente, que no se consultó ninguna. */
 export const alcance = (clave?: string, detalle = ''): string => (clave ? `Alcance: consulté ${NOMBRE_FUENTE[clave] ?? clave} (${detalle}).` : 'Alcance: sin consultar ninguna fuente.')
 
-const APAGABLES = Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'gestor')
+const SECTORIALES = INSTITUCIONES.map((i) => i.id).filter((id) => !(id in NOMBRE_FUENTE))
 
-let activas: ReadonlySet<string> | undefined
+/** Las claves que FUENTES sabe apagar, una por fuente. */
+export const CLAVES: ReadonlyArray<string> = [...Object.keys(NOMBRE_FUENTE), ...SECTORIALES]
 
-export const leerFuentes = (): ReadonlySet<string> =>
-  (activas ??= elegidasDe('FUENTES', {
-    elegibles: APAGABLES,
-    fija: 'gestor',
-    motivo: 'El Gestor Normativo no se puede apagar: es el corpus principal.',
-    ejemplos: ['corte,suin', '-creg,-anh'],
-    grupos: { sectorial: Object.keys(SECTORIALES) },
-  }))
+let eleccion: Eleccion | undefined
 
-export const activa = (clave: string): boolean => leerFuentes().has(clave)
+export const eleccionDeFuentes = (): Eleccion =>
+  (eleccion ??= elegidasDe('FUENTES', { elegibles: CLAVES, implicita: 'gestor', ejemplos: ['corte,suin', '-creg,-mintrabajo'], grupos: { sectorial: SECTORIALES } }))
 
-export const activaComoFuente = (clave: string): boolean => activa(clave in NOMBRE_FUENTE ? clave : 'sectorial')
+export const activa = (clave: string): boolean => eleccionDeFuentes().activas.has(clave)
 
-export const apagadas = (): string[] => APAGABLES.filter((k) => !activa(k))
+/** Lo apagado, con los portales sectoriales resumidos en una línea si no queda ninguno. */
+export function apagadas(nombreDe: (clave: string) => string): ReadonlyArray<string> {
+  const sinSectoriales = !SECTORIALES.some(activa)
+  const claves = CLAVES.filter((k) => !activa(k) && !(sinSectoriales && SECTORIALES.includes(k)))
+  return [...claves.map(nombreDe), ...(sinSectoriales ? [`los ${SECTORIALES.length} reguladores sectoriales`] : [])]
+}
 
-export const avisoApagada = (clave: string): string =>
-  `${NOMBRE_FUENTE[clave] ?? clave} está DESACTIVADA en esta instalación (variable FUENTES): no se consultó. No es un vacío ni un fallo de la fuente.`
+export const avisoApagada = (clave: string, nombre = NOMBRE_FUENTE[clave] ?? clave): string =>
+  `${nombre} está DESACTIVADA en esta instalación (variable FUENTES): no se consultó. No es un vacío ni un fallo de la fuente.`

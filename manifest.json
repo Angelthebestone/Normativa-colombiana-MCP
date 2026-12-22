@@ -38,14 +38,14 @@
     "fuentes": {
       "type": "string",
       "title": "Fuentes",
-      "description": "Vacío: todas. Para quitar algunas: \"-creg,-anh,-upme,-anla,-sectorial\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo va siempre). Claves: corte, suprema, consejo, sic_relatoria, dian, suin, senado, diario, creg, anh, upme, anla, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta, sectorial, secop. sic_relatoria son los fallos jurisdiccionales de la SIC; sus resoluciones son el regulador sectorial «sic». Una fuente quitada no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
+      "description": "Vacío: todas. Para quitar fuentes de a una: \"-mintrabajo,-creg\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo sigue activo salvo que se quite con \"-gestor\"). \"-sectorial\" quita de una vez los reguladores sin nombre propio en la lista (de minagricultura a sic_gaceta). Claves: gestor, corte, suprema, consejo, sic_relatoria, dian, suin, senado, diario, creg, anh, upme, anla, secop, minagricultura, minenergia, ica, anm, ant, supersociedades, sic, invima, superfinanciera, supersalud, mintrabajo, mineducacion, mintic, cancilleria, minciencias, mincit, ansv, supertransporte, mintransporte, unidadvictimas, parques, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta. sic son las resoluciones de la SIC; sic_relatoria, sus fallos como juez. Una fuente quitada no se consulta y la respuesta lo dice.",
       "required": false,
       "default": ""
     },
     "dominios": {
       "type": "string",
-      "title": "Dominios",
-      "description": "Vacío: todos. Para quitar herramientas enteras: \"-contratacion\" o \"-jurisprudencia,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma va siempre). Claves: jurisprudencia, diario, contratacion. Un dominio quitado no aparece en la lista de herramientas: ahorra contexto en cada conversación.",
+      "title": "Herramientas",
+      "description": "Vacío: las cuatro herramientas. Para quitar una o varias: \"-contratacion\" o \"-norma,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma sigue activa salvo que se quite con \"-norma\"). Claves: norma, jurisprudencia, diario (buscar_diario_oficial), contratacion. Una herramienta quitada no aparece en la lista: ahorra contexto en cada conversación.",
       "required": false,
       "default": ""
     },
@@ -82,7 +82,7 @@
       "arguments": [
         "tema"
       ],
-      "text": "¿Qué normas colombianas aplican sobre \"${arguments.tema}\"? Usa buscar_normas con palabras, y para las más relevantes usa leer_norma con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace."
+      "text": "¿Qué normas colombianas aplican sobre \"${arguments.tema}\"? Usa norma con palabras, y para las más relevantes léelas con norma por su ref y busca dentro con buscar para decirme qué disponen sobre el tema. Cita siempre con enlace."
     },
     {
       "name": "sigue-vigente",
@@ -90,7 +90,7 @@
       "arguments": [
         "norma"
       ],
-      "text": "¿\"${arguments.norma}\" sigue vigente? Léela con leer_norma: traslada el estado que publique la fuente y las marcas de derogatoria o modificación del texto; con seccion=\"historial\" verás las reformas anotadas. Dime qué encontraste y advierte con claridad si no puedes confirmarlo."
+      "text": "¿\"${arguments.norma}\" sigue vigente? Léela con norma: traslada el estado que publique la fuente y las marcas de derogatoria o modificación del texto; con seccion=\"historial\" verás las reformas anotadas. Dime qué encontraste y advierte con claridad si no puedes confirmarlo."
     },
     {
       "name": "explicar-sencillo",
@@ -98,7 +98,7 @@
       "arguments": [
         "norma"
       ],
-      "text": "Explícame \"${arguments.norma}\" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. Consúltala primero con leer_norma y cita los artículos con su enlace."
+      "text": "Explícame \"${arguments.norma}\" en lenguaje sencillo, sin jerga jurídica: qué regula, a quién aplica y qué obliga. Consúltala primero con norma y cita los artículos con su enlace."
     },
     {
       "name": "comparar-normas",

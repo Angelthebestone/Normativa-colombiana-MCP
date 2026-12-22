@@ -215,9 +215,18 @@ Con `normas` o `providencias` no se combinan los parámetros sueltos ni las list
 
 Si no necesitas ciertas fuentes, apágalas con la variable de entorno `FUENTES` (en Claude Desktop, campo **Fuentes**). Las herramientas exclusivas de una fuente apagada no se publican y las compartidas la omiten avisándolo.
 
-Se acepta una lista positiva (`corte,suin`) o negativa (`-creg,-anh`), sin mezclar ambas. Claves válidas: `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `sic_actos`, `sic_gaceta`, `sectorial`, `secop`. En lista positiva, `sectorial` activa el conjunto de reguladores sectoriales, incluidas las claves nuevas; en lista negativa, `-sectorial` apaga ese mismo conjunto. `sic_relatoria` son los fallos que la SIC dicta como juez; sus resoluciones y actos administrativos son el regulador sectorial `sic`, que se apaga con `-sectorial`. El Gestor Normativo permanece siempre activo. Una clave desconocida impide arrancar y escribe el motivo en `stderr`.
+Cada fuente tiene su clave y se apaga por separado. Hay dos formas, que no se mezclan:
 
-Para quitar herramientas enteras, usa `DOMINIOS` (en Claude Desktop, campo **Dominios**) con la misma sintaxis: `-contratacion` quita `contratacion`, `jurisprudencia,contratacion` deja solo esas dos junto a `norma`. Claves: `jurisprudencia`, `diario` (`buscar_diario_oficial`) y `contratacion`; `norma` no se puede apagar. `DOMINIOS` y `FUENTES` se combinan: una herramienta cuyas fuentes están todas apagadas tampoco se registra (`FUENTES=-secop` quita `contratacion`, `FUENTES=-corte,-suprema,-consejo,-sic_relatoria` quita `jurisprudencia`) y las instrucciones de `initialize` dicen cuál falta y por qué.
+- **Todas menos estas:** `-mintrabajo,-creg`.
+- **Solo estas:** `corte,suin`. El Gestor Normativo sigue activo aunque no se nombre, porque es el corpus principal; se quita con `-gestor`.
+
+Claves: `gestor`, `corte`, `suprema`, `consejo`, `sic_relatoria`, `dian`, `suin`, `senado`, `diario`, `creg`, `anh`, `upme`, `anla`, `secop`, `minagricultura`, `minenergia`, `ica`, `anm`, `ant`, `supersociedades`, `sic`, `invima`, `superfinanciera`, `supersalud`, `mintrabajo`, `mineducacion`, `mintic`, `cancilleria`, `minciencias`, `mincit`, `ansv`, `supertransporte`, `mintransporte`, `unidadvictimas`, `parques`, `ancp`, `minsalud`, `supersolidaria`, `superservicios`, `auditoria`, `minvivienda`, `snr`, `aerocivil`, `icbf`, `dnda`, `cne`, `procuraduria`, `cndj`, `inpec`, `minambiente`, `jep`, `mindeporte`, `dimar`, `fogafin`, `dnp`, `sic_actos`, `sic_gaceta`. En los portales de instituciones es la misma que usa el parámetro `institucion`. `sectorial` es un atajo para el grupo que va de `minagricultura` a `sic_gaceta`. `sic` son las resoluciones de la SIC y `sic_relatoria`, los fallos que dicta como juez.
+
+Para quitar herramientas enteras usa `DOMINIOS` (en Claude Desktop, campo **Herramientas**) con la misma sintaxis: `-contratacion` quita `contratacion` y `jurisprudencia,contratacion` deja esas dos y `norma`, que solo se quita con `-norma`. Claves: `norma`, `jurisprudencia`, `diario` (`buscar_diario_oficial`) y `contratacion`. Las cuatro se pueden apagar.
+
+Las dos variables se combinan: una herramienta cuyas fuentes están todas apagadas tampoco se registra (`FUENTES=-secop` quita `contratacion`) y las instrucciones de `initialize` dicen cuál falta y por qué. Quitar herramientas ahorra contexto; quitar fuentes de una herramienta que sigue activa, no.
+
+Una clave desconocida se ignora, y el servidor lo avisa en `stderr` y en sus instrucciones con las claves parecidas. Solo impide arrancar una configuración que no se puede aplicar: mezclar las dos formas o una lista «solo estas» sin ninguna clave válida.
 
 ---
 

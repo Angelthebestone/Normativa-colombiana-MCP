@@ -39,7 +39,8 @@ const enSingular = (palabra: string): string => {
   return palabra.endsWith('es') && CONSONANTES_DE_PLURAL_EN_ES.has(antesDeEs) ? palabra.slice(0, -2) : palabra.slice(0, -1)
 }
 
-const tipoEnSingular = recordando((tipo) => normalizarTipo(tipo).split(' ').map(enSingular).join(' '), 128)
+/** El tipo sin tildes y en singular. @example tipoEnSingular('Leyes') // 'ley' */
+export const tipoEnSingular = recordando((tipo) => normalizarTipo(tipo).split(' ').map(enSingular).join(' '), 128)
 
 export const tipoCompatible = (pedido: string, hallado: string): boolean => {
   const p = tipoEnSingular(pedido)

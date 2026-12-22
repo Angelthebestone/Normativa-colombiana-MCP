@@ -1,6 +1,6 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
-import { esDeLaConsulta, esDelAnio } from '../../nucleo/norma/identidad.ts'
+import { esDeLaConsulta, esDelAnio, tipoEnSingular } from '../../nucleo/norma/identidad.ts'
 import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError, CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
@@ -48,7 +48,7 @@ function anotar(fuente: FuenteNorma, r: Busqueda, hallazgos: ReadonlyArray<Halla
 /** Lo que una fuente tiene para la consulta; deja en la marcha sus avisos y fallos. */
 async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, m: Marcha): Promise<ReadonlyArray<Hallazgo>> {
   if (!activa(fuente.clave)) {
-    m.notas.push(avisoApagada(fuente.clave))
+    m.notas.push(avisoApagada(fuente.clave, fuente.nombre))
     return []
   }
   let r: Busqueda
@@ -73,9 +73,9 @@ async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, 
   return []
 }
 
-/** El portal de la institución, si aún falta por consultar tras el acierto de una fuente general. */
+/** El portal de la institución, si aún falta por consultar tras el acierto de una fuente general; sin palabras ya fue el primero. */
 const propiaPendiente = (c: ConsultaNorma, acertada: FuenteNorma): FuenteNorma | undefined => {
-  const propia = c.institucion && !c.numero ? POR_INSTITUCION.get(c.institucion) : undefined
+  const propia = c.institucion && c.palabras && !c.numero ? POR_INSTITUCION.get(c.institucion) : undefined
   return propia === acertada || !GENERALES.includes(acertada) ? undefined : propia
 }
 
@@ -90,7 +90,7 @@ async function enSuPortal(propia: FuenteNorma, c: ConsultaNorma, limite: number,
   }
 }
 
-const claveDe = ({ identidad: i, url }: Hallazgo): string => (i ? `${i.tipo}|${i.numero}|${i.anio}` : url)
+const claveDe = ({ identidad: i, url }: Hallazgo): string => (i ? `${tipoEnSingular(i.tipo)}|${i.numero}|${i.anio}` : url)
 
 /** Alterna las dos listas para que ninguna tape a la otra; una norma repetida se queda en la general. O(n). */
 function repartir(generales: ReadonlyArray<Hallazgo>, propios: ReadonlyArray<Hallazgo>, limite: number): { readonly lista: ReadonlyArray<Hallazgo>; readonly sobran: boolean } {

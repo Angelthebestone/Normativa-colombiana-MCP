@@ -44,7 +44,7 @@ El parámetro `fuente` de cada herramienta de dominio SHALL validarse contra las
 - **THEN** la respuesta dice que está desactivada en esta instalación y el portal no se consulta
 
 ### Requirement: Controles `DOMINIOS` y `FUENTES`
-`DOMINIOS` SHALL aceptar una lista de dominios o una lista negada con `-`, sin mezclar ambas formas. Un dominio desactivado SHALL omitirse de `tools/list`, `instructions` SHALL decirlo y llamarlo SHALL fallar como herramienta desconocida. Un dominio sin fuentes activas por `FUENTES` SHALL omitirse; `norma` no se puede apagar.
+`DOMINIOS` SHALL aceptar una lista de dominios o una lista negada con `-`, sin mezclar ambas formas. Un dominio desactivado SHALL omitirse de `tools/list`, `instructions` SHALL decirlo y llamarlo SHALL fallar como herramienta desconocida. Un dominio sin fuentes activas por `FUENTES` SHALL omitirse. Los cuatro dominios y cada fuente SHALL poder apagarse por separado; `norma` y `gestor` siguen activos en una lista positiva que no los nombre. Una clave desconocida SHALL ignorarse y decirse en `stderr` y en `instructions`.
 
 #### Scenario: Dominio apagado
 - **WHEN** el servidor arranca con `DOMINIOS=-jurisprudencia`
@@ -55,8 +55,12 @@ El parámetro `fuente` de cada herramienta de dominio SHALL validarse contra las
 - **THEN** la herramienta de ese dominio no se registra en `tools/list` y las instrucciones dicen que el dominio quedó sin fuentes activas
 
 #### Scenario: Valor inválido de `DOMINIOS`
-- **WHEN** arranca con `DOMINIOS="norma,-jurisprudencia"` o con una clave inexistente
+- **WHEN** arranca con `DOMINIOS="norma,-jurisprudencia"` o con una lista positiva sin ninguna clave válida
 - **THEN** el arranque falla con un error que explica la forma válida o lista los dominios disponibles
+
+#### Scenario: Clave desconocida
+- **WHEN** arranca con `DOMINIOS="-contratacion,-foo"`
+- **THEN** `contratacion` no se registra, `-foo` se ignora y las instrucciones lo dicen
 
 ### Requirement: Referencias opacas y recuperables
 Los resultados de listado de un dominio SHALL incluir una `ref` opaca para leer el registro sin repetir filtros. Pedir la `ref` en otra llamada SHALL devolver el mismo registro sin depender de estado persistente del servidor. Una `ref` malformada o desconocida SHALL devolver un error explícito con un ejemplo válido.

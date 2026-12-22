@@ -1,6 +1,7 @@
 import { tematica, type DocumentoTematico } from '../../fuentes/gestor/index.ts'
 import { listarEureka, type EntradaAnla, type SeccionAnla } from '../../fuentes/normas/sectorial.ts'
 import { identidadDeTitulo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { enLineas, recortado } from './pedido.ts'
 
 const RESUMEN_MAXIMO = 260
@@ -29,6 +30,7 @@ function seccion(rotulo: string, mostrados: ReadonlyArray<DocumentoTematico>, ha
 
 /** Las normas y conceptos que el Gestor clasifica bajo un tema. */
 export async function escribirTema({ tema, limite, ...f }: Filtro & { readonly tema: string; readonly limite: number }): Promise<string> {
+  if (!activa('gestor')) return `${avisoApagada('gestor')} «tema» usa su clasificación: prueba con palabras.`
   const t = await tematica(tema)
   const todos = [...t.normas, ...t.conceptos]
   const providencias =
@@ -81,6 +83,7 @@ function entradaDeEureka(e: EntradaAnla): string {
 
 /** Una página de una clasificación temática de Eureka (ANLA). */
 export async function escribirTemaAnla({ tema, clave, desde, ...f }: Filtro & { readonly tema: string; readonly clave: SeccionAnla; readonly desde: number }): Promise<string> {
+  if (!activa('anla')) return avisoApagada('anla')
   const { items, siguiente } = await listarEureka(clave, desde)
   const filtradas = items.filter((e) => pasa(e.cita, f))
   const filtrado = f.tipo || f.anio

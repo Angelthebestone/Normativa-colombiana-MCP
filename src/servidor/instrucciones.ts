@@ -14,7 +14,7 @@ const REGLAS = `Reglas:
 - Un escaneo o documento sin texto remite al enlace; nunca inventes números ni sentencias.
 - Esto no es asesoría jurídica.`
 
-type EstadoInstalacion = { readonly activas: ReadonlyArray<string>; readonly omitidas: ReadonlyArray<string>; readonly apagadas: ReadonlyArray<string> }
+type EstadoInstalacion = { readonly activas: ReadonlyArray<string>; readonly omitidas: ReadonlyArray<string>; readonly apagadas: ReadonlyArray<string>; readonly ignorado: ReadonlyArray<string> }
 
 function desactivado({ omitidas, apagadas }: EstadoInstalacion): string {
   const partes = [omitidas.length && `Herramientas omitidas: ${omitidas.join('; ')}.`, apagadas.length && `Fuentes desactivadas: ${apagadas.join(', ')}.`].filter(Boolean)
@@ -23,5 +23,7 @@ function desactivado({ omitidas, apagadas }: EstadoInstalacion): string {
 }
 
 export function instrucciones(e: EstadoInstalacion): string {
-  return `${CABECERA}\n\nHerramientas:\n${e.activas.flatMap((h) => LINEA_DE[h] ?? []).join('\n')}\n\n${REGLAS}${desactivado(e)}`
+  const ignorado = e.ignorado.length ? `\n\nConfiguración con errores, díselo a la persona: ${e.ignorado.join(' ')}` : ''
+  const herramientas = e.activas.flatMap((h) => LINEA_DE[h] ?? []).join('\n') || 'Ninguna: están todas apagadas.'
+  return `${CABECERA}\n\nHerramientas:\n${herramientas}\n\n${REGLAS}${desactivado(e)}${ignorado}`
 }
