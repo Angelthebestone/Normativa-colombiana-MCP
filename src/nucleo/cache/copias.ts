@@ -41,7 +41,8 @@ export function ttlDe(r: { url: string; esGet: boolean; contentType: string; cue
   return r.esGet && esDocumento(r.url) ? ttlDeDocumento(r.url, r.cuerpo, ahora) : TTL_BUSQUEDA_MS
 }
 
-const copias = new Memoria<Copia>({ entradas: 64, peso: 4_000_000, medir: (c) => c.cuerpo.length })
+// Con 4 M se desalojaban páginas que la misma sesión volvía a pedir; el Decreto 1625 (6,5 M) sigue fuera.
+const copias = new Memoria<Copia>({ entradas: 64, peso: 6_000_000, medir: (c) => c.cuerpo.length })
 
 function esCopia(x: unknown): x is Copia {
   if (typeof x !== 'object' || x === null) return false
