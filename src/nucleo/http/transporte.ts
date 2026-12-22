@@ -34,6 +34,8 @@ export class TopeExcedido extends Error {
   }
 }
 
+export class ConexionNoAceptada extends Error {}
+
 export class RespuestaNoCompletada extends Error {
   override readonly name = 'RespuestaNoCompletada'
 }
@@ -111,7 +113,7 @@ function pedirUnaVez(url: URL, { plazo, accept, tope, cabeceras, cuerpo }: Envio
     )
     req.on('timeout', () =>
       req.destroy(
-        req.socket?.connecting ? new Error(`no aceptó la conexión en ${plazo} ms`) : new RespuestaNoCompletada(`tiempo de espera agotado tras ${plazo} ms`),
+        req.socket?.connecting ? new ConexionNoAceptada(`no aceptó la conexión en ${plazo} ms`) : new RespuestaNoCompletada(`tiempo de espera agotado tras ${plazo} ms`),
       ),
     )
     req.on('error', (e) => reject(empezada ? errorDeRespuesta(e, tope) : e))
