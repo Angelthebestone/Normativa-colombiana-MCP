@@ -1,5 +1,5 @@
 import { anotarFallo } from './disyuntor.ts'
-import { ConexionNoAceptada, RespuestaNoCompletada, type Cruda } from './transporte.ts'
+import type { Cruda } from './transporte.ts'
 
 // Una petición por segundo y por host, sin ráfaga y de una en una.
 const CAPACIDAD = 1
@@ -63,8 +63,8 @@ export function errorDeCalma(host: string, { status, retryAfter }: Cruda): Error
   return new Error(`El portal está limitando las consultas (${status}).${pedida?.ms ? ` Pidió ${pedida.pedido}.` : ''} No se envió otra petición antes de ese plazo.`)
 }
 
-const esFalloDeConexion = (e: unknown): boolean =>
-  !(e instanceof RespuestaNoCompletada) && (e instanceof ConexionNoAceptada || (e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code))))
+// Agotar el plazo sin que acepten la conexión no se repite: con SUIN caído eran 16 s en vez de 8 (medido el 2026-12-21).
+const esCorteDeConexion = (e: unknown): boolean => e instanceof Error && 'code' in e && CODIGOS_DE_CONEXION.has(String(e.code))
 
 async function conReintento(host: string, h: Host, hacer: () => Promise<Cruda>): Promise<Cruda> {
   for (let ultimo = false; ; ultimo = true) {
@@ -73,7 +73,7 @@ async function conReintento(host: string, h: Host, hacer: () => Promise<Cruda>):
     try {
       r = await hacer()
     } catch (e) {
-      if (ultimo || !esFalloDeConexion(e)) throw e
+      if (ultimo || !esCorteDeConexion(e)) throw e
       continue
     }
     if (!pideCalma(r.status)) return r
@@ -84,7 +84,7 @@ async function conReintento(host: string, h: Host, hacer: () => Promise<Cruda>):
   }
 }
 
-/** Espera el turno del host y repite una sola vez lo que no llegó a conectar o pidió una pausa corta. */
+/** Espera el turno del host y repite una sola vez lo que cortó la conexión o pidió una pausa corta. */
 export function enTurno(host: string, hacer: () => Promise<Cruda>): Promise<Cruda> {
   const h = deHost(host)
   const tarea = h.cola.then(() => conReintento(host, h, hacer))
