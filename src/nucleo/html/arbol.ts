@@ -1,20 +1,16 @@
 import { decodeHTML, decodeHTMLAttribute } from 'entities/lib/decode.js'
 
-export class Texto {
-  readonly texto: string
-  constructor(texto: string) {
-    this.texto = texto
-  }
-}
+// Un texto es su cadena: envolverlo en un objeto costaba memoria en páginas de decenas de miles de nodos.
+export type Hijo = Elemento | string
 
-const ESPACIO = new Texto(' ')
+const ESPACIO = ' '
 const SUELTO = '#suelto'
 const ATRIBUTO = /[\s/]*([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
 
 export class Elemento {
   padre: Elemento | null
   nombre: string
-  hijos: Array<Elemento | Texto> = []
+  hijos: Hijo[] = []
   #crudo: string
   #atributos: Map<string, string> | undefined
 
@@ -51,6 +47,12 @@ export class Elemento {
     return this.#atributos.get(nombre)
   }
 
+  // El primer hijo va en un arreglo justo: `push` sobre uno vacío reserva 17 huecos y casi todos tienen uno.
+  anadir(hijo: Hijo): void {
+    if (this.hijos.length) this.hijos.push(hijo)
+    else this.hijos = [hijo]
+  }
+
   /** Si esa posición del código cae en sus atributos. */
   trae(posicion: number): boolean {
     const desde = this.inicio + 1 + this.nombre.length
@@ -66,7 +68,7 @@ export class Elemento {
   volverTexto(texto: string): void {
     for (let i = this.orden; i < this.hasta; i++) this.pagina.elementos[i]!.suelto = true
     this.nombre = SUELTO
-    this.hijos = texto ? [new Texto(texto)] : []
+    this.hijos = texto ? [texto] : []
   }
 }
 
@@ -214,19 +216,19 @@ class Lectura {
     if (hasta <= desde) return
     const crudo = this.#html.slice(desde, hasta)
     const t = this.#componer ? crudo.normalize('NFC') : crudo
-    this.#actual.hijos.push(new Texto(decodificar && t.includes('&') ? decodeHTML(t) : t))
+    this.#actual.anadir(decodificar && t.includes('&') ? decodeHTML(t) : t)
   }
 
   #abrir(nombre: string, crudo: string, inicio: number): void {
     const regla = REGLAS.get(nombre)
     while (regla?.cierra?.has(this.#actual.nombre)) this.#actual = this.#actual.padre!
     const nuevo = new Elemento(this.#actual, nombre, crudo, inicio)
-    this.#actual.hijos.push(nuevo)
+    this.#actual.anadir(nuevo)
     if (!regla?.vacio) this.#actual = nuevo
   }
 
   #cerrar(nombre: string, inicio: number): void {
-    if (nombre === 'br') return void this.#actual.hijos.push(new Elemento(this.#actual, 'br', '', inicio))
+    if (nombre === 'br') return void this.#actual.anadir(new Elemento(this.#actual, 'br', '', inicio))
     let e: Elemento | null = this.#actual
     while (e && e.nombre !== nombre) e = e.padre
     if (e) this.#actual = e.padre!
@@ -249,7 +251,7 @@ class Lectura {
     }
     const marca = html.startsWith('<!--', corte) ? '-->' : html.startsWith('<![CDATA[', corte) ? ']]>' : '>'
     const fin = html.indexOf(marca, corte + (marca === '-->' ? 4 : 2))
-    if (fin >= 0 && marca === '-->') this.#actual.hijos.push(ESPACIO)
+    if (fin >= 0 && marca === '-->') this.#actual.anadir(ESPACIO)
     return fin < 0 ? html.length : fin + marca.length
   }
 
@@ -261,7 +263,7 @@ class Lectura {
     const regla = REGLAS.get(nombre)
     const ajeno = regla?.ajeno && buscarDesde(regla.ajeno, html, finNombre)
     if (ajeno) {
-      this.#actual.hijos.push(ESPACIO)
+      this.#actual.anadir(ESPACIO)
       return ajeno.index + ajeno[0].length
     }
     const fin = finDeEtiqueta(html, finNombre)

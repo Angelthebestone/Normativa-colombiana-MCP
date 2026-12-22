@@ -114,7 +114,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
 }
 
-export const segmentar = recordando((texto): Documento => {
+export function partirEnBloques(texto: string): Documento {
   const inicios = partes(texto)
   if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafosAcotados(texto) }
   const bloques = inicios.map(({ pos, rotulo }, i) => ({
@@ -122,7 +122,9 @@ export const segmentar = recordando((texto): Documento => {
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
   }))
   return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
-})
+}
+
+export const segmentar = recordando(partirEnBloques)
 
 export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
   const elegidos: B[] = []

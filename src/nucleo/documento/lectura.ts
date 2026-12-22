@@ -1,3 +1,5 @@
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { Memoria } from '../cache/memoria.ts'
 import type { Nodo } from '../html/index.ts'
 import { exigirOrigen, pedir, pedirBytes, pedirOk, type Origen } from '../http/index.ts'
@@ -7,12 +9,42 @@ import { CanarioError } from '../parse/errores.ts'
 import { cargar, textoDe } from '../parse/limpieza.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo, pdfSoloTraeSello } from '../parse/pdf.ts'
 import { decodificarEntidades } from '../parse/texto.ts'
+import { mensajeDe, registrar } from '../registro.ts'
 import { textoDePdf } from '../pdf/texto/index.ts'
 import { entradasZip, esZip, leerEntradaZip } from './zip.ts'
 
 type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas'> & { readonly ficha?: ReadonlyArray<string> }
 
 const avances = new Memoria<{ readonly notas: string; readonly documento: DocumentoAvance | null }>({ entradas: 4 })
+
+// El Decreto 1625 (6,5 M de caracteres) pasa de 205 a 135 MB de pico con V8 ahorrando memoria, a cambio de CPU (2026-12-21).
+const PAGINA_GRANDE = 5_000_000
+
+// Bun no lleva V8: acepta las banderas sin efecto y no tiene `gc` (medido con la 1.4.5 el 2026-12-22).
+const ES_V8 = process.versions['bun'] === undefined
+
+// Ocioso, V8 no devuelve lo que dejó el análisis: se le pide una recogida ya enviada la respuesta. Corre en un temporizador: si lanzara, cerraría el servidor.
+function recoger(): void {
+  try {
+    setFlagsFromString('--expose-gc')
+    runInNewContext('gc')()
+    setFlagsFromString('--no-expose-gc')
+  } catch (e) {
+    registrar({ aviso: 'no se pudo pedir la recogida de memoria', error: mensajeDe(e) })
+  }
+}
+
+function conPocaMemoria<T>(grande: boolean, hacer: () => T): T {
+  if (grande) setFlagsFromString('--optimize-for-size')
+  try {
+    return hacer()
+  } finally {
+    if (grande) {
+      setFlagsFromString('--no-optimize-for-size')
+      setTimeout(recoger, 1000).unref()
+    }
+  }
+}
 
 /** El documento de un visor de Avance Jurídico con las notas de su fichero de datos, o null si la página no es de ese visor. */
 export async function leerDocumentoAvance(url: string, html: string): Promise<DocumentoAvance | null> {
@@ -22,7 +54,8 @@ export async function leerDocumentoAvance(url: string, html: string): Promise<Do
   if (r.status !== 200) throw new CanarioError(`el fichero de notas ${datos} respondió ${r.status}; la página trae cajas de notas`)
   const leido = avances.obtener(html)
   if (leido?.notas === r.cuerpo) return leido.documento
-  return avances.poner(html, { notas: r.cuerpo, documento: leerAvanceJuridico(html, r.cuerpo) }).documento
+  const documento = conPocaMemoria(ES_V8 && html.length > PAGINA_GRANDE, () => leerAvanceJuridico(html, r.cuerpo))
+  return avances.poner(html, { notas: r.cuerpo, documento }).documento
 }
 
 export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {

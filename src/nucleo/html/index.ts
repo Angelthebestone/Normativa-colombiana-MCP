@@ -1,4 +1,4 @@
-import { Elemento, parsear, Texto } from './arbol.ts'
+import { Elemento, parsear } from './arbol.ts'
 import { casa, descendientes } from './selector.ts'
 
 export type { Elemento } from './arbol.ts'
@@ -8,7 +8,7 @@ const BLOQUES = new Set('p div br tr li h1 h2 h3 h4 h5 h6 table blockquote'.spli
 function textoDeNodo(e: Elemento, salto: string): string {
   let t = ''
   for (const h of e.hijos) {
-    if (h instanceof Texto) t += h.texto
+    if (typeof h === 'string') t += h
     else {
       t += textoDeNodo(h, salto)
       if (salto && BLOQUES.has(h.nombre)) t += h.nombre === 'br' ? '\n' : salto
@@ -133,8 +133,8 @@ export class Nodo {
 
   insertar(texto: string, donde: 'dentro' | 'detras'): void {
     for (const e of this.#elementos) {
-      if (donde === 'dentro') e.hijos.unshift(new Texto(texto))
-      else e.padre?.hijos.splice(e.padre.hijos.indexOf(e) + 1, 0, new Texto(texto))
+      if (donde === 'dentro') e.hijos.unshift(texto)
+      else e.padre?.hijos.splice(e.padre.hijos.indexOf(e) + 1, 0, texto)
     }
   }
 }
