@@ -45,7 +45,7 @@ function fichaDe(d: Registro): Ficha | null {
 
 async function consultar(size: number, filtro: ReadonlyArray<object>, must?: ReadonlyArray<object>): Promise<Ficha[]> {
   const filter = [{ term: { configid: COLECCION_DE_NORMAS } }, ...filtro]
-  const json = await pedirJson<{ hits?: { hits?: { _source?: Registro }[] } }>(INDICE, { size, query: { bool: { filter, must } } }, PLAZO_MS)
+  const json = await pedirJson<{ hits?: { hits?: { _source?: Registro }[] } }>(INDICE, { ...(must ? { from: 0, size, track_total_hits: true } : { size }), query: { bool: { filter, must } } }, PLAZO_MS)
   const hits = json.hits?.hits
   if (!Array.isArray(hits)) throw new CanarioError('el índice de SUIN no trae hits.hits')
   return hits.map((h) => fichaDe(h._source ?? {})).filter((f) => f !== null)
