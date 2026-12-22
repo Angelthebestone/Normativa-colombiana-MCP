@@ -2,6 +2,7 @@ import { primerAnio } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedirJson, pedirOk } from '../../../nucleo/http/index.ts'
 import { enBloquesDeLineas } from '../../../nucleo/norma/documento.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo } from '../../../nucleo/norma/identidad.ts'
+import { sinCedulas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe, listaJson } from '../../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
@@ -82,9 +83,10 @@ function actoMinciencias({ _source: fuente }: HitMinciencias): ActoSectorial | n
   if (!campo('url').startsWith('https://')) return null
   const documentacion = campo('documentacion')
   const numero = (/\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i.exec(documentacion) ?? /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/.exec(documentacion))?.[1]
+  const enArchivo = /(?:ley|decreto|resolucion|circular|acuerdo|acta)_0*(\d+)[-_](?:19|20)\d{2}/i.exec(campo('url'))?.[1]
   return acto({
     tipo: campo('tipo_norma') || 'Sin clasificar',
-    numero: numero?.replace(/\./g, ''),
+    numero: numero?.replace(/\./g, '') ?? enArchivo,
     anio: /^\d{4}$/.test(campo('anio')) ? campo('anio') : primerAnio(documentacion),
     epigrafe: textoDeFragmento(campo('tema')) || textoDeFragmento(documentacion) || 'Sin epígrafe',
     url: campo('url'),
@@ -144,7 +146,7 @@ export const sicActos = regulador({
   id: 'sic_actos',
   nombre: 'SIC Actos y Sanciones',
   cobertura: 'Consulta las resoluciones administrativas sancionatorias, recursos y sentencias indexados en el Buscador de Actos Administrativos de la SIC (protección de datos personales, consumidor, competencia, cámaras y metrología legal), con texto completo.',
-  limitaciones: 'Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. No afirma firmeza ni vigencia.',
+  limitaciones: 'Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. Los números de cédula se omiten del texto. No afirma firmeza ni vigencia.',
   portal: `${SIC}/#/`,
   async buscar({ texto, tipo, anio, limite }) {
     const clase = segunTipo(tipo, TIPOS_SIC, '')
@@ -173,7 +175,7 @@ export const sicActos = regulador({
       titulo: colapsarEspacios(`${info.tipo === 'SE-SENTENCIA' ? 'Sentencia' : 'Resolución'} ${info.numero ?? ''} ${info.fecha ? `(${info.fecha})` : ''} — ${sicActos.nombre}`),
       url,
       ficha: [info.dependencia && `Dependencia: ${info.dependencia}`, radicacion(info, 'Radicación:'), info.fecha && `Fecha: ${info.fecha}`].filter((l): l is string => Boolean(l)),
-      texto: enBloquesDeLineas(texto.split(/\r?\n/)),
+      texto: enBloquesDeLineas(sinCedulas(texto).split(/\r?\n/)),
     }
   },
 })
