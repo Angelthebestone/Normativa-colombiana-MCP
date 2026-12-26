@@ -1,10 +1,13 @@
-const CABECERA = 'Fuentes oficiales de normativa, jurisprudencia y contratación pública de Colombia (ver catalogo://fuentes).'
+const CABECERA = 'Fuentes oficiales de normativa, jurisprudencia, contratación, empresas, registros de personas y datos abiertos de Colombia (ver catalogo://fuentes).'
 
 const LINEA_DE: Readonly<Record<string, string>> = {
-  norma: '- norma: lee o lista leyes, decretos, códigos (por nombre en tipo), resoluciones y conceptos de reguladores. Con tipo+numero+anio o ref lee; con palabras, tema o sin numero solo lista; buscar busca dentro de una norma identificada; normas (hasta 10) lee en lote y comparar=true contrasta dos artículos. Guía: guia://norma.',
-  jurisprudencia: '- jurisprudencia: lista o lee providencias de Corte Constitucional, Corte Suprema (sala obligatoria), Consejo de Estado y SIC (corte obligatoria). seccion="citada_por" (solo Constitucional) lista citantes; providencias (hasta 10) lee en lote. Guía: guia://jurisprudencia.',
-  buscar_diario_oficial: '- buscar_diario_oficial: lista ediciones del Diario Oficial por número, fechas o tipo+numero de norma; no trae articulado ni PDF estable. Guía: guia://buscar_diario_oficial.',
-  contratacion: '- contratacion: busca contratos publicados en SECOP II por palabras, entidad o contratista (nombre o NIT) y lee su ficha con la ref del listado. Guía: guia://contratacion.',
+  norma: '- norma: leyes, decretos, códigos (por nombre en tipo), resoluciones y conceptos. Con tipo+numero+anio o ref lee; con palabras, tema o sin numero lista; buscar busca dentro; normas (hasta 10) lee en lote y comparar=true contrasta dos. Guía: guia://norma.',
+  jurisprudencia: '- jurisprudencia: providencias de Corte Constitucional, Corte Suprema (sala obligatoria), Consejo de Estado, SIC, JEP, Supersociedades y laudos CCB (corte obligatoria). seccion="citada_por" (solo Constitucional) lista citantes; providencias (hasta 10) lee en lote. Guía: guia://jurisprudencia.',
+  buscar_diario_oficial: '- buscar_diario_oficial: ediciones del Diario Oficial por número, fechas o tipo+numero de norma; sin articulado. Guía: guia://buscar_diario_oficial.',
+  contratacion: '- contratacion: contratos de SECOP II (o SECOP I con fuente="secop_i") por palabras, entidad, contratista, valor o departamento; fuente multas, proponentes o paa; ficha con ref. Guía: guia://contratacion.',
+  empresa: '- empresa: empresas por nombre; ficha por nit o ref, una sección por fuente. Guía: guia://empresa.',
+  persona: '- persona: registros profesionales, sanciones y cargos públicos por nombre o registro; nunca por cédula. Guía: guia://persona.',
+  datos: '- datos: busca datasets públicos, indicadores territoriales y trámites del Estado, y los lee con ref. Guía: guia://datos.',
 }
 
 const REGLAS = `Reglas:

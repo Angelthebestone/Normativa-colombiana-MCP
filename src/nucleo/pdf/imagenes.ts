@@ -46,7 +46,7 @@ function canalesDe(doc: DocumentoPdf, dict: Diccionario): 1 | 3 {
   return esRgb ? 3 : 1
 }
 
-function deFax(crudo: Uint8Array, p: Diccionario | undefined, ancho: number, alto: number): ImagenPagina {
+function deFax(crudo: Uint8Array, p: Diccionario | undefined, { ancho, alto }: { readonly ancho: number; readonly alto: number }): ImagenPagina {
   const mapa = decodificarCcitt(crudo, {
     k: numeroEn(p, 'K', 0),
     columnas: numeroEn(p, 'Columns', ancho),
@@ -68,7 +68,7 @@ function aImagen(doc: DocumentoPdf, imagen: Flujo): ImagenPagina {
     if (jpeg < nombres.length - 1) throw new ImagenNoSoportadaError(`DCTDecode con filtros posteriores (${nombres.join(', ')})`)
     return { mimeType: 'image/jpeg', datos: aplicarFiltros(crudo, nombres.slice(0, -1), parms) }
   }
-  if (nombres.includes('CCITTFaxDecode') || nombres.includes('CCF')) return deFax(crudo, parms[0], ancho, alto)
+  if (nombres.includes('CCITTFaxDecode') || nombres.includes('CCF')) return deFax(crudo, parms[0], { ancho, alto })
   const ajeno = nombres.find((f) => f === 'JBIG2Decode' || f === 'JPXDecode') ?? (nombres.every((f) => FILTRO_LEGIBLE.test(f)) ? undefined : nombres.join(', /'))
   if (ajeno) throw new ImagenNoSoportadaError(`/${ajeno}`)
   const bits = numeroEn(dict, 'BitsPerComponent', 8)

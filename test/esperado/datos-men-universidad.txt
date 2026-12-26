@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset n5yy-8nav
+
+## datos.gov.co (datos_gov)
+MEN_INSTITUCIONES EDUCACIÓN SUPERIOR
+Proveedor: Ministerio de Educación Nacional MinEducación, Bogotá D.C (datos.gov.co solo lo aloja)
+Categoría: Educación
+Cobertura geográfica: Nacional
+Frecuencia: Anual
+Actualización: 2025-01-14
+Filtros admitidos: admite territorio (cod_municipio, municipio_domicilio, departamento_domicilio); no admite desde/hasta (sin columna calendar_date/floating_timestamp)
+Total de filas: 361 (según metadatos del portal)
+Fila 1: Código Institución: 1712 | Nombre Institución: UNIVERSIDAD EAFIT- | Número Identificación Tributaria - NIT: 890.901.389 | Principal/Seccional: Principal | Naturaleza Jurídica: Fundación | Sector: Privado | Carácter Académico: Universidad | Cod Departamento: Antioquia | Departamento Domicilio: Antioquia | Cod Municipio: no publicado | Municipio Domicilio: Medellín | Norma de Creación: No informa 75 Gobernacion Departamental de Antioquia | Fecha Norma de Creación: 1960-06-28 | ¿Acreditada Alta Calidad?: SI | Fecha Acreditación: 2018-02-13 | Resolución de la acreditación: 2158 | Vigencia de la acreditación: 8 | Estado: Activa en la Fecha de Actualizacion | Fecha Actualizacion: 2022-07-08 | Página Web: www.eafit.edu.co
+Enlace oficial: https://www.datos.gov.co/d/n5yy-8nav
+ref: datos_gov:n5yy-8nav:c65591
+Mostrando 1 fila(s) (página 1, desde fila 1); no hay más filas.
+Filtro de texto: «EAFIT» (solo sobre columnas de texto no personales).
+Se omiten por ser datos personales las columnas: Dirección Domicilio, Teléfono Domicilio.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

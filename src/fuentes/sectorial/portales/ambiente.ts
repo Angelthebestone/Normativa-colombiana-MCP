@@ -1,9 +1,13 @@
+import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 import { primerAnio } from '../../../nucleo/fecha.ts'
+import { exigirOrigen, pedirBytes } from '../../../nucleo/http/index.ts'
 import { normalizarNumero } from '../../../nucleo/norma/identidad.ts'
+import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
+import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { actosDe, conTexto, deListado, identificar, limpio, segunTipo } from '../listado.ts'
+import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../listado.ts'
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const FECHA_PARQUES = [/Publicado:\s*(\d{4}-\d{2}-\d{2})/, /\b(\d{1,2}\/\d{1,2}\/\d{4})\b/, /\b(\d{1,2}\s+de\s+[A-Za-zÀ-ÿ]+\s+de\s+\d{4})\b/]
@@ -52,12 +56,12 @@ export const parques = deListado({
 
 const MADS = 'https://www.minambiente.gov.co'
 const seccionMads = (ruta: string, tipo: string) => ({ url: `${MADS}/normativa/${ruta}/`, tipo })
-const [RESOLUCIONES, DECRETOS, CIRCULARES, LEYES] = [
+const SECCIONES_MADS = [
   seccionMads('resoluciones', 'Resolución'),
   seccionMads('decretos', 'Decreto'),
   seccionMads('circulares', 'Circular'),
   seccionMads('leyes', 'Ley'),
-] as const
+]
 
 export const minambiente = deListado({
   id: 'minambiente',
@@ -65,8 +69,7 @@ export const minambiente = deListado({
   cobertura: 'Consulta las resoluciones, decretos, circulares y leyes publicados en la sección oficial /normativa/ del Ministerio de Ambiente y Desarrollo Sostenible en PDF.',
   limitaciones: 'Cubre las colecciones públicas de /normativa/ (resoluciones, decretos, circulares y leyes) en PDF; los anexos empaquetados en .zip y el boletín de conceptos están excluidos y algunos PDF son escaneados (se devuelven como imágenes). No afirma vigencia.',
   portal: `${MADS}/normativa/`,
-  paginas: ({ tipo }) =>
-    segunTipo(tipo, [['resolucion', [RESOLUCIONES]], ['decreto', [DECRETOS]], ['circular', [CIRCULARES]], ['ley', [LEYES]]], [RESOLUCIONES, DECRETOS, CIRCULARES, LEYES]),
+  paginas: ({ tipo }) => seccionesDelTipo(tipo, SECCIONES_MADS),
   extraer: (p) =>
     actosDe(p, {
       filas: 'a.url-archivo[href]',
@@ -89,11 +92,12 @@ export const anm = deListado({
   id: 'anm',
   nombre: 'Agencia Nacional de Minería',
   cobertura: 'minería; tipos: Resolución, Circular.',
-  advertencia: 'Solo cubre resoluciones y circulares propias de la ANM, que son las que la entidad expide. No incluye leyes ni decretos (el portal los enlaza, pero son del Congreso y la Presidencia), ni su normograma propio, ni el texto de los actos: son PDF, no texto extraíble. El filtro de año en resoluciones usa la fecha de publicación en el portal, no el año que lleva el número del acto (una "Resolución 0484 de 2012" puede figurar publicada en 2013). El filtro de año no se aplica a circulares porque el campo del formulario del portal no filtra por año pese a decir que lo hace. El "[Vigencia según el portal: …]" que llevan algunos epígrafes es el texto que la ANM escribió en esa fila, NO una verificación de esta extensión ni una consulta a SUIN: no lo cites como estado de vigencia comprobado.',
+  advertencia: 'Solo cubre resoluciones y circulares propias de la ANM, que son las que la entidad expide. No incluye leyes ni decretos (el portal los enlaza, pero son del Congreso y la Presidencia), ni su normograma propio. Por número solo se ven los de la primera página de cada listado: acota con anio. El filtro de año en resoluciones usa la fecha de publicación en el portal, no el año que lleva el número del acto (una "Resolución 0484 de 2012" puede figurar publicada en 2013). El filtro de año no se aplica a circulares porque el campo del formulario del portal no filtra por año pese a decir que lo hace. El "[Vigencia según el portal: …]" que llevan algunos epígrafes es el texto que la ANM escribió en esa fila, NO una verificación de esta extensión ni una consulta a SUIN: no lo cites como estado de vigencia comprobado.',
   portal: ANM,
   dominiosDocumento: [ANM, 'https://saportalanm.blob.core.windows.net'],
-  paginas({ texto, anio }) {
-    const descripcion = texto && limpiarTermino(texto)
+  paginas({ texto, numero, anio }) {
+    // Ningún filtro del portal mira el número: se lista y se filtra aquí.
+    const descripcion = numero ? undefined : texto && limpiarTermino(texto)
     return [
       { tipo: 'Resolución', url: conTexto(`${ANM}/resoluciones`, { field_descripcion_value: descripcion, field_ano_value: anio, page: '0' }) },
       { tipo: 'Circular', url: conTexto(`${ANM}/circulares`, { field_descripcion_documento_value: descripcion, page: '0' }) },
@@ -102,7 +106,7 @@ export const anm = deListado({
   extraer(p) {
     if (!p.raiz.find('table.views-view-table').length) {
       if (p.raiz.find('form[id^="views-exposed-form-tabla-"]').length) return []
-      throw new CanarioError(`«${new URL(p.url).pathname}» de la ANM ya no trae su tabla de actos`)
+      throw new CanarioError(`«${new URL(p.url).pathname}» de la ANM no trae su tabla de actos (${p.html.length} caracteres, título «${limpio(p.raiz.find('title').first())}»): si es una página de error, reintenta`)
     }
     return actosDe(p, {
       filas: 'table.views-view-table tbody tr',
@@ -127,4 +131,59 @@ export const anm = deListado({
   total: () => undefined,
   nota: (_r, { anio }) =>
     anio && 'El año se aplicó solo a resoluciones y sobre la fecha de publicación en el portal, no sobre el que lleva el número del acto; en circulares no se pudo filtrar por año y se listan sin filtrar.',
+})
+
+const NOTIFICACIONES = `${ANM}/notificaciones-por-avisos`
+const PLACAS_MAXIMO = 160
+
+export const anmAvisos = deListado({
+  id: 'anm_avisos',
+  nombre: 'Avisos y notificaciones de la ANM',
+  cobertura: 'Notificaciones por estado, aviso y edicto que la Agencia Nacional de Minería publica por placa de título minero, con su PDF.',
+  limitaciones: 'Se busca por placa (palabras="FI6-144") o se listan las últimas; el año filtra la fecha de publicación. Son publicaciones de notificación: no dicen en qué va un trámite ni si el acto quedó en firme. El PDF suele reunir muchos expedientes; se omiten las cédulas, las cifras sueltas con su forma y los correos personales.',
+  portal: NOTIFICACIONES,
+  dominiosDocumento: [ANM, 'https://saportalanm.blob.core.windows.net'],
+  sola: true,
+  paginas: ({ texto, anio }) => [
+    { url: conTexto(NOTIFICACIONES, { field_pla_tit_min_value: texto && limpiarTermino(texto), field_fecha_de_publicacion_o_fij_value: anio, page: '0' }) },
+  ],
+  extraer(p) {
+    if (!p.raiz.find('table.views-view-table').length) {
+      if (p.raiz.find('form[id^="views-exposed-form-tabla-notificaciones"]').length) return []
+      throw new CanarioError('la ANM ya no trae la tabla de notificaciones por avisos')
+    }
+    return actosDe(p, {
+      filas: 'table.views-view-table tbody tr',
+      base: ANM,
+      enlace: (tr) => tr.find('td').last().find('a[href]').attr('href') ?? p.url,
+      repetidos: true,
+      ninguna: 'las filas de notificaciones de la ANM ya no traen fecha y placa',
+      leer(tr) {
+        const [fecha = '', placas = '', tipo = '', numero = '', regional = ''] = celdasDe(tr)
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !placas) return null
+        const vistas = placas.length > PLACAS_MAXIMO ? `${placas.slice(0, PLACAS_MAXIMO)}…` : placas
+        return {
+          tipo: tipo || 'Notificación',
+          numero,
+          anio: fecha.slice(0, 4),
+          fecha,
+          titulo: `Notificación por ${(tipo || 'aviso').toLowerCase()} ${numero} de ${fecha.slice(0, 4)}`,
+          epigrafe: `Placa(s): ${vistas} — ${regional} — publicada el ${fecha}`,
+        }
+      },
+    })
+  },
+  filtrar: (xs) => xs,
+  total: () => undefined,
+  nota: () => 'Solo se lee la primera página del listado (las 10 más recientes que cumplen).',
+  // Estos estados se toman por escaneo (fuentes sin incrustar y un logo) y la vía de escaneo no omite datos: se extrae el texto siempre.
+  async leer(pedida) {
+    const url = exigirOrigen(anmAvisos, pedida)
+    const titulo = `Notificación de la ANM`
+    const { status, datos } = await pedirBytes(url)
+    if (status !== 200) throw new Error(`El PDF de la ANM respondió ${status}.`)
+    const { texto, ilegibles, totalPaginas } = textoDePdf(datos)
+    if (!texto.trim()) return leerPdf(anmAvisos, { titulo, url })
+    return { titulo, url, urlPdf: url, ficha: [], texto: sinDatosDePersonas(texto), ilegibles: { paginas: ilegibles, total: totalPaginas } }
+  },
 })

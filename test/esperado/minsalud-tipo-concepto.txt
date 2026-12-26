@@ -1,17 +1,14 @@
 Lista de normas.
 Fuente: Ministerio de Salud y Protección Social
 Ministerio de Salud y Protección Social: Sin año se consultaron los 50 actos más recientes. Coinciden 50; se muestran 2. Sube limite para ver más.
-Cobertura de Ministerio de Salud y Protección Social: Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).
-Limitaciones de Ministerio de Salud y Protección Social: Sin año ni palabras consulta solo hasta el límite pedido de los actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
+Limitaciones de Ministerio de Salud y Protección Social: Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
 
 - Concepto de 2026 — Ministerio de Salud y Protección Social
   CONCEPTO JURÍDICO 2026424003601862 ID 2314215 — Respuesta a consulta sobre el acceso de veedurías ciudadanas a estados de cuenta de empleadores expedidos por EPS, protección de datos personales y alcance de dicha información frente a procesos de contratación estatal
   ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/CONCEPTO%20JUR%C3%8DDICO%202026424003601862%20ID%202314215.pdf
-  https://www.minsalud.gov.co/Normatividad_Nuevo/CONCEPTO%20JUR%C3%8DDICO%202026424003601862%20ID%202314215.pdf
 - Concepto de 2026 — Ministerio de Salud y Protección Social
   CONCEPTO JURÍDICO 2026423003457962 ID 2285293 — Solicitud de concepto jurídico respecto de la interpretación y aplicación del artículo 2.6.1.4.3.12 del Decreto 780 de 2016 – Término para resolver y pagar reclamaciones con cargo a la Subcuenta ECAT.
   ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/CONCEPTO%20JUR%C3%8DDICO%202026423003457962%20ID%202285293.pdf
-  https://www.minsalud.gov.co/Normatividad_Nuevo/CONCEPTO%20JUR%C3%8DDICO%202026423003457962%20ID%202285293.pdf
 
 Para leer una: norma con su ref.
 

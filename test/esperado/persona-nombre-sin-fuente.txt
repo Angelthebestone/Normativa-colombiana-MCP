@@ -1,0 +1,9 @@
+Modo: búsqueda. Filtros: nombre «Nombre De Prueba»; limite 10.
+Respondieron vacío para estos filtros (página <n>): <texto>
+SIRNA (Registro Nacional de Abogados) no busca por nombre, solo por número de tarjeta profesional de abogado (hasta 6 cifras): no se consultó.
+COPNIA (registro de ingeniería) no busca por nombre, solo por número de matrícula con guion (ej. 25202-100000): no se consultó.
+CONALPE (registro de economistas) no busca por nombre, solo por número de matrícula de economista (hasta 6 cifras): no se consultó.
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

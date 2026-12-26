@@ -1,0 +1,15 @@
+Lectura de una providencia.
+Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá
+TRIBUNAL ARBITRAL DE QMC TELECOM COLOMBIA SAS VS. WND COLOMBIA SAS
+Fecha: 2023-05-23
+Fuente: Biblioteca digital de la CCB
+URL: https://bibliotecadigital.ccb.org.co/handle/11520/28485
+Estructura: encabezado de la providencia (corporación, partes y proceso) (719 car.) · antecedentes (11564 car.) · consideraciones de la mayoría (39384 car.) · decisión (1460 car.)
+Sección "decision": 12 bloques, 1380 caracteres de los 51406 de la providencia.
+Bloques 0 a 2 de 12; Párrafo 235 a Párrafo 237: 586 caracteres; quedan 794. Trozo siguiente: jurisprudencia con corte="ccb", id="ea1d4082-afc8-4ce5-9a66-35e7764b4308", seccion="decision", cabecera=true, limite_caracteres=700, desde=3.
+--- decisión ---
+RESUELVE
+Primero. Declarar que WND COLOMBIA S.A.S. incumplió el contrato de arrendamiento de espacio en infraestructura existente para la instalación de equipos de telecomunicaciones, suscrito con QMC Telecom S.A.S. el 10 de noviembre de 2016 y de los compromisos adquiridos en el Otrosí No.2 de fecha 30 de noviembre de 2020.
+Segundo. Declarar que es procedente el cobro de la cláusula penal pactada en el Contrato de arrendamiento de espacio en infraestructura existente para la instalación de equipos de telecomunicaciones, de conformidad con lo señalado en el Artículo XIII del mismo.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

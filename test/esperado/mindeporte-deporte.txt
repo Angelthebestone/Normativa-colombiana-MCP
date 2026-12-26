@@ -1,22 +1,18 @@
 Lista de normas.
 Fuente: Ministerio del Deporte (MinDeporte)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Ministerio del Deporte (MinDeporte): Coinciden 15; se muestran 3. Sube limite para ver más.
-Cobertura de Ministerio del Deporte (MinDeporte): Consulta las resoluciones generales (por año) y circulares de deporte profesional publicadas por el Ministerio del Deporte en PDF en /files/.
 Limitaciones de Ministerio del Deporte (MinDeporte): El portal separa sus actos por año: hay que indicar anio, y sin él se responde qué años publica. Los actos escaneados se devuelven como imágenes; no afirma estado de vigencia.
 
 - Resolución 1254 de 2026 — Ministerio del Deporte (MinDeporte)
   Resolución 001254 del 15 de diciembre de 2026
   ref: sectorial:mindeporte:https://www.mindeporte.gov.co/files/01a27b38-93d5-733c-b974-4ea0c42e7094/01a27b39-a32d-73d4-a1ba-9684938a511d/Resolucion-001254-del-15-diciembre-2026.pdf
-  https://www.mindeporte.gov.co/files/01a27b38-93d5-733c-b974-4ea0c42e7094/01a27b39-a32d-73d4-a1ba-9684938a511d/Resolucion-001254-del-15-diciembre-2026.pdf
 - Resolución 880 de 2026 — Ministerio del Deporte (MinDeporte)
   Resolución 000880 del 11 de septiembre de 2026
   ref: sectorial:mindeporte:https://www.mindeporte.gov.co/files/01a09170-a87a-737a-813f-60284ad58d91/01a09171-1201-7340-ae10-5bf667a2bf94/Resolucion-000880-del-11-septiembre-2026.pdf
-  https://www.mindeporte.gov.co/files/01a09170-a87a-737a-813f-60284ad58d91/01a09171-1201-7340-ae10-5bf667a2bf94/Resolucion-000880-del-11-septiembre-2026.pdf
 - Resolución 879 de 2026 — Ministerio del Deporte (MinDeporte)
   Resolución 000879 del 10 de septiembre de 2026
   ref: sectorial:mindeporte:https://www.mindeporte.gov.co/files/01a09084-3b96-739f-928b-ea6b88219530/01a09085-698b-70e6-8220-b8b514b64119/Resolucion-000879-del-10-septiembre-2026.pdf
-  https://www.mindeporte.gov.co/files/01a09084-3b96-739f-928b-ea6b88219530/01a09085-698b-70e6-8220-b8b514b64119/Resolucion-000879-del-10-septiembre-2026.pdf
 
 Para leer una: norma con su ref.
 

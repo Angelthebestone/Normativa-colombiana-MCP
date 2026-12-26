@@ -1,0 +1,2 @@
+isError
+"nombre" necesita al menos dos letras o cifras seguidas y llegó «a». No se consultó ningún portal.

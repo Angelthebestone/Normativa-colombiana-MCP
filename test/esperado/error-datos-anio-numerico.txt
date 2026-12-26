@@ -1,0 +1,2 @@
+isError
+El dataset ji8i-4anb no admite desde/hasta. Este dataset admite territorio (c_digo_departamento, departamento); no admite desde/hasta (solo publica año numérico «ano», no fecha AAAA-MM-DD).

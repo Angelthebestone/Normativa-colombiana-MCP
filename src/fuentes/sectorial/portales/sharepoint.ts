@@ -43,7 +43,7 @@ const biblioteca = (f: ListaOData): Adaptador =>
         const datos = ruta ? f.acto(fila, ruta) : null
         return ruta && datos ? [acto({ ...datos, url: new URL(encodeURI(ruta), base).toString() })] : []
       })
-      if (filas.length && !actos.length) throw new CanarioError(`${f.api} devolvió filas sin File.ServerRelativeUrl legible`)
+      if (filas.length && !filas.some((f) => f.File?.ServerRelativeUrl)) throw new CanarioError(`${f.api} devolvió filas sin File.ServerRelativeUrl legible`)
       const items = porAnio(porTexto(actos, o.texto), o.anio)
       return { items: items.slice(0, o.limite), total: items.length, nota: o.anio ? undefined : `Sin año se consultaron los ${filas.length} ${f.registros}.` }
     },
@@ -55,7 +55,7 @@ export const jep = biblioteca({
   id: 'jep',
   nombre: 'Jurisdicción Especial para la Paz (JEP)',
   cobertura: 'Consulta los acuerdos del Órgano de Gobierno de la JEP publicados en su biblioteca oficial SharePoint en PDF, trasladando la marca «Vigente / No vigente» declarada por el portal.',
-  limitaciones: 'No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año ni palabras consulta hasta el límite pedido de los acuerdos más recientes; con palabras revisa hasta los 300 más recientes y varios PDF son escaneados (se entregan como imágenes).',
+  limitaciones: 'No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año ni palabras consulta los 50 acuerdos más recientes; con palabras revisa hasta los 300 más recientes y varios PDF son escaneados (se entregan como imágenes).',
   portal: 'https://www.jep.gov.co/',
   api: 'la API SharePoint de la JEP',
   lista: 'Organo%20de%20Gobierno',
@@ -82,7 +82,7 @@ const bibliotecaMinsalud = biblioteca({
   id: 'minsalud',
   nombre: 'Ministerio de Salud y Protección Social',
   cobertura: 'Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).',
-  limitaciones: 'Sin año ni palabras consulta solo hasta el límite pedido de los actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
+  limitaciones: 'Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
   portal: 'https://www.minsalud.gov.co/Normativa/Paginas/actos-administrativos.aspx',
   api: 'la API de Normatividad_Nuevo de MinSalud',
   lista: 'Normatividad_Nuevo',
@@ -113,7 +113,7 @@ export const procuraduria = biblioteca({
   id: 'procuraduria',
   nombre: 'Procuraduría General de la Nación',
   cobertura: 'Consulta las directivas, circulares y resoluciones publicadas en el repositorio oficial Documents de la Procuraduría General de la Nación vía SharePoint OData.',
-  limitaciones: 'El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (hasta el límite pedido sin palabras; hasta 300 registros recientes con palabras) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.',
+  limitaciones: 'El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (los 50 más recientes sin palabras; hasta 300 registros recientes con palabras) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.',
   portal: 'https://www.procuraduria.gov.co/',
   api: 'la API SharePoint de la Procuraduría',
   lista: 'Documents',
@@ -128,7 +128,7 @@ export const procuraduria = biblioteca({
     if (!/^(directiva|circular|resoluci[oó]n).*\.pdf$/i.test(nombre)) return null
     const epigrafe = colapsarEspacios(nombre.replace(/\.pdf$/i, '').replace(/_/g, ' '))
     const creado = texto(f['Created'])
-    const { crudo, tipo, numero, anio } = identificar(epigrafe, 'directiva|circular|resoluci[oó]n')
+    const { crudo, tipo, numero, anio } = identificar(epigrafe.replace(/^(\p{L}+) PGN\b/iu, '$1'), 'directiva|circular|resoluci[oó]n')
     return { tipo: segunTipo(crudo, [['directiva', 'Directiva'], ['circular', 'Circular'], ['resolucion', 'Resolución']], tipo ?? ''), numero, anio: anio || creado.slice(0, 4), fecha: creado.slice(0, 10), epigrafe }
   },
 })

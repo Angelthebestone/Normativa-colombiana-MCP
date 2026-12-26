@@ -1,7 +1,16 @@
 Lote de 2 normas.
 
-1. Constitución, art. 1
-Error: «articulos» necesita una norma identificada: tipo+numero+anio o ref, por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861".
+1. Constitución Política de Colombia, art. 1
+Nivel: constitución. La Constitución es la norma de normas: de rango supremo y carácter vinculante para todas las autoridades.
+Constitución Política de Colombia
+Estado de vigencia: no consta en SUIN-Juriscol (la Constitución Política no tiene ficha en ese índice).
+Fuente: Secretaría del Senado. Última actualización: 15 de diciembre de 2026 - (Diario Oficial No. 53.711 - 3 de diciembre de 2026)
+URL: http://www.secretariasenado.gov.co/senado/basedoc/constitucion_politica_1991.html#1
+
+ARTICULO 1o. Colombia es un Estado social de derecho, organizado en forma de República unitaria, descentralizada, con autonomía de sus entidades territoriales, democrática, participativa y pluralista, fundada en el respeto de la dignidad humana, en el trabajo y la solidaridad de las personas que la integran y en la prevalencia del interés general.
+
+Las notas de vigencia, modificaciones y jurisprudencia del artículo están en el enlace (son de su editor y no se reproducen).
+La Secretaría del Senado solo sirve HTTP sin cifrar: este texto viajó sin autenticar. Contrástalo en el enlace antes de citarlo.
 
 2. Ley 909 de 2004, art. 1
 Vigencia: no consta (SUIN no disponible).
@@ -15,6 +24,6 @@ d) Empleos temporales.
 Ver: Decreto 1083 de 2015 (arts. 2.2.2.1.1 y 2.2.1.1.1).
 Ley 909 de 2004 — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861 — ref: gestor:14861
 
-1 leída, 1 con error.
+2 con respuesta, 0 con error.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

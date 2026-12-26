@@ -1,22 +1,18 @@
 Lista de normas.
 Fuente: Superintendencia de Servicios Públicos Domiciliarios
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Superintendencia de Servicios Públicos Domiciliarios: Coinciden 20; se muestran 3. Sube limite para ver más.
-Cobertura de Superintendencia de Servicios Públicos Domiciliarios: Consulta las 676 Posiciones y Conceptos Jurídicos Internos publicados en el Sistema de Información Jurídica (SIJ) de la Superservicios en PDF.
 Limitaciones de Superintendencia de Servicios Públicos Domiciliarios: El portal principal www.superservicios.gov.co bloquea peticiones automáticas con Incapsula WAF y el compilado externo de conceptos unificados en normograma.info responde HTTP 500 (medido el 2026-12-15), por lo que esta fuente solo consulta los memorandos/posiciones en PDF alojados en normograma.superservicios.gov.co/sij/. Algunos PDF son escaneados (se entregan como imágenes) y la vigencia declarada en el epígrafe es literal del portal.
 
 - Memorando 20231300077003 de 2023 — Superintendencia de Servicios Públicos Domiciliarios
   Memorando 20231300077003 de 2023 SSPD — [TEMA:] Respuesta a Memorando 20234250061973. Propuesta de catálogo de derechos y obligaciones de los usuarios de los servicios públicos de acueducto y alcantarillado - [SUBTEMA:] N/A - [EXPEDIENTE VIRTUAL:] 2023130230600001E - [VIGENCIA:] 2023
   ref: sectorial:superservicios:https://normograma.superservicios.gov.co/sij/posiciones/20231300077003.pdf
-  https://normograma.superservicios.gov.co/sij/posiciones/20231300077003.pdf
 - Memorando 20221300087283 de 2022 — Superintendencia de Servicios Públicos Domiciliarios
   Memorando 20221300087283 de 2022 SSPD — [TEMA:] Viabilidad y Disponibilidad Inmediata del Servicio y Prestación Efectiva del Servicio Público de Acueducto – Competencias de la Dirección Técnica de Gestión y las Direcciones Territoriales de la Superservicios - [SUBTEMA:] Aspectos generales - [EXPEDIENTE VIRTUAL:] 2022130140100001E - [VIGENCIA:] 2022
   ref: sectorial:superservicios:https://normograma.superservicios.gov.co/sij/posiciones/20221300087283.pdf
-  https://normograma.superservicios.gov.co/sij/posiciones/20221300087283.pdf
 - Memorando 20221300153993 de 2022 — Superintendencia de Servicios Públicos Domiciliarios
   Memorando 20221300153993 de 2022 SSPD — [TEMA:] Inspección, vigilancia y control de la SSPD sobre los prestadores que implementen el uso de pilas públicas para el servicio público domiciliario de acueducto en esquemas diferenciales de prestación urbanos y rurales - [SUBTEMA:] N/A - [EXPEDIENTE VIRTUAL:] 2022130140100001E - [VIGENCIA:] 2022
   ref: sectorial:superservicios:https://normograma.superservicios.gov.co/sij/posiciones/20221300153993.pdf
-  https://normograma.superservicios.gov.co/sij/posiciones/20221300153993.pdf
 
 Para leer una: norma con su ref.
 

@@ -5,11 +5,11 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { exigirOrigen } from '../../../nucleo/http/index.ts'
-import { actosDe, deListado, identificar, limpio, segunTipo } from '../listado.ts'
+import { actosDe, deListado, identificar, limpio, segunTipo, seccionesDelTipo } from '../listado.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 
 const CNE = 'https://www.cne.gov.co'
-const [ACUERDOS, CIRCULARES, RESOLUCIONES, DECRETOS] = [
+const SECCIONES_CNE = [
   { url: `${CNE}/acuerdos-cne`, tipo: 'Acuerdo' },
   { url: `${CNE}/component/phocadownload/category/35-circulares`, tipo: 'Circular' },
   { url: `${CNE}/component/phocadownload/category/8-resoluciones`, tipo: 'Resolución' },
@@ -22,8 +22,7 @@ export const cne = deListado({
   cobertura: 'Consulta los acuerdos, circulares, resoluciones de orden nacional y decretos publicados en las colecciones PhocaDownload del Consejo Nacional Electoral (CNE) en PDF.',
   limitaciones: 'Las resoluciones CNE recientes de 2024 alojadas en SharePoint externo no se incluyen aquí (solo las colecciones directas del portal). Varios PDF son escaneados y se devuelven como imágenes; no publica estado de vigencia.',
   portal: `${CNE}/la-entidad/normatividad`,
-  paginas: ({ tipo }) =>
-    segunTipo(tipo, [['acuerdo', [ACUERDOS]], ['circular', [CIRCULARES]], ['resolucion', [RESOLUCIONES]], ['decreto', [DECRETOS]]], [ACUERDOS, CIRCULARES, RESOLUCIONES, DECRETOS]),
+  paginas: ({ tipo }) => seccionesDelTipo(tipo, SECCIONES_CNE),
   extraer: (p) =>
     actosDe(p, {
       filas: 'a[href*="download="]',
@@ -35,7 +34,7 @@ export const cne = deListado({
         return { tipo: p.tipo || tipo, numero, anio, epigrafe: limpio($a) }
       },
     }),
-  leer: (url) => leerPdf(cne, `Acto del ${cne.nombre}`, url),
+  leer: (url) => leerPdf(cne, { titulo: `Acto del ${cne.nombre}`, url }),
 })
 
 const CNDJ = 'https://www.cndj.gov.co'
@@ -48,6 +47,8 @@ export const cndj = deListado({
   limitaciones: 'Solo indexa la tabla oficial de normatividad en Liferay (~20 actos reglamentarios publicados); las providencias de relatoría están fuera de esta tabla y varios PDF son escaneados (se devuelven como imágenes). No afirma estado de vigencia.',
   portal: PORTAL_CNDJ,
   dominiosDocumento: [CNDJ, 'https://www.ramajudicial.gov.co'],
+  // La tabla repite actos con enlaces de dos dominios.
+  fusionar: true,
   paginas: () => [{ url: PORTAL_CNDJ }],
   extraer: (p) =>
     actosDe(p, {
@@ -65,7 +66,7 @@ export const cndj = deListado({
         return { tipo: crudo ? segunTipo(crudo, [['ley', 'Ley']], 'Acuerdo') : tipo, numero, anio: anio || primerAnio(celda(1)) || primerAnio(epigrafe), fecha: celda(1), epigrafe }
       },
     }),
-  leer: (url) => leerPdf(cndj, `Acto de la ${cndj.nombre}`, url),
+  leer: (url) => leerPdf(cndj, { titulo: `Acto de la ${cndj.nombre}`, url }),
 })
 
 const INPEC = 'https://www.inpec.gov.co'
@@ -121,13 +122,13 @@ export const inpec = deListado({
   async leer(pedida) {
     const url = exigirOrigen(inpec, pedida)
     const titulo = `Acto del ${inpec.nombre}`
-    if (/\/documents\//i.test(url)) return leerPdf(inpec, titulo, url)
+    if (/\/documents\//i.test(url)) return leerPdf(inpec, { titulo, url })
     const pagina = cargar((await pedirOk('El portal del INPEC', url)).cuerpo)
     const descarga = pagina.find('a[href*="/documents/"]')
       .filter((a) => /descargar|download=true/i.test(`${a.text()} ${a.attr('href')}`))
       .attr('href')
       ?.trim()
     if (!descarga) throw new CanarioError(`la ficha del INPEC (${url}) ya no incluye enlace /documents/ de descarga`)
-    return leerPdf(inpec, limpio(pagina.find('h1, h2.header-title, .taglib-header .header-title').first()) || titulo, url, new URL(descarga, url).toString())
+    return leerPdf(inpec, { titulo: limpio(pagina.find('h1, h2.header-title, .taglib-header .header-title').first()) || titulo, url, urlPdf: new URL(descarga, url).toString() })
   },
 })

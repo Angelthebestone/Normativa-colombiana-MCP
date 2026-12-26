@@ -7,7 +7,7 @@ Gestor Normativo de Función Pública: 2 de 3 resultado(s) contienen la palabra 
   ref: gestor:48365
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48365
 - Ley 1221 de 2008
-  Establece normas para promover y regular el Teletrabajo, definido como una forma de organización laboral, que consiste en el desempeño de actividades remuneradas o prestación de servicios a terceros utilizando como soporte las tecnologías de la información y la comunicación - TIC para el contacto entre el trabajador y la empresa, sin requerirse la presencia física del trabajador en un sitio especí…
+  Establece normas para promover y regular el Teletrabajo, definido como una forma de organización laboral, que consiste en el desempeño de actividades remuneradas o prestación de servicios a terceros utilizando como soporte las tecnologías de la información y la comunicación - TIC para el contacto entre el trabajador y la empresa, sin requerirse la presencia física del trabajador en un sitio…
   ref: gestor:31431
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=31431
 - Decreto 1083 de 2015

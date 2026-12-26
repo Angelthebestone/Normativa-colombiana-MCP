@@ -1,13 +1,11 @@
 Lista de normas.
 Fuente: Fondo de Garantías de Instituciones Financieras (Fogafín)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Cobertura de Fondo de Garantías de Instituciones Financieras (Fogafín): Consulta las leyes, decretos, resoluciones y circulares publicados en la compilación oficial de normatividad de Fogafín (entidad adscrita al Ministerio de Hacienda y Crédito Público) en PDF con texto seleccionable.
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Limitaciones de Fondo de Garantías de Instituciones Financieras (Fogafín): El portal del Ministerio de Hacienda (www.minhacienda.gov.co) bloquea peticiones automatizadas con reto antibot Radware/ShieldSquare; este adaptador reemplaza con Fogafín (sector Hacienda) sobre su compilación pública (sin búsqueda propia en el servidor y omitiendo enlaces externos a EVA Función Pública). No afirma vigencia.
 
 - Decreto 1535 de 2016 — Fondo de Garantías de Instituciones Financieras (Fogafín)
   DECRETO 1535 DE 2016 — Por el cual se modifica el Decreto 2555 de 2010 en lo relacionado con el proceso de liquidación forzosa administrativa y el pago del seguro de depósitos de Fogafín. — [Seguro de Depósitos]
   ref: sectorial:fogafin:https://www.fogafin.gov.co/sites/default/files/2025-12/decreto-1535-del-29-de-septiembre-de-2016-seguro-de-depositos-y-liquidaciones.pdf
-  https://www.fogafin.gov.co/sites/default/files/2025-12/decreto-1535-del-29-de-septiembre-de-2016-seguro-de-depositos-y-liquidaciones.pdf
 
 Para leer una: norma con su ref.
 

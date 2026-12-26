@@ -1,0 +1,52 @@
+Modo: consulta. Fuentes: SUIT — trámites del Estado (suit).
+Dataset 7603
+
+## SUIT — trámites del Estado (suit)
+Pasaporte fronterizo con zona de lectura mecánica
+Entidad: MINISTERIO DE RELACIONES EXTERIORES
+Lugar: BOGOTÁ, Bogotá D.C
+Estado en el SUIT: Inscrito
+Propósito: Es expedido por el Ministerio de Relaciones Exteriores a los colombianos que se encuentren en Brasil, Ecuador, Panamá, Perú y Venezuela. Este pasaporte solo es válido para entrar y salir de Colombia desde y hacia el país en donde fue expedido. Podrá ser utilizado en las fronteras terrestres, marítimas, aéreas y fluviales.
+Resultado: Pasaporte fronterizo con zona de lectura mecánica
+Tiempo de obtención: 8 día(s) hábil(es)
+Medio electrónico: parcialmente
+Trámite en línea: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/registrarCiudadano.xhtml
+Paso 1: Reunir la documentación requerida y cumplir con los requisitos
+- Registro de datos en línea
+- Cédula de ciudadanía — En caso de no tener cédula en formato válido podrá presentar, contraseña de cédula de ciudadanía de primera vez vigente con foto y copia del registro civil de nacimiento. En caso de duplicado o renovación, contraseña vigente por duplicado o renovación con foto. No se aceptarán certificados del registro civil de nacimiento, comprobantes de inscripción y contraseña por rectificación de datos.
+- Registro civil de nacimiento — Registro civil de nacimiento, expedido por el notario, registrador o cónsul, según el caso. No se aceptarán los certificados de registro de nacimiento fiel copia tomada del original con espacio de notas reciprocas ó comprobantes de inscripción de los menores de edad expedidos por la Registraduría Nacional del Estado Civil. Consultar la normatividad vigente, para los casos específicos con menores de edad.
+- Tarjeta de identidad — Se exigirá para los menores de edad entre los 7-17 años que soliciten pasaporte en Colombia, además de presentar la copia auténtica del registro civil de nacimiento con espacio de notas reciprocas. Cuando la tarjeta de identidad se encuentre en trámite, se presentará contraseña o comprobante en trámite. En el exterior la presentación de la tarjeta de identidad no será obligatoria.
+- Cédula de ciudadanía — Del padre, representante legal o tercero autorizado, que se presente como acompañante del menor de edad.
+- Poder — Otorgado por los dos padres a un tercero, ante notario público o juez; en el exterior ante el consulado, o en el exterior donde no exista consulado de Colombia ante la autoridad competente del lugar, el cual debe ser debidamente apostillado o legalizado según sea el caso y traducido al español mediante traductor oficial (apostillado o legalizado según el caso), allegando copia de los documentos de identidad de los padres, para que éste adelante el trámite en compañía del menor.
+- Pasaporte — En caso de tenerlo. En caso de pérdida o hurto, debe manifestarlo verbalmente bajo gravedad de juramento en la oficina expedidora al momento de realizar el trámite.
+- Registro civil de defunción — En caso de que uno de los padres del menor haya fallecido.
+- Prueba de emancipación — Si uno o los dos padres aún son menores de edad o se ha(n) emancipado legalmente por matrimonio u orden judicial, puede(n) solicitar el pasaporte de su(s) hijo(s) identificándose con la respectiva tarjeta de identidad y la prueba de emancipación.
+- Documento de autorización de expedición de pasaporte — Emitido por el Instituto Colombiano de Bienestar Familiar (ICBF) o Juzgado de Familia, según el caso.
+- Autorización de Defensor de familia — En calidad de representante legal del menor en los siguientes casos: el menor carezca de ambos padres o de representante legal; los padres o representante legal, se encuentren en condiciones de incapacidad legal; se desconozca el paradero de uno o ambos padres o de su representante legal; los padres o representantes legales sean el agente de la amenaza o vulneración de los derechos del menor.
+- Certificado de Nacionalidad — Expedida por la Registraduría Nacional del Estado Civil. La oficina expedidora en caso de considerarlo pertinente, podrá solicitar la presentación de la carta de naturaleza o resolución de inscripción expedida por Ministerio de Relaciones Exteriores en los casos procedentes y/o documentos que permitan verificar la identidad del solicitante para los colombianos por adopción.
+Paso 2: Realizar la formalización de la solicitud
+- Para digitalización de documentos, toma de fotografía, el registro de huella y firma, verificar que los documentos estén completos y cumplan con los requisitos exigidos, en los consulados colombianos en Brasil, Ecuador, Panamá, Perú y Venezuela.
+Paso 3: Realizar el pago
+- Pago (Pasaporte Fronterizo con zona de lectura mecánica: 29 Dolares (US$))
+- La Entidad verificará que se cumplan con todos los requisitos exigidos, incluido el pago.
+Paso 4: Reclamar el pasaporte en la oficina expedidora donde solicitó el trámite.
+- Reclamar personalmente el pasaporte con el documento de identidad y comprobar que los datos biográficos impresos no tengan errores, así como su firma y su fotografía.
+Fundamento legal: Decreto único reglamentario 1067 de 2015, artículos: Libro 2, Parte 2, Título 1, Capítulo 4, Sección 1, Último(s)-dígito(s) 1413
+Decreto 1743 de 2015, artículos: Artículo 19
+Documento técnico 9303 de 2005, artículos: Apéndice IV
+Ley 17 de 1971, artículos: Artículo 5, literal D
+Decreto 019 de 2012, artículos: Artículos 17, 18, 19, 24 y 25
+Ley 1581 de 2012, artículos: Todos los artículos
+Ley 2332 de 2023, artículos: Todos los artículos
+Resolución 10927 de 2026, artículos: Toda
+Circular 9 de 2025, artículos: Toda
+Resolución 03969 de 2026, artículos: 3
+Modificado en el SUIT: 2026-12-07
+Enlace oficial: https://visorsuit.funcionpublica.gov.co/auth/visor?fi=7603
+ref: suit:7603:ec6ccf
+Requisitos, costos y normas como los inscribió la entidad: pueden estar desactualizados. No se afirma que las normas citadas sigan vigentes.
+Limitaciones: Se busca en el inventario publicado, que llega hasta 2023: un trámite posterior no aparece. No trae puntos de atención, teléfonos, correos ni cuentas bancarias. No consulta el estado de una solicitud.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,6 +1,5 @@
-Modo: búsqueda. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
-Filtros: entidad por nombre que contiene «E.S.E. Metrosalud»; limite 2.
-SECOP II (Colombia Compra Eficiente): 2 en la página 1; hay más: pide pagina=2.
+Modo: búsqueda. Filtros: entidad por nombre que contiene «E.S.E. Metrosalud»; limite 2.
+SECOP II (Colombia Compra Eficiente) (secop): 2 en la página 1; hay más: pide pagina=2.
 
 1. ESE METROSALUD (NIT 800058016) — contrato 6864-2022
    Contratista: Ligia Maria Morales Vallejo

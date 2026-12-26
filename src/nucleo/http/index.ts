@@ -3,7 +3,7 @@ import { Memoria } from '../cache/memoria.ts'
 import { mensajeDe } from '../registro.ts'
 import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
 import { decodificar } from './decodificar.ts'
-import { anotarFallo, errorSiDegradada, restablecer } from './disyuntor.ts'
+import { anotarFallo, exigirSana, FuenteDegradadaError, restablecer } from './disyuntor.ts'
 import { enTurno, errorDeCalma, pideCalma, PortalEnPausaError } from './ritmo.ts'
 import { enviar, RespuestaNoCompletada, TopeExcedido, VERSION, type Cruda, type Envio } from './transporte.ts'
 import { leerUrl } from '../url.ts'
@@ -26,21 +26,38 @@ export type Opciones = {
   readonly abreSesion?: true
 }
 
+/** El cuerpo y las cabeceras con que se envía un formulario dentro de una sesión. Ejemplo: `pedir(url, { ...formulario({ q: 'x' }, r.cookies), abreSesion: true })`. */
+export const formulario = (campos: Readonly<Record<string, string>>, cookie = '', cabeceras: Readonly<Record<string, string>> = {}): Required<Pick<Opciones, 'cuerpo' | 'cabeceras'>> => ({
+  cuerpo: new URLSearchParams(campos).toString(),
+  cabeceras: { 'Content-Type': 'application/x-www-form-urlencoded', ...(cookie ? { Cookie: cookie } : {}), ...cabeceras },
+})
+
 const red = { peticiones: 0, bytes: 0, repetidas: 0, copias: 0 }
 const pedidas = new Memoria<true>({ entradas: MAXIMO_URLS })
 
 export const redResumen = (): Readonly<typeof red> => ({ ...red })
 
+/** Lo gastado desde un resumen anterior. */
+export const redDesde = (antes: Readonly<typeof red>): Readonly<typeof red> => ({
+  peticiones: red.peticiones - antes.peticiones,
+  bytes: red.bytes - antes.bytes,
+  repetidas: red.repetidas - antes.repetidas,
+  copias: red.copias - antes.copias,
+})
+
 async function traer(url: string, envio: Envio): Promise<Cruda> {
   const { host } = new URL(url)
-  const degradada = errorSiDegradada(host)
-  if (degradada) throw degradada
+  exigirSana(host)
   let r: Cruda
   try {
-    r = await enTurno(host, () => enviar(url, envio))
+    // Se vuelve a mirar al llegar el turno: lo encolado tras un fallo repetiría su espera entera.
+    r = await enTurno(host, async () => {
+      exigirSana(host)
+      return enviar(url, envio)
+    })
   } catch (e) {
     if (e instanceof RespuestaNoCompletada) anotarFallo(host, { tipo: 'respuesta_mala', causa: e.message })
-    else if (!(e instanceof TopeExcedido || e instanceof PortalEnPausaError)) anotarFallo(host, { tipo: 'sin_conexion', causa: mensajeDe(e) })
+    else if (!(e instanceof TopeExcedido || e instanceof PortalEnPausaError || e instanceof FuenteDegradadaError)) anotarFallo(host, { tipo: 'sin_conexion', causa: mensajeDe(e) })
     throw e
   }
   if (pideCalma(r.status)) throw errorDeCalma(host, r)
@@ -79,7 +96,7 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
   if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
 
   const texto = decodificar(r.datos, r.contentType)
-  const rotura = diagnosticarRespuesta(url, r.status, r.cabeceras, texto)
+  const rotura = diagnosticarRespuesta(url, { status: r.status, cabeceras: r.cabeceras, cuerpo: texto })
   if (rotura) {
     anotarFallo(host, { tipo: 'respuesta_mala', causa: rotura })
     throw new Error(`El portal ${host} no está sirviendo el documento (${rotura}); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.`)
@@ -105,12 +122,13 @@ export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> 
 const TTL_BINARIO_MS = 10 * 60_000
 const binarios = new Memoria<Buffer>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.length })
 
-export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*' }: Pick<Opciones, 'plazo' | 'accept'> = {}): Promise<{ status: number; datos: Buffer }> {
-  const guardado = binarios.obtener(url)
+export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo }: Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> = {}): Promise<{ status: number; datos: Buffer }> {
+  // Un POST depende de su sesión: ni se guarda ni se sirve de la copia.
+  const guardado = cuerpo === undefined ? binarios.obtener(url) : undefined
   if (guardado) return { status: 200, datos: guardado }
-  const { status, datos } = await traer(url, { plazo, accept, tope: TOPE_BINARIO })
+  const { status, datos } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
   if (status < 500) anotarExito(new URL(url).host, datos.length)
-  if (status === 200) binarios.poner(url, datos, TTL_BINARIO_MS)
+  if (status === 200 && cuerpo === undefined) binarios.poner(url, datos, TTL_BINARIO_MS)
   return { status, datos }
 }
 
@@ -153,4 +171,10 @@ export async function pedirOk(quien: string, url: string, { rechazo, seguir, ...
   }
   if (r.status === 200) return r
   throw rechazo?.(r.status) ?? new Error(`${quien} respondió ${r.status} al pedir ${url}.`)
+}
+
+/** El cuerpo de una respuesta 200; si no lo es, el error dice qué se hacía sin repetir la dirección, que puede llevar un nombre. */
+export function cuerpoOk({ status, cuerpo }: Respuesta, quien: string, haciendo = ''): string {
+  if (status !== 200) throw new Error(`${quien} respondió HTTP ${status}${haciendo && ` al ${haciendo}`}.`)
+  return cuerpo
 }

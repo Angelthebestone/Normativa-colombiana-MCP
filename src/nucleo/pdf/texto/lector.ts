@@ -121,7 +121,7 @@ class LectorContenido {
   }
 
   #formulario(obj: Objeto | undefined, e: Estado, { recursos, nivel }: Contexto): void {
-    const forma = this.#doc.resolver(obj)
+    const forma = this.#doc.resolver(this.#doc.dict(recursos?.get('XObject'))?.get(nombreDe(obj) ?? ''))
     if (!(forma instanceof Flujo) || this.#doc.nombre(forma.dict, 'Subtype') !== 'Form') return
     const ctm = componer(e.ctm, matrizO(this.#doc.arreglo(forma.dict, 'Matrix'), IDENTIDAD))
     this.#procesar(this.#doc.datosDe(forma), { ...e, ctm, matrizTexto: IDENTIDAD, matrizLinea: IDENTIDAD }, this.#doc.dict(forma.dict.get('Resources')) ?? recursos, nivel + 1)

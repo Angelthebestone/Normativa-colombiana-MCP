@@ -1,0 +1,15 @@
+Modo: búsqueda. Filtros: nombre que contiene «Logística Aérea»; limite 3.
+SIIS (Superintendencia de Sociedades) (siis): 1 en la página 1; no hay más páginas.
+
+1. EMPRESA AEREA DE SERVICIOS Y FACILITACION LOGISTICA INTEGRAL SA
+   NIT: 900088915
+   Domicilio: BOGOTA D.C.
+   Estado ante Supersociedades: VIGILANCIA
+   Último corte reportado: 2022-12-31
+   Fuente: siis
+   Enlace: https://siis.ia.supersociedades.gov.co/
+   ref: siis:900088915:3a917e
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

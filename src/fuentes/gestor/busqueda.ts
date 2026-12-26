@@ -108,7 +108,7 @@ function ordenadosPorPalabras(items: ReadonlyArray<Resultado>, palabras: string,
       completas < items.length &&
       `${completas} de ${items.length} resultado(s) contienen ${terminos.length > 1 ? `las ${terminos.length} palabras` : 'la palabra'} en título o resumen (el portal busca también en otros campos y une con OR); van primero los que cubren más.`,
     ausentes.length > 0 &&
-      `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} no aparece en ningún resultado — el portal une los términos con OR, así que coincidió solo el resto.`,
+      `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} ${ausentes.length === 1 ? 'no aparece' : 'no aparecen'} en ningún resultado — el portal une los términos con OR, así que coincidió solo el resto.`,
   ].filter((n) => n !== false)
   return { items: contados.sort((a, b) => b.n - a.n).map((c) => c.item), notas }
 }

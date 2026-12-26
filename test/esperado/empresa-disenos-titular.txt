@@ -1,0 +1,21 @@
+Modo: ficha. Fuentes: SIC — diseños industriales (SIPI) (sipi_disenos).
+Empresa con NIT 899999068
+
+## SIC — diseños industriales (SIPI) (sipi_disenos)
+ECOPETROL S.A.
+NIT: 899999068
+Total de diseños industriales: 6
+6 de 6 (del presentado más recientemente al más antiguo): 
+NC2021/0018283 · BANCO DE FILTRACIÓN · Concedido · Presentada 31 dic. 2021
+NC2021/0008571 · PROTECTOR DE VARILLAS · Concedido · Presentada 29 jun. 2021
+NC2019/0008438 · DISPOSITIVO PARA TOMA DE MUESTRAS · Concedido · Presentada 31 jul. 2019
+NC2018/0004687 · ANCLAJE · Concedido · Presentada 30 abr. 2018
+NC2018/0004171 · SOPORTE SOLAR PARA EQUIPOS DE MONITOREO · Concedido · Presentada 19 abr. 2018
+15265011 · CASETA PLEGABLE · Dominio Público · Presentada 06 nov. 2015
+Enlace oficial: https://sipi.sic.gov.co/sipi/Extra/Default.aspx
+ref: sipi_disenos:899999068:21ae54
+Limitaciones: Se consulta solo con fuente="sipi_disenos". Los titulares que pueden ser personas naturales no se muestran; son de la base SIPI y no certifican vigencia ni titularidad: verifica en el expediente.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -19,7 +19,7 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*)(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*)(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
@@ -37,7 +37,7 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
   let anunciados = new Set<string>()
   for (const m of texto.matchAll(RE_ENCABEZADO)) {
     const pos = m.index + (m[0].startsWith('\n') ? 1 : 0)
-    const numero = numeroLimpio(m[1]!)
+    const numero = `${m[1] ? 'transitorio ' : ''}${numeroLimpio(m[2]!)}`
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -126,11 +126,14 @@ export function partirEnBloques(texto: string): Documento {
 
 export const segmentar = recordando(partirEnBloques)
 
+/** El texto en párrafos, para la doctrina: un concepto cita artículos ajenos y no tiene los suyos. */
+export const segmentarDoctrina = recordando((texto): Documento => ({ epigrafe: '', considerandos: '', bloques: parrafosAcotados(texto) }))
+
 export function paginar<B extends Bloque>(bloques: ReadonlyArray<B>, desde: number, limite: number): Pagina<B> {
   const elegidos: B[] = []
   let usados = 0
   let i = desde
-  while (i < bloques.length && (elegidos.length === 0 || usados < limite)) {
+  while (i < bloques.length && (elegidos.length === 0 || usados + bloques[i]!.texto.length <= limite)) {
     elegidos.push(bloques[i]!)
     usados += bloques[i]!.texto.length
     i++
@@ -173,11 +176,16 @@ function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque 
 
 export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
 
-export function articuloPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null {
-  if (/^\s*anexo/i.test(numero)) return anexoPorRotulo(bloques, numero)
-  const buscado = `Artículo ${numeroLimpio(numero.replace(/[^\d.:\-A-Za-z]/g, ''))}`
-  return bloques.find((b) => b.rotulo === buscado) ?? bloques.find((b) => b.rotulo === `${buscado}o`) ?? null
+/** Los bloques con ese número: un decreto que adopta un código trae dos artículos 1, el suyo y el del código. */
+export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
+  if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
+  const transitorio = /^\s*transitorio\s+/i.test(numero) ? 'transitorio ' : ''
+  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-z]/g, ''))}`
+  const iguales = bloques.filter((b) => b.rotulo === buscado)
+  return iguales.length ? iguales : bloques.filter((b) => b.rotulo === `${buscado}o`)
 }
+
+export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
 
 const NUMERAL = /^\s*(\d{1,2})\.\s/
 

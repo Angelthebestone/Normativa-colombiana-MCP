@@ -1,6 +1,6 @@
 Lista de normas.
 Fuente: Normograma de la DIAN
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 
 - Circular 43 de 2008 DIAN
   (DEROGADA) - (Subdirección de Comercio Exterior) Códigos de Operaciones en las Zonas Francas

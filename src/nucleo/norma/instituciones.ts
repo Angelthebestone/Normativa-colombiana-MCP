@@ -54,6 +54,9 @@ const ALIAS: Readonly<Record<string, string>> = {
   senado: 'secretaria del senado|congreso|congreso de la republica',
   sic_actos: 'sic actos|actos sic|sanciones sic|buscador de actos sic',
   sic_gaceta: 'gaceta sic|gaceta propiedad industrial|sipi',
+  sidn: 'sistema de informacion doctrinario y normativo',
+  gaceta_congreso: 'gaceta del congreso|gacetas del congreso',
+  anm_avisos: 'avisos anm|notificaciones anm',
 }
 
 export const INSTITUCIONES: ReadonlyArray<Institucion> = Object.entries(ALIAS).map(([id, otros]) => ({ id, alias: [id, ...otros.split('|').filter(Boolean)] }))

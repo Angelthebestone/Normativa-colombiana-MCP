@@ -1,21 +1,17 @@
 Lista de normas.
 Fuente: SIC Gaceta de la Propiedad Industrial (SIPI)
-SIC Gaceta de la Propiedad Industrial (SIPI): Coinciden 10; se muestran 3. Sube limite para ver más.
-Cobertura de SIC Gaceta de la Propiedad Industrial (SIPI): Consulta las ediciones publicadas de la Gaceta de la Propiedad Industrial en SIPI (Signos Distintivos, Patentes/Trazados y Diseños Industriales) y lee sus cuadros Excel (.xlsx) mediante descarga oficial Save.ashx.
+SIC Gaceta de la Propiedad Industrial (SIPI): Coinciden 35; se muestran 3. Sube limite para ver más.
 Limitaciones de SIC Gaceta de la Propiedad Industrial (SIPI): Hay que indicar anio o el número de la gaceta en palabras; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.
 
-- Gaceta 1055 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+- Gaceta de Signos Distintivos 1055 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
   Gaceta de la Propiedad Industrial N° 1055 (Signos Distintivos, 13 enero 2025)
   ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
-  https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
-- Gaceta 1056 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+- Gaceta de Signos Distintivos 1056 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
   Gaceta de la Propiedad Industrial N° 1056 (Signos Distintivos, 23 enero 2025)
   ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C23%5C1056%5CTM%5CXLSX%5C1056TM01XLS.xlsx&m=0&i=0
-  https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C23%5C1056%5CTM%5CXLSX%5C1056TM01XLS.xlsx&m=0&i=0
-- Gaceta 1057 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+- Gaceta de Signos Distintivos 1057 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
   Gaceta de la Propiedad Industrial N° 1057 (Signos Distintivos, 03 febrero 2025)
   ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C02%5C03%5C1057%5CTM%5CXLSX%5C1057TM01XLS.xlsx&m=0&i=0
-  https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C02%5C03%5C1057%5CTM%5CXLSX%5C1057TM01XLS.xlsx&m=0&i=0
 
 Para leer una: norma con su ref.
 

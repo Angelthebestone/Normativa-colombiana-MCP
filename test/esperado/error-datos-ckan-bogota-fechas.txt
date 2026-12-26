@@ -1,0 +1,2 @@
+isError
+El DataStore de CKAN de Bogotá no admite filtro genérico por rango «desde»/«hasta». Consulta sin fechas para ver las filas.

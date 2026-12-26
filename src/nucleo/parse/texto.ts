@@ -11,6 +11,13 @@ export const sinTildes = (s: string): string => s.replace(CON_TILDE_EN, (c) => T
 
 export const colapsarEspacios = (s: string): string => s.replace(/\s{2,}|[^\S ]/g, ' ').trim()
 
+/** El texto de un campo suelto en una línea; `undefined` si no trae nada legible. */
+export const textoONada = (v: unknown): string | undefined =>
+  typeof v === 'string' ? colapsarEspacios(v) || undefined : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined
+
+/** El principio de un texto, cortado en un espacio y con «…». @example recortado('uno dos tres', 9) // 'uno dos…' */
+export const recortado = (texto: string, maximo: number): string => (texto.length > maximo ? `${texto.slice(0, maximo).replace(/\s+\S*$/, '')}…` : texto)
+
 export const paraComparar = (s: string): string => sinTildes(s).toLowerCase().trim()
 
 export const limpiarTermino = (s: string): string =>

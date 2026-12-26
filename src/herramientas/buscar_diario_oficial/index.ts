@@ -35,6 +35,20 @@ function exigirAntes(condicion: unknown, motivo: string): asserts condicion {
   exigir(condicion, `${motivo} No se consultó ningún portal.`)
 }
 
+const PRIMER_ANIO = 1864
+const RECIENTE = 2000
+
+/** El vacío, con la causa probable: el listado de la Imprenta apenas trae diarios antiguos. */
+function vacio(cabecera: string, { desde }: Rango): string {
+  const antiguo = desde !== undefined && Number(desde.slice(0, 4)) < RECIENTE
+  const causa = antiguo
+    ? 'El listado público está incompleto para años antiguos (medido el 2026-12-26: ningún diario de 1987 ni de 1994, y 2 de 1993): el vacío puede ser del índice.'
+    : `Comprueba que las fechas sean las de publicación y no las de expedición. Un diario aparece el día de su publicación o el siguiente; hoy es ${enPortal(fechaBogota())}.`
+  return `${cabecera}\nLa consulta pública no lista ningún diario con esos filtros. Eso NO significa que la norma no se haya publicado. ${causa}`
+}
+
+const esPosible = (fecha: string): boolean => Number(fecha.split('/')[2]) >= PRIMER_ANIO
+
 function formatear(r: Resultado, p: Params, { desde, hasta }: Rango): string {
   const filtros = [
     p.diario && `número de diario ${p.diario}`,
@@ -43,14 +57,12 @@ function formatear(r: Resultado, p: Params, { desde, hasta }: Rango): string {
     p.tipo && `que contienen una norma de tipo ${p.tipo} número ${p.numero}`,
   ].filter(Boolean)
   const cabecera = `Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial).\nBúsqueda: ${filtros.join(', ') || 'sin filtros (los últimos 100 diarios publicados)'}.`
-  const [primero] = r.items
-  if (!primero) {
-    return `${cabecera}\nLa consulta pública no lista ningún diario con esos filtros. Eso NO significa que la norma no se haya publicado: los filtros del portal son exactos y el listado solo cubre lo que la Imprenta ya publicó.\nQué comprobar: que el número de diario o de norma no traiga el año, que las fechas sean las de publicación (no las de expedición) y que el rango no esté invertido. Un diario aparece el mismo día de su publicación o el siguiente; hoy es ${enPortal(fechaBogota())}.\n${CIERRE}`
-  }
+  if (!r.items.length) return vacio(cabecera, { desde, hasta })
+  const primero = r.items.find((d) => esPosible(d.fecha))
   const mostrados = r.items.length
   const faltan = r.total - mostrados
-  const listado = r.items.map((d, i) => `${i + 1}. Diario ${d.numero} — ${d.tipoEdicion} — ${d.fecha}`).join('\n')
-  return `${cabecera}\n${r.total} diario(s) con esos filtros; se muestran ${mostrados}${faltan > 0 ? ` (los ${mostrados} más recientes: el portal los sirve de 10 en 10)` : ''}:\n${listado}\n${faltan > 0 ? `Faltan ${faltan}. ${mostrados < MAXIMO ? `Sube "limite" (hasta ${MAXIMO}) o afina` : 'Afina'} los filtros.\n` : ''}Cita: «Diario Oficial No. ${primero.numero} del ${primero.fecha}»; ábrelo por su número en ${BASE}. ${CIERRE}`
+  const listado = r.items.map((d, i) => `${i + 1}. Diario ${d.numero} — ${d.tipoEdicion} — ${d.fecha}${esPosible(d.fecha) ? '' : ' (fecha errada en el portal)'}`).join('\n')
+  return `${cabecera}\n${r.total} diario(s) con esos filtros; se muestran ${mostrados}${faltan > 0 ? ' (en el orden del portal, que no siempre es por fecha)' : ''}:\n${listado}\n${faltan > 0 ? `Faltan ${faltan}. ${mostrados < MAXIMO ? `Sube "limite" (hasta ${MAXIMO}) o afina` : 'Afina'} los filtros.\n` : ''}${primero ? `Cita: «Diario Oficial No. ${primero.numero} del ${primero.fecha}»; ábrelo` : 'Ábrelo'} por su número en ${BASE}. ${CIERRE}`
 }
 
 function tipoDelPortal(tipo: string): keyof typeof TIPOS {
@@ -85,7 +97,9 @@ function rangoDe(p: Params): Rango {
 }
 
 export async function escribir(p: Params): Promise<string> {
-  const { numero, diario, limite } = p
+  const { diario, limite } = p
+  const numero = p.numero?.replace(/\./g, '').replace(/^0+(?=\d)/, '')
+  exigirAntes(!numero || /^\d+[A-Za-z]?$/.test(numero), `"numero" es solo el número de la norma, como "2466": «${p.numero}» no lo es. El año va en "anio".`)
   const tipo = p.tipo ? tipoDelPortal(p.tipo) : undefined
   exigirAntes(
     !numero || tipo,

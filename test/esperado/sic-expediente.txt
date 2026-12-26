@@ -1,9 +1,9 @@
-Bloques 0 a 5 de 22; Párrafo 1 a Párrafo 3 (parte 2 de 15): 8565 caracteres; quedan 24218. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", desde=6.
+Bloques 0 a 4 de 22; Párrafo 1 a Párrafo 3 (parte 1 de 15): 6708 caracteres; quedan 26075. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", desde=5.
 --- encabezado de la providencia (corporación, partes y proceso) ---
 MINISTERIO DE COMERCIO, INDUSTRIA Y TURISMO SUPERINTENDENCIA DE INDUSTRIA' Y COMERCIO DELEGATURA PARA ASUNTOS J URISDICCIONALES BOGOTÁ D.C., 28/04/2022 SENTENCIA NÚMERO 4490 Acción de Protección al Consumidor Radicado No. 21-266213 Demandante: PEDRO ALBERTO CADENA URIBE Demandado: LG ELECTRONICS COLOMBIA LIMITADA Estando el expediente al Despacho a causa de encontrarse vencido el término de traslado de la demanda, procede la Delegatura para A suntos Jurisdiccionales a proferir sentencia escrita, teniendo en cuenta que en el presente asunto se cumplen todos los presupuestos contenidos en el inciso 2° del parágrafo 3° del
 artículo 390 del Código General del Proceso.
-I.
 --- antecedentes ---
+I.
 ANTECEDENTES
 1.
 De la demanda
@@ -27,15 +27,11 @@ A estos se les concederá el valor probatorio que corresponda bajo las prevision
 4.2 Pruebas allegadas por la parte demandada:
 La parte demandada aportó y solicitó que se tuvieran como pruebas los documentos obrantes bajo consecutivo Nro. 21-266213-7 del expediente.
 A estos se les concederá el valor probatorio que corresponda bajo las previsiones de los artículos 244, 245, 246 y 262 del Código General del Proceso.
-II.
 --- consideraciones de la mayoría ---
+II.
 CONSIDERACIONES Habiéndose agotado las etapas procesales de rigor y en ausencia de nulidades que impidan proferir un fallo de fondo, procede el Despacho a decidir la instancia, teniendo en cuenta que el parágrafo tercero del artículo 390 del Código General del Proceso prevé la posibilidad de proferir sentencias escritas en aquellos procesos verbales sumarios de mínima cuantía que versen sobre la acción de protección al consumidor, en los siguientes términos:
 AJ 01-F23 (2019-12-19) "Parágrafo tercero. Los procesos que versen sobre violación a los derechos de los consumidores establecidos en normas generales o especiales, con excepción de las acciones populares y de grupo, se tramitarán por el proceso verbal 0 por el verbal sumario, según la cuantía, cualquiera que sea la autoridad jurisdiccional que conozca de ellos.
 Cuando se trate de procesos verbales sumarios, el juez podrá dictar sentencia escrita vencido el término de traslado de la demanda y sin necesidad de convocar a la audiencia de que trata el artículo 392, si las pruebas aportadas con la demanda y su contestación fueren suficientes para resolver de fondo el litigio y no hubiese más pruebas por decretar practicar." (Negrillas fuera de texto)." Igualmente, Con fundamento en lo preceptuado por la norma citada en precedencia, considera el Despacho que en el caso objeto de análisis no resulta necesario decretar la prueba de interrogatorio de parte solicitada por el extremo demandado, en razón a que los elementos de juicio existentes son suficiente para resolver la controversia planteada, sin necesidad de adelantar la audiencia de que trata el Art. 392 del C.G del P y practicar el interrogatorio de parte solicitado por la pasiva.
-Por ello, si el propósito medular de las probanzas consiste en ilustrar al juzgador acerca de las circunstancias de tiempo, modo y lugar en que ocurrieron los hechos que se discuten, para deducir de ellos las respectivas consecuencias jurídicas, para nada sirven las pruebas anunciadas que no sean útiles, lícitas, pertinentes ni conducentes para dicha reconstrucción fáctica; por ende, la resolución del conflicto no puede quedar a merced de ese tipo de piezas de convicción, porque al final nada aportarán en el esclarecimiento del debate, más aún, que frente al presente asunto al ser un proceso verbal sumario de mínima cuantía el Despacho puede dictar sentencia escrita vencido el término de traslado de la demanda y sin necesidad de convocar a la audiencia de que trata el artículo 392, en caso, que las pruebas aportadas con la demanda y su contestación fueren suficientes para resolver de fondo el litigio.
-Todo ello, en virtud de lo dispuesto por la Corte Suprema de Justicia - Sala Civil, en Radicación Nro.
-47001 22 13 000 2020 00006 01, Sentencia del 27 de abril de 2020, M.P. Octavio A ugusto Tejeiro Duque, en donde en el texto del fallo se expone los fundamentos para negar la solicitud probatoria.
-Por otra parte, El Despacho se encuentra dentro del término establecido para dictar sentencia, en virtud de lo establecido en el Art. 121 del C.G del P, esto es, Salvo interrupción o suspensión del proceso por causa legal, no podrá transcurrir un lapso superior a un (1) año para dictar sentencia de primera o única instancia, contado a partir de la notificación del auto admisorio de la demanda o mandamiento ejecutivo a la parte demandada o ejecutada. Del mismo modo, el plazo para resolver la segunda instancia no podrá ser superior a seis (6) meses, contados a partir de la recepción del expediente en la secretaría del juzgado o tribunal.
 Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales — Sentencia del 2022-04-28, expediente 21-266213 — relatoría de la SIC — Visor: https://relatoria.sic.gov.co/visor-relatorias/QkS5IYIBRbWQiLjBLMIU/relatoria
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

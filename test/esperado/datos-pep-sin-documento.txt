@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset 3qxn-uc22
+
+## datos.gov.co (datos_gov)
+Personas Expuestas Políticamente (PEP)
+Proveedor: Departamento Administrativo de la Función Pública - DAFP, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Función pública
+Cobertura geográfica: Nacional
+Frecuencia: Trimestral
+Actualización: 2026-11-24
+Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
+Total de filas: 42678 (según metadatos del portal)
+Fila 1: <fila>
+Fila 2: <fila>
+Enlace oficial: https://www.datos.gov.co/d/3qxn-uc22
+ref: datos_gov:3qxn-uc22:9e8b5d
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Se omiten por ser datos personales las columnas: NUMERO_DOCUMENTO.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

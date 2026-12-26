@@ -1,6 +1,6 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
-import { esDeLaConsulta, esDelAnio, tipoEnSingular } from '../../nucleo/norma/identidad.ts'
+import { esDeLaConsulta, esDelAnioDe, tipoEnSingular } from '../../nucleo/norma/identidad.ts'
 import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
 import { ArgumentoInvalidoError, CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
@@ -14,17 +14,26 @@ export type Cascada = {
   readonly notas: ReadonlyArray<string>
 }
 
-function normalizarConsulta(c: ConsultaNorma): ConsultaNorma {
+// Un decreto ley, legislativo o extraordinario está en los portales como «Decreto N»: por el subtipo no aparece.
+const SUBTIPO_DE_DECRETO = /^decreto (?:ley|legislativo|extraordinario|con fuerza de ley)$/i
+
+function normalizarConsulta({ tipo: pedido, ...resto }: ConsultaNorma): ConsultaNorma {
+  const tipo = pedido?.replace(/[-_\s]+/g, ' ').trim()
+  const c: ConsultaNorma = tipo === undefined ? resto : { ...resto, tipo: resto.numero && SUBTIPO_DE_DECRETO.test(tipo) ? 'decreto' : tipo }
   if (!c.institucion) return c
   const i = institucionDe(c.institucion)
   exigir(i, `No conozco la institución "${c.institucion}". Usa una de: ${INSTITUCIONES.map((x) => x.id).join(', ')}.`)
   return { ...c, institucion: i.id }
 }
 
+const NORMOGRAMAS: ReadonlySet<string> = new Set(['dian', 'creg'])
+
 function pasos(c: ConsultaNorma): FuenteNorma[] {
   const propia = c.institucion ? POR_INSTITUCION.get(c.institucion) : undefined
   if (!propia) return c.numero ? [...GENERALES, ...RESPALDOS] : [...GENERALES]
-  if (!c.numero && !c.palabras) return [propia, ...GENERALES]
+  if (propia.sola) return [propia]
+  // Un normograma propio trae las notas y la doctrina de su entidad: si se pide, va antes que el Gestor.
+  if ((!c.numero && !c.palabras) || (c.numero && NORMOGRAMAS.has(propia.clave))) return [propia, ...GENERALES]
   return [...GENERALES, propia]
 }
 
@@ -33,20 +42,23 @@ const avisoDeOmitida = (c: ConsultaNorma, fuente: FuenteNorma, razon: string): s
 
 type Marcha = { readonly sinResultado: string[]; readonly fallos: string[]; readonly notas: string[]; readonly errores: Error[] }
 
-function anotar(fuente: FuenteNorma, r: Busqueda, hallazgos: ReadonlyArray<Hallazgo>, c: ConsultaNorma, { notas }: Marcha): void {
-  const deOtroAnio = c.numero ? 0 : r.hallazgos.filter((h) => !esDelAnio(h.identidad, c)).length
-  const sinAnio = c.numero || !c.anio ? 0 : hallazgos.filter((h) => !h.identidad).length
+type Tramite = { readonly c: ConsultaNorma; readonly limite: number; readonly m: Marcha }
+
+function anotar(fuente: FuenteNorma, r: Busqueda, { hallazgos, c, notas }: { readonly hallazgos: ReadonlyArray<Hallazgo>; readonly c: ConsultaNorma; readonly notas: string[] }): void {
+  const deOtroAnio = c.numero ? 0 : r.hallazgos.filter((h) => !esDelAnioDe(h, c)).length
+  const sinAnio = c.numero || !c.anio ? 0 : hallazgos.filter((h) => !h.identidad && !h.anio).length
   if (deOtroAnio) notas.push(`${fuente.nombre}: no filtra por año; se descartaron ${deOtroAnio} resultado(s) que no son de ${c.anio}.`)
   if (sinAnio) notas.push(`${fuente.nombre}: ${sinAnio} resultado(s) no traen año legible y se muestran sin filtrar por ${c.anio}.`)
   if (r.nota) notas.push(`${fuente.nombre}: ${r.nota}`)
-  if (r.limitaciones) {
-    if (r.cobertura) notas.push(`Cobertura de ${fuente.nombre}: ${r.cobertura}`)
+  // Hallada la norma pedida, lo que el portal cubre ya no decide nada: queda en catalogo://fuentes.
+  if (r.limitaciones && !(c.numero && hallazgos.length)) {
+    if (r.cobertura && !hallazgos.length) notas.push(`Cobertura de ${fuente.nombre}: ${r.cobertura}`)
     notas.push(`Limitaciones de ${fuente.nombre}: ${r.limitaciones}`)
   }
 }
 
 /** Lo que una fuente tiene para la consulta; deja en la marcha sus avisos y fallos. */
-async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, m: Marcha): Promise<ReadonlyArray<Hallazgo>> {
+async function consultar(fuente: FuenteNorma, { c, limite, m }: Tramite): Promise<ReadonlyArray<Hallazgo>> {
   if (!activa(fuente.clave)) {
     m.notas.push(avisoApagada(fuente.clave, fuente.nombre))
     return []
@@ -66,7 +78,7 @@ async function consultar(fuente: FuenteNorma, c: ConsultaNorma, limite: number, 
     return []
   }
   const hallazgos = r.hallazgos.filter((h) => esDeLaConsulta(h, c))
-  anotar(fuente, r, hallazgos, c, m)
+  anotar(fuente, r, { hallazgos, c, notas: m.notas })
   if (hallazgos.length) return hallazgos
   m.sinResultado.push(fuente.nombre)
   if (r.cobertura && !r.limitaciones && c.institucion) m.notas.push(`Qué no cubre ${fuente.nombre}: ${r.cobertura}`)
@@ -81,7 +93,7 @@ const marchaNueva = (): Marcha => ({ sinResultado: [], fallos: [], notas: [], er
 async function adelantar(fuente: FuenteNorma, c: ConsultaNorma, limite: number): Promise<Adelantada> {
   const marcha = marchaNueva()
   try {
-    return { hallazgos: await consultar(fuente, c, limite, marcha), marcha }
+    return { hallazgos: await consultar(fuente, { c, limite, m: marcha }), marcha }
   } catch (error) {
     return { hallazgos: [], marcha, error }
   }
@@ -104,8 +116,11 @@ function repartir(generales: ReadonlyArray<Hallazgo>, propios: ReadonlyArray<Hal
   return { lista: lista.slice(0, limite), sobran: lista.length > limite }
 }
 
+type General = { readonly fuente: FuenteNorma; readonly hallazgos: ReadonlyArray<Hallazgo> }
+type Propia = { readonly fuente: FuenteNorma; readonly suya: Adelantada }
+
 /** Une lo de una fuente general con lo del portal propio; un argumento que a este le falta es un aviso y no un error. */
-function juntar(general: FuenteNorma, hallazgos: ReadonlyArray<Hallazgo>, propia: FuenteNorma, suya: Adelantada, limite: number, m: Marcha): Cascada {
+function juntar({ fuente: general, hallazgos }: General, { fuente: propia, suya }: Propia, { limite, m }: Tramite): Cascada {
   if (suya.error instanceof ArgumentoInvalidoError) m.fallos.push(`${propia.nombre} (${suya.error.message})`)
   else if (suya.error) throw suya.error
   if (!suya.hallazgos.length) return { ...m, fuente: general.nombre, hallazgos: hallazgos.slice(0, limite) }
@@ -122,12 +137,12 @@ export async function enCascada(consulta: ConsultaNorma, limite: number): Promis
   const enCurso = propia && adelantar(propia, c, limite)
   for (const fuente of pasos(c)) {
     if (fuente === propia) continue
-    const hallazgos = await consultar(fuente, c, limite, m)
+    const hallazgos = await consultar(fuente, { c, limite, m })
     if (!hallazgos.length) continue
     if (!propia || !enCurso) return { ...m, fuente: fuente.nombre, hallazgos: hallazgos.slice(0, limite) }
     const suya = await enCurso
     volcar(m, suya)
-    return juntar(fuente, hallazgos, propia, suya, limite, m)
+    return juntar({ fuente, hallazgos }, { fuente: propia, suya }, { c, limite, m })
   }
   const suya = await enCurso
   if (propia && suya) {

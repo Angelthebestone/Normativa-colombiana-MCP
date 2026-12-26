@@ -2,13 +2,13 @@ import { primerAnio } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedirJson, pedirOk } from '../../../nucleo/http/index.ts'
 import { enBloquesDeLineas } from '../../../nucleo/norma/documento.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo } from '../../../nucleo/norma/identidad.ts'
-import { sinCedulas } from '../../../nucleo/parse/cedulas.ts'
+import { sinCedulasNiCorreos } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe, listaJson } from '../../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { acto, conTexto, fusionar, porAnio, porAnioDesc, segunTipo } from '../listado.ts'
+import { acto, conTexto, fusionar, porAnio, porAnioDesc, segunTipo, tipoAdmitido } from '../listado.ts'
 
 const RELATORIA = 'https://relatoria.colombiacompra.gov.co'
 const API_ANCP = `${RELATORIA}/wp-json/wp/v2`
@@ -93,6 +93,14 @@ function actoMinciencias({ _source: fuente }: HitMinciencias): ActoSectorial | n
   })
 }
 
+async function consultarMinciencias(query: string, anio: string | undefined) {
+  const consulta = { page: 0, rowsPerPage: TOPE_MINCIENCIAS, query, field: 'all', filter: anio ? { anio: [Number(anio)] } : {} }
+  const hits = (await pedirJson<RespuestaMinciencias>(API_MINCIENCIAS, consulta, 60_000)).result?.hits
+  const [total, filas] = [hits?.total?.value, hits?.hits]
+  if (typeof total !== 'number' || !Array.isArray(filas)) throw new CanarioError('la respuesta del buscador de Minciencias no trae result.hits.total.value ni result.hits.hits')
+  return { total, filas }
+}
+
 export const minciencias = regulador({
   id: 'minciencias',
   nombre: 'Ministerio de Ciencia, Tecnología e Innovación',
@@ -101,10 +109,9 @@ export const minciencias = regulador({
   portal: 'https://buscador.minciencias.gov.co/',
   dominiosDocumento: ['https://minciencias.gov.co'],
   async buscar({ texto, anio, tipo, limite }) {
-    const consulta = { page: 0, rowsPerPage: TOPE_MINCIENCIAS, query: texto || '*', field: 'all', filter: anio ? { anio: [Number(anio)] } : {} }
-    const hits = (await pedirJson<RespuestaMinciencias>(API_MINCIENCIAS, consulta, 60_000)).result?.hits
-    const [total, filas] = [hits?.total?.value, hits?.hits]
-    if (typeof total !== 'number' || !Array.isArray(filas)) throw new CanarioError('la respuesta del buscador de Minciencias no trae result.hits.total.value ni result.hits.hits')
+    const directa = await consultarMinciencias(texto || '*', anio)
+    // El índice distingue tildes: «investigacion» da 0 e «investigaci?n», 73 (medido el 2026-12-26).
+    const { total, filas } = !directa.total && texto ? await consultarMinciencias(texto.replace(/(?<=\p{L}{2})[aeioun]/giu, '?'), anio) : directa
     const actos = filas.map(actoMinciencias).filter((a) => a !== null)
     const { items, fusionadas } = fusionar(filtrarPorTipo(porAnio(actos, anio), tipo))
     const omitidos = filas.length - actos.length
@@ -146,10 +153,10 @@ export const sicActos = regulador({
   id: 'sic_actos',
   nombre: 'SIC Actos y Sanciones',
   cobertura: 'Consulta las resoluciones administrativas sancionatorias, recursos y sentencias indexados en el Buscador de Actos Administrativos de la SIC (protección de datos personales, consumidor, competencia, cámaras y metrología legal), con texto completo.',
-  limitaciones: 'Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. Los números de cédula se omiten del texto. No afirma firmeza ni vigencia.',
+  limitaciones: 'Indexa actos administrativos y sentencias de delegaturas publicados en buscadoractos.sic.gov.co (no reemplaza la Circular Única ni la relatoría judicial dedicada sic_relatoria); las consultas con palabras devuelven las coincidencias más relevantes. Los números de cédula y los correos que no son de entidades públicas se omiten del texto. No afirma firmeza ni vigencia.',
   portal: `${SIC}/#/`,
   async buscar({ texto, tipo, anio, limite }) {
-    const clase = segunTipo(tipo, TIPOS_SIC, '')
+    const clase = tipoAdmitido('SIC Actos', tipo, TIPOS_SIC)
     const must = texto ? [{ multi_match: { query: texto, fields: [`${CAMPO}.numero^3`, `${CAMPO}.dependencia^2`, 'acto.subclases.nombre_clase^2', 'acto.contenido_archivo'] } }] : undefined
     const filter = [clase && { term: { [`${CAMPO}.tipo.keyword`]: clase } }, anio && { range: { [`${CAMPO}.fecha`]: { gte: `${anio}-01-01`, lte: `${anio}-12-31` } } }].filter(Boolean)
     const consulta = {
@@ -175,7 +182,7 @@ export const sicActos = regulador({
       titulo: colapsarEspacios(`${info.tipo === 'SE-SENTENCIA' ? 'Sentencia' : 'Resolución'} ${info.numero ?? ''} ${info.fecha ? `(${info.fecha})` : ''} — ${sicActos.nombre}`),
       url,
       ficha: [info.dependencia && `Dependencia: ${info.dependencia}`, radicacion(info, 'Radicación:'), info.fecha && `Fecha: ${info.fecha}`].filter((l): l is string => Boolean(l)),
-      texto: enBloquesDeLineas(sinCedulas(texto).split(/\r?\n/)),
+      texto: enBloquesDeLineas(sinCedulasNiCorreos(texto).split(/\r?\n/)),
     }
   },
 })

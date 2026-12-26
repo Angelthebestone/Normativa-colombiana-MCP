@@ -1,0 +1,16 @@
+Modo: ficha. Fuentes: DIAN — directorio de importadores y exportadores (dian_comercio).
+Empresa con NIT 899999068
+
+## DIAN — directorio de importadores y exportadores (dian_comercio)
+ECOPETROL S A
+NIT: 899999068
+Importaciones 2025 (acumulado al mes de diciembre, actualizado febrero 18 de 2026): CIF USD 3.322.736.144; peso neto 4.755.292.613 kg; 2.803 declaraciones; principales subpartidas 2710121300, 2710129900, 2710192100, 2709000000, 2710191400
+Exportaciones 2025 (acumulado al mes de diciembre, actualizado marzo 20 de 2026): FOB USD 8.763.560.534; peso neto 21.488.720.857 kg; 559 registros; principales subpartidas 2709000000, 2710192200, 2713200000, 2710192900, 2710192100
+Enlace oficial: https://www.dian.gov.co/dian/cifras/Paginas/EstadisticasComEx.aspx
+ref: dian_comercio:899999068:65eed1
+Ficheros: https://www.dian.gov.co/dian/cifras/DirectorioImpExpNvo/Directorio-Importadores-2025.zip y https://www.dian.gov.co/dian/cifras/DirectorioImpExpNvo/Directorio-Exportadores-2025.zip.
+Limitaciones: Se consulta con fuente="dian_comercio" y anio. Acumulado anual (el año en curso es parcial), sin personas naturales; no dice proveedores, clientes ni productos.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

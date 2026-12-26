@@ -1,20 +1,17 @@
 Lista de normas.
 Fuente: ANLA (Eureka)
-No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 8000 ms)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 ANLA (Eureka): se leyeron las 21 páginas del listado de leyes.
 
 - Ley 675 de 2001 – Régimen de Propiedad Horizontal en Colombia y Temas Ambientales — ANLA (Eureka)
   La Ley 675 de 2001 regula la propiedad horizontal en Colombia, reconociendo la función social y ecológica de la propiedad. Establece principios de convivencia, salubridad y respeto por el entorno común. Exige que los reglamentos internos se ajusten a la normativa urbanística y ambiental vigente, incluyendo licencias de construcción, zonas verdes y equipamientos funcionales, promoviendo la sostenib
   ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-675-de-2001-regimen-de-propiedad-horizontal-en-colombia-y-temas-ambientales
-  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-675-de-2001-regimen-de-propiedad-horizontal-en-colombia-y-temas-ambientales
 - Decreto – Ley 3573 de 2011 – Autoridad Nacional de Licencias Ambientales (ANLA) — ANLA (Eureka)
   Mediante el Decreto – Ley 3573 de 2011 en Colombia se creó la Autoridad Nacional de Licencias Ambientales (ANLA) y se dictan otras disposiciones Leer más: Decreto – Ley 3573 de 2011 – Autoridad Nacional de Licencias Ambientales (ANLA)
   ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-3573-de-2011-autoridad-nacional-de-licencias-ambientales-anla
-  https://www.anla.gov.co/wanla/eureka/normativa/leyes/decreto-ley-3573-de-2011-autoridad-nacional-de-licencias-ambientales-anla
 - Ley 99 de 1993 – Ley Ambiental / Ley de Principios e Instituciones Ambientales / Procedimientos de Participación Ciudadana en Asuntos Ambientales — ANLA (Eureka)
   La Ley 99 de 1993 es trascendental en materia ambiental en el país. Ha tenido múltiples modificaciones y adiciones por leyes posteriores. Esta ley creó el actual Ministerio de Ambiente y Desarrollo Sostenible (MADS), definió el concepto de desarrollo sostenible, creó el Sistema Nacional Ambiental (SINA), reguló el tema de las licencias ambientales, entre muchos otros temas ambientales Leer más: Le
   ref: sectorial:anla:https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-99-de-1993-ley-de-principios-e-instituciones-ambientales
-  https://www.anla.gov.co/wanla/eureka/normativa/leyes/ley-99-de-1993-ley-de-principios-e-instituciones-ambientales
 
 Para leer una: norma con su ref.
 

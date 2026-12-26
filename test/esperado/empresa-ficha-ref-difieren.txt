@@ -1,0 +1,61 @@
+Modo: ficha. Fuentes: Registro mercantil RUES (Confecámaras) (confecamaras), SIIS (Superintendencia de Sociedades) (siis), Supersociedades — estados financieros NIIF por año (supersoc_estados), Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia).
+Empresa con NIT 860025900
+
+## Registro mercantil RUES (Confecámaras) (confecamaras)
+ALPINA PRODUCTOS ALIMENTICIOS S.A.S. - BIC.
+Razón social: ALPINA PRODUCTOS ALIMENTICIOS S.A.S. - BIC.
+NIT: 860025900-2
+Estado: ACTIVA
+Cámara de comercio: BOGOTA
+Matrícula: 4627
+Sigla: ALPINA PRODUCTOS ALIMENTICIOS S.A.S.
+Organización jurídica: SOCIEDADES POR ACCIONES SIMPLIFICADAS SAS
+Actividad principal (CIIU): 1040
+Matriculada el: 1972-03-09
+Último año renovado: 2026
+Registro actualizado el: 2026-08-14
+Enlace oficial: https://www.datos.gov.co/d/c82u-588k
+ref: confecamaras:860025900:b8d4bb
+La fuente no publica: domicilio.
+Limitaciones: Es una copia periódica, no el certificado en línea; sin domicilio, representantes ni socios; no incluye personas naturales ni establecimientos. La búsqueda usa el índice de texto completo de datos.gov.co (palabras completas; distingue tildes y ñ, por lo que las vocales van sin tilde).
+
+## SIIS (Superintendencia de Sociedades) (siis)
+Alpina productos alimenticios S.A.S BIC
+Razón social: Alpina productos alimenticios S.A.S BIC
+NIT: 860025900
+Domicilio: SOPO, CUNDINAMARCA
+Estado ante Supersociedades: VIGILANCIA
+Estado desde: 2024-08-06
+Sector: ELABORACIÓN DE PRODUCTOS ALIMENTICIOS
+Actividad económica: C1040 - Elaboración de productos lácteos
+Cifras al 2025-12-31, Plenas-Consolidados (miles de COP): activo 1.421.636.901 (año anterior 1.516.358.466); pasivo 1.224.045.092 (año anterior 1.305.293.244); patrimonio 197.591.809 (año anterior 211.065.222); ingresos 2.394.168.028 (año anterior 2.369.084.163); ganancia (pérdida) 110.847.492 (año anterior 102.103.094)
+Cifras al 2025-12-31, Plenas-Separados (miles de COP): activo 1.344.661.181 (año anterior 1.431.184.168); pasivo 1.180.945.406 (año anterior 1.255.424.777); patrimonio 163.715.775 (año anterior 175.759.391); ingresos 2.282.389.048 (año anterior 2.098.376.569); ganancia (pérdida) 114.367.380 (año anterior 100.521.166)
+Enlace oficial: https://siis.ia.supersociedades.gov.co/
+ref: siis:860025900:5da10a
+La fuente no publica: fecha de constitución.
+Limitaciones: No trae a quien no reporta (bancos, emisores vigilados por Superfinanciera, personas naturales) ni representantes o socios. La búsqueda casa palabras completas. Sin procesos listados no quiere decir que no los haya.
+
+## Supersociedades — estados financieros NIIF por año (supersoc_estados)
+Cifras publicadas del NIT 860025900
+Estados financieros por año (miles de COP): 
+2025-12-31 · NIIF Plenas - Separado Grupo 1: activo 1.344.661.181; pasivo 1.180.945.406; patrimonio 163.715.775; ingresos 2.282.389.048; ganancia (pérdida) 114.367.380
+2024-12-31 · NIIF Plenas - Separado Grupo 1: activo 1.431.184.168; pasivo 1.255.424.777; patrimonio 175.759.391; ingresos 2.098.376.569; ganancia (pérdida) 100.521.166
+2023-12-31 · NIIF Plenas - Separado Grupo 1: activo 1.536.664.368; pasivo 1.298.110.665; patrimonio 238.553.703; ingresos 2.180.243.230; ganancia (pérdida) 93.628.205
+2023-12-31 · NIIF Plenas - Consolidado Grupo 1: activo 1.689.053.919; pasivo 1.416.250.371; patrimonio 272.803.548; ingresos 3.577.319.204; ganancia (pérdida) 102.447.280
+2022-12-31 · NIIF Plenas - Separado Grupo 1: activo 1.581.896.347; pasivo 1.337.863.091; patrimonio 244.033.256; ingresos 2.143.415.776; ganancia (pérdida) 100.413.856
+2022-12-31 · NIIF Plenas - Consolidado Grupo 1: activo 2.406.896.543; pasivo 1.840.201.471; patrimonio 566.695.072; ingresos 3.595.317.463; ganancia (pérdida) 102.580.930
+Enlace oficial: https://www.datos.gov.co/d/pfdp-zks5
+ref: supersoc_estados:860025900:682157
+Conjuntos: https://www.datos.gov.co/d/pfdp-zks5 y https://www.datos.gov.co/d/prwj-nzxa.
+Limitaciones: Copia publicada en datos.gov.co, no el estado firmado ni sus notas; quien no reporta NIIF (bancos, emisores) solo puede salir en las 10.000 más grandes. Solo por NIT de sociedad.
+
+## Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia)
+Alpina Productos Alimenticios S.A.S BIC
+Procesos de insolvencia que publica Supersociedades: SIIS no lista procesos en los cortes publicados (hasta 2025-12-31); eso no prueba que no los haya.
+Enlace oficial: https://siis.ia.supersociedades.gov.co/
+ref: supersoc_insolvencia:860025900:5c5c9e
+Limitaciones: Es lo que SIIS copia junto a cada corte, no el estado actual del expediente ni sus autos (la Baranda Virtual exige captcha). Solo por NIT de sociedad que reporte.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

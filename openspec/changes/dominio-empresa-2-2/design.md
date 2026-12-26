@@ -102,7 +102,10 @@ Cada línea dice dónde está el hallazgo, qué se midió, qué se hace, cuánto
   - Modelo a seguir: `creg.ts:38`, `superfinanciera.ts:93` y `transporte.ts:45` ya usan `anioBogota()`.
   - Escenarios: `mindeporte-deporte`, los de la Gaceta de la SIC y los de Auditoría.
 - **A2. CREG «101-072» frente a «101-72»** (tarea 0.15). El CHANGELOG de la 2.1 dice que las resoluciones CREG conservan los ceros significativos (`101-072`). Sin embargo, `normalizarNumero` devuelve `101-72` tanto en `parsearCita('Resolución CREG 101 072 de 2025')` como en `identidadDeTitulo` (medido el 2026-12-16). Hay que ver qué camino conserva el cero y cuál no, y unificarlos.
+  - **Resuelto el 2026-12-24:** el listado y la lectura por tipo y número daban «101-072»; la lectura por `ref` (sola, en lote y al comparar) daba «101-72» porque `leer` no aplicaba `conCeros`. `normalizarNumero` sigue quitando ceros: es la clave de comparación, no lo que se muestra.
 - **A3. Sección «decision» del Auto 004/09** (tarea 0.15). `seccion="resuelve"` devuelve 2.913 bloques y 536.723 de los 652.737 caracteres (medido el 2026-12-16). La sección parece tragarse los anexos del auto. Hay que medir dónde acaba el resuelve en el HTML y si hace falta un corte por anexos.
+  - **Resuelto el 2026-12-24:** el resuelve acaba en la firma «Secretaria General» (6.887 caracteres) y siguen 535.684 de anexo sin rótulo «ANEXO». Lo mismo en A-005/09, T-025/04, T-760/08, T-388/13, SU-122/22, SU-039/97 y C-543/92 (en las dos últimas, salvamentos sin encabezado en mayúsculas). Queda en la sección `anexos`, solo para la Constitucional.
+  - **Sin tocar:** en SU-039/97 y C-543/92 esos salvamentos no se rotulan como `salvamentos`.
 
 ### Plantillas de fuentes (`src/fuentes`)
 

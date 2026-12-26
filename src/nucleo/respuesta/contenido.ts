@@ -1,6 +1,6 @@
 type MimeImagen = 'image/png' | 'image/jpeg'
 
-export type BloqueImagen = {
+type BloqueImagen = {
   readonly mimeType: MimeImagen
   readonly datos: Uint8Array
 }

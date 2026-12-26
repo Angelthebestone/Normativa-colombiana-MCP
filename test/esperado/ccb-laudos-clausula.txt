@@ -1,0 +1,23 @@
+Lista de providencias.
+Alcance: consulté Laudos de la Cámara de Comercio de Bogotá (3 laudo(s)).
+
+57 laudo(s), por relevancia; se muestran 1–3.
+
+- <laudo> (2023-05-23)
+  Contrato: Arrendamiento de bienes inmuebles
+  https://bibliotecadigital.ccb.org.co/handle/11520/28485
+  Texto completo: jurisprudencia con corte="ccb" e id="ea1d4082-afc8-4ce5-9a66-35e7764b4308"
+- <laudo> (2025-06-17)
+  Contrato: Arrendamiento de bien inmueble
+  https://bibliotecadigital.ccb.org.co/handle/11520/30022
+  Texto completo: jurisprudencia con corte="ccb" e id="833fb0c7-1e9b-44e9-ba5f-80563c9f13f6"
+- <laudo> (2024-04-05)
+  Contrato: Arrendamiento de local comercial
+  https://bibliotecadigital.ccb.org.co/handle/11520/29359
+  Texto completo: jurisprudencia con corte="ccb" e id="20e4bdc5-7517-4a62-b62e-fa4a9e1fb83c"
+
+Quedan 54: repite con pagina=2.
+
+Un laudo decide el caso de sus partes: no es precedente obligatorio ni dice si su criterio se sostiene.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

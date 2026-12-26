@@ -1,0 +1,36 @@
+Modo: búsqueda. Filtros: palabras «cobertura acueducto»; fuente terridata; limite 3.
+TerriData (DNP) (terridata): 3 en la página 1; hay más: pide pagina=2.
+
+1. Cobertura de acueducto (Censo)
+   Fuente del dato: DANE
+   Unidad: Porcentaje (el valor está multiplicado por 100)
+   Periodicidad: censal
+   Años: 2005 a 2018
+   Descripción: Porcentaje de hogares con acceso sostenible a métodos de abastecimiento de agua adecuados en la zona.
+   Fuente: terridata
+   Enlace: https://terridata.dnp.gov.co/
+   ref: terridata:337:82c908
+
+2. Cobertura de acueducto (ECV)
+   Fuente del dato: DANE. Encuesta Nacional de Calidad de Vida (ECV), anexo departamental de series
+   Unidad: Porcentaje (el valor esta multiplicado por 100)
+   Periodicidad: Anual
+   Años: 2018 a 2025
+   Descripción: Porcentaje de hogares que cuentan con servicio de acueducto, segun la Encuesta Nacional de Calidad de Vida del DANE. Dato representativo para el total nacional y los departamentos.
+   Fuente: terridata
+   Enlace: https://terridata.dnp.gov.co/
+   ref: terridata:5972:2a47f4
+
+3. Cobertura de acueducto (REC)
+   Fuente del dato: Superintendencia de Servicios Públicos Domiciliarios
+   Unidad: Porcentaje (el valor está multiplicado por 100)
+   Periodicidad: Anual
+   Años: 2008 a 2025
+   Descripción: Se calcula como la proporción entre los predios residenciales que tienen acceso al servicio (o a una solución alternativa autorizada) y el total de predios residenciales existentes, expresado en porcentaje. El indicador REC mide registros administrativos y conexiones físicas (oferta), mientras que la Encuesta de Calid…
+   Fuente: terridata
+   Enlace: https://terridata.dnp.gov.co/
+   ref: terridata:338:601223
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

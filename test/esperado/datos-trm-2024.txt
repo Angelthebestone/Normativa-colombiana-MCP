@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset 32sa-8pi3
+
+## datos.gov.co (datos_gov)
+Tasa de Cambio Representativa del Mercado- TRM
+Proveedor: Superintendencia Financiera de Colombia - SUPERFINANCIERA, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Economía y Finanzas
+Cobertura geográfica: Nacional
+Frecuencia: Diaria
+Unidades: ver columna «UNIDAD»
+Actualización: 2026-12-24
+Filtros admitidos: admite desde/hasta (vigenciadesde, calendar_date); no admite territorio (sin columnas territoriales reconocidas)
+Total de filas: 8413 (según metadatos del portal)
+Fila 1: VALOR: 3895.53 | UNIDAD: COP | VIGENCIADESDE: 2024-01-03 | VIGENCIAHASTA: 2024-01-03
+Fila 2: VALOR: 3914.6 | UNIDAD: COP | VIGENCIADESDE: 2024-01-04 | VIGENCIAHASTA: 2024-01-04
+Fila 3: VALOR: 3927.64 | UNIDAD: COP | VIGENCIADESDE: 2024-01-05 | VIGENCIAHASTA: 2024-01-05
+Enlace oficial: https://www.datos.gov.co/d/32sa-8pi3
+ref: datos_gov:32sa-8pi3:9e4f9e
+Mostrando 3 fila(s) (página 1, desde fila 1); no hay más filas.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

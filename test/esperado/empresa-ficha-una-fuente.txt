@@ -1,0 +1,22 @@
+Modo: ficha. Fuentes: SIIS (Superintendencia de Sociedades) (siis).
+Empresa con NIT 860005224
+
+## SIIS (Superintendencia de Sociedades) (siis)
+BAVARIA & CIA S.C.A
+Razón social: BAVARIA & CIA S.C.A
+NIT: 860005224
+Domicilio: BOGOTA D.C.
+Estado ante Supersociedades: VIGILANCIA
+Estado desde: 2022-03-31
+Sector: ELABORACIÓN DE BEBIDAS
+Actividad económica: C1103 - Producción de malta, elaboración de cervezas y otras bebidas malteadas
+Cifras al 2025-12-31, Plenas-Consolidados (miles de COP): activo 19.542.889.824 (año anterior 19.320.937.515); pasivo 11.866.726.192 (año anterior 12.472.020.709); patrimonio 7.676.163.632 (año anterior 6.848.916.806); ingresos 14.293.304.311 (año anterior 13.258.068.463); ganancia (pérdida) 3.560.806.372 (año anterior 3.026.018.646)
+Cifras al 2025-12-31, Plenas-Separados (miles de COP): activo 13.553.691.762 (año anterior 13.614.435.259); pasivo 8.434.533.779 (año anterior 9.470.246.097); patrimonio 5.119.157.983 (año anterior 4.144.189.162); ingresos 7.503.286.675 (año anterior 6.923.194.639); ganancia (pérdida) 3.340.116.479 (año anterior 2.306.254.715)
+Enlace oficial: https://siis.ia.supersociedades.gov.co/
+ref: siis:860005224:212c8a
+La fuente no publica: fecha de constitución.
+Limitaciones: No trae a quien no reporta (bancos, emisores vigilados por Superfinanciera, personas naturales) ni representantes o socios. La búsqueda casa palabras completas. Sin procesos listados no quiere decir que no los haya.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

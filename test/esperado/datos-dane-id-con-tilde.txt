@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: DANE — Archivo Nacional de Datos (NADA) (dane).
+Dataset 669
+
+## DANE — Archivo Nacional de Datos (NADA) (dane)
+Educación Formal - 2019
+Entidad / productor: Dirección de Metodología y Producción Estadística - DIMPE
+Período: 2019
+Variables declaradas: 536
+Acceso a microdatos: descarga directa
+Cobertura geográfica: Total nacional, la operación estadística cubre todo el país.
+Unidad geográfica: Total nacional, departamental, municipal, urbano y rural
+Unidad de análisis: UNIDAD DE OBSERVACIÓN Sedes educativas de educación formal, legalmente constituidas, del sector oficial y del sector no oficial, que ofrecen los niveles de preescolar, básica primaria, básica secundaria y media localizados en el área urbana y en el área rural dentro del territorio nacional. También…
+Universo: Sedes educativas de educación formal, legalmente constituidas, del sector oficial y del sector no oficial, que ofrecen los niveles de preescolar, básica primaria, básica secundaria y media, localizados en el área urbana y en el área rural dentro del territorio nacional. También se incluyen las sede…
+Tipo de dato: Censos
+Resumen: La educación constituye un proceso continuo de transformación, participación y cambio social que incrementa la libertad y el bienestar de las personas, en la medida en que contribuye al desarrollo de sus potencialidades, a la ampliación de sus capacidades y a la acumulación de capital humano. De esta manera, la educación configura una de las variables estratégicas más importantes de la política social que interviene en el avance de otras dimensiones fundamentales del bienestar y por ende en el …
+Condiciones de acceso: El acceso a los microdatos sin anonimizar de uso público es de carácter gratuito y estará disponible en la página Web del DANE.
+Actualización: 2022-01-11
+Enlace oficial: https://microdatos.dane.gov.co/index.php/catalog/669
+ref: dane:669:9f2862
+Limitaciones: Sin filas ni microdatos (se descargan en el enlace oficial) y sin filtros «desde», «hasta» ni «territorio».
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

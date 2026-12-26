@@ -1,0 +1,2 @@
+isError
+Falta nombre o registro. Búsqueda: nombre o registro, con profesion, fuente, limite y pagina. Ficha: solo ref. Este dominio no consulta documentos de identidad, antecedentes ni solvencia. No se consultó ningún portal.

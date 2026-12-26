@@ -110,7 +110,7 @@ export const minenergia = regulador({
       ].filter(Boolean),
     }
     if (!pdf) return { ...base, texto: '', sinTexto: `La ficha del portal no enlaza el PDF del acto (solo sus anexos, si los tiene). Ábrela en el navegador para leerlo: ${url}` }
-    return { ...(await leerPdf(minenergia, base.titulo, url, pdf)), ...base }
+    return { ...(await leerPdf(minenergia, { titulo: base.titulo, url, urlPdf: pdf })), ...base }
   },
 })
 
@@ -161,9 +161,9 @@ export const anh = regulador({
   cobertura: 'Acuerdos, resoluciones y circulares de la Agencia Nacional de Hidrocarburos.',
   limitaciones: 'Listado del portal sin estado de vigencia; el texto sale del PDF publicado.',
   notaDeBusqueda: 'La ANH publica su normativa como PDF, sin estado de vigencia.',
-  async buscar({ texto, numero, tipo }) {
+  async buscar({ texto, numero, tipo, anio }) {
     const type = tipo && TIPOS_ANH.find(([t]) => tipoCompatible(tipo, t))?.[1]
-    const url = conTexto(NORMATIVIDAD_ANH, { type, number: numero?.replace(/\D/g, ''), keyword: numero ? undefined : texto, page: '1' })
+    const url = conTexto(NORMATIVIDAD_ANH, { type, number: numero?.replace(/\D/g, ''), keyword: numero ? undefined : texto, start_date: anio && `${anio}-01-01`, end_date: anio && `${anio}-12-31`, page: '1' })
     const { cuerpo } = await pedirOk('El portal de la ANH', url)
     const pagina = cargar(cuerpo)
     const filas = pagina.find('tbody tr')
@@ -222,7 +222,7 @@ export const listarEureka = leerUnaVez(async (seccion: SeccionAnla, desde: numbe
   const items = articulos.mapa(($e): EntradaAnla | null => {
     const titulo = limpio($e.find('.article-header, h1, h2, h3').first()) || limpio($e.find('a').first())
     if (!titulo) return null
-    const cita = (/\bDecreto\s*[–—-]\s*Ley\s+\d[\d.]*\s+de\s+\d{4}/i.exec(titulo) ?? /\b(?:Ley|Decreto(?:\s+Ley)?|Resoluci[óo]n|Acuerdo|Circular)\s+\d[\d.]*\s+de\s+\d{4}/i.exec(titulo))?.[0] ?? ''
+    const cita = (/\bDecreto\s*[–—-]\s*Ley\s+\d[\d.]*\s+de\s+\d{4}/i.exec(titulo) ?? /\b(?:Ley|Decreto(?:\s+(?:Ley|Legislativo))?|Resoluci[óo]n|Acuerdo|Circular)\s+\d[\d.]*\s+de\s+\d{4}/i.exec(titulo))?.[0] ?? ''
     const resumen = (limpio($e.find('.article-introtext')) || limpio($e).slice(titulo.length)).slice(0, 400).trim()
     const limpia = cita.replace(/\s*[–—-]\s*/, ' ')
     return { titulo, cita: limpia, desmentida: desmentidaDe(limpia, resumen), resumen, url: new URL($e.find('a[href]').attr('href') ?? url, EUREKA).toString() }

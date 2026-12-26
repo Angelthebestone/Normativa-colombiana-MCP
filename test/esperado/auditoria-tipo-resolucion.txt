@@ -1,17 +1,14 @@
 Lista de normas.
 Fuente: Auditoría General de la República
 Auditoría General de la República: Coinciden 20; se muestran 2. Sube limite para ver más.
-Cobertura de Auditoría General de la República: Consulta las resoluciones (orgánicas, reglamentarias y ordinarias), circulares y conceptos jurídicos de la Auditoría General de la República en su biblioteca documental pública (PDF).
 Limitaciones de Auditoría General de la República: Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Los conceptos están en una carpeta por año: hay que indicar anio, y sin él se responde qué años publica; sin palabras y con tipo consulta el buscador de Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.
 
 - Resolución 001 de 2022 — Auditoría General de la República
   Res_Organica_001_2022 “Por la cual se modifica parcialmente la Resolución Orgánica No. 008 de 2020, que reglamenta la rendición de cuentas e informes a AGR”
   ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/1366897/Res_Organica_001_2022+%E2%80%9CPor+la+cual+se+modifica+parcialmente+la+Resoluci%C3%B3n+Org%C3%A1nica+No.+008+de+2020%2C+que+reglamenta+la+rendici%C3%B3n+de+cuentas+e+informes+a+AGR%E2%80%9D.pdf/ef1300b9-d7af-15c3-bd5e-54168122d7fb?t=1643205712314&download=true
-  https://www.auditoria.gov.co/documents/20123/1366897/Res_Organica_001_2022+%E2%80%9CPor+la+cual+se+modifica+parcialmente+la+Resoluci%C3%B3n+Org%C3%A1nica+No.+008+de+2020%2C+que+reglamenta+la+rendici%C3%B3n+de+cuentas+e+informes+a+AGR%E2%80%9D.pdf/ef1300b9-d7af-15c3-bd5e-54168122d7fb?t=1643205712314&download=true
 - Resolución 002 de 2022 — Auditoría General de la República
   Res_Orgánica_002_2022 Rendición de Cta informacion financiera
   ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/1366897/Res_Org%C3%A1nica_002_2022++Rendici%C3%B3n+de+Cta+informacion+financiera.pdf/2ec551eb-4832-cef5-24bc-983ed7d9112b?t=1643372733092&download=true
-  https://www.auditoria.gov.co/documents/20123/1366897/Res_Org%C3%A1nica_002_2022++Rendici%C3%B3n+de+Cta+informacion+financiera.pdf/2ec551eb-4832-cef5-24bc-983ed7d9112b?t=1643372733092&download=true
 
 Para leer una: norma con su ref.
 

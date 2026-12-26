@@ -1,0 +1,2 @@
+isError
+SIATA publica las lecturas más recientes de cada red, sin filtro histórico por «desde» ni «hasta». Quita las fechas para ver la foto actual.

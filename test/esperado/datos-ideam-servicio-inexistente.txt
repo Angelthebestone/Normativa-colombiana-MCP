@@ -1,0 +1,9 @@
+Modo: consulta. Fuentes: IDEAM (ArcGIS REST) (ideam).
+Dataset No_Existe/FeatureServer/0
+
+## IDEAM (ArcGIS REST) (ideam)
+IDEAM (ArcGIS REST) respondió vacío. Un vacío no prueba que no existan datos del tema.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

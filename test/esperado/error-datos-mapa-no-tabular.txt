@@ -1,0 +1,2 @@
+isError
+El recurso p57x-7s28 («Mapa de Barrios de Barranquilla Según el POT») es de tipo «map», no un dataset tabular consultable en datos.gov.co.

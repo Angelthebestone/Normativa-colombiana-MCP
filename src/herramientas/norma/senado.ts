@@ -24,7 +24,8 @@ export async function leerDelSenado(codigo: Codigo & { readonly senado: string }
   const cabecera = codigo.tipo === 'constitucion' ? cita : `${cita} — ${codigo.nombre}\n${equivalencia(codigo, cita)}`
   if (!activa('senado')) return `${cabecera}\n${avisoApagada('senado')} Consúltalo en la edición oficial.`
   if (!articulos.length) return `${cabecera}\n«${codigo.nombre}» se lee artículo por artículo: indica articulos, por ejemplo articulos=["946"].\nURL: ${indice}`
-  const estado = await vigencia(codigo)
+  // Dos portales: la ficha de SUIN no espera a los artículos ni al revés.
+  const pendiente = vigencia(codigo)
   const partes: string[] = []
   let leidos = 0
   let fuentePrevia = ''
@@ -33,7 +34,7 @@ export async function leerDelSenado(codigo: Codigo & { readonly senado: string }
     if (!r.ok) {
       partes.push(
         r.razon === 'no-existe'
-          ? `No encontré el artículo ${numero} (${r.detalle}). El texto está en ${indice}.`
+          ? `No encontré el artículo ${numero} (${r.detalle}). ${codigo.tipo === 'constitucion' && /transitorio/i.test(numero) ? `Los transitorios se leen del Gestor: ref="gestor:4125", articulos=["${numero}"]` : `El texto está en ${indice}`}.`
           : `No pude leer el artículo ${numero}: ${r.detalle}. Esto NO significa que no exista; léelo en ${indice}.`,
       )
       continue
@@ -45,5 +46,5 @@ export async function leerDelSenado(codigo: Codigo & { readonly senado: string }
   }
   const cuerpo = partes.join('\n\n')
   if (!leidos) return `${cabecera}\n${cuerpo}`
-  return `${cabecera}\n${estado}\n${cuerpo}\n\n${[...(cuerpo.includes('~~') ? [TACHADOS] : []), ...CIERRE].join('\n')}`
+  return `${cabecera}\n${await pendiente}\n${cuerpo}\n\n${[...(cuerpo.includes('~~') ? [TACHADOS] : []), ...CIERRE].join('\n')}`
 }

@@ -1,0 +1,2 @@
+isError
+XM admite hasta 31 días por consulta en esta métrica y pediste de 2025-01-01 a 2025-06-02: acorta el rango y repite para el resto.

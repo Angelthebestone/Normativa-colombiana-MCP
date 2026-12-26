@@ -1,21 +1,17 @@
 Lista de normas.
 Fuente: Dirección Nacional de Derecho de Autor (DNDA)
 Dirección Nacional de Derecho de Autor (DNDA): Coinciden 35; se muestran 3. Sube limite para ver más.
-Cobertura de Dirección Nacional de Derecho de Autor (DNDA): Consulta las resoluciones (~56 PDF), circulares (~35 PDF) y directivas publicadas en la sede electrónica de la Dirección Nacional de Derecho de Autor (DNDA).
 Limitaciones de Dirección Nacional de Derecho de Autor (DNDA): Busca y filtra por año sobre los títulos y descripciones publicados en esas secciones; no consulta el buscador externo de conceptos web de registroenlinea.gov.co. Varios PDF son escaneados y se devuelven como imágenes; no publica estado de vigencia.
 
 - Circular 08 de 2026 — Dirección Nacional de Derecho de Autor (DNDA)
   Circular No. 08 de marzo 27 de 2026
   ref: sectorial:dnda:https://www.derechodeautor.gov.co/sites/default/files/2026-03/Circular%2008%20-%20Suspensi%C3%B3n%20temporal%20de%20servicios%20tecnol%C3%B3gicos%20asociados%20a%20ULRICH%2C%20EROBLES%2C%20marzo%20de%202026..pdf
-  https://www.derechodeautor.gov.co/sites/default/files/2026-03/Circular%2008%20-%20Suspensi%C3%B3n%20temporal%20de%20servicios%20tecnol%C3%B3gicos%20asociados%20a%20ULRICH%2C%20EROBLES%2C%20marzo%20de%202026..pdf
 - Circular 09 de 2026 — Dirección Nacional de Derecho de Autor (DNDA)
   Circular No. 09 de marzo 31 de 2026
   ref: sectorial:dnda:https://www.derechodeautor.gov.co/sites/default/files/2026-03/Circular%2009%20%20Jornada%20de%20trabajo%20%20%2001%20de%20abril%20de%202026.pdf
-  https://www.derechodeautor.gov.co/sites/default/files/2026-03/Circular%2009%20%20Jornada%20de%20trabajo%20%20%2001%20de%20abril%20de%202026.pdf
 - Circular 05 de 2025 — Dirección Nacional de Derecho de Autor (DNDA)
   Circular Externa No. 05 de junio 16 de 2025
   ref: sectorial:dnda:https://www.derechodeautor.gov.co/sites/default/files/2025-06/Circular%20externa%2005%20-%20Policia%20Nacional%20y%20otros%20entes%20de%20control%2C%20HGUTIERREZ%2C%20GCajavilca%2C%20Jssanchezp.pdf
-  https://www.derechodeautor.gov.co/sites/default/files/2025-06/Circular%20externa%2005%20-%20Policia%20Nacional%20y%20otros%20entes%20de%20control%2C%20HGUTIERREZ%2C%20GCajavilca%2C%20Jssanchezp.pdf
 
 Para leer una: norma con su ref.
 

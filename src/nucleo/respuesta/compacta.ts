@@ -4,7 +4,7 @@ export const NOTAS: ReadonlyArray<Notas> = ['resumen', 'completas', 'ninguna']
 export const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n === valor) ?? 'resumen'
 
 const NOTA_VER = / ?\(Ver\s+([^()]+)\)/gi
-const INICIO_DE_INCISO = /^(?:\d+(?:\.\d+)*\s*[.)°º-]|[a-zñ]\)|[a-zñ]\.\s|[IVXLCDM]+[.)]\s|PAR[AÁ]GRAFO|ART[IÍ]CULO|CAP[IÍ]TULO|T[IÍ]TULO|[-•–*]\s|\()/i
+const INICIO_DE_INCISO = /^(?:\d+(?:\.\d+)*\s*[.)°º-]|[a-zñ]\)|[a-zñ]\.\s|[IVXLCDM]+[.)]\s|PAR[AÁ]GRAFO|ART[IÍ]CULO|CAP[IÍ]TULO|T[IÍ]TULO|[-•–*|]\s|\()/i
 const FIN_DE_FRASE = /[.:;!?]$/
 
 function unirLineasDuras(parrafo: string): string {

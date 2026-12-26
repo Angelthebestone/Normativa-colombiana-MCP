@@ -22,3 +22,6 @@ export function conForma<S extends z.ZodTypeAny>(forma: S, datos: unknown, que: 
   const [fallo] = r.error.issues
   throw new CanarioError(`${que} ya no trae ${fallo?.path.join('.') || 'la forma esperada'} (${fallo?.message ?? ''})`)
 }
+
+/** El cuerpo JSON de una respuesta con la forma comprobada. */
+export const jsonConForma = <S extends z.ZodTypeAny>(forma: S, cuerpo: string, que: string): z.output<S> => conForma(forma, jsonDe<unknown>(cuerpo, que), que)

@@ -1,0 +1,23 @@
+Modo: búsqueda. Filtros: palabras «censo»; fuente dane; limite 2.
+DANE — Archivo Nacional de Datos (NADA) (dane): 2 en la página 1; hay más: pide pagina=2. Solo fichas de catálogo, sin filas consultables.
+
+1. Cartera Hipotecaria de Vivienda - CHV - 2023
+   Entidad: Dirección de Metodología y Producción Estadística - DIMPE
+   Colección: Construcción
+   Actualización: 2023-04-18
+   Fuente: dane
+   Enlace: https://microdatos.dane.gov.co/index.php/catalog/788
+   ref: dane:788:e52676
+
+2. Censo de Edificaciones - CEED - 2007 - 2026 - II Trimestre.
+   Entidad: Dirección de Metodología y Producción Estadística - DIMPE
+   Colección: Construcción
+   Período: 2007–2023
+   Actualización: 2026-09-10
+   Fuente: dane
+   Enlace: https://microdatos.dane.gov.co/index.php/catalog/873
+   ref: dane:873:ba5d97
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

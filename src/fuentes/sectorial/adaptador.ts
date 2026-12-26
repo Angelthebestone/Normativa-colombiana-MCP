@@ -29,6 +29,8 @@ export type Metadatos = Textos & {
   readonly dominiosDocumento?: ReadonlyArray<string>
   readonly bloqueada?: Bloqueo
   readonly limiteExacto?: true
+  // No es una versión de la norma (ficha, gaceta, aviso): se consulta sin el Gestor ni SUIN.
+  readonly sola?: true
   leer?(url: string): Promise<Lectura>
 }
 

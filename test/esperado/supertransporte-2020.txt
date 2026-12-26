@@ -5,15 +5,12 @@ Superintendencia de Transporte: Coinciden 40; se muestran 3. Sube limite para ve
 - Resolución 14134 de 2020 — Superintendencia de Transporte
   Por medio de la cual se actualiza la Política General de Seguridad y Privacidad de la Información de la Superintendencia de Transporte.
   ref: sectorial:supertransporte:https://www.supertransporte.gov.co/documentos/2020/Diciembre/Notificaciones_31_RG/14134.pdf
-  https://www.supertransporte.gov.co/documentos/2020/Diciembre/Notificaciones_31_RG/14134.pdf
 - Resolución 14133 de 2020 — Superintendencia de Transporte
   Por la cual se subroga la resolución 14099 del 10 de diciembre de 2019 que actualiza el Modelo Integrado de Planeación y Gestión, se crean algunas instancias administrativas y se dictan otras disposiciones.
   ref: sectorial:supertransporte:https://www.supertransporte.gov.co/documentos/2020/Diciembre/Notificaciones_31_RG/14133.pdf
-  https://www.supertransporte.gov.co/documentos/2020/Diciembre/Notificaciones_31_RG/14133.pdf
 - Resolución 13653 de 2020 — Superintendencia de Transporte
   Por la cual se suspenden términos en las actuaciones de la Superintendencia de Transporte.
   ref: sectorial:supertransporte:https://www.supertransporte.gov.co/documentos/2020/Diciembre/Juridica_24/13653.pdf
-  https://www.supertransporte.gov.co/documentos/2020/Diciembre/Juridica_24/13653.pdf
 
 Para leer una: norma con su ref.
 

@@ -5,15 +5,12 @@ Unidad para las Víctimas: Coinciden 30; se muestran 3. Afina las palabras, el t
 - Informes de 2026 — Unidad para las Víctimas
   Estados Financieros julio a septiembre 2026
   ref: sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-julio-a-septiembre-2026/
-  https://www.unidadvictimas.gov.co/documentos_bibliotec/estados-financieros-julio-a-septiembre-2026/
 - Informes de 2026 — Unidad para las Víctimas
   Portafolio de servicios
   ref: sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/portafolio-de-servicios-2/
-  https://www.unidadvictimas.gov.co/documentos_bibliotec/portafolio-de-servicios-2/
 - Informes de 2026 — Unidad para las Víctimas
   Listado Maestro de Documentos Internos Septiembre 2026
   ref: sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/listado-maestro-de-documentos-internos-septiembre-2026/
-  https://www.unidadvictimas.gov.co/documentos_bibliotec/listado-maestro-de-documentos-internos-septiembre-2026/
 
 Para leer una: norma con su ref.
 

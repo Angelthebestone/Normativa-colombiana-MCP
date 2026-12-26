@@ -1,9 +1,8 @@
 Lista de normas.
 Fuente: Secretaría del Senado
 Consultadas sin resultado: Gestor Normativo de Función Pública
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
-Cobertura de Secretaría del Senado: Consulta la Constitución Política de 1991, el Reglamento del Congreso (Ley 5 de 1992), el Código Nacional de Seguridad y Convivencia (Ley 1801 de 2016), códigos, estatutos generales y leyes en SecretariadelSenado.
 Limitaciones de Secretaría del Senado: Sirve únicamente HTML HTTP sin cifrar (sin TLS; no incluye leyes recientes ausentes del índice estático). No afirma vigencia propia; para lectura por artículo usa tipo+numero+anio o el nombre del código.
 
 - LEY 1801 de 2016

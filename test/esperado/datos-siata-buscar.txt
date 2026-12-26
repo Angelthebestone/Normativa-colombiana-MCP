@@ -1,0 +1,22 @@
+Modo: búsqueda. Filtros: palabras «niveles»; fuente siata; limite 2.
+SIATA (Valle de Aburrá) (siata): 2 en la página 1; hay más: pide pagina=2. SIATA publica lecturas actuales del Valle de Aburrá (sin filtro histórico por fechas).
+
+1. s3 hidro
+   Equipo: hidrologia
+   Variable: niveles
+   Archivo: Hidrologia/Nivel/Hidro_niveles_3h.geojson
+   Fuente: siata
+   Enlace: https://geoportal.siata.gov.co/fastgeoapi/geodata/geodataJson/2/niveles
+   ref: siata:2/niveles:7b31d4
+
+2. red de drenaje
+   Equipo: hidrologia
+   Variable: drenaje
+   Archivo: Hidrologia/Nivel/Hidro_drenaje_3h.geojson
+   Fuente: siata
+   Enlace: https://geoportal.siata.gov.co/fastgeoapi/geodata/geodataJson/2/drenaje
+   ref: siata:2/drenaje:b5c3e3
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

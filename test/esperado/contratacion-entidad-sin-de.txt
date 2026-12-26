@@ -1,20 +1,19 @@
-Modo: búsqueda. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
-Filtros: entidad por nombre que contiene «Municipio Bucaramanga»; limite 2.
-SECOP II (Colombia Compra Eficiente): 2 en la página 1; hay más: pide pagina=2.
+Modo: búsqueda. Filtros: entidad por nombre que contiene «Municipio Bucaramanga»; limite 2.
+SECOP II (Colombia Compra Eficiente) (secop): 2 en la página 1; hay más: pide pagina=2.
 
-1. MUNICIPIO DE BUCARAMANGA (NIT 890201222) — contrato SDS-PC-293-2026
-   Contratista: Shalom Casa de Paz (NIT 804001267)
-   Firma: 2026-12-11 · Valor: 834.714.160 · Estado publicado: Aprobado
-   Objeto: AUNAR ESFUERZOS PARA BRINDAR ATENCIÓN INTEGRAL EN ESCENARIOS DE PROMOCIÓN DE INCLUSIÓN SOCIAL DE LA CIUDADANÍA EN HABITANZA DE CALLE CON ALTA DEPENDENCIA FÍSICA; MENTAL O COGNITIVA DEL MUNICIPIO DE BUCARAMANGA.
-   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11326155&isFromPublicArea=True&isModal=true&asPopupView=true
-   ref: secop:CO1.PCCNTR.10277573:bffc16
+1. MUNICIPIO DE BUCARAMANGA (NIT 890201222) — contrato 317
+   Contratista: UNIMINUTO (NIT 800116217)
+   Firma: 2026-12-23 · Valor: 276.217.000 · Estado publicado: Aprobado
+   Objeto: AUNAR ESFUERZOS; ACCIONES; CAPACIDADES; RECURSOS Y CONOCIMIENTOS JUNTO CON LA CORPORACIÓN UNIVERSITARIA MINUTO DE DIOS - UNIMINUTO; PARA PROMOVER EL PROYECTO FORTALECIMIENTO DEL PROGRAMA DE EDUCACIÓN SUPERIOR PARA LA TRANSICIÓN A LA EDUCACIÓN TÉCNICA; TECNOLÓGICA; PROFESIONAL Y…
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11402633&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.10315809:d63d9b
 
-2. MUNICIPIO DE BUCARAMANGA (NIT 890201222) — contrato SDS-CA-292-2026
-   Contratista: fundacion centro dia teresa de jesus (NIT 900632931)
-   Firma: 2026-12-11 · Valor: 185.714.286 · Estado publicado: Aprobado
-   Objeto: AUNAR ESFUERZOS PARA BRINDAR ATENCIÓN INTEGRAL MEDIANTE ALOJAMIENTO TEMPORAL PARA LA ACTIVACIÓN DE RUTAS DE PROTECCIÓN Y ATENCIÓN A LA POBLACIÓN LGBTIQ Y MUJERES EN SITUACIÓN DE RIESGO POR RAZÓN DE GÉNERO DEL MUNICIPIO DE BUCARAMANGA
-   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11354050&isFromPublicArea=True&isModal=true&asPopupView=true
-   ref: secop:CO1.PCCNTR.10282406:effe7f
+2. MUNICIPIO DE BUCARAMANGA (NIT 890201222) — contrato 311
+   Contratista: E.S.E. INSTITUTO DE SALUD DE BUCARAMANGA (NIT 800084206)
+   Firma: 2026-12-23 · Valor: 46.501.332 · Estado publicado: Aprobado
+   Objeto: PRESTACIÓN DE SERVICIOS DE SALUD PARA REALIZAR LA VALORACIÓN CLÍNICA MULTIDISCIPLINARIA; LA EXPEDICIÓN DEL CERTIFICADO DE DISCAPACIDAD Y EL REGISTRO EN EL RLCPD DE LA POBLACIÓN CON DISCAPACIDAD DEL MUNICIPIO DE BUCARAMANGA; EN MODALIDAD INTRAMURAL; CONFORME A LA RESOLUCIÓN 1197…
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11402492&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.10316013:3aaabc
 
 Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
 

@@ -1,0 +1,2 @@
+isError
+El catálogo NADA del DANE solo publica la ficha de cada operación estadística y no filas consultables: no admite «territorio». Quita esos filtros para leer la ficha y su enlace oficial. No se consultó ningún portal.

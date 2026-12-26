@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { estricto, numeroDeArticulo, numeroDeNorma, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
+import { enteroOpcional, estricto, numeroDeArticulo, numeroDeNorma, textoNoVacio, textoOpcional } from '../../nucleo/parse/normalizar.ts'
 import { NOTAS } from '../../nucleo/respuesta/compacta.ts'
 import { CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import { elementoPublicado, MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
@@ -16,38 +16,18 @@ export const EJEMPLO_COMPARAR = '{comparar:true, normas:[{tipo:"ley", numero:"15
 export const EJEMPLO_LOTE = '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
 const IDENTIFICACION = {
-  tipo: z
-    .string()
-    .optional()
-    .describe('Tipo ("ley", "decreto", "resolución"…) o nombre de código ("código civil", "código de comercio")'),
-  numero: z
-    .preprocess(numeroDeNorma, z.coerce.string().regex(/^\d+(?:[-\s]\d+)?$/).optional())
-    .describe('Número de la norma, ej. "909" o "101-072"'),
+  tipo: textoOpcional('Tipo ("ley", "decreto", "resolución"…) o nombre de código ("código civil", "código de comercio")'),
+  numero: z.preprocess(numeroDeNorma, z.coerce.string().regex(/^\d+(?:[-\s]\d+)?[A-Za-z]?$/).optional()).describe('Número de la norma, ej. "909" o "101-072"'),
   anio: z.coerce.string().regex(/^\d{4}$/).optional().describe('Año de 4 dígitos'),
-  institucion: z
-    .string()
-    .optional()
-    .describe('Clave del regulador ("creg", "dian", "sic"…; ver catalogo://fuentes)'),
-  ref: z
-    .string()
-    .optional()
-    .describe('Identificador de lista o nota ("gestor:14861", "gestor_anexo:…")'),
+  institucion: textoOpcional('Clave del regulador ("creg", "dian", "sic"…; ver catalogo://fuentes)'),
+  ref: textoOpcional('Identificador de lista o nota ("gestor:14861", "gestor_anexo:…")'),
   articulos: z
     .array(z.preprocess(numeroDeArticulo, z.string().min(1, '«articulos» trae un número en blanco: pon el número, por ejemplo ["33"] o ["2.2.1.1"].')))
     .optional()
     .describe('Artículos en orden (["5", "6"]) o anexo (["Anexo 1"]). Solo lectura'),
   buscar: textoNoVacio('buscar').optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
-  seccion: z
-    .enum(['considerandos', 'historial', 'jurisprudencia'])
-    .optional()
-    .describe('"considerandos", "historial" (Gestor) o "jurisprudencia" (SUIN). Solo lectura'),
-  historial_desde: z.coerce
-    .number()
-    .int()
-    .min(1900)
-    .max(2200)
-    .optional()
-    .describe('Solo con seccion="historial": año inicial de reformas anotadas'),
+  seccion: z.enum(['considerandos', 'historial', 'jurisprudencia']).optional().describe('"considerandos", "historial" (Gestor) o "jurisprudencia" (SUIN). Solo lectura'),
+  historial_desde: enteroOpcional('Solo con seccion="historial": año inicial de reformas anotadas', 1900, 2200),
 } as const
 
 export const schema = estricto({
@@ -56,53 +36,21 @@ export const schema = estricto({
   anio: IDENTIFICACION.anio,
   institucion: IDENTIFICACION.institucion,
   ref: IDENTIFICACION.ref,
-  palabras: textoNoVacio('palabras')
-    .optional()
-    .describe('Texto en títulos/resúmenes (no articulado). Solo lista; no se combina con numero ni ref'),
-  tema: textoNoVacio('tema')
-    .optional()
-    .describe('Tema oficial del Gestor (o sección de Eureka con institucion="anla"). Solo lista'),
+  palabras: textoNoVacio('palabras').optional().describe('Texto en títulos/resúmenes (no articulado). Solo lista; no se combina con numero ni ref'),
+  tema: textoNoVacio('tema').optional().describe('Tema oficial del Gestor (o sección de Eureka con institucion="anla"). Solo lista'),
   articulos: IDENTIFICACION.articulos,
   buscar: IDENTIFICACION.buscar,
   seccion: IDENTIFICACION.seccion,
   historial_desde: IDENTIFICACION.historial_desde,
-  desde: z.coerce
-    .number()
-    .int()
-    .min(0)
-    .optional()
-    .describe('Bloque inicial en lectura (página en escaneo; salto en anla+tema). Defecto 0'),
-  limite_caracteres: z.coerce
-    .number()
-    .int()
-    .min(CARACTERES_MINIMOS)
-    .max(CARACTERES_MAXIMOS)
-    .optional()
-    .describe(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES_POR_DEFECTO})`),
-  notas: z
-    .enum(NOTAS as [string, ...string[]])
-    .optional()
-    .describe('Lectura: "resumen" (defecto, línea Ver:), "completas" (literales) o "ninguna"'),
+  desde: enteroOpcional('Bloque inicial en lectura (página en escaneo; salto en anla+tema). Defecto 0', 0),
+  limite_caracteres: enteroOpcional(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES_POR_DEFECTO})`, CARACTERES_MINIMOS, CARACTERES_MAXIMOS),
+  notas: z.enum(NOTAS as [string, ...string[]]).optional().describe('Lectura: "resumen" (defecto, línea Ver:), "completas" (literales) o "ninguna"'),
   cabecera: z.boolean().optional().describe('Lectura: true añade cita oficial, nivel, vigencia, fechas, medio y PDF'),
   exacto: z.boolean().optional().describe('Con buscar: true busca la frase literal, palabras vacías incluidas'),
-  paragrafos: textoNoVacio('paragrafos')
-    .optional()
-    .describe('Con articulos: "sin" (sin parágrafos), "solo" (solo parágrafos) o cuáles ("2", "1, transitorio 2")'),
-  limite: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(50)
-    .default(RESULTADOS)
-    .describe(`Resultados de lista (1-50, defecto ${RESULTADOS})`),
-  comparar: z
-    .boolean()
-    .optional()
-    .describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
-  normas: z
-    .array(estricto(IDENTIFICACION))
-    .optional()
-    .describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
+  paragrafos: textoNoVacio('paragrafos').optional().describe('Con articulos: "sin" (sin parágrafos), "solo" (solo parágrafos) o cuáles ("2", "1, transitorio 2")'),
+  limite: z.coerce.number().int().min(1).max(50).default(RESULTADOS).describe(`Resultados de lista (1-50, defecto ${RESULTADOS})`),
+  comparar: z.boolean().optional().describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
+  normas: z.array(estricto(IDENTIFICACION)).optional().describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
 })
 
 const ELEMENTO_PUBLICADO = elementoPublicado(IDENTIFICACION, {

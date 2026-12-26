@@ -1,0 +1,14 @@
+Modo: ficha. Fuentes: Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia).
+Empresa con NIT 900666117
+
+## Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia)
+VENTAS DOBLE G S.A.S. EN REORGANIZACION
+Procesos de insolvencia que publica Supersociedades: 
+REORGANIZACION · etapa CELEBRADO · admitido 2018-07-09 · sin fecha de cierre publicada · POR SOLICITUD DEL DEUDOR · según el corte 2025-12-31
+Enlace oficial: https://siis.ia.supersociedades.gov.co/
+ref: supersoc_insolvencia:900666117:8ccc09
+Limitaciones: Es lo que SIIS copia junto a cada corte, no el estado actual del expediente ni sus autos (la Baranda Virtual exige captcha). Solo por NIT de sociedad que reporte.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

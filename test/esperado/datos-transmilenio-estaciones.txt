@@ -1,0 +1,19 @@
+Modo: consulta. Fuentes: TransMilenio (ArcGIS REST) (transmilenio).
+Dataset Troncal/consulta_estaciones_troncales/FeatureServer
+
+## TransMilenio (ArcGIS REST) (transmilenio)
+consulta estaciones troncales — ESTACIONES TRONCALES
+Proveedor: TRANSMILENIO S.A.
+Capa consultada: 0 (ESTACIONES TRONCALES)
+Descripción: Servicio web geográfico con capacidad de consulta para la infromacipon de las estaciones del componente troncal de TRANSMILENIO S.A
+Filtros admitidos: no admite filtros de fecha ni territorio
+Fila 1: NUMERO ESTACION: 10000 | NOMBRE ESTACION: Portal 20 de Julio | COORDENADA X: 997836.0595 | COORDENADA Y: 996629.2544 | UBICACION ESTACION: Kra 5 a Cl 33 Sur | TRONCAL: Cr 7-10 | NUMERO VAGONES: 1 | NUMERO ACCESOS: 0 | BICIESTACION: 1 | CAPACIDAD BICIESTACION: 216 | TIPO ESTACION: 1 | BICIPARQUEADERO ESTACION: 1 | LATITUD: 4.56571811 | LONGITUD: -74.09700839 | NODO ESTACIÓN: 10500 | COMPONENTE WIFI: Valor SI al campo | COMPONENTE APLIFICACION: no publicado | log_replica: no publicado | ID TRAZADO TRONCAL: TZ018
+Fila 2: NUMERO ESTACION: 03000 | NOMBRE ESTACION: Portal Suba | COORDENADA X: 998139.4242 | COORDENADA Y: 1016655.2375 | UBICACION ESTACION: Av Suba Av C. Cali | TRONCAL: Suba | NUMERO VAGONES: 1 | NUMERO ACCESOS: 0 | BICIESTACION: 1 | CAPACIDAD BICIESTACION: 324 | TIPO ESTACION: 1 | BICIPARQUEADERO ESTACION: 1 | LATITUD: 4.74681506 | LONGITUD: -74.09427889 | NODO ESTACIÓN: 3000 | COMPONENTE WIFI: Valor SI al campo | COMPONENTE APLIFICACION: no publicado | log_replica: no publicado | ID TRAZADO TRONCAL: TZ003
+Enlace oficial: https://gis.transmilenio.gov.co/arcgis/rest/services/Troncal/consulta_estaciones_troncales/FeatureServer/0
+ref: transmilenio:Troncal/consulta_estaciones_troncales/FeatureServer/0:3d4407
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Limitaciones: Devuelve atributos tabulares sin geometría; excluye carpetas de edición, capacitación, desarrollo y pruebas.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

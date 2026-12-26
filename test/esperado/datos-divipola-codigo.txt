@@ -1,0 +1,22 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset gdxc-w37w
+
+## datos.gov.co (datos_gov)
+DIVIPOLA- Códigos municipios
+Proveedor: Departamento Administrativo Nacional de Estadística - DANE (datos.gov.co solo lo aloja)
+Categoría: Mapas Nacionales
+Cobertura geográfica: Departamental
+Frecuencia: Semestral
+Actualización: 2025-01-24
+Filtros admitidos: admite territorio (cod_mpio, nom_mpio, cod_dpto, dpto); no admite desde/hasta (sin columna calendar_date/floating_timestamp)
+Total de filas: 1122 (según metadatos del portal)
+Fila 1: Código Departamento: 05 | Nombre Departamento: ANTIOQUIA | Código Municipio: 05615 | Nombre Municipio: RIONEGRO | Tipo: Municipio / Isla / Área no municipalizada: Municipio | longitud: -75,377316 | Latitud: 6,147148
+Enlace oficial: https://www.datos.gov.co/d/gdxc-w37w
+ref: datos_gov:gdxc-w37w:a1dc84
+Mostrando 1 fila(s) (página 1, desde fila 1); no hay más filas.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

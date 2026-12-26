@@ -1,0 +1,20 @@
+Modo: búsqueda. Filtros: palabras «acueducto»; entidad por NIT 900045408; firmados desde 2022-01-01; hasta 2022-12-31; limite 2.
+SECOP I (Colombia Compra Eficiente) (secop_i): 2 en la página 1; hay más: pide pagina=2.
+
+1. SANTANDER - E.S.P. AGUAS DE BARRANCABERMEJA S.A. - BARRANCABERMEJA (NIT 900045408) — contrato 22-4-12767967
+   Contratista: LFM DISTRIBUCIONES ASESORIAS Y SERVICIOS SAS (NIT 901219917)
+   Firma: 2022-01-28 · Valor: 1.000.000.000 · Estado publicado: Liquidado
+   Objeto: OBRAS DE MANTENIMIENTO PARA EL SISTEMA DE REDES DE ACUEDUCTO EN EL DISTRITO ESPECIAL DE BARRANCABERMEJA VIGENCIA 2022
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=22-4-12767967
+   ref: secop_i:22-4-12767967:8d9c21
+
+2. SANTANDER - E.S.P. AGUAS DE BARRANCABERMEJA S.A. - BARRANCABERMEJA (NIT 900045408) — contrato 22-4-12769067
+   Contratista: LEOTECNICAS LIMITADA CENTRAL DE MANTENIMIENTOS ELECTRO INDUSTRIALES (NIT 900076166)
+   Firma: 2022-01-28 · Valor: 787.865.323 · Estado publicado: Liquidado
+   Objeto: ADECUACION DEL SISTEMA DE CAPTACION Y ADUCCION DEL SISTEMA DE ACUEDUCTO - ADECUACION DEL CCM DE BOCATOMA CON DOS VARIADORES DE FRECUENCIA PARA EL CONTROL DE DOS SISTEMAS DE BOMBEO.
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=22-4-12769067
+   ref: secop_i:22-4-12769067:454a5b
+
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -27,19 +27,19 @@ async function listar(compilacion: Compilacion, c: ConsultaNorma): Promise<Halla
   const { cuerpo } = await pedirOk('El gestor normativo de la CREG', url, { plazo: 60_000, rechazo: (s) => (s === 404 ? sinCompilacion : undefined) })
   const enlaces = cargar(cuerpo).find('a[href*="docs/resolucion_creg_"]')
   if (!enlaces.length) throw new CanarioError(`la compilación "${compilacion}" de la CREG no trae enlaces a resoluciones`)
-  const aguja = c.numero ? '' : paraComparar(c.palabras ?? '')
+  const aguja = c.numero ? '' : paraComparar(c.palabras ?? '').replace(/^(\d+)\s+(\d+)$/, '$1-$2')
   const porRuta = new Map<string, Hallazgo>()
   enlaces.cada((a) => {
     const ruta = a.attr('href') ?? ''
     if (porRuta.has(ruta)) return
-    const [, crudo = '', anioDeRuta = ''] = /resolucion_creg_([\d_-]+)_(\d{4})\.htm/i.exec(ruta) ?? []
+    const [, crudo = '', anioDeRuta = ''] = /resolucion_creg_([\d_-]+[a-z]?)_(\d{4})\.htm/i.exec(ruta) ?? []
     const numero = normalizarNumero(crudo)
     const resumen = (colapsarEspacios(a.parent().text()) || colapsarEspacios(a.text()))
       .replace(/^(?:menu_book|local_library|early_on|vertical_align_top)\s*/i, '')
       .replace(/^Resoluci[óo]n\s+[\d_-]+\s+de\s+\d{4}\s*(?:CREG)?\s*/i, '')
       .replace(/\s*Consultar$/, '')
       .slice(0, 600)
-    if (!paraComparar(`${crudo.replace(/_/g, '-')} ${anioDeRuta} ${resumen}`).includes(aguja)) return
+    if (!paraComparar(`${crudo.replace(/_/g, '-')} ${conCeros(numero)} ${anioDeRuta} ${resumen}`).includes(aguja)) return
     porRuta.set(ruta, {
       ref: { fuente: 'creg', ruta },
       titulo: numero ? `Resolución CREG ${conCeros(numero)} de ${anioDeRuta}` : ruta,
@@ -73,7 +73,7 @@ async function leer(ruta: string): Promise<Lectura> {
   const { cuerpo } = await pedirOk('La CREG', url, { plazo: 60_000 })
   const doc = await leerDocumentoAvance(url, cuerpo)
   if (!doc) throw new CanarioError(`la resolución CREG ${ruta} no trae .panel-fondo-documento`)
-  return { ...doc, titulo: m[1] ? `Resolución CREG ${normalizarNumero(m[1])} de ${m[2]}` : ruta, url }
+  return { ...doc, titulo: m[1] ? `Resolución CREG ${conCeros(normalizarNumero(m[1]))} de ${m[2]}` : ruta, url }
 }
 
 export const CREG: FuenteNorma = { clave: 'creg', nombre: 'Gestor Normativo de la CREG', buscar, leer: (ref) => leer(refDe(ref, 'creg').ruta) }

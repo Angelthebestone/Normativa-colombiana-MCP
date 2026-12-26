@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { exigir } from '../nucleo/parse/errores.ts'
 import { estricto } from '../nucleo/parse/normalizar.ts'
-import type { BloqueImagen, Contenido } from '../nucleo/respuesta/contenido.ts'
+import type { Contenido } from '../nucleo/respuesta/contenido.ts'
 import { mensajeDe } from '../nucleo/registro.ts'
 
 export const MAXIMO_POR_LOTE = 10
@@ -29,24 +29,22 @@ export function exigirLote({ que, elementos: { length: n }, sobran, ejemplo }: F
   )
 }
 
-/** Escribe cada elemento en orden; el que falla dice por qué y no detiene a los demás. */
+type Escrito = Contenido & { readonly fallo?: true }
+
+async function escribirUno<E>(elemento: E, escribir: (elemento: E) => Promise<Contenido>): Promise<Escrito> {
+  try {
+    return await escribir(elemento)
+  } catch (e) {
+    return { texto: `Error: ${e instanceof z.ZodError ? e.issues.map((x) => x.message).join(' ') : mensajeDe(e)}`, imagenes: [], fallo: true }
+  }
+}
+
+/** Escribe los elementos a la vez y en su orden; el que falla dice por qué y no detiene a los demás. El ritmo por portal lo guarda su cola. */
 export async function escribirLote<E>({ que, elementos, etiquetaDe, escribir }: Lote<E>): Promise<Contenido> {
   const n = elementos.length
-  const bloques: string[] = []
-  const imagenes: BloqueImagen[] = []
-  let leidas = 0
-  for (const [i, elemento] of elementos.entries()) {
-    let cuerpo: string
-    try {
-      const r = await escribir(elemento)
-      cuerpo = r.texto
-      imagenes.push(...r.imagenes)
-      leidas++
-    } catch (e) {
-      cuerpo = `Error: ${e instanceof z.ZodError ? e.issues.map((x) => x.message).join(' ') : mensajeDe(e)}`
-    }
-    bloques.push(`${i + 1}. ${etiquetaDe(elemento)}\n${cuerpo}`)
-  }
+  const escritos = await Promise.all(elementos.map((e) => escribirUno(e, escribir)))
+  const bloques = escritos.map(({ texto }, i) => `${i + 1}. ${etiquetaDe(elementos[i]!)}\n${texto}`)
+  const leidas = escritos.filter((e) => !e.fallo).length
   const cabecera = `Lote de ${n} ${n === 1 ? que.slice(0, -1) : que}.`
-  return { texto: [cabecera, ...bloques, `${leidas} ${leidas === 1 ? 'leída' : 'leídas'}, ${n - leidas} con error.`].join('\n\n'), imagenes }
+  return { texto: [cabecera, ...bloques, `${leidas} con respuesta, ${n - leidas} con error.`].join('\n\n'), imagenes: escritos.flatMap((e) => e.imagenes) }
 }

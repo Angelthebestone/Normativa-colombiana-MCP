@@ -1,7 +1,6 @@
 Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
-No se pudo consultar: SUIN-Juriscol.
 17 bloque(s) contienen "excedentes": Artículo 3, Artículo 4, Artículo 5, Artículo 6, Artículo 12, Artículo 18, Artículo 19, Artículo 20, Artículo 21, Artículo 23, Artículo 24, Artículo 25, Artículo 26, Artículo 28, Anexo 1, Anexo 2, Anexo 5.
-Artículo 3 a Artículo 4 (2 de 17 bloques)
+Artículo 3 a Artículo 3 (1 de 17 bloques)
 Nota de la fuente, Artículo 3: Doctrina Concordante: Concepto SUPERSERVICIOS 38 de 2024
 ARTÍCULO 3. DEFINICIONES. Para efectos de esta resolución se tendrán en cuenta las siguientes definiciones:
 Autogeneración. Actividad realizada por usuarios, sean estos personas naturales o jurídicas, que producen energía eléctrica, principalmente para atender sus propias necesidades. Cuando se atienda la propia demanda o necesidad se realizará sin utilizar activos de uso de distribución y/o transmisión. Se podrán utilizar activos de uso de distribución y/o transmisión para entregar los excedentes de energía y para el uso de respaldo de red.
@@ -31,14 +30,7 @@ Sistema de Transmisión Nacional, STN. Es el sistema interconectado de transmisi
 Transmisor Nacional, TN. Persona jurídica que realiza la actividad de Transmisión de Energía Eléctrica en el STN, o que ha constituido una empresa cuyo objeto es el desarrollo de dichas actividades. Para todos los propósitos, son las empresas que tienen aprobado por la CREG un inventario de activos del STN o un Ingreso Esperado. El TN siempre debe ser una Empresa de Servicios Públicos Domiciliarios, ESP.
 CAPITULO II.
 INTEGRACIÓN A LA RED DE LA AUTOGENERACIÓN Y LA GENERACIÓN DISTRIBUIDA.
-ARTÍCULO 4. INDICADORES DE INTEGRACIÓN DE LA AGPE AL SIN. Cuando la cantidad de energía anual utilizada para crédito de energía en un mercado de comercialización supere el 4% de la demanda comercial regulada anual de ese mercado, la CREG podrá revisar y modificar las condiciones de remuneración que se establecen en esta resolución.
-El Administrador del Sistema de Intercambios Comerciales (ASIC) deberá suministrar a la Comisión, semestralmente, en los meses de enero y julio de cada año, el reporte de la energía inyectada a la red por AGPE y GD, durante el semestre anterior, con detalle diferenciado para AGPE y GD, de tal forma que se pueda identificar como mínimo la siguiente información de los AGPE:
-a) La cantidad total de AGPE para los cuales es el reporte,
-b) Conocer, de forma agregada, los excedentes discretizados por tipo (excedentes usados o no para el crédito de energía conforme el artículo 26 de la presente resolución), año, mes, día y hora.
-c) La información debe estar discriminada por mercado de comercialización y agente comercializador o agente generador que adquiere la energía.
-d) El tipo de mercado, regulado o no regulado, según aplique, al cual es destinada la energía excedente.
-Adicionalmente, para aquellas fronteras AGPE con reporte al ASIC, el ASIC deberá solicitar la información que corresponda, al representante de la correspondiente frontera, con el fin de completar la información de los literales a) al d) del presente artículo. El mecanismo para solicitar la información adicional que se necesite puede ser el mismo adoptado para fronteras sin reporte al ASIC de los AGPE u otro que adopte el ASIC.
-Trozo siguiente: norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=2.
+Trozo siguiente: norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=1.
 Resolución CREG 174 de 2021 — Gestor Normativo de la CREG — https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm — ref: creg:docs/resolucion_creg_0174_2021.htm
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

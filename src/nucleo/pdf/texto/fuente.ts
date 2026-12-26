@@ -65,7 +65,9 @@ function codificacionDe(doc: DocumentoPdf, dict: Diccionario): Codificacion {
   }
   const propia = doc.dict(dict.get('Encoding'))
   const diferencias = diferenciasDe(doc.arreglo(propia, 'Differences'))
-  const base = tablaDeCodificacion(nombre ?? doc.nombre(propia, 'BaseEncoding'))
+  // Una TrueType sin /Encoding escribe en Windows-1252: con la tabla estándar «á» salía «Æ» y «ó» se perdía (SAMAI, medido el 2026-12-26).
+  const porDefecto = !propia && doc.nombre(dict, 'Subtype') === 'TrueType' ? 'WinAnsiEncoding' : undefined
+  const base = tablaDeCodificacion(nombre ?? doc.nombre(propia, 'BaseEncoding') ?? porDefecto)
   const unicode = (codigo: number): string | undefined => {
     const glifo = diferencias.get(codigo)
     return mapa?.unicode(codigo) ?? (glifo === undefined ? base.get(codigo) : unicodeDeGlifo(glifo))

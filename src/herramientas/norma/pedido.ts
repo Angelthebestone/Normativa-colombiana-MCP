@@ -25,7 +25,6 @@ export type PedidoLectura = {
   readonly avisos: ReadonlyArray<string>
 }
 
-export const recortado = (texto: string, maximo: number): string => (texto.length > maximo ? `${texto.slice(0, maximo)}…` : texto)
 
 /** Las líneas con algo, unidas. */
 export const enLineas = (...lineas: ReadonlyArray<string | false | undefined>): string => lineas.filter(Boolean).join('\n')

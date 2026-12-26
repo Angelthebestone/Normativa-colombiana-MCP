@@ -1,0 +1,2 @@
+isError
+La ref «datos_gov:gdxc-w37w:000000» no es válida en datos: el control no corresponde. Usa una ref tal como la devuelve un listado de datos, sin editarla; formato fuente:identificador:control, ej. datos_gov:gdxc-w37w:<control>. No se consultó ningún portal.

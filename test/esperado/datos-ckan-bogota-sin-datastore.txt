@@ -1,0 +1,23 @@
+Modo: consulta. Fuentes: Datos Abiertos Bogotá (CKAN) (ckan_bogota).
+Dataset estaciones-troncales-de-transmilenio
+
+## Datos Abiertos Bogotá (CKAN) (ckan_bogota)
+Estaciones Troncales de Transmilenio
+Entidad: Transmilenio S.A.
+Temas: Transporte
+Recursos: 5 recurso(s) · ESRI REST, WMS, WFS
+Actualización: 2025-07-10
+Descripción: Son los puntos de parada sobre los corredores troncales en los que existe integración física entre rutas troncales y los usuarios para acceder al servicio, trasbordar o salir del Sistema Transmilenio
+Recurso 1: Servicio REST (Esri REST)
+Recurso 2: Web Map Service (WMS) (WMS)
+Recurso 3: Web Feature Service (WFS) (WFS)
+Recurso 4: Mapas Bogotá (sin formato)
+Recurso 5: Estaciones Troncales (Datos Abiertos TRANSMILENIO S.A.) (sin formato)
+Enlace oficial: https://datosabiertos.bogota.gov.co/dataset/estaciones-troncales-de-transmilenio
+ref: ckan_bogota:estaciones-troncales-de-transmilenio:c207bd
+Este conjunto no tiene tabla consultable en el DataStore de CKAN: solo se muestra la ficha y sus recursos. Los servicios Esri REST de Bogotá también se consultan en catastro_bogota y transmilenio.
+Limitaciones: Muchos conjuntos solo publican enlaces a archivos o servicios Esri REST sin DataStore activo. No admite filtro genérico por rango de fechas; «territorio» busca texto libre en toda la fila.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

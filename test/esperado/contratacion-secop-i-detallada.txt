@@ -1,0 +1,24 @@
+Modo: ficha. Fuentes: SECOP I (Colombia Compra Eficiente) (secop_i).
+Contrato 22-4-12767967 — SANTANDER - E.S.P. AGUAS DE BARRANCABERMEJA S.A. - BARRANCABERMEJA
+Entidad: SANTANDER - E.S.P. AGUAS DE BARRANCABERMEJA S.A. - BARRANCABERMEJA (NIT 900045408)
+Identificador en SECOP: 22-4-12767967
+Contratista: <nombre>
+Objeto: OBRAS DE MANTENIMIENTO PARA EL SISTEMA DE REDES DE ACUEDUCTO EN EL DISTRITO ESPECIAL DE BARRANCABERMEJA VIGENCIA 2022
+Tipo de contrato: Obra
+Modalidad: Régimen Especial
+Fecha de firma: 2022-01-28
+Fecha de inicio: 2022-02-03
+Fecha de fin: 2023-02-03
+Valor del contrato: 1.000.000.000
+Estado publicado: Liquidado
+Ubicación: Barrancabermeja, Santander
+Proceso de compra: MENC071-2022
+Enlace oficial: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=22-4-12767967
+ref: secop_i:22-4-12767967:8d9c21
+Modificaciones al proceso: sin registros en datos.gov.co (no prueba que no existan)
+Proponentes del proceso: <nombre>
+
+La fuente no publica: referencia del contrato, última actualización en secop.
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

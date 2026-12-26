@@ -1,11 +1,11 @@
-Sección "decision": 103 bloques, 24490 caracteres de los 1140498 de la providencia.
-Bloques 0 a 4 de 103; Párrafo 1047 a Párrafo 1051: 990 caracteres; quedan 23500. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="122", anio="2022", seccion="decision", limite_caracteres=800, desde=5.
+Sección "decision": 98 bloques, 24298 caracteres de los 1140501 de la providencia.
+Bloques 0 a 3 de 98; Párrafo 1044 a Párrafo 1047: 285 caracteres; quedan 24013. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="122", anio="2022", seccion="decision", limite_caracteres=800, desde=4.
 --- decisión ---
+III.
 DECISIÓN
 En mérito de lo expuesto, la Corte Constitucional de la República de Colombia, administrando justicia en nombre del pueblo y por mandato de la Constitución Política,
 RESUELVE
 Primero. LEVANTAR la suspensión de términos decretada mediante el Auto del 3 de septiembre de 2019.
-Segundo. EXTENDER la declaración del estado de cosas inconstitucional contenida en la Sentencia T-388 de 2013 para garantizar el goce efectivo de los derechos fundamentales de las personas privadas de la libertad en centros de detención transitoria, como inspecciones, estaciones y subestaciones de Policía y unidades de reacción inmediata. En consecuencia, SUSPENDER la aplicación de la regla de equilibrio decreciente prevista en la Sentencia T-388 de 2013, por las razones expuestas en la parte motiva de esta providencia, hasta tanto no se adelanten las medidas estructurales formuladas y se atiendan las condiciones indignas en las que se encuentran las personas privadas de la libertad en dichos centros.
 Sentencia SU-122/22 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/2022/SU122-22.htm
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

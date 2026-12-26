@@ -1,22 +1,18 @@
 Lista de normas.
 Fuente: Comisión Nacional de Disciplina Judicial (CNDJ)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Comisión Nacional de Disciplina Judicial (CNDJ): Coinciden 12; se muestran 3. Sube limite para ver más.
-Cobertura de Comisión Nacional de Disciplina Judicial (CNDJ): Consulta los acuerdos reglamentarios de la Comisión Nacional de Disciplina Judicial (y leyes disciplinarias compiladas) en su página oficial de normatividad en PDF.
 Limitaciones de Comisión Nacional de Disciplina Judicial (CNDJ): Solo indexa la tabla oficial de normatividad en Liferay (~20 actos reglamentarios publicados); las providencias de relatoría están fuera de esta tabla y varios PDF son escaneados (se devuelven como imágenes). No afirma estado de vigencia.
 
 - Acuerdo 3 de 2021 — Comisión Nacional de Disciplina Judicial (CNDJ)
   ACUERDO 003 DE 2021 Acuerdo Por el cual se adopta el reglamento interno de la Comisión Nacional de Disciplina Judicial
   ref: sectorial:cndj:https://www.cndj.gov.co/documents/715037/715421/ACUERDO+003+DE+2021.pdf/06592009-b46c-9cb5-16be-52e54df6c629?t=1655343963890
-  https://www.cndj.gov.co/documents/715037/715421/ACUERDO+003+DE+2021.pdf/06592009-b46c-9cb5-16be-52e54df6c629?t=1655343963890
 - Acuerdo 106 de 2012 — Comisión Nacional de Disciplina Judicial (CNDJ)
   ACUERDO 106 DE 2012 Acuerdo Por medio del cual se modifica el reglamento interno de la sala jurisdiccional disciplinaria del consejo superior de la judicatura
   ref: sectorial:cndj:https://www.cndj.gov.co/documents/715037/715421/ACUERDO+106++DE+2012.pdf/df11a6d7-e697-3a74-f959-08cfbb4accae?t=1655253060543
-  https://www.cndj.gov.co/documents/715037/715421/ACUERDO+106++DE+2012.pdf/df11a6d7-e697-3a74-f959-08cfbb4accae?t=1655253060543
 - Acuerdo 105 de 2012 — Comisión Nacional de Disciplina Judicial (CNDJ)
   ACUERDO 105 DE 2012 Modifica reglamento interno de la sala de jurisdicción disciplinaria del CSJ Por medio del cual se modifica el reglamento interno de la sala jurisdiccional disciplinaria del consejo superior de la judicatura
   ref: sectorial:cndj:https://www.cndj.gov.co/documents/715037/715421/ACUERDO+105++DE+2012.pdf/04a9084d-18d0-0086-9f08-0cf23994da6f?t=1655251805636
-  https://www.cndj.gov.co/documents/715037/715421/ACUERDO+105++DE+2012.pdf/04a9084d-18d0-0086-9f08-0cf23994da6f?t=1655251805636
 
 Para leer una: norma con su ref.
 

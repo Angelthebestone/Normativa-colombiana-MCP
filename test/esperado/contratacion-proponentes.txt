@@ -1,0 +1,23 @@
+Modo: búsqueda. Filtros: entidad por NIT 899999081; limite 2.
+Proponentes de SECOP II (proponentes): 2 en la página 1; hay más: pide pagina=2.
+Proponentes de SECOP I no publica «entidad»: no se consultó. Quita ese filtro para consultarla.
+
+1. <nombre>
+   Entidad compradora: INSTITUTO DE DESARROLLO URBANO (NIT 899999081)
+   Procedimiento: Renovación de la suscripción; soporte y derecho de uso de las soluciones Aranda existentes en el Instituto de Desarrollo Urbano (IDU) (Presentación de oferta)
+   Publicado: 2026-12-03
+   Identificador del proceso: CO1.REQ.11353066
+   Fuente: proponentes
+   Enlace: https://www.datos.gov.co/d/hgi6-6wh3
+
+2. <nombre>
+   Entidad compradora: INSTITUTO DE DESARROLLO URBANO (NIT 899999081)
+   Procedimiento: ENAJENACIÓN DE BIENES INMUEBLES DE PROPIEDAD DEL INSTITUTO DE DESARROLLO URBANO IDU (Presentación de oferta)
+   Publicado: 2026-11-28
+   Identificador del proceso: CO1.REQ.11439306
+   Fuente: proponentes
+   Enlace: https://www.datos.gov.co/d/hgi6-6wh3
+
+Proponentes tal como los publica SECOP en datos.gov.co: presentar una propuesta no implica adjudicación ni contrato; verifica en el enlace.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

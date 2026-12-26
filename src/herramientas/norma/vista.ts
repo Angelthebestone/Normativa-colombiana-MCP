@@ -1,4 +1,4 @@
-import { articuloPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, parrafos, type Bloque, type Documento } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, articulosPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, parrafos, type Bloque, type Documento } from '../../nucleo/norma/documento.ts'
 import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/jerarquia.ts'
 import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
@@ -8,7 +8,8 @@ import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/limpieza.ts'
 import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { compactar, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
-import { enLineas, recortado, type PedidoLectura } from './pedido.ts'
+import { recortado } from '../../nucleo/parse/texto.ts'
+import { enLineas, type PedidoLectura } from './pedido.ts'
 
 export type Vista = Omit<PedidoLectura, 'via' | 'candidatas' | 'avisos'> & { readonly ref: string }
 
@@ -20,13 +21,21 @@ const EPIGRAFE_MAXIMO = 1500
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 const SUGERIDOS = 5
+const REPETIDOS = 3
 const MARCA_DE_ENCABEZADO =
   /^\(?\s*(?:(?:Ley|Decreto|Resoluci[oó]n|Acuerdo|Circular)\s+)?(?:Reglamentad|Modificad|Derogad|Subrogad|Adicionad|Sustituid|Compilad|Suspendid|Declarad|Corregid|Aclarad)/i
 
+// Al seguir leyendo, del encabezado se repite solo lo que cambia si se puede citar.
+const MARCA_CRITICA = /derogad|subrogad|suspendid|inexequible|nul[oa]\b/i
+
 const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => ({ rotulo, original: texto, ...compactar(texto, notas) })
+
+// Con «ninguna» quedan solo las que dicen qué le pasó al artículo.
+const NOTA_DE_VIGENCIA = /^[^:]{0,60}(?:vigencia|constitucional|jurisprudencia)/i
 
 function notaDeCaja(nota: string, modo: Notas): string {
   if (modo === 'completas') return nota
+  if (modo === 'ninguna' && !NOTA_DE_VIGENCIA.test(nota)) return ''
   const versiones = /^Legislaci[oó]n Anterior:/i.test(nota) ? (nota.match(/Texto (?:original|modificado|adicionado|sustituido|corregido)[^:;]{0,80}:/gi)?.length ?? 0) : 0
   if (versiones) return `Legislación Anterior: ${versiones} texto(s) anterior(es) del artículo, omitidos; pídelos con notas="completas" o léelos en el enlace.`
   return cortarNota(/^Legislaci[oó]n Anterior:/i.test(nota) ? nota : nota.replace(/,\s*'(?=(?:por|mediante)\s)[^']{40,}'/gi, ''))
@@ -60,7 +69,7 @@ function cuerpo({ lectura, tipo }: Norma, bloques: ReadonlyArray<Compacto>, nota
   const avisos = bloques.map((b) => avisosDelBloque(b, lectura.urlPdf))
   return enLineas(
     ...advertenciasVigencia(bloques.map((b) => b.original).join('\n')),
-    ...(lectura.notas ?? []).filter((n) => mostrados.has(n.articulo.toLowerCase())).map(({ articulo, nota }) => nota && `Nota de la fuente, ${articulo}: ${notaDeCaja(nota, notas)}`),
+    ...(lectura.notas ?? []).filter((n) => mostrados.has(n.articulo.toLowerCase())).map(({ articulo, nota }) => ({ articulo, nota: notaDeCaja(nota, notas) })).map(({ articulo, nota }) => nota && `Nota de la fuente, ${articulo}: ${nota}`),
     ...avisos.map((a) => a.numeracion),
     ...bloques.flatMap((b) => avisosDeJerarquia(tipo, b.original).map((a) => `${b.rotulo} — ${a}`)),
     ...avisos.map((a) => a.imagenes),
@@ -69,16 +78,24 @@ function cuerpo({ lectura, tipo }: Norma, bloques: ReadonlyArray<Compacto>, nota
   )
 }
 
-/** Los bloques desde donde se pide hasta llenar el límite; cada uno se compacta solo si se muestra. */
-function pagina(n: Norma, bloques: ReadonlyArray<Bloque | Compacto>, v: Vista, de: { readonly buscar?: string; readonly seccion?: string }): string {
+/** Los bloques desde donde se pide que caben en el límite, ya compactos; el primero va siempre, aunque lo pase. */
+export function tramoVisible(bloques: ReadonlyArray<Bloque | Compacto>, { desde, limite, notas }: Pick<Vista, 'desde' | 'limite' | 'notas'>): { readonly elegidos: ReadonlyArray<Compacto>; readonly siguiente: number } {
   const elegidos: Compacto[] = []
-  let i = v.desde
-  for (let usados = 0; i < bloques.length && (!elegidos.length || usados < v.limite); i++) {
+  let i = desde
+  for (let usados = 0; i < bloques.length; i++) {
     const b = bloques[i]!
-    const c = 'ver' in b ? b : compacto(b, v.notas)
-    elegidos.push(c)
+    const c = 'ver' in b ? b : compacto(b, notas)
     usados += c.texto.length
+    if (elegidos.length && usados > limite) break
+    elegidos.push(c)
   }
+  return { elegidos, siguiente: i }
+}
+
+type Recorte = { readonly bloques: ReadonlyArray<Bloque | Compacto>; readonly buscar?: string; readonly seccion?: string }
+
+function pagina(n: Norma, v: Vista, { bloques, ...de }: Recorte): string {
+  const { elegidos, siguiente: i } = tramoVisible(bloques, v)
   const total = bloques.length
   if (!elegidos.length) return `desde=${v.desde} está más allá del final: hay ${total} bloques (desde=0 a ${total - 1}).`
   const args = [`ref="${v.ref}"`, ...(de.seccion ? [`seccion="${de.seccion}"`] : []), ...argumentosDeReanudacion({ ...v, buscar: de.buscar })]
@@ -100,8 +117,13 @@ function cercanos(bloques: ReadonlyArray<Bloque>, numero: string): string {
 
 function articuloPedido(n: Norma, numero: string, v: Vista): string {
   const { bloques } = n.documento
-  const bloque = articuloPorNumero(bloques, numero)
-  if (!bloque) return `No encontré el artículo ${numero}. ${cercanos(bloques, numero)}`
+  const iguales = articulosPorNumero(bloques, numero)
+  if (!iguales.length) return `No encontré el artículo ${numero}. ${cercanos(bloques, numero)}`
+  const aviso = iguales.length > 1 && `Este documento trae ${iguales.length} artículos con el número ${numero} (el de la norma y el de un código o texto que incorpora, o versiones del mismo): se entregan ${iguales.length > REPETIDOS ? `los ${REPETIDOS} primeros` : 'todos'}, en su orden.`
+  return enLineas(aviso, ...iguales.slice(0, REPETIDOS).map((bloque) => textoDeArticulo(n, bloque, v)))
+}
+
+function textoDeArticulo(n: Norma, bloque: Bloque, v: Vista): string {
   const parte = conParagrafos(bloque.texto, bloque.rotulo, v.paragrafos)
   const b = compacto({ rotulo: bloque.rotulo, texto: parte.texto }, v.notas)
   const largo = b.texto.length
@@ -121,14 +143,14 @@ function busqueda(n: Norma, termino: string, v: Vista): string {
   const rotulos = hallados.map((b) => b.rotulo)
   const resto = rotulos.length - ROTULOS_LISTADOS
   const lista = `${rotulos.slice(0, ROTULOS_LISTADOS).join(', ')}${resto > 0 ? ` … y ${resto} más (último: ${rotulos.at(-1)})` : ''}`
-  return `${hallados.length} bloque(s) contienen "${termino}": ${lista}.\n${pagina(n, hallados, v, { buscar: termino })}`
+  return `${hallados.length} bloque(s) contienen "${termino}"${v.desde ? '' : `: ${lista}`}.\n${pagina(n, v, { bloques: hallados, buscar: termino })}`
 }
 
 type Anotado = { readonly cambio: Cambio; readonly en?: string }
 
 const anotadosDe = (texto: string, en?: string): Anotado[] => historial(texto).map((cambio) => ({ cambio, en }))
 
-function cambiosDe(anotados: ReadonlyArray<Anotado>, { limite, historialDesde: desde }: Vista, donde: string, pista: string): string {
+function cambiosDe(anotados: ReadonlyArray<Anotado>, { limite, historialDesde: desde }: Vista, { donde, pista }: { readonly donde: string; readonly pista: string }): string {
   const intacto = 'Eso NO equivale a que siga intacto: el portal no siempre anota las reformas.'
   if (!anotados.length) return `Las notas del Gestor no registran cambios sobre ${donde}. ${intacto}`
   const sinAnio = desde === undefined ? 0 : anotados.filter((a) => !a.cambio.anio).length
@@ -153,12 +175,12 @@ function historialDe({ documento: { epigrafe, considerandos, bloques } }: Norma,
   if (!v.ref.startsWith('gestor:')) return 'El historial de notas solo se lee de normas del Gestor Normativo (ref gestor:<id>).'
   if (!v.articulos.length) {
     const todos = [...anotadosDe(`${epigrafe}\n${considerandos}`, 'Encabezado'), ...bloques.flatMap((b) => anotadosDe(b.texto, b.rotulo))]
-    return cambiosDe(todos, v, 'esta norma', 'articulos=[…] o historial_desde=AAAA')
+    return cambiosDe(todos, v, { donde: 'esta norma', pista: 'articulos=[…] o historial_desde=AAAA' })
   }
   return v.articulos
     .map((numero) => {
       const bloque = articuloPorNumero(bloques, numero)
-      return bloque ? cambiosDe(anotadosDe(bloque.texto), v, `el ${bloque.rotulo}`, 'historial_desde=AAAA o un limite_caracteres mayor') : `No encontré el artículo ${numero}.`
+      return bloque ? cambiosDe(anotadosDe(bloque.texto), v, { donde: `el ${bloque.rotulo}`, pista: 'historial_desde=AAAA o un limite_caracteres mayor' }) : `No encontré el artículo ${numero}.`
     })
     .join('\n\n')
 }
@@ -167,10 +189,10 @@ function contenido(n: Norma, v: Vista): string {
   if (v.seccion === 'historial') return historialDe(n, v)
   if (v.seccion === 'considerandos') {
     const considerandos = parrafos(n.documento.considerandos)
-    return considerandos.length ? pagina(n, considerandos, v, { seccion: v.seccion }) : 'No se reconocieron considerandos en esta norma.'
+    return considerandos.length ? pagina(n, v, { bloques: considerandos, seccion: v.seccion }) : 'No se reconocieron considerandos en esta norma.'
   }
   if (v.articulos.length) return v.articulos.map((a) => articuloPedido(n, a, v)).join('\n')
-  return v.buscar ? busqueda(n, v.buscar, v) : pagina(n, n.documento.bloques, v, {})
+  return v.buscar ? busqueda(n, v.buscar, v) : pagina(n, v, { bloques: n.documento.bloques })
 }
 
 function ignorados(v: Vista): string[] {
@@ -190,7 +212,7 @@ export function vista(n: Norma, v: Vista): string {
     alInicio && compactar(recortado(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto,
     alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
-    ...ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l)).map((m) => `Del encabezado: ${m}`),
+    ...ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))).map((m) => `Del encabezado: ${m}`),
     contenido(n, v),
   )
 }

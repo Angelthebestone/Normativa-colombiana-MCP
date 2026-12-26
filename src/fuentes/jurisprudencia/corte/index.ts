@@ -34,7 +34,7 @@ export type Providencia = Readonly<Record<'id' | 'sentencia' | 'tipo' | 'fecha' 
 type Hit = { readonly _id?: string; readonly _source?: Readonly<Record<string, unknown>> }
 type Hits = { readonly total?: { readonly value?: number }; readonly hits?: ReadonlyArray<Hit> }
 
-const plano = (v: unknown): string => (typeof v === 'string' ? colapsarEspacios(v) : '')
+const plano = (v: unknown): string => (typeof v === 'string' ? colapsarEspacios(v.replace(/<\/?[a-z][^>]*>/gi, ' ')) : '')
 
 function aProvidencia({ _id, _source: s = {} }: Hit): Providencia {
   const ruta = plano(s['rutahtml'])
@@ -74,7 +74,7 @@ function jsonEmbebido<T>(bruto: string): T | null {
   }
 }
 
-type Consulta = { readonly total: number; readonly items: ReadonlyArray<Providencia>; readonly nucleos?: ReadonlyArray<string>; readonly enTodos?: number }
+type Consulta = { readonly total: number; readonly items: ReadonlyArray<Providencia>; readonly nucleos?: ReadonlyArray<string>; readonly sinBuscar?: ReadonlyArray<string>; readonly enTodos?: number }
 type Ventana = { readonly desde?: string; readonly hasta?: string; readonly pagina: number; readonly maximo: number }
 
 async function consultar(termino: string, v: Ventana): Promise<Consulta> {
@@ -130,7 +130,7 @@ async function combinarNucleos(termino: string, v: Ventana): Promise<Consulta> {
   }
   if (!nucleos.length) return { total: 0, items: [] }
   const ordenadas = [...halladas.values()].sort((a, b) => b.n - a.n)
-  return { total: Math.max(total, halladas.size), items: ordenadas.map((c) => c.p), nucleos, enTodos: ordenadas.filter((c) => c.n === nucleos.length).length }
+  return { total: Math.max(total, halladas.size), items: ordenadas.map((c) => c.p), nucleos, sinBuscar: candidatas.filter((x) => !nucleos.includes(x)), enTodos: ordenadas.filter((c) => c.n === nucleos.length).length }
 }
 
 export type Filtros = { readonly desde?: string; readonly hasta?: string; readonly limite: number; readonly tipos?: ReadonlyArray<TipoProvidencia>; readonly pagina?: number }
@@ -188,7 +188,8 @@ export async function verificar(sentencia: string): Promise<Verificacion> {
   if (guardada) return guardada
   const cita = parsearCita(sentencia)
   const anio = cita?.anio
-  const formas = [sentencia, sentencia.replace(/-/g, ''), ...(cita?.sentencia && anio ? [`${cita.sentencia.split('/')[0]} de ${anio}`] : [])]
+  // El buscador escribe los autos «A. 004/09» y solo los encuentra por «004/09» (medido el 2026-12-26).
+  const formas = [...(cita?.tipo === 'Auto' ? [sentencia.replace(/^A-/, '')] : []), sentencia, sentencia.replace(/-/g, ''), ...(cita?.sentencia && anio ? [`${cita.sentencia.split('/')[0]} de ${anio}`] : [])]
   const ventana = anio ? { desde: `${anio}-01-01`, hasta: `${Number(anio) + 1}-01-01` } : {}
   try {
     for (const forma of formas) {

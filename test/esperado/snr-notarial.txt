@@ -1,22 +1,18 @@
 Lista de normas.
 Fuente: Superintendencia de Notariado y Registro
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 Superintendencia de Notariado y Registro: Coinciden 20; se muestran 3. Sube limite para ver más.
-Cobertura de Superintendencia de Notariado y Registro: Consulta instrucciones administrativas, circulares y decretos publicados en la sección de normatividad vigente de la Superintendencia de Notariado y Registro (PDF alojados en servicios.supernotariado.gov.co).
 Limitaciones de Superintendencia de Notariado y Registro: La sección de resoluciones del portal no expone enlaces PDF en HTML estático, por lo que esta fuente consulta instrucciones administrativas, circulares y decretos (hasta 20 resultados de la primera página por sección). El filtro de año se aplica sobre los resultados devueltos; no publica estado de vigencia.
 
-- Circular 515 de 2026 — Superintendencia de Notariado y Registro
-  CIR-2026-000515-4 del 14 de diciembre de 2026 " Fecha máxima para la presentación del Informe Estadístico Notarial del mes de diciembre de 2026” proferido por SECRETARIA GENERAL
-  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-515-20261214193424.pdf
-  https://servicios.supernotariado.gov.co/files/snrcirculares/circular-515-20261214193424.pdf
-- Circular 510 de 2026 — Superintendencia de Notariado y Registro
-  CIR-2026-000510-4 del 14 de diciembre de 2026 " Solicitud de información para atención de derecho de petición.” proferido por EL DIRECTOR DE ADMINISTRACIÓN NOTARIAL, SUPERINTENDENTE DELEGADO PARA EL NOTARIADO (E)
-  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-510-20261214145426.pdf
-  https://servicios.supernotariado.gov.co/files/snrcirculares/circular-510-20261214145426.pdf
-- Circular 500 de 2026 — Superintendencia de Notariado y Registro
-  CIR-2026-000500-4 del 09 de diciembre de 2026 "Requerimiento reporte de información estadística notarial pendiente, primer semestre de 2026” proferido por EL DIRECTOR DE ADMINISTRACIÓN NOTARIAL, SUPERINTENDENTE DELEGADO PARA EL NOTARIADO (E)
-  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-500-20261209184623.pdf
-  https://servicios.supernotariado.gov.co/files/snrcirculares/circular-500-20261209184623.pdf
+- Circular 534 de 2026 — Superintendencia de Notariado y Registro
+  CIR-2026-000534-4 del 23 de diciembre de 2026 " Cumplimiento Sentencias que ordenan reportar cualquier inicio de tramite notarial sobre predios en proceso de restitución y abstención de protocolización de escrituras” proferido por EL DIRECTOR DE ADMINISTRACIÓN NOTARIAL, SUPERINTENDENTE DELEGADO PARA EL NOTARIADO (E)
+  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-534-20261224170840.pdf
+- Circular 532 de 2026 — Superintendencia de Notariado y Registro
+  CIR-2026-000532-4 del 22 de diciembre de 2026 "Información de auto que ordena reportar cualquier inicio de tramite notarial sobre inicio de proceso de restitución de tierras y abstención de protocolización escrituras” proferido por EL DIRECTOR DE ADMINISTRACIÓN NOTARIAL, SUPERINTENDENTE DELEGADO PARA EL NOTARIADO (E)
+  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-532-20261223173711.pdf
+- Circular 531 de 2026 — Superintendencia de Notariado y Registro
+  CIR-2026-000531-4 del 22 de diciembre de 2026 "Información de auto que ordena reportar cualquier inicio de tramite notarial sobre inicio de proceso de restitución de tierras y abstención de protocolización escrituras. SNR2026ER-346509-2” proferido por EL DIRECTOR DE ADMINISTRACIÓN NOTARIAL, SUPERINTENDENTE DELEGADO PARA EL NOTARIADO (E)
+  ref: sectorial:snr:https://servicios.supernotariado.gov.co/files/snrcirculares/circular-531-20261223173639.pdf
 
 Para leer una: norma con su ref.
 

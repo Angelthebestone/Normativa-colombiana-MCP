@@ -1,0 +1,23 @@
+Modo: consulta. Fuentes: TerriData (DNP) (terridata).
+Dataset 338
+
+## TerriData (DNP) (terridata)
+Cobertura de acueducto (REC)
+Fuente del dato: Superintendencia de Servicios Públicos Domiciliarios
+Unidad: Porcentaje (el valor está multiplicado por 100)
+Periodicidad: Anual
+Años: 2008 a 2025
+Descripción: Se calcula como la proporción entre los predios residenciales que tienen acceso al servicio (o a una solución alternativa autorizada) y el total de predios residenciales existentes, expresado en porcentaje. El indicador REC mide registros administrativos y conexiones físicas (oferta), mientras que la Encuesta de Calid…
+Filtros admitidos: territorio ("ranking", "ranking municipios" o "ranking departamentos") y año vía desde/hasta
+Fila 1: Posición: 1 | Departamento: Quindío | Código: 63 | Año: 2017 | Valor: 99.07
+Fila 2: Posición: 2 | Departamento: Vaupés | Código: 97 | Año: 2017 | Valor: 94
+Fila 3: Posición: 3 | Departamento: Atlántico | Código: 08 | Año: 2017 | Valor: 92.03
+Enlace oficial: https://terridata.dnp.gov.co/
+ref: terridata:338:601223
+Mostrando 3 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Ranking de 2017: 32 departamento(s).
+Limitaciones: El DNP compila cifras de otras entidades: la fuente de cada una consta en su ficha. No todas cubren todos los territorios ni años, y varias son proyecciones.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

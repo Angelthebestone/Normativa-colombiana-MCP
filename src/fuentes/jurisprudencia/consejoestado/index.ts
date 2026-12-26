@@ -66,7 +66,7 @@ function titulacionesDe(porId: ReadonlyMap<string, Nodo>, n: number): Titulacion
 
 type Listado = { readonly paginas: number; readonly items: ReadonlyArray<Providencia> }
 
-async function consultar(texto: string, { limite, pagina, exacto }: { limite: number; pagina: number; exacto: boolean }): Promise<Listado> {
+async function consultar(texto: string, { desde = 0, limite, pagina, exacto }: { desde?: number; limite: number; pagina: number; exacto: boolean }): Promise<Listado> {
   const url = enlaceBusqueda(texto, pagina, exacto)
   const { status, cuerpo } = await pedir(url, { plazo: 120_000 })
   if (status !== 200) throw new Error(`SAMAI respondió ${status}.`)
@@ -78,7 +78,8 @@ async function consultar(texto: string, { limite, pagina, exacto }: { limite: nu
     if (!porId.has(id)) porId.set(id, e)
   })
   const filas = [...porId.keys()].flatMap((id) => /^HypRadicado_(\d+)$/.exec(id)?.[1] ?? []).map(Number).sort((a, b) => a - b)
-  const items = filas.slice(0, limite).flatMap((n): Providencia[] => {
+  const pedidas = filas.slice(desde, desde + limite)
+  const items = pedidas.flatMap((n): Providencia[] => {
     const campo = (nombre: string): string => colapsarEspacios(porId.get(`${nombre}_${n}`)?.text() ?? '')
     const radicado = campo('HypRadicado')
     if (!radicado) return []
@@ -103,23 +104,33 @@ async function consultar(texto: string, { limite, pagina, exacto }: { limite: nu
     throw new CanarioError('SAMAI respondió sin el armazón de resultados: el enlace permanente de búsqueda dejó de devolver resultados')
   }
   const paginas = Number(rotulo?.replace(/[.,]/g, '') ?? 0)
-  if (!items.length && (filas.length || pagina <= paginas)) {
+  if (!items.length && (pedidas.length || (!filas.length && pagina <= paginas))) {
     throw new CanarioError(`SAMAI dice tener ${paginas} página(s) de resultados pero no se pudo leer ninguna providencia (los identificadores del repetidor cambiaron)`)
   }
   return { paginas, items }
+}
+
+/** Una página de `limite` resultados: SAMAI los da de 10 en 10 y un tramo puede caer entre dos de las suyas. */
+async function tramo(texto: string, { limite, pagina, exacto }: { readonly limite: number; readonly pagina: number; readonly exacto: boolean }): Promise<Listado> {
+  const antes = (pagina - 1) * limite
+  const [primera, desde] = [Math.floor(antes / POR_PAGINA) + 1, antes % POR_PAGINA]
+  const r = await consultar(texto, { desde, limite, pagina: primera, exacto })
+  const faltan = desde + limite - POR_PAGINA
+  const resto = faltan > 0 && primera < r.paginas ? (await consultar(texto, { limite: faltan, pagina: primera + 1, exacto })).items : []
+  return { paginas: Math.ceil((r.paginas * POR_PAGINA) / limite), items: [...r.items, ...resto] }
 }
 
 export type Resultado = Listado & { readonly ampliada: boolean; readonly nota?: string }
 
 export async function buscar(texto: string, o: { readonly limite: number; readonly pagina: number; readonly exacto: boolean }): Promise<Resultado> {
   const q = limpiarTermino(texto)
-  const r = await consultar(q, o)
+  const r = await tramo(q, o)
   if (r.items.length && !r.paginas) throw new CanarioError('SAMAI respondió sin el rótulo de paginación: no se sabe cuántas páginas de resultados hay')
   if (!o.exacto) {
     return { ...r, ampliada: false, nota: 'Modo ampliado (OR): el número de páginas NO mide pertinencia, solo cuántas providencias contienen alguna de las palabras. Repite con exacto=true para contar la frase.' }
   }
   if (!r.items.length && q.includes(' ')) {
-    const amplia = await consultar(q, { ...o, exacto: false })
+    const amplia = await tramo(q, { ...o, exacto: false })
     const nota = `AVISO: la frase exacta "${q}" no apareció en ninguna providencia de esta página. Lo que sigue es una búsqueda AMPLIADA, con las palabras unidas por OR, así que puede incluir providencias que solo comparten alguna palabra suelta y el número de páginas NO mide pertinencia. Verifica la pertinencia de cada una antes de citarla.`
     if (amplia.items.length) return { ...amplia, ampliada: true, nota }
   }

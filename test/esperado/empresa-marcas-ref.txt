@@ -1,0 +1,18 @@
+Modo: ficha. Fuentes: SIC — marcas y signos distintivos (SIPI) (sipi_marcas).
+SIC — marcas y signos distintivos (SIPI): expediente 04103071
+
+## SIC — marcas y signos distintivos (SIPI) (sipi_marcas)
+CLUB COLOMBIA
+Expediente: 04103071
+Estado: Registrada
+Titular: BAVARIA & CIA S.C.A.
+Tipo: SD Solicitud de Signos Distintivos
+Certificado: 15696
+Presentada: 14 oct. 2004
+Enlace oficial: https://sipi.sic.gov.co/sipi/Extra/Default.aspx
+ref: sipi_marcas:exp-04103071:70e5e2
+Limitaciones: Se consulta solo con fuente="sipi_marcas". Los titulares que pueden ser personas naturales no se muestran; son de la base SIPI y no certifican vigencia ni titularidad: verifica en el expediente.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

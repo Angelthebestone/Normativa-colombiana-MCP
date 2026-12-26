@@ -1,5 +1,5 @@
 import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
-import { pedirOk } from '../../../nucleo/http/index.ts'
+import { formulario, pedir, pedirOk } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero, tipoCompatible, filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
@@ -13,7 +13,7 @@ export const supertransporte = deListado({
   id: 'supertransporte',
   nombre: 'Superintendencia de Transporte',
   cobertura: 'transporte, tránsito e infraestructura; tipos: Resolución, Circular.',
-  advertencia: 'Cubre las resoluciones y circulares que la Supertransporte publica por año en su portal (resoluciones generales y circulares). NO cubre la Biblioteca Jurídica (un iframe a una aplicación con backend de acceso restringido), ni las circulares conjuntas con otras entidades, ni documentos sin listado anual. Los enlaces son PDF: este adaptador no lee el texto del documento.',
+  advertencia: 'Cubre las resoluciones y circulares que la Supertransporte publica por año en su portal (resoluciones generales y circulares). NO cubre la Biblioteca Jurídica (un iframe a una aplicación con backend de acceso restringido), ni las circulares conjuntas con otras entidades, ni documentos sin listado anual. Los enlaces son PDF: con la ref se lee su texto o, si es un escaneo, sus páginas como imagen.',
   portal: `${SUPER}/transparencia-normatividad/`,
   async paginas({ anio }) {
     const publicadas = await indiceAnual('la Supertransporte', `${SUPER}/resoluciones-generales/`, 'a[href*="/resoluciones-generales/"]')
@@ -78,6 +78,18 @@ const TIPOS_AEROCIVIL: Readonly<Record<string, string>> = {
   acuerdo: '31', anexo: '39', circular: '30', conpes: '40', convenio: '26', decision: '29', decreto: '2', guia: '35', ley: '1', norma: '38', protocolo: '32', rac: '13', resolucion: '43', sentencia: '28',
 }
 
+/** La página de resultados; con dos búsquedas seguidas el portal a veces redirige a la portada (302): se repite una vez con otra sesión. */
+async function resultadosDeAerocivil(campos: Readonly<Record<string, string>>, queda = 1): Promise<string> {
+  const inicio = await pedirOk('El portal de Aerocivil', PORTAL_AEROCIVIL, { abreSesion: true })
+  const token = cargar(inicio.cuerpo).find('input[name="sxToken"]').attr('value')?.trim()
+  if (!token) throw new CanarioError('el formulario de Aerocivil ya no entrega el campo sxToken')
+  const url = `${PORTAL_AEROCIVIL}resultados/3D`
+  const r = await pedir(url, formulario({ sxToken: token, ...campos }, inicio.cookies))
+  if (r.status === 302 && queda) return resultadosDeAerocivil(campos, queda - 1)
+  if (r.status !== 200) throw new Error(`El buscador de Aerocivil respondió ${r.status} al pedir ${url}.`)
+  return r.cuerpo
+}
+
 export const aerocivil = regulador({
   id: 'aerocivil',
   nombre: 'Aeronáutica Civil (Aerocivil)',
@@ -89,15 +101,7 @@ export const aerocivil = regulador({
     sugerencia: 'Abre el enlace oficial en el navegador o busca leyes y decretos nacionales por tipo, número y año sin institución.',
   },
   async buscar({ texto = '', tipo = '', anio, limite }) {
-    const inicio = await pedirOk('El portal de Aerocivil', PORTAL_AEROCIVIL)
-    const token = cargar(inicio.cuerpo).find('input[name="sxToken"]').attr('value')?.trim()
-    if (!token) throw new CanarioError('el formulario de Aerocivil ya no entrega el campo sxToken')
-    const formulario = new URLSearchParams({ sxToken: token, 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' })
-    const { cuerpo } = await pedirOk('El buscador de Aerocivil', `${PORTAL_AEROCIVIL}resultados/3D`, {
-      cabeceras: { 'Content-Type': 'application/x-www-form-urlencoded', ...(inicio.cookies ? { Cookie: inicio.cookies } : {}) },
-      cuerpo: formulario.toString(),
-    })
-    const pagina = cargar(cuerpo)
+    const pagina = cargar(await resultadosDeAerocivil({ 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' }))
     if (!pagina.find('form[action*="resultados"]').length) throw new CanarioError('el buscador de normatividad de Aerocivil ya no trae el formulario resultados')
     const actos = actosDe({ raiz: pagina }, {
       filas: pagina.find('table tr').filter((tr) => tr.find('td').length >= 6),

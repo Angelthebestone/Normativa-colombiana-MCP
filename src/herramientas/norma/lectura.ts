@@ -7,7 +7,7 @@ import { NOMBRES_DE_MES } from '../../nucleo/fecha.ts'
 import { nombreCanonico } from '../../nucleo/norma/cita_oficial.ts'
 import { codigoDe, equivalencia, type Codigo } from '../../nucleo/norma/codigos.ts'
 import { refATexto, refDeTexto, type ConsultaNorma, type Hallazgo, type Identidad, type Ref } from '../../nucleo/norma/consulta.ts'
-import { articuloPorNumero, numeralesQueFaltan, numeroDeRotulo, segmentar, type Documento } from '../../nucleo/norma/documento.ts'
+import { articulosPorNumero, buscarBloques, numeralesQueFaltan, numeroDeRotulo, segmentar, segmentarDoctrina, type Documento } from '../../nucleo/norma/documento.ts'
 import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { esNumeracionNacional, identidadDeTitulo, publicacionIncoherente } from '../../nucleo/norma/identidad.ts'
 import { lineaDeNivel } from '../../nucleo/norma/jerarquia.ts'
@@ -19,7 +19,7 @@ import { recorrido } from './listado.ts'
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { leerDelSenado } from './senado.ts'
 import { vacanciaDe } from './vacancia.ts'
-import { vista } from './vista.ts'
+import { tramoVisible, vista } from './vista.ts'
 
 const CANDIDATAS = 10
 const MAXIMO_COMPLETADOS = 5
@@ -51,10 +51,12 @@ async function vigenciaDe(ref: Ref, i: Identidad | undefined): Promise<Vigencia 
   }
 }
 
+const DOCTRINA = /^\s*(?:concepto|oficio|doctrina)\b/i
+
 async function descargar(ref: Ref, pista: Identidad | undefined): Promise<Cargada> {
   const [{ lectura, fuente }, adelantada] = await Promise.all([leerRef(ref), vigenciaDe(ref, pista)])
   const identidad = identidadDeTitulo(lectura.titulo)
-  return { lectura, documento: segmentar(lectura.texto), fuente: fuente.nombre, identidad, vigencia: adelantada ?? (await vigenciaDe(ref, identidad)) }
+  return { lectura, documento: (DOCTRINA.test(lectura.titulo) ? segmentarDoctrina : segmentar)(lectura.texto), fuente: fuente.nombre, identidad, vigencia: adelantada ?? (await vigenciaDe(ref, identidad)) }
 }
 
 async function cargar(ref: Ref, hallazgo: Hallazgo | undefined, avisos: ReadonlyArray<string>): Promise<NormaCargada> {
@@ -67,7 +69,7 @@ async function cargar(ref: Ref, hallazgo: Hallazgo | undefined, avisos: Readonly
 export type Destino = { readonly norma: NormaCargada } | { readonly senado: Codigo & { readonly senado: string } } | { readonly lista: string } | { readonly vacio: string }
 
 const descripcionDe = (c: ConsultaNorma): string =>
-  [c.tipo ? `la ${c.tipo}` : 'la norma', c.numero, c.anio && `de ${c.anio}`, c.institucion && `(${c.institucion})`].filter(Boolean).join(' ')
+  [c.tipo ? `${/^(?:decreto|acto|acuerdo|concepto|oficio|estatuto|c[oó]digo|auto|documento|reglamento)/i.test(c.tipo) ? 'el' : 'la'} ${c.tipo}` : 'la norma', c.numero, c.anio && `de ${c.anio}`, c.institucion && `(${c.institucion})`].filter(Boolean).join(' ')
 
 /** La norma que identifica el pedido, ya cargada; si coinciden varias, la lista para elegir. */
 export async function destinoDe(p: PedidoLectura): Promise<Destino> {
@@ -82,7 +84,7 @@ export async function destinoDe(p: PedidoLectura): Promise<Destino> {
   const r = await enCascada(consulta, CANDIDATAS)
   const unicas = [...new Map(r.hallazgos.map((h) => [refATexto(h.ref), h])).values()]
   const [primera] = unicas
-  if (!primera) return { vacio: `No encontré ${descripcionDe(consulta)}.\n${recorrido(r)}\n\nEsto no prueba que no exista: revisa número y año, o indica institucion.` }
+  if (!primera) return { vacio: `No encontré ${descripcionDe(consulta)}.\n${recorrido(r)}\n\nEsto no prueba que no exista: ${r.fallos.length ? 'reintenta más tarde, porque no respondieron todas las fuentes; SUIN-Juriscol es la que más normas antiguas cubre' : 'revisa número y año, o indica institucion'}.` }
   if (unicas.length > 1) {
     const mostradas = unicas.slice(0, p.candidatas).map((h) => `- ${h.titulo}\n  ref: ${refATexto(h.ref)}\n  ${h.url}`)
     const resto = mostradas.length < unicas.length && `(Se muestran ${mostradas.length}; sube limite para ver más.)`
@@ -114,7 +116,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
   if (!completa) {
     const deFicha = lectura.ficha.filter((l) => /^Estado\b/.test(l))
     const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, vigencia?.compacta, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
-    return enLineas(...criticos, ...partes, `${titulo} — ${n.fuente} — ${lectura.url} — ref: ${n.ref}`)
+    return enLineas(...criticos, ...partes, `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
   }
   const { cita } = lectura
   return `${enLineas(
@@ -123,7 +125,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     `URL: ${lectura.url}`,
     `ref: ${n.ref}`,
     cita && `Cita oficial: ${cita.cita}${cita.faltan.length ? ` (no consta en la ficha: ${cita.faltan.join(', ')})` : ''}`,
-    lineaDeNivel(n.nivel),
+    /^Constitución Política de \d/.test(titulo) ? 'Nivel: constitución anterior a la de 1991, cuyo artículo 380 derogó «la Constitución hasta ahora vigente».' : lineaDeNivel(n.nivel),
     estado && `Estado: ${estado}`,
     vigencia?.completa,
     ...lectura.ficha,
@@ -154,12 +156,19 @@ async function providenciasSobre(i: Identidad | undefined): Promise<string> {
   return `Providencias que SUIN-Juriscol registra sobre esta norma (${lineas.length}, de su ficha en ${d.url}):\n${lineas.join('\n')}\n\nEs lo que el índice de SUIN anota como afectación de la norma, copiado tal cual; no se deduce vigencia. Para el texto de una, búscala con jurisprudencia por su tipo, número y año.`
 }
 
+/** Los bloques que la respuesta va a enseñar. */
+function porMostrar({ bloques }: Documento, p: PedidoLectura): ReadonlyArray<{ readonly rotulo: string; readonly texto: string }> {
+  if (p.articulos.length) return p.articulos.flatMap((a) => articulosPorNumero(bloques, a))
+  const visibles = new Set(tramoVisible(p.buscar ? buscarBloques(bloques, p.buscar, { exacto: p.exacto, leer: (b) => b }) : bloques, p).elegidos.map((b) => b.rotulo))
+  return bloques.filter((b) => visibles.has(b.rotulo))
+}
+
 /** Los artículos a los que la fuente les come un numeral, tomados del Senado cuando allí están completos. */
-async function completarDelSenado(n: NormaCargada, articulos: ReadonlyArray<string>): Promise<{ readonly norma: NormaCargada; readonly notas: ReadonlyArray<string> }> {
+async function completarDelSenado(n: NormaCargada, p: PedidoLectura): Promise<{ readonly norma: NormaCargada; readonly notas: ReadonlyArray<string> }> {
   const { identidad: i, documento } = n
   const archivo = i && codigoDe(i.tipo, i.numero, i.anio)?.senado
   if (!archivo) return { norma: n, notas: [] }
-  const candidatos = articulos.length ? articulos.flatMap((a) => articuloPorNumero(documento.bloques, a) ?? []) : documento.bloques
+  const candidatos = porMostrar(documento, p)
   const sustitutos = new Map<string, string>()
   const notas: string[] = []
   for (const b of candidatos.filter((c) => numeralesQueFaltan(c.texto).length).slice(0, MAXIMO_COMPLETADOS)) {
@@ -188,7 +197,7 @@ async function sinTexto(n: NormaCargada, p: PedidoLectura, motivo: string): Prom
   const { url, urlPdf } = n.lectura
   const sobran = puestos(p, ['articulos', 'buscar', 'seccion', 'paragrafos'])
   const ignorado = sobran && `Se ignoró ${sobran}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
-  const escaneo: Awaited<ReturnType<typeof leerEscaneo>> = urlPdf || /\.pdf($|[?#])/i.test(url) ? await leerEscaneo(urlPdf ?? url, p.desde, n.ref) : { nada: true }
+  const escaneo: Awaited<ReturnType<typeof leerEscaneo>> = urlPdf || /\.pdf($|[?#])/i.test(url) ? await leerEscaneo(urlPdf ?? url, n.ref, p) : { nada: true }
   if ('imagenes' in escaneo) return { texto: componer(n, p.cabecera, ignorado, escaneo.texto), imagenes: escaneo.imagenes }
   return soloTexto(componer(n, p.cabecera, ignorado, motivo, 'fallo' in escaneo ? `(Las páginas no se pudieron entregar como imágenes: ${escaneo.fallo}.)` : ''))
 }
@@ -211,6 +220,6 @@ export async function escribirLectura(p: PedidoLectura): Promise<Contenido & { r
   const { lectura } = n
   if (lectura.sinTexto) return sinTexto(n, p, lectura.sinTexto)
   const sinLeer = lectura.ilegibles ? avisoPaginasSinTexto(lectura.ilegibles, (pagina) => `${lectura.urlPdf ?? lectura.url}#page=${pagina}`) : ''
-  const { norma, notas } = p.seccion ? { norma: n, notas: [] } : await completarDelSenado(n, p.articulos)
+  const { norma, notas } = p.seccion ? { norma: n, notas: [] } : await completarDelSenado(n, p)
   return soloTexto(componer(n, p.cabecera, sinLeer, ...notas, vista({ ...norma, tipo: n.identidad?.tipo }, { ...p, ref: n.ref })))
 }

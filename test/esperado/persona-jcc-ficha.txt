@@ -1,0 +1,18 @@
+Modo: ficha. Fuentes: Junta Central de Contadores — Sanciones (jcc).
+Registro público de una persona
+
+## Junta Central de Contadores — Sanciones (jcc)
+<nombre>
+Cargo: <texto>
+Sanción: <texto>
+Duración: <texto>
+Fecha de resolución: <fecha>
+Fecha de ejecutoria: <fecha>
+Enlace oficial: https://oculto.invalid/
+ref: persona:oculto
+La sanción puede estar cumplida: <texto>
+Limitaciones: Un vacío no prueba ausencia de sanciones ni antecedentes disciplinarios: la tabla solo lista las sanciones publicadas en el aplicativo actual y no busca por tarjeta profesional. No se expone ni almacena la columna de cédula, ni se traslada el relato de la conducta.
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

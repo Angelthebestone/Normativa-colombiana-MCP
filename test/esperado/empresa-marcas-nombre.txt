@@ -1,0 +1,37 @@
+Modo: búsqueda. Filtros: nombre que contiene «Club Colombia»; limite 3.
+SIC — marcas y signos distintivos (SIPI) (sipi_marcas): 3 en la página 1; hay más: pide pagina=2. SIPI halla 97 con esa denominación o título.
+
+1. CERVEZA CLUB COLOMBIA OPEN
+   Expediente: 01032899
+   Estado: Registrada
+   Titular: BAVARIA & CIA S.C.A.
+   Certificado: 249955
+   Vigencia hasta: 21 ene. 2032
+   Clase Niza: 41
+   Fuente: sipi_marcas
+   Enlace: https://sipi.sic.gov.co/sipi/Extra/Default.aspx
+   ref: sipi_marcas:exp-01032899:134ae6
+
+2. CERVEZA CLUB COLOMBIA OPEN
+   Expediente: 01032902
+   Estado: Registrada
+   Titular: BAVARIA & CIA S.C.A.
+   Certificado: 247482
+   Vigencia hasta: 10 ene. 2032
+   Clase Niza: 35
+   Fuente: sipi_marcas
+   Enlace: https://sipi.sic.gov.co/sipi/Extra/Default.aspx
+   ref: sipi_marcas:exp-01032902:8703b3
+
+3. RESTAURANTE CLUB COLOMBIA
+   Expediente: 03056610
+   Estado: Negada
+   Titular: Michellenina S.A.S
+   Clase Niza: 43
+   Fuente: sipi_marcas
+   Enlace: https://sipi.sic.gov.co/sipi/Extra/Default.aspx
+   ref: sipi_marcas:exp-03056610:d03127
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

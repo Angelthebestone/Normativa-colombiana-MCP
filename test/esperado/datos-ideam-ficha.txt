@@ -1,0 +1,18 @@
+Modo: consulta. Fuentes: IDEAM (ArcGIS REST) (ideam).
+Dataset Calidad_Agua/FeatureServer/0
+
+## IDEAM (ArcGIS REST) (ideam)
+Calidad Agua — Estimacion Vertimiento de Mercurio por Beneficio de Oro en 2012 ENA 2014
+Capa consultada: 0 (Estimacion Vertimiento de Mercurio por Beneficio de Oro en 2012 ENA 2014)
+Otras capas del servicio: 0: Estimacion Vertimiento de Mercurio por Beneficio de Oro en 2012 ENA 2014; 1: Indice de Alteracion Potencial de la Calidad del Agua ENA 2014; 2: Indice de la Alteración Potencial de la Calidad del Agua Año Seco SZH ENA 2010; 3: Indice de Alteracion Potencial de la Calidad del Agua Año Medio SZH ENA 2010; 4: Indice de Calidad del Agua Valor Medio 2013 ENA 2014; 5: Indice de Calidad del Agua Valor Minimo 2013 ENA 2014; 6: Presion Estimada DBO Municipal 2010; 7: Presion Estimada DBO SZH ENA 2010; 8: Presion Estimada DQO Municipal ENA 2010; 9: Presion Estimada DBO en 2012 ENA 2014 (+10)
+Filtros admitidos: admite territorio (cod_mpio)
+Fila 1: Codigo Municipio: 27001 | Vertimiento Mercurio Toneladas: 3.5953567 | Rango: Mayor a 2,514
+Enlace oficial: https://visualizador.ideam.gov.co/gisserver/rest/services/Calidad_Agua/FeatureServer/0
+ref: ideam:Calidad_Agua/FeatureServer/0:0743ee
+Mostrando 1 fila(s) (página 1, desde fila 1); no hay más filas.
+La fuente no publica: descripción.
+Limitaciones: No incluye series crudas de estaciones detrás del bot-check de DHIME; las consultas devuelven atributos tabulares sin geometría y algunas capas antiguas pueden no admitir paginación.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,7 +1,12 @@
 Párrafo 1 a Párrafo 1 (1 de 327 bloques)
-|  | REPORTE DETALLADO DE SOLICITUDES |  | Fecha y hora: 13 ene. 2025 03:00:34 a.m.
-| GACETA | 1055 | FECHA DE PUBLICACIÓN | 13 enero 2025 | SECCIÓN | Marcas | Expediente No. | Trámite | Fecha de presentación | Naturaleza del Signo | Denominación del Signo | Etiqueta | Clases | Reivindicación de Colores | Prioridad | Estado | Solicitante | Apoderado | SD2025/0000152 | SD Solicitud de Signos Distintivos | 02 ene. 2025 | Nominativa | MI CIELA |  | 35 |  |  | Publicada | MI CIELA COMPANY SAS | SERGIO NICOLAS CUERVO CARMONA
+|  | REPORTE DETALLADO DE SOLICITUDES
+|  | Fecha y hora: 13 ene. 2025 03:00:34 a.m.
+| GACETA | 1055
+| FECHA DE PUBLICACIÓN | 13 enero 2025
+| SECCIÓN | Marcas
+| Expediente No. | Trámite | Fecha de presentación | Naturaleza del Signo | Denominación del Signo | Etiqueta | Clases | Reivindicación de Colores | Prioridad | Estado | Solicitante | Apoderado
+| SD2025/0000152 | SD Solicitud de Signos Distintivos | 02 ene. 2025 | Nominativa | MI CIELA |  | 35 |  |  | Publicada | MI CIELA COMPANY SAS | SERGIO NICOLAS CUERVO CARMONA
 Trozo siguiente: norma con ref="sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0", limite_caracteres=200, desde=1.
-Gaceta de la Propiedad Industrial 1055 (.xlsx) — SIC Gaceta de la Propiedad Industrial (SIPI) — https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0 — ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
+Gaceta de la Propiedad Industrial 1055 (.xlsx) — SIC Gaceta de la Propiedad Industrial (SIPI) — ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

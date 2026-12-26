@@ -1,0 +1,33 @@
+Modo: búsqueda. Filtros: nombre que contiene «Bavaria»; limite 3.
+Registro mercantil RUES (Confecámaras) (confecamaras): 3 en la página 2; hay más: pide pagina=3.
+
+1. BAVARIA PREDIO S.A.S
+   NIT: 901086114-9
+   Estado: ACTIVA
+   Cámara de comercio: SANTA MARTA PARA EL MAGDALENA
+   Matrícula: 189585
+   Fuente: confecamaras
+   Enlace: https://www.datos.gov.co/d/c82u-588k
+   ref: confecamaras:901086114:a91070
+
+2. BAVARIA REAL ESTATE S.A.S.
+   NIT: 900296350-8
+   Estado: CANCELADA
+   Cámara de comercio: BOGOTA
+   Matrícula: 1905214
+   Fuente: confecamaras
+   Enlace: https://www.datos.gov.co/d/c82u-588k
+   ref: confecamaras:900296350:156225
+
+3. ASOCIACION DE EXTRABAJADORES DE BAVARIA S.A CERVECERIA DE NARINO EN LIQUIDACION
+   NIT: 814005410-2
+   Estado: ACTIVA
+   Cámara de comercio: PASTO
+   Matrícula: 9000003026
+   Fuente: confecamaras
+   Enlace: https://www.datos.gov.co/d/c82u-588k
+   ref: confecamaras:814005410:3e45cb
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

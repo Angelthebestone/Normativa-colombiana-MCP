@@ -1,0 +1,45 @@
+Modo: búsqueda. Filtros: palabras «inflación»; fuente banrep; limite 3.
+Banco de la República (SUAMECA) (banrep): 3 en la página 1; hay más: pide pagina=2.
+
+1. Meta de inflación
+   Categoría: Inflación al consumidor
+   Fuente del dato: Banco de la República
+   Unidad: Porcentaje
+   Periodicidad: Anual
+   Cobertura: 1991 a 2026
+   Actualización: 09 de diciembre de 2026
+   Último dato: 31/12/2026: 3
+   Notas: La meta de inflación hace referencia al nivel de inflación anual definido como objetivo por el banco central de un país dentro de un esquema de inflación objetivo. En Colombia la meta de inflación es establecida por la Junta Directiva del Banco de la República y en la actualidad se encuentra en el 3 % anual. En Colomb…
+   Fuente: banrep
+   Enlace: https://suameca.banrep.gov.co/estadisticas-economicas/
+   ref: banrep:853:700f73
+
+2. Inflación total anual
+   Categoría: Inflación al consumidor
+   Fuente del dato: Departamento Administrativo Nacional de Estadística (DANE)
+   Unidad: Variación porcentual anual
+   Periodicidad: Mensual
+   Cobertura: julio de 1955 a noviembre de 2026
+   Actualización: 09 de diciembre de 2026
+   Último dato: 30/11/2026: 6.62
+   Notas: La meta de inflación hace referencia al nivel de inflación anual definido como objetivo por el banco central de un país dentro de un esquema de inflación objetivo. En Colombia la meta de inflación es establecida por la Junta Directiva del Banco de la República y en la actualidad se encuentra en el 3 % anual. En Colomb…
+   Fuente: banrep
+   Enlace: https://suameca.banrep.gov.co/estadisticas-economicas/
+   ref: banrep:15270:ea6465
+
+3. Índice de Precios al Consumidor (IPC)
+   Categoría: Inflación al consumidor
+   Fuente del dato: Departamento Administrativo Nacional de Estadística (DANE)
+   Unidad: Indice, base dic/2018=100
+   Periodicidad: Mensual
+   Cobertura: julio de 1954 a noviembre de 2026
+   Actualización: 09 de diciembre de 2026
+   Último dato: 30/11/2026: 161.91
+   Notas: El índice de precios al consumidor (IPC) es un indicador económico que mide la evolución del costo promedio de una canasta de bienes y servicios representativa del consumo final de los hogares, expresado en relación con un período base para medir el costo de vida en Colombia. El dato del IPC, en Colombia, lo calcula m…
+   Fuente: banrep
+   Enlace: https://suameca.banrep.gov.co/estadisticas-economicas/
+   ref: banrep:15000:e50bd7
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

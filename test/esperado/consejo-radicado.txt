@@ -18,7 +18,7 @@ Con radicado se devuelven TODAS las providencias tituladas del proceso: exacto, 
   id: 11001032800020220013200:AE6CF3CAA07943E688F5C0FBC1758DE613B647EB10C693791CA0307ACF8F9646
   · Problema jurídico: ¿Es procedente el rechazo de la demanda de nulidad electoral presentada por el señor Juan Carlos Pachón contra el acto de elección de Karyme Adrana Cotes Martínez como representante a la cámara por el departamento de Sucre, para el período 2022-2026, al haber operado el fenómeno de caducidad, conforme lo señalado en el artículo 164, ordinal 2°, literal a) de la Ley 1437 de 2011?
     Respuesta: Si
-    Nota de relatoría: Sobre la caducidad en el medio de control de nulidad electoral, consultar: Consejo de Estado, Sección Quinta, auto del 26 de agosto del 2021, M.P. Rocío Araújo Oñate, radicación 08001-23-33-000-2021-00275-01. Sobre la caducidad en los casos en que declaran una elección en audiencia pública, consulta
+    Nota de relatoría: Sobre la caducidad en el medio de control de nulidad electoral, consultar: Consejo de Estado, Sección Quinta, auto del 26 de agosto del 2021, M.P. Rocío Araújo Oñate, radicación 08001-23-33-000-2021-00275-01. Sobre la caducidad en los casos en que declaran una elección en audiencia pública,…
   id: 11001032800020220013200:8D0CAA36A0A25F5BA85B4BDD73BAE1AFAB018689845AD1DDD2929F61987F5F9C
   · Problema jurídico: ¿Es procedente el recurso de reposición interpuesto por el accionante, contra el auto del 8 de agosto de 2022, que rechazó la demanda por haber operado el fenómeno jurídico de la caducidad?
     Respuesta: No

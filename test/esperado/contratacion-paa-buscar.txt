@@ -1,0 +1,31 @@
+Modo: búsqueda. Filtros: entidad por nombre que contiene «Personería de Bucaramanga»; limite 2.
+Plan anual de adquisiciones de SECOP II (paa): 2 en la página 1; hay más: pide pagina=2.
+Respondieron vacío para estos filtros (página 1): Plan anual de adquisiciones de SECOP I (paa_i). Un vacío no prueba que la entidad no tenga plan: puede publicarlo en la otra plataforma o con otro nombre.
+
+1. PERSONERIA DE BUCARAMANGA — plan de adquisiciones 2026
+   Presupuesto general: 5.327.635.020
+   Tope de menor cuantía: 490.253.400
+   Tope de mínima cuantía: 49.025.340
+   Estado publicado: Publicado
+   Versión: 4
+   Última modificación: 2026-09-18
+   Ubicación: Bucaramanga, Santander
+   Fuente: paa
+   Enlace: https://www.datos.gov.co/d/b6m4-qgqv
+   ref: paa:CO1.APP.2923069:b743fc
+
+2. PERSONERIA DE BUCARAMANGA — plan de adquisiciones 2025
+   Presupuesto general: 5.295.799.867
+   Tope de menor cuantía: 398.580.000
+   Tope de mínima cuantía: 39.858.000
+   Estado publicado: Publicado
+   Versión: 10
+   Última modificación: 2025-12-16
+   Ubicación: Bucaramanga, Santander
+   Fuente: paa
+   Enlace: https://www.datos.gov.co/d/b6m4-qgqv
+   ref: paa:CO1.APP.2626936:aa60ab
+
+El plan anual de adquisiciones es una previsión de compras que la entidad puede cambiar: no es un contrato ni obliga a comprar; verifica en el enlace.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

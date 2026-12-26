@@ -1,19 +1,13 @@
 /** `export` de src/ que nadie nombra fuera de su fichero; sale con 1 si hay alguno. */
 
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { ficherosTs } from './ficheros.ts'
 
 const DECLARACION = /^export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm
 const LISTA = /^export\s+(?:type\s+)?\{([^}]*)\}/gm
 const POR_DEFECTO = /^export\s+default\s+(?:async\s+)?(?:function|class)\s*([A-Za-z_$][\w$]*)/m
 
-const DEL_REPO = [...repositorio('src'), ...repositorio('scripts'), ...repositorio('test')]
-
-function repositorio(raiz: string): string[] {
-  return (readdirSync(raiz, { recursive: true }) as string[])
-    .map((f) => join(raiz, f).replace(/\\/g, '/'))
-    .filter((f) => f.endsWith('.ts'))
-}
+const DEL_REPO = [...ficherosTs('src'), ...ficherosTs('scripts'), ...ficherosTs('test')]
 
 /** Los nombres que un fichero pone a disposición de otro. */
 function exportados(texto: string): string[] {
@@ -31,7 +25,7 @@ function exportados(texto: string): string[] {
 }
 
 const muertas: string[] = []
-for (const fichero of repositorio('src')) {
+for (const fichero of ficherosTs('src')) {
   const nombres = exportados(readFileSync(fichero, 'utf8'))
   if (!nombres.length) continue
   const otros = DEL_REPO.filter((f) => f !== fichero).map((f) => readFileSync(f, 'utf8'))

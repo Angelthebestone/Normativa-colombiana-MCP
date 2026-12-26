@@ -1,0 +1,25 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset ssuz-z7nh
+
+## datos.gov.co (datos_gov)
+SECTOR CONSTRUCCION BARRANCABERMEJA
+Proveedor: Cámara de Comercio de Barrancabermeja, Santander (datos.gov.co solo lo aloja)
+Categoría: Comercio, Industria y Turismo
+Cobertura geográfica: Departamental
+Frecuencia: Anual
+Actualización: 2023-01-23
+Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
+Total de filas: 1280 (según metadatos del portal)
+Fila 1: <fila>
+Fila 2: <fila>
+Fila 3: <fila>
+Enlace oficial: https://www.datos.gov.co/d/ssuz-z7nh
+ref: datos_gov:ssuz-z7nh:d8ef5c
+Mostrando 3 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Se omiten por ser datos personales las columnas: DIR-COMERCIAL, TEL-COM-1, TEL-COM-2, TEL-COM-3, EMAIL-COMERCIAL.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

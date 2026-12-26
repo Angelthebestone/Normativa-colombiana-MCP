@@ -1,0 +1,22 @@
+Modo: búsqueda. Filtros: palabras «licencia conduccion barrancabermeja»; fuente suit; limite 2.
+SUIT — trámites del Estado (suit): 2 en la página 1; hay más: pide pagina=2. El inventario llega hasta 2023; la ficha de cada trámite se lee en vivo.
+
+1. Licencia de conducción
+   Entidad: INSPECCION DE TRANSITO Y TRANSPORTE DE BARRANCABERMEJA
+   Municipio: BARRANCABERMEJA
+   Último año en el inventario: 2018
+   Fuente: suit
+   Enlace: https://visorsuit.funcionpublica.gov.co/auth/visor?fi=40419
+   ref: suit:40419:71ea7a
+
+2. Cambio de licencia de conducción por mayoría de edad
+   Entidad: INSPECCION DE TRANSITO Y TRANSPORTE DE BARRANCABERMEJA
+   Municipio: BARRANCABERMEJA
+   Último año en el inventario: 2018
+   Fuente: suit
+   Enlace: https://visorsuit.funcionpublica.gov.co/auth/visor?fi=40453
+   ref: suit:40453:2e3c2d
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

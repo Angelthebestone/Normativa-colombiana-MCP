@@ -1,0 +1,17 @@
+Modo: ficha. Fuentes: SIGEP II — Directorio de Servidores Públicos (sigep).
+Registro público de una persona
+
+## SIGEP II — Directorio de Servidores Públicos (sigep)
+<nombre>
+Cargo actual: <texto>
+Entidad: <texto>
+Dependencia: <texto>
+Formación académica: <texto>
+Experiencia laboral: <texto>
+Enlace oficial: https://oculto.invalid/
+ref: persona:oculto
+Limitaciones: Solo incluye hojas de vida publicadas e indexadas; su vigencia depende del reporte de cada persona y entidad. No se exponen correos, teléfonos, fax, municipio de nacimiento ni documentos. No busca por número de registro profesional.
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

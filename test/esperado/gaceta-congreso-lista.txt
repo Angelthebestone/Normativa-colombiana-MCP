@@ -1,0 +1,11 @@
+Lista de normas.
+Fuente: Gaceta del Congreso (Imprenta Nacional)
+Limitaciones de Gaceta del Congreso (Imprenta Nacional): Se busca por número (palabras="173" o "173/2003"); sin número lista las 10 más recientes. No busca dentro del texto de las gacetas ni por proyecto. El enlace abre el buscador de la Imprenta, que no publica un enlace estable por gaceta. El portal es lento y no entrega el fichero de algunas gacetas antiguas. No afirma vigencia: una gaceta recoge trámite, no la ley vigente.
+
+- Gaceta 173 de 2008 — Gaceta del Congreso (Imprenta Nacional)
+  Gaceta del Congreso 173, Cámara de Representantes, publicada el 2008-04-24
+  ref: sectorial:gaceta_congreso:https://svrpubindc.imprenta.gov.co/senado/index.xhtml#gaceta=173&fecha=2008-04-24&camara=camara
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

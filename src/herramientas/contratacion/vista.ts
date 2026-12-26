@@ -1,21 +1,18 @@
-import { SECOP, type Contrato, type Expediente, type FiltroContratos } from '../../fuentes/contratacion/catalogo.ts'
+import { valorLegible, type Contrato, type Expediente, type FiltroContratos, type FuenteContratos, type Relacionados } from '../../fuentes/contratacion/catalogo.ts'
 import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad } from '../../nucleo/dominios/nit.ts'
 import { codificarRef } from '../../nucleo/dominios/referencia.ts'
+import { recortado } from '../../nucleo/parse/texto.ts'
 import type { Elemento, Ficha } from '../../nucleo/respuesta/dominio.ts'
 
 const OBJETO_EN_LISTADO = 280
-const { descriptor, conjunto, valorLegible } = SECOP
 
-export const ADVERTENCIA =
-  'Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.'
 const ADVERTENCIA_AMPLIADA =
-  'Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.'
+  'El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.'
 
 const conNit = (nombre: string, nit: string | undefined): string => (nit ? `${nombre} (NIT ${nit})` : nombre)
-const recortado = (texto: string, tope: number): string => (texto.length <= tope ? texto : `${texto.slice(0, tope).replace(/\s+\S*$/, '')}…`)
-const enlaceDe = (c: Contrato): string => c.enlace ?? `${conjunto} (enlace del conjunto: el contrato no trae el suyo)`
+const enlaceDe = (f: FuenteContratos, c: Contrato): string => c.enlace ?? `${f.conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 
-export function elementoDe(c: Contrato): Elemento {
+export function elementoDe(f: FuenteContratos, c: Contrato): Elemento {
   const datos = [c.fechaFirma && `Firma: ${c.fechaFirma}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
   return {
     titulo: `${conNit(c.entidad, c.nitEntidad)} — contrato ${c.referencia ?? c.id}`,
@@ -23,13 +20,13 @@ export function elementoDe(c: Contrato): Elemento {
       ...(c.contratista ? [`Contratista: ${conNit(c.contratista, c.nitContratista)}`] : []),
       ...(datos.length ? [datos.join(' · ')] : []),
       ...(c.objeto ? [`Objeto: ${recortado(c.objeto, OBJETO_EN_LISTADO)}`] : []),
-      `Enlace: ${enlaceDe(c)}`,
+      `Enlace: ${enlaceDe(f, c)}`,
     ],
-    ref: codificarRef(descriptor.clave, c.id),
+    ref: codificarRef(f.descriptor.clave, c.id),
   }
 }
 
-const camposBase = (c: Contrato): Array<readonly [string, string | undefined]> => [
+const camposBase = (f: FuenteContratos, c: Contrato): Array<readonly [string, string | undefined]> => [
   ['Entidad', conNit(c.entidad, c.nitEntidad)],
   ['Referencia del contrato', c.referencia],
   ['Identificador en SECOP', c.id],
@@ -45,40 +42,64 @@ const camposBase = (c: Contrato): Array<readonly [string, string | undefined]> =
   ['Ubicación', c.ubicacion],
   ['Proceso de compra', c.proceso],
   ['Última actualización en SECOP', c.actualizado],
-  ['Enlace oficial', enlaceDe(c)],
-  ['ref', codificarRef(descriptor.clave, c.id)],
+  ['Enlace oficial', enlaceDe(f, c)],
+  ['ref', codificarRef(f.descriptor.clave, c.id)],
 ]
 
+// La primera página comparte espacio con la ficha; las siguientes traen solo documentos y empiezan por el primero.
+const DOCUMENTOS_EN_FICHA = 20
+const DOCUMENTOS_POR_PAGINA = 70
+
+function documentosDe({ documentos: d }: Expediente, pagina: number): ReadonlyArray<readonly [string, string]> {
+  if (!('lista' in d)) return []
+  const total = d.lista.length
+  if (!total) return [['Documentos', 'La ficha original no lista documentos descargables.']]
+  const [desde, cuantos] = pagina === 1 ? [0, DOCUMENTOS_EN_FICHA] : [(pagina - 2) * DOCUMENTOS_POR_PAGINA, DOCUMENTOS_POR_PAGINA]
+  const tramo = d.lista.slice(desde, desde + cuantos)
+  const quedan = desde + tramo.length < total
+  const sigue = quedan ? `; ${pagina === 1 ? 'la lista completa' : 'los siguientes'}, con esta ref, detallado=true y pagina=${pagina + 1}` : ''
+  if (!tramo.length) return [['Documentos', `La página ${pagina} está más allá del final: hay ${total} documentos.`]]
+  return [
+    ['Descarga de un documento', `${d.plantilla} (pon su id en lugar de <id>)`],
+    [`Documentos ${desde + 1} a ${desde + tramo.length} de ${total}${sigue}`, `\n${tramo.map((x) => `${x.id} ${x.nombre}`).join('\n')}`],
+  ]
+}
+
+/** Una página de los documentos de un expediente, sin repetir la ficha. */
+export const paginaDeDocumentos = (f: FuenteContratos, c: Contrato, e: Expediente, pagina: number): Ficha => ({
+  fuente: f.descriptor,
+  titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
+  campos: [...documentosDe(e, pagina), ['Enlace oficial', enlaceDe(f, c)], ['ref', codificarRef(f.descriptor.clave, c.id)]],
+  pie: ['noLeidos' in e.documentos ? e.documentos.noLeidos : ADVERTENCIA_AMPLIADA],
+})
+
 function camposDelExpediente(e: Expediente, c: Contrato): Array<readonly [string, string | undefined]> {
-  const lista = 'lista' in e.documentos ? e.documentos.lista : undefined
   const otro = (url: string | undefined): string | undefined => (url === c.enlace ? undefined : url)
   return [
     ...e.campos,
-    [
-      lista?.length ? `Documentos y rutas de descarga (${lista.length})` : 'Documentos y rutas de descarga',
-      lista && (lista.map((d) => `${d.nombre} — ${d.ruta}`).join('\n') || 'La ficha original no lista documentos descargables.'),
-    ],
+    ...documentosDe(e, 1),
     ['Ficha original del contrato', otro(e.fichaOriginal)],
     ['Expediente SECOP II', otro(e.oportunidad)],
     ['Identificador OCDS', e.ocid],
   ]
 }
 
-/** La ficha de un contrato; con el expediente, también lo que publica SECOP II original. */
-export function fichaDe(c: Contrato, e?: Expediente): Ficha {
-  const base = camposBase(c)
+type Ampliado = { readonly expediente?: Expediente; readonly relacionados?: Relacionados }
+
+/** La ficha de un contrato; ampliada, también lo que publican su expediente y los conjuntos que lo nombran. */
+export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relacionados: r }: Ampliado = {}): Ficha {
+  const base = camposBase(f, c)
   const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
   return {
-    fuente: descriptor,
+    fuente: f.descriptor,
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
-    campos: [...base, ...(e ? camposDelExpediente(e, c) : [])].filter((x): x is readonly [string, string] => x[1] !== undefined),
+    campos: [...base, ['Otros contratos del mismo proceso', c.otros] as const, ...(e ? camposDelExpediente(e, c) : []), ...(r?.campos ?? [])].filter((x): x is readonly [string, string] => x[1] !== undefined),
     pie: [
       ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []),
-      `Cobertura: ${descriptor.cobertura}`,
-      `Limitaciones: ${descriptor.limitaciones}`,
-      ADVERTENCIA,
+      f.advertencia,
       ...(e?.sinRelease ? [`Aviso de la capa ampliada: ${e.sinRelease}`] : []),
       ...(e && 'noLeidos' in e.documentos ? [`Aviso de la capa ampliada: ${e.documentos.noLeidos}`] : []),
+      ...(r?.avisos.map((a) => `Aviso de la capa ampliada: ${a}`) ?? []),
       ...(e ? [ADVERTENCIA_AMPLIADA] : []),
     ],
   }
@@ -93,13 +114,17 @@ function identidad(campo: string, f: FiltroIdentidad | undefined): string | unde
   return `${campo} por NIT ${f.nit}${nota}`
 }
 
-export const filtrosDe = (f: FiltroContratos): string =>
+/** Los filtros aplicados en palabras; `deQue` dice a qué fecha se refiere `desde`. */
+export const filtrosDe = (f: FiltroContratos, deQue = 'firmados desde'): string =>
   [
     f.palabras && `palabras «${f.palabras}»`,
     identidad('entidad', f.entidad),
     identidad('contratista', f.contratista),
-    f.desde && `firmados desde ${f.desde}`,
+    f.desde && `${deQue} ${f.desde}`,
     f.hasta && `hasta ${f.hasta}`,
+    f.valorMin !== undefined && `valor desde ${valorLegible(String(f.valorMin))}`,
+    f.valorMax !== undefined && `valor hasta ${valorLegible(String(f.valorMax))}`,
+    ...(['modalidad', 'tipo', 'estado', 'departamento'] as const).map((k) => f[k] && `${k} «${f[k]}»`),
     `limite ${f.limite}`,
   ]
     .filter(Boolean)

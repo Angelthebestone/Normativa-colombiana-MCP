@@ -1,0 +1,19 @@
+Modo: ficha. Fuentes: Plan anual de adquisiciones de SECOP II (paa).
+Plan anual de adquisiciones
+
+## Plan anual de adquisiciones de SECOP II (paa)
+PERSONERIA DE BUCARAMANGA — plan de adquisiciones 2026
+Presupuesto general: 5.327.635.020
+Tope de menor cuantía: 490.253.400
+Tope de mínima cuantía: 49.025.340
+Estado publicado: Publicado
+Versión: 4
+Última modificación: 2026-09-18
+Ubicación: Bucaramanga, Santander
+Enlace oficial: https://www.datos.gov.co/d/b6m4-qgqv
+ref: paa:CO1.APP.2923069:b743fc
+Limitaciones: Solo el encabezado: no publica el detalle de lo que se va a comprar ni el NIT de la entidad. Filtra por entidad (nombre), palabras, departamento, estado, presupuesto y año.
+
+El plan anual de adquisiciones es una previsión de compras que la entidad puede cambiar: no es un contrato ni obliga a comprar; verifica en el enlace.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

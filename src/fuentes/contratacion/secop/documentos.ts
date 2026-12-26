@@ -1,5 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import type { Nodo } from '../../../nucleo/html/index.ts'
+import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 
@@ -23,8 +24,11 @@ function nombreDe(a: Nodo, id: string): string {
   return version ? `Versión del contrato ${version}` : 'Versión del contrato'
 }
 
+/** La ruta de descarga de un documento, con <id> en lugar del suyo. */
+export const RUTA_DE_DOCUMENTO = 'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier='
+
 /** Los documentos descargables de la ficha pública de un contrato, sin repetir. */
-export function documentosDe(html: string): ReadonlyArray<{ readonly nombre: string; readonly ruta: string }> {
+export function documentosDe(html: string): ReadonlyArray<{ readonly nombre: string; readonly id: string }> {
   const pagina = cargar(html)
   if (!pagina.find(TABLA).length) throw new CanarioError(`${PORTAL}: no se encontró la tabla de documentos "${TABLA}" en la ficha; la página cambió o el HTML no es la ficha de detalle del contrato.`)
   const documentos = new Map<string, string>()
@@ -34,8 +38,5 @@ export function documentosDe(html: string): ReadonlyArray<{ readonly nombre: str
     if (!id) throw new CanarioError(`${PORTAL}: el enlace DownloadFinalDocument no trae un id de documento legible («${onclick.slice(0, 80)}»).`)
     if (!documentos.has(id)) documentos.set(id, nombreDe(a, id))
   })
-  return [...documentos].map(([id, nombre]) => ({
-    nombre,
-    ruta: `https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=${id}&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=`,
-  }))
+  return [...documentos].map(([id, nombre]) => ({ nombre: sinDatosPersonales(nombre), id }))
 }

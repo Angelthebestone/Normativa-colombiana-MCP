@@ -1,0 +1,20 @@
+Modo: consulta. Fuentes: Catastro de Bogotá (ArcGIS REST) (catastro_bogota).
+Dataset movilidad/metrobogota/MapServer
+
+## Catastro de Bogotá (ArcGIS REST) (catastro_bogota)
+metrobogota — Estación primera línea del metro
+Proveedor: Empresa metro de Bogotá
+Capa consultada: 0 (Estación primera línea del metro)
+Descripción: Este servicio contiene los objetos geográficos de estaciones, trazado, límite de intervención, edificio de acceso y viaducto de la empresa metro de Bogotá, los cuales serán parte de la primera y segunda línea de Metro
+Otras capas del servicio: 0: Estación primera línea del metro; 1: Trazado primera línea del metro; 5: Trazado segunda línea del metro; 2: Viaducto primera línea del metro; 3: Limite intervención primera línea del metro; 4: Estación segunda línea del metro; 6: Edificio acceso primera línea del metro
+Filtros admitidos: no admite filtros de fecha ni territorio
+Fila 1: Número: 02 | Nombre: Estación 2- Portal Américas | Tipo: No Definida | Nombre Comun: Portal de las Américas-02 | Observación: Sin Observación | Línea: Primera | Estado: Construcción
+Fila 2: Número: 03 | Nombre: Estación 3- Ciudad Kennedy | Tipo: No Definida | Nombre Comun: Carrera 80-03 | Observación: Sin Observación | Línea: Primera | Estado: Construcción
+Enlace oficial: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/movilidad/metrobogota/MapServer/0
+ref: catastro_bogota:movilidad/metrobogota/MapServer/0:fbc2e2
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Limitaciones: Devuelve atributos tabulares sin geometría; sin nombres ni documentos de propietarios. El primer listado consulta 12 carpetas (~15 s en frío; luego sale de caché durante 1 h).
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

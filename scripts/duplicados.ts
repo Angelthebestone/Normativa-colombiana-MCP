@@ -1,7 +1,7 @@
 /** Funciones de src/ con la misma estructura (tokens anonimizados); `--bloques N` busca repeticiones entre ficheros. */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import ts from 'typescript'
+import { ficherosTs } from './ficheros.ts'
 
 const modoBloques = process.argv[2] === '--bloques'
 const UMBRAL = modoBloques ? 1 : Number(process.argv[2] ?? 0.8)
@@ -55,7 +55,7 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return comunes / (a.size + b.size - comunes || 1)
 }
 
-const ficheros = (readdirSync('src', { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).map((f) => join('src', f).replace(/\\/g, '/'))
+const ficheros = ficherosTs('src')
 if (modoBloques) {
   // Cada ventana de VENTANA tokens se indexa por su texto: O(tokens totales).
   const porVentana = new Map<string, Array<{ fichero: string; desde: number; hasta: number }>>()

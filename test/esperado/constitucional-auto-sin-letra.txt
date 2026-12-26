@@ -1,11 +1,10 @@
-Bloques 0 a 5 de 3182; Párrafo 1 a Párrafo 6: 631 caracteres; quedan 652106. Trozo siguiente: jurisprudencia con corte="constitucional", ruta="Auto 004 de 2009", limite_caracteres=600, desde=6.
+Bloques 0 a 4 de 3182; Párrafo 1 a Párrafo 5: 539 caracteres; quedan 652198. Trozo siguiente: jurisprudencia con corte="constitucional", ruta="Auto 004 de 2009", limite_caracteres=600, desde=5.
 --- encabezado de la relatoría (tema y síntesis) ---
 Auto 004/09
 CORTE CONSTITUCIONAL-Protección de derechos fundamentales de personas e indígenas desplazados por el conflicto armado en el marco de superación del estado de cosas inconstitucional declarado en sentencia T-025/04
 CORTE CONSTITUCIONAL-Riesgo de exterminio de pueblos indígenas por desplazamiento o muerte natural o violenta de sus integrantes
 CONFLICTO ARMADO E IMPACTO SOBRE FACTORES DE DESPLAZAMIENTO O CONFINAMIENTO-Afectación diferencial de los pueblos indígenas
 DESPLAZAMIENTO DE GRUPOS INDIGENAS-Afectación aguda y diferencial
-DESPLAZAMIENTO FORZADO-Respuesta estatal a la situación de los pueblos indígenas en Colombia
 Sentencia Auto 004 de 2009 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/autos/2009/A004-09.htm
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

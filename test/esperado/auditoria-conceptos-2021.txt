@@ -1,18 +1,14 @@
 Lista de normas.
 Fuente: Auditoría General de la República
-Auditoría General de la República: 2 resultado(s) no traen año legible y se muestran sin filtrar por 2021.
 Auditoría General de la República: Coinciden 91; se muestran 2. Sube limite para ver más.
-Cobertura de Auditoría General de la República: Consulta las resoluciones (orgánicas, reglamentarias y ordinarias), circulares y conceptos jurídicos de la Auditoría General de la República en su biblioteca documental pública (PDF).
 Limitaciones de Auditoría General de la República: Reemplaza a Contaduría General como candidata inicial de Derecho Fiscal y Presupuestal tras medirse el 2026-12-15 que www.contaduria.gov.co rechaza/corta conexiones TCP consecutivas (3/4 timeouts en curl y fallo en Node). Los conceptos están en una carpeta por año: hay que indicar anio, y sin él se responde qué años publica; sin palabras y con tipo consulta el buscador de Document Library de resoluciones sin filtro de texto (primera página); con palabras usa ese buscador sobre resoluciones, y los conceptos con palabras se filtran localmente. No publica estado de vigencia.
 
 - Concepto de 2021 — Auditoría General de la República
   AGR-Concepto 110-087-SIA-ATC. 012021000806-Conducta Disciplinaria
   ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/974978/AGR-Concepto+110-087-SIA-ATC.+012021000806-Conducta+Disciplinaria.pdf/48bb1032-3032-f3ef-3b4a-9cacc431513e?t=1646321094100&download=true
-  https://www.auditoria.gov.co/documents/20123/974978/AGR-Concepto+110-087-SIA-ATC.+012021000806-Conducta+Disciplinaria.pdf/48bb1032-3032-f3ef-3b4a-9cacc431513e?t=1646321094100&download=true
 - Concepto de 2021 — Auditoría General de la República
   AGR - Concepto110-088- SIAATC 831-Cuota de fiscalización en entidades descentralizadas del orden
   ref: sectorial:auditoria:https://www.auditoria.gov.co/documents/20123/974978/AGR+-+Concepto110-088-+SIAATC+831-Cuota+de+fiscalizaci%C3%B3n+en+entidades+descentralizadas+del+orden.pdf/138136c3-a1e2-eafc-6e67-80e6157d3cca?t=1645104645449&download=true
-  https://www.auditoria.gov.co/documents/20123/974978/AGR+-+Concepto110-088-+SIAATC+831-Cuota+de+fiscalizaci%C3%B3n+en+entidades+descentralizadas+del+orden.pdf/138136c3-a1e2-eafc-6e67-80e6157d3cca?t=1645104645449&download=true
 
 Para leer una: norma con su ref.
 

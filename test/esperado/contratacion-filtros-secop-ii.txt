@@ -1,0 +1,20 @@
+Modo: búsqueda. Filtros: valor desde 1.000.000.000; modalidad «licitación»; tipo «obra»; departamento «Santander»; limite 2.
+SECOP II (Colombia Compra Eficiente) (secop): 2 en la página 1; hay más: pide pagina=2.
+
+1. MUNICIPIO DE SAN VICENTE DE CHUCURI (NIT 800099829) — contrato COP-551-2026
+   Contratista: <nombre>
+   Firma: 2026-12-15 · Valor: 1.163.956.459,92 · Estado publicado: Aprobado
+   Objeto: CONTRATO DE OBRA PUBLICA PARA REMODELACION PARQUE LA VIRGEN EN EL MUNICIPIO DE SAN VICENTE DE CHUCURI
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11014494&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.10286079:0ca99f
+
+2. MUNICIPIO DE PIEDECUESTA (NIT 890205383) — contrato CO1.PCCNTR.10178474
+   Contratista: <nombre>
+   Firma: 2026-11-24 · Valor: 1.789.821.531,3 · Estado publicado: Aprobado
+   Objeto: ADECUACION DE ESCENARIOS DEPORTIVOS UBICADOS EN DIFERENTES SECTORES DEL CASCO URBANO DURANTE LA VIGENCIA 2026; DEL MUNICIPIO DE PIEDECUESTA; SANTANDER.
+   Enlace: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.10845347&isFromPublicArea=True&isModal=true&asPopupView=true
+   ref: secop:CO1.PCCNTR.10178474:020f1d
+
+Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

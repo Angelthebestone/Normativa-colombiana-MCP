@@ -21,18 +21,22 @@ async function preguntar<T>(query: string, variables: object): Promise<T | undef
   return data
 }
 
-export type Filtros = { readonly palabras: string; readonly sala: Sala; readonly anio?: string; readonly magistrado?: string; readonly exacto: boolean; readonly desde: number; readonly limite: number }
+/** Entradas por página del buscador. */
+export const POR_PAGINA = 10
 
-export type Resultado = { readonly total: number; readonly items: ReadonlyArray<Providencia>; readonly exacto: boolean; readonly brutos: number; readonly distintas: number }
+export type Filtros = { readonly palabras: string; readonly sala: Sala; readonly anio?: string; readonly magistrado?: string; readonly exacto: boolean; readonly pagina: number; readonly limite: number }
+
+export type Resultado = { readonly total: number; readonly items: ReadonlyArray<Providencia>; readonly exacto: boolean; readonly distintas: number }
 
 export async function buscar(f: Filtros): Promise<Resultado> {
   const { usadas } = quitarStopwords(f.palabras)
   exigir(usadas, 'El término solo contiene palabras vacías; indica una palabra distintiva.')
   const q = {
-    query: usadas,
+    // La frase exacta va entera: sin «sin» ni «de», «despido sin justa causa» pasaba de 20.233 a 46 (medido el 2026-12-26).
+    query: f.exacto ? f.palabras : usadas,
     typeOfQuery: f.sala,
     roomTutelas: f.sala,
-    start: f.desde,
+    start: (f.pagina - 1) * POR_PAGINA,
     isExact: f.exacto,
     magistrate: f.magistrado ?? '',
     year: f.anio ?? '',
@@ -53,8 +57,11 @@ export async function buscar(f: Filtros): Promise<Resultado> {
     porTitulo.set(titulo, { titulo, magistrado, clase: p.autoSentencia ?? '', fecha: (p.fechaCreacion ?? '').slice(0, 10), ruta: p.onlinePath ?? '', normasCitadas: p.leyesOArticulos ?? [] })
   }
   const distintas = [...porTitulo.values()]
-  return { total: r.numOfResults ?? distintas.length, items: distintas.slice(0, f.limite), exacto: f.exacto, brutos: r.searchResults.length, distintas: distintas.length }
+  return { total: r.numOfResults ?? distintas.length, items: distintas.slice(0, f.limite), exacto: f.exacto, distintas: distintas.length }
 }
+
+// Los .doc antiguos traen los campos de número de página de Word y sus marcas sin convertir.
+const sinCamposDeWord = (texto: string): string => texto.replace(/\uFFFD?\s*P(?:ÁGINA|AGE)\s+\\\*[^\uFFFD\n]*\uFFFD?\d*\uFFFD?/g, '').replace(/^[ \t]*PAGE[ \t]*\d*[ \t]*$/gm, '').replaceAll('\uFFFD', '').trim()
 
 /** El texto de una providencia, o `undefined` si la sala no la tiene en esa ruta. */
 export async function leer(ruta: string, sala: Sala): Promise<string | undefined> {
@@ -62,5 +69,5 @@ export async function leer(ruta: string, sala: Sala): Promise<string | undefined
   const d = r?.getContentSearch
   if (!d) throw new CanarioError('la respuesta de texto de la Corte Suprema no trae el documento')
   if (!d.id || d.id === '-1' || d.contentText === 'No se encontraron resultados') return undefined
-  return textoDe(cargar((d.contentText ?? '').replace(/<\/?mark\b[^>]*>/gi, ''))) || undefined
+  return sinCamposDeWord(textoDe(cargar((d.contentText ?? '').replace(/<\/?mark\b[^>]*>/gi, '')))) || undefined
 }

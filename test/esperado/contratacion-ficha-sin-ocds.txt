@@ -54,27 +54,56 @@ Ejecución — Pendiente de amortización: 0 COP
 Ejecución — Pendiente de ejecución: 2.112.870.670 COP
 Ejecución — transacciones: 2023-11-21 — 0 COP — MUNICIPIO DE SOGAMOSO
 Entidad — caracterización: Dependencia: MUNICIPIO DE SOGAMOSO · Orden: Territorial Centralizada · Nivel: Territorial
-Documentos y rutas de descarga (39): 1. CDP.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580821&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-2. ESTUDIOS PREVIOS.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580825&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-3. MATRIZ DE RIESGO.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580827&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-4. ANALISIS DEL SECTOR.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580829&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-RESOLUCIÓN Y ACTA DE AUDIENCIA L-014-2023.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580832&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-Rut Consorcio Vial San Joaquin.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580834&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-Anexo 5- Minuta del Contrato CCE-EICP-IDI-05 Licitacion.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580837&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-20231022 SOLICITUD MODIFICACION.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580839&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-SOLICITUD DE PRORROGA 20231022.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580841&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-OTRO SI No1 PRORROGA 1 CONTRATO DE OBRA 20231022.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580843&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-OTROSI No. 2 MODIFICACION CONTRATO.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580847&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-20231022 ACTA DE LIQUIDACION FINAL.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580850&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-20231022 aprobacion manual 2.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580737&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier=
-20231022 aprobacion polizas manual.pdf — https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=636580729&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= [Recorté 4738 caracteres de este campo para no pasar de 8000.]
+Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
+Documentos 1 a 20 de 39; la lista completa, con esta ref, detallado=true y pagina=2: 
+636580821 1. CDP.pdf
+636580825 2. ESTUDIOS PREVIOS.pdf
+636580827 3. MATRIZ DE RIESGO.pdf
+636580829 4. ANALISIS DEL SECTOR.pdf
+636580832 RESOLUCIÓN Y ACTA DE AUDIENCIA L-014-2023.pdf
+636580834 Rut Consorcio Vial San Joaquin.pdf
+636580837 Anexo 5- Minuta del Contrato CCE-EICP-IDI-05 Licitacion.pdf
+636580839 20231022 SOLICITUD MODIFICACION.pdf
+636580841 SOLICITUD DE PRORROGA 20231022.pdf
+636580843 OTRO SI No1 PRORROGA 1 CONTRATO DE OBRA 20231022.pdf
+636580847 OTROSI No. 2 MODIFICACION CONTRATO.pdf
+636580850 20231022 ACTA DE LIQUIDACION FINAL.pdf
+636580737 20231022 aprobacion manual 2.pdf
+636580729 20231022 aprobacion polizas manual.pdf
+636580735 Acta de inicio VF.pdf
+636580726 acta de inicio.pdf
+636580733 Certificacion Bancaria Consorcio Vial San Joaquin Bancolombia.pdf
+636580728 CONTRATO CON ESTAMPILLAS.pdf
+636580799 INFORME FINAL TOMO No. 1 P1 OK (1)_compressed.pdf
+636580770 INFORME FINAL TOMO No. 1 P1 OK_compressed.pdf
 Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.5704105&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
 Expediente SECOP II: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.5215383&isFromPublicArea=True&isModal=true&asPopupView=true
 Identificador OCDS: ocds-k50g02-CO1.BDOS.5185083
+Adiciones y modificaciones: 2025-07-11 — Publicado — valor publicado 2.112.870.670,46 — Se publica liquidación en atención de solicitud de la secretaria de infraestructura; supervisor; interventor y contratista.
+2024-12-13 — Modificacion General — valor publicado 2.112.870.670,46 — 7 días — Se publica otrosi NO.2 al contrato por prorroga del plazo de ejecución
+2024-12-13 — Modificacion General — valor publicado 2.112.870.670,46 — 7 días — Se publica Otros iNo.02 al contrato mediante el cual se amplia el plazo de ejecucución al mismo.
+2024-11-13 — Modificacion General — valor publicado 2.112.870.670,46 — 30 días — Que la sustentación en la que se basa la presente prórroga se sintetiza en que: Debido al paro camionero; ocurrido del 1 al 6 de septiembre de 2024; se obstaculizó el paso de materiales esenciales para el proyecto; como emulsión asfáltica…
+2024-06-25 — Modificacion General — valor publicado 2.112.870.670,46 — 15 días — SE REALIZA MODIFICACION DE FECHA INICIAL Y FINAL A PETICION ADJUNTA DEL SECRETARIO DE INFRAESTRUCTURA E INTERVENTORIA
+2024-04-23 — Modificacion General — valor publicado 2.112.870.670,46 — Para mayor claridad y un optimo inicio de ejecución; la Oficina de Contratación realiza unas precisiones en el otro sí modificatorio No. 1 al contrato No. 20231022; las cuales se verán reflejadas en la plataforma SECOP II.
+Suspensiones y reanudaciones: sin registros en datos.gov.co (no prueba que no existan)
+Proponentes del proceso: ARCO CONSTRUCTORES SAS (NIT 900192726)
+CALING S.A.S (NIT 900173496)
+CONSORCIO ALCON
+CONSORCIO ALIANZA VIAL SOGAMOSO
+CONSORCIO GRUPO EMPRESARIAL VIAL RELLENO SOGAMOSO
+Consorcio RED VIAL SOGAMOSO
+CONSORCIO SOGAMOSO INGCON
+CONSORCIO SOGAMOSO RURAL
+CONSORCIO VIAL AM
+CONSORCIO VIAL SAN JOAQUÍN (NIT 901785117)
+CONSORCIO VIAL SOGAMOSO
+CONSORCIO VIAL SUGAMUXI
+CONSORCIO VIAS RELLENO LPO SOGAMOSO
+CONSORCIO VIAS SOGAMOSO INGEARM
+EMANUEL INGENIERIA Y CONSTRUCCIONES SAS (NIT 900911853)
+… y más: https://www.datos.gov.co/d/hgi6-6wh3
 
-Cobertura: Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista «SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, condiciones, adjudicación, contrato, ejecución, entidad y expediente, y la ficha pública de SECOP II (community.secop.gov.co) para los documentos descargables.
-Limitaciones: La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la ficha HTML pública de SECOP II: la lista de documentos puede no estar disponible si el WAF de Azure bloquea la lectura o la ficha responde error (se devuelve un aviso con la URL, no una lista vacía silenciosa); la API OCDS puede no tener el release de un proceso: entonces sale la ficha base con un aviso. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.
 Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
-Expediente original de SECOP II (API OCDS y ficha pública): puede estar incompleto o cambiar después de esta lectura; no es certificado ni prueba por sí solo el estado, la vigencia o la ejecución del contrato. Las rutas de documentos son descargas directas oficiales.
+El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

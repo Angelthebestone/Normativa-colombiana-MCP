@@ -1,11 +1,12 @@
-import { baseDeNit, digitoDeVerificacion, dvEscrito, type FiltroIdentidad, type Nit } from '../../../nucleo/dominios/nit.ts'
-import { quitarStopwords } from '../../../nucleo/parse/stopwords.ts'
+import { baseDeNit, dvEscrito, type FiltroIdentidad } from '../../../nucleo/dominios/nit.ts'
+import { literal, palabrasDeNombre } from '../../../nucleo/parse/soql.ts'
+import { consultaPaginada } from '../../../nucleo/socrata.ts'
+import { clausulasDeFiltros, contiene, formasDeNit, type ColumnasDeFiltros } from '../clausulas.ts'
 import type { FiltroContratos } from '../tipos.ts'
 
 export const RECURSO = 'jbjy-vk9h'
-const HOST = 'www.datos.gov.co'
-const URL_RECURSO = `https://${HOST}/resource/${RECURSO}.json`
-export const URL_CONJUNTO = `https://${HOST}/d/${RECURSO}`
+
+type Consulta = Readonly<Record<string, string>>
 
 const COLUMNAS = [
   'id_contrato',
@@ -31,44 +32,7 @@ const COLUMNAS = [
 ] as const
 
 const ORDEN = 'fecha_de_firma DESC NULL LAST, id_contrato'
-
-const literal = (texto: string): string => `'${texto.replace(/'/g, "''")}'`
-
-const PALABRAS_POR_NOMBRE = 6
-const LETRAS_MINIMAS = 2
-const LETRAS_COMODIN = 3
-const SIGLA_CON_PUNTOS = /(?<![\p{L}\p{N}])((?:\p{L}\.)+\p{L})(?![\p{L}\p{N}])/gu
-
-function palabrasDeNombre(nombre: string): ReadonlyArray<string> {
-  const siglas = new Set<string>()
-  const normalizado = nombre.toUpperCase().replace(SIGLA_CON_PUNTOS, (sigla) => {
-    const unida = sigla.replace(/\./g, '')
-    siglas.add(unida)
-    return unida
-  })
-  const candidatas = normalizado.split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= LETRAS_MINIMAS)
-  const vacias = new Set(quitarStopwords(candidatas.join(' ')).descartadas)
-  const utiles = candidatas.filter((p) => siglas.has(p) || !vacias.has(p))
-  const palabras = utiles.length ? utiles : candidatas
-  return palabras.length ? palabras.slice(0, PALABRAS_POR_NOMBRE) : [nombre.toUpperCase()]
-}
-
-const patronLike = (palabra: string): string => {
-  const limpia = palabra.replace(/[%_]/g, '')
-  return limpia.length >= LETRAS_COMODIN ? limpia.replace(/[AEIOUÁÉÍÓÚÜNÑ]/g, '_') : limpia
-}
-
-const contiene = (columna: string, nombre: string): string =>
-  palabrasDeNombre(nombre)
-    .map((p) => `upper(${columna}) like ${literal(`%${patronLike(p)}%`)}`)
-    .join(' AND ')
-
-function formasDeNit(nit: Nit): ReadonlyArray<string> {
-  const base = baseDeNit(nit)
-  const escrito = dvEscrito(nit)
-  const dvs = new Set([digitoDeVerificacion(base), ...(escrito === undefined ? [] : [escrito])])
-  return [base, ...[...dvs].map((dv) => `${base}${dv}`)]
-}
+const FILTRABLES: ColumnasDeFiltros = { fecha: 'fecha_de_firma', valor: 'valor_del_contrato', modalidad: 'modalidad_de_contratacion', tipo: 'tipo_de_contrato', estado: 'estado_contrato', departamento: 'departamento' }
 
 function clausulaEntidad(f: FiltroIdentidad): string {
   if (f.clase === 'nombre') return contiene('nombre_entidad', f.nombre)
@@ -82,27 +46,10 @@ function clausulaContratista(f: FiltroIdentidad): string {
   return `documento_proveedor in (${[...formas, ...conGuion].map(literal).join(', ')})`
 }
 
-export function urlDeBusqueda(f: FiltroContratos): string {
+export function consultaDeBusqueda(f: FiltroContratos): Consulta {
   const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
-  const texto = [f.palabras, ...nombres].filter(Boolean).join(' ')
-  const donde = [
-    f.entidad && clausulaEntidad(f.entidad),
-    f.contratista && clausulaContratista(f.contratista),
-    f.desde && `fecha_de_firma >= ${literal(`${f.desde}T00:00:00`)}`,
-    f.hasta && `fecha_de_firma <= ${literal(`${f.hasta}T23:59:59.999`)}`,
-  ].filter(Boolean)
-  const params = new URLSearchParams({
-    $select: COLUMNAS.join(','),
-    $order: ORDEN,
-    $limit: String(f.limite + 1),
-    $offset: String((f.pagina - 1) * f.limite),
-  })
-  if (donde.length) params.set('$where', donde.join(' AND '))
-  if (texto) params.set('$q', texto)
-  return `${URL_RECURSO}?${params.toString()}`
+  const donde = [f.entidad && clausulaEntidad(f.entidad), f.contratista && clausulaContratista(f.contratista), ...clausulasDeFiltros(f, FILTRABLES)]
+  return consultaPaginada({ columnas: COLUMNAS.join(','), orden: ORDEN, donde, texto: [f.palabras, ...nombres] }, { desde: (f.pagina - 1) * f.limite, cuantos: f.limite })
 }
 
-export function urlDeFicha(id: string): string {
-  const params = new URLSearchParams({ $select: COLUMNAS.join(','), $where: `id_contrato = ${literal(id)}`, $limit: '2' })
-  return `${URL_RECURSO}?${params.toString()}`
-}
+export const consultaDeFicha = (id: string): Consulta => ({ $select: COLUMNAS.join(','), $where: `id_contrato = ${literal(id)}`, $limit: '2' })

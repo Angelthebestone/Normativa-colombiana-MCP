@@ -1,14 +1,10 @@
 /** Ciclos de ejecución y dirección de dependencias de `src/`. */
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import ts from 'typescript'
+import { ficherosTs } from './ficheros.ts'
 
-const sep = String.fromCharCode(92)
-const slashes = (p: string): string => p.split(sep).join('/')
-
-const FICHEROS = readdirSync('src', { recursive: true })
-  .map((f) => slashes(join('src', String(f))))
-  .filter((f) => f.endsWith('.ts'))
+const FICHEROS = ficherosTs('src')
 
 /** Lo que monta el servidor: puede importar de todo, porque ese es su trabajo. */
 const NUCLEO = 'nucleo'
@@ -18,7 +14,7 @@ const FACETA = 'faceta'
 const FUENTE = 'fuente:'
 const DOMINIO = 'dominio:'
 /** Dominios con carpeta propia que agrupa varios portales: `fuentes/<dominio>/<portal>/`. */
-const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion'])
+const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion', 'empresa', 'persona', 'datos'])
 
 /** La familia de un fichero: es lo que decide qué puede importar. */
 function familia(fichero: string): string {
@@ -75,7 +71,7 @@ function esSoloTipo(sentencia: ts.ImportDeclaration): boolean {
 }
 
 function resolver(desde: string, especificador: string): string | undefined {
-  const ruta = especificador.startsWith('.') ? slashes(join(dirname(desde), especificador)) : especificador
+  const ruta = especificador.startsWith('.') ? join(dirname(desde), especificador).replace(/\\/g, '/') : especificador
   if (!ruta.startsWith('src/')) return undefined
   // Estos imports escriben la extensión; el índice de carpeta se acepta por si alguno no.
   const candidatos = ruta.endsWith('.ts') ? [ruta] : [`${ruta}.ts`, `${ruta}/index.ts`]

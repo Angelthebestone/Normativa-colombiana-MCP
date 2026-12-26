@@ -1,0 +1,23 @@
+Modo: búsqueda. Filtros: registro «10000»; profesión «economista»; limite 10.
+CONALPE (registro de economistas) (conalpe): <texto>
+JCC Sanciones solo cubre contadores públicos, no «economista»: no se consultó.
+PEP no busca por número de registro profesional, solo por nombre: no se consultó.
+SIGEP II no busca por número de registro profesional, solo por nombre: no se consultó.
+CvLAC no busca por número de registro profesional, solo por nombre o por su código RH tal como lo publica (10 cifras que empiezan en 000): no se consultó.
+SIRNA (Registro Nacional de Abogados) no registra la profesión «economista»: no se consultó. Si es otra forma de nombrarla, repite sin profesion.
+COPNIA (registro de ingeniería) no registra la profesión «economista»: no se consultó. Si es otra forma de nombrarla, repite sin profesion.
+
+1. <nombre>
+   Profesión: <texto>
+   Matrícula: <n>
+   Estado de la matrícula: <texto>
+   Fecha de la matrícula: <fecha>
+   Universidad: <texto>
+   Entidad: <texto>
+   Fuente: <texto>
+   Enlace: https://oculto.invalid/
+   ref: persona:oculto
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

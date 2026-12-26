@@ -2,12 +2,11 @@
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from '../src/fuentes/normas/registro.ts'
 import { COBERTURA } from '../src/nucleo/norma/cobertura.ts'
 import { INSTITUCIONES } from '../src/nucleo/norma/instituciones.ts'
-import { NOMBRE_FUENTE } from '../src/nucleo/respuesta/alcance.ts'
+import { CLAVES_PROPIAS } from '../src/nucleo/respuesta/alcance.ts'
 
 const TOTAL_AREAS = 85
 
-// La clave agrupadora `sectorial` no identifica una fuente concreta.
-const registradas = new Set([...GENERALES, ...RESPALDOS].map((f) => f.clave).concat(...POR_INSTITUCION.keys(), ...Object.keys(NOMBRE_FUENTE).filter((k) => k !== 'sectorial')))
+const registradas = new Set([...GENERALES, ...RESPALDOS].map((f) => f.clave).concat(...POR_INSTITUCION.keys(), ...CLAVES_PROPIAS))
 const instituciones = new Set(INSTITUCIONES.map((i) => i.id))
 const areas = COBERTURA.map((c) => c.area)
 

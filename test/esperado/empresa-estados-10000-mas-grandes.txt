@@ -1,0 +1,19 @@
+Modo: ficha. Fuentes: Supersociedades — estados financieros NIIF por año (supersoc_estados).
+Empresa con NIT 899999068
+
+## Supersociedades — estados financieros NIIF por año (supersoc_estados)
+Cifras publicadas del NIT 899999068
+No reporta estados NIIF a Supersociedades; está en las 10.000 empresas más grandes (billones de COP): 
+2025 · ECOPETROL S.A. (supervisa SUPERFINANCIERA): activo $ 198.11; pasivo $ 114.35; patrimonio $ 83.76; ingresos $ 100.59; ganancia (pérdida) $ 9.03
+2024 · ECOPETROL S.A. (supervisa SUPERFINANCIERA): activo $214.24; pasivo $130.54; patrimonio $83.70; ingresos $113.92; ganancia (pérdida) $14.93
+2023 · ECOPETROL S.A. (supervisa SUPERFINANCIERA): activo $198.73; pasivo $120.34; patrimonio $78.39; ingresos $129.51; ganancia (pérdida) $19.06
+2022 · ECOPETROL S.A. (supervisa SUPERFINANCIERA): activo $216.85; pasivo $125.81; patrimonio $91.03; ingresos $144.82; ganancia (pérdida) $33.41
+2021 · ECOPETROL S.A. (supervisa SUPERFINANCIERA): activo $171.60; pasivo $99.87; patrimonio $71.73; ingresos $84.95; ganancia (pérdida) $16.69
+Enlace oficial: https://www.datos.gov.co/d/pfdp-zks5
+ref: supersoc_estados:899999068:b88018
+Conjuntos: https://www.datos.gov.co/d/pfdp-zks5 y https://www.datos.gov.co/d/prwj-nzxa.
+Limitaciones: Copia publicada en datos.gov.co, no el estado firmado ni sus notas; quien no reporta NIIF (bancos, emisores) solo puede salir en las 10.000 más grandes. Solo por NIT de sociedad.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

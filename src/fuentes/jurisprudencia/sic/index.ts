@@ -1,15 +1,11 @@
 import { z } from 'zod'
-import { pedirOk } from '../../../nucleo/http/index.ts'
-import { sinCedulas } from '../../../nucleo/parse/cedulas.ts'
-import { conForma, jsonDe } from '../../../nucleo/parse/json.ts'
+import { consultarIndice, VENTANA_MAXIMA } from '../../../nucleo/http/elastic.ts'
+import { sinCedulasNiCorreos } from '../../../nucleo/parse/cedulas.ts'
 
 const RELATORIA = 'https://relatoria.sic.gov.co'
 const CAMPOS_TESAURO = ['tesauro.categoria.nombre', 'tesauro.descriptor.nombre', 'tesauro.restrictor.nombre']
 const CAMPOS_LISTADO = ['informacion.fecha_providencia', 'informacion.tipo_proceso', 'informacion.tipo_providencia', 'informacion.numero_expediente', 'informacion.ano_expediente', ...CAMPOS_TESAURO]
 const CAMPOS_LECTURA = [...CAMPOS_LISTADO, 'archivos.nombre_original', 'archivos.nombre_archivo', 'archivos.contenido_archivo']
-
-/** Hasta dónde deja recorrer el índice con from/size. */
-export const VENTANA_MAXIMA = 10_000
 
 export const PROCESOS = {
   consumidor: 'Acción de protección al consumidor',
@@ -38,7 +34,6 @@ const HIT = z.object({
     archivos: z.array(z.object({ nombre_original: opcional, nombre_archivo: opcional, contenido_archivo: opcional })).default([]),
   }),
 })
-const RESPUESTA = z.object({ hits: z.object({ total: z.object({ value: z.number() }), hits: z.array(HIT) }) })
 
 export type Providencia = {
   readonly id: string
@@ -60,17 +55,13 @@ function providenciaDe({ _id: id, _source: { informacion: i, tesauro, archivos }
     fecha: i.fecha_providencia.slice(0, 10),
     expediente: `${i.ano_expediente}-${i.numero_expediente}`,
     temas: [...new Set(tesauro.map((t) => [t.categoria.nombre, t.descriptor.nombre, t.restrictor.nombre].filter(Boolean).join(' › ')))],
-    archivos: archivos.map((a) => ({ nombre: a.nombre_original || a.nombre_archivo || 'archivo sin nombre', texto: sinCedulas(a.contenido_archivo ?? '') })),
+    archivos: archivos.map((a) => ({ nombre: a.nombre_original || a.nombre_archivo || 'archivo sin nombre', texto: sinCedulasNiCorreos(a.contenido_archivo ?? '') })),
   }
 }
 
 async function consultar(consulta: object): Promise<{ total: number; items: Providencia[] }> {
-  const url = `${RELATORIA}/sic-relatoria-idx/_search?source=${encodeURIComponent(JSON.stringify(consulta))}&source_content_type=application/json`
-  const rechazo = (status: number): Error =>
-    new Error(`La relatoría de la SIC respondió ${status} a la consulta: el índice pudo cambiar de nombre, rechazar la consulta o estar en mantenimiento. No es que no haya providencias.`)
-  const { cuerpo } = await pedirOk('La relatoría de la SIC', url, { rechazo })
-  const { hits } = conForma(RESPUESTA, jsonDe(cuerpo, 'la respuesta de la relatoría de la SIC'), 'la relatoría de la SIC')
-  return { total: hits.total.value, items: hits.hits.map(providenciaDe) }
+  const { total, hits } = await consultarIndice({ url: `${RELATORIA}/sic-relatoria-idx`, quien: 'La relatoría de la SIC', hit: HIT }, consulta)
+  return { total, items: hits.map(providenciaDe) }
 }
 
 export type Filtros = {
