@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: DANE — Archivo Nacional de Datos (NADA) (dane).
+Dataset 548
+
+## DANE — Archivo Nacional de Datos (NADA) (dane)
+Censo de Habitantes de Calle - CHC- 2017 - Bogotá, D.C.
+Entidad / productor: Departamento Administrativo Nacional de Estadística - DANE
+Período: 2017
+Variables declaradas: 123
+Acceso a microdatos: descarga directa
+Cobertura geográfica: Área urbana de Bogotá D.C.
+Unidad geográfica: Unidad de Cobertura Urbana (UCU): Es la menor división de la cartografía censal urbana. Se define como un área (edificada o sin edificar) delimitada por vías de tránsito vehicular o peatonal de uso público (calles, carreras, avenidas, diagonales o senderos peatonales); puede estar delimitada tambié…
+Unidad de análisis: Las unidades estadísticas permiten determinar los elementos del universo sobre los cuales se realizará el levantamiento de la información y sobre los cuales se realizarán los análisis. El Censo de Habitantes de la calle de Bogotá comprende las unidades estadísticas que se describen a continuación. …
+Universo: Los Habitantes de la calle de la ciudad de Bogotá, que responden a la definición proporcionada por la Ley 1641 de 2013, según la cual un "habitante de la calle es una persona sin distinción de sexo, raza o edad, que hace de la calle su lugar de habitación, ya sea de forma permanente o transitoria".…
+Tipo de dato: Censos
+Resumen: El Departamento Administrativo Nacional de Estadística (DANE) es la entidad responsable de la planeación, levantamiento, procesamiento, análisis y difusión de las estadísticas oficiales de Colombia. De acuerdo con el Decreto 262 de 2004, tiene como objetivo garantizar la producción, la disponibilidad y la calidad de la información estadística estratégica. Por su parte la Secretaría Distrital de Integración Social (SDIS) es la entidad encargada de liderar y formular las políticas sociales del Di…
+Condiciones de acceso: El acceso a los microdatos anonimizados de uso público es de carácter gratuito y estará disponible en la página Web del DANE. El acceso a los microdatos anonimizados por licencia, cuando requiera procesamientos adicionales, podrá tener un costo que será definido mediante acto administrativo. Para m…
+Actualización: 2019-01-03
+Enlace oficial: https://microdatos.dane.gov.co/index.php/catalog/548
+ref: dane:548:9a24d9
+Limitaciones: Sin filas ni microdatos (se descargan en el enlace oficial) y sin filtros «desde», «hasta» ni «territorio».
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

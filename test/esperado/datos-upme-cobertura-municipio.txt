@@ -1,0 +1,17 @@
+Modo: consulta. Fuentes: UPME (ArcGIS REST) (upme_geo).
+Dataset Capas_EnergiaElectrica/indice_cobertura_energia_electrica_mpio/FeatureServer
+
+## UPME (ArcGIS REST) (upme_geo)
+indice cobertura energia electrica mpio — Índice de Cobertura de Energía Eléctrica (Municipios)
+Capa consultada: 26 (Índice de Cobertura de Energía Eléctrica (Municipios))
+Filtros admitidos: admite desde/hasta por años enteros (vigencia); territorio (municipio, cod_mpio, departamento, cod_dpto)
+Fila 1: Código departamento: 68 | Departamento: Santander | Código municipio: 68081 | Municipio: Barrancabermeja | Vigencia: 2024 | Viviendas con servicio (Urbano): 72704 | Viviendas con servicio (Rural): 10389 | Viviendas con servicio (Total): 83093 | Viviendas totales (Urbano): 72704 | Viviendas totales (Rural): 10389 | Viviendas totales: 83093 | ICEE Urbano: 100 | ICEE Rural: 100 | ICEE Total: 100 | Viviendas sin servicio (Urbano): 0 | Viviendas sin servicio (Rural): 0 | Viviendas sin servicio (Total): 0 | Excedentes total: 9376
+Enlace oficial: https://geo.upme.gov.co/server/rest/services/Capas_EnergiaElectrica/indice_cobertura_energia_electrica_mpio/FeatureServer/26
+ref: upme_geo:Capas_EnergiaElectrica/indice_cobertura_energia_electrica_mpio/FeatureServer/26:8b1ac6
+Mostrando 1 fila(s) (página 1, desde fila 1); no hay más filas.
+La fuente no publica: descripción.
+Limitaciones: Devuelve atributos tabulares sin geometría; no incluye las carpetas que piden clave, ni minería, biomasa o recurso hídrico. Las resoluciones de la UPME van en la herramienta norma.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,16 @@
+Modo: ficha. Fuentes: SIRNA (Registro Nacional de Abogados) (sirna).
+Registro público de una persona
+
+## SIRNA (Registro Nacional de Abogados) (sirna)
+<nombre>
+Profesión: <texto>
+Tarjeta profesional: <n>
+Estado de la tarjeta: <texto>
+Entidad: <texto>
+Enlace oficial: https://oculto.invalid/
+ref: persona:oculto
+Limitaciones: Solo por número de tarjeta: no busca por nombre. No trae sanciones ni certificado de vigencia (SIRNA los pide por cédula). No cubre jueces de paz ni licencias temporales.
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

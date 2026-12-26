@@ -7,16 +7,9 @@
  * @example node scripts/completitud.ts --red
  */
 import type { Ref } from '../src/nucleo/norma/consulta.ts'
+import { abrirPortales, NORMOGRAMAS, refSectorial, type Caso as CasoDeTexto } from './portales-en-red.ts'
 
-process.env['CACHE_DIR'] = 'off'
-
-if (!process.argv.includes('--red')) {
-  process.stdout.write('Completitud de lectura: ejecútala con --red para hacer las peticiones reales.\n')
-  process.exit(0)
-}
-
-const { ADAPTADORES } = await import('../src/fuentes/sectorial/registro.ts')
-const { leerRef } = await import('../src/fuentes/normas/registro.ts')
+const { ADAPTADORES, leerRef } = await abrirPortales('Completitud de lectura')
 const { pedir } = await import('../src/nucleo/http/index.ts')
 const { cargar } = await import('../src/nucleo/parse/limpieza.ts')
 const { sinTildes } = await import('../src/nucleo/parse/texto.ts')
@@ -31,7 +24,7 @@ const ETIQUETAS = [
   'jurisprudencia concordante',
 ] as const
 
-type Caso = { readonly id: string; readonly texto: string } | { readonly id: string; readonly ref: Ref; readonly url: string }
+type Caso = CasoDeTexto | { readonly id: string; readonly ref: Ref; readonly url: string }
 
 const CASOS: ReadonlyArray<Caso> = [
   {
@@ -45,12 +38,12 @@ const CASOS: ReadonlyArray<Caso> = [
     url: 'https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm',
   },
   { id: 'supersalud', texto: 'plan decenal' },
-  { id: 'mintic', texto: 'resolución 227' },
+  NORMOGRAMAS.mintic,
   { id: 'invima', texto: 'vacunacion' },
   { id: 'mineducacion', texto: 'resolución' },
-  { id: 'cancilleria', texto: 'pasaporte' },
-  { id: 'ansv', texto: 'resolución 912' },
-  { id: 'minciencias', texto: 'resolución 0698' },
+  NORMOGRAMAS.cancilleria,
+  NORMOGRAMAS.ansv,
+  NORMOGRAMAS.minciencias,
 ]
 
 const VACIA_Y_OCULTA = /<(table|div|ul)\b[^>]*display:\s*none[^>]*>\s*<\/\1>/gi
@@ -71,7 +64,7 @@ async function primerDocumento(caso: { readonly id: string; readonly texto: stri
   const x = r.items.find((i) => esHtml(i.url))
   if (!x) process.stdout.write(`${caso.id}: sin documento HTML que medir
 `)
-  return x ? { url: x.url, ref: { fuente: 'sectorial', entidad: caso.id, url: x.url } } : null
+  return x ? { url: x.url, ref: refSectorial(caso.id, x.url) } : null
 }
 
 for (const caso of CASOS) {

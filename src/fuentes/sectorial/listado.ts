@@ -55,6 +55,17 @@ export const segunTipo = <T>(tipo: string | undefined, casos: ReadonlyArray<read
   return t ? (casos.find(([prefijo]) => t.startsWith(prefijo))?.[1] ?? defecto) : defecto
 }
 
+/** Las secciones del tipo pedido; sin tipo, o con uno que ninguna lleva, todas. */
+export const seccionesDelTipo = <S extends { readonly tipo: string }>(tipo: string | undefined, secciones: ReadonlyArray<S>): ReadonlyArray<S> =>
+  segunTipo(tipo, secciones.map((s) => [paraComparar(s.tipo), [s]] as const), secciones)
+
+/** El código del portal para ese tipo; uno que no publica es un error y no una búsqueda sin filtro que luego queda vacía. */
+export function tipoAdmitido(quien: string, tipo: string | undefined, casos: ReadonlyArray<readonly [string, string]>): string {
+  const codigo = segunTipo(tipo, casos, '')
+  if (tipo?.trim() && !codigo) throw new ArgumentoInvalidoError(`${quien} no tiene el tipo "${tipo}": usa ${casos.map(([t]) => t).join(', ')}, o quita tipo.`)
+  return codigo
+}
+
 const todosLosCampos = (a: ActoSectorial): string => `${a.tipo} ${a.numero} ${a.anio} ${a.fecha} ${a.epigrafe}`
 
 export const porTexto = (xs: ReadonlyArray<ActoSectorial>, texto = '', campos = todosLosCampos): ActoSectorial[] => {

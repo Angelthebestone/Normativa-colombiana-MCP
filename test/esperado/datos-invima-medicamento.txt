@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset i7cb-raxc
+
+## datos.gov.co (datos_gov)
+CÓDIGO ÚNICO DE MEDICAMENTOS VIGENTES
+Proveedor: Instituto Nacional de Vigilancia de Medicamentos y Alimentos - INVIMA, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Salud y Protección Social
+Cobertura geográfica: Nacional
+Frecuencia: Mensual
+Unidades: ver columna «unidad»
+Actualización: 2026-12-16
+Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
+Total de filas: 159291 (según metadatos del portal)
+Fila 1: expediente: 19932059 | producto: GRIPTOTAL® TABLETAS | titular: GENFAR S.A | registrosanitario: INVIMA 2021M-0001930-R2 | fechaexpedicion: 10/03/2002 | fechavencimiento: no publicado | estadoregistro: Vigente | expedientecum: 19932059 | consecutivocum: 12 | cantidadcum: 12 | descripcioncomercial: CAJA PLEGADIZA POR 12 TABLETASSIN DATOCONTENIENDO 3 BLISTER DE FOIL DE ALUMINIO PROLAMSIN DATOPOR 4 TABLETAS CADA UNO | estadocum: Activo | fechaactivo: 09/20/2010 | fechainactivo: no publicado | muestramedica: No | unidad: U | atc: N02BE51 | descripcionatc: PARACETAMOL COMBINACIONES EXCLUYENDO SICOLEPTICOS | viaadministracion: ORAL | concentracion: A | principioactivo: ACETAMINOFEN COMPRESION DIRECTA NO OFICIAL 90 %)** 555.556 MG EQUIVALENTE A ACETAMINOFEN | unidadmedida: mg | cantidad: 500 | unidadreferencia: TABLETA | formafarmaceutica: TABLETA | nombrerol: GRANULES INDIA LIMITED | tiporol: FABRICANTE | modalidad: IMPORTAR. SEMIELABORAR Y VENDER | IUM: no publicado
+Fila 2: expediente: 20078742 | producto: NORAVER® NOCHE | titular: TECNOQUIMICAS S.A. | registrosanitario: INVIMA 2015M-0016067 | fechaexpedicion: 07/17/2015 | fechavencimiento: no publicado | estadoregistro: Vigente | expedientecum: 20078742 | consecutivocum: 37 | cantidadcum: 7 | descripcioncomercial: MUESTRA MÉDICA: CAJA PLEGADIZA POR 7 SOBRES LAMINADOS (BOPP+ ALUMINIO + RESINA DE SELLE) POR 15 GRAMOS CADA UNO | estadocum: Activo | fechaactivo: 01/27/2016 | fechainactivo: no publicado | muestramedica: Si | unidad: U | atc: N02BE75 | descripcionatc: ACETAMINOFEN + CLORHIDRATO DE DIFENHIDRAMINA +CLORHIDRATO DE FENILEFRINA | viaadministracion: ORAL | concentracion: A | principioactivo: CLORHIDRATO DE DIFENHIDRAMINA | unidadmedida: mg | cantidad: 25 | unidadreferencia: SOBRE DE 15G CON POLVO GRANULADO PARA RECONSTITUIR A SOLUCIÓN ORAL. | formafarmaceutica: POLVO | nombrerol: TECNOQUIMICAS S.A. | tiporol: IMPORTADOR | modalidad: IMPORTAR. SEMIELABORAR Y VENDER | IUM: no publicado
+Enlace oficial: https://www.datos.gov.co/d/i7cb-raxc
+ref: datos_gov:i7cb-raxc:ac5d05
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Filtro de texto: «acetaminofen».
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

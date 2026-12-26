@@ -1,0 +1,2 @@
+isError
+Un programa del SNIES es una ficha, no filas: no admite palabras, territorio, desde ni hasta. Busca otro programa sin ref con fuente="snies".

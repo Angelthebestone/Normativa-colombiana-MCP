@@ -1,0 +1,22 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset m8fd-ahd9
+
+## datos.gov.co (datos_gov)
+HOMICIDIO
+Proveedor: Ministerio de Defensa Nacional - MinDefensa, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Seguridad y Defensa
+Cobertura geográfica: Nacional
+Frecuencia: Mensual
+Actualización: 2026-12-16
+Filtros admitidos: admite desde/hasta (fecha_hecho, calendar_date); territorio (cod_muni, municipio, cod_depto, departamento)
+Total de filas: 347524 (según metadatos del portal)
+Fila 1: FECHA HECHO: 2024-01-01 | COD_DEPTO: 05 | DEPARTAMENTO: ANTIOQUIA | COD_MUNI: 05001 | MUNICIPIO: MEDELLIN | ZONA: URBANA | SEXO: FEMENINO | ARMA MEDIO: ARMA BLANCA / CORTOPUNZANTE |  MODALIDAD PRESUNTA: VIOLENCIA INTRAFAMILIAR | SPOA_CARACTERIZACION: FEMINICIDIO | CANTIDAD: 1
+Enlace oficial: https://www.datos.gov.co/d/m8fd-ahd9
+ref: datos_gov:m8fd-ahd9:10ec21
+Mostrando 1 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

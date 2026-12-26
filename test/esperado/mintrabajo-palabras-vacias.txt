@@ -11,7 +11,6 @@ Los 3 resultados se reparten entre las dos fuentes y quedan más sin mostrar: su
 - Leyes 2381 de 2024 — Ministerio del Trabajo
   "Por medio de la cual se establece el sistema de protección social integral para la vejez, invalidez y muerte de origen común, y se dictan otras disposiciones"
   ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/d/guest/ley-2381-de-16-de-julio-de-2024-se-establece-el-sistema-de-proteccion-social-integral-para-la-vejez-invalidez-y-muerte-de-origen-comun-y-se-dictan-otras-disposiciones
-  https://www.mintrabajo.gov.co/documents/d/guest/ley-2381-de-16-de-julio-de-2024-se-establece-el-sistema-de-proteccion-social-integral-para-la-vejez-invalidez-y-muerte-de-origen-comun-y-se-dictan-otras-disposiciones
 - Decreto 234 de 2026
   se subroga el Capítulo 7 del Título 2 de la Parte 2 del Libro 2 del Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo y se dictan disposiciones sobre negociación colectiva unificada por niveles, con las organizaciones de trabajadores del sector privado, las y los trabajadores oficiales
   ref: gestor:272876

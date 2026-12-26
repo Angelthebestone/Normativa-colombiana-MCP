@@ -1,0 +1,40 @@
+Modo: búsqueda. Filtros: palabras «población»; limite 3.
+datos.gov.co (datos_gov): 1 en la página 1; hay más: pide pagina=2. datos.gov.co solo aloja: cada cifra es del proveedor de su dataset.
+DANE — Archivo Nacional de Datos (NADA) (dane): 1 en la página 1; hay más: pide pagina=2. Solo fichas de catálogo, sin filas consultables.
+TerriData (DNP) (terridata): 1 en la página 1; hay más: pide pagina=2.
+Con resultados que no cupieron en esta página: SUIT — trámites del Estado (suit), Datos Abiertos Bogotá (CKAN) (ckan_bogota), Banco de la República (SUAMECA) (banrep), SNIES — Programas (HECAA) (snies); pide pagina=2 o repite con su clave en fuente. (suit) El inventario llega hasta 2023; la ficha de cada trámite se lee en vivo. (snies) Busca por nombre del programa o código SNIES; para el directorio de IES consulta datos_gov (n5yy-8nav).
+Respondieron vacío para estos filtros (página 1): IDEAM (ArcGIS REST) (ideam), UPRA (ArcGIS REST) (upra), IGAC (ArcGIS REST) (igac), UPME (ArcGIS REST) (upme_geo), TransMilenio (ArcGIS REST) (transmilenio), XM — mercado eléctrico (xm), SIATA (Valle de Aburrá) (siata). Un vacío no prueba que no existan datos del tema. (ideam, upra, igac, upme_geo, transmilenio) Solo busca en el nombre del servicio, no en su descripción. (siata) SIATA publica lecturas actuales del Valle de Aburrá (sin filtro histórico por fechas).
+Catastro de Bogotá (ArcGIS REST): no se consultó en la búsqueda general, porque su índice tarda; nombra Bogotá o repite con fuente="catastro_bogota".
+DIAN — Arancel de Aduanas (MUISCA): no se consultó. Solo admite código de nomenclatura (2 a 10 dígitos, ej. «0901» o «0901119000»).
+
+1. Población por barrios (Sisbén)
+   Proveedor: Alcaldía de La Estrella, Antioquia
+   Categoría: Estadísticas Nacionales
+   Cobertura geográfica: Municipal
+   Frecuencia: Semestral
+   Actualización: 2020-09-17
+   Fuente: datos_gov
+   Enlace: https://www.datos.gov.co/d/x6zm-nfuj
+   ref: datos_gov:x6zm-nfuj:003937
+
+2. Acceso a Internet 2010 A 2014 ( I TRIMESTRE)
+   Entidad: Oficina Asesora de Planeación y Estudios Sectoriales
+   Período: 2011–2014
+   Actualización: 2014-11-25
+   Fuente: dane
+   Enlace: https://microdatos.dane.gov.co/index.php/catalog/300
+   ref: dane:300:6919a4
+
+3. Aplicacion de fluor en adolescencia - poblacion objetivo
+   Fuente del dato: Ministerio de Salud y Proteccion Social - Monitor RIAS (RIPS y Resolucion 202 de 2021 cruzados con BDUA y RUAF-ND)
+   Unidad: Personas
+   Periodicidad: Anual
+   Años: 2018 a 2025
+   Descripción: Poblacion objetivo de Aplicacion de fluor en adolescencia: poblacion afiliada del grupo de edad y sexo que define el indicador, tomada de la Base de Datos Unica de Afiliados (BDUA). Es el denominador con el que se calcula la cobertura.
+   Fuente: terridata
+   Enlace: https://terridata.dnp.gov.co/
+   ref: terridata:5660:00384b
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

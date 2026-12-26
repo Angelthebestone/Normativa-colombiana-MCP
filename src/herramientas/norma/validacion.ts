@@ -85,8 +85,8 @@ function lecturaDe(r: Resueltos, via: Via): PedidoLectura {
 
 /** La norma que el pedido identifica por ref, por nombre de código o por número; `undefined` si solo lista. */
 function viaDe(r: Resueltos): Via | undefined {
-  const nombrado = r.tipo === undefined ? undefined : codigoPorNombre(r.tipo)
-  exigir(!nombrado || r.numero === undefined, `«${nombrado?.nombre}» identifica la norma por su nombre y no lleva numero. Para un artículo usa articulos, por ejemplo articulos=["191"].`)
+  const nombrado = r.tipo === undefined ? undefined : codigoPorNombre(r.tipo, r.anio)
+  exigir(!nombrado || r.numero === undefined || nombrado.tipo === 'constitucion', `«${nombrado?.nombre}» identifica la norma por su nombre y no lleva numero. Para un artículo usa articulos, por ejemplo articulos=["191"].`)
   if (r.ref !== undefined) return { ref: r.ref }
   if (nombrado) {
     const { tipo, numero, anio } = nombrado

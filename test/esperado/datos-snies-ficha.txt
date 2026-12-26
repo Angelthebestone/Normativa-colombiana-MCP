@@ -1,0 +1,31 @@
+Modo: consulta. Fuentes: SNIES — Programas (HECAA) (snies).
+Dataset 1
+
+## SNIES — Programas (HECAA) (snies)
+INGENIERIA AGRONOMICA
+Código SNIES: 1
+Nombre del programa: INGENIERIA AGRONOMICA
+Estado del programa: Activo
+Reconocimiento del Ministerio: Decreto Ley 1210 de 1993, articulo 4. Autonomía académica de la Universidad Nacional de Colombia
+Nivel académico: Pregrado
+Modalidad: Presencial
+Nivel de formación: Universitario
+Número de créditos: 180
+¿Cuánto dura el programa?: 10 - Semestral
+Título otorgado: INGENIERO(A) AGRONOMO(A)
+¿Cada cuánto se hacen admisiones de estudiantes nuevos?: Semestral
+Nombre Institución: UNIVERSIDAD NACIONAL DE COLOMBIA
+Código IES: 1101
+Campo amplio: Agropecuario, Silvicultura, Pesca y Veterinaria
+Campo específico: Agropecuario
+Campo detallado: Producción agrícola y ganadera
+Área de conocimiento: Ingeniería, arquitectura, urbanismo y afines
+Núcleo Básico del Conocimiento - NBC: Ingeniería agronómica, pecuaria y afines
+Enlace oficial: https://hecaa.mineducacion.gov.co/consultaspublicas/programas
+ref: snies:1:396ce9
+Información pública reportada por la institución al SNIES (HECAA).
+Limitaciones: Consulta el buscador público por nombre de programa o código SNIES (hasta 200 resultados por búsqueda). El listado de IES está en datos_gov (n5yy-8nav).
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

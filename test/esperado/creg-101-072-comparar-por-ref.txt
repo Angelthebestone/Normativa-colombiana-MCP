@@ -1,0 +1,21 @@
+Comparación de dos artículos.
+A: Artículo 1o de Resolución CREG 101-072 de 2025
+   https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_101-72_2025.htm
+   ref: creg:docs/resolucion_creg_101-72_2025.htm
+B: Artículo 1o de Resolución CREG 101-087 de 2025
+   https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_101-87_2025.htm
+   ref: creg:docs/resolucion_creg_101-87_2025.htm
+
+0 párrafo(s) iguales y 4 con diferencias.
+
+SOLO EN A: ARTÍCULO 1o. OBJETO. Integrar la regulación vigente y regular aspectos operativos y comerciales para permitir la integración de las Comunidades Energéticas (CE) al Sistema de Distribución Local (SDL) en el Sistema Interconectado Nacional (SIN) y en los Sistemas de Distribución de las Zonas No Interconectadas (ZNI), conforme a lo estipulado en el Decreto número 2236 de 2023 o aquel que lo adicione, modifique o sustituya.
+
+SOLO EN B: ARTÍCULO 1o. TRANSICIÓN DEL PRECIO MC EN RESOLUCIONES CREG 174 DE 2021 Y CREG 101 072 DE 2025. Hasta tanto la Comisión no expida la metodología para el traslado de compras de energía, que debe realizar el comercializador al valor del Mcm conforme a las Resoluciones CREG 174 de 2021 y CREG 101 072 de 2025, se aplicará transitoriamente lo dispuesto en los parágrafos de los artículos 26, 27 y 28 de la Resolución CREG 101 072 de 2025 por frontera comercial, así:
+
+SOLO EN B: i) Para la liquidación del AGPE y GD se usará, donde corresponda, el valor del precio de bolsa horario.
+
+SOLO EN B: ii) Para la liquidación del AC y GDC se usará, donde corresponda, el valor del precio de bolsa horario y las reglas de la Resolución CREG 101 072 de 2025 teniendo en cuenta el cálculo del porcentaje de Distribución de los Excedentes (PDEi,j,u) y la Capacidad instalada por usuario de un AC para fines comerciales (CINACi,j).
+
+Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice cuál de las dos normas prima ni cuál rige.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -2,11 +2,14 @@ import { exigir } from '../../nucleo/parse/errores.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { soloTexto, type Contenido } from '../../nucleo/respuesta/contenido.ts'
 import { escribirLote, exigirLote } from '../lote.ts'
+import { pedidoCcb } from './ccb.ts'
 import { pedidoConsejo } from './consejo.ts'
 import { pedidoConstitucional } from './constitucional.ts'
 import { EJEMPLO_LOTE, schema, type Corte, type Crudo, type Elemento, type Parametros } from './esquema.ts'
+import { pedidoJep } from './jep.ts'
 import type { Pedido } from './pedido.ts'
 import { pedidoSic } from './sic.ts'
+import { pedidoSupersociedades } from './supersociedades.ts'
 import { pedidoSuprema } from './suprema.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
@@ -18,11 +21,14 @@ const CORTE: Readonly<Record<Corte, { readonly nombre: string; readonly fuente: 
   suprema: { nombre: 'Corte Suprema', fuente: 'suprema', pedido: pedidoSuprema },
   consejo_estado: { nombre: 'Consejo de Estado', fuente: 'consejo', pedido: pedidoConsejo },
   sic: { nombre: 'SIC', fuente: 'sic_relatoria', pedido: pedidoSic },
+  jep: { nombre: 'JEP', fuente: 'jep_relatoria', pedido: pedidoJep },
+  ccb: { nombre: 'Laudos CCB', fuente: 'ccb_laudos', pedido: pedidoCcb },
+  supersociedades: { nombre: 'Supersociedades', fuente: 'supersociedades_relatoria', pedido: pedidoSupersociedades },
 }
 const MODO = { lectura: 'Lectura de una providencia.', lista: 'Lista de providencias.', citada_por: 'Lista de providencias que citan una sentencia.' } as const
 const VALEN_PARA_TODAS: ReadonlySet<string> = new Set(['limite', 'limite_caracteres', 'notas', 'cabecera'])
 
-const FALTA_CORTE = `Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado" o "sic"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o ${EJEMPLO_LOTE}.`
+const FALTA_CORTE = `Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado", "sic", "jep", "ccb" o "supersociedades"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o ${EJEMPLO_LOTE}.`
 
 async function escribirUna(r: Crudo): Promise<Contenido> {
   exigir(r.corte, FALTA_CORTE)
@@ -57,5 +63,5 @@ export async function escribir(p: Parametros): Promise<Contenido> {
   }
   exigirLote(lote)
   const { limite, limite_caracteres, notas, cabecera } = resto
-  return escribirLote<Elemento>({ ...lote, etiquetaDe, escribir: async (e) => escribirUna(schema.parse({ ...e, limite, limite_caracteres, notas, cabecera })) })
+  return escribirLote<Elemento>({ ...lote, etiquetaDe, escribir: async (e) => escribirUna(schema.parse(e.seccion?.trim() === 'citada_por' ? { ...e, limite } : { ...e, limite, limite_caracteres, notas, cabecera })) })
 }

@@ -1,0 +1,26 @@
+Modo: búsqueda. Filtros: palabras «transmilenio»; fuente ckan_bogota; limite 2.
+Datos Abiertos Bogotá (CKAN) (ckan_bogota): 2 en la página 1; hay más: pide pagina=2.
+
+1. Estaciones Troncales de Transmilenio
+   Entidad: Transmilenio S.A.
+   Temas: Transporte
+   Recursos: 5 recurso(s) · ESRI REST, WMS, WFS
+   Actualización: 2025-07-10
+   Descripción: Son los puntos de parada sobre los corredores troncales en los que existe integración física entre rutas troncales y los usuarios para acceder al servicio, trasbordar o salir del Sistema Transmilenio
+   Fuente: ckan_bogota
+   Enlace: https://datosabiertos.bogota.gov.co/dataset/estaciones-troncales-de-transmilenio
+   ref: ckan_bogota:estaciones-troncales-de-transmilenio:c207bd
+
+2. Trazados Troncales de Transmilenio
+   Entidad: Transmilenio S.A.
+   Temas: Transporte
+   Recursos: 5 recurso(s) · ESRI REST, WMS, WFS
+   Actualización: 2024-04-29
+   Descripción: Vía principal integrante del Sistema TransMilenio, dotada de infraestructura urbana especial y específica para la circulación de los autobuses troncales del Sistema, para el acceso, embarque y desembarque de pasajeros, y para el recaudo del valor de los pasajes por el uso del Sistema TransMilenio, definida como tronca…
+   Fuente: ckan_bogota
+   Enlace: https://datosabiertos.bogota.gov.co/dataset/corredores-troncales-de-transmilenio
+   ref: ckan_bogota:corredores-troncales-de-transmilenio:41b9bb
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

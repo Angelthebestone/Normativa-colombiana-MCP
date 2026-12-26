@@ -27,6 +27,7 @@ export type Lectura = {
 export type FuenteNorma = {
   readonly clave: string
   readonly nombre: string
+  readonly sola?: true
   buscar(consulta: ConsultaNorma, limite: number): Promise<Busqueda>
   leer(ref: Ref): Promise<Lectura>
 }

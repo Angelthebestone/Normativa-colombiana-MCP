@@ -1,0 +1,24 @@
+Modo: búsqueda. Filtros: palabras «estaciones troncales»; fuente transmilenio; limite 3.
+TransMilenio (ArcGIS REST) (transmilenio): 3 en la página 1; no hay más páginas. Solo busca en el nombre del servicio, no en su descripción.
+
+1. consulta esquemas estaciones
+   Carpeta: Troncal
+   Fuente: transmilenio
+   Enlace: https://gis.transmilenio.gov.co/arcgis/rest/services/Troncal/consulta_esquemas_estaciones/FeatureServer
+   ref: transmilenio:Troncal/consulta_esquemas_estaciones/FeatureServer:959c58
+
+2. consulta estaciones troncales
+   Carpeta: Troncal
+   Fuente: transmilenio
+   Enlace: https://gis.transmilenio.gov.co/arcgis/rest/services/Troncal/consulta_estaciones_troncales/FeatureServer
+   ref: transmilenio:Troncal/consulta_estaciones_troncales/FeatureServer:8ab6d9
+
+3. consultaEquivalenciaEstaciones
+   Carpeta: Troncal
+   Fuente: transmilenio
+   Enlace: https://gis.transmilenio.gov.co/arcgis/rest/services/Troncal/consultaEquivalenciaEstaciones/FeatureServer
+   ref: transmilenio:Troncal/consultaEquivalenciaEstaciones/FeatureServer:8327f2
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

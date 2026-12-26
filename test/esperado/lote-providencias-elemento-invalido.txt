@@ -3,8 +3,9 @@ Lote de 3 providencias.
 1. SIC, expediente 21-266213, buscar "garantía"
 13 de los 22 bloques contienen "garantía".
 ATENCIÓN: los bloques salen de 3 partes de la providencia (antecedentes; consideraciones de la mayoría; decisión). Cada uno va bajo el rótulo de la suya: solo las consideraciones de la mayoría son doctrina de la Sala.
-Bloques 0 a 0 de 13; Párrafo 2 (parte 1 de 3) a Párrafo 2 (parte 1 de 3): 1537 caracteres; quedan 19562. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", limite_caracteres=400, desde=1.
+Bloques 0 a 0 de 13; Párrafo 2 (parte 1 de 3) a Párrafo 2 (parte 1 de 3): 1540 caracteres; quedan 19562. Trozo siguiente: jurisprudencia con corte="sic", id="QkS5IYIBRbWQiLjBLMIU", buscar="garantía", limite_caracteres=400, desde=1.
 --- antecedentes ---
+I.
 ANTECEDENTES
 1.
 De la demanda
@@ -22,8 +23,8 @@ Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccio
 Error: "sala" no admite «Inexistente»; usa uno de: Tutelas, Civil, Laboral, Penal.
 
 3. inventada, providencia sin identificar
-Error: "corte" no admite «inventada»; usa uno de: constitucional, suprema, consejo_estado, sic.
+Error: "corte" no admite «inventada»; usa uno de: constitucional, suprema, consejo_estado, sic, jep, ccb, supersociedades.
 
-1 leída, 2 con error.
+1 con respuesta, 2 con error.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

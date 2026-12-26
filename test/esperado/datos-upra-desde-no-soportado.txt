@@ -1,0 +1,2 @@
+isError
+Esta capa no publica dimensión temporal para «desde»/«hasta». Campos disponibles: municipio, departamen, cod_depart, cod_dane_mpio, elemento, area_ha, consecutivo.

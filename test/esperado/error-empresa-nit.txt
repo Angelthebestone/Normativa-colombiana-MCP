@@ -1,0 +1,2 @@
+isError
+"nit": «900-abc» no es un NIT válido. Un NIT son solo dígitos, con puntos, espacios o guion y el dígito de verificación opcional (ej. "890.201.222-0" o "890201222"). No se consultó ningún portal.

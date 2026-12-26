@@ -1,0 +1,2 @@
+isError
+Un trámite del SUIT es una ficha, no filas: no admite palabras, territorio, desde ni hasta. Para buscar otro, usa palabras sin ref con fuente="suit".

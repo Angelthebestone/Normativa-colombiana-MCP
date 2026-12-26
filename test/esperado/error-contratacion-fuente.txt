@@ -1,0 +1,2 @@
+isError
+"fuente" no admite «tvec»; usa secop (SECOP II), secop_i (SECOP I), multas, proponentes, paa. No se consultó ningún portal.

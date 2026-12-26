@@ -10,7 +10,6 @@ Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 
 - Resolución 2007 de 2024 — Ministerio del Trabajo
   Por lo cual se reglamenta la modalidad laboral del Teletrabajo
   ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/20147/67466765/Res+-+2007+del+2024+-+Teletrabajo.pdf
-  https://www.mintrabajo.gov.co/documents/20147/67466765/Res+-+2007+del+2024+-+Teletrabajo.pdf
 - Resolución 3192 de 2022
   Reglamenta los plazos y la metodología para la elaboración de la política pública de fomento e implementación del Teletrabajo de que trata la Ley 1221 de 2008.
   ref: gestor:193431
@@ -18,15 +17,12 @@ Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 
 - Resolución 3405 de 2023 — Ministerio del Trabajo
   Por la cual se reglamenta la modalidad laboral del Teletrabajo y se derogan unas resoluciones
   ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/20147/67466765/3405.pdf
-  https://www.mintrabajo.gov.co/documents/20147/67466765/3405.pdf
 - Resolución 3801 de 2019 — Ministerio del Trabajo
   Por la cual se modifica parcialmente el Manual de Funciones y Competencias Laborales en materia de Teletrabajo para los empleos de la planta de personal del Ministerio del trabajo.
   ref: sectorial:mintrabajo:https://acortar.link/5Q1QIf
-  https://acortar.link/5Q1QIf
 - Resolución 1311 de 2019 — Ministerio del Trabajo
   Por la cual se suspende temporalmente la modalidad laboral de Teletrabajo en el Ministerio del Trabajo
   ref: sectorial:mintrabajo:https://acortar.link/zIZ3td
-  https://acortar.link/zIZ3td
 
 Para leer una: norma con su ref.
 

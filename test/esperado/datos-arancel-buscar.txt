@@ -1,0 +1,27 @@
+Modo: búsqueda. Filtros: palabras «0901»; fuente arancel; limite 3.
+DIAN — Arancel de Aduanas (MUISCA) (arancel): 3 en la página 1; hay más: pide pagina=2. Consulta la ref de una subpartida para leer descripción completa, unidad física, gravamen e IVA.
+
+1. 0901.11.10.00 — - - - Para siembra
+   Código: 0901.11.10.00
+   Designación: - - - Para siembra
+   Fuente: arancel
+   Enlace: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
+   ref: arancel:0901111000:97abec
+
+2. 0901.11.90.00 — - - - Los demás
+   Código: 0901.11.90.00
+   Designación: - - - Los demás
+   Fuente: arancel
+   Enlace: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
+   ref: arancel:0901119000:681c28
+
+3. 0901.12.00.00 — - - Descafeinado
+   Código: 0901.12.00.00
+   Designación: - - Descafeinado
+   Fuente: arancel
+   Enlace: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
+   ref: arancel:0901120000:cb48e6
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -5,12 +5,11 @@ Alcance: consulté Corte Constitucional (1 providencia(s)).
 
 - T-526/23 (Tutela, 2023-11-30) ⚠ no menciona el término
   ACCIÓN DE TUTELA CONTRA DECISIONES JUDICIALES EN TRÁMITE DE RESTABLECIMIENTO DE DERECHOS (fijación de custodia, cuidado y régimen de visitas)-PROTECCIÓN DEL INTERÉS SUPERIOR DE NIÑOS, NIÑAS Y ADOLESCENTES. PROSCRIPCIÓN DEL SÍNDROME DE ALIENACIÓN PARENTAL
-  Síntesis: El actor, actuando en nombre propio y en representación de un hijo adolescente, alega que la autoridad judicial accionada vulneró derechos fundamentales al proferir un auto mediante el cual decidió, como medida cautelar dentro del proceso judicial de custodia y cuidado personal impetrado por la prog…
-  ruta: 2023/T-526-23.htm
+  Síntesis: El actor, actuando en nombre propio y en representación de un hijo adolescente, alega que la autoridad judicial accionada vulneró derechos fundamentales al proferir un auto mediante el cual decidió, como medida cautelar dentro del proceso judicial de custodia y cuidado personal impetrado por la…
   https://www.corteconstitucional.gov.co/relatoria/2023/T-526-23.htm
 
-Atención: T-526/23 no menciona "proceso zzz" en su tema ni en su síntesis. El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término aparece de pasada. Prueba un término más específico.
+Atención: 1 marcada(s) con ⚠ no menciona(n) "proceso zzz" en su tema ni en su síntesis. El buscador de la relatoría indexa el texto completo, así que devuelve providencias donde el término aparece de pasada. Prueba un término más específico.
 
-Para el texto completo usa jurisprudencia con corte="constitucional" y esa ruta.
+Para el texto completo usa jurisprudencia con corte="constitucional" y esa URL como ruta.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

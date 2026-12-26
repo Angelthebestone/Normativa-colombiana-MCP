@@ -25,6 +25,10 @@ const CATALOGO: Readonly<Record<string, { res?: string; dec: string; dt?: string
   2024: { res: '992', dec: '954', dt: '912' },
 }
 
+// Permisos de teletrabajo de una persona, con su nombre en el epígrafe: no son normas.
+const DE_UN_SERVIDOR = /teletrabajo\b.*\b(?:al?|la|el)\s+servidor(?:a)?\b/i
+// Un acto de otro año subido a la carpeta de este: «… - Mayo 26 de 2015».
+const FECHA_FINAL = /(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+\d{1,2}\s+de\s+((?:19|20)\d{2})\W*$/i
 const RUIDO = /notific|certific|aviso|prueba de envio|\btabla\b|anexo|checklist|lista-de|oficio|invitaci|manual|circular|cronograma/i
 const NUMERO_EPIGRAFE = /^\W*(?:resoluci[oó]n|decreto)\s*(?:n[uú]mero|n[º°o.]|no\.?|n\.?)?\s*[:.]?\s*(\d[\d.]*)/i
 const NUMERO_ARCHIVO = /(?:decreto|resoluci[oó]n|n[uú]mero|n[º°o]|\bno\.?)\s*[:.]?\s*(\d+)/i
@@ -66,7 +70,7 @@ const paginaAntigua = leerUnaVez(async (s: Seccion, cual: number): Promise<{ doc
       archivo,
       tipo: esDecreto ? 'Decreto' : /resol/i.test(archivo) ? 'Resolucion' : s.porDefecto,
       numero: (NUMERO_EPIGRAFE.exec(epigrafe) ?? NUMERO_ARCHIVO.exec(archivo) ?? /^\W*R\.?\s*(\d{6,})/i.exec(archivo))?.[1] ?? archivo.replace(/\.pdf$/i, ''),
-      anio: fecha.slice(0, 4),
+      anio: FECHA_FINAL.exec(epigrafe)?.[1] ?? fecha.slice(0, 4),
       fecha,
       epigrafe,
       url: `${MINTRANSPORTE}${s.ruta}`,
@@ -132,13 +136,13 @@ export const mintransporte = regulador({
   id: 'mintransporte',
   nombre: 'Ministerio de Transporte',
   cobertura: 'transporte, tránsito e infraestructura; tipos: Resolucion, Decreto, Circular.',
-  advertencia: 'Cubre la tabla de actos del portal (2025–2026, 255 filas, medidas el 2026-10-14) y el catálogo antiguo de resoluciones (2020–2024) y decretos (2016–2024) por año, más decretos de 2008–2022 de la raíz de decretos cuando se pide anio ≤ 2022. NO cubre actos de antes de 2016 (salvo decretos de 2008–2015 de la raíz), circulares del catálogo antiguo, proyectos de acto, conceptos jurídicos ni el archivo histórico de DSpace (web.mintransporte.gov.co/jspui, hasta 2018). 2025 se consulta solo en la tabla. «texto» busca en el epígrafe, el número y el nombre del archivo; sin anio solo busca en la tabla. El número es el del acto cuando aparece en el epígrafe; si no, el radicado del archivo. Los enlaces de la tabla son PDF; los del catálogo antiguo apuntan a la página del año porque su descarga exige validación. Este adaptador no lee el contenido de los documentos.',
+  advertencia: 'Cubre la tabla de actos del portal (2025–2026, 255 filas, medidas el 2026-10-14) y el catálogo antiguo de resoluciones (2020–2024) y decretos (2016–2024) por año, más decretos de 2008–2022 de la raíz de decretos cuando se pide anio ≤ 2022. NO cubre actos de antes de 2016 (salvo decretos de 2008–2015 de la raíz), circulares del catálogo antiguo, proyectos de acto, conceptos jurídicos ni el archivo histórico de DSpace (web.mintransporte.gov.co/jspui, hasta 2018). 2025 se consulta solo en la tabla. «texto» busca en el epígrafe, el número y el nombre del archivo; sin anio solo busca en la tabla. El número es el del acto cuando aparece en el epígrafe; si no, el radicado del archivo. Los enlaces de la tabla son PDF; los del catálogo antiguo apuntan a la página del año porque su descarga exige validación. Con la ref se lee el texto del PDF o, si es un escaneo, sus páginas como imagen.',
   portal: ACTOS,
   async buscar(o) {
     const { anio, texto, tipo, limite } = o
     if (anio && Number(anio) < ANIO_TABLA) return buscarAntiguo(anio, o)
     const { temas, omitidas } = await tablaDeActos()
-    const coinciden = filtrarPorTipo(porAnio([...temas.keys()], anio), tipo).filter((a) => contiene(`${a.epigrafe} ${temas.get(a)} ${a.numero}`, texto))
+    const coinciden = filtrarPorTipo(porAnio([...temas.keys()], anio), tipo).filter((a) => !DE_UN_SERVIDOR.test(a.epigrafe) && contiene(`${a.epigrafe} ${temas.get(a)} ${a.numero}`, texto))
     const avisos = [
       masPaginas(coinciden.length, limite),
       !anio && `Sin anio solo se consulta la tabla de actos recientes (desde ${ANIO_TABLA}). Para 2016–2024 indica anio: el catálogo antiguo se lee por año.`,

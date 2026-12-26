@@ -1,0 +1,20 @@
+Modo: consulta. Fuentes: XM — mercado eléctrico (xm).
+Dataset PrecBolsNaci/Sistema
+
+## XM — mercado eléctrico (xm)
+Precio Bolsa Nacional por Sistema
+Desglose: Sistema
+Unidad: COP/kWh
+Descripción: Precio de oferta de la última planta flexible para atender la demanda comercial nacional, más delta de incremento para remunerar los costos no cubiertos de las plantas térmicas en el despacho ideal.
+Filtros admitidos: admite desde/hasta, hasta 31 días por consulta; no admite territorio
+Fila 1: Fecha: 2025-06-01 | h01: 106.84547 | h02: 106.84547 | h03: 106.84547 | h04: 106.84547 | h05: 106.84547 | h06: 106.84547 | h07: 106.84547 | h08: 106.84547 | h09: 106.84547 | h10: 106.84547 | h11: 106.84547 | h12: 106.84547 | h13: 106.84547 | h14: 106.84547 | h15: 106.84547 | h16: 106.84547 | h17: 106.84547 | h18: 106.85047 | h19: 112.34547 | h20: 112.34547 | h21: 112.34547 | h22: 112.34547 | h23: 111.79547 | h24: 108.84547
+Fila 2: Fecha: 2025-06-02 | h01: 106.06408 | h02: 106.06408 | h03: 106.06408 | h04: 106.06408 | h05: 106.06408 | h06: 106.06408 | h07: 106.06408 | h08: 106.06408 | h09: 106.06408 | h10: 106.06408 | h11: 108.06408 | h12: 108.06408 | h13: 110.06408 | h14: 111.01408 | h15: 111.01408 | h16: 111.01408 | h17: 111.36408 | h18: 111.56408 | h19: 111.56408 | h20: 111.56408 | h21: 111.56408 | h22: 111.56408 | h23: 111.56408 | h24: 111.01408
+Enlace oficial: https://sinergox.xm.com.co/
+ref: xm:PrecBolsNaci/Sistema:bb6522
+Mostrando 2 fila(s) (página 1, desde fila 1); no hay más filas.
+Rango consultado: 2025-06-01 a 2025-06-02. XM publica con días de retraso y corrige cifras después.
+Limitaciones: Sin zonas no interconectadas ni datos por municipio. Hasta 31 días por consulta en las métricas horarias y diarias. No es la liquidación oficial de un agente.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

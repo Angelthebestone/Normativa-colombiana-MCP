@@ -15,8 +15,10 @@ export const CAMPOS_DE_LECTURA: ReadonlyArray<Campo> = ['seccion', 'buscar', 'de
 
 export const puestos = (r: Crudo, campos: ReadonlyArray<Campo>): Campo[] => campos.filter((k) => r[k] !== undefined)
 
+type Admitidos = { readonly corte: Corte; readonly modo: string; readonly permitidos: ReadonlyArray<Campo>; readonly alternativa: string }
+
 /** Rechaza los campos que ese modo no usa, con la alternativa. */
-export function soloAdmite(r: Crudo, corte: Corte, modo: string, permitidos: ReadonlyArray<Campo>, alternativa: string): void {
+export function soloAdmite(r: Crudo, { corte, modo, permitidos, alternativa }: Admitidos): void {
   const sobran = (Object.keys(r) as Campo[]).filter((k) => r[k] !== undefined && k !== 'corte' && !permitidos.includes(k))
   exigir(!sobran.length, `«${sobran.join('», «')}» no ${sobran.length === 1 ? 'aplica' : 'aplican'} a ${modo} con corte="${corte}". ${alternativa}`)
 }
@@ -34,6 +36,12 @@ export function fechaDe(valor: string | undefined, campo: 'desde' | 'hasta'): st
   return fecha
 }
 
+export function rangoDe(r: Crudo): { readonly desde?: string; readonly hasta?: string } {
+  const [desde, hasta] = [fechaDe(r.desde, 'desde'), fechaDe(r.hasta, 'hasta')]
+  exigir(!desde || !hasta || desde <= hasta, `El rango de fechas está invertido: desde ${desde} es posterior a hasta ${hasta}.`)
+  return { desde, hasta }
+}
+
 /** Las palabras sin las comillas que piden frase exacta. */
 export function palabrasDe(palabras: string): { readonly texto: string; readonly comillas: boolean } {
   const entre = /^["«“](.+)["»”]$/s.exec(palabras.trim())?.[1]
@@ -42,4 +50,3 @@ export function palabrasDe(palabras: string): { readonly texto: string; readonly
 
 export const conAvisos = (avisos: ReadonlyArray<string>, texto: string): string => (avisos.length ? `${avisos.join('\n')}\n\n${texto}` : texto)
 
-export const recortado = (texto: string, maximo: number): string => (texto.length > maximo ? `${texto.slice(0, maximo)}…` : texto)

@@ -1,0 +1,18 @@
+Lista de normas.
+Fuente: Avisos y notificaciones de la ANM
+Avisos y notificaciones de la ANM: Solo se lee la primera página del listado (las 10 más recientes que cumplen).
+Limitaciones de Avisos y notificaciones de la ANM: Se busca por placa (palabras="FI6-144") o se listan las últimas; el año filtra la fecha de publicación. Son publicaciones de notificación: no dicen en qué va un trámite ni si el acto quedó en firme. El PDF suele reunir muchos expedientes; se omiten las cédulas, las cifras sueltas con su forma y los correos personales.
+
+- Notificación por estado 144 de 2026 — Avisos y notificaciones de la ANM
+  Placa(s): 070-89D021, FI6-144, 01-068-96 — Nobsa — publicada el 2026-12-24
+  ref: sectorial:anm_avisos:https://saportalanm.blob.core.windows.net/public-files/file_notificaciones_por_avisos_tablas/ESTADO%20PARN%20No.%20144-2026.pdf
+- Notificación por estado GGDN-2026-EST-174 de 2026 — Avisos y notificaciones de la ANM
+  Placa(s): IHN-08061, 504002-103, FI6-144-001, IHS-14371-101, IHS-14371-102, H6388005-106, HHXK-01-102, 512078, 504060, 511617, 512840, 512830, 512495, 512827, 512828, 512… — Bogotá — publicada el 2026-09-29
+  ref: sectorial:anm_avisos:https://saportalanm.blob.core.windows.net/public-files/file_notificaciones_por_avisos_tablas/ESTADO%20174%20DE%2029%20DE%20SEPTIEMBRE%20DE%202026.pdf
+- Notificación por estado GGDN-2026-EST-138 de 2026 — Avisos y notificaciones de la ANM
+  Placa(s): KFA-15471, CGJ-161, 1993T, 513031, 512151, 512498, 512382, 501258, IDB-08041, 059-93M, ARE-TKU-08001X, GJJ-091, EIQ-151, 1911T, ICQ-08336, DCQ-091, FI6-144-003,… — Bogotá — publicada el 2026-08-04
+  ref: sectorial:anm_avisos:https://saportalanm.blob.core.windows.net/public-files/file_notificaciones_por_avisos_tablas/ESTADO%20138%20DE%2004%20DE%20AGOSTO%20DE%202026_0.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

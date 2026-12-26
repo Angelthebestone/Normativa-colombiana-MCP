@@ -58,14 +58,19 @@ export async function leerDocumentoAvance(url: string, html: string): Promise<Do
   return avances.poner(html, { notas: r.cuerpo, documento }).documento
 }
 
-export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {
-  exigirOrigen(o, url)
-  const { status, datos } = await pedirBytes(url)
-  if (status !== 200) throw new Error(`El PDF respondió ${status}.`)
+/** El texto de un PDF ya descargado; si es un escaneo o solo trae el sello, el aviso de que no hay texto. */
+export function cuerpoDeBytes(datos: Buffer, url: string): Cuerpo {
   const leido = pdfEsEscaneo(datos) ? undefined : textoDePdf(datos)
   const texto = leido?.texto.trim()
   if (!leido || !texto || pdfSoloTraeSello(datos, texto)) return { texto: '', sinTexto: avisoSinTexto(0, url, true), urlPdf: url }
   return { texto, urlPdf: url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+}
+
+export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {
+  exigirOrigen(o, url)
+  const { status, datos } = await pedirBytes(url)
+  if (status !== 200) throw new Error(`El PDF respondió ${status}.`)
+  return cuerpoDeBytes(datos, url)
 }
 
 const ACEPTA_WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,*/*'
@@ -85,7 +90,7 @@ export async function textoDeWord(o: Origen, url: string): Promise<string | unde
   const { status, datos } = await pedirBytes(url, { accept: ACEPTA_WORD })
   if (status !== 200) throw new Error(`El documento Word respondió ${status}.`)
   if (datos.subarray(0, 4).equals(OLE2)) return undefined
-  if (!esZip(datos)) throw new Error(`El documento en ${url} no es un .docx (ZIP) ni un .doc binario (OLE2): no se puede extraer su texto.`)
+  if (!esZip(datos)) throw new Error(`El documento en ${url} no es un Word legible: el portal lo publica en otro formato o dañado. No significa que no diga nada: ábrelo en el enlace.`)
   try {
     const entrada = entradasZip(datos).get('word/document.xml')
     return entrada && (textoDeXml(new TextDecoder().decode(await leerEntradaZip(datos, entrada))) || undefined)
@@ -111,7 +116,7 @@ async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
   if (/\.pdf(?:$|\/)/i.test(ruta)) return cuerpoPdf(o, url)
   if (/\.(docx?|zip)$/i.test(ruta)) {
     const texto = await textoDeWord(o, url)
-    return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office no se pueden leer aquí).` }
+    return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office y los .zip con anexos no se pueden leer aquí).` }
   }
   const { cuerpo } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
   // Hay portales que sirven el PDF en una ruta sin extensión: se reconoce por su firma.
@@ -127,5 +132,5 @@ const lectura = (titulo: string, url: string, { ficha = [], ...cuerpo }: Cuerpo)
 /** Lee un acto por su enlace: PDF, Word, visor de Avance Jurídico o página HTML. */
 export const leerActo = async (o: Origen, url: string): Promise<Lectura> => lectura(`Acto de ${o.nombre}`, url, await cuerpoDe(o, url))
 
-export const leerPdf = async (o: Origen, titulo: string, url: string, urlPdf = url): Promise<Lectura> =>
+export const leerPdf = async (o: Origen, { titulo, url, urlPdf = url }: { readonly titulo: string; readonly url: string; readonly urlPdf?: string }): Promise<Lectura> =>
   lectura(titulo, exigirOrigen(o, url), await cuerpoPdf(o, exigirOrigen(o, urlPdf)))

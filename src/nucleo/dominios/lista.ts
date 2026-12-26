@@ -14,7 +14,7 @@ const MAXIMO_PARECIDAS = 3
 
 const parecidasA = (clave: string, claves: ReadonlyArray<string>): string => {
   const p = claves.filter((c) => c.includes(clave) || clave.includes(c) || c.slice(0, PREFIJO_PARECIDO) === clave.slice(0, PREFIJO_PARECIDO)).slice(0, MAXIMO_PARECIDAS)
-  return p.length ? ` (¿${p.join(' o ')}?)` : ''
+  return p.length ? ` (¿${new Intl.ListFormat('es', { type: 'disjunction' }).format(p)}?)` : ''
 }
 
 /** Las claves que deja activas una variable de entorno: «a,b» solo esas y «-a» todas menos esa. Lo que no conoce lo ignora y lo dice. */
@@ -28,7 +28,7 @@ export function elegidasDe(variable: string, { elegibles, implicita, ejemplos, g
       `${variable}="${valor}" mezcla claves que se quieren con claves que se quitan (-clave). Usa una forma: "${ejemplos[0]}" (solo esas) o "${ejemplos[1]}" (todas menos esas).`,
     )
   }
-  const conocidas = [...elegibles, ...Object.keys(grupos)]
+  const conocidas = [...new Set([...elegibles, ...Object.keys(grupos)])]
   const claves = fichas.map((t) => t.replace(/^-/, ''))
   const malas = claves.filter((c) => !conocidas.includes(c))
   const queja = `${variable}="${valor}": no conozco ${malas.map((m) => `"${m}"${parecidasA(m, conocidas)}`).join(', ')}`

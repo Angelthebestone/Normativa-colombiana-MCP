@@ -1,17 +1,14 @@
 Lista de normas.
 Fuente: Jurisdicción Especial para la Paz (JEP)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Cobertura de Jurisdicción Especial para la Paz (JEP): Consulta los acuerdos del Órgano de Gobierno de la JEP publicados en su biblioteca oficial SharePoint en PDF, trasladando la marca «Vigente / No vigente» declarada por el portal.
-Limitaciones de Jurisdicción Especial para la Paz (JEP): No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año ni palabras consulta hasta el límite pedido de los acuerdos más recientes; con palabras revisa hasta los 300 más recientes y varios PDF son escaneados (se entregan como imágenes).
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
+Limitaciones de Jurisdicción Especial para la Paz (JEP): No consulta la relatoría jurisprudencial (SPA relatoria.jep.gov.co) ni el Normograma externo; sin año ni palabras consulta los 50 acuerdos más recientes; con palabras revisa hasta los 300 más recientes y varios PDF son escaneados (se entregan como imágenes).
 
 - Acuerdo 36 de 2024 — Jurisdicción Especial para la Paz (JEP)
   Acuerdo AOG No. 036 de 2024 — Por el cual se crean los Grupos Territoriales de la Jurisdicción Especial para la Paz, se determinan sus coberturas a nivel nacional y se establecen sus ubicaciones físicas. [Marca del portal: No vigente]
   ref: sectorial:jep:https://www.jep.gov.co/organosgobierno/Acuerdo%20AOG%20No.%20036%20de%202024.pdf
-  https://www.jep.gov.co/organosgobierno/Acuerdo%20AOG%20No.%20036%20de%202024.pdf
 - Acuerdo 26 de 2024 — Jurisdicción Especial para la Paz (JEP)
   Acuerdo AOG No. 026 de 2024 — Por el cual se crean tres nuevos Grupos Territoriales de la Jurisdicción Especial para la Paz en las ciudades de Pereira, Yopal y San José del Guaviare. [Marca del portal: No vigente]
   ref: sectorial:jep:https://www.jep.gov.co/organosgobierno/Acuerdo%20AOG%20No.%20026%20de%202024.pdf
-  https://www.jep.gov.co/organosgobierno/Acuerdo%20AOG%20No.%20026%20de%202024.pdf
 
 Para leer una: norma con su ref.
 

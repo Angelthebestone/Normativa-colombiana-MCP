@@ -1,0 +1,84 @@
+Lista de normas.
+Fuente: SIC Gaceta de la Propiedad Industrial (SIPI)
+SIC Gaceta de la Propiedad Industrial (SIPI): Coinciden 35; se muestran 25. Sube limite para ver más.
+Limitaciones de SIC Gaceta de la Propiedad Industrial (SIPI): Hay que indicar anio o el número de la gaceta en palabras; con otras palabras filtra en local por el texto visible de la edición (dominio, número y fecha), no por el contenido de los cuadros. Cada descarga Excel cubre una edición completa en texto tabular extraído en memoria (las imágenes de signos se omiten). No afirma vigencia ni concesión definitiva.
+
+- Gaceta de Signos Distintivos 1055 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1055 (Signos Distintivos, 13 enero 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C13%5C1055%5CTM%5CXLSX%5C1055TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1056 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1056 (Signos Distintivos, 23 enero 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C01%5C23%5C1056%5CTM%5CXLSX%5C1056TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1057 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1057 (Signos Distintivos, 03 febrero 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C02%5C03%5C1057%5CTM%5CXLSX%5C1057TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1058 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1058 (Signos Distintivos, 13 febrero 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C02%5C13%5C1058%5CTM%5CXLSX%5C1058TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1059 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1059 (Signos Distintivos, 24 febrero 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C02%5C24%5C1059%5CTM%5CXLSX%5C1059TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1060 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1060 (Signos Distintivos, 06 marzo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C03%5C06%5C1060%5CTM%5CXLSX%5C1060TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1061 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1061 (Signos Distintivos, 17 marzo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C03%5C17%5C1061%5CTM%5CXLSX%5C1061TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1062 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1062 (Signos Distintivos, 27 marzo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C03%5C27%5C1062%5CTM%5CXLSX%5C1062TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1063 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1063 (Signos Distintivos, 07 abril 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C04%5C07%5C1063%5CTM%5CXLSX%5C1063TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1064 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1064 (Signos Distintivos, 16 abril 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C04%5C16%5C1064%5CTM%5CXLSX%5C1064TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1065 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1065 (Signos Distintivos, 28 abril 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C04%5C28%5C1065%5CTM%5CXLSX%5C1065TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1066 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1066 (Signos Distintivos, 08 mayo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C05%5C08%5C1066%5CTM%5CXLSX%5C1066TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1067 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1067 (Signos Distintivos, 19 mayo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C05%5C19%5C1067%5CTM%5CXLSX%5C1067TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1068 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1068 (Signos Distintivos, 29 mayo 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C05%5C29%5C1068%5CTM%5CXLSX%5C1068TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1069 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1069 (Signos Distintivos, 06 junio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C06%5C06%5C1069%5CTM%5CXLSX%5C1069TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1070 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1070 (Signos Distintivos, 16 junio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C06%5C16%5C1070%5CTM%5CXLSX%5C1070TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1071 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1071 (Signos Distintivos, 26 junio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C06%5C26%5C1071%5CTM%5CXLSX%5C1071TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1072 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1072 (Signos Distintivos, 07 julio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C07%5C07%5C1072%5CTM%5CXLSX%5C1072TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1073 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1073 (Signos Distintivos, 17 julio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C07%5C17%5C1073%5CTM%5CXLSX%5C1073TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1074 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1074 (Signos Distintivos, 28 julio 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C07%5C28%5C1074%5CTM%5CXLSX%5C1074TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1075 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1075 (Signos Distintivos, 08 agosto 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C08%5C08%5C1075%5CTM%5CXLSX%5C1075TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1076 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1076 (Signos Distintivos, 19 agosto 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C08%5C19%5C1076%5CTM%5CXLSX%5C1076TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1077 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1077 (Signos Distintivos, 29 agosto 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C08%5C29%5C1077%5CTM%5CXLSX%5C1077TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1078 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1078 (Signos Distintivos, 08 septiembre 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C09%5C08%5C1078%5CTM%5CXLSX%5C1078TM01XLS.xlsx&m=0&i=0
+- Gaceta de Signos Distintivos 1079 de 2025 — SIC Gaceta de la Propiedad Industrial (SIPI)
+  Gaceta de la Propiedad Industrial N° 1079 (Signos Distintivos, 18 septiembre 2025)
+  ref: sectorial:sic_gaceta:https://sipi.sic.gov.co/sipi/Save.ashx?p=%5C%5CWPFS01%5CSwordDocs%5CSharedFolder%5CJournal%5C2025%5C09%5C18%5C1079%5CTM%5CXLSX%5C1079TM01XLS.xlsx&m=0&i=0
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

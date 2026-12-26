@@ -37,12 +37,17 @@ function fechaDeCita(valor: string): string {
 const CONSTITUCION = /^constituci[oó]n pol[ií]tica\b/i
 const NOMBRE_CONSTITUCION = 'Constitución Política de Colombia'
 
-export const nombreCanonico = (titulo: string): string => (CONSTITUCION.test(titulo.trim()) ? NOMBRE_CONSTITUCION : titulo)
+// Solo la de 1991 se cita sin año: la de 1886 con ese nombre se tomaría por la actual.
+export function nombreCanonico(titulo: string): string {
+  if (!CONSTITUCION.test(titulo.trim())) return titulo
+  const anio = /\b1[89]\d{2}\b/.exec(titulo)?.[0] ?? '1991'
+  return anio === '1991' ? NOMBRE_CONSTITUCION : `Constitución Política de ${anio}`
+}
 
 export function citaNorma(datos: DatosDeCita): CitaOficial | undefined {
   const titulo = datos.titulo.replace(/\s+/g, ' ').trim()
   if (!titulo) return undefined
-  if (CONSTITUCION.test(titulo)) return { cita: NOMBRE_CONSTITUCION, faltan: [] }
+  if (CONSTITUCION.test(titulo)) return { cita: nombreCanonico(titulo), faltan: [] }
 
   const m = RE_TITULO.exec(titulo)
   const identificador = m ? `${enTitulo(m[1]!)} ${m[2]!} de ${m[3]!}` : titulo

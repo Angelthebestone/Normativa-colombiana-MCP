@@ -1,0 +1,2 @@
+isError
+La ref «siis:860005225:212c8a» no es válida en empresa: el control no corresponde. Usa una ref tal como la devuelve un listado de empresa, sin editarla; formato fuente:identificador:control, ej. confecamaras:860005224:<control>. No se consultó ningún portal.

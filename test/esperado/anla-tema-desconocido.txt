@@ -3,7 +3,7 @@ Lista de normas.
 
 No encontré normas para {"institucion":"anla","palabras":"qwertyzzz"}.
 Consultadas sin resultado: ANLA (Eureka)
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
 ANLA (Eureka): se leyeron las 21 páginas del listado de leyes.
 Qué no cubre ANLA (Eureka): Eureka solo agrupa la normativa de licenciamiento ambiental; se recorre su listado de leyes página a página.
 

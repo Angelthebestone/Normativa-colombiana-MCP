@@ -1,0 +1,24 @@
+Modo: búsqueda. Filtros: nombre que contiene «S.A.S.»; limite 2.
+SIIS (Superintendencia de Sociedades) (siis): 2 en la página 1; hay más: pide pagina=2.
+
+1. SAS
+   NIT: 900116055
+   Domicilio: VALLEDUPAR, CESAR
+   Estado ante Supersociedades: INSPECCION
+   Último corte reportado: 2025-12-31
+   Fuente: siis
+   Enlace: https://siis.ia.supersociedades.gov.co/
+   ref: siis:900116055:d9f2c7
+
+2. sas
+   NIT: 900616532
+   Domicilio: MEDELLIN, ANTIOQUIA
+   Estado ante Supersociedades: INSPECCION
+   Último corte reportado: 2025-12-31
+   Fuente: siis
+   Enlace: https://siis.ia.supersociedades.gov.co/
+   ref: siis:900616532:812b1f
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,2 @@
+isError
+"valor_min" (5) es mayor que "valor_max" (1). No se consultó ningún portal.

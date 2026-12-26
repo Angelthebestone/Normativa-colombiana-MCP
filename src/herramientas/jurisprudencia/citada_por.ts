@@ -2,7 +2,8 @@ import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import type { Crudo } from './esquema.ts'
-import { anioDe, recortado, soloAdmite, type Pedido } from './pedido.ts'
+import { recortado } from '../../nucleo/parse/texto.ts'
+import { anioDe, soloAdmite, type Pedido } from './pedido.ts'
 import { numeroDeSentencia, tiposDe } from './sentencia.ts'
 
 const TOPE_PORTAL = 100
@@ -46,14 +47,14 @@ async function escribir(sentencia: string, limite: number): Promise<string> {
         : ''
   const recuento = `La relatoría registra ${total} providencia(s) que la citan; se muestran ${mostradas.length}, con las SU y las C en cabeza y, dentro de cada grupo, la más reciente primero.${faltan > 0 ? ` Quedan ${faltan}: repite con limite=${Math.min(total, TOPE_PORTAL)}.` : ''}${tope}`
   const lista = mostradas.map((c) =>
-    [`- ${c.sentencia} (${c.tipo || 'sin tipo'}, ${c.fecha || 'sin fecha'})`, c.tema && `  ${recortado(c.tema, TEMA_MAXIMO)}`, `  ruta: ${c.ruta || '(sin ruta en la ficha)'}`, `  ${c.url}`].filter(Boolean).join('\n'),
+    [`- ${c.sentencia} (${c.tipo || 'sin tipo'}, ${c.fecha || 'sin fecha'})`, c.tema && `  ${recortado(c.tema, TEMA_MAXIMO)}`, c.url ? `  ${c.url}` : '  (sin ruta en la ficha)'].filter(Boolean).join('\n'),
   )
-  return `${cabecera}\n\n${recuento}\n\n${lista.join('\n')}\n\n${ADVERTENCIAS}\n\nPara leer cualquiera de ellas usa jurisprudencia con corte="constitucional" y su ruta.`
+  return `${cabecera}\n\n${recuento}\n\n${lista.join('\n')}\n\n${ADVERTENCIAS}\n\nPara leer cualquiera de ellas usa jurisprudencia con corte="constitucional" y su URL como ruta.`
 }
 
 export function citadaPor(r: Crudo): Pedido {
   exigir(r.ruta === undefined, '«seccion»="citada_por" necesita la sentencia por su tipo, numero y anio (tipo="C", numero="337", anio="2011"): la ruta no dice quién la cita.')
-  soloAdmite(r, 'constitucional', 'la línea de citantes', ['tipo', 'numero', 'anio', 'seccion', 'limite'], 'solo identifica la sentencia con tipo+numero+anio: no lee texto, así que no lleva buscar, desde, hasta ni pagina.')
+  soloAdmite(r, { corte: 'constitucional', modo: 'la línea de citantes', permitidos: ['tipo', 'numero', 'anio', 'seccion', 'limite'], alternativa: 'Solo se identifica la sentencia con tipo+numero+anio: no lee texto, así que no lleva buscar, desde, hasta ni pagina.' })
   const { tipo, numero, anio } = r
   exigir(tipo !== undefined && numero !== undefined && anio !== undefined, '«seccion»="citada_por" necesita tipo, numero y anio de la sentencia: por ejemplo tipo="C", numero="337", anio="2011" lista quién cita la C-337/11.')
   const tipos = tiposDe(tipo)

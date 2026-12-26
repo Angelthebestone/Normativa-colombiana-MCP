@@ -1,0 +1,21 @@
+Modo: consulta. Fuentes: XM — mercado eléctrico (xm).
+Dataset PorcVoluUtilDiar/Embalse
+
+## XM — mercado eléctrico (xm)
+Volumen Útil diario % por Embalse
+Desglose: Embalse
+Unidad: %
+Descripción: Porcentaje de llenado del area util de un embalse (Volumen almacenado por encima del Nivel Mínimo Técnico)
+Filtros admitidos: admite desde/hasta, hasta 31 días por consulta; no admite territorio
+Fila 1: Fecha: 2025-06-01 | Embalse: AGREGADO BOGOTA | Valor: 0.5062
+Fila 2: Fecha: 2025-06-01 | Embalse: ALTOANCHICAYA | Valor: 0.58328
+Enlace oficial: https://sinergox.xm.com.co/
+ref: xm:PorcVoluUtilDiar/Embalse:09cfb8
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Rango consultado: 2025-06-01 a 2025-06-01. XM publica con días de retraso y corrige cifras después.
+XM escribe los porcentajes como fracción: 0.63 es 63 %.
+Limitaciones: Sin zonas no interconectadas ni datos por municipio. Hasta 31 días por consulta en las métricas horarias y diarias. No es la liquidación oficial de un agente.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

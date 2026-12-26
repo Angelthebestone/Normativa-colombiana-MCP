@@ -22,7 +22,7 @@ const MANTENIMIENTO =
   /en mantenimiento|bajo mantenimiento|en construcci[oó]n|fuera de servicio|service unavailable|under maintenance|temporalmente no disponible|sitio no disponible/i
 
 /** Por qué una respuesta no es el documento pedido, o `undefined` si puede serlo. */
-export function diagnosticarRespuesta(pedida: string, status: number, cabeceras: Record<string, string>, cuerpo: string): string | undefined {
+export function diagnosticarRespuesta(pedida: string, { status, cabeceras, cuerpo }: { readonly status: number; readonly cabeceras: Record<string, string>; readonly cuerpo: string }): string | undefined {
   if (status >= 300 && status < 400) {
     const { location } = cabeceras
     if (!location) return `redirige con ${status} sin decir a dónde`

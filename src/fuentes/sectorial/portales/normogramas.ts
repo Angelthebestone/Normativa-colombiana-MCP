@@ -1,14 +1,12 @@
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { pedirOk } from '../../../nucleo/http/index.ts'
+import { buscarAvance } from '../../../nucleo/documento/buscador_avance.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
-import { listaJson } from '../../../nucleo/parse/json.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type Adaptador, type Metadatos } from '../adaptador.ts'
 import { acto, actosDe, deListado, limpio } from '../listado.ts'
 
-type Hit = { readonly nombre?: string; readonly link?: string; readonly epigrafe?: string; readonly tipo?: string; readonly year?: string; readonly numero?: string }
-type Normograma = Metadatos & { readonly buscador: string; readonly docs: string; readonly sinAnio?: true }
+type Normograma = Metadatos & { readonly buscador: string; readonly docs: string }
 
 /** Un normograma de Avance Jurídico: un mismo buscador JSON con los documentos en el dominio de cada entidad. */
 const normograma = (f: Normograma): Adaptador =>
@@ -16,14 +14,10 @@ const normograma = (f: Normograma): Adaptador =>
     ...f,
     async buscar({ texto = '', anio, tipo, limite }) {
       const palabras = sinTildes(limpiarTermino(texto))
-      const consulta = [palabras, anio && !f.sinAnio && `(year contains (${anio}~~${anio}))`].filter(Boolean).join(' AND ')
-      if (!consulta) throw new ArgumentoInvalidoError(`${f.nombre} no permite listar sin palabras: indica palabras o numero para consultar su normograma.`)
-      const url = `https://normograma.info/${f.buscador}/buscador/Buscar.ashx?&texto=${encodeURIComponent(consulta)}`
-      const cuerpo = (await pedirOk(`El buscador del normograma del ${f.nombre}`, url)).cuerpo.trim()
-      if (cuerpo === 'No se encontraron resultados.') return { items: [], total: 0 }
-      const actos = listaJson<Hit>(cuerpo, `la respuesta del buscador del normograma del ${f.nombre}`).map((h) =>
-        acto({ tipo: h.tipo?.trim() || 'Sin clasificar', numero: h.numero?.trim(), anio: h.year?.trim(), epigrafe: (h.epigrafe ?? h.nombre ?? '').trim().replace(/\ufffd$/, '…'), url: h.link ? new URL(h.link, f.docs).toString() : url }),
-      )
+      const consulta = [palabras, anio && `(year contains (${anio}~~${anio}))`].filter(Boolean).join(' AND ')
+      if (!consulta) throw new ArgumentoInvalidoError(`${f.nombre} no permite listar sin filtro: indica palabras, numero o anio para consultar su normograma.`)
+      const hallados = await buscarAvance({ buscador: f.buscador, quien: f.nombre }, consulta)
+      const actos = hallados.map((h) => acto({ tipo: h.tipo || 'Sin clasificar', numero: h.numero, anio: h.year, epigrafe: h.epigrafe || h.nombre, url: h.link ? new URL(h.link, f.docs).toString() : f.portal }))
       const items = filtrarPorTipo(actos, tipo)
       return { items: items.slice(0, limite), total: items.length }
     },
@@ -81,7 +75,6 @@ export const supersalud = normograma({
   portal: 'https://normograma.supersalud.gov.co/compilacion/herramientas_busqueda.html',
   buscador: 'prueba-sns',
   docs: 'https://normograma.supersalud.gov.co/compilacion/docs/',
-  sinAnio: true,
 })
 
 const SIJ = 'https://normograma.superservicios.gov.co/sij/'

@@ -1,0 +1,2 @@
+isError
+El dataset 32sa-8pi3 no admite territorio. Este dataset admite desde/hasta (vigenciadesde, calendar_date); no admite territorio (sin columnas territoriales reconocidas).

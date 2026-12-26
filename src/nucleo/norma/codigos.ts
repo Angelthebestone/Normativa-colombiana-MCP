@@ -37,12 +37,22 @@ export const referencia = (c: Codigo): string =>
   c.tipo === 'constitucion' ? c.nombre : `${c.tipo.charAt(0).toUpperCase()}${c.tipo.slice(1)} ${c.numero} de ${c.anio}`
 
 export const equivalencia = (c: Codigo, norma: string): string =>
-  c.tipo === 'constitucion'
+  c.tipo === 'constitucion' && !c.senado
+    ? ''
+    : c.tipo === 'constitucion'
     ? `«${c.nombre}» es la norma de normas y se cita por su nombre; el servidor la lee por artículo en la Secretaría del Senado.`
     : `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
 
 export const codigoDe = (tipo: string, numero: string, anio: string | undefined): Codigo | undefined =>
   CODIGOS.find((c) => c.numero === numero && c.anio === anio && sinTildes(tipo).toLowerCase().includes(c.tipo))
 
-export const codigoPorNombre = (texto: string): Codigo | undefined =>
-  POR_ALIAS.get(sinTildes(texto).toLowerCase().replace(/\s+/g, ' ').trim())
+const CONSTITUCION = /^constitucion(?: politica)?(?: de colombia)?(?: (?:de )?(\d{4}))?$/
+
+/** El código que nombra el texto; una constitución sin año es la de 1991. */
+export function codigoPorNombre(texto: string, anio?: string): Codigo | undefined {
+  const nombre = sinTildes(texto).toLowerCase().replace(/\s+/g, ' ').trim()
+  const constitucion = CONSTITUCION.exec(nombre)
+  const cual = constitucion?.[1] ?? anio ?? '1991'
+  if (constitucion && cual !== '1991') return codigo(`Constitución Política de ${cual}`, `constitucion 1 ${cual}`, [])
+  return POR_ALIAS.get(constitucion ? 'constitucion politica' : nombre)
+}

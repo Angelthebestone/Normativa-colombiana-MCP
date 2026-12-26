@@ -1,0 +1,23 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset jbjy-vk9h
+
+## datos.gov.co (datos_gov)
+SECOP II - Contratos Electrónicos
+Proveedor: Agencia Nacional de Contratación Pública - Colombia Compra Eficiente, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Estadísticas Nacionales
+Cobertura geográfica: Nacional
+Frecuencia: Diaria
+Actualización: 2026-12-25
+Filtros admitidos: admite desde/hasta (fecha_de_firma, calendar_date); territorio (ciudad, departamento)
+Fila 1: <fila>
+Enlace oficial: https://www.datos.gov.co/d/jbjy-vk9h
+ref: datos_gov:jbjy-vk9h:885182
+Mostrando 1 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Orden: Fecha de Firma, de la más reciente a la más antigua; las filas sin esa fecha salen primero.
+Se omiten por ser datos personales las columnas: Documento Proveedor, Domicilio Representante Legal, Identificación Representante Legal, Número de cuenta, Número de documento Ordenador del gasto, Número de documento supervisor, Número de documento Ordenador de Pago, Dirección de ejecución del contrato.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

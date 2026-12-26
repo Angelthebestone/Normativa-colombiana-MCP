@@ -1,21 +1,17 @@
 Lista de normas.
 Fuente: Superintendencia de la Economía Solidaria
 Superintendencia de la Economía Solidaria: Coinciden 347; se muestran 3. Sube limite para ver más.
-Cobertura de Superintendencia de la Economía Solidaria: Consulta los índices públicos de Resoluciones Generales (~273 PDF) y Circulares Externas (~347 PDF) de la Superintendencia de la Economía Solidaria en su portal oficial.
 Limitaciones de Superintendencia de la Economía Solidaria: No incluye resoluciones de intervención, la Circular Básica Jurídica/Contable como texto estructurado ni las normas externas enlazadas en el normograma (leyes y decretos están en Gestor/SUIN). Los resultados buscan sobre los títulos y nombres de archivo de los listados; no publica estado de vigencia.
 
 - Circular 103 de 2026 — Superintendencia de la Economía Solidaria
   Circular Externa N° 103
   ref: sectorial:supersolidaria:https://www.supersolidaria.gov.co/sites/default/files/data/20261007_circular_externa_103.pdf
-  https://www.supersolidaria.gov.co/sites/default/files/data/20261007_circular_externa_103.pdf
 - Circular 102 de 2026 — Superintendencia de la Economía Solidaria
   Circular Externa N° 102
   ref: sectorial:supersolidaria:https://www.supersolidaria.gov.co/sites/default/files/data/20260826_circular_externa_102.pdf
-  https://www.supersolidaria.gov.co/sites/default/files/data/20260826_circular_externa_102.pdf
 - Circular 101 de 2026 — Superintendencia de la Economía Solidaria
   Circular Externa N° 101
   ref: sectorial:supersolidaria:https://www.supersolidaria.gov.co/sites/default/files/data/20260520_circular_externa_101.pdf
-  https://www.supersolidaria.gov.co/sites/default/files/data/20260520_circular_externa_101.pdf
 
 Para leer una: norma con su ref.
 

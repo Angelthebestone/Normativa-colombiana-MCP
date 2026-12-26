@@ -1,0 +1,30 @@
+Modo: búsqueda. Filtros: palabras «precio bolsa»; fuente xm; limite 3.
+XM — mercado eléctrico (xm): 3 en la página 1; hay más: pide pagina=2.
+
+1. Precio Bolsa Nacional por Sistema
+   Desglose: Sistema
+   Unidad: COP/kWh
+   Descripción: Precio de oferta de la última planta flexible para atender la demanda comercial nacional, más delta de incremento para remunerar los costos no cubiertos de las plantas térmicas en el despacho ideal.
+   Fuente: xm
+   Enlace: https://sinergox.xm.com.co/
+   ref: xm:PrecBolsNaci/Sistema:bb6522
+
+2. Precio Bolsa Promedio Aritmético TX1 por Sistema
+   Desglose: Sistema
+   Unidad: COP/kWh
+   Descripción: Promedio aritmético del precio de bolsa nacional de la versión TX1
+   Fuente: xm
+   Enlace: https://sinergox.xm.com.co/
+   ref: xm:PrecBolsNaciTX1/Sistema:a92d1c
+
+3. Precio Transaccion Bolsa
+   Desglose: Sistema
+   Unidad: COP/kWh
+   Descripción: Precio de las Transacciones en Bolsa $/kWh
+   Fuente: xm
+   Enlace: https://sinergox.xm.com.co/
+   ref: xm:PrecTransBolsa/Sistema:dc6582
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

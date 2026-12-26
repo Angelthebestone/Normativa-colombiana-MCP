@@ -1,18 +1,17 @@
 Lote de 2 providencias.
 
 1. corte sin identificar, C-337 de 2011
-Error: Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado" o "sic"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.
+Error: Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado", "sic", "jep", "ccb" o "supersociedades"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.
 
 2. Constitucional, T-025 de 2004, seccion "decision"
-Sección "decision": 399 bloques, 110578 caracteres de los 449279 de la providencia.
-Bloques 0 a 3 de 399; Párrafo 611 a Párrafo 614: 663 caracteres; quedan 109915. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=4.
+Sección "decision": 208 bloques, 59882 caracteres de los 449279 de la providencia.
+Bloques 0 a 2 de 208; Párrafo 611 a Párrafo 613: 179 caracteres; quedan 59703. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=3.
 --- decisión ---
 IV. DECISION
 En mérito de lo anterior, la Sala Tercera de Revisión de la Corte Constitucional, administrando justicia en nombre del pueblo y por mandato de la Constitución,
 RESUELVE
-PRIMERO.- Declarar la existencia de un estado de cosas inconstitucional en la situación de la población desplazada debido a la falta de concordancia entre la gravedad de la afectación de los derechos reconocidos constitucionalmente y desarrollados por la ley, de un lado, y el volumen de recursos efectivamente destinado a asegurar el goce efectivo de tales derechos y la capacidad institucional para implementar los correspondientes mandatos constitucionales y legales, de otro lado.
 Sentencia T-025/04 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/2004/T-025-04.htm
 
-1 leída, 1 con error.
+1 con respuesta, 1 con error.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

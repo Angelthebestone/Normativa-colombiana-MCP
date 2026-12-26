@@ -1,0 +1,2 @@
+isError
+«Rionegro» nombra varios territorios: municipio RIONEGRO (ANTIOQUIA), código 05615; municipio RIONEGRO (SANTANDER), código 68615. Repite territorio con el código DANE, como «municipio, departamento» o como «departamento <nombre>». No se consultaron filas.

@@ -1,19 +1,16 @@
 Lista de normas.
 Fuente: Ministerio de Minas y Energía
-Ministerio de Minas y Energía: Sin palabras, tipo ni año se lista desde lo más reciente en el portal (Sistema de Información Normativa del Ministerio de Minas y Energía). 2 acto(s) de personal omitido(s). El portal no publica el total; se muestran 3.
+Ministerio de Minas y Energía: Sin palabras, tipo ni año se lista desde lo más reciente en el portal (Sistema de Información Normativa del Ministerio de Minas y Energía). El portal no publica el total; se muestran 3.
 
-- Circular 40072 de 2026 — Ministerio de Minas y Energía
-  Lineamientos orientadores para el ahorro de energía en el alumbrado público y en la iluminación navideña y ornamental, ante el Fenómeno de El Niño 2026-2027.
-  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7945/norma/
-  https://normativame.minenergia.gov.co/normatividad/7945/norma/
-- Resolución 2242 de 2026 — Ministerio de Minas y Energía
-  Por la cual se actualiza la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
-  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7943/norma/
-  https://normativame.minenergia.gov.co/normatividad/7943/norma/
-- Resolución 40655 de 2026 — Ministerio de Minas y Energía
-  Por la cual se expide el Reglamento Técnico de Emergencia que exceptúa temporalmente el cumplimiento del parámetro de calidad de contenido de azufre de la Resolución 40444 de 2023, en las gasolinas básicas y en las gasolinas oxigenadas con etanol anhidro combustible despachadas desde la Refinería de Barrancabermeja de Ecopetrol S.A. para garantizar el abastecimiento de combustibles en el territori…
-  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7947/norma/
-  https://normativame.minenergia.gov.co/normatividad/7947/norma/
+- Circular 40078 de 2026 — Ministerio de Minas y Energía
+  Lineamientos para la formulación y trámite de solicitudes de concepto ante el grupo de gestión contractual- GGC
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7968/norma/
+- Circular 40077 de 2026 — Ministerio de Minas y Energía
+  Lineamientos para la verificación de la autenticidad de los soportes académicos y de experiencia en la contratación de prestación de servicios profesionales y de apoyo a la gestión, en cumplimiento de la directiva 022 del 9 de diciembre de 2026 de la procuraduría general de la nación.
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7967/norma/
+- Resolución 2338 de 2026 — Ministerio de Minas y Energía
+  Por la cual se termina y se designa la coordinación de un grupo interno de trabajo del Ministerio de Minas y Energía
+  ref: sectorial:minenergia:https://normativame.minenergia.gov.co/normatividad/7966/norma/
 
 Para leer una: norma con su ref.
 

@@ -1,0 +1,26 @@
+Modo: búsqueda. Filtros: entidad por NIT 899999239; limite 2.
+Multas y sanciones de SECOP I (multas): 2 en la página 1; hay más: pide pagina=2.
+
+1. INSTITUTO COLOMBIANO DE BIENESTAR FAMILIAR (ICBF) — resolución 000122
+   Contratista: <nombre>
+   Contrato: 043
+   Valor de la sanción: 24.058.780
+   Publicada: 2022-03-15
+   En firme: 2022-03-16
+   Municipio de la entidad: Leticia
+   Fuente: multas
+   Enlace: https://www.contratos.gov.co/consultas/detalleProcesoAACS.do?numProcAACS=261811019
+
+2. INSTITUTO COLOMBIANO DE BIENESTAR FAMILIAR (ICBF) — resolución 000122
+   Contratista: <nombre>
+   Contrato: 043
+   Valor de la sanción: 24.058.780
+   Publicada: 2022-03-15
+   En firme: 2022-03-16
+   Municipio de la entidad: Leticia
+   Fuente: multas
+   Enlace: https://www.contratos.gov.co/consultas/detalleProcesoAACS.do?numProcAACS=261811018
+
+Multas y sanciones que las entidades registraron en SECOP I, en datos.gov.co: no es un certificado de antecedentes ni prueba que la sanción siga vigente, esté en firme o no se haya revocado; verifica el acto en el enlace.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -17,7 +17,7 @@ export const mintrabajo = deListado({
   id: 'mintrabajo',
   nombre: 'Ministerio del Trabajo',
   cobertura: 'trabajo, empleo y seguridad social; tipos: Ley, Decreto, Resolución, Circular.',
-  advertencia: 'Cubre solo lo que el Mintrabajo publica en su marco legal (leyes, decretos, resoluciones y circulares del Ministerio). No cubre conceptos, doctrina, ni la normativa de otras entidades. El enlace de cada fila es de descarga (PDF o acortador): este adaptador NO lee el texto del documento. El número sale de la celda «Norma» del portal y a veces el propio portal lo escribe mal: la fila "Ley 2021 de 2021" enlaza el PDF de la Ley 2101 de 2021. Antes de citar un número, ábrelo.',
+  advertencia: 'Cubre solo lo que el Mintrabajo publica en su marco legal (leyes, decretos, resoluciones y circulares del Ministerio). No cubre conceptos, doctrina, ni la normativa de otras entidades. El enlace de cada fila es un PDF, que se lee con norma, o un acortador externo, que no. El número sale de la celda «Norma» del portal y a veces el propio portal lo escribe mal: la fila "Ley 2021 de 2021" enlaza el PDF de la Ley 2101 de 2021. Antes de citar un número, ábrelo.',
   portal: `${MINTRABAJO}/web/guest/normatividad`,
   paginas: () => [
     {
@@ -101,8 +101,8 @@ export const icbf = deListado({
   cobertura: 'Consulta el Normograma interno (resoluciones, circulares y acuerdos) y el repositorio de conceptos jurídicos (doctrina) del ICBF con texto extraído de sus archivos Word o PDF.',
   limitaciones: 'Consulta la primera página de resultados por sección (hasta 100 filas); no indexa normativa externa (leyes y decretos están en Gestor/SUIN). El estado de vigencia solo se traslada si figura en la ficha del acto.',
   portal: `${ICBF}/tejido-juridico`,
-  paginas: ({ texto, anio, tipo }) =>
-    (tipo ? segunTipo(tipo, [['concepto', [CONCEPTOS]]], [INTERNA]) : [INTERNA, CONCEPTOS]).map((base) => ({ url: conTexto(base, { field_epigrafe_value: texto, field_anio_value: anio }) })),
+  paginas: ({ texto, numero, anio, tipo }) =>
+    (tipo ? segunTipo(tipo, [['concepto', [CONCEPTOS]]], [INTERNA]) : [INTERNA, CONCEPTOS]).map((base) => ({ url: conTexto(base, { field_numero_value: numero, field_epigrafe_value: numero ? undefined : texto, field_anio_value: anio }) })),
   extraer(p) {
     if (!p.raiz.find('form[id^="views-exposed-form-normograma"]').length) throw new CanarioError(`el normograma del ICBF (${p.url}) ya no trae el formulario de búsqueda`)
     return actosDe(p, {
@@ -123,7 +123,7 @@ export const icbf = deListado({
     const generico = `Acto del ${icbf.nombre}`
     const esWord = (u: string): boolean => /\.docx?$/i.test(new URL(u).pathname)
     const esPdf = (u: string): boolean => /\.pdf$/i.test(new URL(u).pathname)
-    if (esPdf(url)) return leerPdf(icbf, generico, url)
+    if (esPdf(url)) return leerPdf(icbf, { titulo: generico, url })
     if (esWord(url)) {
       const texto = await textoDeWord(icbf, url)
       return { titulo: generico, url, ficha: [], texto: texto ?? '', sinTexto: texto ? undefined : 'El archivo Word no contiene texto extraíble.' }
@@ -137,7 +137,7 @@ export const icbf = deListado({
       return { titulo, url, ficha: [], texto }
     }
     const archivo = exigirOrigen(icbf, new URL(enlace, url).toString())
-    if (esPdf(archivo)) return leerPdf(icbf, titulo, url, archivo)
+    if (esPdf(archivo)) return leerPdf(icbf, { titulo, url, urlPdf: archivo })
     if (!esWord(archivo)) throw new CanarioError(`formato de archivo inesperado en ICBF: ${archivo}`)
     const texto = await textoDeWord(icbf, archivo)
     return { titulo, url, ficha: [`Archivo: ${archivo}`], texto: texto ?? '', sinTexto: texto ? undefined : `Archivo Word sin texto legible en ${archivo}.` }
@@ -235,8 +235,8 @@ export const snr = deListado({
       leer($a) {
         const epigrafe = limpio($a)
         if (!epigrafe) return null
-        const codigo = /^(IA|CIR)-(\d{4})-0*(\d+)-\d+/i.exec(epigrafe)
-        if (codigo) return { tipo: /^ia/i.test(epigrafe) ? INSTRUCCIONES.tipo : 'Circular', numero: codigo[3], anio: codigo[2], epigrafe }
+        const codigo = /\b(IA|CIR)-(\d{4})-0*(\d+)-\d+/i.exec(epigrafe)
+        if (codigo) return { tipo: /^ia/i.test(codigo[1]!) ? INSTRUCCIONES.tipo : 'Circular', numero: codigo[3], anio: codigo[2], epigrafe }
         const id = identidadDeTitulo(epigrafe)
         return id ? { ...id, epigrafe } : { tipo: p.tipo, anio: primerAnio(epigrafe), epigrafe }
       },

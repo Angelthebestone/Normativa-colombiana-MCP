@@ -16,6 +16,7 @@ function hallazgo(entidad: string, emisor: string, a: ActoSectorial): Hallazgo {
     url: a.url,
     emisor,
     identidad: a.numero && a.anio ? { tipo: normalizarTipo(a.tipo), numero: normalizarNumero(a.numero), anio: a.anio } : undefined,
+    anio: a.anio || undefined,
   }
 }
 
@@ -25,11 +26,13 @@ export function deSectorial(a: Adaptador): FuenteNorma {
   return {
     clave: a.id,
     nombre,
+    sola: a.sola,
     async buscar(c, pedidos) {
       const limite = c.numero && !a.limiteExacto ? CUANTOS_CON_NUMERO : pedidos
       const r = await a.buscar({ texto: c.numero ?? c.palabras, numero: c.numero, anio: c.anio, tipo: c.tipo, limite })
       const actos = filtrarPorTipo(r.items, c.tipo)
-      const hayMas = (r.total ?? 0) > r.items.length && actos.length === r.items.length && !r.nota?.includes('se muestran')
+      const utiles = actos.some((x) => !c.anio || !x.anio || x.anio === c.anio)
+      const hayMas = !c.numero && utiles && (r.total ?? 0) > r.items.length && actos.length === r.items.length && !r.nota?.includes('se muestran')
       const recorte = hayMas ? `Coinciden ${r.total}; se muestran ${r.items.length}. ${r.items.length < CUANTOS_CON_NUMERO ? 'Sube limite para ver más' : 'Afina las palabras, el tipo o el año'}.` : ''
       return {
         hallazgos: actos.filter((x) => x.url).map((x) => hallazgo(a.id, nombre, x)),

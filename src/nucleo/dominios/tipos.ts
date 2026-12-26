@@ -3,6 +3,9 @@ export const HERRAMIENTA_DE_DOMINIO = {
   jurisprudencia: 'jurisprudencia',
   diario: 'buscar_diario_oficial',
   contratacion: 'contratacion',
+  empresa: 'empresa',
+  persona: 'persona',
+  datos: 'datos',
 } as const
 
 export type Dominio = keyof typeof HERRAMIENTA_DE_DOMINIO

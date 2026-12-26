@@ -1,0 +1,19 @@
+Modo: consulta. Fuentes: DIAN — Arancel de Aduanas (MUISCA) (arancel).
+Dataset 0901119000
+
+## DIAN — Arancel de Aduanas (MUISCA) (arancel)
+0901.11.90.00 — - - - Los demás
+Código: 0901.11.90.00
+Descripción completa: Café, té, yerba mate y especias Café, incluso tostado o descafeinado; cáscara y cascarilla de café; sucedáneos del café que contengan café en cualquier proporción.- Café sin tostar:- - Sin descafeinar:- - - Los demás
+Unidad física: kg - Kilogramo
+Vigencia: 01-ene-2007 ...
+Gravamen importaciones: GRAVAMEN ARANCELARIO | 10% | 01-ene-2017 | ...
+IVA importaciones: 0 % - EXCLUIDO | 01-ene-2013 | ...
+Enlace oficial: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
+ref: arancel:0901119000:681c28
+Tarifas generales de importación tomadas de MUISCA WebArancel; verifica acuerdos comerciales, restricciones y documentos soporte en el enlace oficial.
+Limitaciones: Solo búsqueda por código numérico (la búsqueda por texto del formulario JSF 1.1 no devuelve resultados en POST directo). No consulta acuerdos comerciales, cupos ni restricciones por país.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

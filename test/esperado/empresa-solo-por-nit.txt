@@ -1,0 +1,7 @@
+Modo: búsqueda. Filtros: nombre que contiene «Bavaria»; limite 5.
+No se consultó ningún portal: no es un vacío.
+Supersociedades — estados financieros solo se consulta por NIT: busca el nombre sin fuente y usa el nit del resultado.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

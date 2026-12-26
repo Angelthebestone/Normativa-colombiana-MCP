@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { Cliente } from './cliente.ts'
 
 const PLAZO_MS = 20_000
-const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion']
+const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion', 'empresa', 'persona', 'datos']
 const sin = (...n: ReadonlyArray<string>): string[] => TODAS.filter((t) => !n.includes(t))
 
 type Vista = { readonly herramientas: ReadonlyArray<string>; readonly instrucciones: string; readonly llamar: Cliente['herramienta'] }
@@ -27,11 +27,20 @@ const HERRAMIENTAS: ReadonlyArray<readonly [Record<string, string>, ReadonlyArra
   [{ DOMINIOS: '-jurisprudencia' }, sin('jurisprudencia')],
   [{ DOMINIOS: '-diario' }, sin('buscar_diario_oficial')],
   [{ DOMINIOS: '-contratacion' }, sin('contratacion')],
-  [{ DOMINIOS: '-norma,-jurisprudencia,-diario,-contratacion' }, []],
+  [{ DOMINIOS: '-datos' }, sin('datos')],
+  [{ DOMINIOS: '-persona' }, sin('persona')],
+  [{ FUENTES: '-sirna,-copnia,-conalpe,-jcc,-pep,-sigep,-cvlac' }, sin('persona')],
+  [{ DOMINIOS: '-empresa' }, sin('empresa')],
+  [{ DOMINIOS: '-norma,-jurisprudencia,-diario,-contratacion,-empresa,-persona,-datos' }, []],
   [{ DOMINIOS: 'jurisprudencia' }, ['norma', 'jurisprudencia']],
   [{ DOMINIOS: 'norma' }, ['norma']],
   [{ FUENTES: 'corte,suin' }, ['norma', 'jurisprudencia']],
   [{ FUENTES: '-secop' }, sin('contratacion')],
+  [{ FUENTES: '-secop_i' }, TODAS],
+  [{ FUENTES: '-datos_gov,-dane,-ideam,-upra,-igac,-upme_geo,-transmilenio,-catastro_bogota,-xm,-terridata,-suit,-ckan_bogota,-siata,-banrep,-snies,-arancel' }, sin('datos')],
+  [{ FUENTES: '-siis' }, TODAS],
+  [{ FUENTES: '-siis,-confecamaras' }, TODAS],
+  [{ FUENTES: '-siis,-confecamaras,-supersoc_estados,-supersoc_insolvencia,-dian_comercio,-sipi_marcas,-sipi_patentes,-sipi_disenos' }, sin('empresa')],
 ]
 
 test('cada herramienta se apaga por separado', async () => {
@@ -45,8 +54,22 @@ test('una fuente apagada no se consulta y la respuesta lo dice', async () => {
     ['-sectorial', 'norma', { ref: 'sectorial:mineducacion:https://normograma.info/men/x.htm' }],
     ['-gestor', 'norma', { tema: 'teletrabajo' }],
     ['-gestor', 'norma', { ref: 'gestor:4125' }],
+    ['-siis', 'empresa', { nit: '860005224', fuente: 'siis' }],
+    ['-sipi_marcas', 'empresa', { nit: '860005224', fuente: 'sipi_marcas' }],
     ['-anla', 'norma', { tema: 'licencia ambiental', institucion: 'anla' }],
+    ['-sirna', 'persona', { ref: 'sirna:100000:204395' }],
+    ['-sirna', 'persona', { registro: '100000', fuente: 'sirna' }],
     ['-suprema', 'jurisprudencia', { corte: 'suprema', sala: 'Laboral', palabras: 'despido' }],
+    ['-secop_i', 'contratacion', { palabras: 'acueducto', fuente: 'secop_i' }],
+    ['-secop_i', 'contratacion', { ref: 'secop_i:22-4-12767967:8d9c21' }],
+    ['-multas', 'contratacion', { fuente: 'multas', entidad: '899999239' }],
+    ['-paa_i', 'contratacion', { ref: 'paa_i:371183:5f741e' }],
+    ['-suit', 'datos', { ref: 'suit:7603:ec6ccf' }],
+    ['-jcc', 'persona', { ref: 'jcc:7693:12b139' }],
+    ['-jep_relatoria', 'jurisprudencia', { corte: 'jep', palabras: 'amnistía' }],
+    ['-ccb_laudos', 'jurisprudencia', { corte: 'ccb', palabras: 'arrendamiento' }],
+    ['-supersociedades_relatoria', 'jurisprudencia', { corte: 'supersociedades', palabras: 'voto' }],
+    ['-sidn', 'norma', { ref: 'sectorial:sidn:https://sidn.ramajudicial.gov.co/x.pdf' }],
   ]
   for (const [FUENTES, herramienta, argumentos] of casos)
     await con({ FUENTES }, async ({ llamar }) => assert.match(await llamar(herramienta, argumentos), /DESACTIVADA en esta instalación/, `${FUENTES} ${JSON.stringify(argumentos)}`))
@@ -63,7 +86,7 @@ test('una configuración que no se puede aplicar impide arrancar y dice por qué
   const casos: ReadonlyArray<readonly [Record<string, string>, RegExp]> = [
     [{ FUENTES: 'corte,-suin' }, /mezcla claves/],
     [{ FUENTES: 'cortee' }, /no conozco "cortee" \(¿corte\?\)/],
-    [{ DOMINIOS: 'foo' }, /Las claves son: norma, jurisprudencia, diario, contratacion/],
+    [{ DOMINIOS: 'foo' }, /Las claves son: norma, jurisprudencia, diario, contratacion, empresa, persona, datos/],
   ]
   for (const [entorno, motivo] of casos) {
     const r = spawnSync(process.execPath, ['server/index.js'], { env: { ...process.env, ...entorno }, input: '', encoding: 'utf8', timeout: PLAZO_MS })

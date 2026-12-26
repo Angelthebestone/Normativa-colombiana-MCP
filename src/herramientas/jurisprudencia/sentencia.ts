@@ -15,5 +15,5 @@ export function tiposDe(valor: string): corte.TipoProvidencia[] {
 export function numeroDeSentencia(valor: string): string {
   const numero = valor.trim()
   exigir(/^\d{1,4}$/.test(numero), `«numero» de una sentencia es solo el número («337», «099»): recibí «${valor}». La cita completa se pide con tipo, numero y anio: tipo="C", numero="337", anio="2011".`)
-  return numero.padStart(3, '0')
+  return String(Number(numero)).padStart(3, '0')
 }

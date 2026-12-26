@@ -1,0 +1,25 @@
+Modo: ficha. Fuentes: Registro mercantil RUES (Confecámaras) (confecamaras).
+Empresa con NIT 999999999
+
+## Registro mercantil RUES (Confecámaras) (confecamaras)
+INNOVAMOS SOLUCIONES INTELIGENTES S.A.S EN LIQUIDACION
+Razón social: INNOVAMOS SOLUCIONES INTELIGENTES S.A.S EN LIQUIDACION
+NIT: 999999999-4
+Estado: ACTIVA
+Cámara de comercio: FACATATIVA
+Matrícula: 105771
+Organización jurídica: SOCIEDADES POR ACCIONES SIMPLIFICADAS SAS
+Actividad principal (CIIU): 6201
+Matriculada el: 2016-12-14
+Último año renovado: 2016
+Registro actualizado el: 2023-03-07
+Otras matrículas del mismo NIT: FACATATIVA 103934 (ACTIVA); FACATATIVA 103442 (ACTIVA); FACATATIVA 102982 (ACTIVA); FACATATIVA 103393 (ACTIVA); FACATATIVA 102839 (ACTIVA); y al menos 14 más
+Enlace oficial: https://www.datos.gov.co/d/c82u-588k
+ref: confecamaras:999999999:fdbe9f
+Advertencia: este NIT aparece en al menos 20 matrículas ACTIVAS con distintas razones sociales; puede ser un NIT genérico o mal digitado y no debe atribuirse a una sola empresa.
+La fuente no publica: domicilio.
+Limitaciones: Es una copia periódica, no el certificado en línea; sin domicilio, representantes ni socios; no incluye personas naturales ni establecimientos. La búsqueda usa el índice de texto completo de datos.gov.co (palabras completas; distingue tildes y ñ, por lo que las vocales van sin tilde).
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,19 @@
+Lista de providencias.
+Alcance: consulté Corte Suprema (2 providencia(s)).
+
+6111 entrada(s) del índice, una por archivo, contienen la frase exacta, sala Laboral; se muestran 2 providencia(s) distinta(s) de la página 1. Esta página trae 2 más: sube limite (hasta 10) para verlas.
+
+- SL1777-2023 (SENTENCIA, registrada el 2023-08-02)
+  Ponente: Santander Rafael Brito Cuadrado
+  Normas citadas (léelas con norma): Ley 50 de 1990
+  Texto completo: jurisprudencia con corte="suprema" y sala="Laboral" y ruta="/var/www/html/Index/LABORAL/DESCONGESTION/2023/Dr.Santander Rafael Brito Cuadrado/Sentencias/SL1777-2023.doc"
+- SL10205-2017 (SENTENCIA, registrada el 2017-07-19)
+  Ponente: Omar De Jesus Restrepo Ochoa
+  Normas citadas (léelas con norma): Decreto 2351 de 1965 · Decreto 2651 de 1991 · Ley 153 de 1887 · Ley 50 de 1990 · Ley 52 de 1975
+  Texto completo: jurisprudencia con corte="suprema" y sala="Laboral" y ruta="/var/www/html/Index/LABORAL/DESCONGESTION/2017/Dr. Omar De Jesus Restrepo Ochoa/Sentencias/SL10205-2017.docx"
+
+Hay más: repite con pagina=2.
+
+La fecha es la de REGISTRO de la providencia en el índice, no la de la providencia: esa se lee en su texto. Para citar usa el título o la referencia, no esta fecha.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

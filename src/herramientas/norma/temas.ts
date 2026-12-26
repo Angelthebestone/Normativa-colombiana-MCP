@@ -2,7 +2,8 @@ import { tematica, type DocumentoTematico } from '../../fuentes/gestor/index.ts'
 import { listarEureka, type EntradaAnla, type SeccionAnla } from '../../fuentes/normas/sectorial.ts'
 import { identidadDeTitulo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
-import { enLineas, recortado } from './pedido.ts'
+import { recortado } from '../../nucleo/parse/texto.ts'
+import { enLineas } from './pedido.ts'
 
 const RESUMEN_MAXIMO = 260
 
@@ -62,7 +63,7 @@ export async function escribirTema({ tema, limite, ...f }: Filtro & { readonly t
     !hay
       ? 'Ninguna norma ni concepto de este tema entra en el filtro: quita tipo o anio para verlos todos.'
       : mostrados === hay
-        ? `Se muestran los ${hay}.`
+        ? hay === 1 ? 'Se muestra el único.' : `Se muestran los ${hay}.`
         : `Se muestran ${mostrados} de ${hay}: sube limite para ver los ${hay - mostrados} restantes.`,
   )
   return [cabecera, seccion('Normas', verNormas, normas.length), seccion('Conceptos', verConceptos, conceptos.length)].filter(Boolean).join('\n\n')

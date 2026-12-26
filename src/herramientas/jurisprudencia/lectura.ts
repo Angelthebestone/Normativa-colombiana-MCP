@@ -1,7 +1,7 @@
 import { Memoria } from '../../nucleo/cache/memoria.ts'
 import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
-import { mapaDeSecciones, type ClaveTramo, type Tramo } from '../../nucleo/parse/secciones.ts'
+import { mapaDeSecciones, type ClaveTramo, type OpcionesDeMapa, type Tramo } from '../../nucleo/parse/secciones.ts'
 import { compactar, notasDe, type Notas } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion, avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import type { Crudo } from './esquema.ts'
@@ -12,17 +12,19 @@ export type Cargada = { readonly cabecera: ReadonlyArray<string>; readonly texto
 /** De dónde sale una providencia: los argumentos que la identifican y cómo traerla. Un texto es la respuesta cuando no hay nada que leer. */
 export type Destino = { readonly args: string; cargar(): Promise<Cargada | string> }
 
-type ParteDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string; readonly ver: string }
+type ParteDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string; readonly ver: string; readonly orden: number }
 
 const MAXIMO_BLOQUE = 2_000
 const TRAMOS_EN_ESTRUCTURA = 10
 
 const VOTOS: ReadonlySet<ClaveTramo> = new Set(['salvamentos', 'aclaraciones'])
 const AVISO_DE_VOTO = '\nATENCIÓN: es un voto particular, no la doctrina de la Sala: esa está en las consideraciones de la mayoría.'
+const AVISO_TRAS_FIRMAS = '\nATENCIÓN: va después de las firmas, no es parte del resuelve: puede traer anexos o votos particulares.'
 
 const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
-export const cargada = (cabecera: ReadonlyArray<string>, texto: string, encabezado = ENCABEZADO_PROVIDENCIA): Cargada => ({ cabecera, texto, tramos: mapaDeSecciones(texto, encabezado) })
+export const cargada = (cabecera: ReadonlyArray<string>, texto: string, opciones: OpcionesDeMapa = {}): Cargada =>
+  ({ cabecera, texto, tramos: mapaDeSecciones(texto, { encabezado: ENCABEZADO_PROVIDENCIA, ...opciones }) })
 
 function partirLargo(texto: string): string[] {
   const partes: string[] = []
@@ -41,13 +43,14 @@ function partirLargo(texto: string): string[] {
 }
 
 function bloquesDe({ texto, tramos }: Cargada, notas: Notas): ParteDeProvidencia[] {
-  let numero = 0
+  let [numero, orden] = [0, 0]
   return tramos.flatMap((tramo) =>
     parrafos(texto.slice(tramo.desde, tramo.hasta)).flatMap((parrafo) => {
       const { texto: compacto, ver } = compactar(parrafo.texto, notas)
       const partes = partirLargo(compacto)
       const rotulo = `Párrafo ${++numero}`
       return partes.map((cuerpo, i) => ({
+        orden: orden++,
         rotulo: partes.length > 1 ? `${rotulo} (parte ${i + 1} de ${partes.length})` : rotulo,
         texto: cuerpo,
         seccion: tramo.clave,
@@ -95,7 +98,7 @@ function eleccion(bloques: ReadonlyArray<ParteDeProvidencia>, v: Vista): { reado
   if (v.seccion) {
     const suyos = bloques.filter((b) => b.seccion === v.seccion)
     if (!suyos.length) return `No encontré la sección "${v.seccion}". Esta providencia trae: ${listaDePartes(bloques, 'seccion').join(', ')}.`
-    return { bloques: suyos, contexto: `Sección "${v.seccion}": ${suyos.length} bloques, ${caracteres(suyos)} caracteres de los ${caracteres(bloques)} de la providencia.${VOTOS.has(v.seccion) ? AVISO_DE_VOTO : ''}` }
+    return { bloques: suyos, contexto: `Sección "${v.seccion}": ${suyos.length} bloques, ${caracteres(suyos)} caracteres de los ${caracteres(bloques)} de la providencia.${VOTOS.has(v.seccion) ? AVISO_DE_VOTO : v.seccion === 'anexos' ? AVISO_TRAS_FIRMAS : ''}` }
   }
   return { bloques, contexto: v.cabecera ? `Texto total: ${caracteres(bloques)} caracteres en ${bloques.length} bloques.` : '' }
 }
@@ -107,7 +110,12 @@ function pagina(bloques: ReadonlyArray<ParteDeProvidencia>, contexto: string, v:
   const args = [v.args, ...(v.seccion && !v.buscar ? [`seccion="${v.seccion}"`] : []), ...argumentosDeReanudacion(v)]
   const sigue = p.siguiente === null ? 'no quedan más.' : `quedan ${caracteres(bloques.slice(p.siguiente))}. Trozo siguiente: jurisprudencia con ${args.join(', ')}, desde=${p.siguiente}.`
   const rango = `Bloques ${v.desde} a ${v.desde + p.bloques.length - 1} de ${p.total}; ${primero.rotulo} a ${ultimo.rotulo}: ${caracteres(p.bloques)} caracteres; ${sigue}`
-  const cuerpo = p.bloques.flatMap((b, i) => [b.etiqueta === p.bloques[i - 1]?.etiqueta ? '' : `--- ${b.etiqueta} ---`, b.texto, b.ver])
+  const cuerpo = p.bloques.flatMap((b, i) => {
+    const previo = p.bloques[i - 1]
+    // Los bloques que halla «buscar» no son seguidos: se marca lo que falta entre ellos.
+    const separador = b.etiqueta !== previo?.etiqueta ? `--- ${b.etiqueta} ---` : b.orden === previo.orden + 1 ? '' : '[…]'
+    return [separador, b.texto, b.ver]
+  })
   return [contexto, rango, ...cuerpo].filter(Boolean).join('\n')
 }
 

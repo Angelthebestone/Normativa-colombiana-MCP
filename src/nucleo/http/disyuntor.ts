@@ -20,11 +20,15 @@ function persistir(): void {
   guardarVeredictos(Object.fromEntries(vigentes.map(([host, c]) => [host, { hasta: c.hasta, causa: c.ultimo }])))
 }
 
+export class FuenteDegradadaError extends Error {
+  override readonly name = 'FuenteDegradadaError'
+}
+
 /** Lanza si la fuente acaba de fallar: su llamada no sale a la red hasta que pase el plazo. */
-export function errorSiDegradada(host: string): Error | undefined {
+export function exigirSana(host: string): void {
   const c = cortes.get(host)
-  if (!abierto(c)) return undefined
-  return new Error(
+  if (!abierto(c)) return
+  throw new FuenteDegradadaError(
     `La fuente ${host} está degradada: no respondió (${c.ultimo}). Sus llamadas se cortan ${c.pausaMs / 1000} s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.`,
   )
 }

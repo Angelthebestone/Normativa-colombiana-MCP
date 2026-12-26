@@ -1,0 +1,26 @@
+Lista de providencias.
+Alcance: consulté Relatoría de la JEP (3 providencia(s)).
+
+3064 providencia(s) con esas palabras en su texto; se muestran 1–3.
+
+- Resolución SAI-AOI-DCL-DAI-RC-MGM-451 del 2024-07-22
+  Sala o sección: S - Sala de Amnistía o Indulto
+  Expediente: 1500547-18.2024.0.00.0001
+  Palabras clave: amnistía de iure / libertad provisional / sometimiento de exintegrante de las farc-ep / beneficios transicionales / competencia de la jep / requisitos concurrentes de competencia
+  https://relatoria.jep.gov.co/documentos/providencias/2/3/Resoluci%C3%B3n_SAI-AOI-DCL-DAI-RC-MGM-451_22-julio-2024.pdf
+  Texto completo: jurisprudencia con corte="jep" y ruta="documentos/providencias/2/3/Resolución_SAI-AOI-DCL-DAI-RC-MGM-451_22-julio-2024.pdf"
+- Resolución SAI-AOI-D-DVL-166-2024 del 2024-04-08
+  Sala o sección: S - Sala de Amnistía o Indulto
+  Expediente: 1500761-14.2021.0.00.0001
+  Palabras clave: amnistía de iure / exintegrante de las farc-ep / amnistía de sala / competencia de la sala de reconocimiento de verdad, de responsabilidad y de determinación de los hechos y conductas / delitos no amnistiables
+  https://relatoria.jep.gov.co/documentos/providencias/2/3/Resoluci%C3%B3n_SAI-AOI-D-DVL-166-2024_08-abril-2024.pdf
+  Texto completo: jurisprudencia con corte="jep" y ruta="documentos/providencias/2/3/Resolución_SAI-AOI-D-DVL-166-2024_08-abril-2024.pdf"
+- Resolución SAI-AOI-D-JCP-0351-2023 del 2023-03-21
+  Sala o sección: S - Sala de Amnistía o Indulto
+  Palabras clave: amnistía de iure / competencia personal de la jep / delitos políticos / régimen de condicionalidad / beneficios definitivos / competencia material de la jep / competencia temporal de la jep
+  https://relatoria.jep.gov.co/documentos/providencias/2/3/Resoluci%C3%B3n_SAI-AOI-D-JCP-0351-2023_21-marzo-2023.pdf
+  Texto completo: jurisprudencia con corte="jep" y ruta="documentos/providencias/2/3/Resolución_SAI-AOI-D-JCP-0351-2023_21-marzo-2023.pdf"
+
+Quedan 3061: repite con pagina=2.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

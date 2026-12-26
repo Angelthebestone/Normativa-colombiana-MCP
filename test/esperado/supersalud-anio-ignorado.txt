@@ -1,13 +1,38 @@
 Lista de normas.
 Fuente: Superintendencia Nacional de Salud
-No se pudo consultar: SUIN-Juriscol (La fuente lexis.minjusticia.gov.co está degradada: no respondió (no aceptó la conexión en 8000 ms). Sus llamadas se cortan 300 s desde ese fallo y esta no salió a la red; pasado el plazo se vuelve a llamar a la fuente.)
-Superintendencia Nacional de Salud: no filtra por año; se descartaron 9 resultado(s) que no son de 2022.
-Superintendencia Nacional de Salud: Coinciden 10000; se muestran 10. Sube limite para ver más.
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
+Superintendencia Nacional de Salud: Coinciden 662; se muestran 10. Sube limite para ver más.
 
 - Resoluciones 1035 de 2022 — Superintendencia Nacional de Salud
   Por el cual se adopta el Plan Decenal de Salud Pública 2022-2031 con sus capítulos diferenciales: indígena para los pueblos y
   ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
-  https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
+- Directivas 8 de 2022 — Superintendencia Nacional de Salud
+  (DEROGADA) - Directrices de austeridad hacia un gasto público eficiente
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19presidencia_0008_2022.htm
+- Directivas 2 de 2022 — Superintendencia Nacional de Salud
+  Reiteración de la política pública en materia de seguridad digital
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19presidencia_0002_2022.htm
+- Directivas 1 de 2022 — Superintendencia Nacional de Salud
+  (DEROGADA) - Lineamientos frente a contratos de prestación de servicios profesionales o apoyo a la gestión
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19presidencia_0001_2022.htm
+- Circulares 1 de 2022 — Superintendencia Nacional de Salud
+  Recomendaciones de uso de servicios en la nube como medida para mitigar riesgos de seguridad digital
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/circular_daps_0001_2022.htm
+- Directivas 3 de 2022 — Superintendencia Nacional de Salud
+  (DEROGADA) - Protocolos para la prevención y atención de acoso sexual y-o discriminación por razón del sexo en el ámbito la
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19presidencia_0003_2022.htm
+- Circulares 10 de 2022 — Superintendencia Nacional de Salud
+  Orientación respecto a la vigencia del reconocimiento deportivo en el marco del estado de emergencia económica, social y ecol…
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/circular_mindep_0010_2022.htm
+- Directivas 5 de 2022 — Superintendencia Nacional de Salud
+  Lineamientos sobre el Permiso por Protección Temporal para migrantes venezolanos como documento válido para acceder a la ofert
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19presidencia_0005_2022.htm
+- Resoluciones 95 de 2022 — Superintendencia Nacional de Salud
+  Por la cual se prorroga la vigencia de algunas medidas adoptadas en la Resolución 068 del 17 de marzo de 2020 y se toman otras
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_dnb_0095_2022.htm
+- Directivas 13 de 2022 — Superintendencia Nacional de Salud
+  Garantía del Derecho a la Salud - Cumplimiento de la "Política de Frascos Abiertos" y manejo de la reserva estratégica en el
+  ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/decreto_ir_19pgn_0013_2022.htm
 
 Para leer una: norma con su ref.
 

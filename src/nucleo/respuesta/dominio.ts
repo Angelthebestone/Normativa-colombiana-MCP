@@ -1,10 +1,10 @@
 const TOPE_DOMINIO = 8_000
 
-export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref: string }
+export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref?: string }
 
 type Fuente = { readonly clave: string; readonly nombre: string }
 
-export type ResultadoFuente = Fuente & ({ readonly elementos: ReadonlyArray<Elemento>; readonly hayMas: boolean; readonly nota?: string } | { readonly fallo: string })
+export type ResultadoFuente = Fuente & ({ readonly elementos: ReadonlyArray<Elemento>; readonly hayMas: boolean; readonly hallados?: number; readonly nota?: string } | { readonly fallo: string } | { readonly omitida: string })
 
 export type Listado = {
   readonly filtros: string
@@ -21,18 +21,36 @@ export type Ficha = {
   readonly pie: ReadonlyArray<string>
 }
 
-const primeraLinea = (modo: string, fuentes: ReadonlyArray<Fuente>): string =>
-  `Modo: ${modo}. Fuentes: ${fuentes.map((f) => `${f.nombre} (${f.clave})`).join(', ')}.`
+const conClave = (fuentes: ReadonlyArray<Fuente>): string => fuentes.map((f) => `${f.nombre} (${f.clave})`).join(', ')
 
-function cabeceraDeFuente(r: ResultadoFuente, pagina: number, sobreVacio: string): string {
-  if ('fallo' in r) return `${r.nombre} FALLÓ: ${r.fallo} No es un vacío: no se sabe qué publica; reintenta más tarde.`
-  const nota = r.nota ? ` ${r.nota}` : ''
-  if (!r.elementos.length) return `${r.nombre} respondió vacío para estos filtros (página ${pagina}). ${sobreVacio}${nota}`
-  return `${r.nombre}: ${r.elementos.length} en la página ${pagina}; ${r.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'}.${nota}`
+const primeraLinea = (modo: string, fuentes: ReadonlyArray<Fuente>): string =>
+  `Modo: ${modo}. Fuentes: ${conClave(fuentes)}.`
+
+type Respondida = Extract<ResultadoFuente, { readonly elementos: unknown }>
+
+/** Las notas de varias fuentes sin repetir la que comparten, con las claves de quienes la dan. */
+function notasDe(fuentes: ReadonlyArray<Respondida>): ReadonlyArray<string> {
+  const notas = [...new Set(fuentes.flatMap((f) => f.nota ?? []))]
+  const deQuien = (nota: string): string => fuentes.filter((f) => f.nota === nota).map((f) => f.clave).join(', ')
+  return notas.map((nota) => (fuentes.length > 1 ? `(${deQuien(nota)}) ${nota}` : nota))
+}
+
+/** El estado de cada fuente: las que respondieron, agrupadas; las caídas y las no consultadas, cada una con su motivo. */
+function estadoDeFuentes({ fuentes, pagina, sobreVacio }: Listado): ReadonlyArray<string> {
+  const respondidas = fuentes.filter((f): f is Respondida => 'elementos' in f)
+  const vacias = respondidas.filter((f) => !(f.hallados ?? f.elementos.length))
+  const sinCupo = respondidas.filter((f) => !vacias.includes(f) && !f.elementos.length && f.hayMas)
+  const visibles = respondidas.filter((f) => !vacias.includes(f) && !sinCupo.includes(f))
+  return [
+    ...visibles.map((f) => `${conClave([f])}: ${f.elementos.length} en la página ${pagina}; ${f.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'}.${f.nota ? ` ${f.nota}` : ''}`),
+    ...(sinCupo.length ? [[`Con resultados que no cupieron en esta página: ${conClave(sinCupo)}; pide pagina=${pagina + 1} o repite con su clave en fuente.`, ...notasDe(sinCupo)].join(' ')] : []),
+    ...(vacias.length ? [[`Respondieron vacío para estos filtros (página ${pagina}): ${conClave(vacias)}. ${sobreVacio}`, ...notasDe(vacias)].join(' ')] : []),
+    ...fuentes.flatMap((f) => ('fallo' in f ? [`${f.nombre} FALLÓ: ${f.fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`] : 'omitida' in f ? [f.omitida] : [])),
+  ]
 }
 
 const textoDe = (e: Elemento, n: number): string =>
-  [`${n}. ${e.titulo}`, ...e.lineas.map((l) => `   ${l}`), `   ref: ${e.ref}`].join('\n')
+  [`${n}. ${e.titulo}`, ...e.lineas.map((l) => `   ${l}`), ...(e.ref ? [`   ref: ${e.ref}`] : [])].join('\n')
 
 const avisoDeRecorte = (total: number, quedan: number, pagina: number): string =>
   `Recorté ${total - quedan} de ${total} elementos para no pasar de ${TOPE_DOMINIO} caracteres: repite con limite=${Math.max(1, quedan)} y avanza con pagina (ahora ${pagina}).`
@@ -48,12 +66,12 @@ function acotar(cabeza: string, elementos: ReadonlyArray<string>, cola: string, 
 
 export function escribirListadoDeDominio(l: Listado): string {
   const cabeza = [
-    primeraLinea('búsqueda', l.fuentes),
-    `Filtros: ${l.filtros}.`,
-    ...(l.fuentes.every((f) => 'fallo' in f) ? ['Fallaron todas las fuentes consultadas: no se sabe si hay registros; no es un vacío.'] : []),
-    ...l.fuentes.map((f) => cabeceraDeFuente(f, l.pagina, l.sobreVacio)),
+    `Modo: búsqueda. Filtros: ${l.filtros}.`,
+    ...(l.fuentes.some((f) => 'fallo' in f) && !l.fuentes.some((f) => 'elementos' in f) ? ['Fallaron todas las fuentes consultadas: no se sabe si hay registros; no es un vacío.'] : []),
+    ...(l.fuentes.every((f) => 'omitida' in f) ? ['No se consultó ningún portal: no es un vacío.'] : []),
+    ...estadoDeFuentes(l),
   ].join('\n')
-  return acotar(cabeza, l.fuentes.flatMap((f) => ('fallo' in f ? [] : f.elementos)).map((e, i) => textoDe(e, i + 1)), l.advertencia, l.pagina)
+  return acotar(cabeza, l.fuentes.flatMap((f) => ('elementos' in f ? f.elementos : [])).map((e, i) => textoDe(e, i + 1)), l.advertencia, l.pagina)
 }
 
 const avisoDeCampo = (quitados: number): string => ` [Recorté ${quitados} caracteres de este campo para no pasar de ${TOPE_DOMINIO}.]`
@@ -81,14 +99,31 @@ function topePorCampo(campos: ReadonlyArray<Campo>, fijo: number): number {
   return 0
 }
 
-export function escribirFichaDeDominio(f: Ficha): string {
-  const cabeza = [primeraLinea('ficha', [f.fuente]), f.titulo]
-  const cola = ['', ...f.pie]
-  const unir = (campos: ReadonlyArray<Campo>): string =>
-    [...cabeza, ...campos.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`), ...cola].join('\n')
-  const completa = unir(f.campos)
+type Bloque = { readonly cabeza: ReadonlyArray<string>; readonly campos: ReadonlyArray<Campo>; readonly pie: ReadonlyArray<string> }
+
+/** Escribe los bloques y, si no caben en el tope, recorta los campos más largos y lo dice. */
+function escribirBloques(bloques: ReadonlyArray<Bloque>): string {
+  const unir = (tope: number): string =>
+    bloques.flatMap((b) => [...b.cabeza, ...b.campos.map(([etiqueta, valor]) => `${etiqueta}: ${recortarA(valor, tope)}`), ...b.pie]).join('\n')
+  const completa = unir(Infinity)
   if (completa.length <= TOPE_DOMINIO) return completa
-  const fijo = [...cabeza, ...cola].join('\n').length
-  const tope = topePorCampo(f.campos, fijo)
-  return unir(f.campos.map(([etiqueta, valor]) => [etiqueta, recortarA(valor, tope)]))
+  const fijo = bloques.flatMap((b) => [...b.cabeza, ...b.pie]).join('\n').length
+  return unir(topePorCampo(bloques.flatMap((b) => b.campos), fijo))
 }
+
+export const escribirFichaDeDominio = (f: Ficha): string =>
+  escribirBloques([{ cabeza: [primeraLinea('ficha', [f.fuente]), f.titulo], campos: f.campos, pie: ['', ...f.pie] }])
+
+export type Seccion = Fuente & (Pick<Ficha, 'titulo' | 'campos' | 'pie'> | { readonly aviso: string; readonly fallo?: true })
+
+type FichaPorSecciones = { readonly modo?: string; readonly titulo: string; readonly secciones: ReadonlyArray<Seccion>; readonly pie: ReadonlyArray<string> }
+
+const bloqueDe = (s: Seccion): Bloque => {
+  const cabeza = ['', `## ${s.nombre} (${s.clave})`]
+  if ('aviso' in s) return { cabeza: [...cabeza, s.aviso], campos: [], pie: [] }
+  return { cabeza: [...cabeza, s.titulo], campos: s.campos, pie: s.pie }
+}
+
+/** Una ficha con una sección por fuente; las vacías, caídas o apagadas también salen, con su motivo. */
+export const escribirSecciones = ({ modo = 'ficha', titulo, secciones, pie }: FichaPorSecciones): string =>
+  escribirBloques([{ cabeza: [primeraLinea(modo, secciones), titulo], campos: [], pie: [] }, ...secciones.map(bloqueDe), { cabeza: ['', ...pie], campos: [], pie: [] }])

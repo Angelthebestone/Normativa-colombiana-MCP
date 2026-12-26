@@ -1,0 +1,30 @@
+Modo: búsqueda. Filtros: tema «cambio climático»; limite 2.
+datos.gov.co (datos_gov): 1 en la página 1; hay más: pide pagina=2. No hay categoría oficial «cambio climático»; se buscó como palabras. datos.gov.co solo aloja: cada cifra es del proveedor de su dataset.
+DANE — Archivo Nacional de Datos (NADA) (dane): 1 en la página 1; hay más: pide pagina=2. No hay temas en este catálogo: «tema» se buscó como palabras. Solo fichas de catálogo, sin filas consultables.
+Con resultados que no cupieron en esta página: IDEAM (ArcGIS REST) (ideam), TerriData (DNP) (terridata), SUIT — trámites del Estado (suit), Datos Abiertos Bogotá (CKAN) (ckan_bogota), SNIES — Programas (HECAA) (snies); pide pagina=2 o repite con su clave en fuente. (ideam) Solo busca en el nombre del servicio, no en su descripción. (suit) El inventario llega hasta 2023; la ficha de cada trámite se lee en vivo. (ckan_bogota) El catálogo de Bogotá no filtra por tema aquí: «tema» se buscó como palabras. (snies) Busca por nombre del programa o código SNIES; para el directorio de IES consulta datos_gov (n5yy-8nav).
+Respondieron vacío para estos filtros (página 1): UPRA (ArcGIS REST) (upra), IGAC (ArcGIS REST) (igac), UPME (ArcGIS REST) (upme_geo), TransMilenio (ArcGIS REST) (transmilenio), XM — mercado eléctrico (xm), SIATA (Valle de Aburrá) (siata), Banco de la República (SUAMECA) (banrep). Un vacío no prueba que no existan datos del tema. (upra, igac, upme_geo, transmilenio) Solo busca en el nombre del servicio, no en su descripción. (siata) SIATA publica lecturas actuales del Valle de Aburrá (sin filtro histórico por fechas).
+Catastro de Bogotá (ArcGIS REST): no se consultó en la búsqueda general, porque su índice tarda; nombra Bogotá o repite con fuente="catastro_bogota".
+DIAN — Arancel de Aduanas (MUISCA): no se consultó. Solo admite código de nomenclatura (2 a 10 dígitos, ej. «0901» o «0901119000»).
+
+1. POLÍTICA AMBIENTAL DE CAMBIO CLIMÁTICO Y TRANSICIÓN ENERGÉTICA DE BUCARAMANGA
+   Proveedor: Alcaldía de Bucaramanga, Santander
+   Categoría: Ambiente y Desarrollo Sostenible
+   Cobertura geográfica: Municipal
+   Frecuencia: Semestral
+   Actualización: 2026-12-10
+   Fuente: datos_gov
+   Enlace: https://www.datos.gov.co/d/h64r-6vxv
+   ref: datos_gov:h64r-6vxv:b1e02b
+
+2. Encuesta Ambiental Industrial - EAI - 2022
+   Entidad: Dirección de Metodología y Producción Estadística - DIMPE
+   Colección: Industria
+   Período: 2023
+   Actualización: 2024-10-16
+   Fuente: dane
+   Enlace: https://microdatos.dane.gov.co/index.php/catalog/838
+   ref: dane:838:a70074
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

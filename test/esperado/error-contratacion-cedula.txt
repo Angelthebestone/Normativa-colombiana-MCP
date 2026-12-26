@@ -1,0 +1,2 @@
+isError
+"contratista": por número solo se busca el NIT de una sociedad y «12345678» puede ser una cédula. Una persona natural se busca por nombre. No se consultó ningún portal.

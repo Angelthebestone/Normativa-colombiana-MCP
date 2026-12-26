@@ -1,0 +1,2 @@
+isError
+MCP error -32602: Input validation error: Invalid arguments for tool persona: No conozco "documento". Los campos de esta herramienta son: nombre, registro, profesion, fuente, limite, pagina, ref. Este dominio no consulta identidad (documento, cédula), antecedentes ni solvencia: los selectores son nombre o registro (número de tarjeta o matrícula profesional).

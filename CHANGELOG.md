@@ -3,6 +3,61 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.2.0] — 2026-12-26
+
+Reúne los cambios OpenSpec `dominio-empresa-2-2`, `dominio-persona-2-3`, `dominio-datos-2-4` y `ampliacion-fuentes` en una sola versión. Los descartes, con su petición, están en los ficheros `sondeo-*.md` de cada cambio.
+
+### Añadido
+
+- **Herramienta `empresa`.** Busca por nombre y lee la ficha por NIT o `ref`, con una sección por fuente: registro mercantil de Confecámaras (`confecamaras`, conjunto `c82u-588k` de datos.gov.co) y SIIS de Supersociedades (`siis`). Si difieren en razón social, estado o domicilio, lo dice sin elegir. Avisa de un dígito de verificación que no cuadra y de un NIT compartido por varias razones sociales. No incluye personas naturales.
+- **Herramienta `persona`.** Busca por `nombre` o `registro` profesional en SIRNA, COPNIA, CONALPE, sanciones de la JCC, PEP, SIGEP y CvLAC. Nunca pide, muestra ni guarda la cédula, el correo o el teléfono, y una prueba en vivo lo vigila en cada salida. El nombre casa por palabras enteras. Las sanciones de la JCC incluyen las sociedades de contadores. La sanción de un contador sale sin el relato de la conducta y con el aviso de que puede estar cumplida.
+- **Herramienta `datos`.** Lista conjuntos de datos.gov.co, estudios del DANE y capas del IDEAM, la UPRA, el IGAC y la UPME (`upme_geo`) y métricas del mercado eléctrico de XM (`xm`), y lee sus filas por fecha y territorio. También unos 1.700 indicadores del DNP (`terridata`), por país, departamento o municipio, y los trámites del SUIT (`suit`), con pasos, costos y fundamento legal. Las cifras salen como las publica el proveedor; las columnas con datos personales se omiten y la respuesta dice cuáles, y un NIT que puede ser la cédula de un comerciante se tapa.
+- **SECOP I en `contratacion`** con `fuente="secop_i"`: 14,6 millones de contratos y procesos del conjunto `rpmr-utcd` de datos.gov.co, al día. Sin `fuente` se consulta SECOP II, como antes. `FUENTES=-secop` sigue quitando toda la contratación y `-secop_i`, solo SECOP I.
+- **`seccion="anexos"` en la Corte Constitucional.** Los anexos ya no caen dentro de `decision`: la del Auto 004 de 2009 pasa de 536.723 a 6.780 caracteres. Comprobado en 20 providencias de 1992 a 2024: ningún salvamento ni aclaración cayó en `anexos`.
+- **Una guía por herramienta nueva** (`guia://empresa`, `guia://persona`, `guia://datos`) y sus fuentes en `catalogo://fuentes`. `DOMINIOS` y `FUENTES` las apagan como a las demás.
+
+- **`contratacion`:** filtros por valor, modalidad, tipo, estado y departamento; multas (`fuente="multas"`), proponentes (`"proponentes"`, `"proponentes_i"`) y planes anuales (`"paa"`, `"paa_i"`). `detallado:true` suma adiciones, modificaciones, suspensiones y proponentes, y ya funciona en SECOP I.
+- **`datos`:** series del Banco de la República (`banrep`), programas del SNIES (`snies`), arancel de la DIAN por código (`arancel`), capas de TransMilenio (`transmilenio`) y del Catastro de Bogotá (`catastro_bogota`), datos abiertos de Bogotá (`ckan_bogota`), sensores del SIATA (`siata`) y ranking de municipios y departamentos en TerriData (`territorio="ranking"`). `palabras` junto con `ref` filtra las filas en datos.gov.co y en Bogotá.
+- **`jurisprudencia`:** relatoría de la JEP (`corte="jep"`), laudos de la Cámara de Comercio de Bogotá (`"ccb"`) y relatoría de Supersociedades (`"supersociedades"`).
+- **`empresa`:** la ficha trae los estados financieros de cada año desde 2015 (o las 10.000 empresas más grandes, si la sociedad no reporta) y los procesos de insolvencia que publica SIIS. Con `fuente`: marcas, patentes y diseños por titular o denominación (`sipi_marcas`, `sipi_patentes`, `sipi_disenos`), sin mostrar titulares que puedan ser personas naturales, e importaciones y exportaciones de la DIAN por `anio` (`dian_comercio`).
+- **`norma`:** SIDN de la Rama Judicial (`institucion="sidn"`), Gacetas del Congreso (`"gaceta_congreso"`) y avisos de la ANM (`"anm_avisos"`).
+
+### Rendimiento
+
+Medido el 2026-12-25 contra los portales. El ritmo sigue en una petición por segundo y dominio, así que una primera consulta tarda lo que tarde el portal.
+
+- **Repetir una consulta de `empresa`, `persona` o `datos` responde en 2-5 ms** durante diez minutos. SIGEP, COPNIA, CONALPE, SIRNA y la ficha de CvLAC tardaban de 0,3 a 2 s cada vez. Solo se recuerda lo ya filtrado, en memoria.
+- **`contratacion` con `detallado:true` baja de 1,8 a 1,5 s:** pide a la vez la API OCDS y la ficha de documentos.
+
+- **La búsqueda general de `datos` pide a TerriData y al Banco de la República solo lo que va a mostrar.** Cada resultado de esas dos cuesta una petición y se pedían cinco para enseñar uno. Con los índices ya leídos baja de 4-10 s a 1,5-2,4 s (medido el 2026-12-26 con cuatro búsquedas); la primera sigue en unos 5 s, que es lo que tardan los índices a una petición por segundo.
+- **Los portales ArcGIS se listan en una petición** (`?f=sitemap`) y no en tres a seis: UPRA, IGAC y UPME bajan de 5 a 1,5-3 s. El listado es el mismo, comparado carpeta a carpeta.
+- **Un lote lee a la vez lo que está en portales distintos,** y lo que espera detrás de una fuente caída ya no repite su plazo.
+- **La búsqueda general de `datos` agrupa las fuentes por estado:** ninguna se calla y la cabecera ocupa una fracción.
+
+### Corregido
+
+Las tres últimas son anteriores; el resto sale de una auditoría de ocho partes con llamadas reales (2026-12-26).
+
+- **PDF con el texto dentro de un formulario (`Form XObject`).** Nunca se leía: el documento parecía un escaneo vacío. Afectaba también a la 2.1.2.
+- **Cédulas.** `contratacion` y `empresa` ya no muestran ni buscan como NIT un número que puede ser una cédula; un NIT con su dígito de verificación pegado se reconoce.
+- **Corte Constitucional:** las consideraciones que cita un voto particular ya no salen como de la mayoría, y las citantes de un auto se encuentran.
+- **Corte Suprema y Consejo de Estado:** la frase entre comillas se exige de verdad y la página 2 no repite ni salta resultados.
+- **`norma`:** artículos transitorios, Constitución de 1886, decretos ley y legislativos, y conceptos de la DIAN sin articulado.
+- **Reguladores:** la Gaceta de la SIC daba 10 de las 35 ediciones de 2025; Supersalud ignoraba el año; la SIC perdía resultados con `limite` bajo; totales y tipos corregidos en otros quince.
+- **`datos`:** SNIES respondía vacío con tildes; 31 estudios del DANE no se podían abrir; `5001` y `05001` son el mismo municipio en todas las fuentes; el ranking municipal de TerriData distingue los departamentos que el DNP mezcla; SIATA y Bogotá rechazan un código DANE en vez de dar cero filas.
+- **`contratacion`:** los documentos de un proceso se recorren con `pagina`.
+- **Las resoluciones CREG con ceros en el número** (`101-072`) se rotulan igual al leerlas por `ref` y al compararlas.
+- **ANT, Supertransporte y MinTransporte** decían en el catálogo que no se lee el texto de sus documentos; con la `ref` sí se lee.
+- **Corte Constitucional:** cuando la búsqueda usa un sinónimo, la marca «no menciona el término» compara con el sinónimo buscado.
+
+### Descartado, con la petición que lo probó (2026-12-24)
+
+- **RUES en línea:** no entrega su aplicación a un cliente que no sea navegador. Lo sustituye el conjunto de Confecámaras.
+- **SIMEV (Superfinanciera):** responde 401 sin la clave incrustada en su página, que no se usa.
+- **CPAE:** solo consulta por cédula. **CPNAA:** la búsqueda por matrícula exige reCAPTCHA.
+- **Sanciones de contadores anteriores a 2021:** el aplicativo público de la JCC (`sgr.jcc.gov.co:8181`, `f?p=119:1` y `119:2`) entrega 91 contadores y las sociedades, desde 2021. No encontré las antiguas en ninguna tabla ni fichero de su sitio que se consulte sin cédula.
+- **Buscador de trámites de gov.co:** `buscador-v1.www.gov.co` responde 403. El SUIT se busca en el inventario `k7xp-z2d2`, que llega hasta 2023.
+
 ## [2.1.2] — 2026-12-22
 
 ### Añadido

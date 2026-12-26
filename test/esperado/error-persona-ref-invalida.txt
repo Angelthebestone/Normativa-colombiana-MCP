@@ -1,0 +1,2 @@
+isError
+La ref no es válida en persona: usa una tal como la devuelve un listado de persona, sin editarla (fuente:identificador:control, ej. sirna:100000:204395). No se consultó ningún portal.

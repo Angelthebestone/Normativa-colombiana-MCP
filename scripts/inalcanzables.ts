@@ -1,8 +1,8 @@
 /** Ficheros de src/ que el bundle no alcanza desde src/index.ts ni desde src/lanzador.ts; sale con 1 si hay alguno. */
 
-import { join } from 'node:path'
 import { build, transform } from 'esbuild'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { ficherosTs } from './ficheros.ts'
 
 const r = await build({
   entryPoints: ['src/index.ts', 'src/lanzador.ts'],
@@ -16,9 +16,7 @@ const r = await build({
   logLevel: 'silent',
 })
 const alcanzados = new Set(Object.keys(r.metafile.inputs).map((f) => f.replace(/\\/g, '/')))
-const todos = (readdirSync('src', { recursive: true }) as string[])
-  .map((f) => join('src', f).replace(/\\/g, '/'))
-  .filter((f) => f.endsWith('.ts'))
+const todos = ficherosTs('src')
 // Un fichero solo de tipos desaparece al compilar: su transformación a JS queda vacía.
 const soloTipos = async (f: string): Promise<boolean> =>
   (await transform(readFileSync(f, 'utf8'), { loader: 'ts' })).code.replace(/export\s*\{\s*\};?/g, '').trim() === ''

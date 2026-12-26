@@ -1,17 +1,30 @@
 Lista de normas.
 «mintrabajo» no clasifica por tema: se buscó «teletrabajo» como palabras.
 
-Fuente: Gestor Normativo de Función Pública
+Fuente: Gestor Normativo de Función Pública y Ministerio del Trabajo
 Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Ministerio del Trabajo: Se omitieron 7 filas del portal sin enlace de descarga. 38 duplicado(s) fusionado(s) (la misma norma listada dos veces).
 
 - Decreto 1227 de 2022
   Modifica los artículos 2.2.1.5.3, 2.2.1.5.5, 2.2.1.5.8 Y 2.2.1.5.9, y adiciona los artículos 2.2.1.5.15 al 2.2.1.5.25 al Decreto 1072 de 2015, relacionados con el Teletrabajo.
   ref: gestor:190935
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=190935
+- Resolución 2007 de 2024 — Ministerio del Trabajo
+  Por lo cual se reglamenta la modalidad laboral del Teletrabajo
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/20147/67466765/Res+-+2007+del+2024+-+Teletrabajo.pdf
 - Resolución 3192 de 2022
   Reglamenta los plazos y la metodología para la elaboración de la política pública de fomento e implementación del Teletrabajo de que trata la Ley 1221 de 2008.
   ref: gestor:193431
   https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=193431
+- Resolución 3405 de 2023 — Ministerio del Trabajo
+  Por la cual se reglamenta la modalidad laboral del Teletrabajo y se derogan unas resoluciones
+  ref: sectorial:mintrabajo:https://www.mintrabajo.gov.co/documents/20147/67466765/3405.pdf
+- Resolución 3801 de 2019 — Ministerio del Trabajo
+  Por la cual se modifica parcialmente el Manual de Funciones y Competencias Laborales en materia de Teletrabajo para los empleos de la planta de personal del Ministerio del trabajo.
+  ref: sectorial:mintrabajo:https://acortar.link/5Q1QIf
+- Resolución 1311 de 2019 — Ministerio del Trabajo
+  Por la cual se suspende temporalmente la modalidad laboral de Teletrabajo en el Ministerio del Trabajo
+  ref: sectorial:mintrabajo:https://acortar.link/zIZ3td
 
 Para leer una: norma con su ref.
 

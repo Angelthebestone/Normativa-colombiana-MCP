@@ -1,0 +1,20 @@
+Modo: consulta. Fuentes: SIATA (Valle de Aburrá) (siata).
+Dataset 2/niveles
+
+## SIATA (Valle de Aburrá) (siata)
+s3 hidro
+Equipo: hidrologia
+Variable: niveles
+Archivo: Hidrologia/Nivel/Hidro_niveles_3h.geojson
+Filtros admitidos: territorio por texto en municipio/ubicación; no admite desde/hasta
+Fila 1: nombreEstacion: Q. La Presidenta - Parque Lineal La Presidenta | codigo: 101 | municipio: Medellin | nivel_maximo_alcanzado: 25.37 | fechaUltimoDato: 2026-12-26 02:30 | nivelActual: 24.80000000000001 | nivelSeguro: 94 | nivelPrecaucion: 112 | inundacionMenor: 170 | inundacionMayor: 232
+Fila 2: nombreEstacion: Q. La Zuniga - La Frontera | codigo: 104 | municipio: Medellin | nivel_maximo_alcanzado: 3.73 | fechaUltimoDato: 2026-12-26 02:30 | nivelActual: 3.6000000000000227 | nivelSeguro: 43 | nivelPrecaucion: 66 | inundacionMenor: 116 | inundacionMayor: 184
+Enlace oficial: https://geoportal.siata.gov.co/fastgeoapi/geodata/geodataJson/2/niveles
+ref: siata:2/niveles:7b31d4
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Lecturas publicadas por SIATA (última actualización en cada fila); sin geometría ni valores agregados.
+Limitaciones: Solo cubre el Área Metropolitana del Valle de Aburrá y devuelve la lectura más reciente (sin series históricas ni filtro desde/hasta).
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

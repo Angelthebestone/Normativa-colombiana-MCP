@@ -1,0 +1,18 @@
+Lista de normas.
+Fuente: SIDN de la Rama Judicial
+SIDN de la Rama Judicial: 1 ficha(s) sin PDF no se listan. Coinciden 5; se muestran 3. Sube limite para ver más.
+Limitaciones de SIDN de la Rama Judicial: Es un catálogo bibliográfico: no publica estado de vigencia y su desarrollo normativo no es un listado completo de modificaciones. El PDF es la página del Diario Oficial y puede traer el final de otra norma: comprueba que el artículo citado sea de esta. Los antecedentes y el desarrollo salen al leer con cabecera:true. Solo se listan las fichas con PDF.
+
+- Decreto 1227 de 2022 — SIDN de la Rama Judicial
+  Por el cual se modifican los artículos 2.2.1.5.3, 2.2.1.5.5, 2.2.1.5.8 y 2.2.1.5.9, y se adicionan los artículos 2.2.1.5.15 al 2.2.1.5.25 al Decreto 1072 de 2015, Único Reglamentario del Sector Trabajo, relacionados con el Teletrabajo. — Publicado en Diario Oficial No. 52099 Pág. 31-34
+  ref: sectorial:sidn:https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/5_DECRETOS/DECRETOS%202022/Decreto%201227%20de%202022.pdf
+- Ley 1221 de 2008 — SIDN de la Rama Judicial
+  por la cual se establecen normas para promover y regular el Teletrabajo y se dictan otras disposiciones. — Publicado en Diario Oficial No. 47052 Pág. 11
+  ref: sectorial:sidn:https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202008/Ley%201221%20de%202008.pdf
+- Resolución 71777 de 2022 — SIDN de la Rama Judicial
+  Por la cual se implementa en la Administradora de los Recursos del Sistema General de Seguridad Social en Salud (ADRES) el Teletrabajo en su fase de Plan Piloto. — Publicado en Diario Oficial No. 52170 Pág. 41-42
+  ref: sectorial:sidn:https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/8_RESOLUCIONES/RESOLUCIONES%202022/ARSGSSS%20Resoluci%C3%B3n%2071777%20de%202022%20(Implementaci%C3%B3n%20del%20Teletrabajo%20en%20ADRES).pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

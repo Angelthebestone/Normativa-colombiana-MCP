@@ -7,11 +7,11 @@ import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { regulador } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, type Pedido } from '../listado.ts'
+import { actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../listado.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
 const DNDA = 'https://www.derechodeautor.gov.co'
-const [RESOLUCIONES, CIRCULARES, DIRECTIVAS] = [
+const SECCIONES_DNDA = [
   { url: `${DNDA}/es/resoluciones`, tipo: 'Resolución' },
   { url: `${DNDA}/es/circulares-0`, tipo: 'Circular' },
   { url: `${DNDA}/es/normatividad-y-jurisprudencia/directivas/directivas`, tipo: 'Directiva' },
@@ -24,7 +24,7 @@ export const dnda = deListado({
   cobertura: 'Consulta las resoluciones (~56 PDF), circulares (~35 PDF) y directivas publicadas en la sede electrónica de la Dirección Nacional de Derecho de Autor (DNDA).',
   limitaciones: 'Busca y filtra por año sobre los títulos y descripciones publicados en esas secciones; no consulta el buscador externo de conceptos web de registroenlinea.gov.co. Varios PDF son escaneados y se devuelven como imágenes; no publica estado de vigencia.',
   portal: `${DNDA}/es/normatividad-y-jurisprudencia`,
-  paginas: ({ tipo }) => segunTipo(tipo, [['circular', [CIRCULARES]], ['directiva', [DIRECTIVAS]], ['resolucion', [RESOLUCIONES]]], [RESOLUCIONES, CIRCULARES, DIRECTIVAS]),
+  paginas: ({ tipo }) => seccionesDelTipo(tipo, SECCIONES_DNDA),
   extraer: (p) =>
     actosDe(p, {
       filas: 'a[href$=".pdf"]',
@@ -165,7 +165,7 @@ export const mincit = regulador({
   },
   async leer(pedida) {
     const url = exigirOrigen(mincit, pedida)
-    return leerPdf(mincit, `Acto del ${mincit.nombre}`, url, await pdfDe(url))
+    return leerPdf(mincit, { titulo: `Acto del ${mincit.nombre}`, url, urlPdf: await pdfDe(url) })
   },
 })
 
@@ -221,7 +221,7 @@ export const auditoria = deListado({
         return nombre ? datosDeArchivo(nombre, p.anio) : null
       },
     }),
-  filtrar: (xs, { texto, tipo, anio }) =>
-    enConceptos(tipo, texto) ? porTexto(xs, texto, (a) => `${a.tipo} ${a.numero} ${a.anio} ${a.epigrafe}`) : porAnio(filtrarPorTipo(xs, tipo), anio),
+  filtrar: (xs, { texto, numero, tipo, anio }) =>
+    enConceptos(tipo, texto) && numero ? xs.filter((a) => normalizarNumero(a.numero) === normalizarNumero(numero)) : enConceptos(tipo, texto) ? porTexto(xs, texto, (a) => `${a.tipo} ${a.numero} ${a.anio} ${a.epigrafe}`) : porAnio(filtrarPorTipo(xs, tipo), anio),
   enOrdenDelPortal: true,
 })

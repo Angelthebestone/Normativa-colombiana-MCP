@@ -1,0 +1,56 @@
+Modo: búsqueda. Filtros: palabras «colegios bogotá»; limite 5.
+datos.gov.co (datos_gov): 2 en la página 1; hay más: pide pagina=2. datos.gov.co solo aloja: cada cifra es del proveedor de su dataset.
+DANE — Archivo Nacional de Datos (NADA) (dane): 1 en la página 1; hay más: pide pagina=2. Solo fichas de catálogo, sin filas consultables.
+Catastro de Bogotá (ArcGIS REST) (catastro_bogota): 1 en la página 1; no hay más páginas. Solo busca en el nombre del servicio, no en su descripción. Ningún nombre las trae como palabra completa: son coincidencias parciales.
+Datos Abiertos Bogotá (CKAN) (ckan_bogota): 1 en la página 1; hay más: pide pagina=2.
+Respondieron vacío para estos filtros (página 1): IDEAM (ArcGIS REST) (ideam), UPRA (ArcGIS REST) (upra), IGAC (ArcGIS REST) (igac), UPME (ArcGIS REST) (upme_geo), TransMilenio (ArcGIS REST) (transmilenio), XM — mercado eléctrico (xm), TerriData (DNP) (terridata), SUIT — trámites del Estado (suit), SIATA (Valle de Aburrá) (siata), Banco de la República (SUAMECA) (banrep), SNIES — Programas (HECAA) (snies). Un vacío no prueba que no existan datos del tema. (ideam, upra, igac, upme_geo, transmilenio) Solo busca en el nombre del servicio, no en su descripción. (siata) SIATA publica lecturas actuales del Valle de Aburrá (sin filtro histórico por fechas).
+DIAN — Arancel de Aduanas (MUISCA): no se consultó. Solo admite código de nomenclatura (2 a 10 dígitos, ej. «0901» o «0901119000»).
+
+1. Valor de Matricula - Programas Universidad Colegio Mayor de Cundinamarca
+   Proveedor: Universidad Colegio Mayor de Cundinamarca, Bogotá D.C.
+   Categoría: Educación
+   Cobertura geográfica: Departamental
+   Frecuencia: Anual
+   Actualización: 2025-05-20
+   Fuente: datos_gov
+   Enlace: https://www.datos.gov.co/d/ncdw-7shd
+   ref: datos_gov:ncdw-7shd:94930c
+
+2. Cursos de Extensión ofrecidos por la Universidad Colegio Mayor de Cundinamarca
+   Proveedor: Universidad Colegio Mayor de Cundinamarca, Bogotá D.C.
+   Categoría: Educación
+   Cobertura geográfica: Departamental
+   Frecuencia: Semestral
+   Actualización: 2025-05-20
+   Fuente: datos_gov
+   Enlace: https://www.datos.gov.co/d/xejk-c7qq
+   ref: datos_gov:xejk-c7qq:f8c32f
+
+3. Censo del Arbolado Urbano Bogotá D.C, - CAU 2005 - 2007, FASES I - IV SEPTIEMBRE 2005 SEPTIEMBRE 2007
+   Entidad: Dirección de Regulación, Planeación, Estandarización y Normalización Estadística - DIRPEN
+   Colección: Ambientales
+   Período: 2005–2007
+   Actualización: 2017-09-25
+   Fuente: dane
+   Enlace: https://microdatos.dane.gov.co/index.php/catalog/32
+   ref: dane:32:7b60d8
+
+4. colegiosnuevos
+   Carpeta: educacion
+   Fuente: catastro_bogota
+   Enlace: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/educacion/colegiosnuevos/MapServer
+   ref: catastro_bogota:educacion/colegiosnuevos/MapServer:d09be3
+
+5. Colegios. Bogotá D.C.
+   Entidad: La IDE de Bogotá D.C.
+   Temas: Educación
+   Recursos: 31 recurso(s) · ESRI REST, WMS, WFS, HTML, GPKG
+   Actualización: 2026-10-20
+   Descripción: Equipamientos que reúnen un conjunto de personas y bienes promovidos por las autoridades públicas o por articulares, cuya finalidad es prestar educación preescolar, nueve grados de educación básica como mínimo y la media; en el Distrito Capital.
+   Fuente: ckan_bogota
+   Enlace: https://datosabiertos.bogota.gov.co/dataset/colegios-bogota-d-c
+   ref: ckan_bogota:colegios-bogota-d-c:8d194f
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

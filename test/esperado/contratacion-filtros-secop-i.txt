@@ -1,0 +1,20 @@
+Modo: búsqueda. Filtros: valor desde 1.000.000.000; valor hasta 2.000.000.000; estado «liquidado»; departamento «Santander»; limite 2.
+SECOP I (Colombia Compra Eficiente) (secop_i): 2 en la página 1; hay más: pide pagina=2.
+
+1. SANTANDER - ALCALDÍA MUNICIPIO DE EL CARMEN DE CHUCURÍ — contrato 26-9-512071
+   Contratista: <nombre>
+   Firma: 2026-11-24 · Valor: 1.169.006.000 · Estado publicado: Liquidado
+   Objeto: COMPRAVENTA DE MATERIALES DE FERRETERiA PARA MEJORAMIENTO DE ViAS EN EL MARCO DE LAS ESTRATeGIAS DEL FORTALECIMIENTO LOCALES DE TRANSITABILIDAD DE LA RED ViAL TERCIARIA EN EL MUNICIPIO DE EL CARMEN DE CHUCURi SANTANDER.
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=26-9-512071
+   ref: secop_i:26-9-512071:1ba643
+
+2. SANTANDER - EMPRESA DE SERVICIOS PÚBLICOS DE SANTANDER S.A. E.S.P. - BUCARAMANGA (NIT 900648934) — contrato 25-4-14406523
+   Contratista: <nombre>
+   Firma: 2025-02-26 · Valor: 1.448.342.956 · Estado publicado: Liquidado
+   Objeto: AUNAR ESFUERZOS ENTRE EL MUNICIPIO DE TONA Y LA EMPRESA DE SERVICIOS PUBLICOS DE SANTANDER ESANT SA ESP PARA MITIGAR LA EMERGENCIA PRESENTADA EN LOS SISTEMAS DE ALCANTARILLADO DEL MUNICIPIO DE TONA
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=25-4-14406523
+   ref: secop_i:25-4-14406523:dbe507
+
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

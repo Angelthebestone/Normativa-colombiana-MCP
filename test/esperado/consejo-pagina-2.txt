@@ -1,0 +1,33 @@
+Lista de providencias.
+Alcance: consulté Consejo de Estado (2 providencia(s)).
+
+Página 2 de unas 4425 (con la frase exacta) en el Consejo de Estado; se muestran 2 providencia(s).
+Se exigieron TODOS los términos (nulidad, electoral) sobre el problema jurídico, la respuesta y la nota de relatoría: esto es un filtro local de pertinencia.
+
+- 11001032800020240015900 (LEY 1437 ELECTORALES)
+  Fecha del proceso: viernes, 21 de junio de 2024
+  Sala: Sección Quinta
+  Ponente: LUIS ALBERTO ÁLVAREZ PARRA
+  <partes>
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010328000202400159001100103
+  id: 11001032800020240015900:7FAF0BC4CBFDC827F26B380272F65618FCC89D336A2A987F8E182879BDC51BAF
+  <partes>
+    Respuesta: Si
+    Nota de relatoría: En una elección popular, el término de caducidad debe contabilizarse a partir del día siguiente a la celebración de la audiencia pública, consultar: Consejo de Estado, Sección Quinta, M.P. Alberto Yepes Barreiro (E), radicado 11001-03-28-000-2014-00133-00 (S).
+
+- 11001032500020250051800 (LEY 1437 NULIDAD CON SUSPENSION PROVISIONAL)
+  Fecha del proceso: jueves, 6 de noviembre de 2025
+  Sala: Sección Quinta
+  Ponente: PEDRO PABLO VANEGAS GIL
+  <partes>
+  Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010325000202500518001100103
+  id: 11001032500020250051800:0D18DD1225E456BF844219EF26E687D687305FCC644FB51BD22797E70408D06D
+  <partes>
+    Respuesta: Si
+    Nota de relatoría: En relación al medio de control idóneo para controvertir actos administrativos de carácter particular de acuerdo con el fin perseguido, ver: Consejo de Estado. Instituciones del Derecho Administrativo en el nuevo Código. Una mirada a la luz de la Ley 1437 de 2011. Bogotá D.C., 2012. Págs. 152-153.…
+
+Hay más: repite con pagina=3.
+
+Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca. La fecha es la del PROCESO; la de la providencia se lee en su texto. Cita por el radicado, que se busca en https://samai.consejodeestado.gov.co/TitulacionRelatoria/BuscadorProvidenciasTituladas.aspx. SAMAI pagina por problema jurídico: un radicado puede repetirse entre páginas.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

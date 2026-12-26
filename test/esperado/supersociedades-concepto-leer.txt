@@ -1,0 +1,16 @@
+Lectura de una providencia.
+Superintendencia de Sociedades
+Concepto jurídico 220-203926 del 2024-08-14
+INHABILIDADES PARA EJERCER EL COMERCIO
+Fuente: Tesauro de la Supersociedades
+URL: https://tesauro.supersociedades.gov.co/jsonviewer/zDmeIJIBliSNxoj0Ri8G
+Estructura: encabezado de la providencia (corporación, partes y proceso) (3788 car.)
+Texto total: 3752 caracteres en 19 bloques.
+Bloques 0 a 3 de 19; Párrafo 1 a Párrafo 4: 479 caracteres; quedan 3273. Trozo siguiente: jurisprudencia con corte="supersociedades", id="zDmeIJIBliSNxoj0Ri8G", cabecera=true, limite_caracteres=500, desde=4.
+--- encabezado de la providencia (corporación, partes y proceso) ---
+OFICIO 220-203926  DEL 14 DE AGOSTO DE 2024 REFERENCIA: RADICADO NO. 2024-01-621276
+ASUNTO: INHABILIDADES PARA EJERCER EL COMERCIO
+Me refiero a su escrito radicado en esta entidad como se menciona en la referencia mediante el cual formula una consulta en los siguientes términos:
+“Un funcionario de registro de una Cámara de Comercio se puede matricular en el registro mercantil como persona natural y matricular un establecimiento de comercio de su propiedad, en la misma Cámara de
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

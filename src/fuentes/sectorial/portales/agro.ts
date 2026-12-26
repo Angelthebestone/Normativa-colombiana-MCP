@@ -14,7 +14,7 @@ export const minagricultura = deListado({
   id: 'minagricultura',
   nombre: 'Ministerio de Agricultura y Desarrollo Rural',
   cobertura: 'agropecuario; tipos: Ley, Decreto, Resolución.',
-  advertencia: 'Solo PDF, sin texto articulado: no hay nada que extraer aquí, solo epígrafe y enlace. No publica vigencia. La fecha no viene estructurada: cuando el título del portal no trae un patrón "TIPO NÚMERO DE fecha" reconocible, "fecha" queda reducida al año. Se combinan leyes, decretos y resoluciones en una sola lista; con "tipo" se filtra por uno de ellos y, sin "texto", la lista va del año más reciente al más antiguo (dentro del año, en el orden del portal). Algunas resoluciones enlazan a un SharePoint del Ministerio en vez de a un PDF propio del dominio.',
+  advertencia: 'Los actos son PDF, muchos escaneados, que se leen con norma. No publica vigencia. La fecha no viene estructurada: cuando el título del portal no trae un patrón "TIPO NÚMERO DE fecha" reconocible, "fecha" queda reducida al año. Se combinan leyes, decretos y resoluciones en una sola lista; con "tipo" se filtra por uno de ellos y, sin "texto", la lista va del año más reciente al más antiguo (dentro del año, en el orden del portal). Algunas resoluciones enlazan a un SharePoint del Ministerio en vez de a un PDF propio del dominio.',
   portal: AGRO,
   paginas: () => ['Ley', 'Decreto', 'Resolución'].map((tipo, i) => ({ tipo, url: `${AGRO}/normatividad/${['leyes', 'decretos', 'resoluciones'][i]}` })),
   extraer(p) {
@@ -80,7 +80,7 @@ export const ant = deListado({
   id: 'ant',
   nombre: 'Agencia Nacional de Tierras',
   cobertura: 'tierras, reforma agraria y ordenamiento territorial; tipos: Resolución, Decreto, Ley, Circular, Concepto, Sentencia, Directiva, Manual.',
-  advertencia: 'Cubre la normativa que la ANT publica en su sección de normativa (resoluciones ANT, decretos, leyes, circulares, conceptos, sentencias, directivas y manuales relacionados con tierras). Los enlaces son PDF: este adaptador no lee el texto del documento. La búsqueda por texto filtra sobre el título del acto en el portal, no sobre su contenido. No publica vigencia.',
+  advertencia: 'Cubre la normativa que la ANT publica en su sección de normativa (resoluciones ANT, decretos, leyes, circulares, conceptos, sentencias, directivas y manuales relacionados con tierras). Los enlaces son PDF: con la ref se lee su texto o, si es un escaneo, sus páginas como imagen. La búsqueda por texto filtra sobre el título del acto en el portal, no sobre su contenido. No publica vigencia.',
   portal: `${ANT}/normativa`,
   paginas: ({ texto }) => [{ url: conTexto(`${ANT}/normativa`, { title: texto }), plazo: 90_000, texto }],
   extraer(p) {

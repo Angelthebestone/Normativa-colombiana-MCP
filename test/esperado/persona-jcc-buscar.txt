@@ -1,0 +1,26 @@
+Modo: búsqueda. Filtros: nombre «Martinez»; limite 2.
+Junta Central de Contadores — Sanciones (jcc): <texto>
+
+1. <nombre>
+   Cargo: <texto>
+   Sanción: <texto>
+   Duración: <texto>
+   Fecha de resolución: <fecha>
+   Fecha de ejecutoria: <fecha>
+   Fuente: <texto>
+   Enlace: https://oculto.invalid/
+   ref: persona:oculto
+
+2. <nombre>
+   Cargo: <texto>
+   Sanción: <texto>
+   Duración: <texto>
+   Fecha de resolución: <fecha>
+   Fecha de ejecutoria: <fecha>
+   Fuente: <texto>
+   Enlace: https://oculto.invalid/
+   ref: persona:oculto
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

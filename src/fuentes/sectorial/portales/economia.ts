@@ -2,12 +2,12 @@ import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
 import { leerActo, leerPdf } from '../../../nucleo/documento/lectura.ts'
 import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
-import { filtrarPorTipo, identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
+import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, type Pagina, leerUnaVez } from '../listado.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, seccionesDelTipo, type Pagina, leerUnaVez } from '../listado.ts'
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
@@ -25,7 +25,7 @@ function actoFiscal(titulo: string, porDefecto: string) {
 export const fogafin = deListado({
   id: 'fogafin',
   nombre: 'Fondo de Garantías de Instituciones Financieras (Fogafín)',
-  cobertura: 'Consulta las leyes, decretos, resoluciones y circulares publicados en la compilación oficial de normatividad de Fogafín (entidad adscrita al Ministerio de Hacienda y Crédito Público) en PDF con texto seleccionable.',
+  cobertura: 'Consulta las leyes, decretos, resoluciones y circulares publicados en la compilación oficial de normatividad de Fogafín (entidad adscrita al Ministerio de Hacienda y Crédito Público) en PDF, algunos escaneados.',
   limitaciones: 'El portal del Ministerio de Hacienda (www.minhacienda.gov.co) bloquea peticiones automatizadas con reto antibot Radware/ShieldSquare; este adaptador reemplaza con Fogafín (sector Hacienda) sobre su compilación pública (sin búsqueda propia en el servidor y omitiendo enlaces externos a EVA Función Pública). No afirma vigencia.',
   portal: PORTAL_FOGAFIN,
   paginas: () => [{ url: PORTAL_FOGAFIN }],
@@ -83,8 +83,10 @@ export const dnp = deListado({
 })
 
 const SOLIDARIA = 'https://www.supersolidaria.gov.co'
-const RESOLUCIONES = { url: `${SOLIDARIA}/es/content/resoluciones-generales`, tipo: 'Resolución' }
-const CIRCULARES = { url: `${SOLIDARIA}/es/content/circulares-externas-por-ano`, tipo: 'Circular' }
+const SECCIONES_SOLIDARIA = [
+  { url: `${SOLIDARIA}/es/content/resoluciones-generales`, tipo: 'Resolución' },
+  { url: `${SOLIDARIA}/es/content/circulares-externas-por-ano`, tipo: 'Circular' },
+]
 const NUMERO_SOLIDARIA = /N[°º.]?\s*(\d[\d-]*)|(?:Resoluci[oó]n|Circular(?:\s+Externa)?)\s+(\d[\d-]*)/i
 
 export const supersolidaria = deListado({
@@ -93,7 +95,7 @@ export const supersolidaria = deListado({
   cobertura: 'Consulta los índices públicos de Resoluciones Generales (~273 PDF) y Circulares Externas (~347 PDF) de la Superintendencia de la Economía Solidaria en su portal oficial.',
   limitaciones: 'No incluye resoluciones de intervención, la Circular Básica Jurídica/Contable como texto estructurado ni las normas externas enlazadas en el normograma (leyes y decretos están en Gestor/SUIN). Los resultados buscan sobre los títulos y nombres de archivo de los listados; no publica estado de vigencia.',
   portal: `${SOLIDARIA}/es/content/normativa`,
-  paginas: ({ tipo }) => segunTipo(tipo, [['circular', [CIRCULARES]], ['resolucion', [RESOLUCIONES]]], [RESOLUCIONES, CIRCULARES]),
+  paginas: ({ tipo }) => seccionesDelTipo(tipo, SECCIONES_SOLIDARIA),
   extraer: (p) =>
     actosDe(p, {
       filas: 'a[href*="/sites/default/files/"][href$=".pdf"]',
@@ -136,12 +138,13 @@ export const superfinanciera = regulador({
   id: 'superfinanciera',
   nombre: 'Superintendencia Financiera de Colombia',
   cobertura: 'Sector financiero, asegurador y bursátil; tipos: Circular Externa, Carta Circular, Resolución.',
-  advertencia: 'Solo cubre Circulares Externas, Cartas Circulares y Resoluciones desde 2005 (antes de eso, nada publicado aquí). No incluye la Circular Básica Jurídica, la Financiera ni la Contable y Financiera: esas son compilaciones vivas que se actualizan por capítulos, no actos individuales con número y fecha propios, y no aparecen en este listado. Los documentos son PDF sin texto extraíble aquí. La "fecha" que da el portal por fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia.',
+  advertencia: 'Solo cubre Circulares Externas, Cartas Circulares y Resoluciones desde 2005 (antes de eso, nada publicado aquí). No incluye la Circular Básica Jurídica, la Financiera ni la Contable y Financiera: esas son compilaciones vivas que se actualizan por capítulos, no actos individuales con número y fecha propios, y no aparecen en este listado. Los PDF suelen ser escaneos y se entregan como imágenes. La "fecha" que da el portal por fila es solo día y mes; el año se toma de la página en la que aparece, no del propio acto. No publica vigencia.',
   portal: INDICE_FINANCIERA,
   async buscar({ anio: pedido, texto = '', tipo, limite }) {
     const [{ anio, urls }] = delAnioPedido('La Superfinanciera', await aniosFinanciera(), pedido)
+    const pedidos = TIPOS_FINANCIERA.map((t, i) => ({ t, i })).filter(({ t }) => !tipo || tipoCompatible(tipo, t) || tipoCompatible(t, tipo))
     const actos = await Promise.all(
-      TIPOS_FINANCIERA.map(async (t, i): Promise<ActoSectorial[]> => {
+      pedidos.map(async ({ t, i }): Promise<ActoSectorial[]> => {
         const filas = await tablaFinanciera(urls[i]!, `la página de ${t.toLowerCase()}s de ${anio} ya no trae su tabla de actos`)
         return filas
           .filter(([numero, , epigrafe]) => numero!.texto || epigrafe!.texto)
@@ -155,9 +158,9 @@ export const superfinanciera = regulador({
           }))
       }),
     )
-    if (!actos.flat().length) throw new CanarioError(`ninguna de las tres tablas de ${anio} (circulares, cartas circulares, resoluciones) trajo filas legibles`)
+    if (pedidos.length && !actos.flat().length) throw new CanarioError(`ninguna tabla de ${anio} (${pedidos.map(({ t }) => t).join(', ')}) trajo filas legibles`)
     const items = filtrarPorTipo(porTexto(actos.flat(), limpiarTermino(texto), (x) => `${x.numero} ${x.epigrafe}`), tipo)
-    return { items: items.slice(0, limite), total: items.length, nota: `También se consultaron las cartas circulares (${urls[1]}) y las resoluciones (${urls[2]}) de ${anio}; esta URL es solo la de circulares externas.` }
+    return { items: items.slice(0, limite), total: items.length, nota: `Tablas de ${anio} consultadas: ${pedidos.map(({ t, i }) => `${t} (${urls[i]})`).join(', ') || 'ninguna, porque no publica ese tipo'}.` }
   },
 })
 
@@ -165,7 +168,8 @@ const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda
 
 function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   const adyacente = /(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i.exec(titulo)
-  const numero = (adyacente ?? /(?:No\.?|resoluci[oó]n|circular|decreto|ley)\s*(\d[\d.]*)/i.exec(titulo))?.[1]?.replace(/\./g, '')
+  // «Resolución 86504 del 24 de 10 de 2025»: junto al año está el mes, no el número.
+  const numero = (/(?:No\.?|resoluci[oó]n|circular|decreto|ley)\s*(\d[\d.]*)/i.exec(titulo) ?? adyacente)?.[1]?.replace(/\.$/, '').replace(/\./g, '')
   return { numero, anio: adyacente?.[2] ?? (fechaEscrita(titulo).slice(0, 4) || titulo.match(/(?:19|20)\d{2}/g)?.at(-1)) }
 }
 
@@ -188,7 +192,7 @@ export const sic = deListado({
         const tipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const excluida = /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) || /^proyecto de\b/i.test(epigrafe)
+        const excluida = /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) || /^proyecto\b/i.test(epigrafe) || /\/proyecto-/i.test(fila.find('h2.field__label a').attr('href') ?? '')
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
@@ -196,11 +200,11 @@ export const sic = deListado({
       },
     })
   },
-  filtrar: (xs) => xs,
+  filtrar: (xs, { anio }) => xs.filter((a) => !anio || !a.anio || a.anio === anio),
   total: () => undefined,
   declara: (p) => Number(/Mostrando la p.gina \d+ de (\d+) p.ginas/i.exec(p.html)?.[1]) || undefined,
-  nota: ({ declarado: [ultima = '?'] }, { texto }) =>
-    `Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
+  nota: ({ declarado: [ultima = '?'], leidos }, { texto }) =>
+    `${leidos ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
       texto
         ? 'La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.'
         : 'Sin texto de búsqueda solo se listan Resoluciones: sin palabra clave la vista la domina el nombramiento de personal, no la normativa.'
@@ -209,7 +213,7 @@ export const sic = deListado({
     const url = exigirOrigen(sic, pedida)
     const pagina = cargar((await pedirOk('La SIC', url)).cuerpo)
     const pdf = pagina.find('.sic--adjuntos a[href*=".pdf"]').attr('href')
-    return pdf ? leerPdf(sic, limpio(pagina.find('h1').first()), url, new URL(pdf, url).toString()) : leerActo(sic, url)
+    return pdf ? leerPdf(sic, { titulo: limpio(pagina.find('h1').first()), url, urlPdf: new URL(pdf, url).toString() }) : leerActo(sic, url)
   },
 })
 

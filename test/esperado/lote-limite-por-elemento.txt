@@ -8,12 +8,10 @@ DECRETO 410 DE 1971
 Reglamentado parcialmente por el Decreto 1753 de 1991 - Reglamentado por el Decreto 2952 de 1936 - Adicionado por el Artículo 1 Ley 1 de 1980.
 "Por el cual se expide el Código de Comercio"
 EL PRESIDENTE DE LA REPÚBLICA DE COLOMBIA,
-Artículo 1 a Artículo 3 (3 de 2038 bloques)
+Artículo 1 a Artículo 2 (2 de 2038 bloques)
 ARTÍCULO 1. APLICABILIDAD DE LA LEY COMERCIAL. Los comerciantes y los asuntos mercantiles se regirán por las disposiciones de la ley comercial, y los casos no regulados expresamente en ella serán decididos por analogía de sus normas.
 ARTÍCULO 2. APLICACIÓN DE LA LEGISLACIÓN CIVIL. En las cuestiones comerciales que no pudieren regularse conforme a la regla anterior, se aplicarán las disposiciones de la legislación civil.
-ARTÍCULO 3. AUTORIDAD DE LA COSTUMBRE MERCANTIL - COSTUMBRE LOCAL - COSTUMBRE GENERAL. La costumbre mercantil tendrá la misma autoridad que la ley comercial, siempre que no la contraríe manifiesta o tácitamente y que los hechos constitutivos de la misma sean públicos, uniformes y reiterados en el lugar donde hayan de cumplirse las prestaciones o surgido las relaciones que deban regularse por ella.
-En defecto de costumbre local se tendrá en cuenta la general del país, siempre que reúna los requisitos exigidos en el inciso anterior.
-Trozo siguiente: norma con ref="gestor:41102", limite_caracteres=500, desde=3.
+Trozo siguiente: norma con ref="gestor:41102", limite_caracteres=500, desde=2.
 Decreto 410 de 1971 — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41102 — ref: gestor:41102
 
 2. Ley 909 de 2004
@@ -32,6 +30,6 @@ Ver: Decreto 1083 de 2015 (arts. 2.2.2.1.1 y 2.2.1.1.1).
 Trozo siguiente: norma con ref="gestor:14861", limite_caracteres=500, desde=1.
 Ley 909 de 2004 — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14861 — ref: gestor:14861
 
-2 leídas, 0 con error.
+2 con respuesta, 0 con error.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

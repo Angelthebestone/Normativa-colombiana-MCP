@@ -6,6 +6,8 @@ import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import type { Crudo } from './esquema.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
 import { anioDe, CAMPOS_DE_LECTURA, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
+import { loQueQueda } from './relatoria.ts'
+import { VENTANA_MAXIMA } from '../../nucleo/http/elastic.ts'
 
 const TOPE = 20
 const TEMAS_VISIBLES = 4
@@ -62,7 +64,7 @@ function filtrosComunes(r: Crudo): sic.Filtros {
   const { limite = 10, pagina = 1 } = r
   exigir(limite <= TOPE, `«limite» en la SIC llega a ${TOPE} por llamada: recibí ${limite}. El índice pagina con from/size: usa pagina para avanzar.`)
   const ultima = sic.paginaMaxima(limite)
-  exigir(pagina <= ultima, `La página ${pagina} con limite ${limite} pide resultados más allá de los ${sic.VENTANA_MAXIMA} que la SIC deja recorrer: con limite ${limite}, la página máxima es ${ultima}.`)
+  exigir(pagina <= ultima, `La página ${pagina} con limite ${limite} pide resultados más allá de los ${VENTANA_MAXIMA} que la SIC deja recorrer: con limite ${limite}, la página máxima es ${ultima}.`)
   return { tipoProvidencia: tipoDe(r.tipo), tipoProceso: r.tipo_proceso && sic.PROCESOS[r.tipo_proceso], pagina, limite }
 }
 
@@ -103,8 +105,8 @@ function escribirLista(f: sic.Filtros, { total, items }: Awaited<ReturnType<type
     `${total} providencia(s) en total; se muestran ${inicio}–${fin} (página ${f.pagina} de ${paginas}).${filtrosDichos(f)}${f.texto || f.tema ? '' : ' Sin texto, van de la más reciente a la más antigua.'}`,
     expediente && `El expediente ${expediente} tiene ${total} providencia(s): no elijo por ti; lee la que busques con su id.`,
     items.map(fichaDe).join('\n'),
-    expediente && (r.seccion ?? r.buscar) && 'Se ignoraron seccion/buscar/limite_caracteres: el expediente tiene varias providencias y esos campos necesitan el id de una.',
-    fin < total ? `Quedan ${total - fin}: repite con pagina=${f.pagina + 1}.` : 'No hay más páginas.',
+    expediente && (r.seccion ?? r.buscar ?? r.limite_caracteres) && 'Se ignoraron seccion/buscar/limite_caracteres: el expediente tiene varias providencias y esos campos necesitan el id de una.',
+    loQueQueda(total, fin, f.pagina),
     'Para leer una: jurisprudencia con corte="sic" e id=<la ref sin el prefijo «sic:»> o la ref entera. Acepta seccion, buscar, desde y limite_caracteres.',
     'Que un fallo aparezca aquí NO lo convierte en precedente ni dice si su doctrina sigue vigente: eso se lee en su texto.',
   ].filter(Boolean).join('\n\n')
@@ -115,10 +117,12 @@ function porExpediente(r: Crudo, valor: string): Pedido {
   exigir(r.desde === undefined && r.hasta === undefined, 'Con «expediente» el año ya va dentro de él (21-266213): quita desde/hasta y, si buscas por años, usa palabras con desde/hasta.')
   soloAdmite(
     r,
-    'sic',
-    'una lista por expediente',
-    ['expediente', 'tipo', 'tipo_proceso', 'pagina', 'limite', 'seccion', 'buscar', 'limite_caracteres'],
-    'El expediente solo admite tipo, tipo_proceso, pagina, limite y, si hay una sola providencia, seccion/buscar/limite_caracteres.',
+    {
+      corte: 'sic',
+      modo: 'una lista por expediente',
+      permitidos: ['expediente', 'tipo', 'tipo_proceso', 'pagina', 'limite', 'seccion', 'buscar', 'limite_caracteres', 'notas', 'cabecera', 'exacto'],
+      alternativa: 'El expediente solo admite tipo, tipo_proceso, pagina, limite y, si hay una sola providencia, seccion, buscar, exacto, limite_caracteres, notas y cabecera.',
+    },
   )
   const [, anio, numero] = /^(\d{2})-(\d+)$/.exec(valor.trim()) ?? []
   exigir(anio && numero, `«expediente» de la SIC va como lo publica la relatoría: "21-266213" (dos dígitos de año, guion y número): recibí «${valor}».`)
@@ -129,7 +133,7 @@ function porExpediente(r: Crudo, valor: string): Pedido {
       const hallado = await sic.buscar(f)
       const [unica] = hallado.items
       if (!unica || hallado.total !== 1) return escribirLista(f, hallado, r)
-      const leida = await lectura({ seccion: r.seccion, buscar: r.buscar, limite_caracteres: r.limite_caracteres }, destinoDe(unica.id)).escribir()
+      const leida = await lectura({ seccion: r.seccion, buscar: r.buscar, limite_caracteres: r.limite_caracteres, notas: r.notas, cabecera: r.cabecera, exacto: r.exacto }, destinoDe(unica.id)).escribir()
       return { lectura: String(leida) }
     },
   }
@@ -138,10 +142,12 @@ function porExpediente(r: Crudo, valor: string): Pedido {
 function listaDe(r: Crudo): Pedido {
   soloAdmite(
     r,
-    'sic',
-    'una lista',
-    ['palabras', 'tema', 'tipo', 'tipo_proceso', 'desde', 'hasta', 'pagina', 'limite'],
-    'Busca con palabras o tema, filtra con tipo, tipo_proceso y los años de desde/hasta, y recorre con pagina y limite; para leer una providencia usa su id o su expediente.',
+    {
+      corte: 'sic',
+      modo: 'una lista',
+      permitidos: ['palabras', 'tema', 'tipo', 'tipo_proceso', 'desde', 'hasta', 'pagina', 'limite'],
+      alternativa: 'Busca con palabras o tema, filtra con tipo, tipo_proceso y los años de desde/hasta, y recorre con pagina y limite; para leer una providencia usa su id o su expediente.',
+    },
   )
   exigir(r.palabras === undefined || r.tema === undefined, '«palabras» y «tema» listan de dos formas: «tema» usa el tesauro oficial de la SIC y «palabras», el texto completo. Usa una sola.')
   const [desde, hasta] = [anioSic(r.desde, 'desde'), anioSic(r.hasta, 'hasta')]
@@ -153,6 +159,6 @@ function listaDe(r: Crudo): Pedido {
 export function pedidoSic(r: Crudo): Pedido {
   if (r.id === undefined) return r.expediente === undefined ? listaDe(r) : porExpediente(r, r.expediente)
   exigir(r.id.trim(), '«id» necesita el de una lista de la SIC (por ejemplo "QkS5IYIBRbWQiLjBLMIU"); con el expediente también se puede identificar: expediente="21-266213".')
-  soloAdmite(r, 'sic', 'una lectura', ['id', 'expediente', ...CAMPOS_DE_LECTURA], 'Con la SIC se lee con el id o el expediente; para listar quita la identificación y usa palabras, tema o tipo_proceso.')
+  soloAdmite(r, { corte: 'sic', modo: 'una lectura', permitidos: ['id', 'expediente', ...CAMPOS_DE_LECTURA], alternativa: 'Con la SIC se lee con el id o el expediente; para listar quita la identificación y usa palabras, tema o tipo_proceso.' })
   return lectura(r, destinoDe(r.id), r.expediente === undefined ? [] : ['Se usó id y se ignoró expediente: el id ya identifica la providencia.'])
 }

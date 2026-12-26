@@ -3,9 +3,7 @@ La Corte Suprema no clasifica por tema: se buscó «teletrabajo» como palabras.
 
 Alcance: consulté Corte Suprema (3 providencia(s)).
 
-221 providencia(s) contienen la frase exacta, sala Tutelas; se muestran 1–3.
-
-Esta página del buscador traía 10 entradas y solo 6 providencia(s) distintas: su índice guarda una entrada por ARCHIVO (.docx y .pdf, y a veces el ponente escrito de dos formas). Por eso avanzar con pagina rinde menos documentos nuevos de lo que sugiere el total.
+221 entrada(s) del índice, una por archivo, contienen la frase exacta, sala Tutelas; se muestran 3 providencia(s) distinta(s) de la página 1. Esta página trae 3 más: sube limite (hasta 10) para verlas.
 
 - STP8730-2024 (SENTENCIA, registrada el 2024-07-15)
   Ponente: Myriam Ávila Roldán
@@ -20,7 +18,7 @@ Esta página del buscador traía 10 entradas y solo 6 providencia(s) distintas: 
   Normas citadas (léelas con norma): Decreto 2591 de 1991
   Texto completo: jurisprudencia con corte="suprema" y sala="Tutelas" y ruta="/var/www/html/Index/TUTELAS/LABORAL/2024/Dr. Omar Ángel Mejía Amador/Sentencias/STL5845-2024.docx"
 
-Quedan 218: repite con pagina=2.
+Hay más: repite con pagina=2.
 
 La fecha es la de REGISTRO de la providencia en el índice, no la de la providencia: esa se lee en su texto. Para citar usa el título o la referencia, no esta fecha.
 

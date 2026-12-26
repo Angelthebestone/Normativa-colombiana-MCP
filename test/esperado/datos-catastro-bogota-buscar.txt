@@ -1,0 +1,12 @@
+Modo: búsqueda. Filtros: palabras «metro»; fuente catastro_bogota; limite 3.
+Catastro de Bogotá (ArcGIS REST) (catastro_bogota): 1 en la página 1; no hay más páginas. Solo busca en el nombre del servicio, no en su descripción. Ningún nombre las trae como palabra completa: son coincidencias parciales.
+
+1. metrobogota
+   Carpeta: movilidad
+   Fuente: catastro_bogota
+   Enlace: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/movilidad/metrobogota/MapServer
+   ref: catastro_bogota:movilidad/metrobogota/MapServer:b7f8a6
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

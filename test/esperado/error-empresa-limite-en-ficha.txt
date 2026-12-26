@@ -1,0 +1,2 @@
+isError
+En modo ficha no aplica «limite». Búsqueda: nombre, con fuente, limite y pagina. Ficha: nit o ref, con fuente. No se consultó ningún portal.

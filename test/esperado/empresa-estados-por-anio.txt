@@ -1,0 +1,33 @@
+Modo: ficha. Fuentes: Supersociedades — estados financieros NIIF por año (supersoc_estados).
+Empresa con NIT 860005224
+
+## Supersociedades — estados financieros NIIF por año (supersoc_estados)
+Cifras publicadas del NIT 860005224
+Estados financieros por año (miles de COP): 
+2025-12-31 · NIIF Plenas - Separado Grupo 1: activo 13.553.691.762; pasivo 8.434.533.779; patrimonio 5.119.157.983; ingresos 7.503.286.675; ganancia (pérdida) 3.340.116.479
+2024-12-31 · NIIF Plenas - Separado Grupo 1: activo 13.614.435.259; pasivo 9.470.246.097; patrimonio 4.144.189.162; ingresos 6.923.194.639; ganancia (pérdida) 2.306.254.715
+2023-12-31 · NIIF Plenas - Separado Grupo 1: activo 12.011.076.327; pasivo 9.294.528.503; patrimonio 2.716.547.824; ingresos 6.535.832.162; ganancia (pérdida) 2.086.546.783
+2023-12-31 · NIIF Plenas - Consolidado Grupo 1: activo 16.957.319.529; pasivo 12.162.812.860; patrimonio 4.794.506.669; ingresos 12.151.702.080; ganancia (pérdida) 2.708.782.394
+2022-12-31 · NIIF Plenas - Separado Grupo 1: activo 10.684.176.799; pasivo 7.529.982.785; patrimonio 3.154.194.014; ingresos 5.975.099.344; ganancia (pérdida) 1.715.346.644
+2022-12-31 · NIIF Plenas - Consolidado Grupo 1: activo 17.399.729.725; pasivo 12.409.030.202; patrimonio 4.990.699.523; ingresos 10.937.061.636; ganancia (pérdida) 2.331.129.435
+2021-12-31 · NIIF Plenas - Separado Grupo 1: activo 10.250.547.036; pasivo 6.461.771.503; patrimonio 3.788.775.533; ingresos 4.917.899.402; ganancia (pérdida) 2.755.997.735
+2021-12-31 · NIIF Plenas - Consolidado Grupo 1: activo 13.491.770.269; pasivo 8.489.584.425; patrimonio 5.002.185.844; ingresos 9.004.306.131; ganancia (pérdida) 2.325.845.604
+2020-12-31 · NIIF Plenas - Separados: activo 9.472.365.777; pasivo 6.845.693.232; patrimonio 2.626.672.545; ingresos 3.954.842.136; ganancia (pérdida) 1.615.206.579
+2020-12-31 · NIIF Plenas - Consolidados: activo 12.340.570.017; pasivo 8.788.824.151; patrimonio 3.551.745.866; ingresos 6.950.607.064; ganancia (pérdida) 1.835.183.093
+2019-12-31 · NIIF Plenas - Separados: activo 9.821.947.664; pasivo 6.089.711.136; patrimonio 3.732.236.528; ingresos 4.535.456.053; ganancia (pérdida) 2.354.722.012
+2019-12-31 · NIIF Plenas - Consolidados: activo 12.452.273.424; pasivo 8.179.476.321; patrimonio 4.272.797.103; ingresos 7.631.384.852; ganancia (pérdida) 2.417.760.837
+2018-12-31 · NIIF Plenas - Separados: activo 9.440.577.820; pasivo 5.849.861.026; patrimonio 3.590.716.794; ingresos 4.582.163.579; ganancia (pérdida) 2.445.403.377
+2018-12-31 · NIIF Plenas - Consolidados: activo 11.529.469.894; pasivo 7.467.144.354; patrimonio 4.062.325.540; ingresos 7.387.245.038; ganancia (pérdida) 2.531.211.325
+2017-12-31 · NIIF Plenas - Separados: activo 9.746.982.285; pasivo 3.583.837.302; patrimonio 6.163.144.983; ingresos 5.176.912.793; ganancia (pérdida) 1.843.451.022
+2017-12-31 · NIIF Plenas - Consolidados: activo 10.984.819.695; pasivo 4.494.812.558; patrimonio 6.490.007.137; ingresos 6.728.604.964; ganancia (pérdida) 1.931.645.850
+2016-12-31 · NIIF Plenas - Separados: activo 7.411.742.798; pasivo 3.064.920.041; patrimonio 4.346.822.757; ingresos 2.785.049.114 (2016-S2); ganancia (pérdida) 404.852.064 (2016-S2)
+2015-12-31 · NIIF Plenas - Separados: activo 7.860.121.147; pasivo 2.848.651.596; patrimonio 5.011.469.551; ingresos 2.655.262.407 (2015-S2); ganancia (pérdida) 1.110.833.691 (2015-S2)
+2015-06-30 · NIIF Plenas - Separados: activo 7.564.455.956; pasivo 2.915.700.708; patrimonio 4.648.755.248; ingresos 2.163.670.334 (2015-S1); ganancia (pérdida) 872.670.058 (2015-S1)
+Enlace oficial: https://www.datos.gov.co/d/pfdp-zks5
+ref: supersoc_estados:860005224:d97b4e
+Conjuntos: https://www.datos.gov.co/d/pfdp-zks5 y https://www.datos.gov.co/d/prwj-nzxa.
+Limitaciones: Copia publicada en datos.gov.co, no el estado firmado ni sus notas; quien no reporta NIIF (bancos, emisores) solo puede salir en las 10.000 más grandes. Solo por NIT de sociedad.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

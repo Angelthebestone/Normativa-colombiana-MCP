@@ -1,0 +1,2 @@
+isError
+En modo búsqueda no aplica «territorio». Búsqueda: palabras, tema o fuente, con limite y pagina. Consulta: ref, con palabras, desde, hasta, territorio, limite y pagina. No se consultó ningún portal.

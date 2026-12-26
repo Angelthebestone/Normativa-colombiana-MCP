@@ -8,6 +8,9 @@ export const anioBogota = (instante: Date = new Date()): number => Number(fechaB
 
 export const esFechaIso = (valor: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(valor) && !Number.isNaN(Date.parse(valor)) && new Date(valor).toISOString().startsWith(valor)
 
+/** @example diaDe('2026-01-15T00:00:00.000') // '2026-01-15' */
+export const diaDe = (v: unknown): string | undefined => (typeof v === 'string' ? /^\d{4}-\d{2}-\d{2}/.exec(v.trim())?.[0] : undefined)
+
 export const NOMBRES_DE_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] as const
 
 const MESES: Record<string, number> = {

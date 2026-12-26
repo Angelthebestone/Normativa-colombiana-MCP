@@ -1,0 +1,24 @@
+Modo: consulta. Fuentes: datos.gov.co (datos_gov).
+Dataset kgxf-xxbe
+
+## datos.gov.co (datos_gov)
+Resultados únicos Saber 11
+Proveedor: Instituto Colombiano para la Evaluación de la Educación - ICFES, Bogotá D.C. (datos.gov.co solo lo aloja)
+Categoría: Educación
+Cobertura geográfica: Nacional
+Frecuencia: Semestral
+Actualización: 2023-08-23
+Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
+Total de filas: 7109704 (según metadatos del portal)
+Fila 1: PERIODO: 20194 | ESTU_TIPODOCUMENTO: TI | ESTU_CONSECUTIVO: SB11201940581723 | COLE_AREA_UBICACION: URBANO | COLE_BILINGUE: N | COLE_CALENDARIO: A | COLE_CARACTER: TÉCNICO/ACADÉMICO | COLE_COD_DANE_ESTABLECIMIENTO: 173001001053 | COLE_COD_DANE_SEDE: 173001001053 | COLE_COD_DEPTO_UBICACION: 73 | COLE_COD_MCPIO_UBICACION: 73001 | COLE_CODIGO_ICFES: 725598 | COLE_DEPTO_UBICACION: TOLIMA | COLE_GENERO: MIXTO | COLE_JORNADA: UNICA | COLE_MCPIO_UBICACION: IBAGUÉ | COLE_NATURALEZA: OFICIAL | COLE_NOMBRE_ESTABLECIMIENTO: INST EDUC INEM MANUEL MURILLO TORO | COLE_NOMBRE_SEDE: SEDE 1 INEM MANUEL MURILLO TORO | COLE_SEDE_PRINCIPAL: S | ESTU_COD_DEPTO_PRESENTACION: 73 | ESTU_COD_MCPIO_PRESENTACION: 73001 | ESTU_COD_RESIDE_DEPTO: 73 | ESTU_COD_RESIDE_MCPIO: 73001 | ESTU_DEPTO_PRESENTACION: TOLIMA | ESTU_DEPTO_RESIDE: TOLIMA | ESTU_ESTADOINVESTIGACION: PUBLICAR | ESTU_ESTUDIANTE: ESTUDIANTE | ESTU_GENERO: F | ESTU_MCPIO_PRESENTACION: IBAGUÉ | ESTU_MCPIO_RESIDE: IBAGUÉ | ESTU_NACIONALIDAD: COLOMBIA | ESTU_PAIS_RESIDE: COLOMBIA | ESTU_PRIVADO_LIBERTAD: N | FAMI_CUARTOSHOGAR: Tres | FAMI_EDUCACIONMADRE: Secundaria (Bachillerato) completa | FAMI_EDUCACIONPADRE: Secundaria (Bachillerato) incompleta | FAMI_ESTRATOVIVIENDA: no publicado | FAMI_PERSONASHOGAR: 5 a 6 | FAMI_TIENEAUTOMOVIL: No | FAMI_TIENECOMPUTADOR: Si | FAMI_TIENEINTERNET: No | FAMI_TIENELAVADORA: Si | DESEMP_INGLES: A1 | PUNT_INGLES: 56 | PUNT_MATEMATICAS: 61 | PUNT_SOCIALES_CIUDADANAS: 50 | PUNT_C_NATURALES: 55 | PUNT_LECTURA_CRITICA: 51 | PUNT_GLOBAL: 272
+Enlace oficial: https://www.datos.gov.co/d/kgxf-xxbe
+ref: datos_gov:kgxf-xxbe:51bdec
+Mostrando 1 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Filtro de texto: «INEM» (solo sobre columnas de texto no personales).
+Se omiten por ser datos personales las columnas: ESTU_FECHANACIMIENTO.
+La fuente no publica: unidades.
+Limitaciones: Sin mapas, historias, enlaces ni SoQL libre. Filtra fechas solo por columnas de tipo fecha (no texto ni año numérico) y territorio por columnas conocidas. Omite columnas con datos personales.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

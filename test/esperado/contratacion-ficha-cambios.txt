@@ -1,0 +1,37 @@
+Modo: ficha. Fuentes: SECOP II (Colombia Compra Eficiente) (secop).
+Contrato 4600109304 — DISTRITO ESPECIAL DE CIENCIA TECNOLOGIA E INNOVACION DE MEDELLIN
+Entidad: DISTRITO ESPECIAL DE CIENCIA TECNOLOGIA E INNOVACION DE MEDELLIN (NIT 890905211)
+Referencia del contrato: 4600109304
+Identificador en SECOP: CO1.PCCNTR.10184724
+Contratista: <nombre>
+Objeto: Interventoría para el mantenimiento de andenes y obras complementarias.
+Tipo de contrato: Interventoría
+Modalidad: Concurso de méritos abierto
+Fecha de firma: 2026-12-04
+Fecha de inicio: 2026-12-17
+Fecha de fin: 2026-12-31
+Valor del contrato: 1.294.198.483
+Estado publicado: Suspendido
+Ubicación: Medellín, Antioquia
+Proceso de compra: CO1.BDOS.10802772
+Última actualización en SECOP: 2026-12-23
+Enlace oficial: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.10948714&isFromPublicArea=True&isModal=true&asPopupView=true
+ref: secop:CO1.PCCNTR.10184724:9f1225
+Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
+Documentos 1 a 5 de 5: 
+916827954 Anexo 4600109304 DE 2026. .pdf
+916827957 RP 5200005532 - CM 4600109304 - Interv. Andenes.pdf
+916827958 VALLEJO H INGENIEROS CONSULTORES.zip
+916827944 01 Acta de inicio Contrato 4600109304 de 2026.pdf
+916827948 02. AJUSTES Y RESERVAS 4600109304.pdf
+Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.10184724&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
+Adiciones y modificaciones: 2026-12-23 — Reactivación — SUSPENSIÓN No. 01 AL CONTRATO 4600109304: A PARTIR DE LA FECHA DE PUBLICACIÓN DEL ACTA DE SUSPENSIÓN EN SECOP II HASTA EL DIECIOCHO (18) DE ENERO DE DOS MIL VEINTISIETE (2027); AMBAS FECHAS INCLUSIVE.
+Suspensiones y reanudaciones: 2026-12-23 — Suspension — SUSPENSIÓN No. 01 AL CONTRATO 4600109304: A PARTIR DE LA FECHA DE PUBLICACIÓN DEL ACTA DE SUSPENSIÓN EN SECOP II HASTA EL DIECIOCHO (18) DE ENERO DE DOS MIL VEINTISIETE (2027); AMBAS FECHAS INCLUSIVE.
+2026-12-23 — Suspension
+Proponentes del proceso: <nombre>
+
+Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+Aviso de la capa ampliada: La API OCDS de ANCP-CCE no tiene el proceso CO1.BDOS.10802772 de este contrato (HTTP 404): faltan planeación, adjudicación y ejecución. La ficha base de arriba sí es la publicada.
+El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

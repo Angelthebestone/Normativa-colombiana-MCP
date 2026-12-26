@@ -1,0 +1,23 @@
+Modo: ficha. Fuentes: Registro mercantil RUES (Confecámaras) (confecamaras).
+Empresa con NIT 860005224-9 (aviso: el dígito de verificación calculado para 860005224 es 6, no 9; se consultó sin dígito)
+
+## Registro mercantil RUES (Confecámaras) (confecamaras)
+BAVARIA & CIA S.C.A
+Razón social: BAVARIA & CIA S.C.A
+NIT: 860005224-6
+Estado: ACTIVA
+Cámara de comercio: BOGOTA
+Matrícula: 19772
+Organización jurídica: SOCIEDAD EN COMANDITA POR ACCIONES
+Actividad principal (CIIU): 1103
+Matriculada el: 1972-05-03
+Último año renovado: 2026
+Registro actualizado el: 2026-10-16
+Enlace oficial: https://www.datos.gov.co/d/c82u-588k
+ref: confecamaras:860005224:a1d7a4
+La fuente no publica: domicilio.
+Limitaciones: Es una copia periódica, no el certificado en línea; sin domicilio, representantes ni socios; no incluye personas naturales ni establecimientos. La búsqueda usa el índice de texto completo de datos.gov.co (palabras completas; distingue tildes y ñ, por lo que las vocales van sin tilde).
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

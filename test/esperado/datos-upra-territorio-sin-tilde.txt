@@ -1,0 +1,18 @@
+Modo: consulta. Fuentes: UPRA (ArcGIS REST) (upra).
+Dataset ordenamiento_productivo/frontera_agricola/MapServer/0
+
+## UPRA (ArcGIS REST) (upra)
+frontera agricola — Frontera agrícola en Colombia
+Capa consultada: 0 (Frontera agrícola en Colombia)
+Filtros admitidos: admite territorio (municipio, cod_dane_mpio, departamen, cod_depart)
+Fila 1: municipio: Medellín | departamen: Antioquia | cod_depart: 05 | cod_dane_mpio: 05001 | elemento: Frontera agrícola nacional | area_ha: 0.03287853 | consecutivo: 45115
+Enlace oficial: https://sig.upra.gov.co/server/rest/services/ordenamiento_productivo/frontera_agricola/MapServer/0
+ref: upra:ordenamiento_productivo/frontera_agricola/MapServer/0:789da3
+Mostrando 1 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Territorio filtrado: municipio Medellín (Antioquia), código 05001.
+La fuente no publica: descripción.
+Limitaciones: Devuelve atributos tabulares sin geometría; la cobertura temporal y municipal depende de cada capa publicada por la UPRA y no se agregan ni suman áreas.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

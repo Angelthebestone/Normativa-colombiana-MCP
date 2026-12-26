@@ -26,6 +26,8 @@ export type Hallazgo = {
   readonly url: string
   readonly estado?: string
   readonly identidad?: Identidad
+  /** El año del acto cuando el portal no da un número con que identificarlo. */
+  readonly anio?: string
   readonly emisor?: string
 }
 

@@ -1,0 +1,24 @@
+Lista de providencias.
+Alcance: consulté Relatoría de la Supersociedades (3 sentencia(s)).
+
+1457 sentencia(s), por relevancia; se muestran 1–3.
+
+- Sentencia procedimiento mercantil 800-000014 del 2016-02-22, proceso 2015-800-59
+  Abuso del derecho de voto
+  Descriptores: Abuso en las decisiones societarias › Abuso de la paridad · Administradores › Deberes › Facultades › Designación › Rendición de cuentas › Conflicto de intereses › Lealtad › Remoción · Conflicto de intereses › Administradores › Autorización › Criterios para identificarlos
+  https://tesauro.supersociedades.gov.co/jsonviewer/24257
+  Texto completo: jurisprudencia con corte="supersociedades" e id="24257"
+- Sentencia procedimiento mercantil 830-000048 del 2022-05-26, proceso 2021-800-00292
+  Abuso del derecho de voto
+  Descriptores: Abuso del derecho › Indemnización de perjuicios · Abuso en las decisiones societarias › Abuso de la mayoría › Carga probatoria › Configuración › Indemnización · Acciones › Prescripción
+  https://tesauro.supersociedades.gov.co/jsonviewer/44772
+  Texto completo: jurisprudencia con corte="supersociedades" e id="44772"
+- Sentencia procedimiento mercantil 820-000064 del 2022-08-03, proceso 2021-800-00211
+  Abuso del derecho de voto
+  Descriptores: Asamblea general de accionistas › Poderes › Impugnación de decisiones sociales › Representación de los socios · Contestación de la demanda › Falta › Presunciones · Poderes › Formalidades › Para reuniones del máximo órgano social › Representación
+  https://tesauro.supersociedades.gov.co/jsonviewer/45392
+  Texto completo: jurisprudencia con corte="supersociedades" e id="45392"
+
+Quedan 1454: repite con pagina=2.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

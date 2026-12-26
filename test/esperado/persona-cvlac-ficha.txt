@@ -1,0 +1,22 @@
+Modo: ficha. Fuentes: CvLAC / ScienTI (Minciencias) (cvlac).
+Registro público de una persona
+
+## CvLAC / ScienTI (Minciencias) (cvlac)
+<nombre>
+Código RH: <n>
+Nombre en citaciones: <texto>
+Categoría: <texto>
+Par evaluador: <texto>
+Nacionalidad: <texto>
+ORCID: https://oculto.invalid/
+Formación académica: <texto>
+Áreas de actuación: <texto>
+Líneas de investigación: <texto>
+Producción registrada (conteo): <texto>
+Enlace oficial: https://oculto.invalid/
+ref: persona:oculto
+Limitaciones: Solo lista hojas de vida cuyos titulares aceptaron hacerlas públicas; los datos son autorreportados y la categoría corresponde a la última convocatoria publicada. No se exponen sexo, documento, correos, teléfonos ni direcciones.
+
+Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

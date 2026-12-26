@@ -1,7 +1,7 @@
 import { decodeHTML, decodeHTMLAttribute } from 'entities/lib/decode.js'
 
 // Un texto es su cadena: envolverlo en un objeto costaba memoria en páginas de decenas de miles de nodos.
-export type Hijo = Elemento | string
+type Hijo = Elemento | string
 
 const ESPACIO = ' '
 const SUELTO = '#suelto'

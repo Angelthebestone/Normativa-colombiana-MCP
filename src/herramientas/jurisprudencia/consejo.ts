@@ -8,6 +8,7 @@ import { vacio } from '../../nucleo/respuesta/vacio.ts'
 import type { Crudo } from './esquema.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
 import { CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
+import { recortado } from '../../nucleo/parse/texto.ts'
 
 const POR_PAGINA = 10
 const PARA_LEER = 'Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.'
@@ -40,9 +41,9 @@ function lineasDeTitulaciones(ts: ReadonlyArray<consejo.Titulacion>): string[] {
     const previo = ts[i - 1]
     const repetida = previo?.problema === t.problema && previo.respuesta === t.respuesta
     return [
-      repetida ? '' : `  · Problema jurídico: ${t.problema.slice(0, 400).trimEnd()}`,
+      repetida ? '' : `  · Problema jurídico: ${recortado(t.problema, 400)}`,
       repetida || !t.respuesta ? '' : `    Respuesta: ${t.respuesta}`,
-      t.nota && `    Nota de relatoría: ${t.nota.slice(0, 300).trimEnd()}`,
+      t.nota && `    Nota de relatoría: ${recortado(t.nota, 300)}`,
     ]
   })
 }
@@ -71,18 +72,16 @@ async function escribirLista(texto: string, o: { readonly limite: number; readon
   const { pagina } = o
   const { items, paginas, ampliada, nota } = await consejo.buscar(texto, o)
   if (!items.length) {
-    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, paginas > 0 ? `La búsqueda tiene ${paginas} página(s): pide una entre 1 y ${paginas}.` : 'Prueba con un término más general.')
+    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, paginas > 0 ? `La búsqueda tiene unas ${paginas} página(s) de ${o.limite}: pide una anterior.` : 'Prueba con un término más general.', alcance('consejo', '0 providencias'))
   }
   const fichas = fichasDe(items)
   const cuantas = items.length === fichas.length ? `${items.length} providencia(s)` : `${items.length} documento(s) de ${fichas.length} radicado(s)`
   return [
     alcance('consejo', `${items.length} providencia(s)`),
-    `Página ${pagina} de ${paginas}${o.exacto && !ampliada ? ' (con la frase exacta)' : ''} en el Consejo de Estado; se muestran ${cuantas}.${nota ? `\n${nota}` : ''}`,
+    `Página ${pagina} de ${paginas > 1 ? 'unas ' : ''}${paginas}${o.exacto && !ampliada ? ' (con la frase exacta)' : ''} en el Consejo de Estado; se muestran ${cuantas}.${nota ? `\n${nota}` : ''}`,
     ...fichas,
     ...(pagina < paginas ? [`Hay más: repite con pagina=${pagina + 1}.`] : []),
-    ...(paginas > 1 ? ['Una providencia puede repetirse entre páginas: SAMAI pagina por problema jurídico y no por caso. No cuentes dos veces un mismo radicado.'] : []),
-    ...paraLeer(items),
-    `La fecha que se muestra es la del PROCESO, no la de la providencia: esa se lee en su texto. Para citar usa el radicado, que es lo que se pega en ${consejo.BUSCADOR}.`,
+    `${items.some((x) => x.id) ? `${PARA_LEER} ` : ''}La fecha es la del PROCESO; la de la providencia se lee en su texto. Cita por el radicado, que se busca en ${consejo.BUSCADOR}.${paginas > 1 ? ' SAMAI pagina por problema jurídico: un radicado puede repetirse entre páginas.' : ''}`,
   ].join('\n\n')
 }
 
@@ -113,25 +112,24 @@ async function escribirRadicado(pedido: string): Promise<string> {
 }
 
 function porRadicado(r: Crudo, radicado: string): Pedido {
-  soloAdmite(r, 'consejo_estado', 'una lista por radicado', ['radicado'], 'Con radicado se devuelven TODAS las providencias tituladas del proceso: no lleva palabras, exacto, pagina ni limite. Quita esos campos.')
+  soloAdmite(r, { corte: 'consejo_estado', modo: 'una lista por radicado', permitidos: ['radicado'], alternativa: 'Con radicado se devuelven TODAS las providencias tituladas del proceso: no lleva palabras, exacto, pagina ni limite. Quita esos campos.' })
   return { clase: 'lista', escribir: () => escribirRadicado(radicado) }
 }
 
 export function pedidoConsejo(r: Crudo): Pedido {
   if (r.id !== undefined) {
     const destino = destinoDe(consejo.idDeTexto(r.id))
-    soloAdmite(
-      r,
-      'consejo_estado',
-      'una lectura',
-      ['id', 'radicado', ...CAMPOS_DE_LECTURA],
-      'Con el Consejo se lee con el id de una lista (o el radicado, que devuelve las providencias del proceso); para buscar por texto, usa palabras sin id.',
-    )
+    soloAdmite(r, {
+      corte: 'consejo_estado',
+      modo: 'una lectura',
+      permitidos: ['id', 'radicado', ...CAMPOS_DE_LECTURA],
+      alternativa: 'Con el Consejo se lee con el id de una lista (o el radicado, que devuelve las providencias del proceso); para buscar por texto, usa palabras sin id.',
+    })
     return lectura(r, destino, r.radicado === undefined ? [] : ['Se usó id y se ignoró radicado: el id ya identifica la providencia dentro del proceso.'])
   }
   if (r.radicado !== undefined) return porRadicado(r, r.radicado)
   exigir(r.desde === undefined && r.hasta === undefined, 'El buscador del Consejo de Estado no expone filtro por fecha: quita desde/hasta y acota con palabras; para un proceso usa su radicado.')
-  soloAdmite(r, 'consejo_estado', 'una lista', ['palabras', 'tema', 'exacto', 'pagina', 'limite'], 'Busca con palabras o tema, y recorre con pagina y limite; para leer una providencia usa su id o el radicado del proceso.')
+  soloAdmite(r, { corte: 'consejo_estado', modo: 'una lista', permitidos: ['palabras', 'tema', 'exacto', 'pagina', 'limite'], alternativa: 'Busca con palabras o tema, y recorre con pagina y limite; para leer una providencia usa su id o el radicado del proceso.' })
   exigir(r.palabras === undefined || r.tema === undefined, '«palabras» y «tema» listan de dos formas; el Consejo no tiene tesauro, así que usa una sola: palabras="nulidad electoral".')
   const crudo = r.palabras ?? r.tema
   exigir(

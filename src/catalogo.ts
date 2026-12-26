@@ -1,13 +1,22 @@
 import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
+import { PORTALES_DATOS } from './fuentes/datos/catalogo.ts'
 import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/catalogo.ts'
+import { PORTALES_EMPRESA } from './fuentes/empresa/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
 import { anexoDeCobertura, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
+import { PORTALES_PERSONA } from './fuentes/persona/catalogo.ts'
 import { textoDeCatalogo } from './nucleo/dominios/catalogo.ts'
 import { omisionDe } from './nucleo/dominios/controles.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/tipos.ts'
 import { apagadas, CLAVES } from './nucleo/respuesta/alcance.ts'
 
-export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [...descriptoresDeNorma(), ...DESCRIPTORES_JURISPRUDENCIA, ...DESCRIPTORES_DIARIO, ...DESCRIPTORES_CONTRATACION]
+export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
+  ...descriptoresDeNorma(),
+  ...DESCRIPTORES_JURISPRUDENCIA,
+  ...DESCRIPTORES_DIARIO,
+  ...DESCRIPTORES_CONTRATACION,
+  ...[...PORTALES_EMPRESA, ...PORTALES_PERSONA, ...PORTALES_DATOS].map((p) => p.descriptor),
+]
 
 export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set(CLAVES)
 

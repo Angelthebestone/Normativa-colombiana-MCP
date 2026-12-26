@@ -5,11 +5,15 @@ export type { Elemento } from './arbol.ts'
 
 const BLOQUES = new Set('p div br tr li h1 h2 h3 h4 h5 h6 table blockquote'.split(' '))
 
+const CELDAS = new Set(['td', 'th'])
+
 function textoDeNodo(e: Elemento, salto: string): string {
   let t = ''
   for (const h of e.hijos) {
     if (typeof h === 'string') t += h
     else {
+      // Dos celdas de una fila sin salto entre ellas quedarían pegadas: «42,0016.000,00».
+      if (salto && CELDAS.has(h.nombre) && /\S[ \t\u00a0]*$/.test(t)) t = `${t.trimEnd()}${t.trimEnd().endsWith(':') ? ' ' : ' | '}`
       t += textoDeNodo(h, salto)
       if (salto && BLOQUES.has(h.nombre)) t += h.nombre === 'br' ? '\n' : salto
     }

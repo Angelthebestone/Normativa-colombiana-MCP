@@ -31,11 +31,11 @@ function leerCadena(bytes: Uint8Array, inicio: number, entradas: Entradas): Dicc
   for (let actual: number | undefined = inicio; actual !== undefined && !visitados.has(actual) && visitados.size < MAXIMO_PREV; ) {
     visitados.add(actual)
     const lector = new Lector(bytes, actual)
-    let dict = lector.mirarPalabra() === 'xref' ? leerTabla(lector, entradas) : leerFlujoXref(bytes, actual, entradas)
+    let dict = lector.mirarPalabra() === 'xref' ? leerTabla(lector, entradas) : leerFlujoXref(bytes, entradas, { offset: actual })
     const hibrido = numeroDe(dict.get('XRefStm'))
     if (hibrido !== undefined && !visitados.has(hibrido)) {
       visitados.add(hibrido)
-      dict = new Map([...leerFlujoXref(bytes, hibrido, entradas, true), ...dict])
+      dict = new Map([...leerFlujoXref(bytes, entradas, { offset: hibrido, sobreLibres: true }), ...dict])
     }
     trailer ??= dict
     const prev = numeroDe(dict.get('Prev'))
@@ -46,7 +46,7 @@ function leerCadena(bytes: Uint8Array, inicio: number, entradas: Entradas): Dicc
 }
 
 // La primera entrada que se lee es la más nueva: las anteriores no la pisan.
-function agregar(entradas: Entradas, num: number, entrada: Entrada, sobreLibres = false): void {
+function agregar(entradas: Entradas, num: number, { entrada, sobreLibres = false }: { readonly entrada: Entrada; readonly sobreLibres?: boolean }): void {
   const previa = entradas.get(num)
   if (previa === undefined || (sobreLibres && previa === null)) entradas.set(num, entrada)
 }
@@ -63,7 +63,7 @@ function leerTabla(lector: Lector, entradas: Entradas): Diccionario {
       lector.leerNumero()
       const tipo = lector.leerPalabra()
       if (tipo !== 'n' && tipo !== 'f') throw new PdfIlegibleError(`tipo de entrada xref «${tipo}» en la posición ${lector.pos}`)
-      agregar(entradas, inicio + i, tipo === 'n' ? offset : null)
+      agregar(entradas, inicio + i, { entrada: tipo === 'n' ? offset : null })
     }
   }
   lector.exigirPalabra('trailer')
@@ -75,7 +75,7 @@ function exigirDict(o: Objeto, que: string): Diccionario {
   return o
 }
 
-function leerFlujoXref(bytes: Uint8Array, offset: number, entradas: Entradas, sobreLibres = false): Diccionario {
+function leerFlujoXref(bytes: Uint8Array, entradas: Entradas, { offset, sobreLibres = false }: { readonly offset: number; readonly sobreLibres?: boolean }): Diccionario {
   const lector = new Lector(bytes, offset)
   const [num, gen] = [lector.leerNumero(), lector.leerNumero()]
   lector.exigirPalabra('obj')
@@ -94,7 +94,7 @@ function leerFlujoXref(bytes: Uint8Array, offset: number, entradas: Entradas, so
     for (let i = 0; i < tramos[t + 1]! && pos + fila <= datos.length; i++, pos += fila) {
       const tipo = w0 ? entero(pos, w0) : 1
       const valor = entero(pos + w0, w1)
-      if (tipo <= 2) agregar(entradas, tramos[t]! + i, tipo === 0 ? null : tipo === 1 ? valor : { flujo: valor }, sobreLibres)
+      if (tipo <= 2) agregar(entradas, tramos[t]! + i, { entrada: tipo === 0 ? null : tipo === 1 ? valor : { flujo: valor }, sobreLibres })
     }
   }
   return dict

@@ -1,0 +1,2 @@
+isError
+La relatoría de la JEP exige palabras: por ejemplo {corte:"jep", palabras:"amnistía"}.

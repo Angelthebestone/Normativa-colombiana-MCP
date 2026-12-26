@@ -44,15 +44,19 @@ Pedir una `ref` SHALL devolver una ficha con secciones por fuente; cada sección
 - **THEN** la respuesta rechaza la referencia, muestra un ejemplo válido y no consulta ningún portal
 
 ### Requirement: Fuentes públicas y sondeo obligatorio
-Cada fuente de `persona` SHALL declarar `acceso: "publico"`, cobertura, limitaciones, capacidades y canario, y SHALL registrarse una por unidad solo tras una petición real 200 sin credenciales, captcha ni sesión. Candidatas: registros profesionales públicos, sanciones públicas de contadores (JCC), PEP y cargos públicos, y hojas de vida públicas de investigadores. SIRNA devolvió 504 el 2026-12-15 y no SHALL registrarse sin una nueva prueba que pase.
+Cada fuente de `persona` SHALL declarar `acceso: "publico"`, cobertura, limitaciones, capacidades y canario, y SHALL registrarse una por unidad solo tras una petición real 200 sin credenciales, captcha ni sesión. Candidatas: registros profesionales públicos, sanciones públicas de contadores (JCC), PEP y cargos públicos, y hojas de vida públicas de investigadores. SIRNA devolvió 504 el 2026-12-15 y no SHALL registrarse sin una nueva prueba que pase. Se admite una ruta pública del propio portal que no pide captcha, aunque otro formulario del mismo portal sí lo pida. Un captcha nunca SHALL resolverse ni saltarse, y la fuente SHALL retirarse si el portal cierra esa ruta.
 
 #### Scenario: Candidata que pasa el sondeo
 - **WHEN** una candidata responde 200 con datos personales públicos y profesionales sin credenciales ni captcha
 - **THEN** se registra bajo `persona` y aparece en `catalogo://fuentes` con su cobertura y limitaciones
 
 #### Scenario: Candidata bloqueada o con error
-- **WHEN** una candidata exige sesión, captcha o credenciales, o devuelve error como el 504 de SIRNA
+- **WHEN** una candidata no ofrece ninguna ruta pública sin sesión, captcha o credenciales, o devuelve error como el 504 de SIRNA
 - **THEN** no se registra, no se implementa un rodeo y se documenta el descarte y su motivo
+
+#### Scenario: Ruta pública sin captcha
+- **WHEN** el formulario general de un portal pide captcha pero otra ruta del mismo portal consulta sin él, como la de matrícula de CONALPE
+- **THEN** la fuente usa solo esa ruta, sin resolver ni saltar el captcha, y se retira del catálogo si el portal la cierra
 
 #### Scenario: Ninguna fuente publica validada
 - **WHEN** ninguna candidata supera el sondeo público

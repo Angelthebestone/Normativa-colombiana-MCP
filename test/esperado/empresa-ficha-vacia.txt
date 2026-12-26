@@ -1,0 +1,24 @@
+Modo: ficha. Fuentes: Registro mercantil RUES (Confecámaras) (confecamaras), SIIS (Superintendencia de Sociedades) (siis), Supersociedades — estados financieros NIIF por año (supersoc_estados), Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia).
+Empresa con NIT 100000001
+
+## Registro mercantil RUES (Confecámaras) (confecamaras)
+Registro mercantil RUES (Confecámaras) respondió vacío. Un vacío no prueba que la empresa no exista ni que esté en regla.
+
+## SIIS (Superintendencia de Sociedades) (siis)
+SIIS (Superintendencia de Sociedades) respondió vacío. Un vacío no prueba que la empresa no exista ni que esté en regla.
+
+## Supersociedades — estados financieros NIIF por año (supersoc_estados)
+No se consultó: esta fuente solo recibe el NIT de una persona jurídica (nueve cifras que empiezan por 8 o 9); otro número podría ser una cédula.
+Enlace oficial: https://www.datos.gov.co/d/pfdp-zks5
+ref: supersoc_estados:100000001:f614fd
+Limitaciones: Copia publicada en datos.gov.co, no el estado firmado ni sus notas; quien no reporta NIIF (bancos, emisores) solo puede salir en las 10.000 más grandes. Solo por NIT de sociedad.
+
+## Supersociedades — procesos de insolvencia (SIIS) (supersoc_insolvencia)
+No se consultó: esta fuente solo recibe el NIT de una persona jurídica (nueve cifras que empiezan por 8 o 9); otro número podría ser una cédula.
+Enlace oficial: https://siis.ia.supersociedades.gov.co/
+ref: supersoc_insolvencia:100000001:c515a9
+Limitaciones: Es lo que SIIS copia junto a cada corte, no el estado actual del expediente ni sus autos (la Baranda Virtual exige captcha). Solo por NIT de sociedad que reporte.
+
+Datos tal como los publica cada fuente. No es un certificado de existencia ni una opinión sobre solvencia o cumplimiento; verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

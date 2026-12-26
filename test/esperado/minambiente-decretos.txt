@@ -1,21 +1,17 @@
 Lista de normas.
 Fuente: Ministerio de Ambiente y Desarrollo Sostenible
 Ministerio de Ambiente y Desarrollo Sostenible: Coinciden 10; se muestran 3. Sube limite para ver más.
-Cobertura de Ministerio de Ambiente y Desarrollo Sostenible: Consulta las resoluciones, decretos, circulares y leyes publicados en la sección oficial /normativa/ del Ministerio de Ambiente y Desarrollo Sostenible en PDF.
 Limitaciones de Ministerio de Ambiente y Desarrollo Sostenible: Cubre las colecciones públicas de /normativa/ (resoluciones, decretos, circulares y leyes) en PDF; los anexos empaquetados en .zip y el boletín de conceptos están excluidos y algunos PDF son escaneados (se devuelven como imágenes). No afirma vigencia.
 
 - Decreto 972 de 2026 — Ministerio de Ambiente y Desarrollo Sostenible
   Decreto 972 del 4 de agosto de 2026 "Por el cual se adiciona el Capítulo 14 al Título 9 de la Parte 2 del libro 2 del Decreto Único Reglamentario del Sector Ambiente y Desarrollo Sostenible 1079 de 2015 relacionado con el Fondo SINAPYBA” Publicado: agosto 4, 2026
   ref: sectorial:minambiente:https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0972-DE-04-AGO-2026-1.pdf
-  https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0972-DE-04-AGO-2026-1.pdf
 - Decreto 971 de 2026 — Ministerio de Ambiente y Desarrollo Sostenible
   Decreto 971 del 4 de agosto de 2026 “Por el cual se reglamenta el artículo 15 de la Ley 1931 de 2018, con relación a la definición de corto, mediano y largo plazo de las contribuciones nacionales ante la Convención Marco de las Naciones Unidas sobre el Cambio Climático” Publicado: agosto 4, 2026
   ref: sectorial:minambiente:https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0971-04-AGO-DE-2026-1.pdf
-  https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0971-04-AGO-DE-2026-1.pdf
 - Decreto 970 de 2026 — Ministerio de Ambiente y Desarrollo Sostenible
-  Decreto 970 del 4 de agosto de 2026 “Por el cual se adiciona el Capítulo 15 al Título 8 del Libro 2 del Decreto 1076 de 2015, Único Reglamentario del Sector Ambiente y desarrollo Sostenible, en lo relacionado con el Sistema de Gestión Ambiental – SGA para las instalaciones y actividades de recolección y transporte, acopio, transferencia, aprovechamiento y tratamiento de residuos sólidos no peligro…
+  Decreto 970 del 4 de agosto de 2026 “Por el cual se adiciona el Capítulo 15 al Título 8 del Libro 2 del Decreto 1076 de 2015, Único Reglamentario del Sector Ambiente y desarrollo Sostenible, en lo relacionado con el Sistema de Gestión Ambiental – SGA para las instalaciones y actividades de recolección y transporte, acopio, transferencia, aprovechamiento y tratamiento de residuos sólidos no…
   ref: sectorial:minambiente:https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0970-DE-04-AGO-2026-1.pdf
-  https://www.minambiente.gov.co/wp-content/uploads/2026/08/DECRETO-0970-DE-04-AGO-2026-1.pdf
 
 Para leer una: norma con su ref.
 

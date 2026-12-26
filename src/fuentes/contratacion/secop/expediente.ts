@@ -1,10 +1,12 @@
+import { diaDe } from '../../../nucleo/fecha.ts'
 import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { mensajeDe } from '../../../nucleo/registro.ts'
 import type { Campo, Contrato, Expediente } from '../tipos.ts'
-import { esUrlOportunidad, esUrlSecop, fechaDe, ID_CONTRATO, texto, valorLegible } from './campos.ts'
-import { documentosDe } from './documentos.ts'
+import { esUrlOportunidad, esUrlSecop, ID_CONTRATO } from './campos.ts'
+import { texto, valorLegible } from '../valores.ts'
+import { documentosDe, RUTA_DE_DOCUMENTO } from './documentos.ts'
 
 const PLAZO_MS = 45_000
 const FUENTE = 'API pública OCDS de ANCP-CCE (apiocds.colombiacompra.gov.co)'
@@ -39,7 +41,7 @@ const cantidad: Leer = (v) => (typeof v === 'number' && Number.isFinite(v) ? Str
 const siNo: Leer = (v) => (typeof v === 'boolean' ? (v ? 'Sí' : 'No') : undefined)
 const varios: Leer = (v) => unidos(', ', ...[v].flat().map(texto))
 const primero = (...rutas: ReadonlyArray<string>): Leer => (v) => rutas.map((r) => texto(en(v, r))).find((x) => x !== undefined)
-const salvo = (sabida: string | undefined): Leer => (v) => (fechaDe(v) === sabida ? undefined : fechaDe(v))
+const salvo = (sabida: string | undefined): Leer => (v) => (diaDe(v) === sabida ? undefined : diaDe(v))
 
 const itemsDe: Leer = (v) =>
   lista({ v }, 'v')
@@ -61,10 +63,10 @@ const DEL_RELEASE: Tabla = [
   ['Proceso — categoría', 'tender', primero('mainProcurementCategoryDetails', 'mainProcurementCategory')],
   ['Proceso — justificación de la modalidad', 'tender.procurementMethodRationale', texto],
   ['Proceso — valor del proceso', 'tender.value', monto],
-  ['Proceso — presentación desde', 'tender.tenderPeriod.startDate', fechaDe],
-  ['Proceso — presentación hasta', 'tender.tenderPeriod.endDate', fechaDe],
-  ['Proceso — periodo del contrato desde', 'tender.contractPeriod.startDate', fechaDe],
-  ['Proceso — periodo del contrato hasta', 'tender.contractPeriod.endDate', fechaDe],
+  ['Proceso — presentación desde', 'tender.tenderPeriod.startDate', diaDe],
+  ['Proceso — presentación hasta', 'tender.tenderPeriod.endDate', diaDe],
+  ['Proceso — periodo del contrato desde', 'tender.contractPeriod.startDate', diaDe],
+  ['Proceso — periodo del contrato hasta', 'tender.contractPeriod.endDate', diaDe],
   ['Proceso — oferentes', 'tender.numberOfTenderers', cantidad],
   ['Proceso — descripción', 'tender.description', texto],
   ['Proceso — ítems', 'tender.items', itemsDe],
@@ -77,7 +79,7 @@ const DEL_RELEASE: Tabla = [
 
 const DEL_PREMIO: Tabla = [
   ['Adjudicación — estado', '', primero('statusDetails', 'status')],
-  ['Adjudicación — fecha', 'date', fechaDe],
+  ['Adjudicación — fecha', 'date', diaDe],
   ['Adjudicación — valor', 'value', monto],
 ]
 
@@ -88,8 +90,8 @@ const delContrato = (c: Contrato): Tabla => [
   ['Contrato — inicio en SECOP II original', 'period.startDate', salvo(c.fechaInicio)],
   ['Contrato — fin en SECOP II original', 'period.endDate', salvo(c.fechaFin)],
   ['Contrato — valor en SECOP II original', 'value', monto],
-  ['Ejecución — inicio', 'implementation.startDate', fechaDe],
-  ['Ejecución — fin', 'implementation.endDate', fechaDe],
+  ['Ejecución — inicio', 'implementation.startDate', diaDe],
+  ['Ejecución — fin', 'implementation.endDate', diaDe],
 ]
 
 const MEDIDAS: Readonly<Record<string, string>> = {
@@ -116,7 +118,7 @@ const camposDe = (raiz: Reg | undefined, tabla: Tabla): Campo[] => tabla.flatMap
 function ejecucionDe(contrato: Reg): Campo[] {
   const moneda = texto(en(contrato, 'value.currency'))
   const medidas = en(contrato, 'implementation.financialProgress.measures')
-  const pagos = lista(contrato, 'implementation.transactions').flatMap((t) => unidos(' — ', fechaDe(t['date']), enCifras(en(t, 'value.amount'), moneda), texto(en(t, 'payer.name'))) ?? [])
+  const pagos = lista(contrato, 'implementation.transactions').flatMap((t) => unidos(' — ', diaDe(t['date']), enCifras(en(t, 'value.amount'), moneda), texto(en(t, 'payer.name'))) ?? [])
   return [
     ...Object.entries(esReg(medidas) ? medidas : {}).flatMap(([k, v]) => campo(`Ejecución — ${MEDIDAS[k] ?? k}`, enCifras(v, moneda))),
     ...campo('Ejecución — transacciones', pagos.join('\n') || undefined),
@@ -177,7 +179,7 @@ async function leerDocumentos(ficha: string, referer: string): Promise<Expedient
         noLeidos: `La ficha original de SECOP II devolvió una página de desafío de seguridad (Azure WAF/ReCaptcha); no se pudo leer la lista de documentos sin resolverlo. Abre la ficha en el navegador: ${ficha}.`,
       }
     }
-    return { lista: documentosDe(r.cuerpo) }
+    return { plantilla: RUTA_DE_DOCUMENTO, lista: documentosDe(r.cuerpo) }
   } catch (e) {
     if (e instanceof CanarioError) throw e
     return { noLeidos: `${sinLista} ${mensajeDe(e)}. Puedes revisar la ficha en ${ficha}.` }
@@ -194,10 +196,11 @@ export async function expedienteDe(contrato: Contrato): Promise<Expediente> {
     )
   }
   const fichaOriginal = `https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=${encodeURIComponent(id)}&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true`
-  const json = await leerRelease(proceso)
+  // Son dos dominios y van a la vez: el Referer no cambia la ficha (medido el 2026-12-25), así que no se espera al OCDS.
+  const [json, documentos] = await Promise.all([leerRelease(proceso), leerDocumentos(fichaOriginal, contrato.enlace ?? 'https://community.secop.gov.co/')])
   const release =
     json === undefined
       ? { campos: [], sinRelease: `La API OCDS de ANCP-CCE no tiene el proceso ${proceso} de este contrato (HTTP 404): faltan planeación, adjudicación y ejecución. La ficha base de arriba sí es la publicada.` }
       : delRelease(json, contrato)
-  return { ...release, fichaOriginal, documentos: await leerDocumentos(fichaOriginal, ('oportunidad' in release && release.oportunidad) || 'https://community.secop.gov.co/') }
+  return { ...release, fichaOriginal, documentos }
 }

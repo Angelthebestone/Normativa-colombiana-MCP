@@ -1,4 +1,4 @@
-Bloques 0 a 38 de 70; Párrafo 1 a Párrafo 39: 8257 caracteres; quedan 6889. Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx", sala="Tutelas", desde=39.
+Bloques 0 a 37 de 70; Párrafo 1 a Párrafo 38: 7786 caracteres; quedan 7360. Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx", sala="Tutelas", desde=38.
 --- encabezado de la providencia (corporación, partes y proceso) ---
 Radicación n.° 138161
 María del Pilar Durango Mejía
@@ -41,7 +41,6 @@ QUINTO: (…) acoger las recomendaciones médicas que se me expidan y las que la
 --- consideraciones de la mayoría ---
 IV. CONSIDERACIONES
 a. Competencia
-15.- La Sala es competente para conocer del presente asunto, de acuerdo con lo previsto en el artículo 2.2.3.1.2.1. del Decreto 1069 de 2015 modificado por el Decreto 333 de 2021, en armonía con el artículo 44 del Reglamento General de la Corte Suprema de Justicia (Acuerdo 006 de 2002), toda vez que es la llamada a conocer de las acciones de tutela que se interpongan contra la Sala de Casación Laboral, así como de las impugnaciones proferidas frente a sus decisiones.
 Corte Suprema de Justicia, sala Tutelas — Corte Suprema de Justicia — /var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -16,7 +16,9 @@ const NOTA_DE_EDITOR = [
 ]
 
 async function ladoDe(p: PedidoLectura): Promise<Lado> {
-  const destino = await destinoDe(p)
+  // El Senado se lee por artículo y no se compara: de esos códigos se busca la norma que los contiene.
+  const { via } = p
+  const destino = await destinoDe('consulta' in via && via.codigo ? { ...p, via: { ...via, codigo: { ...via.codigo, senado: undefined } } } : p)
   if ('lista' in destino) return { dicho: destino.lista }
   if ('vacio' in destino) return { dicho: destino.vacio }
   if ('senado' in destino) return { dicho: `«${destino.senado.nombre}» se lee del Senado artículo por artículo y no se compara aquí.` }

@@ -1,0 +1,2 @@
+isError
+El SIATA no publica códigos DANE: escribe el nombre del territorio en vez de «05001». No se consultaron filas.

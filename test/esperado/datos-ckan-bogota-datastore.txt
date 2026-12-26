@@ -1,0 +1,23 @@
+Modo: consulta. Fuentes: Datos Abiertos Bogotá (CKAN) (ckan_bogota).
+Dataset incidentes
+
+## Datos Abiertos Bogotá (CKAN) (ckan_bogota)
+Incidentes Tramitados en el C4 - Numero Único de Seguridad y Emergencias NUSE.  Bogotá D.C.
+Entidad: Secretaría Distrital de Seguridad, Convivencia y Justicia
+Temas: Seguridad y Defensa
+Recursos: 4 recurso(s) · CSV · 4 con tabla consultable
+Actualización: 2026-12-24
+Descripción: Información Línea-123 período enero 2015 - noviembre 2026 sobre las llamadas de la comunidad que ingresan al sistema NUSE (Línea 123), que son distribuidas y asignadas automáticamente a los diferentes operadores de recepción ubicados en la SUR (Sala Unificada de Recepción) a través del ACD (Automatic Call Distributor …
+Recurso consultado: Llamadas Tramitadas C4 Bogotá NUSE Línea 123 enero 2015 - noviembre 2026 (CSV)
+Filtros admitidos: texto libre con palabras o territorio (aproximado en toda la fila); no admite desde/hasta
+Fila 1: ID: 20261199UPZ999978 | ANIO: 2026 | MES: 11 | TIPO_INCIDENTE: 978 | TIPO_DETALLE: HALLAZGO DE EXPLOSIVOS | COD_LOCALIDAD: 99 | LOCALIDAD: SIN LOCALIZACION | COD_UPZ: UPZ999 | UPZ: SIN LOCALIZACION | CANT_INCIDENTES: 1
+Fila 2: ID: 20261199UPZ999977 | ANIO: 2026 | MES: 11 | TIPO_INCIDENTE: 977 | TIPO_DETALLE: VEHÍCULO RECUPERADO | COD_LOCALIDAD: 99 | LOCALIDAD: SIN LOCALIZACION | COD_UPZ: UPZ999 | UPZ: SIN LOCALIZACION | CANT_INCIDENTES: 2
+Enlace oficial: https://datosabiertos.bogota.gov.co/dataset/incidentes
+ref: ckan_bogota:incidentes:26792f
+Mostrando 2 fila(s) (página 1, desde fila 1); hay más filas: pide pagina=2.
+Total reportado por el DataStore: 1133744 fila(s).
+Limitaciones: Muchos conjuntos solo publican enlaces a archivos o servicios Esri REST sin DataStore activo. No admite filtro genérico por rango de fechas; «territorio» busca texto libre en toda la fila.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -66,9 +66,12 @@ export function identidadDeTitulo(titulo: string): Identidad | undefined {
 
 export const esDelAnio = (i: Identidad | undefined, c: ConsultaNorma): boolean => !c.anio || !i || i.anio === c.anio
 
+/** Si el hallazgo es del año pedido o no dice de cuál es. */
+export const esDelAnioDe = (h: Hallazgo, c: ConsultaNorma): boolean => esDelAnio(h.identidad, c) && (!c.anio || !h.anio || h.anio === c.anio)
+
 function esLaNumerada(i: Identidad | undefined, c: ConsultaNorma): boolean {
   if (!c.numero) return esDelAnio(i, c) && (!c.tipo || !i || tipoCompatible(c.tipo, i.tipo))
-  if (!i || normalizarNumero(i.numero) !== normalizarNumero(c.numero)) return false
+  if (!i || normalizarNumero(i.numero).toLowerCase() !== normalizarNumero(c.numero).toLowerCase()) return false
   if (c.anio && i.anio !== c.anio) return false
   return !c.tipo || tipoCompatible(c.tipo, i.tipo)
 }
@@ -82,7 +85,7 @@ function esDeLaInstitucion(h: Hallazgo, c: ConsultaNorma): boolean {
 }
 
 export const esDeLaConsulta = (h: Hallazgo, c: ConsultaNorma): boolean =>
-  esLaNumerada(h.identidad, c) && esDeLaInstitucion(h, c)
+  esLaNumerada(h.identidad, c) && esDelAnioDe(h, c) && esDeLaInstitucion(h, c)
 
 const PUBLICACION = /Diario Oficial[^\n]{0,60}?\b(?:de|del)\b[^\n]{0,30}?\b((?:19|20)\d{2})\b/gi
 
