@@ -42,7 +42,7 @@ const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\
 const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
 const RESPALDOS_DE_CONSIDERACIONES = [FUNDAMENTOS, CONSIDERACIONES_SUELTAS] as const
 const VOTOS_EN_MINUSCULA = [
-  ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
+  ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:y\s+[Aa]claraci[óo]n\s+de\s+voto\s+)?(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
   ['aclaraciones', /\n[ \t]*Aclaraci[óo]n\s+(?:\p{L}+\s+)?de\s+voto\s+a\s+la\s+[Ss]entencia\b/gu],
 ] as const
 
