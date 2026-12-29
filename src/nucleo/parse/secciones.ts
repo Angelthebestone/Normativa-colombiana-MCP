@@ -1,13 +1,13 @@
 export const abreBloqueCitado = (previo: string): boolean => {
   const t = previo.trimEnd()
-  if (/quedar[áa]n? as[íi]\.$/.test(t)) return true
+  if (/quedar[áa]n? as[íi]\.$/.test(t) || /del siguiente tenor:?\.?$/i.test(t)) return true
   if (!t.endsWith(':')) return false
   const frase = t.slice(t.lastIndexOf('\n') + 1).replace(/^\s*ART[IÍ]CULO\s*\d[\d.]*[°º]?\.?/i, '')
   return /\b(?:art[íi]culos?|incisos?|par[áa]grafos?|numerales?|literal(?:es)?|qued|as[íi]\s*:|modific|adici|sustitu|subrog|reempl|t[ée]rminos)/i.test(frase)
 }
 
-// El Decreto 1076 de 2015 intercala letra en el número: «2.2.1.3A.1.2» (medido el 2026-12-29).
-export const NUM_ARTICULO = String.raw`\d+[A-Za-z]?(?:\.\d+[A-Za-z]?)*(?:-\d+)?`
+// El Decreto 1076 de 2015 intercala letra: «2.2.1.3A.1.2». El Gestor a veces separa la letra: «104 A» (Ley 1761, medido el 2026-12-29).
+export const NUM_ARTICULO = String.raw`\d+(?:[ \t]*[A-Za-z])?(?:\.\d+(?:[ \t]*[A-Za-z])?)*(?:-\d+)?`
 const RE_ANUNCIADOS = new RegExp(
   String.raw`\bart[íi]culos?\s+((?:${NUM_ARTICULO})(?:\s*(?:,|y|e)\s*${NUM_ARTICULO})*)`,
   'gi',
@@ -17,7 +17,7 @@ const RE_NUM_SUELTO = new RegExp(NUM_ARTICULO, 'g')
 export function articulosAnunciados(intro: string): Set<string> {
   const nums = new Set<string>()
   for (const m of intro.matchAll(RE_ANUNCIADOS))
-    for (const n of m[1]!.match(RE_NUM_SUELTO) ?? []) nums.add(n.replace(/\.$/, ''))
+    for (const n of m[1]!.match(RE_NUM_SUELTO) ?? []) nums.add(n.replace(/\s+/g, '').replace(/\.$/, ''))
   return nums
 }
 

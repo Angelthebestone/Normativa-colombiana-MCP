@@ -21,10 +21,12 @@ export type Pagina<B extends Bloque = Bloque> = {
 // El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
 // El Decreto 1260 de 1970 escribe «ARTÍTCULO 81» (errata medida el 2026-12-29); no se admiten otras.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
+// La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
+const RE_ARTICULO_NUEVO = /\n[ \t]*Art[ií]culo[ \t]+Nuevo\b/gi
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
 const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
@@ -33,6 +35,7 @@ const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|conside
 const numeroLimpio = (n: string): string =>
   n
     .replace(':', '.')
+    .replace(/\s+/g, '')
     .replace(/\.[A-Za-z]$/, '')
     .replace(/\.$/, '')
     .replace(/^0+(?=\d)/, '')
@@ -58,7 +61,7 @@ function encabezadoConComilla(texto: string, pos: number): boolean {
 function citadoTrasQuedaraAsi(texto: string, previo: { pos: number; numero: string } | undefined, pos: number, numero: string): boolean {
   if (!previo) return false
   const cuerpo = texto.slice(previo.pos, pos)
-  if (!/quedar[áa]n?\s+as[íi]/i.test(cuerpo)) return false
+  if (!/quedar[áa]n?\s+as[íi]|del siguiente tenor/i.test(cuerpo)) return false
   if (!sigueCuenta(previo.numero, numero)) return true
   return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
 }
@@ -152,7 +155,8 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
+  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
+  return [...articulos, ...anexos, ...nuevos].sort((a, b) => a.pos - b.pos)
 }
 
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
