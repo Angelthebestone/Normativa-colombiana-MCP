@@ -282,7 +282,7 @@ type Ampliado = { readonly expediente?: Expediente; readonly relacionados?: Rela
 /** La ficha de un contrato; ampliada, también lo que publican su expediente y los conjuntos que lo nombran. */
 export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relacionados: r }: Ampliado = {}): Ficha {
   const base = camposBase(f, c)
-  const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
+  const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase().replace(/\bsecop\b/g, 'SECOP'))
   return {
     fuente: f.descriptor,
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,

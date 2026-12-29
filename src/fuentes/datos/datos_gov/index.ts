@@ -328,7 +328,7 @@ function datosFicha(c: Conjunto, esquema: EsquemaDataset, conFilas: boolean): Re
   const unidades = esquema.unidad ? `ver columna «${esquema.unidad.name}»` : undefined
   // Las columnas ya se leen en cada fila y el total no siempre consta: ninguno se declara como dato que falta.
   const opcionales: ReadonlyArray<Dato> = [
-    ...(c.total ? [['Total de filas', `${c.total} (según metadatos del portal)`] as const] : []),
+    ...(c.total ? [['Total de filas del conjunto (sin filtrar)', `${c.total} (según metadatos del portal)`] as const] : []),
     ...(conFilas ? [] : [['Columnas', esquema.columnas.map((x) => `${x.name} (${x.dataTypeName})`).join(', ')] as const]),
   ]
   return [...c.datos, ['Unidades', unidades], ['Actualización', c.actualizado], ['Filtros admitidos', describirFiltros(esquema)], ...opcionales]
