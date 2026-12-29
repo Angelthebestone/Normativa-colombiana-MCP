@@ -38,14 +38,14 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 
 ## 5. `comercio_exterior`
 
-- [ ] 5.1 Tipos por bloque y estado, dominio nuevo, esquema y guía, con `importar` sobre el arancel de la DIAN; verificar que coincide con `datos` para `0901119000`.
-- [ ] 5.2 Confirmar en `norma` cuál es el régimen sancionatorio aduanero colombiano que rige y enlazarlo al importar; verificar leyendo la norma y sus marcas de vigencia.
-- [ ] 5.3 UE con Access2Markets y CAU art. 42; verificar en vivo `060311` a DE, `2709009000` a ES y un código inexistente.
-- [ ] 5.4 EE. UU. con índice del HTS por revisión, recargo del capítulo 99, MPF, HMF y 19 USC 1592; verificar en vivo café, rosas y petróleo, y medir la RAM.
-- [ ] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.
-- [ ] 5.6 México con SNICE (lector `.xlsb` propio), preferencia de 2016 y SENASICA; verificar en vivo los tres códigos y que las sanciones salen como no cubiertas.
-- [ ] 5.7 China con el script que genera la tabla del MOF, y los textos de GACC y del Ministerio de Justicia; verificar 30 códigos al azar contra el PDF y el peso añadido al `.mcpb`.
-- [ ] 5.8 Escenarios de los cinco mercados, instrucciones, `docs/` y fichas internas; verificar con `npm run test:red`.
+- [x] 5.1 Tipos por bloque y estado, dominio nuevo, esquema y guía, con `importar` sobre el arancel de la DIAN; verificar que coincide con `datos` para `0901119000`.
+- [x] 5.2 Confirmar en `norma` cuál es el régimen sancionatorio aduanero colombiano que rige y enlazarlo al importar; verificar leyendo la norma y sus marcas de vigencia.
+- [x] 5.3 UE con Access2Markets y CAU art. 42; verificar en vivo `060311` a DE, `2709009000` a ES y un código inexistente.
+- [x] 5.4 EE. UU. con índice del HTS por revisión, recargo del capítulo 99, MPF, HMF y 19 USC 1592; verificar en vivo café, rosas y petróleo, y medir la RAM.
+- [x] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.
+- [x] 5.6 México con SNICE (lector `.xlsb` propio), preferencia de 2016 y SENASICA; verificar en vivo los tres códigos y que las sanciones salen como no cubiertas.
+- [x] 5.7 China con el script que genera la tabla del MOF, y los textos de GACC y del Ministerio de Justicia; verificar 30 códigos al azar contra el PDF y el peso añadido al `.mcpb`.
+- [x] 5.8 Escenarios de los cinco mercados, instrucciones, `docs/` y fichas internas; verificar con `npm run test:red`. (El 2026-12-29 solo corrieron los escenarios de comercio; la pasada completa queda para 6.2.)
 
 ## 6. Integración
 

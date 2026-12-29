@@ -1,0 +1,23 @@
+Modo: comercio exterior. Exportar de Colombia a Estados Unidos. Bloque: impuestos. Código: 060311.
+Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en inglés.
+Estado del bloque: cubierto en parte. Solo las tarifas aduaneras MPF y HMF; no se miran impuestos especiales ni internos.
+Enlace oficial: https://www.cbp.gov/
+
+1. Merchandise Processing Fee (MPF)
+   Tasa: 0.3464 % ad valorem (mínimo USD 34.58, máximo USD 670.86)
+   Año fiscal: 2027 (desde el 1 de octubre de 2026)
+   Aplica: a entradas formales. No se comprobó si Colombia queda exenta por el acuerdo de promoción comercial.
+   Acto: Customs User Fees To Be Adjusted for Inflation in Fiscal Year 2027
+   Enlace: https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027
+
+2. Harbor Maintenance Fee (HMF)
+   Tasa: 0.125 % del valor de la carga; solo transporte marítimo, con las exenciones del propio 24.24
+   Versión: 19 CFR 24.24, edición anual 2025
+   Enlace: https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol1/pdf/CFR-2025-title19-vol1-sec24-24.pdf
+
+Líneas 1-2 de 2.
+Impuestos especiales e internos (como el de petróleo): no se consultan; no significa que no haya.
+ref: comercio:exportar.eeuu.impuestos.060311.-.1:559c57
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,19 @@
+Modo: comercio exterior. Importar a Colombia desde China. Bloque: arancel. Código: 0901119000.
+Fuente: DIAN — Arancel de Aduanas (MUISCA) (arancel). Textos de la fuente en español.
+Estado del bloque: cubierto.
+
+1. 0901.11.90.00 — - - - Los demás
+   Código: 0901.11.90.00
+   Descripción completa: Café, té, yerba mate y especias Café, incluso tostado o descafeinado; cáscara y cascarilla de café; sucedáneos del café que contengan café en cualquier proporción.- Café sin tostar:- - Sin descafeinar:- - - Los demás
+   Unidad física: kg - Kilogramo
+   Vigencia: 01-ene-2007 ...
+   Gravamen importaciones: GRAVAMEN ARANCELARIO | 10% | 01-ene-2017 | ...
+   IVA importaciones: 0 % - EXCLUIDO | 01-ene-2013 | ...
+   Enlace: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
+
+Líneas 1-1 de 1.
+No se comprobaron preferencias por origen (China puede tener acuerdo con Colombia) ni medidas de defensa comercial.
+ref: comercio:importar.china.arancel.0901119000.-.1:44de3a
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

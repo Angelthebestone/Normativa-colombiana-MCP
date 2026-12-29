@@ -38,7 +38,7 @@ const avances = new Memoria<{ readonly notas: string; readonly documento: Docume
 const PAGINA_GRANDE = 5_000_000
 
 // Bun no lleva V8: acepta las banderas sin efecto y no tiene `gc` (medido con la 1.4.5 el 2026-12-22).
-const ES_V8 = process.versions['bun'] === undefined
+export const ES_V8 = process.versions['bun'] === undefined
 
 // Ocioso, V8 no devuelve lo que dejó el análisis: se le pide una recogida ya enviada la respuesta. Corre en un temporizador: si lanzara, cerraría el servidor.
 function recoger(): void {
@@ -51,7 +51,7 @@ function recoger(): void {
   }
 }
 
-function conPocaMemoria<T>(grande: boolean, hacer: () => T): T {
+export function conPocaMemoria<T>(grande: boolean, hacer: () => T): T {
   if (grande) setFlagsFromString('--optimize-for-size')
   try {
     return hacer()

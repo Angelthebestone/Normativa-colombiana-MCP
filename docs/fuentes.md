@@ -1,6 +1,6 @@
 # Fuentes oficiales
 
-El servidor consulta 103 fuentes públicas. Esta página se genera del catálogo del código con `node scripts/catalogo.ts --escribir`: no la edites a mano.
+El servidor consulta 108 fuentes públicas. Esta página se genera del catálogo del código con `node scripts/catalogo.ts --escribir`: no la edites a mano.
 
 La clave sirve para apagar la fuente con `FUENTES` y, en `norma`, para elegir la institución. Un agente conectado puede leer lo mismo en `catalogo://fuentes`.
 
@@ -141,6 +141,16 @@ La clave sirve para apagar la fuente con `FUENTES` y, en `norma`, para elegir la
 | [Banco de la República (SUAMECA)](https://suameca.banrep.gov.co/estadisticas-economicas/) | `banrep` | 254 series estadísticas del catálogo SUAMECA: inflación, IPC, IPP, UVR, TRM, IBR, DTF, TIB, reservas internacionales, balanza de pagos, actividad económica, mercado laboral y sector público (medido el 2026-12-26). | Solo las series del catálogo de datos (sin SDMX de totoro, en mantenimiento, ni el repositorio documental, con captcha). Sin desglose territorial. |
 | [SNIES — Programas (HECAA)](https://hecaa.mineducacion.gov.co/consultaspublicas/programas) | `snies` | Registro público de programas de educación superior en Colombia (HECAA / MinEducación): código SNIES, institución, estado, reconocimiento, créditos, duración, título, modalidad y clasificación CINE/NBC. | Consulta el buscador público por nombre de programa o código SNIES (hasta 200 resultados por búsqueda). El listado de IES está en datos_gov (n5yy-8nav). |
 | [DIAN — Arancel de Aduanas (MUISCA)](https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces) | `arancel` | Consulta del Arancel de Aduanas de Colombia por código de nomenclatura (2 a 10 dígitos): subpartidas, descripción completa, unidad física, gravamen general e IVA de importaciones. | Solo búsqueda por código numérico (la búsqueda por texto del formulario JSF 1.1 no devuelve resultados en POST directo). No consulta acuerdos comerciales, cupos ni restricciones por país. |
+
+## comercio (herramienta `comercio_exterior`)
+
+| Fuente | Clave | Qué cubre | Qué no cubre |
+| --- | --- | --- | --- |
+| [USITC — Harmonized Tariff Schedule](https://hts.usitc.gov/) | `hts` | Arancel HTS por revisión con el recargo del capítulo 99 para Colombia, MPF, HMF, alertas de importación de la FDA para Colombia y el 19 U.S.C. § 1592. | No lee las exenciones del recargo (nota 52), ni antidumping, ni impuestos especiales, ni requisitos de APHIS o CBP. |
+| [Comisión Europea — Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/home) | `a2m` | Arancel para Colombia y terceros, IVA e impuestos especiales por Estado de destino, documentos y requisitos de importación y el artículo 42 del Código Aduanero de la Unión. | API interna sin contrato. Las sanciones nacionales, las reglas de origen y el antidumping no se consultan. |
+| [Ministerio de Finanzas de China — Arancel](https://gss.mof.gov.cn/gzdt/zhengcefabu/) | `mof_china` | Arancel de importación 2027 (tabla empaquetada del PDF oficial), el decreto GACC 280 y el reglamento de sanciones aduaneras en chino. | Sin tasas provisionales ni de acuerdos, sin impuestos y sin requisitos por código. La tabla se regenera con cada arancel. |
+| [Secretaría de Economía de México — SNICE](https://www.snice.gob.mx/cs/avi/snice/home.html) | `snice` | Fracciones de la LIGIE con arancel general de importación y exportación, regulaciones que marcan y preferencia de la Alianza del Pacífico (DOF 2016). | La preferencia usa la LIGIE 2012 y no se convierte. Sin impuestos, sin texto de la Ley Aduanera y sin el detalle de SENASICA. |
+| [Gobierno de Brasil — Siscomex, Gecex y Receita](https://www.gov.br/siscomex/pt-br) | `siscomex` | NCM, arancel externo y aplicado con sus excepciones, IPI, preferencia del ACE 72, tratamiento administrativo y el libro de sanciones del Regulamento Aduaneiro. | Sin ICMS ni cálculo de tributos. La preferencia está en NALADI/SH 96 y no se convierte. Siscomex para a diario de 01:00 a 03:00 de Brasilia y admite 10 descargas de la NCM por hora. |
 
 ## Cobertura por área jurídica (85 áreas)
 - Derecho Constitucional: senado, gestor, suin, corte (tipos: ley, decreto, resolución, sentencia, auto)

@@ -153,13 +153,18 @@ export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> 
 const TTL_BINARIO_MS = 10 * 60_000
 const binarios = new Memoria<Buffer>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.length })
 
-export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo }: Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> = {}): Promise<{ status: number; datos: Buffer }> {
+type OpcionesBytes = Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> & {
+  // Para un fichero que se reduce a un índice: no se retienen sus megas en memoria.
+  readonly efimero?: boolean
+}
+
+export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo, efimero }: OpcionesBytes = {}): Promise<{ status: number; datos: Buffer }> {
   // Un POST depende de su sesión: ni se guarda ni se sirve de la copia.
-  const guardado = cuerpo === undefined ? binarios.obtener(url) : undefined
+  const guardado = cuerpo === undefined && !efimero ? binarios.obtener(url) : undefined
   if (guardado) return { status: 200, datos: guardado }
   const { status, datos } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
   if (status < 500) anotarExito(new URL(url).host, datos.length)
-  if (status === 200 && cuerpo === undefined) binarios.poner(url, datos, TTL_BINARIO_MS)
+  if (status === 200 && cuerpo === undefined && !efimero) binarios.poner(url, datos, TTL_BINARIO_MS)
   return { status, datos }
 }
 

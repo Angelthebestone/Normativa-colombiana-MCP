@@ -1,3 +1,4 @@
+import { PORTALES_COMERCIO } from '../../fuentes/comercio/catalogo.ts'
 import { BUSQUEDAS_SUELTAS, FUENTES_CONTRATACION, PORTALES_CON_FICHA } from '../../fuentes/contratacion/catalogo.ts'
 import { PORTALES_DATOS } from '../../fuentes/datos/catalogo.ts'
 import { BASE, descargarEdicion } from '../../fuentes/diario_oficial/index.ts'
@@ -5,6 +6,7 @@ import { PORTALES_EMPRESA } from '../../fuentes/empresa/catalogo.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from '../../fuentes/normas/registro.ts'
 import { PORTALES_PERSONA } from '../../fuentes/persona/catalogo.ts'
 import { DESCRIPTORES_PROYECTOS } from '../../fuentes/proyectos/index.ts'
+import * as comercio from '../comercio_exterior/index.ts'
 import * as contratacion from '../contratacion/index.ts'
 import * as datos from '../datos/index.ts'
 import * as empresa from '../empresa/index.ts'
@@ -71,6 +73,11 @@ async function deDatos(p: Pedido): Promise<Documento> {
   return documentoDeFicha(`datos-${prefijoDe(ref)}-${idDe(ref)}`, 'Datos abiertos', texto)
 }
 
+async function deComercio(p: Pedido): Promise<Documento> {
+  const ref = refDe(p)
+  return documentoDeFicha(`comercio-${idDe(ref).replaceAll('.', '-')}`, 'Comercio exterior', await comercio.escribir(comercio.schema.parse({ ref })))
+}
+
 async function delDiario(p: Pedido): Promise<Documento> {
   const numero = (p.ref === undefined ? p.numero : p.ref.slice(p.ref.indexOf(':') + 1))?.replaceAll('.', '').trim()
   exigir(numero && /^\d{1,6}$/.test(numero), 'Una edición del Diario Oficial se pide por su número: {tipo:"diario oficial", numero:"53160"}.')
@@ -96,6 +103,7 @@ export const DESCARGA_DE: Readonly<Record<Dominio, Descarga>> = {
   empresa: { fuentes: claves(PORTALES_EMPRESA), prefijos: claves(PORTALES_EMPRESA), obtener: deEmpresa },
   persona: { fuentes: claves(PORTALES_PERSONA), prefijos: claves(PORTALES_PERSONA), obtener: dePersona },
   datos: { fuentes: claves(PORTALES_DATOS), prefijos: claves(PORTALES_DATOS), obtener: deDatos },
+  comercio: { fuentes: claves(Object.values(PORTALES_COMERCIO)), prefijos: new Set(['comercio']), obtener: deComercio },
 }
 
 const DIARIO = /^diario(?:\s+oficial)?$/i

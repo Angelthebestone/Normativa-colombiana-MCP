@@ -10,12 +10,24 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 - **Proyectos en `norma`** con `proyectos:true`: proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y resolución en la consulta pública de SUCOP, con búsqueda, ficha y texto del documento principal. Toda respuesta los rotula como proyectos, no como normas, y traslada el estado con su fuente; sin `proyectos` nada cambia. De SUCOP solo se leen el borrador y la memoria justificativa. Claves de `FUENTES`: `camara_proyectos`, `senado_proyectos` y `sucop`.
 - **Herramienta `descargar`.** Guarda hasta 10 documentos de cualquier fuente en una carpeta y devuelve de cada uno la ruta, los bytes, el formato y el origen, nunca el texto. Guarda el fichero original cuando la fuente lo publica (Gestor, reguladores, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC, Diario Oficial) y, si no, un `.md` con el texto completo o la ficha de la herramienta. No sobrescribe: reutiliza el fichero igual y numera el distinto. Las fuentes que ocultan cédulas (SIC, JEP, Supersociedades, CCB, actos de la SIC, avisos de la ANM) dejan el texto censurado y no el original. `DOMINIOS=-descargar` la quita; la variable nueva `CARPETA_DESCARGAS` (campo **Carpeta de descargas** en el `.mcpb`) fija la carpeta por defecto.
 - **El PDF de una edición del Diario Oficial** se baja dentro de la sesión del portal (medido el 2026-12-29: la 53.160, 4,3 MB).
+- **Herramienta `comercio_exterior`.** Arancel, impuestos, requisitos y sanciones de un código para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia (arancel de la DIAN, el mismo de `datos`). Cada bloque declara si está cubierto, en parte o no; las tasas salen por separado y sin sumar; un código inexistente no sale como tasa cero. `DOMINIOS=-comercio` la quita; las fuentes son `hts`, `a2m`, `mof_china`, `snice` y `siscomex`.
+  - UE: Access2Markets, con el código validado contra su nomenclatura, y el art. 42 del Código Aduanero desde Cellar.
+  - EE. UU.: HTS por revisión con el recargo 9903.05.32 aparte, MPF, HMF, alertas de la FDA y 19 USC 1592.
+  - Brasil: NCM, anexos Gecex, TIPI, ACE 72, órganos anuentes y Livro VI del Regulamento Aduaneiro.
+  - México: Base única de SNICE y preferencia de la Alianza del Pacífico (LIGIE 2012).
+  - China: tabla del arancel 2027 generada del PDF del MOF (`scripts/tabla-china.ts`) y reglamento de sanciones en chino.
+  - Importar: gravamen e IVA de la DIAN y enlace a la Ley 2586 de 2026.
+  - Fuentes descartadas, con su respuesta medida el 2026-12-29: `hts.usitc.gov/reststop` (sin respuesta o 403), TARIC `dds2` y `flk.npc.gov.cn` (vetados por robots.txt), EUR-Lex HTML (202 con reto antibot), CROSS (403 de Cloudflare), TTCE (hCaptcha), CIFER (respuesta cifrada).
 
 Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en cada petición, con un tabulador antes de `%PDF` y la hora de creación dentro de la página; los ficheros del Consejo de Estado salen de `sacsjsamai1.blob.core.windows.net` con un permiso que caduca, así que como origen se cita la ficha del proceso.
 
 ### Corregido
 
 - **PDF cuya cabecera zlib declara una ventana menor que la usada.** Fallaban con «FlateDecode no descifra el flujo» aunque estaban enteros (radicado 300/26 del Senado: 26 de 31 páginas, medido el 2026-12-29).
+- **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
+- **Leyes del Senado por palabras.** El portal pasó a publicar las leyes en una página por año y la búsqueda sin año devolvía vacío («teletrabajo» no hallaba la Ley 1221 de 2008). Ahora usa el año pedido y, sin él, avisa de que no miró las leyes.
+- **Conceptos y normas de Colombia Compra (ANCP).** Su API responde 401 sin token (medido el 2026-12-29): se lee su buscador público, sin tomar el nombre de quien pidió cada concepto.
+- **TerriData:** los municipios homónimos salen siempre en el mismo orden.
 
 ## [2.2.0] — 2026-12-26
 

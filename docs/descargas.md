@@ -22,7 +22,7 @@ descargar({documentos: [{ref: "gestor:14861"}], carpeta: "/home/ana/caso"})
 | Consejo de Estado | `consejo_estado:<id>` o `consejo_estado:<radicado>` si solo tiene una providencia |
 | SIC | `sic:<id>` |
 | JEP, laudos CCB, Supersociedades | `jep:<ruta>`, `ccb:<id>`, `supersociedades:<id>` |
-| Contratación, empresa, persona, datos | la `ref` del listado (`dian_comercio` pide además `anio`) |
+| Contratación, empresa, persona, datos, comercio exterior | la `ref` del listado (`dian_comercio` pide además `anio`) |
 | Diario Oficial | `{tipo: "diario oficial", numero: "53160"}` |
 
 Multas y proponentes no dan `ref`: su listado ya es todo lo que publican.
@@ -35,7 +35,7 @@ Multas y proponentes no dan `ref`: su listado ya es todo lo que publican.
 | Proyectos de ley, decreto o resolución | El original que enlaza la fuente; si no lo enlaza, la ficha en `.md` |
 | SUIN, Senado, normogramas, páginas web, Corte Constitucional, Corte Suprema | Texto completo en `.md`, con título, enlace, fecha de consulta y, en las normas, lo que la fuente publica sobre su vigencia |
 | SIC, JEP, Supersociedades, laudos CCB, actos de la SIC, avisos de la ANM | Texto en `.md` con las cédulas ocultas: **no** se guarda el original |
-| Contratación, empresa, persona, datos | La ficha que escribe su herramienta, con sus omisiones y advertencias (10 filas en un dataset) |
+| Contratación, empresa, persona, datos, comercio exterior | La ficha que escribe su herramienta, con sus omisiones y advertencias (10 filas en un dataset) |
 
 Un código del Senado se baja parte por parte, a una petición por segundo: el Código Civil son 84 páginas.
 

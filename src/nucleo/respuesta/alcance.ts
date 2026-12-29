@@ -25,6 +25,7 @@ export const CLAVES_PROPIAS: ReadonlyArray<string> = [
   'sigep', 'cvlac', 'sirna', 'copnia', 'confecamaras', 'siis', 'supersoc_estados', 'supersoc_insolvencia', 'dian_comercio', 'sipi_marcas',
   'sipi_patentes', 'sipi_disenos', 'dane', 'ideam', 'upra', 'igac', 'upme_geo', 'transmilenio', 'catastro_bogota', 'xm', 'terridata', 'suit',
   'ckan_bogota', 'siata', 'conalpe', 'banrep', 'snies', 'arancel', 'camara_proyectos', 'senado_proyectos', 'sucop',
+  'hts', 'a2m', 'mof_china', 'snice', 'siscomex',
 ]
 
 /** Qué se consultó y con qué resultado; sin fuente, que no se consultó ninguna. */

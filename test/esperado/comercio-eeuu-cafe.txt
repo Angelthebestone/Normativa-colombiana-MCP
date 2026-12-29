@@ -1,0 +1,41 @@
+Modo: comercio exterior. Exportar de Colombia a Estados Unidos. Bloque: arancel. Código: 090111.
+Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en inglés.
+Estado del bloque: cubierto.
+
+1. 0901.11.00.15 — Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated › Arabica › Certified organic
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+   Versión: HTS 2026, revisión 24, publicada el 2026-12-03
+   Enlace: https://hts.usitc.gov/
+
+2. 0901.11.00.25 — Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated › Arabica › Other
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+   Versión: HTS 2026, revisión 24, publicada el 2026-12-03
+   Enlace: https://hts.usitc.gov/
+
+3. 0901.11.00.35 — Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated › Robusta › Certified organic
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+   Versión: HTS 2026, revisión 24, publicada el 2026-12-03
+   Enlace: https://hts.usitc.gov/
+
+4. 0901.11.00.40 — Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated › Robusta › Other
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+   Versión: HTS 2026, revisión 24, publicada el 2026-12-03
+   Enlace: https://hts.usitc.gov/
+
+5. 0901.11.00.50 — Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated › Other › Certified organic
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+   Versión: HTS 2026, revisión 24, publicada el 2026-12-03
+   Enlace: https://hts.usitc.gov/
+
+Líneas 1-5 de 6: faltan 1; repite con pagina=2.
+Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se pudo comprobar si este código está exento (nota 52 del capítulo 99, que no viene en el fichero): https://hts.usitc.gov/search?query=9903.05.32
+Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.
+ref: comercio:exportar.eeuu.arancel.090111.-.1:030ffa
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

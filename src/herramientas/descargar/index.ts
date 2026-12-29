@@ -49,7 +49,7 @@ Guarda documentos en una carpeta del equipo donde corre el servidor. La respuest
 | SIC | \`sic:<id>\`, la ref de la lista |
 | JEP | \`jep:<ruta de la lista>\` |
 | Laudos CCB, Supersociedades | \`ccb:<id>\`, \`supersociedades:<id>\` |
-| Contratación, empresa, persona, datos | la \`ref\` del listado (\`empresa\` con \`dian_comercio\` añade \`anio\`) |
+| Contratación, empresa, persona, datos, comercio exterior | la \`ref\` del listado (\`empresa\` con \`dian_comercio\` añade \`anio\`) |
 | Diario Oficial | \`{tipo:"diario oficial", numero:"53160"}\` |
 
 Multas y proponentes no dan \`ref\`: su listado ya es todo lo que publican.
@@ -57,7 +57,7 @@ Multas y proponentes no dan \`ref\`: su listado ya es todo lo que publican.
 ## Qué se guarda
 - **El original** (PDF, Word, Excel o ZIP) cuando la fuente publica un fichero: Gestor, reguladores con PDF, Consejo de Estado, Gaceta del Congreso y Diario Oficial.
 - **El texto completo en .md**, con título, enlace y fecha de consulta, en lo demás. En una norma, la cabecera trae la vigencia que publica la fuente. Un código del Senado se baja parte por parte: el Código Civil son 84 páginas y tarda más de un minuto.
-- **La ficha** que escribe su herramienta, en contratación, empresa, persona y datos (10 filas en un dataset), con sus mismas omisiones y advertencias.
+- **La ficha** que escribe su herramienta, en contratación, empresa, persona, datos (10 filas en un dataset) y comercio exterior (la página de la ref), con sus mismas omisiones y advertencias.
 
 ## Datos personales
 La SIC, la JEP, la Supersociedades, los laudos de la CCB, los actos de la SIC y los avisos de la ANM se leen con las cédulas ocultas: se guarda ese texto censurado, no el original.

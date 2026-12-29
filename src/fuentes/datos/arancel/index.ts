@@ -70,7 +70,7 @@ function subpartidasDe(html: string): ReadonlyArray<Subpartida> {
     const designacion = colapsarEspacios(celdas.eq(3).text()) || 'sin designación'
     filas.push({ ide, codigo, limpio, designacion })
   })
-  if (!filas.length && !/no se encontr|sin resultados|0 registros/i.test(html) && !/Designación de Mercancías/i.test(html)) {
+  if (!filas.length && !/no se encontr|no existen nomenclaturas|sin resultados|0 registros/i.test(html) && !/Designación de Mercancías/i.test(html)) {
     throw new CanarioError(`${QUE}: la tabla de subpartidas ya no tiene la estructura esperada`)
   }
   return filas

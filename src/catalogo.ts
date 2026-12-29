@@ -1,3 +1,4 @@
+import { PORTALES_COMERCIO } from './fuentes/comercio/catalogo.ts'
 import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
 import { PORTALES_DATOS } from './fuentes/datos/catalogo.ts'
 import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/index.ts'
@@ -16,7 +17,7 @@ export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
   ...DESCRIPTORES_JURISPRUDENCIA,
   ...DESCRIPTORES_DIARIO,
   ...DESCRIPTORES_CONTRATACION,
-  ...[...PORTALES_EMPRESA, ...PORTALES_PERSONA, ...PORTALES_DATOS].map((p) => p.descriptor),
+  ...[...PORTALES_EMPRESA, ...PORTALES_PERSONA, ...PORTALES_DATOS, ...Object.values(PORTALES_COMERCIO)].map((p) => p.descriptor),
 ]
 
 export const CLAVES_REGISTRADAS: ReadonlySet<string> = new Set(CLAVES)

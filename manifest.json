@@ -39,14 +39,14 @@
     "fuentes": {
       "type": "string",
       "title": "Fuentes",
-      "description": "Vacío: todas. Para quitar fuentes de a una: \"-mintrabajo,-creg\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo sigue activo salvo que se quite con \"-gestor\"). \"-sectorial\" quita de una vez los reguladores sin nombre propio en la lista (de minagricultura a sic_gaceta). Claves: gestor, corte, suprema, consejo, sic_relatoria, jep_relatoria, ccb_laudos, supersociedades_relatoria, dian, suin, senado, diario, sidn, gaceta_congreso, anm_avisos, creg, anh, upme, anla, secop, secop_i, multas, proponentes, proponentes_i, paa, paa_i, dane, ideam, upra, igac, upme_geo, xm, terridata, suit, transmilenio, catastro_bogota, ckan_bogota, siata, banrep, snies, arancel, camara_proyectos, senado_proyectos, sucop, confecamaras, siis, supersoc_estados, supersoc_insolvencia, dian_comercio, sipi_marcas, sipi_patentes, sipi_disenos, sirna, copnia, conalpe, jcc, pep, sigep, cvlac, datos_gov, minagricultura, minenergia, ica, anm, ant, supersociedades, sic, invima, superfinanciera, supersalud, mintrabajo, mineducacion, mintic, cancilleria, minciencias, mincit, ansv, supertransporte, mintransporte, unidadvictimas, parques, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta. sic son las resoluciones de la SIC; sic_relatoria, sus fallos como juez. Una fuente quitada no se consulta y la respuesta lo dice.",
+      "description": "Vacío: todas. Para quitar fuentes de a una: \"-mintrabajo,-creg\". Para quedarse solo con algunas: \"corte,suin\" (el Gestor Normativo sigue activo salvo que se quite con \"-gestor\"). \"-sectorial\" quita de una vez los reguladores sin nombre propio en la lista (de minagricultura a sic_gaceta). Claves: gestor, corte, suprema, consejo, sic_relatoria, jep_relatoria, ccb_laudos, supersociedades_relatoria, dian, suin, senado, diario, sidn, gaceta_congreso, anm_avisos, creg, anh, upme, anla, secop, secop_i, multas, proponentes, proponentes_i, paa, paa_i, dane, ideam, upra, igac, upme_geo, xm, terridata, suit, transmilenio, catastro_bogota, ckan_bogota, siata, banrep, snies, arancel, hts, a2m, mof_china, snice, siscomex, camara_proyectos, senado_proyectos, sucop, confecamaras, siis, supersoc_estados, supersoc_insolvencia, dian_comercio, sipi_marcas, sipi_patentes, sipi_disenos, sirna, copnia, conalpe, jcc, pep, sigep, cvlac, datos_gov, minagricultura, minenergia, ica, anm, ant, supersociedades, sic, invima, superfinanciera, supersalud, mintrabajo, mineducacion, mintic, cancilleria, minciencias, mincit, ansv, supertransporte, mintransporte, unidadvictimas, parques, ancp, minsalud, supersolidaria, superservicios, auditoria, minvivienda, snr, aerocivil, icbf, dnda, cne, procuraduria, cndj, inpec, minambiente, jep, mindeporte, dimar, fogafin, dnp, sic_actos, sic_gaceta. sic son las resoluciones de la SIC; sic_relatoria, sus fallos como juez. Una fuente quitada no se consulta y la respuesta lo dice.",
       "required": false,
       "default": ""
     },
     "dominios": {
       "type": "string",
       "title": "Herramientas",
-      "description": "Vacío: las ocho herramientas. Para quitar una o varias: \"-contratacion\" o \"-norma,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma sigue activa salvo que se quite con \"-norma\"). Claves: norma, jurisprudencia, diario (buscar_diario_oficial), contratacion, empresa, persona, datos, descargar (la única que escribe en disco). Una herramienta quitada no aparece en la lista: ahorra contexto en cada conversación.",
+      "description": "Vacío: todas las herramientas. Para quitar una o varias: \"-contratacion\" o \"-norma,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma sigue activa salvo que se quite con \"-norma\"). Claves: norma, jurisprudencia, diario (buscar_diario_oficial), contratacion, empresa, persona, datos, comercio (comercio_exterior), descargar (la única que escribe en disco). Una herramienta quitada no aparece en la lista: ahorra contexto en cada conversación.",
       "required": false,
       "default": ""
     },
@@ -93,6 +93,10 @@
     {
       "name": "datos",
       "description": "Busca datasets públicos de Colombia (estadísticas, territorio, ambiente, energía, economía) y trámites del Estado (SUIT) y lee sus filas."
+    },
+    {
+      "name": "comercio_exterior",
+      "description": "Arancel, impuestos, requisitos y sanciones de un producto para exportar de Colombia a EE."
     },
     {
       "name": "descargar",
