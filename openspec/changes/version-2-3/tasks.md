@@ -23,11 +23,11 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 
 ## 3. Proyectos en `norma`
 
-- [ ] 3.1 Definir los tipos de proyecto y la `ref`, y el adaptador de la Cámara; verificar en vivo búsqueda por palabras, `001/2026`, sin resultados y lectura de la ficha.
-- [ ] 3.2 Adaptador del Senado (ley y acto legislativo) con el vacío separado del error; verificar en vivo ambos casos y que nunca se envía `/`.
-- [ ] 3.3 Adaptador de SUCOP con lista blanca de borrador y memoria; verificar que un expediente con comentarios no los nombra.
-- [ ] 3.4 Añadir `proyectos` a `norma`, su guía, su descriptor y sus documentos en `docs/`; verificar con escenarios nuevos y con los antiguos sin cambios.
-- [ ] 3.5 Corregir el lector de PDF para el radicado 300/26 del Senado (`FlateDecode no descifra el flujo`) o declararlo ilegible con enlace; verificar con ese fichero.
+- [x] 3.1 Definir los tipos de proyecto y la `ref`, y el adaptador de la Cámara; verificar en vivo búsqueda por palabras, `001/2026`, sin resultados y lectura de la ficha.
+- [x] 3.2 Adaptador del Senado (ley y acto legislativo) con el vacío separado del error; verificar en vivo ambos casos y que nunca se envía `/`.
+- [x] 3.3 Adaptador de SUCOP con lista blanca de borrador y memoria; verificar que un expediente con comentarios no los nombra.
+- [x] 3.4 Añadir `proyectos` a `norma`, su guía, su descriptor y sus documentos en `docs/`; verificar con escenarios nuevos y con los antiguos sin cambios.
+- [x] 3.5 Corregir el lector de PDF para el radicado 300/26 del Senado (`FlateDecode no descifra el flujo`) o declararlo ilegible con enlace; verificar con ese fichero. Resultado: el flujo no estaba dañado (ventana zlib declarada menor que la usada) y se corrigió `inflar`.
 
 ## 4. `descargar`
 
