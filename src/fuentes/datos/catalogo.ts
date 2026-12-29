@@ -10,8 +10,8 @@ import { SNIES } from './snies/index.ts'
 import { SUIT } from './suit/index.ts'
 import { TERRIDATA } from './terridata/index.ts'
 import { XM } from './xm/index.ts'
-import type { ConsultaDatos, FiltroDatos } from './tipos.ts'
+import type { ConsultaDatos, FiltroDatos } from './filtros.ts'
 
-export type { ConsultaDatos, FiltroDatos } from './tipos.ts'
+export type { ConsultaDatos, FiltroDatos } from './filtros.ts'
 
 export const PORTALES_DATOS: ReadonlyArray<Portal<FiltroDatos, ConsultaDatos>> = [DATOS_GOV, DANE, ...PORTALES_ARCGIS, XM, TERRIDATA, SUIT, CKAN_BOGOTA, SIATA, BANREP, SNIES, ARANCEL]

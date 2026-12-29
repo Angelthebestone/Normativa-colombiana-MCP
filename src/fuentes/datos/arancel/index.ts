@@ -3,8 +3,7 @@ import { leerHtml } from '../../../nucleo/html/index.ts'
 import { cuerpoOk, formulario, pedir, type Respuesta } from '../../../nucleo/http/index.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, textoONada } from '../../../nucleo/parse/texto.ts'
-import { exigirSinFiltros } from '../filtros.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { exigirSinFiltros, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const ORIGEN = 'https://muisca.dian.gov.co'
 const BASE = `${ORIGEN}/WebArancel`

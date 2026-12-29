@@ -4,11 +4,8 @@ import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonConForma, jsonDe } from '../../../nucleo/parse/json.ts'
 import { paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
-import { escribirFilas, ventanaDe } from '../celdas.ts'
-import { exigirNombreDeTerritorio } from '../filtros.ts'
-import { casaCon } from '../palabras.ts'
-import { esPersonal, notaDeOmitidas } from '../personales.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { escribirFilas, ventanaDe, esPersonal, notaDeOmitidas } from '../celdas.ts'
+import { exigirNombreDeTerritorio, casaCon, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const PORTAL = 'https://geoportal.siata.gov.co'
 const API = `${PORTAL}/fastgeoapi/geodata`

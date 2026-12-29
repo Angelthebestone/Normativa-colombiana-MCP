@@ -2,8 +2,7 @@ import type { Pagina, Portal, Registro, Tramo } from '../../../nucleo/dominios/p
 import { leerHtml, type Nodo } from '../../../nucleo/html/index.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { notaPorNombre, paginarPorTramo, palabrasDeNombre, resumir, textoNodo } from '../seleccion.ts'
-import type { FiltroPersona } from '../tipos.ts'
+import { notaPorNombre, paginarPorTramo, palabrasDeNombre, resumir, textoNodo, type FiltroPersona } from '../seleccion.ts'
 
 const BUSCADOR = 'https://scienti.minciencias.gov.co/ciencia-war/enRecursoHumanoBusqueda.do'
 const VISUALIZADOR = 'https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh='

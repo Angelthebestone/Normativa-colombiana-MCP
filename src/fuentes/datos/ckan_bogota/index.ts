@@ -5,10 +5,8 @@ import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonConForma } from '../../../nucleo/parse/json.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
-import { escribirFilas, notaDeFilas, recortar, sinEtiquetas } from '../celdas.ts'
-import { exigirNombreDeTerritorio, exigirSinFiltros } from '../filtros.ts'
-import { esPersonal, notaDeOmitidas } from '../personales.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { escribirFilas, notaDeFilas, recortar, sinEtiquetas, esPersonal, notaDeOmitidas } from '../celdas.ts'
+import { exigirNombreDeTerritorio, exigirSinFiltros, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const PORTAL = 'https://datosabiertos.bogota.gov.co'
 const API = `${PORTAL}/api/3/action`

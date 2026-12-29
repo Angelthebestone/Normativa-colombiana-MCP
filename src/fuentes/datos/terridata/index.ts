@@ -6,9 +6,8 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { jsonConForma } from '../../../nucleo/parse/json.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, recortar, ventanaDe } from '../celdas.ts'
-import { candidatasDe } from '../palabras.ts'
+import { candidatasDe, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 import { elegirTerritorio, type Candidato } from '../territorio.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
 
 const PORTAL = 'https://terridata.dnp.gov.co'
 const QUE = 'TerriData (DNP)'

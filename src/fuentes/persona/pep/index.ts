@@ -5,8 +5,7 @@ import { literal } from '../../../nucleo/parse/soql.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
 import { conjuntoDe, consultaPaginada, filasDe, type Fila } from '../../../nucleo/socrata.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
-import { notaPorNombre, palabrasDeNombre, sinNombre } from '../seleccion.ts'
-import type { FiltroPersona } from '../tipos.ts'
+import { notaPorNombre, palabrasDeNombre, sinNombre, type FiltroPersona } from '../seleccion.ts'
 
 const RECURSO = '3qxn-uc22'
 const URL_CONJUNTO = conjuntoDe(RECURSO)

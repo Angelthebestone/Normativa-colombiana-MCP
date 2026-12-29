@@ -3,8 +3,7 @@ import { leerHtml, type Nodo } from '../../../nucleo/html/index.ts'
 import { cuerpoOk, formulario, pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { notaPorNombre, paginarPorTramo, resumir, sinNombre, textoNodo } from '../seleccion.ts'
-import type { FiltroPersona } from '../tipos.ts'
+import { notaPorNombre, paginarPorTramo, resumir, sinNombre, textoNodo, type FiltroPersona } from '../seleccion.ts'
 
 const ORIGEN = 'https://www.funcionpublica.gov.co'
 const BUSCADOR = `${ORIGEN}/dafpIndexerBHV/hvSigep/index`

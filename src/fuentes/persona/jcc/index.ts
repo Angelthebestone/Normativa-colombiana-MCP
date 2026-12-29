@@ -4,8 +4,7 @@ import { leerHtml } from '../../../nucleo/html/index.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { notaPorNombre, palabrasDeNombre, sinNombre, textoNodo } from '../seleccion.ts'
-import type { FiltroPersona } from '../tipos.ts'
+import { notaPorNombre, palabrasDeNombre, sinNombre, textoNodo, type FiltroPersona } from '../seleccion.ts'
 
 const ORIGEN = 'https://sgr.jcc.gov.co:8181'
 const INICIO = `${ORIGEN}/apex/f?p=119:1`

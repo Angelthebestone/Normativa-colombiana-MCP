@@ -6,8 +6,7 @@ import { ArgumentoInvalidoError, exigir } from '../../../nucleo/parse/errores.ts
 import { jsonConForma } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, recortar, ventanaDe } from '../celdas.ts'
-import { candidatasDe } from '../palabras.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { candidatasDe, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const API = 'https://servapibi.xm.com.co'
 const PORTAL = 'https://sinergox.xm.com.co/'

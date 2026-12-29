@@ -6,8 +6,7 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { jsonConForma } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios, textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, recortar, sinEtiquetas, ventanaDe } from '../celdas.ts'
-import { casaCon } from '../palabras.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { casaCon, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const API = 'https://suameca.banrep.gov.co/estadisticas-economicas-back/rest/estadisticaEconomicaRestService'
 const PORTAL = 'https://suameca.banrep.gov.co/estadisticas-economicas/'

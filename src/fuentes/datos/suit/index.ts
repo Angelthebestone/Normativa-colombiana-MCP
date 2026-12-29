@@ -7,10 +7,8 @@ import { jsonConForma } from '../../../nucleo/parse/json.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
 import { consultaPaginada, filasDe, type Fila } from '../../../nucleo/socrata.ts'
-import { exigirSinFiltros } from '../filtros.ts'
-import { terminosDe } from '../palabras.ts'
+import { exigirSinFiltros, terminosDe, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
 
 const VISOR = 'https://visorsuit.funcionpublica.gov.co'
 // El visor no busca: el inventario sale del conjunto que Función Pública publica, con cortes de 2014 a 2023 (medido el 2026-12-25).

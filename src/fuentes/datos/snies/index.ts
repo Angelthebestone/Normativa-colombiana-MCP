@@ -4,8 +4,7 @@ import { cuerpoOk, formulario, pedir, type Respuesta } from '../../../nucleo/htt
 import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes, textoONada } from '../../../nucleo/parse/texto.ts'
-import { exigirSinFiltros } from '../filtros.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { exigirSinFiltros, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
 
 const ORIGEN = 'https://hecaa.mineducacion.gov.co'
 const PORTAL = `${ORIGEN}/consultaspublicas/programas`
