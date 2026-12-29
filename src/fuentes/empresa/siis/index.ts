@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { FORMATO_CIFRA, sinConsultarCedula, SOLO_POR_NIT, formasDe, type FiltroEmpresa } from '../identidad.ts'
+import { formatearCifra, sinConsultarCedula, SOLO_POR_NIT, formasDe, type FiltroEmpresa } from '../identidad.ts'
 import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import { type Dato, type Pagina, paginaDe, type Portal, type Registro, type Tramo } from '../../../nucleo/dominios/portal.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
@@ -128,7 +128,7 @@ const registroBreve = (f: Identidad): Registro => ({ id: f.NIT, titulo: colapsar
 
 
 const conAnterior = (nombre: string, actual: number | null, anterior: number | null): string =>
-  `${nombre} ${actual === null ? 'no publicado' : FORMATO_CIFRA.format(actual)}${anterior === null ? '' : ` (año anterior ${FORMATO_CIFRA.format(anterior)})`}`
+  `${nombre} ${actual === null ? 'no publicado' : formatearCifra(actual)}${anterior === null ? '' : ` (año anterior ${formatearCifra(anterior)})`}`
 
 function cifrasDe({ fechaCorte, infoEmpresa, situacionFinanciera: s, resultadoIntegral: r }: Balance): Dato {
   const valores = [

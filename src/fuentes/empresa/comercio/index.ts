@@ -79,7 +79,8 @@ export async function directorio(url: string): Promise<Directorio> {
   return leidos.obtener(url) ?? leidos.poner(url, await descargar(url), TTL_MS)
 }
 
-const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })
+let entero: Intl.NumberFormat | undefined
+const numero = (n: number): string => (entero ??= new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })).format(n)
 
 type DelAnio = { readonly anio: number; readonly tipo: Tipo; readonly libro: Directorio }
 
@@ -101,7 +102,7 @@ const datoDe = ({ anio, tipo, libro }: DelAnio, o: Operador | undefined): Dato =
   const rotulo = `${tipo === 'Importadores' ? 'Importaciones' : 'Exportaciones'} ${anio}${libro.corte ? ` (${libro.corte})` : ''}`
   if (!o) return [rotulo, 'no figura en el directorio de ese año']
   const [valor, unidad] = tipo === 'Importadores' ? ['CIF', o.registros === 1 ? 'declaración' : 'declaraciones'] : ['FOB', o.registros === 1 ? 'registro' : 'registros']
-  return [rotulo, `${valor} USD ${numero.format(o.valorUsd)}; peso neto ${numero.format(o.pesoKg)} kg; ${numero.format(o.registros)} ${unidad}; principales subpartidas ${o.subpartidas.join(', ')}`]
+  return [rotulo, `${valor} USD ${numero(o.valorUsd)}; peso neto ${numero(o.pesoKg)} kg; ${numero(o.registros)} ${unidad}; principales subpartidas ${o.subpartidas.join(', ')}`]
 }
 
 function registroDe(nit: string, libros: ReadonlyArray<DelAnio>): Registro | undefined {

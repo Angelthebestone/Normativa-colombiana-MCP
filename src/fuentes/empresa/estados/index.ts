@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { FORMATO_CIFRA, sinConsultarCedula, SOLO_POR_NIT, type FiltroEmpresa } from '../identidad.ts'
+import { formatearCifra, sinConsultarCedula, SOLO_POR_NIT, type FiltroEmpresa } from '../identidad.ts'
 import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import type { Dato, Pagina, Portal, Registro } from '../../../nucleo/dominios/portal.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -66,7 +66,7 @@ const esDelCorte = ({ periodo, fecha_corte }: Renglon): boolean => {
 }
 
 // Las cifras de un semestre se rotulan para no leerlas como las de un año.
-const cifraDe = ({ valor, periodo }: Renglon): string => `${FORMATO_CIFRA.format(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
+const cifraDe = ({ valor, periodo }: Renglon): string => `${formatearCifra(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
 
 async function renglones({ recurso, conceptos }: typeof BALANCE, nit: string): Promise<ReadonlyArray<Renglon>> {
   const lista = conceptos.map((c) => `'${c}'`).join(',')

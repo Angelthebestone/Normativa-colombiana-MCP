@@ -30,4 +30,6 @@ export function formasDe(palabra: string): ReadonlyArray<string> {
 }
 
 /** Las cifras de un balance, con dos decimales como mucho. */
-export const FORMATO_CIFRA = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
+let formato: Intl.NumberFormat | undefined
+// Se crea al primer uso: cargar los datos de es-CO costaba ~4 ms de arranque (medido el 2026-12-29).
+export const formatearCifra = (n: number): string => (formato ??= new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })).format(n)
