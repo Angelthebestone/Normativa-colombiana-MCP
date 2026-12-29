@@ -42,6 +42,26 @@ const inicioDeEncabezado = (texto: string, m: RegExpMatchArray): number => {
   return pos
 }
 
+const ENTERO = /^\d+$/
+const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
+  ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
+
+function encabezadoConComilla(texto: string, pos: number): boolean {
+  let i = pos - 1
+  while (i >= 0 && /[ \t]/.test(texto[i]!)) i -= 1
+  return i >= 0 && /["“”«»]/.test(texto[i]!)
+}
+
+// Tras «quedará así» los ARTÍCULO siguientes son de la norma citada hasta que reaparece el número propio (Ley 5 de 1975, medido el 2026-12-29).
+// Si ese número coincide con el artículo reformado y el encabezado va entre comillas, sigue siendo cita (Ley 2466 de 2025, art. 2).
+function citadoTrasQuedaraAsi(texto: string, previo: { pos: number; numero: string } | undefined, pos: number, numero: string): boolean {
+  if (!previo) return false
+  const cuerpo = texto.slice(previo.pos, pos)
+  if (!/quedar[áa]n?\s+as[íi]/i.test(cuerpo)) return false
+  if (!sigueCuenta(previo.numero, numero)) return true
+  return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
+}
+
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
   let anunciados = new Set<string>()
@@ -50,6 +70,7 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
     const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
     // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
     if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
+    if (citadoTrasQuedaraAsi(texto, inicios.at(-1), pos, numero)) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
