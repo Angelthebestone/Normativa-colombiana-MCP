@@ -523,4 +523,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'su-047-99-consideraciones', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'SU', numero: '47', anio: '1999', seccion: 'consideraciones', limite_caracteres: 300 } },
   { nombre: 'laboral-10962-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'suprema', sala: 'Laboral', ruta: '/var/www/html/Index/LABORAL/PERMANENTE/1998/Dr. José Roberto Herrera Vergara/Sentencias/10962(29-09-98).doc', seccion: 'decision', limite_caracteres: 400 } },
   { nombre: 'diario-40000-sin-pdf', herramienta: 'descargar', argumentos: { documentos: [{ tipo: 'diario oficial', numero: '40000' }] } },
+  // Ronda 2 proyectos-descargar: Word de Cámara, borrador antiguo de SUCOP, fila incompleta, acto, siglo 1991 y acumulados.
+  { nombre: 'proyectos-leer-camara-word', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:capacitacion-y-formacion-tecnica-2509', limite_caracteres: 400 } },
+  { nombre: 'proyectos-leer-sucop-antiguo', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:sucop:10286', limite_caracteres: 400 } },
+  { nombre: 'proyectos-senado-218-2020', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '218', anio: '2020', institucion: 'senado', limite: 3 } },
+  { nombre: 'proyectos-leer-acto-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:control-legislativo-6082', limite_caracteres: 300 } },
+  { nombre: 'proyectos-senado-030-1991', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '030', anio: '1991', institucion: 'senado', limite: 3 } },
+  { nombre: 'proyectos-leer-senado-acumulado', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-8707', limite_caracteres: 300 } },
 ]

@@ -1,9 +1,9 @@
 import {
   type ClaseDeProyecto, DESCRIPTORES_PROYECTOS, type Documento, type FiltroDeProyectos, type FuenteDeProyecto, type Hallados, type NumeroDeProyecto, type Proyecto, type ProyectoDeLey, PROYECTOS, refDeProyecto, sinCeros,
 } from '../../fuentes/proyectos/index.ts'
-import { exigirOrigen, type Origen, pedirBytes } from '../../nucleo/http/index.ts'
+import { exigirOrigen, type Origen } from '../../nucleo/http/index.ts'
 import { institucionDe } from '../../nucleo/norma/cobertura.ts'
-import { cuerpoDeBytes } from '../../nucleo/documento/lectura.ts'
+import { leerActo } from '../../nucleo/documento/lectura.ts'
 import { paginar, segmentarDoctrina } from '../../nucleo/norma/documento.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { paraComparar, recortado } from '../../nucleo/parse/texto.ts'
@@ -94,15 +94,26 @@ function estadoDeFuente(r: Respuesta, mostrados: number): string {
   return `${nombre}: ${cuantos}.${r.nota ? ` ${r.nota}` : ''}`
 }
 
-const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>): string => numeros.map((n) => `${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`).join(', ')
+const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>, conFuente = false): string =>
+  numeros
+    .map((n) => {
+      const dicho = `${n.acumulado ? 'acumulado ' : ''}${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`
+      return conFuente && n.segunFuente ? `${dicho} (${n.numero}/${n.segunFuente} según la fuente)` : dicho
+    })
+    .join(', ')
 
 const estadoSegun = (fuente: FuenteDeProyecto, estado: string): string => (estado ? `Estado según ${NOMBRE_FUENTE[fuente]}: ${estado}` : `${NOMBRE_FUENTE[fuente]} no publica estado.`)
 
-const nombreDe = (p: Proyecto): string => `Proyecto de ${NOMBRE_CLASE[p.clase]} ${'codigo' in p ? p.codigo : numerosDichos(p.numeros)}`
+const nombreDe = (p: Proyecto, conFuente = false): string => `Proyecto de ${NOMBRE_CLASE[p.clase]} ${'codigo' in p ? p.codigo : numerosDichos(p.numeros, conFuente)}`
 
 function detalleDe(p: Proyecto): ReadonlyArray<string> {
   if ('codigo' in p) return [`Entidad: ${p.entidad || 'no consta'}`, `Consulta: del ${p.apertura || '?'} al ${p.cierre || '?'}`]
-  return [p.legislatura && `Legislatura: ${p.legislatura}`, p.autores && `Autores: ${recortado(p.autores, AUTORES_MAXIMO)}`].filter((l): l is string => Boolean(l))
+  return [
+    p.legislatura && `Legislatura: ${p.legislatura}`,
+    p.comision && `Comisión: ${p.comision}`,
+    p.fechas && `Fechas: ${p.fechas}`,
+    p.autores && `Autores: ${recortado(p.autores, AUTORES_MAXIMO)}`,
+  ].filter((l): l is string => Boolean(l))
 }
 
 const elementoDe = (p: Proyecto, i: number): string =>
@@ -171,7 +182,7 @@ async function fichaDe(p: Proyecto): Promise<string> {
   const ley = 'numeros' in p ? leyDe(p.leySegunFuente, p.fuente) : ''
   return enLineas(
     `Lectura de un proyecto de ${NOMBRE_CLASE[p.clase]}: NO es una norma vigente.`,
-    nombreDe(p),
+    nombreDe(p, true),
     p.titulo,
     estadoSegun(p.fuente, p.estadoPublicado),
     otra,
@@ -191,9 +202,7 @@ async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, 
   const titulo = `--- Texto: ${etapa} ---`
   exigirOrigen(origen, url)
   try {
-    const { status, datos } = await pedirBytes(url)
-    if (status !== 200) return `${titulo}\nEl PDF respondió ${status}: consúltalo en ${url}.`
-    const cuerpo = cuerpoDeBytes(datos, url)
+    const cuerpo = await leerActo(origen, url)
     if (cuerpo.sinTexto) return `${titulo}\n${cuerpo.sinTexto}`
     const { bloques, siguiente, total } = paginar(segmentarDoctrina(cuerpo.texto).bloques, desde, limite)
     if (!bloques.length) return `${titulo}\ndesde=${desde} está más allá del final: hay ${total} párrafos (desde=0 a ${total - 1}).`

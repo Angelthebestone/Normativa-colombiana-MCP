@@ -1,10 +1,12 @@
 Lectura de un proyecto de ley: NO es una norma vigente.
-Proyecto de ley Senado 311/2024, Cámara 166/2023, Cámara 192/2023, Cámara 256/2023
+Proyecto de ley Senado 311/2024, Cámara 166/2023, acumulado Cámara 192/2023, acumulado Cámara 256/2023
 POR MEDIO DEL CUAL SE MODIFICA PARCIALMENTE NORMAS LABORALES Y SE ADOPTA UNA REFORMA LABORAL PARA EL TRABAJO DECENTE Y DIGNO EN COLOMBIA
 Estado según Senado: LEY 2466 DEL 25 DE JUNIO DE 2025 676/25 Informe negación apelación (H.S.
 Estado según Cámara: Ley (Cámara 166/2023)
 Ley resultante según Senado (dato suyo, sin comprobar): LEY 2466 DEL 25 DE JUNIO DE 2025 676/25 Informe negación apelación (H.S. Léela con norma: {tipo:"ley", numero:"2466", anio:"2025"}.
 Legislatura: 2024-2025
+Comisión: CUARTA
+Fechas: 24/08/2023
 Autores: MINISTRA DEL TRABAJO DRA GLORIA INES RAMIREZ RIOS, H.S. GLORIA INÉS FLÓREZ SCHNEIDER
 Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9379
 Documentos:

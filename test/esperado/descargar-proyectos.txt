@@ -8,7 +8,7 @@ Es un proyecto, NO una norma vigente. Documento: Memoria justificativa.
 
 2. proyecto:senado:pdly-9379
 Guardado: <carpeta>/proyecto-senado-pdly-9379.md
-2592 bytes · Markdown (texto)
+2649 bytes · Markdown (texto)
 Origen: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9379
 Es un proyecto, NO una norma vigente. La fuente no enlaza su texto: se guardó la ficha.
 

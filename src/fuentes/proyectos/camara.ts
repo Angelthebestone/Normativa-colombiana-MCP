@@ -85,7 +85,7 @@ function proyectoDe(f: Fila): ProyectoDeLey {
     clase: f.tipo === 'Acto Legislativo' ? 'acto_legislativo' : 'ley',
     fuente: 'camara',
     id,
-    numeros: [...numerosDe(f.nro_camara, 'camara'), ...numerosDe(f.nro_senado, 'senado')],
+    numeros: [...numerosDe(f.nro_camara, 'camara', { legislatura: f.vigencia?.trim() }), ...numerosDe(f.nro_senado, 'senado', { legislatura: f.vigencia?.trim() })],
     // El campo «vigencia» de este portal es la legislatura, no una vigencia.
     legislatura: f.vigencia?.trim() ?? '',
     titulo: titulo.trim(),
@@ -114,23 +114,37 @@ const valorDe = (n: Nodo): string | undefined => {
 }
 
 /** Las tarjetas «etiqueta: valor» de la ficha; en «No. de Proyecto» van los dos números. */
-function tarjetasDe(pagina: Nodo): { readonly numeros: ProyectoDeLey['numeros']; readonly campo: ReadonlyMap<string, string> } {
+function tarjetasDe(pagina: Nodo): { readonly numeros: ProyectoDeLey['numeros']; readonly campo: ReadonlyMap<string, string>; readonly fechas: string } {
   const campo = new Map<string, string>()
   const numeros: Array<ProyectoDeLey['numeros'][number]> = []
+  const fechas: string[] = []
   pagina.find('.pl-nums-group').cada((grupo) => {
     const titulo = textoDe(grupo.find('.pl-nums-title'))
     grupo.find('.pl-kpi-card').cada((c) => {
       const [etiqueta, valor] = [textoDe(c.find('.pl-kpi-label')).trim(), valorDe(c.find('.pl-kpi-value'))]
       if (!valor) return
-      if (titulo.startsWith('No. de Proyecto')) numeros.push(...numerosDe(valor, etiqueta === 'Senado' ? 'senado' : 'camara'))
+      if (titulo.startsWith('No. de Proyecto')) numeros.push(...numerosDe(valor, etiqueta === 'Senado' ? 'senado' : 'camara', { legislatura: campo.get('Legislatura') }))
+      else if (titulo.startsWith('Fecha de Radicación')) fechas.push(`${etiqueta} ${valor}`)
       else if (!campo.has(etiqueta)) campo.set(etiqueta, valor)
     })
   })
-  return { numeros, campo }
+  // «Tipo de ley» queda fuera de `.pl-nums-group` (medido el 2026-12-29).
+  pagina.find('.pl-kpi-card').cada((c) => {
+    const [etiqueta, valor] = [textoDe(c.find('.pl-kpi-label')).trim(), valorDe(c.find('.pl-kpi-value'))]
+    if (etiqueta === 'Tipo de ley' && valor && !campo.has(etiqueta)) campo.set(etiqueta, valor)
+  })
+  return { numeros, campo, fechas: fechas.join(', ') }
 }
 
+const comisionDe = (pagina: Nodo): string =>
+  pagina
+    .find('.pl-card')
+    .mapa((c) => (textoDe(c.find('.pl-title')).trim().startsWith('Comisión') ? valorDe(c.find('.pl-body')) : undefined))
+    .filter((v): v is string => Boolean(v))
+    .join(', ')
+
 function enlaceDe(href: string | undefined): string | undefined {
-  if (!href || !/\.pdf(?:$|[?#])/i.test(href) || !href.startsWith(`${BASE}/wp-content/`)) return undefined
+  if (!href || !/\.(?:pdf|docx?)(?:$|[?#])/i.test(href) || !href.startsWith(`${BASE}/wp-content/`)) return undefined
   return exigirOrigen(ORIGEN_CAMARA, href)
 }
 
@@ -165,8 +179,9 @@ function fichaDe(html: string, id: string): ProyectoDeLey {
   const titulo = valorDe(pagina.find('.is-title .pl-body'))
   const estado = valorDe(pagina.find('.estado-valor').first())
   if (!titulo || !estado) throw new CanarioError(`la ficha ${id} de la Cámara ya no trae título y estado`)
-  const { numeros, campo } = tarjetasDe(pagina)
+  const { numeros, campo, fechas } = tarjetasDe(pagina)
   const ley = campo.get('Ley')
+  const comision = comisionDe(pagina)
   return {
     clase: /acto legislativo/i.test(campo.get('Tipo de ley') ?? '') ? 'acto_legislativo' : 'ley',
     fuente: 'camara',
@@ -179,6 +194,8 @@ function fichaDe(html: string, id: string): ProyectoDeLey {
     url: `${BASE}/${id}/`,
     documentos: publicacionesDe(pagina),
     objeto: valorDe(pagina.find('.is-objeto .pl-body')),
+    comision: comision || undefined,
+    fechas: fechas || undefined,
     leySegunFuente: ley && /ley\s+\d/i.test(ley) ? ley : undefined,
   }
 }
