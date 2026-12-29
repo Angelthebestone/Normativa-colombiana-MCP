@@ -183,8 +183,8 @@ function sinDecisionPrematura(texto: string, marcas: ReadonlyArray<Marca>): Marc
   return marcas.filter((m) => !(hayPosterior && m.clave === 'decision' && m.desde < primero))
 }
 
-/** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
-const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
+/** Cierre de casación: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
+const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de (?:lo expuesto|las? [^,.]{0,60}consideraciones)[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
 
 export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
 
