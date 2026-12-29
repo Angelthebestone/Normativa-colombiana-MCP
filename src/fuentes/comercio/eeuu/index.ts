@@ -25,7 +25,7 @@ const notaDeAnio = (r: Revision): ReadonlyArray<string> => {
   return r.anio === actual ? [] : [`Atención: la tabla es del ${r.anio} y la consulta es de ${actual}; no la presentes como vigente.`]
 }
 
-const fila = (f: Fila99): string => `${f.n} «${f.g}» — ${f.d}`
+const fila = (f: Fila99): string => `«${f.g}» — ${f.d}`
 
 // Todo va aparte y sin sumar: las listas de las notas 16, 33 y 52 no vienen en el fichero.
 function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): ReadonlyArray<string> {
@@ -33,15 +33,15 @@ function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): Readonly
   if (p.codigo.startsWith('99')) return []
   const { colombia, exenciones, medidas } = filasPara(indice.capitulo99, p.codigo)
   if (!colombia.length) return [`El ${r.nombre} no trae ninguna fila del capítulo 99 que nombre a Colombia; compruébalo en ${PORTAL}.`]
-  const recargo = colombia.map((c) => `Recargo aparte, no incluido en las tasas de arriba: ${fila(c)}. No se comprueba si este código está exento (nota 52 del capítulo 99): ${NOTA_52}`)
+  const recargo = colombia.map((c) => `Recargo aparte, no incluido en las tasas de arriba: ${c.n} ${fila(c)}. No se comprueba si este código está exento (nota 52 del capítulo 99): ${NOTA_52}`)
   // Las filas largas solo en la primera página; las siguientes remiten a ella.
   if (p.desde > 0) return [...recargo, 'Las exenciones y las medidas sectoriales del capítulo 99 van en la página 1.']
   return [
     ...recargo,
     'Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):',
-    ...exenciones.map(fila),
+    ...exenciones.map((f) => `Exención ${f.n}: ${fila(f)}`),
     ...(medidas.length
-      ? [`Medidas sectoriales del capítulo 99 que pueden tocar el capítulo ${p.codigo.slice(0, 2)}, por sí o como parte o derivado; suman derecho y no se cruzan con el código:`, ...medidas.map(fila)]
+      ? [`Medidas sectoriales del capítulo 99 que pueden tocar el capítulo ${p.codigo.slice(0, 2)}, por sí o como parte o derivado; suman derecho y no se cruzan con el código:`, ...medidas.map((f) => `Medida sectorial ${f.n}: ${fila(f)}`)]
       : []),
   ]
 }
