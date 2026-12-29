@@ -53,7 +53,7 @@ Reglas:
 
 - **Prohibido:** `utils`, `helpers`, `common`, `models`, `managers`, `misc`. Si lo buscas, no has nombrado el dominio.
 - **Las dependencias apuntan hacia dentro:** una fuente no importa una herramienta; una herramienta no importa los detalles HTML de otra fuente; `nucleo` no importa `fuentes` ni `herramientas`. Un ciclo es un defecto.
-- **Límites:** un fichero guarda un concepto en 300 líneas como mucho. Una función, 50 líneas, 3 parámetros (más, un objeto de opciones), sin booleanos de comportamiento (`hacer(true, false)`), anidamiento de 1 nivel con guardas tempranas. Pasado el límite de fichero, se parte en una carpeta.
+- **Límites:** un fichero guarda un concepto en 500 líneas como mucho (lo comprueba `npm run arquitectura`). Mientras quepa, el concepto va en un solo fichero: no se parte en trozos pequeños. Una función, 50 líneas, 3 parámetros (más, un objeto de opciones), sin booleanos de comportamiento (`hacer(true, false)`), anidamiento de 1 nivel con guardas tempranas. Pasado el límite de fichero, se parte en una carpeta.
 - **Principios:** SOLID, alta cohesión y bajo acoplamiento, Ley de Deméter (nada de `a.b().c().d()`).
 - **Sin objetos dios ni estado mutable global.** Composición sobre herencia, inmutable por defecto (`readonly`, `as const`, `ReadonlyArray`). Las cachés y el limitador de ritmo son estado deliberado en `nucleo/` y ahí se quedan; ninguna prueba depende de lo que dejó otra.
 - **Un recurso con dueño.** Temporizadores, descargas en vuelo, ficheros temporales y la caché de disco se liberan en el sitio que los crea (`try/finally`, `AbortSignal`, `using` si el objetivo lo admite), no «después, si acaso».
@@ -170,7 +170,7 @@ La verificación es lo que deja a un agente trabajar solo. Constrúyela con el c
 - [ ] Se arregló la causa, no el síntoma. Un bug tiene la prueba que falló antes del arreglo, y comprobé que falla sin él.
 - [ ] El diff contiene solo este asunto. Refactor y comportamiento van en commits separados.
 - [ ] Los tipos modelan el dominio: sin pares de booleanos, números mágicos, `any` ni primitivas desnudas que llevan identidad.
-- [ ] Ningún módulo llamado `utils`, `helpers` o `common`. Ficheros de 300 líneas como mucho, funciones de 50.
+- [ ] Ningún módulo llamado `utils`, `helpers` o `common`. Ficheros de 500 líneas como mucho, funciones de 50.
 - [ ] Sin `console.*`, `debugger` ni `catch` vacío. Los errores son tipados y llevan contexto. Un parseo roto lanza `CanarioError`.
 - [ ] Nada afirma vigencia por su cuenta, no se desactivó TLS, no subió el ritmo de peticiones y nada escribe en stdout.
 - [ ] Las pruebas aseguran comportamiento observable. Añadí solo las que un comportamiento nuevo necesita, y ninguna para cambios que no alteran comportamiento. Un escenario nuevo está en `test/escenarios.ts`.
