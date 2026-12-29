@@ -1,17 +1,314 @@
+import { Memoria, recordando, TTL_BUSQUEDA_MS } from '../../nucleo/cache/memoria.ts'
 import { idTipo } from '../../nucleo/citas/index.ts'
 import { cuerpoPdf, textoDeWord } from '../../nucleo/documento/lectura.ts'
-import { pedirBytes } from '../../nucleo/http/index.ts'
 import { primerAnio } from '../../nucleo/fecha.ts'
+import { leerHtml, type Nodo } from '../../nucleo/html/index.ts'
+import { pedir, pedirBytes, type Respuesta } from '../../nucleo/http/index.ts'
 import { citaNorma } from '../../nucleo/norma/cita_oficial.ts'
-import { refATexto, type ConsultaNorma } from '../../nucleo/norma/consulta.ts'
-import { hallazgoDe, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
+import { type ConsultaNorma, refATexto } from '../../nucleo/norma/consulta.ts'
+import { segmentar } from '../../nucleo/norma/documento.ts'
+import { type Busqueda, type FuenteNorma, hallazgoDe, type Lectura, refDe } from '../../nucleo/norma/fuente.ts'
 import { identidadDeTitulo, normalizarTipo } from '../../nucleo/norma/identidad.ts'
+import { institucionDe, normalizarNombre } from '../../nucleo/norma/instituciones.ts'
+import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { cargar, IMAGEN_NO_REPRODUCIDA, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo } from '../../nucleo/parse/pdf.ts'
-import * as portal from './busqueda.ts'
-import { leerNorma, type Norma } from './norma.ts'
-import { BASE_GESTOR, traer } from './portal.ts'
+import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stopwords.ts'
+import { colapsarEspacios, paraComparar, sinTildes } from '../../nucleo/parse/texto.ts'
+import { mensajeDe, registrar } from '../../nucleo/registro.ts'
 
-export { tematica, type DocumentoTematico, type Tematica } from './tematica.ts'
+export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
+
+export async function traer(url: string, siNoExiste = 'El portal redirigió la consulta en vez de responderla.'): Promise<string> {
+  let r: Respuesta
+  try {
+    r = await pedir(url)
+  } catch (e) {
+    throw new Error(`No se pudo contactar el Gestor Normativo (${mensajeDe(e)}). Revisa tu conexión o intenta más tarde: el portal a veces está en mantenimiento.`)
+  }
+  if (r.status >= 300 && r.status < 400) throw new Error(siNoExiste)
+  if (r.status !== 200) throw new Error(`El portal respondió ${r.status}.`)
+  return r.cuerpo
+}
+
+type Opcion = { readonly id: string; readonly nombre: string; readonly comparable: string }
+type Catalogos = { readonly tipos: ReadonlyArray<Opcion>; readonly entidades: ReadonlyArray<Opcion> }
+
+let guardados: Catalogos | undefined
+
+async function catalogos(): Promise<Catalogos> {
+  if (guardados) return guardados
+  const pagina = leerHtml(await traer(`${BASE_GESTOR}/consulta_avanzada.php`))
+  const opciones = (id: string): Opcion[] => {
+    const lista = pagina.find(`#${id}`)
+    if (!lista.length) throw new CanarioError(`no existe el select #${id} en la consulta avanzada`)
+    return lista
+      .find('option')
+      .mapa((o) => ({ id: (o.attr('value') ?? '').trim(), nombre: o.text().trim() }))
+      .filter((o) => o.id && o.nombre)
+      .map((o) => ({ ...o, comparable: normalizarNombre(o.nombre) }))
+  }
+  const c = { tipos: opciones('tipodoc'), entidades: opciones('entidad1') }
+  if (c.tipos.length < 10) throw new CanarioError(`el catálogo de tipos trae ${c.tipos.length} opciones`)
+  return (guardados = c)
+}
+
+export async function idDeTipo(tipo: string): Promise<string | undefined> {
+  if (/^\d+$/.test(tipo)) return tipo
+  const buscado = paraComparar(tipo)
+  const { tipos } = await catalogos()
+  return (tipos.find((o) => o.comparable === buscado) ?? tipos.find((o) => o.comparable.includes(buscado)))?.id
+}
+
+// Cómo rotula el portal a las entidades que no se llaman como su alias.
+const ROTULOS: Readonly<Record<string, ReadonlyArray<string>>> = {
+  mintrabajo: ['Ministerio de Trabajo', 'Ministerio del Trabajo'],
+  minagricultura: ['Ministerio de Agricultura y Desarrollo Rural'],
+}
+
+export async function entidadesDe(institucion: string): Promise<string[]> {
+  const i = institucionDe(institucion)
+  if (!i) return []
+  const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(normalizarNombre))
+  return (await catalogos()).entidades.filter((e) => nombres.has(e.comparable)).map((e) => e.id)
+}
+
+export type Resultado = { readonly id: string; readonly titulo: string; readonly resumen: string; readonly url: string }
+
+export type Filtros = { readonly palabras?: string; readonly tipo?: string; readonly numero?: string; readonly anio?: string; readonly institucion?: string }
+
+type Encontrado = { readonly items: ReadonlyArray<Resultado>; readonly nota?: string; readonly omitida?: string }
+
+const TIPDOC_ACTO_LEGISLATIVO = String(idTipo('acto legislativo'))
+const guardadas = new Memoria<ReadonlyArray<Resultado>>({ entradas: 128 })
+
+function leerResultados(html: string, termino: string): Resultado[] {
+  const declarados = /encontrados:\s*(\d+)/i.exec(html)?.[1]
+  if (!declarados) throw new CanarioError('no aparece "Número de documentos encontrados"')
+  const aguja = paraComparar(termino)
+  const porId = new Map<string, Resultado>()
+  cargar(html).find('a[href*="norma.php?i="]').cada((a) => {
+    const id = (a.attr('href') ?? '').replace(/\D/g, '')
+    if (!id || porId.has(id)) return
+    const textos = (selector: string): string[] => a.find(selector).mapa((n) => colapsarEspacios(n.text())).filter(Boolean)
+    const items = textos('li')
+    const parrafos = items.length ? items : textos('p')
+    const resumen = (aguja && parrafos.find((t) => paraComparar(t).includes(aguja))) || parrafos.join(' ')
+    const todo = colapsarEspacios(a.text())
+    const titulo = colapsarEspacios(a.find('h5').text()) || (resumen && todo.endsWith(resumen) ? todo.slice(0, -resumen.length) : todo).trim()
+    porId.set(id, { id, titulo, resumen, url: `${BASE_GESTOR}/norma.php?i=${id}` })
+  })
+  if (Number(declarados) > 0 && !porId.size) throw new CanarioError('hay resultados pero ningún enlace de norma')
+  return [...porId.values()]
+}
+
+async function consultar(p: URLSearchParams, termino = ''): Promise<ReadonlyArray<Resultado>> {
+  const consulta = new URLSearchParams([...p, ['t', 'ejecuta_busqueda_avanzada2']]).toString()
+  const clave = `${consulta}|${termino}`
+  const guardada = guardadas.obtener(clave)
+  if (guardada) return guardada
+  const items = leerResultados(await traer(`${BASE_GESTOR}/gestion/funphp/funajax.php?${consulta}`), termino)
+  return items.length ? guardadas.poner(clave, items, TTL_BUSQUEDA_MS) : items
+}
+
+const avisoPalabrasVacias = (palabras: string): string[] => {
+  const { descartadas } = quitarStopwords(palabras)
+  return descartadas.length ? [`Se ignoraron palabras vacías (${descartadas.join(', ')}): el buscador del portal las une con OR e inundan el resultado.`] : []
+}
+
+const entero = (v: string | undefined): string => String(Number((v ?? '').replace(/\D/g, '')) || '')
+
+async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
+  const id = f.tipo && (await idDeTipo(f.tipo))
+  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: entero(f.numero), ano: entero(f.anio) }
+  const notas = f.palabras ? avisoPalabrasVacias(f.palabras) : []
+  if (f.tipo && !id) notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
+  return { p: new URLSearchParams(Object.entries(campos).filter((c): c is [string, string] => Boolean(c[1]))), notas }
+}
+
+const con = (p: URLSearchParams, campo: string, valor: string): URLSearchParams => {
+  const q = new URLSearchParams(p)
+  q.set(campo, valor)
+  return q
+}
+
+const sinRepetir = (items: ReadonlyArray<Resultado>): Resultado[] => [...new Map([...items].reverse().map((i) => [i.id, i])).values()].reverse()
+
+const henoDe = (i: Resultado): string => paraComparar(`${i.titulo} ${i.resumen}`)
+
+async function buscarPorEntidad(f: Filtros, entidades: ReadonlyArray<string>): Promise<Encontrado> {
+  const { palabras = '', ...resto } = f
+  const { p, notas } = await parametros(resto)
+  const items: Resultado[] = []
+  for (const entidad of entidades) items.push(...(await consultar(con(p, 'entidad1', entidad))))
+  const terminos = terminosSignificativos(palabras)
+  if (terminos.length) {
+    notas.push('El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.')
+  } else notas.push(...avisoPalabrasVacias(palabras))
+  const filtrados = sinRepetir(items).filter((i) => terminos.every((t) => henoDe(i).includes(t)))
+  return { items: filtrados, nota: notas.join(' ') || undefined }
+}
+
+// El portal trata la palabra con tilde y sin ella como búsquedas distintas.
+async function conVarianteSinTildes(p: URLSearchParams, palabras: string, items: ReadonlyArray<Resultado>): Promise<Encontrado> {
+  const usadas = p.get('palabras') ?? ''
+  if (sinTildes(usadas) === usadas) return { items }
+  try {
+    const unidos = sinRepetir([...items, ...(await consultar(con(p, 'palabras', sinTildes(usadas)), palabras))])
+    if (unidos.length === items.length) return { items }
+    return { items: unidos, nota: 'Se unieron los resultados con y sin tildes: el portal los trata como búsquedas distintas.' }
+  } catch (e) {
+    registrar({ evento: 'gestor_busqueda_sin_tildes', error: mensajeDe(e) })
+    return { items }
+  }
+}
+
+function ordenadosPorPalabras(items: ReadonlyArray<Resultado>, palabras: string, pedidas: string): { items: ReadonlyArray<Resultado>; notas: string[] } {
+  const terminos = terminosSignificativos(palabras)
+  if (!items.length || !palabras) return { items, notas: [] }
+  const contados = items.map((item) => ({ item, heno: henoDe(item) })).map((x) => ({ ...x, n: terminos.filter((t) => x.heno.includes(t)).length }))
+  const completas = contados.filter((c) => c.n === terminos.length).length
+  const ausentes = pedidas.split(' ').filter((t) => t && !contados.some((c) => c.heno.includes(paraComparar(t))))
+  const notas = [
+    terminos.length > 0 &&
+      completas < items.length &&
+      `${completas} de ${items.length} resultado(s) contienen ${terminos.length > 1 ? `las ${terminos.length} palabras` : 'la palabra'} en título o resumen (el portal busca también en otros campos y une con OR); van primero los que cubren más.`,
+    ausentes.length > 0 &&
+      `Atención: ${ausentes.map((t) => `"${t}"`).join(' y ')} ${ausentes.length === 1 ? 'no aparece' : 'no aparecen'} en ningún resultado — el portal une los términos con OR, así que coincidió solo el resto.`,
+  ].filter((n) => n !== false)
+  return { items: contados.sort((a, b) => b.n - a.n).map((c) => c.item), notas }
+}
+
+export async function buscar(f: Filtros): Promise<Encontrado> {
+  if (f.institucion && !f.numero) {
+    const entidades = await entidadesDe(f.institucion)
+    if (entidades.length) return buscarPorEntidad(f, entidades)
+    const omitida = `El catálogo del Gestor no tiene una entidad para "${f.institucion}": se omitió este paso en vez de buscar sin filtro y devolver normas de otra entidad.`
+    return { items: [], omitida }
+  }
+  const { p, notas } = await parametros(f)
+  if (!p.size) throw new Error('Indica al menos un filtro o unas palabras para buscar.')
+  const palabras = f.palabras ?? ''
+  let usados = p
+  let items = await consultar(p, palabras)
+  const numero = p.get('nrodoc') ?? ''
+  if (!items.length && numero.length === 1 && p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO) {
+    usados = con(p, 'nrodoc', `0${numero}`)
+    items = await consultar(usados, palabras)
+  }
+  const unidos = await conVarianteSinTildes(usados, palabras, items)
+  const orden = ordenadosPorPalabras(unidos.items, palabras, p.get('palabras') ?? '')
+  return { items: orden.items, nota: [...notas, unidos.nota, ...orden.notas].filter(Boolean).join(' ') || undefined }
+}
+
+type Enlace = { readonly rotulo: string; readonly ruta: string }
+
+export type Norma = {
+  readonly titulo: string
+  readonly fechas: Readonly<Record<string, string>>
+  readonly texto: string
+  readonly anexos: ReadonlyArray<Enlace & { readonly articulo: string }>
+}
+
+// Cada anexo deja una marca en el texto: el artículo donde cae es su dueño.
+function marcarAnexos(pagina: Nodo): Enlace[] {
+  const enlaces: Enlace[] = []
+  pagina.find('div.descripcion-contenido a[href^="documentos/"]').cada((a) => {
+    const ruta = a.attr('href') ?? ''
+    if (!/^documentos\/[A-Za-z0-9_.%()+-]+\.(?:pdf|docx?)$/i.test(ruta)) return
+    const texto = colapsarEspacios(a.text())
+    a.insertar(` ⟦ANEXO ${enlaces.length}⟧`, 'detras')
+    enlaces.push({ rotulo: /^https?:/i.test(texto) || !texto ? ruta.slice('documentos/'.length) : texto, ruta })
+  })
+  return enlaces
+}
+
+function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): Norma['anexos'] {
+  if (!enlaces.length) return []
+  const dueno = new Map(segmentar(texto).bloques.flatMap((b) => [...b.texto.matchAll(/⟦ANEXO (\d+)⟧/g)].map((m) => [Number(m[1]), b.rotulo] as const)))
+  const unicos = new Map<string, Enlace & { articulo: string }>()
+  enlaces.forEach((e, i) => {
+    const articulo = dueno.get(i) ?? ''
+    const clave = `${articulo}|${e.ruta}`
+    if (!unicos.has(clave)) unicos.set(clave, { articulo, ...e })
+  })
+  return [...unicos.values()]
+}
+
+// El portal guarda el texto anterior y la jurisprudencia de cada artículo tras un botón.
+function aplanarPestanas(pagina: Nodo): void {
+  pagina.find('button[onclick*="mostrar_ocultar_jurisprudencia"]').cada((boton) => {
+    const tarjeta = pagina.find(`#juris${/\((\d+)\)/.exec(boton.attr('onclick') ?? '')?.[1] ?? ''}`)
+    tarjeta.children('.card-header').reemplazar()
+    if (/norma anterior/i.test(boton.text())) {
+      const primero = tarjeta.find('p').first()
+      ;(primero.length ? primero : tarjeta).insertar('TEXTO ANTERIOR: ', 'dentro')
+    }
+    boton.reemplazar()
+  })
+}
+
+export const leerNorma = recordando((html): Norma => {
+  const pagina = cargar(html)
+  const titulo = pagina.find('h2.titulo-norma').text().trim()
+  if (!titulo) throw new CanarioError('no se encontró h2.titulo-norma')
+  const fechas = pagina.find('#collapseOne p').mapa((p) => /^([^:]+):([\s\S]*)$/.exec(p.text().trim()))
+  const enlaces = marcarAnexos(pagina)
+  pagina.find('div.descripcion-contenido img, div.col-lg-9 img').cada((img) => {
+    const src = img.attr('src')
+    if (src) img.reemplazar(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${new URL(src, `${BASE_GESTOR}/`)}]`)
+  })
+  aplanarPestanas(pagina)
+  const marcado = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
+  return {
+    titulo,
+    fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),
+    texto: marcado.replace(/ ?⟦ANEXO \d+⟧/g, ''),
+    anexos: anexosPorArticulo(marcado, enlaces),
+  }
+})
+
+export type DocumentoTematico = { readonly tema: string; readonly subtema: string; readonly titulo: string; readonly id: string; readonly url: string }
+
+export type Tematica = {
+  readonly declarados: number
+  readonly normas: ReadonlyArray<DocumentoTematico>
+  readonly conceptos: ReadonlyArray<DocumentoTematico>
+  readonly jurisprudencia: number
+}
+
+const COLUMNAS = ['normas', 'conceptos', 'jurisprudencia'] as const
+const LLAMADA = /info_restrictor\('([^']*)','([^']*)','([^']*)',\d+,(\d+)\)/
+
+const documentosDe = (celda: Nodo): DocumentoTematico[] =>
+  celda.find('a[onclick]').mapa((a) => {
+    const [, tema = '', subtema = '', titulo = '', id] = LLAMADA.exec(a.attr('onclick') ?? '') ?? []
+    if (!id) return null
+    return { tema: colapsarEspacios(tema), subtema: colapsarEspacios(subtema), titulo: colapsarEspacios(titulo), id, url: `${BASE_GESTOR}/norma.php?i=${id}` }
+  })
+
+/** Las normas, conceptos y providencias que el Gestor clasifica bajo un tema. */
+export async function tematica(texto: string): Promise<Tematica> {
+  const pagina = cargar(await traer(`${BASE_GESTOR}/consulta-tematica.php?${new URLSearchParams({ texto })}`))
+  const declarados = Number(/temas y subtemas encontrados:\s*(\d+)/i.exec(pagina.text())?.[1])
+  if (!Number.isInteger(declarados)) throw new CanarioError('no aparece "Número de temas y subtemas encontrados" en la consulta temática')
+  if (declarados === 0) return { declarados, normas: [], conceptos: [], jurisprudencia: 0 }
+  const rotulos = pagina.find('thead').first().find('th').mapa((th) => paraComparar(colapsarEspacios(th.text())))
+  const columnas = COLUMNAS.map((c) => rotulos.indexOf(c))
+  if (columnas.includes(-1)) throw new CanarioError('la tabla de la consulta temática no trae las columnas Tema, Normas, Jurisprudencia y Conceptos')
+  const filas = pagina.find('tr').mapa((tr) => tr.children('td')).filter((celdas) => celdas.length > Math.max(...columnas))
+  if (!filas.length) throw new CanarioError(`la consulta temática anuncia ${declarados} temas y subtemas pero ninguna fila de resultados`)
+  const [normas, conceptos, providencias] = columnas.map((c, i) => {
+    const clave = (d: DocumentoTematico): string => (i === 2 ? d.id : `${d.tema}\0${d.subtema}\0${d.id}`)
+    const unicos = new Map<string, DocumentoTematico>()
+    for (const d of filas.flatMap((celdas) => documentosDe(celdas.eq(c)))) if (!unicos.has(clave(d))) unicos.set(clave(d), d)
+    return [...unicos.values()]
+  }) as [DocumentoTematico[], DocumentoTematico[], DocumentoTematico[]]
+  if (!normas.length && !conceptos.length && !providencias.length) {
+    throw new CanarioError(`la consulta temática anuncia ${declarados} temas y subtemas pero ninguna fila con id de documento`)
+  }
+  return { declarados, normas, conceptos, jurisprudencia: providencias.length }
+}
 
 const NOMBRE = 'Gestor Normativo de Función Pública'
 const ORIGEN = { nombre: NOMBRE, dominios: [BASE_GESTOR] }
@@ -20,8 +317,8 @@ const ORIGEN = { nombre: NOMBRE, dominios: [BASE_GESTOR] }
 const tipoParaElPortal = ({ tipo, numero }: ConsultaNorma): string | undefined =>
   !tipo || (numero && normalizarTipo(tipo).startsWith('decreto')) ? undefined : String(idTipo(tipo) ?? tipo)
 
-async function buscar(c: ConsultaNorma): Promise<Busqueda> {
-  const { items, nota, omitida } = await portal.buscar({ ...c, tipo: tipoParaElPortal(c), institucion: c.numero ? undefined : c.institucion })
+async function buscarGestor(c: ConsultaNorma): Promise<Busqueda> {
+  const { items, nota, omitida } = await buscar({ ...c, tipo: tipoParaElPortal(c), institucion: c.numero ? undefined : c.institucion })
   const deEntidad = c.numero ? undefined : c.institucion
   return { hallazgos: items.map(({ id, ...r }) => hallazgoDe({ fuente: 'gestor', id }, { ...r, emisor: deEntidad ?? r.titulo })), nota, omitida }
 }
@@ -81,6 +378,6 @@ async function leerAnexo(id: string, ruta: string): Promise<Lectura> {
 export const GESTOR: FuenteNorma = {
   clave: 'gestor',
   nombre: NOMBRE,
-  buscar,
+  buscar: buscarGestor,
   leer: (ref) => (ref.fuente === 'gestor_anexo' ? leerAnexo(ref.id, ref.ruta) : leer(refDe(ref, 'gestor').id)),
 }

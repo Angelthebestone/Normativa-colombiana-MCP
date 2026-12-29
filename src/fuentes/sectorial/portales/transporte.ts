@@ -4,8 +4,7 @@ import { identidadDeTitulo, normalizarNumero, tipoCompatible, filtrarPorTipo } f
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { esActoDePersonal, regulador } from '../adaptador.ts'
-import { actosDe, celdasDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto } from '../listado.ts'
+import { esActoDePersonal, regulador, actosDe, celdasDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto } from '../adaptador.ts'
 
 const SUPER = 'https://www.supertransporte.gov.co/index.php'
 

@@ -3,8 +3,7 @@ import { buscarAvance } from '../../../nucleo/documento/buscador_avance.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { regulador, type Adaptador, type Metadatos } from '../adaptador.ts'
-import { acto, actosDe, deListado, limpio } from '../listado.ts'
+import { regulador, type Adaptador, type Metadatos, acto, actosDe, deListado, limpio } from '../adaptador.ts'
 
 type Normograma = Metadatos & { readonly buscador: string; readonly docs: string }
 

@@ -7,9 +7,8 @@ import { listaJson } from '../../../nucleo/parse/json.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, paraComparar, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
-import { esActoDePersonal, regulador, type ActoSectorial } from '../adaptador.ts'
+import { esActoDePersonal, regulador, type ActoSectorial, acto, actosDe, celdasDe, conTexto, limpio, leerUnaVez } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { acto, actosDe, celdasDe, conTexto, limpio, leerUnaVez } from '../listado.ts'
 
 const MME = 'https://normativame.minenergia.gov.co'
 const CONSULTA = `${MME}/loader.php`

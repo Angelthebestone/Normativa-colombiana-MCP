@@ -5,7 +5,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { exigirOrigen } from '../../../nucleo/http/index.ts'
-import { actosDe, deListado, identificar, limpio, segunTipo, seccionesDelTipo } from '../listado.ts'
+import { actosDe, deListado, identificar, limpio, segunTipo, seccionesDelTipo } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 
 const CNE = 'https://www.cne.gov.co'

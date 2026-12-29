@@ -6,8 +6,7 @@ import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } f
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, seccionesDelTipo, type Pagina, leerUnaVez } from '../listado.ts'
+import { regulador, type ActoSectorial, actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, seccionesDelTipo, type Pagina, leerUnaVez } from '../adaptador.ts'
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`

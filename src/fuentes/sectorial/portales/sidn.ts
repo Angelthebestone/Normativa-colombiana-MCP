@@ -6,8 +6,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import type { Nodo } from '../../../nucleo/html/index.ts'
-import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { acto, limpio, tipoAdmitido } from '../listado.ts'
+import { regulador, type ActoSectorial, acto, limpio, tipoAdmitido } from '../adaptador.ts'
 
 const SIDN = 'https://sidn.ramajudicial.gov.co'
 const BUSQUEDA = `${SIDN}/Legislacion/BusquedaExtendidaFuenteNormativa`

@@ -4,8 +4,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { regulador, type ActoSectorial, type Adaptador, type Metadatos } from '../adaptador.ts'
-import { acto, identificar, porAnio, porTexto, segunTipo } from '../listado.ts'
+import { regulador, type ActoSectorial, type Adaptador, type Metadatos, acto, identificar, porAnio, porTexto, segunTipo } from '../adaptador.ts'
 
 type Fila = Readonly<Record<string, string | number | boolean | null | undefined>> & { readonly File?: { readonly Name?: string; readonly ServerRelativeUrl?: string } }
 

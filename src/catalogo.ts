@@ -1,6 +1,6 @@
 import { DESCRIPTORES_CONTRATACION } from './fuentes/contratacion/catalogo.ts'
 import { PORTALES_DATOS } from './fuentes/datos/catalogo.ts'
-import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/catalogo.ts'
+import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/index.ts'
 import { PORTALES_EMPRESA } from './fuentes/empresa/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
 import { anexoDeCobertura, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'

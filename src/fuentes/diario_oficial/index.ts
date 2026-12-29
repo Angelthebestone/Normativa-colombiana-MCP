@@ -1,11 +1,24 @@
+import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
 import type { Nodo } from '../../nucleo/html/index.ts'
-import { formulario, pedir, type Opciones, type Respuesta } from '../../nucleo/http/index.ts'
+import { formulario, type Opciones, pedir, type Respuesta } from '../../nucleo/http/index.ts'
 import { CABECERAS_PARCIAL, camposDePagina, camposDeTabla, tablaDeParcial } from '../../nucleo/http/primefaces.ts'
 import { RespuestaCortada } from '../../nucleo/http/transporte.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../nucleo/parse/texto.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
+
+export const DESCRIPTORES_DIARIO: ReadonlyArray<DescriptorFuente> = [
+  {
+    clave: 'diario',
+    dominio: 'diario',
+    nombre: 'Diario Oficial',
+    portal: 'https://svrpubindc.imprenta.gov.co/diario/index.xhtml',
+    cobertura: 'Ediciones del Diario Oficial por número, rango de fechas o tipo y número de norma.',
+    limitaciones: 'Lista ediciones, no trae articulado ni un PDF con enlace estable; un vacío no prueba que la norma no exista.',
+    capacidades: ['buscar'],
+  },
+]
 
 export const BASE = 'https://svrpubindc.imprenta.gov.co/diario/index.xhtml'
 export const MAXIMO = 50

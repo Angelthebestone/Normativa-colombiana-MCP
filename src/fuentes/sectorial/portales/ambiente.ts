@@ -7,7 +7,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
 import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../listado.ts'
+import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../adaptador.ts'
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const FECHA_PARQUES = [/Publicado:\s*(\d{4}-\d{2}-\d{2})/, /\b(\d{1,2}\/\d{1,2}\/\d{4})\b/, /\b(\d{1,2}\s+de\s+[A-Za-zÀ-ÿ]+\s+de\s+\d{4})\b/]

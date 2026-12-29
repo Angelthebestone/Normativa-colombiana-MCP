@@ -5,9 +5,8 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { regulador } from '../adaptador.ts'
+import { regulador, actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../listado.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
 const DNDA = 'https://www.derechodeautor.gov.co'

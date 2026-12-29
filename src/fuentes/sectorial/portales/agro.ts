@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { acto, actosDe, conTexto, deListado, limpio, porAnio } from '../listado.ts'
+import { acto, actosDe, conTexto, deListado, limpio, porAnio } from '../adaptador.ts'
 
 const AGRO = 'https://www.minagricultura.gov.co'
 const TIPO_NUM = /^(LEY|DECRETO|RESOLUCI[ÓO]N|ACUERDO)\.?\s*(?:No\.?|N[ÚU]M(?:ERO)?\.?)?\s*[\d.]+\s*/i

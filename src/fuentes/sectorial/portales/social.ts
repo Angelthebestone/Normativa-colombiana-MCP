@@ -7,7 +7,7 @@ import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
 import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../listado.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../adaptador.ts'
 
 const MINTRABAJO = 'https://www.mintrabajo.gov.co'
 const filasMintrabajo = (p: Pagina): Nodo =>

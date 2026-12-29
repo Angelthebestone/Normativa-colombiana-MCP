@@ -7,8 +7,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe, listaJson } from '../../../nucleo/parse/json.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { acto, conTexto, fusionar, porAnio, porAnioDesc, segunTipo, tipoAdmitido } from '../listado.ts'
+import { regulador, type ActoSectorial, acto, conTexto, fusionar, porAnio, porAnioDesc, segunTipo, tipoAdmitido } from '../adaptador.ts'
 
 const RELATORIA = 'https://relatoria.colombiacompra.gov.co'
 const API_ANCP = `${RELATORIA}/wp-json/wp/v2`

@@ -5,8 +5,7 @@ import { CABECERAS_PARCIAL, camposDePagina, camposDeTabla, tablaDeParcial } from
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { acto, celdasDe, porAnio } from '../listado.ts'
+import { regulador, type ActoSectorial, acto, celdasDe, porAnio } from '../adaptador.ts'
 
 const IMPRENTA = 'https://svrpubindc.imprenta.gov.co'
 const PORTAL = `${IMPRENTA}/senado/index.xhtml`

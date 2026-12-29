@@ -4,8 +4,7 @@ import { filtrarPorTipo, tipoCompatible } from '../../../nucleo/norma/identidad.
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial } from '../adaptador.ts'
-import { leerUnaVez, limpio, porAnio } from '../listado.ts'
+import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial, leerUnaVez, limpio, porAnio } from '../adaptador.ts'
 
 const MINTRANSPORTE = 'https://mintransporte.gov.co'
 const ACTOS = `${MINTRANSPORTE}/normatividad/actos/`

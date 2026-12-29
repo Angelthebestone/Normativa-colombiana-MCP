@@ -1,4 +1,4 @@
-import { TEMAS_ANLA, temaAnlaDe } from '../../fuentes/normas/sectorial.ts'
+import { TEMAS_ANLA, temaAnlaDe } from '../../fuentes/normas/registro.ts'
 import { codigoDe, codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
 import { institucionDe } from '../../nucleo/norma/instituciones.ts'

@@ -1,5 +1,5 @@
 import { tematica, type DocumentoTematico } from '../../fuentes/gestor/index.ts'
-import { listarEureka, type EntradaAnla, type SeccionAnla } from '../../fuentes/normas/sectorial.ts'
+import { listarEureka, type EntradaAnla, type SeccionAnla } from '../../fuentes/normas/registro.ts'
 import { identidadDeTitulo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
