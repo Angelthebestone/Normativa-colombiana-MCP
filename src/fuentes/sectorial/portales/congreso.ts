@@ -1,6 +1,6 @@
 import { Memoria, TTL_BUSQUEDA_MS } from '../../../nucleo/cache/memoria.ts'
 import { cuerpoDeBytes } from '../../../nucleo/documento/lectura.ts'
-import { fechaDmy } from '../../../nucleo/fecha.ts'
+import { fechaDmy, dmyDe } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedir, pedirBytes } from '../../../nucleo/http/index.ts'
 import { CABECERAS_PARCIAL, camposDePagina, camposDeTabla, tablaDeParcial } from '../../../nucleo/http/formularios.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
@@ -55,7 +55,7 @@ async function parcial(s: Sesion, evento: 'filter' | 'page', campos: Record<stri
 /** Las gacetas con ese número, de la más reciente a la más antigua. Con `fecha` basta el filtro: el botón de descarga falla tras paginar (medido el 2026-12-25). */
 async function conNumero(numero: string, fecha?: string): Promise<{ sesion: Sesion; filas: Fila[] }> {
   const { sesion } = await abrir()
-  const dia = fecha?.split('-').reverse().join('/') ?? ''
+  const dia = fecha ? dmyDe(fecha) : ''
   const filtro = { [`${TABLA}:j_idt11:filter`]: numero, [`${TABLA}:j_idt14_input`]: '', [`${TABLA}:calFechaGaceta_input`]: dia, [`${TABLA}:j_idt20:filter`]: '' }
   let r = await parcial(sesion, 'filter', { ...filtro, [`${TABLA}_filtering`]: 'true' })
   if (!fecha && (r.total ?? 0) > r.filas.length) {

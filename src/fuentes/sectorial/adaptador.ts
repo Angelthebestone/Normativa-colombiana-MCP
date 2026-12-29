@@ -203,10 +203,7 @@ const PAGINAS_LEIDAS = 40
 /** Un lector que pide e interpreta cada página una sola vez por hora: lo que devuelve depende solo de la clave. */
 export function leerUnaVez<A extends ReadonlyArray<unknown>, T extends object>(leer: (...claves: A) => Promise<T>): (...claves: A) => Promise<T> {
   const leidas = new Memoria<T>({ entradas: PAGINAS_LEIDAS })
-  return async (...claves) => {
-    const clave = JSON.stringify(claves)
-    return leidas.obtener(clave) ?? leidas.poner(clave, await leer(...claves), TTL_BUSQUEDA_MS)
-  }
+  return (...claves) => leidas.recordar(claves, TTL_BUSQUEDA_MS, () => leer(...claves))
 }
 
 type PaginaAnual = { readonly anio: string; readonly url: string }

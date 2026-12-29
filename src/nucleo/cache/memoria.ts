@@ -39,6 +39,12 @@ export class Memoria<T> {
     return valor
   }
 
+  /** Lo guardado bajo esas partes o lo que dé `pedir`; un fallo no se guarda. */
+  async recordar(partes: ReadonlyArray<unknown>, ttlMs: number, pedir: () => Promise<T>): Promise<T> {
+    const clave = JSON.stringify(partes)
+    return this.obtener(clave) ?? this.poner(clave, await pedir(), ttlMs)
+  }
+
   #quitar(clave: string): void {
     this.#peso -= this.#entradas.get(clave)?.peso ?? 0
     this.#entradas.delete(clave)

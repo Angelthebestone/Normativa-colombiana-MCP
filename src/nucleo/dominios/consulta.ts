@@ -24,12 +24,6 @@ const LECTURAS_EN_MEMORIA = 256
 const paginas = new Memoria<Pagina>({ entradas: LECTURAS_EN_MEMORIA })
 const registros = new Memoria<{ readonly valor: Registro | undefined }>({ entradas: LECTURAS_EN_MEMORIA })
 
-/** Lo recordado bajo esa clave o lo que dé `pedir`; un fallo no se guarda. */
-async function recordar<T extends object>(memoria: Memoria<T>, partes: ReadonlyArray<unknown>, pedir: () => Promise<T>): Promise<T> {
-  const clave = JSON.stringify(partes)
-  return memoria.obtener(clave) ?? memoria.poner(clave, await pedir(), TTL_LECTURA_MS)
-}
-
 type Leida = { readonly clave: string; readonly nombre: string } & (Pagina | { readonly fallo: string } | { readonly omitida: string })
 
 const elementoDe = (clave: string, r: Registro): Elemento => ({
@@ -46,7 +40,7 @@ async function buscarEn<F, E>(p: Portal<F, E>, filtro: F, { tramo, unica }: { re
   const omitida = omisionDe(p, filtro)
   if (omitida !== undefined) return { clave, nombre, omitida }
   try {
-    return { clave, nombre, ...(await recordar(paginas, [clave, filtro, tramo], () => p.buscar(filtro, tramo))) }
+    return { clave, nombre, ...(await paginas.recordar([clave, filtro, tramo], TTL_LECTURA_MS, () => p.buscar(filtro, tramo))) }
   } catch (e) {
     // Un argumento que falta no es un fallo de la fuente: si era la única, sube como error.
     if (unica && e instanceof ArgumentoInvalidoError) throw e
@@ -111,7 +105,7 @@ async function leerDe<F, E>({ descriptor: d, leer }: Portal<F, E>, l: Lectura<F,
   const { clave, nombre } = d
   if (!activa(clave)) return { clave, nombre, aviso: avisoApagada(clave, nombre) }
   try {
-    const { valor: r } = await recordar(registros, [clave, id, extra], async () => ({ valor: await leer(id, extra) }))
+    const { valor: r } = await registros.recordar([clave, id, extra], TTL_LECTURA_MS, async () => ({ valor: await leer(id, extra) }))
     if (!r) return { clave, nombre, aviso: `${nombre} respondió vacío. ${sobreVacio}` }
     return {
       clave,

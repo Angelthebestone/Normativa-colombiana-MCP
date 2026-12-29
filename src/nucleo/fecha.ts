@@ -30,6 +30,9 @@ export function fechaDmy(texto: string): string {
   return m ? isoDe(m[3]!, m[2]!, m[1]!) : ''
 }
 
+/** @example dmyDe('2026-01-05') // '05/01/2026' */
+export const dmyDe = (iso: string): string => iso.split('-').reverse().join('/')
+
 /** @example fechaEscrita('15 de enero de 2026') // '2026-01-15' */
 export function fechaEscrita(texto: string): string {
   const m = /(\d{1,2})\s+(?:de\s+)?([a-záéíóúñ]+)\s+(?:de\s+)?((?:19|20)\d{2})/i.exec(texto)
