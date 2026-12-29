@@ -97,7 +97,7 @@ export const aerocivil = regulador({
   portal: PORTAL_AEROCIVIL,
   bloqueada: {
     razon: 'el portal redirige la descarga de PDF (lFuncion=validar) a una validación interactiva que devuelve 403 (medido el 2026-12-15).',
-    sugerencia: 'Abre el enlace oficial en el navegador o busca leyes y decretos nacionales por tipo, número y año sin institución.',
+    sugerencia: 'Para leer leyes y decretos nacionales, búscalos por tipo, número y año sin institución.',
   },
   async buscar({ texto = '', tipo = '', anio, limite }) {
     const pagina = cargar(await resultadosDeAerocivil({ 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' }))
@@ -112,8 +112,9 @@ export const aerocivil = regulador({
         const [rotulo = '', ident = '', dia = '', resumen, entidad] = celdasDe(tr)
         if (!ident) return null
         const id = identidadDeTitulo(`${rotulo} ${ident}`) ?? identidadDeTitulo(ident)
+        const numero = id?.numero || /^\s*([A-Z0-9-]+)\b/i.exec(ident)?.[1]
         const fecha = fechaDmy(dia)
-        return { tipo: rotulo || id?.tipo, numero: id?.numero, anio: id?.anio || fecha.slice(0, 4) || primerAnio(ident), fecha, epigrafe: [ident, entidad && `(${entidad})`, resumen].filter(Boolean).join(' ') }
+        return { tipo: rotulo || id?.tipo, numero, anio: id?.anio || fecha.slice(0, 4) || primerAnio(ident), fecha, epigrafe: [ident, entidad && `(${entidad})`, resumen].filter(Boolean).join(' ') }
       },
     })
     const items = porAnio(actos, anio)
