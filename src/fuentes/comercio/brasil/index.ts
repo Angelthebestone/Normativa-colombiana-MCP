@@ -85,7 +85,7 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   const notas = [
     ...(await notasDeAce(l.prefijo)),
     `Versiones: ${l.ncm.version}; fichero ${gecex.archivo}; anexo I: ${gecex.actualizado['I'] ?? 'sin fecha'}.`,
-    'Los anexos IV, V, VI, VIII, IX y X prevalecen sobre la TEC y la alícuota aplicada (lo dice el propio anexo); aquí no se elige cuál aplica.',
+    'Los anexos IV, V, VI, VIII, IX, X y XI prevalecen sobre la TEC y la alícuota aplicada (lo dice el propio anexo); aquí no se elige cuál aplica.',
     `La preferencia del ACE 72 usa NALADI/SH 96 (${URL_ACE}), distinta de la NCM: verifica la correspondencia. Exige certificado de origen, que no se comprueba.`,
     ...l.aviso,
   ]
