@@ -28,3 +28,6 @@ export function formasDe(palabra: string): ReadonlyArray<string> {
   )
   return [...new Set([...conVocal, ...conEnie])]
 }
+
+/** Las cifras de un balance, con dos decimales como mucho. */
+export const FORMATO_CIFRA = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })

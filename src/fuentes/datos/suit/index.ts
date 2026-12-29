@@ -3,43 +3,41 @@ import { paginaDe, type Dato, type Pagina, type Portal, type Registro, type Tram
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL, CIFRA_OPCIONAL } from '../../../nucleo/parse/json.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
-import { consultaPaginada, filasDe, type Fila } from '../../../nucleo/socrata.ts'
-import { exigirSinFiltros, terminosDe, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
+import { consultaPaginada, filasDe, type Fila, rotuloDe } from '../../../nucleo/socrata.ts'
+import { exigirSinFiltros, terminosDe, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO } from '../filtros.ts'
 import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 
 const VISOR = 'https://visorsuit.funcionpublica.gov.co'
 // El visor no busca: el inventario sale del conjunto que Función Pública publica, con cortes de 2014 a 2023 (medido el 2026-12-25).
 const INVENTARIO = 'k7xp-z2d2'
 const COLUMNAS_INVENTARIO = 'codigo_id_tramite,max(fuente) as tramite,max(nombre_entidad) as entidad,max(municipio) as lugar,max(fecha_vigencia) as anio'
-const QUE_INVENTARIO = `SUIT (recurso ${INVENTARIO} de datos.gov.co)`
+const QUE_INVENTARIO = rotuloDe('SUIT', INVENTARIO)
 const QUE = 'SUIT (visor de Función Pública)'
 const CON_TILDE: Readonly<Record<string, string>> = { A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', N: 'Ñ' }
 const MAX_REQUISITOS_POR_PASO = 12
 const UNIDADES: Readonly<Record<string, string>> = { HORA: 'hora(s)', DIA: 'día(s)', MES: 'mes(es)', HABIL: 'hábil(es)', CALENDARIO: 'calendario' }
 
-const TEXTO = z.string().nullish()
-const NUMERO = z.union([z.number(), z.string()]).nullish()
-const NOMBRADO = z.object({ nombre: TEXTO }).nullish()
-const PAGO = z.object({ descripcion: TEXTO, valor: NUMERO, tipoMoneda: NOMBRADO })
-const REQUISITO = z.object({ tipoRequisito: TEXTO, nombreDocumento: TEXTO, anotacionAdicional: TEXTO, descripcionSolicitud: TEXTO, descripcionVerificado: TEXTO, valoresPago: z.array(PAGO).nullish() })
-const NORMA = z.object({ tipoNorma: NOMBRADO, numero: NUMERO, ano: NUMERO, articulos: TEXTO })
+const NOMBRADO = z.object({ nombre: TEXTO_OPCIONAL }).nullish()
+const PAGO = z.object({ descripcion: TEXTO_OPCIONAL, valor: CIFRA_OPCIONAL, tipoMoneda: NOMBRADO })
+const REQUISITO = z.object({ tipoRequisito: TEXTO_OPCIONAL, nombreDocumento: TEXTO_OPCIONAL, anotacionAdicional: TEXTO_OPCIONAL, descripcionSolicitud: TEXTO_OPCIONAL, descripcionVerificado: TEXTO_OPCIONAL, valoresPago: z.array(PAGO).nullish() })
+const NORMA = z.object({ tipoNorma: NOMBRADO, numero: CIFRA_OPCIONAL, ano: CIFRA_OPCIONAL, articulos: TEXTO_OPCIONAL })
 const TRAMITE = z.object({
   nombre: z.string(),
-  estadoNombre: TEXTO,
-  proposito: TEXTO,
-  productoFinal: TEXTO,
+  estadoNombre: TEXTO_OPCIONAL,
+  proposito: TEXTO_OPCIONAL,
+  productoFinal: TEXTO_OPCIONAL,
   obtencionInmediata: z.boolean().nullish(),
-  tiempoObtencion: NUMERO,
-  tiempoObtencionTipo: TEXTO,
-  habilCalendario: TEXTO,
-  tipoMedioElectronico: TEXTO,
-  urlTramiteEnLinea: TEXTO,
+  tiempoObtencion: CIFRA_OPCIONAL,
+  tiempoObtencionTipo: TEXTO_OPCIONAL,
+  habilCalendario: TEXTO_OPCIONAL,
+  tipoMedioElectronico: TEXTO_OPCIONAL,
+  urlTramiteEnLinea: TEXTO_OPCIONAL,
   fechaModificacion: z.number().nullish(),
-  institucion: z.object({ nombre: z.string(), nombreMunicipio: TEXTO, nombreDepartamento: TEXTO }),
-  momentos: z.array(z.object({ descripcion: TEXTO, requisitos: z.array(REQUISITO).nullish() })),
+  institucion: z.object({ nombre: z.string(), nombreMunicipio: TEXTO_OPCIONAL, nombreDepartamento: TEXTO_OPCIONAL }),
+  momentos: z.array(z.object({ descripcion: TEXTO_OPCIONAL, requisitos: z.array(REQUISITO).nullish() })),
   fundamentoLegalList: z.array(NORMA).nullish(),
 })
 type Tramite = z.output<typeof TRAMITE>
@@ -101,7 +99,7 @@ const normaDe = (n: z.output<typeof NORMA>): string | undefined => unidas([unida
 
 async function leer(id: string, extra: ConsultaDatos): Promise<Registro> {
   exigirSinFiltros(extra, () => 'Un trámite del SUIT es una ficha, no filas: no admite palabras, territorio, desde ni hasta. Para buscar otro, usa palabras sin ref con fuente="suit".')
-  const r = await pedir(`${VISOR}/api/tramite?fi=${id}`, { accept: 'application/json', plazo: 30_000 }).catch((e: unknown) => {
+  const r = await pedir(`${VISOR}/api/tramite?fi=${id}`, JSON_ACEPTADO).catch((e: unknown) => {
     throw new Error(`${QUE} no entregó el trámite ${id}: ${e instanceof Error ? e.message : String(e)} El visor también responde así a un número retirado; ábrelo en ${enlaceDe(id)}.`)
   })
   const t = jsonConForma(RESPUESTA, cuerpoOk(r, QUE, `leer el trámite ${id}`), QUE).tramite.json

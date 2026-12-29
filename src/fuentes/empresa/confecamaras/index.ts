@@ -3,12 +3,12 @@ import { paginaDe, type Dato, type Pagina, type Portal, type Registro, type Tram
 import { conForma } from '../../../nucleo/parse/json.ts'
 import { literal, palabrasDeNombre } from '../../../nucleo/parse/soql.ts'
 import { colapsarEspacios, paraComparar, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { conjuntoDe, filasDe } from '../../../nucleo/socrata.ts'
+import { conjuntoDe, filasDe, rotuloDe } from '../../../nucleo/socrata.ts'
 import { formasDe, type FiltroEmpresa } from '../identidad.ts'
 
 const RECURSO = 'c82u-588k'
 const URL_CONJUNTO = conjuntoDe(RECURSO)
-const QUE = `Registro mercantil de Confecámaras (recurso ${RECURSO} de datos.gov.co)`
+const QUE = rotuloDe('Registro mercantil de Confecámaras', RECURSO)
 // El conjunto mezcla personas naturales, cuyo número es la cédula: solo se piden sociedades y entidades. Una fila traía organizacion_juridica = 'PERSONA NATURAL' dentro de esa categoría (medido el 2026-12-24).
 const SOCIEDADES = "clase_identificacion = 'NIT' AND categoria_matricula like 'SOCIEDAD%' AND (organizacion_juridica IS NULL OR organizacion_juridica != 'PERSONA NATURAL')"
 const MATRICULAS_POR_NIT = 20

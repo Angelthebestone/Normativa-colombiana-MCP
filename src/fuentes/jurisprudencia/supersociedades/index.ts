@@ -1,3 +1,4 @@
+import { TEXTO_OPCIONAL_RECORTADO } from '../../../nucleo/parse/json.ts'
 import { z } from 'zod'
 import { consultarIndice } from '../../../nucleo/http/elastic.ts'
 import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
@@ -19,14 +20,13 @@ const CAMPOS_BUSCADOS = ['titulo^3', 'informacion.tema^2', 'documento_principal.
 // El orden en que se componen las sentencias orales, que no traen un documento único.
 const APARTADOS = ['Antecedentes', 'Hechos', 'Pretensiones', 'Consideraciones', 'Resuelve', 'Costas', 'Sanciones_procesales'] as const
 
-const opcional = z.string().trim().nullish()
 const HIT = z.object({
   _id: z.string(),
   _source: z.object({
     titulo: z.string(),
-    informacion: z.object({ tipo_contenido: z.string(), consecutivo: opcional, numero_radicado: opcional, numero_proceso: opcional, fecha_sentencia: opcional, tema: opcional }),
-    descriptores: z.array(z.object({ descriptor_principal: opcional, descriptores_secundarios: z.array(z.string()).nullish() })).nullish(),
-    documento_principal: z.object({ contenido_archivo: opcional }).nullish(),
+    informacion: z.object({ tipo_contenido: z.string(), consecutivo: TEXTO_OPCIONAL_RECORTADO, numero_radicado: TEXTO_OPCIONAL_RECORTADO, numero_proceso: TEXTO_OPCIONAL_RECORTADO, fecha_sentencia: TEXTO_OPCIONAL_RECORTADO, tema: TEXTO_OPCIONAL_RECORTADO }),
+    descriptores: z.array(z.object({ descriptor_principal: TEXTO_OPCIONAL_RECORTADO, descriptores_secundarios: z.array(z.string()).nullish() })).nullish(),
+    documento_principal: z.object({ contenido_archivo: TEXTO_OPCIONAL_RECORTADO }).nullish(),
     metadatos: z.record(z.unknown()).nullish(),
   }),
 })

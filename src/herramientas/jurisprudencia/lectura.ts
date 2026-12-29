@@ -3,7 +3,7 @@ import type { Crudo, Pedido } from './pedido.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
 import { type Bloque, buscarBloques, paginar, parrafos } from '../../nucleo/norma/documento.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
-import { type ClaveTramo, mapaDeSecciones, type OpcionesDeMapa, type Tramo } from '../../nucleo/parse/secciones.ts'
+import { type ClaveTramo, mapaDeSecciones, type OpcionesDeMapa, type Tramo, ENCABEZADO_PROVIDENCIA } from '../../nucleo/parse/secciones.ts'
 import { compactar, type Notas, notasDe } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion, avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 
@@ -38,7 +38,6 @@ const VOTOS: ReadonlySet<ClaveTramo> = new Set(['salvamentos', 'aclaraciones'])
 const AVISO_DE_VOTO = '\nATENCIÓN: es un voto particular, no la doctrina de la Sala: esa está en las consideraciones de la mayoría.'
 const AVISO_TRAS_FIRMAS = '\nATENCIÓN: va después de las firmas, no es parte del resuelve: puede traer anexos o votos particulares.'
 
-const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
 export const cargada = (cabecera: ReadonlyArray<string>, texto: string, opciones: OpcionesDeMapa = {}): Cargada =>
   ({ cabecera, texto, tramos: mapaDeSecciones(texto, { encabezado: ENCABEZADO_PROVIDENCIA, ...opciones }) })

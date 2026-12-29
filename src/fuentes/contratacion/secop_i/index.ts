@@ -2,7 +2,7 @@ import { clausulasDeFiltros, type ColumnasDeFiltros, porNombreONit, nitVisible, 
 import { diaDe } from '../../../nucleo/fecha.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
-import { conjuntoDe, consultaPaginada, type Fila, filasDe } from '../../../nucleo/socrata.ts'
+import { conjuntoDe, consultaPaginada, type Fila, filasDe, rotuloDe } from '../../../nucleo/socrata.ts'
 
 // Las dos tablas identifican el proceso con el número del contrato de «SECOP Integrado» (medido el 2026-12-25).
 const MODIFICACIONES = '36vw-pbq2'
@@ -31,7 +31,7 @@ const relacionadosSecopI = ({ id }: Contrato): Promise<Relacionados> =>
 // «SECOP Integrado»: 14,6 millones de filas de SECOP I, al día (medido el 2026-12-25).
 const RECURSO = 'rpmr-utcd'
 const URL_CONJUNTO = conjuntoDe(RECURSO)
-const QUE = `SECOP I (recurso ${RECURSO} de datos.gov.co)`
+const QUE = rotuloDe('SECOP I', RECURSO)
 const ES_SECOP_I = "origen='SECOPI'"
 const JURIDICA = 'Nit de Persona Jurídica'
 const ID_PROCESO = /^\d{2}-\d{1,3}-\d+$/

@@ -3,7 +3,7 @@ import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/domi
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL, CIFRA_OPCIONAL } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios, textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, recortar, sinEtiquetas, ventanaDe } from '../celdas.ts'
 import { casaCon, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
@@ -15,30 +15,28 @@ const MAX_NOTAS = 320
 // SUAMECA responde HTTP 406 si Accept es solo application/json (medido el 2026-12-26).
 const OPCIONES = { accept: 'application/json, text/plain, */*', plazo: 30_000 }
 
-const TEXTO = z.string().nullish()
-const VALOR = z.union([z.number(), z.string()]).nullish()
-const PUNTO = z.tuple([z.number(), VALOR])
+const PUNTO = z.tuple([z.number(), CIFRA_OPCIONAL])
 const SERIE = z.object({
   id: z.number(),
   nombre: z.string(),
-  categoria: TEXTO,
-  subcategoria: TEXTO,
-  unidad: TEXTO,
-  descripcionPeriodicidad: TEXTO,
-  fuente: TEXTO,
-  fechaInicial: TEXTO,
-  fechaFinal: TEXTO,
-  fechaUltimoCargue: TEXTO,
-  notas: TEXTO,
-  fecha: TEXTO,
-  valor: VALOR,
+  categoria: TEXTO_OPCIONAL,
+  subcategoria: TEXTO_OPCIONAL,
+  unidad: TEXTO_OPCIONAL,
+  descripcionPeriodicidad: TEXTO_OPCIONAL,
+  fuente: TEXTO_OPCIONAL,
+  fechaInicial: TEXTO_OPCIONAL,
+  fechaFinal: TEXTO_OPCIONAL,
+  fechaUltimoCargue: TEXTO_OPCIONAL,
+  notas: TEXTO_OPCIONAL,
+  fecha: TEXTO_OPCIONAL,
+  valor: CIFRA_OPCIONAL,
   data: z.array(PUNTO).optional(),
 })
 type Serie = z.output<typeof SERIE>
 
 type NodoCatalogo = { readonly nombre: string; readonly enlace_pagina_externa?: string | null; readonly menuHijos?: ReadonlyArray<NodoCatalogo> | null }
 const NODO_CATALOGO: z.ZodType<NodoCatalogo> = z.lazy(() =>
-  z.object({ nombre: z.string(), enlace_pagina_externa: TEXTO, menuHijos: z.array(NODO_CATALOGO).nullish() }),
+  z.object({ nombre: z.string(), enlace_pagina_externa: TEXTO_OPCIONAL, menuHijos: z.array(NODO_CATALOGO).nullish() }),
 )
 
 type Entrada = { readonly id: string; readonly ruta: string }

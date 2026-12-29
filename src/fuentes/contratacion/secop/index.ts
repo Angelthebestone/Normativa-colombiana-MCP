@@ -10,7 +10,7 @@ import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { literal, palabrasDeNombre } from '../../../nucleo/parse/soql.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { mensajeDe } from '../../../nucleo/registro.ts'
-import { conjuntoDe, consultaPaginada, type Fila, filasDe } from '../../../nucleo/socrata.ts'
+import { conjuntoDe, consultaPaginada, type Fila, filasDe, rotuloDe } from '../../../nucleo/socrata.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
 const ID_CONTRATO = /^CO1\.PCCNTR\.\d+$/
@@ -369,7 +369,7 @@ const relacionadosSecop = ({ id, proceso }: Contrato): Promise<Relacionados> =>
   ])
 
 const URL_CONJUNTO = conjuntoDe(RECURSO)
-const QUE = `SECOP II (recurso ${RECURSO} de datos.gov.co)`
+const QUE = rotuloDe('SECOP II', RECURSO)
 
 function obligatorio(fila: Fila, campo: string): string {
   const v = texto(fila[campo])

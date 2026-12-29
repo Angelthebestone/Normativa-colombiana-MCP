@@ -3,38 +3,36 @@ import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/domi
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL } from '../../../nucleo/parse/json.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, notaDeFilas, recortar, sinEtiquetas, esPersonal, notaDeOmitidas } from '../celdas.ts'
-import { exigirNombreDeTerritorio, exigirSinFiltros, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
+import { exigirNombreDeTerritorio, exigirSinFiltros, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO, textoBuscado } from '../filtros.ts'
 
 const PORTAL = 'https://datosabiertos.bogota.gov.co'
 const API = `${PORTAL}/api/3/action`
 const QUE = 'Datos Abiertos Bogotá (CKAN)'
 const MAX_DESCRIPCION = 320
 const MAX_RECURSOS = 8
-const JSON_ACEPTADO = { accept: 'application/json', plazo: 30_000 }
 const ID_CKAN = /^[a-z0-9][a-z0-9_-]{1,120}$/i
 const CAMPOS_INTERNOS = new Set(['_id', 'rank'])
 
-const TEXTO = z.string().nullish()
 const RECURSO = z.object({
   id: z.string(),
-  name: TEXTO,
-  format: TEXTO,
+  name: TEXTO_OPCIONAL,
+  format: TEXTO_OPCIONAL,
   datastore_active: z.boolean().nullish(),
-  url: TEXTO,
+  url: TEXTO_OPCIONAL,
 })
 type Recurso = z.output<typeof RECURSO>
 const PAQUETE = z.object({
   id: z.string(),
   name: z.string(),
   title: z.string(),
-  notes: TEXTO,
-  dis_organization: TEXTO,
-  organization: z.object({ title: TEXTO }).nullish(),
-  groups: z.array(z.object({ title: TEXTO, name: TEXTO })).nullish(),
-  metadata_modified: TEXTO,
+  notes: TEXTO_OPCIONAL,
+  dis_organization: TEXTO_OPCIONAL,
+  organization: z.object({ title: TEXTO_OPCIONAL }).nullish(),
+  groups: z.array(z.object({ title: TEXTO_OPCIONAL, name: TEXTO_OPCIONAL })).nullish(),
+  metadata_modified: TEXTO_OPCIONAL,
   resources: z.array(RECURSO).nullish(),
 })
 type Paquete = z.output<typeof PAQUETE>
@@ -79,7 +77,7 @@ function registroDeBusqueda(p: Paquete): Registro {
 }
 
 async function buscar(filtro: FiltroDatos, { desde, cuantos }: Tramo): Promise<Pagina> {
-  const consulta = [filtro.palabras, filtro.tema].filter((v): v is string => Boolean(v?.trim())).join(' ')
+  const consulta = textoBuscado(filtro)
   const params = new URLSearchParams({ rows: String(cuantos), start: String(desde) })
   if (consulta) params.set('q', consulta)
   const r = await pedir(`${API}/package_search?${params.toString()}`, JSON_ACEPTADO)

@@ -3,10 +3,10 @@ import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/domi
 import { anioBogota } from '../../../nucleo/fecha.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL } from '../../../nucleo/parse/json.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, recortar, ventanaDe } from '../celdas.ts'
-import { candidatasDe, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
+import { candidatasDe, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO } from '../filtros.ts'
 import { elegirTerritorio, type Candidato } from '../territorio.ts'
 
 const PORTAL = 'https://terridata.dnp.gov.co'
@@ -22,18 +22,17 @@ const PAIS = 42
 // El catálogo conserva 1.061 variables retiradas sin marcarlas; cada resultado se comprueba y se deja de insistir a las tantas.
 const RETIRADAS_TOLERADAS = 5
 
-const TEXTO = z.string().nullish()
-const VARIABLE = z.object({ id: z.number(), nombre: z.string(), descripcion: TEXTO, fuente: TEXTO, unidadMedida: TEXTO, periodicidad: TEXTO })
+const VARIABLE = z.object({ id: z.number(), nombre: z.string(), descripcion: TEXTO_OPCIONAL, fuente: TEXTO_OPCIONAL, unidadMedida: TEXTO_OPCIONAL, periodicidad: TEXTO_OPCIONAL })
 type Variable = z.output<typeof VARIABLE>
 const ENTIDAD = z.object({ id: z.number(), nombre: z.string(), codigoDepartamento: z.string(), codigoTerridata: z.string(), idTipoEntidad: z.number() })
 type Entidad = z.output<typeof ENTIDAD>
 const SERIE = z.object({ datos: z.array(z.object({ anio: z.number(), mes: z.number().nullish(), valor: z.union([z.number(), z.string()]).nullish() })) })
 const FILA_RANKING = z.object({
   posicion: z.number(),
-  nombreDepartamento: TEXTO,
+  nombreDepartamento: TEXTO_OPCIONAL,
   nombreEntidad: z.string(),
   codigoDepartamento: z.string(),
-  codigoMunicipio: TEXTO,
+  codigoMunicipio: TEXTO_OPCIONAL,
   anio: z.number(),
   mes: z.number().nullish(),
   valor: z.union([z.number(), z.string()]).nullish(),
@@ -41,7 +40,6 @@ const FILA_RANKING = z.object({
 const RANKING = z.object({ datos: z.array(FILA_RANKING) })
 const PEDIDO_RANKING = /^ranking(?:\s+(?:de\s+)?(municipios?|departamentos?))?$/i
 
-const JSON_ACEPTADO = { accept: 'application/json', plazo: 30_000 }
 
 async function listaDe<F extends z.ZodTypeAny>(forma: F, ruta: string): Promise<ReadonlyArray<z.output<F>>> {
   const lista = jsonConForma(z.array(forma), cuerpoOk(await pedir(`${PORTAL}/api/${ruta}`, JSON_ACEPTADO), QUE, `pedir ${ruta}`), QUE)

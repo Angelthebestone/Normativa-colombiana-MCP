@@ -24,6 +24,12 @@ export function exigirSinFiltros(consulta: ConsultaDatos, mensaje: (puestos: str
   if (puestos.length) throw new ArgumentoInvalidoError(mensaje(`«${puestos.join('», «')}»`))
 }
 
+/** Cómo se piden los catálogos JSON, que tardan más que una página. */
+export const JSON_ACEPTADO = { accept: 'application/json', plazo: 30_000 }
+
+/** Lo que se busca donde el portal no distingue tema de palabras. */
+export const textoBuscado = ({ palabras, tema }: FiltroDatos): string => [palabras, tema].filter((v) => v?.trim()).join(' ')
+
 const VACIAS = new Set(['a', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'y'])
 
 export const palabrasDe = (s: string): ReadonlyArray<string> =>

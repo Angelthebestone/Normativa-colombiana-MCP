@@ -55,7 +55,7 @@ const cargadaOSinTexto = (cabecera: ReadonlyArray<string>, texto: string | undef
 
 const TEMAS_VISIBLES = 5
 
-function destinoDe(id: string): Destino {
+function destinoDeCcb(id: string): Destino {
   return {
     args: `corte="ccb", id="${id}"`,
     async cargar() {
@@ -67,7 +67,7 @@ function destinoDe(id: string): Destino {
   }
 }
 
-const fichaDe = (l: ccb.Laudo): string =>
+const fichaDeCcb = (l: ccb.Laudo): string =>
   [
     `- ${l.titulo} (${l.fecha})`,
     l.contrato && `  Contrato: ${l.contrato}`,
@@ -79,7 +79,7 @@ const fichaDe = (l: ccb.Laudo): string =>
 export function pedidoCcb(r: Crudo): Pedido {
   if (r.id !== undefined) {
     soloAdmite(r, { corte: 'ccb', modo: 'una lectura', permitidos: ['id', ...CAMPOS_DE_LECTURA], alternativa: 'Un laudo se lee con el id de una lista; para listar quita id y usa palabras.' })
-    return lectura(r, destinoDe(r.id.trim()))
+    return lectura(r, destinoDeCcb(r.id.trim()))
   }
   soloAdmite(r, { corte: 'ccb', modo: 'una lista', permitidos: ['palabras', 'tema', 'desde', 'hasta', 'pagina', 'limite'], alternativa: 'Los laudos de la CCB se buscan con palabras, desde/hasta, pagina y limite; para leer usa el id de la lista.' })
   const f = { ...busquedaDe(r, { nombre: 'la CCB' }), ...rangoDe(r) }
@@ -90,7 +90,7 @@ export function pedidoCcb(r: Crudo): Pedido {
     criterio: f.texto ? ', por relevancia' : ', del más reciente al más antiguo',
     buscado: `laudos de la CCB${f.texto ? ` con "${f.texto}"` : ''}`,
     consejo: 'Prueba un término más general o quita las fechas.',
-    fichaDe,
+    fichaDe: fichaDeCcb,
     pie: 'Un laudo decide el caso de sus partes: no es precedente obligatorio ni dice si su criterio se sostiene.',
   }
   return { clase: 'lista', escribir: async () => conAvisos(avisos, escribirPagina(await ccb.buscar(f), { ...lista, ...f })) }

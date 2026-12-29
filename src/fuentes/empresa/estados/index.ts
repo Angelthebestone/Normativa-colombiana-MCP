@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { sinConsultarCedula, SOLO_POR_NIT, type FiltroEmpresa } from '../identidad.ts'
+import { FORMATO_CIFRA, sinConsultarCedula, SOLO_POR_NIT, type FiltroEmpresa } from '../identidad.ts'
 import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import type { Dato, Pagina, Portal, Registro } from '../../../nucleo/dominios/portal.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -54,7 +54,6 @@ const CIFRAS = [
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const MAXIMO_FILAS = '5000'
 const QUE_ESTADOS = 'Estados financieros NIIF de Supersociedades (datos.gov.co)'
-const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 
 const RENGLON = z.object({ fecha_corte: z.string(), punto_entrada: z.string(), periodo: z.string(), concepto: z.string(), valor: z.string().optional(), numero_radicado: z.string() })
 type Renglon = z.infer<typeof RENGLON>
@@ -67,7 +66,7 @@ const esDelCorte = ({ periodo, fecha_corte }: Renglon): boolean => {
 }
 
 // Las cifras de un semestre se rotulan para no leerlas como las de un año.
-const cifraDe = ({ valor, periodo }: Renglon): string => `${numero.format(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
+const cifraDe = ({ valor, periodo }: Renglon): string => `${FORMATO_CIFRA.format(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
 
 async function renglones({ recurso, conceptos }: typeof BALANCE, nit: string): Promise<ReadonlyArray<Renglon>> {
   const lista = conceptos.map((c) => `'${c}'`).join(',')

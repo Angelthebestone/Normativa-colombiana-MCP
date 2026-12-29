@@ -4,7 +4,7 @@ import { pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL_RECORTADO } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 
 const API = 'https://gestionrelatoria.jep.gov.co/api/searchdoc'
@@ -14,9 +14,8 @@ const CAMPO = 'texto_providencia'
 const ORIGEN = { nombre: 'la relatoría de la JEP', dominios: [RELATORIA] }
 const RUTA = /^documentos\/(?!.*\.\.)[^?#]+\.(?:pdf|docx?)$/i
 
-const opcional = z.string().trim().nullish()
 const HIT = z.object({
-  _source: z.object({ hipervinculo: opcional, tipo_documento: opcional, fecha_documento: opcional, radicado_documento: opcional, sala_seccion: opcional, expediente: opcional, palabras_clave: opcional }),
+  _source: z.object({ hipervinculo: TEXTO_OPCIONAL_RECORTADO, tipo_documento: TEXTO_OPCIONAL_RECORTADO, fecha_documento: TEXTO_OPCIONAL_RECORTADO, radicado_documento: TEXTO_OPCIONAL_RECORTADO, sala_seccion: TEXTO_OPCIONAL_RECORTADO, expediente: TEXTO_OPCIONAL_RECORTADO, palabras_clave: TEXTO_OPCIONAL_RECORTADO }),
 })
 // «reponse» es como la escribe el portal.
 const RESPUESTA = z.object({ reponse: z.object({ hits: z.object({ total: z.object({ value: z.number() }), hits: z.array(HIT) }) }) })

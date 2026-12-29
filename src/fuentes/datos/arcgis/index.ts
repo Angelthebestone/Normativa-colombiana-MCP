@@ -1,5 +1,5 @@
 import { escribirFilas, notaDeFilas, recortar, esPersonal, notaDeOmitidas } from '../celdas.ts'
-import { palabrasDe, raiz, terminosDe, type Campos, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
+import { palabrasDe, raiz, terminosDe, type Campos, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO } from '../filtros.ts'
 import { type ColumnasTerritorio, filtrarTerritorio, type FuenteTerritorio, nivelesDe } from '../territorio.ts'
 import { type Dato, type Pagina, paginaDe, type Portal, type Registro, type Tramo, type DescriptorFuente } from '../../../nucleo/dominios/portal.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
@@ -34,7 +34,7 @@ const errorArcgis = (que: string, { code, message }: Campos<'code' | 'message'>)
   new Error(`${que} respondió error ${texto(code) ?? ''}: ${texto(message) ?? 'sin detalle'}.`)
 
 async function traerJson<T>(url: string, que: string): Promise<T> {
-  return jsonDe<T>(cuerpoOk(await pedir(url, { accept: 'application/json', plazo: 30_000 }), que), que)
+  return jsonDe<T>(cuerpoOk(await pedir(url, JSON_ACEPTADO), que), que)
 }
 
 const CAMPOS_ANIO = ['anio', 'ano', 'year', 'vigencia', 'periodo']
@@ -90,7 +90,6 @@ const NOMBRES: Readonly<Record<keyof ColumnasTerritorio, ReadonlyArray<string>>>
 }
 const ENTEROS = new Set(['esriFieldTypeInteger', 'esriFieldTypeSmallInteger', 'esriFieldTypeDouble'])
 
-type ClausulaTerritorio = { readonly clausula?: string; readonly nota?: string }
 
 export type Capa = { readonly url: string; readonly que: string; readonly campos: ReadonlyArray<Campo> }
 
@@ -130,7 +129,7 @@ const distintasDe = ({ url, que }: Capa): FuenteTerritorio['distintas'] => async
 }
 
 /** La cláusula del territorio pedido en una capa. */
-async function filtroTerritorio(capa: Capa, territorio: string | undefined): Promise<ClausulaTerritorio> {
+async function filtroTerritorio(capa: Capa, territorio: string | undefined): Promise<Filtro> {
   const limpio = territorio?.trim()
   if (!limpio) return {}
   return filtrarTerritorio({ columnas: columnasDe(capa.campos), distintas: distintasDe(capa), sinColumna: (pedido) => sinDimension(pedido, capa.campos) }, limpio)

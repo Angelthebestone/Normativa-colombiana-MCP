@@ -5,12 +5,11 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { jsonConForma, jsonDe } from '../../../nucleo/parse/json.ts'
 import { paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
 import { escribirFilas, ventanaDe, esPersonal, notaDeOmitidas } from '../celdas.ts'
-import { exigirNombreDeTerritorio, casaCon, type ConsultaDatos, type FiltroDatos } from '../filtros.ts'
+import { exigirNombreDeTerritorio, casaCon, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO } from '../filtros.ts'
 
 const PORTAL = 'https://geoportal.siata.gov.co'
 const API = `${PORTAL}/fastgeoapi/geodata`
 const QUE = 'SIATA (Valle de Aburrá)'
-const JSON_ACEPTADO = { accept: 'application/json', plazo: 30_000 }
 const ID_SIATA = /^\d{1,3}\/[A-Za-z0-9_.-]{1,60}$/
 const VISUALES = new Set(['color', 'color_icono', 'icono', 'figura_24h', 'figura_48h', 'figura_72h'])
 const COLUMNAS_TERRITORIO = ['municipio', 'ubicacion', 'nombremunicipio']

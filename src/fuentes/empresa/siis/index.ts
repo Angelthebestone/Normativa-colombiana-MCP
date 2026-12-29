@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { sinConsultarCedula, SOLO_POR_NIT, formasDe, type FiltroEmpresa } from '../identidad.ts'
+import { FORMATO_CIFRA, sinConsultarCedula, SOLO_POR_NIT, formasDe, type FiltroEmpresa } from '../identidad.ts'
 import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import { type Dato, type Pagina, paginaDe, type Portal, type Registro, type Tramo } from '../../../nucleo/dominios/portal.ts'
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
@@ -126,10 +126,9 @@ const datosDe = (f: Identidad): ReadonlyArray<Dato> => [
 
 const registroBreve = (f: Identidad): Registro => ({ id: f.NIT, titulo: colapsarEspacios(f.nombreEmpresa), datos: [...datosDe(f), ['Último corte reportado', f.fechaCorte]], enlace: PORTAL })
 
-const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 
 const conAnterior = (nombre: string, actual: number | null, anterior: number | null): string =>
-  `${nombre} ${actual === null ? 'no publicado' : numero.format(actual)}${anterior === null ? '' : ` (año anterior ${numero.format(anterior)})`}`
+  `${nombre} ${actual === null ? 'no publicado' : FORMATO_CIFRA.format(actual)}${anterior === null ? '' : ` (año anterior ${FORMATO_CIFRA.format(anterior)})`}`
 
 function cifrasDe({ fechaCorte, infoEmpresa, situacionFinanciera: s, resultadoIntegral: r }: Balance): Dato {
   const valores = [
