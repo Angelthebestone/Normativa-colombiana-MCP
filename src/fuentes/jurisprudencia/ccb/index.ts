@@ -21,7 +21,7 @@ const RESULTADO = z.object({
     }),
   }),
 })
-const FICHEROS = z.array(z.object({ _links: z.object({ content: z.object({ href: z.string().url() }) }) }))
+const FICHEROS = z.array(z.object({ name: z.string().optional(), sizeBytes: z.number().optional(), _links: z.object({ content: z.object({ href: z.string().url() }) }) }))
 const CON_FICHEROS = ITEM.extend({
   _embedded: z.object({
     bundles: z.object({ _embedded: z.object({ bundles: z.array(z.object({ name: z.string(), _embedded: z.object({ bitstreams: z.object({ _embedded: z.object({ bitstreams: FICHEROS }) }) }) })) }) }),
@@ -69,10 +69,13 @@ export async function leer(id: string): Promise<(Laudo & { readonly texto: strin
   if (r.status === 404) return undefined
   if (r.status !== 200) throw new Error(`La biblioteca de la CCB respondió ${r.status} al pedir el laudo ${id}.`)
   const item = jsonConForma(CON_FICHEROS, r.cuerpo, 'la ficha del laudo de la CCB')
-  const href = item._embedded.bundles._embedded.bundles.find((b) => b.name === 'TEXT')?._embedded.bitstreams._embedded.bitstreams[0]?._links.content.href
+  const textos = item._embedded.bundles._embedded.bundles.find((b) => b.name === 'TEXT')?._embedded.bitstreams._embedded.bitstreams ?? []
+  // El primer TEXT puede ser un extracto vacío; el OCR u otro bitstream del mismo bundle trae el laudo (medido el 2026-12-29).
+  const elegido = [...textos].sort((a, b) => (b.sizeBytes ?? 0) - (a.sizeBytes ?? 0) || Number(/ocr/i.test(b.name ?? '')) - Number(/ocr/i.test(a.name ?? '')))[0]
+  const href = elegido?._links.content.href
   if (!href) return { ...laudoDe(item), texto: '' }
   if (new URL(href).origin !== BIBLIOTECA) throw new CanarioError(`el texto del laudo de la CCB apunta fuera de ${BIBLIOTECA}`)
   const { cuerpo } = await pedirOk('La biblioteca de la CCB', href, { accept: 'text/plain' })
   // La biblioteca corta el texto extraído en 100.000 caracteres: el laudo sigue en su PDF.
-  return { ...laudoDe(item), texto: sinDatosDePersonas(cuerpo), cortado: cuerpo.length >= TOPE_DE_TEXTO }
+  return { ...laudoDe(item), texto: sinDatosDePersonas(cuerpo).trim(), cortado: cuerpo.length >= TOPE_DE_TEXTO }
 }

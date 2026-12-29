@@ -1,0 +1,18 @@
+Lectura de una providencia.
+Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá
+TRIBUNAL ARBITRAL DE EQUIRENT BLINDADOS LTDA. VS. BTAXIS S.A.S.
+Fecha: 2016-02-08
+Fuente: Biblioteca digital de la CCB
+URL: https://bibliotecadigital.ccb.org.co/handle/11520/22426
+Estructura: encabezado de la providencia (corporación, partes y proceso) (816 car.) · antecedentes (15950 car.) · consideraciones de la mayoría (31967 car.) · decisión (2335 car.)
+Sección "decision": 36 bloques, 2226 caracteres de los 48838 de la providencia.
+Bloques 0 a 5 de 36; Párrafo 674 a Párrafo 679: 344 caracteres; quedan 1882. Trozo siguiente: jurisprudencia con corte="ccb", id="129ca483-2703-4c53-951b-8ec1912cc9d0", seccion="decision", cabecera=true, limite_caracteres=400, desde=6.
+--- decisión ---
+RESUELVE
+PRIMERO. Declarar el incumplimiento de la sociedad BT AXIS S.A.S. del contrato
+de arrendamiento de vehículos blindados Nº 00381, celebrado el día primero (1)
+de diciembre de dos mil trece (2013) entre la sociedad EQUIRENT BLINDADOS
+LTDA y la sociedad BTAXIS S.A.S.
+SEGUNDO. Declarar la terminación del contrato de arrendamiento de vehículos
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

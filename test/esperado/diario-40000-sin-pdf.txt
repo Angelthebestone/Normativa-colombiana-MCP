@@ -1,0 +1,8 @@
+Carpeta: <carpeta>
+
+1. diario oficial 40000
+Error: El Diario Oficial 40000 está listado, pero el portal dice que no tiene PDF asociado. Eso no prueba que la edición no exista.
+
+0 guardado(s), 0 que ya estaba(n), 1 con error.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

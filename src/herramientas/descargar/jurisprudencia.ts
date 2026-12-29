@@ -73,7 +73,7 @@ function deLaSuprema(pedido: string, r: Relatoria): Promise<Documento> {
 
 /** Cada corte con la forma de pedir sus documentos; el tipo obliga a declarar una corte nueva. */
 export const RELATORIAS: Readonly<Record<Corte, Relatoria>> = {
-  constitucional: { fuente: 'corte', portal: 'https://www.corteconstitucional.gov.co/relatoria', obtener: (id, r) => deDestino(`sentencia-${ultimo(id.replace(/\/(\d{2,4})$/, '-$1'))}`, deConstitucional(`ruta="${id}"`, id, ultimo(id)), r) },
+  constitucional: { fuente: 'corte', portal: 'https://www.corteconstitucional.gov.co/relatoria', obtener: (id, r) => deDestino(`sentencia-${ultimo(id.replace(/\/(\d{2,4})$/, '-$1'))}`, deConstitucional(`ruta="${id}"`, id, id.includes('/') && !/\.html?$/i.test(id) ? id : ultimo(id)), r) },
   suprema: { fuente: 'suprema', portal: 'https://consultaprovidenciasbk.cortesuprema.gov.co/', obtener: deLaSuprema },
   consejo_estado: { fuente: 'consejo', portal: 'https://samai.consejodeestado.gov.co', obtener: delConsejo },
   sic: { fuente: 'sic_relatoria', portal: 'https://relatoria.sic.gov.co', censura: true, obtener: (id, r) => deDestino(`sic-${id}`, deSic(id), r) },

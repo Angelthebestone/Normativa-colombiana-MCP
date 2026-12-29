@@ -1,0 +1,7 @@
+Sección "decision": 12 bloques, 755 caracteres de los 14410 de la providencia.
+Bloques 0 a 0 de 12; Párrafo 52 a Párrafo 52: 381 caracteres; quedan 374. Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/LABORAL/PERMANENTE/1998/Dr. José Roberto Herrera Vergara/Sentencias/10962(29-09-98).doc", sala="Laboral", seccion="decision", limite_caracteres=400, desde=1.
+--- decisión ---
+En mérito de lo expuesto, la Corte Suprema de Justicia, Sala de Casación Laboral, administrando justicia en nombre de la República y por autoridad de la Ley NO CASA la sentencia proferida el 17 de febrero de 1998 por el Tribunal Superior del Distrito Judicial de Cartagena, en el juicio seguido por ELVIA PÉREZ ESPINOSA DE SANTOYA y contra ALCALIS DE COLOMBIA LIMITADA -ALCO LTDA-.
+Corte Suprema de Justicia, sala Laboral — Corte Suprema de Justicia — /var/www/html/Index/LABORAL/PERMANENTE/1998/Dr. José Roberto Herrera Vergara/Sentencias/10962(29-09-98).doc
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,11 @@
+Lectura de una providencia.
+Consejo de Estado — radicado 11001032400020090014300 — 63_Autoqueresuel_200900143RESUELVENUL_0_20251031095845727.pdf
+Fuente: Consejo de Estado (SAMAI)
+Ficha del proceso: https://samai.consejodeestado.gov.co/vistas/casos/list_procesos.aspx?guid=110010324000200900143001100103
+Estructura: encabezado de la providencia (corporación, partes y proceso) (560 car.) · antecedentes (3238 car.) · consideraciones de la mayoría (2327 car.) · decisión (799 car.)
+Texto total: 6919 caracteres en 6 bloques.
+Bloques 0 a 0 de 6; Párrafo 1 a Párrafo 1: 560 caracteres; quedan 6359. Trozo siguiente: jurisprudencia con corte="consejo_estado", id="11001032400020090014300:135CB03E06EE9A79BC6A687A7B0ACD0E9E7B317FEDB4C38301FC9476036FB9AE", cabecera=true, limite_caracteres=400, desde=1.
+--- encabezado de la providencia (corporación, partes y proceso) ---
+CONSEJO DE ESTADO SALA DE LO CONTENCIOSO ADMINISTRATIVO SECCIÓN PRIMERA Bogotá, D.C., treinta y uno (31) de octubre de dos mil veinticinco (2025) Número de radicación: 110010324000 2009 00143 00 Demandante: Diego Luis Gutiérrez Lacouture Demandada: Nación – Ministerio de la Protección Social (hoy Ministerio de Salud y Protección Social) – Superintendencia Nacional de Salud Medio de control: Nulidad Asunto: Resuelve nulidad AUTO INTERLOCUTORIO El Despacho procede a resolver la solicitud de nulidad presentada por el Ministerio de Salud y Protección Social.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

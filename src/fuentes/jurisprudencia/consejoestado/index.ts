@@ -6,8 +6,10 @@ import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { terminosSignificativos } from '../../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
+import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
 import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
-import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
+import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 
 const BASE = 'https://samai.consejodeestado.gov.co'
 const RESULTADOS = `${BASE}/TitulacionRelatoria/ResultadoBuscadorProvidenciasTituladas.aspx`
@@ -145,11 +147,23 @@ export async function buscar(texto: string, o: { readonly limite: number; readon
   }
 }
 
-/** Todas las providencias tituladas de un proceso. */
+function textoDelPdf(bytes: Uint8Array): { readonly texto: string; readonly ilegibles: PaginasSinTexto } {
+  const doc = new DocumentoPdf(bytes)
+  const paginas = doc.paginas.map((p) => ({ num: p.num, ...textoDePagina(doc, p) }))
+  const crudas = paginas.map((p) => p.texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
+  return {
+    texto: sinMembretesDePagina(crudas).replace(/\n{3,}/g, '\n\n').trim(),
+    ilegibles: { paginas: paginas.filter((p) => p.ilegible).map((p) => p.num), total: paginas.length },
+  }
+}
+
+/** Todas las providencias tituladas de un proceso. SAMAI con el radicado en dígitos lista más documentos que con guiones (medido el 2026-12-29). */
 export async function porRadicado(formateado: string): Promise<ReadonlyArray<Providencia>> {
   const digitos = (s: string): string => s.replace(/\D/g, '')
-  const { items } = await consultar(formateado, { limite: POR_PAGINA, pagina: 1, exacto: true })
-  return items.filter((p) => digitos(p.radicado) === digitos(formateado))
+  const propios = (items: ReadonlyArray<Providencia>): Providencia[] => items.filter((p) => digitos(p.radicado) === digitos(formateado))
+  const porDigitos = propios((await consultar(digitos(formateado), { limite: POR_PAGINA, pagina: 1, exacto: true })).items)
+  if (porDigitos.length) return porDigitos
+  return propios((await consultar(formateado, { limite: POR_PAGINA, pagina: 1, exacto: true })).items)
 }
 
 export type Documento = { readonly texto: string; readonly fichero: string; readonly url: string; readonly ilegibles: PaginasSinTexto }
@@ -163,8 +177,8 @@ async function documentoDe(token: string): Promise<Documento | null> {
   if (forceZip || !/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
   const pdf = await pedirBytes(url)
   if (pdf.status !== 200) return null
-  const leido = textoDePdf(pdf.datos)
-  return { texto: leido.texto.trim(), fichero, url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+  const leido = textoDelPdf(pdf.datos)
+  return { texto: leido.texto, fichero, url, ilegibles: leido.ilegibles }
 }
 
 /** Una providencia y su documento por su id; `null` si SAMAI ya no la lista. */

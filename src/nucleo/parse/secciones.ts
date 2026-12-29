@@ -20,8 +20,8 @@ export function articulosAnunciados(intro: string): Set<string> {
   return nums
 }
 
-// Los numerales se escriben «II.», «VIII-», «l-.» o solos en el renglón anterior.
-const NUMERAL = String.raw`(?:[IVXl]+[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
+// Los numerales se escriben «II.», «VIII-», «l-.», «1.» (SIC) o solos en el renglón anterior.
+const NUMERAL = String.raw`(?:(?:[IVXl]+|\d+)[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
 // Las sentencias antiguas espacian las letras del rótulo y a veces lo parten en dos renglones: «R E S\nU E L V E».
 const espaciado = (palabra: string): string => [...palabra].join('[ \\t]*\\n?[ \\t]*')
 
@@ -123,30 +123,66 @@ function apartarTrasFirmas(texto: string, marcas: ReadonlyArray<Marca>, { firma,
   return [...fuera, { clave: 'anexos' as const, desde }].sort((a, b) => a.desde - b.desde)
 }
 
-function inicioDeNotas(texto: string): number | null {
-  const marcas = [...texto.matchAll(/\n\[1\][ \n]/g)].map((m) => m.index).filter((i) => i > texto.length * 0.6)
-  if (!marcas.length) return null
-  const p = marcas.at(-1)!
-  const siguientes = (texto.slice(p).match(/\n\[\d{1,4}\][ \n]/g) ?? []).length
-  return siguientes >= 5 ? p : null
+function indicesDeVoto(texto: string): number[] {
+  const marcas = [SECCIONES.salvamentos, SECCIONES.aclaraciones, ...VOTOS_EN_MINUSCULA.map(([, re]) => re)]
+  return marcas.flatMap((re) => [...texto.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`))].flatMap((m) => (m.index === undefined ? [] : [m.index]))).sort((a, b) => a - b)
+}
+
+/** Serie [1], [2]… consecutiva hasta el final o hasta un voto. Un [1] suelto no basta. */
+function serieDeNotas(texto: string, desde: number, hasta: number): boolean {
+  const nums = [...texto.slice(desde, hasta).matchAll(/\n\[(\d{1,4})\]/g)].map((m) => Number(m[1]))
+  return nums.length >= 2 && nums[0] === 1 && nums.every((n, i) => n === i + 1)
+}
+
+function notaSueltaTrasFirma(texto: string, firma: RegExp, votos: ReadonlyArray<number>): number | null {
+  // C-221/92 cierra con «Sacretaria General» y una sola nota «1 Véase…».
+  const cierres = [...texto.matchAll(firma), ...texto.matchAll(/\n[ \t]*Sacretaria\s+General[^\n]*(?=\n)/g)].flatMap((m) => (m.index === undefined ? [] : [m]))
+  const cierre = cierres.sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).at(-1)
+  if (cierre?.index === undefined) return null
+  const desde = cierre.index + cierre[0].length
+  const m = /\n1[ \t]+[A-Za-záéíóúñüÁÉÍÓÚÑÜ]/.exec(texto.slice(desde))
+  if (m?.index === undefined) return null
+  const p = desde + m.index
+  // Una lista de anexos sigue con «2 …»; la nota única de C-221/92 no.
+  if (votos.some((v) => v > p) || /\n2[ \t.]/.test(texto.slice(p + 1))) return null
+  return p
+}
+
+function inicioDeNotas(texto: string, firma?: RegExp): number | null {
+  const votos = indicesDeVoto(texto)
+  for (const m of [...texto.matchAll(/\n\[1\]/g)].reverse()) {
+    if (m.index === undefined) continue
+    const hasta = votos.find((v) => v > m.index) ?? texto.length
+    if (serieDeNotas(texto, m.index, hasta)) return m.index
+  }
+  return firma ? notaSueltaTrasFirma(texto, firma, votos) : null
 }
 
 function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): ReadonlyArray<Marca> {
-  const resuelve = Math.min(...marcas.filter((m) => m.clave === 'decision').map((m) => m.desde))
+  const decisiones = marcas.filter((m) => m.clave === 'decision').map((m) => m.desde)
+  const resuelve = decisiones.length ? Math.min(...decisiones) : texto.length
   const votos = VOTOS_EN_MINUSCULA.flatMap(([clave, re]) => [...texto.matchAll(re)].filter((m) => m.index > resuelve).map((m) => ({ clave, desde: m.index })))
-  if (marcas.some((m) => m.clave === 'consideraciones')) return votos
-  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
+  // Un «CONSIDERACIONES» dentro de un salvamento no impide tomar «FUNDAMENTOS JURÍDICOS» de la mayoría (SU-047/99, 2026-12-29).
+  if (marcas.some((m) => m.clave === 'consideraciones' && m.desde < resuelve)) return votos
+  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
 }
 
-export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp }
+/** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
+const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
 
-export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma }: OpcionesDeMapa = {}): Tramo[] {
+export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
+
+export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma, cierreCasacion }: OpcionesDeMapa = {}): Tramo[] {
   const marcas: Marca[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
     const re = new RegExp(SECCIONES[clave].source, 'g')
     for (const m of texto.matchAll(re)) if (m.index !== undefined) marcas.push({ clave, desde: m.index })
   }
-  const notas = inicioDeNotas(texto)
+  if (cierreCasacion && !marcas.some((m) => m.clave === 'decision')) {
+    const cierre = CIERRE_CASACION.exec(texto)
+    if (cierre?.index !== undefined) marcas.push({ clave: 'decision', desde: cierre.index })
+  }
+  const notas = inicioDeNotas(texto, firma)
   marcas.push(...marcasDeRespaldo(texto, marcas))
   marcas.sort((a, b) => a.desde - b.desde)
 
@@ -175,10 +211,12 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
   }
 
   if (notas !== null) {
-    while (tramos.length > 1 && tramos.at(-1)!.desde >= notas) tramos.pop()
-    if (notas > tramos.at(-1)!.desde) {
-      tramos.push({ clave: 'notas', etiqueta: ROTULO_SECCION.notas, desde: notas, hasta: texto.length })
-    }
+    const voto = tramos.find((t) => esVoto(t.clave) && t.desde > notas)
+    const fin = voto?.desde ?? texto.length
+    while (tramos.length > 1 && tramos.at(-1)!.desde >= notas && tramos.at(-1)!.desde < fin) tramos.pop()
+    const tramo = { clave: 'notas' as const, etiqueta: ROTULO_SECCION.notas, desde: notas, hasta: fin }
+    if (voto) tramos.splice(tramos.findIndex((t) => t.desde === voto.desde), 0, tramo)
+    else if (notas > tramos.at(-1)!.desde) tramos.push(tramo)
   }
 
   for (let i = 0; i < tramos.length - 1; i++) tramos[i]!.hasta = tramos[i + 1]!.desde

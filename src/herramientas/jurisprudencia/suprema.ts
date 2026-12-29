@@ -18,7 +18,7 @@ export function destinoDe(ruta: string, sala: suprema.Sala): Destino {
       const texto = await suprema.leer(ruta, sala)
       if (!texto) return noHallada(`No encontré una providencia en la ruta "${ruta}" dentro de la sala ${sala}. Comprueba que la ruta salga de una lista de jurisprudencia con corte="suprema" y que la sala sea la misma con la que apareció.`)
       const cabecera = [`Corte Suprema de Justicia, sala ${sala}`, 'Fuente: Corte Suprema de Justicia', `Ruta: ${ruta}`]
-      if (texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return cargada(cabecera, texto)
+      if (texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return cargada(cabecera, texto, { cierreCasacion: true })
       return `${cabecera.join('\n')}\n\nLa Corte Suprema registra esta providencia pero devolvió ${texto.length} caracteres de texto: NO significa que no diga nada. Búscala otra vez en su buscador y ábrela desde ahí.`
     },
   }

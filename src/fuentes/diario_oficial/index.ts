@@ -155,6 +155,8 @@ export async function descargarEdicion(numero: string): Promise<{ readonly diari
   const boton = cargar(r.cuerpo).find('button[title="Ver Diario"]').first().attr('name')
   if (!boton) throw new CanarioError('la consulta del Diario Oficial ya no trae el botón «Ver Diario»')
   const visor = await enviar('text/html,*/*', {}, { ...filtros, 'javax.faces.ViewState': viewState, [boton]: '' })
+  // Ediciones antiguas: el portal lista el diario y avisa que no hay PDF (medido el 2026-12-29 en el 40000).
+  if (/no tiene PDF asociado/i.test(visor.cuerpo)) throw new Error(`El Diario Oficial ${diario.numero} está listado, pero el portal dice que no tiene PDF asociado. Eso no prueba que la edición no exista.`)
   const ruta = PDF_INCRUSTADO.exec(visor.cuerpo)?.[1]?.replaceAll('&amp;', '&')
   if (!ruta) throw new CanarioError('el visor del Diario Oficial ya no incrusta el PDF de la edición')
   const url = exigirOrigen({ nombre: 'el Diario Oficial', dominios: [BASE] }, new URL(ruta, BASE).toString())
