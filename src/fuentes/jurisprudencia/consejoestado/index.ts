@@ -8,6 +8,7 @@ import { terminosSignificativos } from '../../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
 import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
 import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
 import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 
 const BASE = 'https://samai.consejodeestado.gov.co'
@@ -146,24 +147,12 @@ export async function buscar(texto: string, o: { readonly limite: number; readon
   }
 }
 
-/** Quita líneas que se repiten iguales en al menos la mitad de las páginas: el membrete de SAMAI (medido el 2026-12-29). */
-function sinMembretes(paginas: ReadonlyArray<string>): string {
-  if (paginas.length < 2) return paginas.join('\n')
-  const cuenta = new Map<string, number>()
-  for (const pagina of paginas) {
-    for (const linea of new Set(pagina.split('\n').map((l) => l.trim()).filter(Boolean))) cuenta.set(linea, (cuenta.get(linea) ?? 0) + 1)
-  }
-  const minimo = Math.max(2, Math.ceil(paginas.length / 2))
-  const membrete = new Set([...cuenta].filter(([, n]) => n >= minimo).map(([l]) => l))
-  return paginas.map((p) => p.split('\n').filter((l) => !membrete.has(l.trim())).join('\n')).join('\n')
-}
-
 function textoDelPdf(bytes: Uint8Array): { readonly texto: string; readonly ilegibles: PaginasSinTexto } {
   const doc = new DocumentoPdf(bytes)
   const paginas = doc.paginas.map((p) => ({ num: p.num, ...textoDePagina(doc, p) }))
   const crudas = paginas.map((p) => p.texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
   return {
-    texto: sinMembretes(crudas).replace(/\n{3,}/g, '\n\n').trim(),
+    texto: sinMembretesDePagina(crudas).replace(/\n{3,}/g, '\n\n').trim(),
     ilegibles: { paginas: paginas.filter((p) => p.ilegible).map((p) => p.num), total: paginas.length },
   }
 }
