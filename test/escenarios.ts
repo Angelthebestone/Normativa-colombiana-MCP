@@ -530,4 +530,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'proyectos-leer-acto-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:control-legislativo-6082', limite_caracteres: 300 } },
   { nombre: 'proyectos-senado-030-1991', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '030', anio: '1991', institucion: 'senado', limite: 3 } },
   { nombre: 'proyectos-leer-senado-acumulado', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-8707', limite_caracteres: 300 } },
+  // Ronda 4 jurisprudencia y sectoriales (2026-12-29).
+  { nombre: 'dian-anio-antes-del-recorte', herramienta: 'norma', argumentos: { institucion: 'dian', tipo: 'oficio', palabras: 'leasing habitacional', anio: '2005', limite: 3 } },
+  { nombre: 'minsalud-anio-completo', herramienta: 'norma', argumentos: { institucion: 'minsalud', palabras: 'hotelero', anio: '2020', limite: 3 } },
+  { nombre: 'c-577-11-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '577', anio: '2011', seccion: 'decision', limite_caracteres: 400 } },
+  { nombre: 'consejo-id-por-radicado', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', id: '25000232700020100254001:2BAB6685C71FC5DBA623C381090473EBC602938ADF40BDF78E322AC43D24A070', cabecera: true, limite_caracteres: 400 } },
+  { nombre: 'consejo-una-sola-pagina', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', palabras: 'órbita geoestacionaria', limite: 1 } },
+  { nombre: 'sic-ficha-sin-adjunto', herramienta: 'norma', argumentos: { ref: 'sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/resolucion-00071-de-2026' } },
 ]

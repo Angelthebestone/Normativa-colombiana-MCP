@@ -1,0 +1,14 @@
+Lista de normas.
+Fuente: Ministerio de Salud y Protección Social
+Consultadas sin resultado: Gestor Normativo de Función Pública
+No se pudo consultar: SUIN-Juriscol (no responde; reintenta en unos minutos)
+Gestor Normativo de Función Pública: El Gestor no combina entidad y palabras (medido el 2026-12-04: devuelve 0); se listó la entidad y se filtraron las palabras en título y resumen.
+Limitaciones de Ministerio de Salud y Protección Social: Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.
+
+- Circular 12 de 2020 — Ministerio de Salud y Protección Social
+  Circular No. 12 de 2020 — Directrices para la contención de la infección respiratoria aguda por el nuevo coronavirus (COVID-19) el el entorno Hotelero. Se publico en el diario oficial No. 51254 del 12/03/20
+  ref: sectorial:minsalud:https://www.minsalud.gov.co/Normatividad_Nuevo/Circular%20No.%2012%20de%202020.pdf
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
