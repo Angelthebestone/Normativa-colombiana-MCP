@@ -107,7 +107,7 @@ const DE_TEXTO = ['modalidad', 'tipo', 'estado', 'departamento'] as const
 const DE_VALOR = ['valor_min', 'valor_max'] as const
 const DE_BUSQUEDA = ['palabras', 'entidad', 'contratista', 'fuente', 'desde', 'hasta', ...DE_VALOR, ...DE_TEXTO, 'limite', 'pagina'] as const
 const MODOS =
-  'Búsqueda: palabras, entidad o contratista (al menos uno), con desde, hasta, limite y pagina. Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original y admite pagina para sus documentos).'
+  'Búsqueda: palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento (al menos uno), con desde, hasta, limite y pagina. Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original y admite pagina para sus documentos).'
 const LARGO_MAXIMO_PALABRAS = 200
 const LARGO_MAXIMO_TEXTO = 80
 // Un billón de billones de pesos: por encima, el número se escribiría en notación exponencial.
@@ -160,7 +160,10 @@ function filtroDe(p: Parametros, suelta = false): FiltroContratos {
   const { palabras, entidad, contratista } = p
   const extra = [...DE_VALOR, ...DE_TEXTO].some((k) => p[k] !== undefined)
   const porFecha = suelta && (p.desde !== undefined || p.hasta !== undefined)
-  exigir(palabras || entidad || contratista || extra || porFecha, `Falta un filtro: pide palabras, entidad o contratista${suelta ? ', o solo un rango con desde y hasta' : ''}. ${suelta ? '' : `${MODOS} `}Ejemplo: {entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}.`)
+  exigir(
+    palabras || entidad || contratista || extra || porFecha,
+    `Falta un filtro: pide palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento${suelta ? ', o solo un rango con desde y hasta' : ' (desde y hasta solos solo valen en multas, proponentes y paa)'}. ${suelta ? '' : `${MODOS} `}Ejemplo: {entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}.`,
+  )
   exigir(!palabras || palabras.length <= LARGO_MAXIMO_PALABRAS, `"palabras" admite hasta ${LARGO_MAXIMO_PALABRAS} caracteres; acorta la consulta.`)
   const { desde, hasta } = rangoDeFechas(p)
   return {
