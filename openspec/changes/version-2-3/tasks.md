@@ -50,7 +50,7 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 ## 6. Integración
 
 - [ ] 6.1 Repetir en enero de 2027 las medidas de los cinco mercados; verificar que cada tasa declara su año.
-- [ ] 6.2 `npm run verificar` completo, comparación final contra la 2.2.0 y prueba del `.mcpb` en un directorio limpio; verificar que toda diferencia está explicada en `CHANGELOG.md`.
+- [ ] 6.2 `npm run verificar` completo, comparación final contra la 2.2.0 y prueba del `.mcpb` en un directorio limpio; verificar que toda diferencia está explicada en `CHANGELOG.md`. (El 2026-12-29: `check` en verde, 393 pruebas en vivo con 383 en verde; Brasil pasó al reabrirse su cupo horario y las 9 de la Corte Constitucional fallan porque su portal responde 500, también a la 2.2.0. Comparación y `.mcpb`, hechas. Falta repetir las `constitucional-*`, `c-337-11-*` y `t-099-24-*`.)
 
 ## Workflow follow-up
 
