@@ -13,6 +13,7 @@ const MINTRABAJO = 'https://www.mintrabajo.gov.co'
 const filasMintrabajo = (p: Pagina): Nodo =>
   p.raiz.find('table tbody tr').filter((tr) => tr.find('td').length >= 5 && /norma|circular|decreto|resoluci[oó]n|ley/i.test(limpio(tr)))
 
+const TIPO_SINGULAR: Readonly<Record<string, string>> = { leyes: 'Ley', decretos: 'Decreto', resoluciones: 'Resolución', circulares: 'Circular' }
 export const mintrabajo = deListado({
   id: 'mintrabajo',
   nombre: 'Ministerio del Trabajo',
@@ -41,7 +42,8 @@ export const mintrabajo = deListado({
         const suelto = primerAnio(norma)
         const anio = /\bde\s+((?:19|20)\d{2})\b/i.exec(norma)?.[1] ?? (suelto && suelto !== numero ? suelto : primerAnio(fecha))
         const aviso = advertenciaPortalRoto(`${tipo} ${norma}`, url)
-        return { tipo, numero, anio, fecha, epigrafe: aviso ? `${epigrafe} ⚠ ${aviso}` : epigrafe }
+        // Delante: la lista recorta el epígrafe y al final el aviso no se veía.
+        return { tipo: TIPO_SINGULAR[tipo.toLowerCase()] ?? tipo, numero, anio, fecha, epigrafe: aviso ? `⚠ ${aviso} ${epigrafe}` : epigrafe }
       },
     }),
   fusionar: true,
