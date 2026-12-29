@@ -16,6 +16,7 @@ import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
+import { advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 
 const CIERRE = [
   'Las notas de vigencia, modificaciones y jurisprudencia del artículo están en el enlace (son de su editor y no se reproducen).',
@@ -269,7 +270,7 @@ type Vigencia = { readonly completa: string; readonly compacta: string }
 
 type Cargada = { readonly lectura: Lectura; readonly documento: Documento; readonly fuente: string; readonly identidad?: Identidad; readonly vigencia?: Vigencia }
 
-type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly avisos: ReadonlyArray<string> }
+export type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly avisos: ReadonlyArray<string> }
 
 const guardadas = new Memoria<Cargada>({ entradas: 32, peso: 8_000_000, medir: (c) => c.lectura.texto.length })
 
@@ -372,6 +373,13 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     fechas,
     ...n.avisos,
   )}\n${enLineas(...partes)}`
+}
+
+/** La norma entera para guardarla: cabecera con la vigencia publicada, texto publicado y notas de la fuente. */
+export function documentoCompleto(n: NormaCargada): string {
+  const { texto, sinTexto, notas = [] } = n.lectura
+  const dichas = notas.map(({ articulo, nota }) => `Nota de la fuente${articulo && `, ${articulo}`}: ${nota}`)
+  return componer(n, true, ...advertenciasVigencia(texto), sinTexto ?? '', texto, ...dichas)
 }
 
 /** Lo que registra SUIN sobre la norma; un vacío suyo no prueba que nadie la haya afectado. */

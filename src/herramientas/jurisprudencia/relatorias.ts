@@ -2,7 +2,7 @@ import * as ccb from '../../fuentes/jurisprudencia/ccb/index.ts'
 import * as jep from '../../fuentes/jurisprudencia/jep/index.ts'
 import * as tesauro from '../../fuentes/jurisprudencia/supersociedades/index.ts'
 import { type Crudo, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, type Pedido, rangoDe, soloAdmite } from './pedido.ts'
-import { cargada, type Cargada, type Destino, lectura } from './lectura.ts'
+import { cargada, type Cargada, type Destino, lectura, noHallada } from './lectura.ts'
 import { VENTANA_MAXIMA } from '../../nucleo/http/elastic.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
@@ -55,12 +55,12 @@ const cargadaOSinTexto = (cabecera: ReadonlyArray<string>, texto: string | undef
 
 const TEMAS_VISIBLES = 5
 
-function destinoDeCcb(id: string): Destino {
+export function destinoDeCcb(id: string): Destino {
   return {
     args: `corte="ccb", id="${id}"`,
     async cargar() {
       const l = await ccb.leer(id)
-      if (!l) return `No hay un laudo con el id "${id}" en la biblioteca de la CCB. El id sale de una lista de jurisprudencia con corte="ccb".`
+      if (!l) return noHallada(`No hay un laudo con el id "${id}" en la biblioteca de la CCB. El id sale de una lista de jurisprudencia con corte="ccb".`)
       const cabecera = ['Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá', l.titulo, `Fecha: ${l.fecha}`, 'Fuente: Biblioteca digital de la CCB', `URL: ${l.url}`, ...(l.cortado ? ['ATENCIÓN: la biblioteca corta este texto en 100.000 caracteres y el laudo sigue, a menudo con la decisión, en el PDF del enlace.'] : [])]
       return cargadaOSinTexto(cabecera, l.texto, `La biblioteca no publica el texto extraído de este laudo: abre el fichero en ${l.url}. Que aquí no haya texto NO significa que el laudo no diga nada.`)
     },
@@ -98,7 +98,7 @@ export function pedidoCcb(r: Crudo): Pedido {
 
 const CLAVES_MAXIMO = 240
 
-function destinoDeJep(ruta: string): Destino {
+export function destinoDeJep(ruta: string): Destino {
   return {
     args: `corte="jep", ruta="${ruta}"`,
     async cargar() {
@@ -144,12 +144,12 @@ const DESCRIPTORES_VISIBLES = 3
 const TEMA_MAXIMO = 200
 const NO_ES_JURISPRUDENCIA = 'Un concepto (oficio) es la opinión de la Superintendencia ante una consulta: no es una sentencia ni obliga como precedente.'
 
-function destinoDeSupersociedades(id: string): Destino {
+export function destinoDeSupersociedades(id: string): Destino {
   return {
     args: `corte="supersociedades", id="${id}"`,
     async cargar() {
       const d = await tesauro.leer(id)
-      if (!d) return `No hay un documento con el id "${id}" en el tesauro de la Supersociedades. El id sale de una lista de jurisprudencia con corte="supersociedades".`
+      if (!d) return noHallada(`No hay un documento con el id "${id}" en el tesauro de la Supersociedades. El id sale de una lista de jurisprudencia con corte="supersociedades".`)
       const cabecera = ['Superintendencia de Sociedades', `${d.clase} ${d.numero} del ${d.fecha}${d.proceso ? `, proceso ${d.proceso}` : ''}`, d.titulo, 'Fuente: Tesauro de la Supersociedades', `URL: ${d.url}`]
       return cargadaOSinTexto(cabecera, d.texto, `El tesauro no publica el texto de este documento: ábrelo en ${d.url}. Que aquí no haya texto NO significa que no diga nada.`)
     },

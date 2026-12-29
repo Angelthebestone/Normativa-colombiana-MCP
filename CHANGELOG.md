@@ -8,6 +8,10 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 ### Añadido
 
 - **Proyectos en `norma`** con `proyectos:true`: proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y resolución en la consulta pública de SUCOP, con búsqueda, ficha y texto del documento principal. Toda respuesta los rotula como proyectos, no como normas, y traslada el estado con su fuente; sin `proyectos` nada cambia. De SUCOP solo se leen el borrador y la memoria justificativa. Claves de `FUENTES`: `camara_proyectos`, `senado_proyectos` y `sucop`.
+- **Herramienta `descargar`.** Guarda hasta 10 documentos de cualquier fuente en una carpeta y devuelve de cada uno la ruta, los bytes, el formato y el origen, nunca el texto. Guarda el fichero original cuando la fuente lo publica (Gestor, reguladores, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC, Diario Oficial) y, si no, un `.md` con el texto completo o la ficha de la herramienta. No sobrescribe: reutiliza el fichero igual y numera el distinto. Las fuentes que ocultan cédulas (SIC, JEP, Supersociedades, CCB, actos de la SIC, avisos de la ANM) dejan el texto censurado y no el original. `DOMINIOS=-descargar` la quita; la variable nueva `CARPETA_DESCARGAS` (campo **Carpeta de descargas** en el `.mcpb`) fija la carpeta por defecto.
+- **El PDF de una edición del Diario Oficial** se baja dentro de la sesión del portal (medido el 2026-12-29: la 53.160, 4,3 MB).
+
+Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en cada petición, con un tabulador antes de `%PDF` y la hora de creación dentro de la página; los ficheros del Consejo de Estado salen de `sacsjsamai1.blob.core.windows.net` con un permiso que caduca, así que como origen se cita la ficha del proceso.
 
 ### Corregido
 

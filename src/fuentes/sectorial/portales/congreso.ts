@@ -1,3 +1,4 @@
+import { Memoria, TTL_BUSQUEDA_MS } from '../../../nucleo/cache/memoria.ts'
 import { cuerpoDeBytes } from '../../../nucleo/documento/lectura.ts'
 import { fechaDmy } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedir, pedirBytes } from '../../../nucleo/http/index.ts'
@@ -71,6 +72,27 @@ const urlDe = (f: Fila): string => `${PORTAL}#${new URLSearchParams({ gaceta: f.
 const actoDe = (f: Fila): ActoSectorial =>
   acto({ tipo: 'Gaceta', numero: f.numero, anio: f.fecha.slice(0, 4), fecha: f.fecha, epigrafe: `Gaceta del Congreso ${f.numero}, ${f.camara}, publicada el ${f.fecha}`, url: urlDe(f) })
 
+type Edicion = { readonly numero: string; readonly fecha: string; readonly camara: string }
+
+// El botón de descarga depende de la sesión: el PDF se guarda un rato para no pedirlo dos veces.
+const descargadas = new Memoria<{ readonly fila: Fila; readonly datos: Buffer }>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (g) => g.datos.length })
+
+async function pdfDeGaceta({ numero, fecha, camara }: Edicion, clave: string): Promise<{ readonly fila: Fila; readonly datos: Buffer }> {
+  const guardada = descargadas.obtener(clave)
+  if (guardada) return guardada
+  const { sesion, filas } = await conNumero(numero, fecha)
+  const fila = filas.find((f) => f.fecha === fecha && camaraCorta(f.camara) === camara)
+  exigir(fila, `La Imprenta no lista la gaceta ${numero} del ${fecha} de "${camara}". ${filas.length ? `Ese día: ${filas.map((f) => urlDe(f)).join(', ')}.` : 'Comprueba número y fecha con una lista de institucion="gaceta_congreso".'}`)
+  const cuerpo = new URLSearchParams({ formResumen: 'formResumen', 'javax.faces.ViewState': sesion.vista, [`${TABLA}:${fila.indice}:btnDescargarPdf`]: '' }).toString()
+  const { status, datos } = await pedirBytes(sesion.url, { cuerpo, cabeceras: { 'Content-Type': CABECERAS_PARCIAL['Content-Type'], Cookie: sesion.cookies }, plazo: 180_000 })
+  if (status !== 200 || datos.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    // Con algunas gacetas antiguas devuelve la misma tabla en vez del fichero.
+    if (status === 200 && datos.includes(TABLA)) throw new Error(`La Imprenta no entrega el PDF de la gaceta ${numero} del ${fecha}: su botón de descarga devuelve la tabla (medido en la 173 de 2003). Pídela a la Imprenta o búscala en ${PORTAL}.`)
+    throw new CanarioError(`la descarga de la gaceta ${numero} no devolvió un PDF (HTTP ${status})`)
+  }
+  return descargadas.poner(clave, { fila, datos }, TTL_BUSQUEDA_MS)
+}
+
 export const gacetaCongreso = regulador({
   id: 'gaceta_congreso',
   nombre: 'Gaceta del Congreso (Imprenta Nacional)',
@@ -94,16 +116,7 @@ export const gacetaCongreso = regulador({
     const p = new URLSearchParams(new URL(url).hash.slice(1))
     const [numero, fecha, camara] = [p.get('gaceta') ?? '', p.get('fecha') ?? '', p.get('camara') ?? '']
     exigir(/^\d{1,5}$/.test(numero) && /^\d{4}-\d{2}-\d{2}$/.test(fecha), `La ref de una gaceta es la que da la lista de institucion="gaceta_congreso": «${pedida}» no la es.`)
-    const { sesion, filas } = await conNumero(numero, fecha)
-    const fila = filas.find((f) => f.fecha === fecha && camaraCorta(f.camara) === camara)
-    exigir(fila, `La Imprenta no lista la gaceta ${numero} del ${fecha} de "${camara}". ${filas.length ? `Ese día: ${filas.map((f) => urlDe(f)).join(', ')}.` : 'Comprueba número y fecha con una lista de institucion="gaceta_congreso".'}`)
-    const cuerpo = new URLSearchParams({ formResumen: 'formResumen', 'javax.faces.ViewState': sesion.vista, [`${TABLA}:${fila.indice}:btnDescargarPdf`]: '' }).toString()
-    const { status, datos } = await pedirBytes(sesion.url, { cuerpo, cabeceras: { 'Content-Type': CABECERAS_PARCIAL['Content-Type'], Cookie: sesion.cookies }, plazo: 180_000 })
-    if (status !== 200 || datos.subarray(0, 5).toString('latin1') !== '%PDF-') {
-      // Con algunas gacetas antiguas devuelve la misma tabla en vez del fichero.
-      if (status === 200 && datos.includes(TABLA)) throw new Error(`La Imprenta no entrega el PDF de la gaceta ${numero} del ${fecha}: su botón de descarga devuelve la tabla (medido en la 173 de 2003). Pídela a la Imprenta o búscala en ${PORTAL}.`)
-      throw new CanarioError(`la descarga de la gaceta ${numero} no devolvió un PDF (HTTP ${status})`)
-    }
+    const { fila, datos } = await pdfDeGaceta({ numero, fecha, camara }, pedida)
     // Sin `urlPdf`: el enlace no baja el PDF, así que no se puede entregar un escaneo por páginas.
     const { urlPdf: _, sinTexto, ...resto } = cuerpoDeBytes(datos, url)
     return {
@@ -111,6 +124,7 @@ export const gacetaCongreso = regulador({
       url,
       ficha: [`Publicada: ${fecha}`, `Cámara: ${fila.camara}`],
       ...resto,
+      original: async () => (await pdfDeGaceta({ numero, fecha, camara }, pedida)).datos,
       sinTexto: sinTexto && `La gaceta ${numero} es un PDF sin texto extraíble: descárgala por su número en ${PORTAL}.`,
     }
   },

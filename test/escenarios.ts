@@ -8,6 +8,18 @@ export type Escenario = {
   readonly argumentos: Record<string, unknown>
 }
 
+// Una ref por dominio, con una inexistente en medio.
+const DESCARGAS = [
+  { tipo: 'ley', numero: '909', anio: '2004' },
+  { ref: 'constitucional:C-337/11' },
+  { ref: 'gestor:999999999' },
+  { ref: 'secop:CO1.PCCNTR.4433833:b4a76b' },
+  { ref: 'siis:860025900:5da10a' },
+  { ref: 'jcc:7693:12b139' },
+  { ref: 'datos_gov:gdxc-w37w:a1dc84' },
+  { tipo: 'diario oficial', numero: '53160' },
+]
+
 export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'creg-174-leer', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg' } },
   { nombre: 'creg-resoluciones-2021', herramienta: 'norma', argumentos: { institucion: 'creg', tipo: 'resolución', anio: '2021' } },
@@ -463,4 +475,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'proyectos-leer-senado-300-pdf', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-10224', limite_caracteres: 600 } },
   { nombre: 'proyectos-leer-sucop', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:sucop:37292', limite_caracteres: 600 } },
   { nombre: 'error-proyectos-con-seccion', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', seccion: 'historial' } },
+  // `descargar`: sin carpeta escribe en la desechable de la prueba. Van en este orden: la segunda halla los ficheros de la primera.
+  { nombre: 'descargar-varias', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
+  { nombre: 'descargar-repetida', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
+  { nombre: 'error-descargar-carpeta-relativa', herramienta: 'descargar', argumentos: { documentos: [{ ref: 'gestor:14861' }], carpeta: 'salida' } },
 ]

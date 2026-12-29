@@ -20,6 +20,8 @@ const FIJAS = [
   ['constitucion_politica_1991', 'Constitución Política de Colombia de 1991', 'constitución', '1', '1991'],
 ] as const
 
+const AVISO_HTTP = 'Aviso: Secretaría del Senado sirve texto en HTTP sin cifrar.\n\n'
+
 const urlDe = (archivo: string): string => `${BASE_SENADO}/${archivo}.html`
 
 const LINEA_CON_ESPACIOS = /[ \t]+/g
@@ -196,8 +198,28 @@ async function leer(archivo: string): Promise<Lectura> {
     titulo: `Norma ${archivo} — ${NOMBRE}`,
     url,
     ficha: actualizacion ? [`Última actualización: ${actualizacion}`] : [],
-    texto: `Aviso: Secretaría del Senado sirve texto en HTTP sin cifrar.\n\n${texto}`,
+    texto: `${AVISO_HTTP}${texto}`,
   }
+}
+
+// El Código Civil son 84 partes (medido el 2026-12-29): a una petición por segundo, minuto y medio.
+const MAXIMO_PARTES = 150
+
+/** Las páginas en que el Senado parte una norma, la primera incluida. */
+function partesDe(html: string, archivo: string): ReadonlyArray<string> {
+  if (!html.includes(`${archivo}_pr`)) return [archivo]
+  const partes = [...new Set([archivo, ...partesPorArticulo(html, archivo).values()])].sort()
+  if (partes.length > MAXIMO_PARTES) throw new CanarioError(`el índice del Senado de "${archivo}" declara ${partes.length} partes, más de las ${MAXIMO_PARTES} que se descargan`)
+  return partes
+}
+
+/** La norma entera, parte por parte; `leer` solo trae la primera. */
+export async function leerCompleta(archivo: string): Promise<Lectura> {
+  const primera = await leer(archivo)
+  const { cuerpo } = await pedirOk('La Secretaría del Senado', primera.url)
+  const resto: string[] = []
+  for (const parte of partesDe(cuerpo, archivo).slice(1)) resto.push((await leer(parte)).texto.replace(AVISO_HTTP, ''))
+  return { ...primera, texto: [primera.texto, ...resto].join('\n\n') }
 }
 
 export const SENADO: FuenteNorma = { clave: 'senado', nombre: NOMBRE, buscar, leer: (ref) => leer(refDe(ref, 'senado').archivo) }

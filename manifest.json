@@ -30,7 +30,8 @@
       "env": {
         "FUENTES": "${user_config.fuentes}",
         "DOMINIOS": "${user_config.dominios}",
-        "ACTUALIZACION_AUTOMATICA": "${user_config.actualizacion_automatica}"
+        "ACTUALIZACION_AUTOMATICA": "${user_config.actualizacion_automatica}",
+        "CARPETA_DESCARGAS": "${user_config.carpeta_descargas}"
       }
     }
   },
@@ -45,7 +46,14 @@
     "dominios": {
       "type": "string",
       "title": "Herramientas",
-      "description": "Vacío: las siete herramientas. Para quitar una o varias: \"-contratacion\" o \"-norma,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma sigue activa salvo que se quite con \"-norma\"). Claves: norma, jurisprudencia, diario (buscar_diario_oficial), contratacion, empresa, persona, datos. Una herramienta quitada no aparece en la lista: ahorra contexto en cada conversación.",
+      "description": "Vacío: las ocho herramientas. Para quitar una o varias: \"-contratacion\" o \"-norma,-diario\". Para quedarse solo con algunas: \"jurisprudencia,contratacion\" (norma sigue activa salvo que se quite con \"-norma\"). Claves: norma, jurisprudencia, diario (buscar_diario_oficial), contratacion, empresa, persona, datos, descargar (la única que escribe en disco). Una herramienta quitada no aparece en la lista: ahorra contexto en cada conversación.",
+      "required": false,
+      "default": ""
+    },
+    "carpeta_descargas": {
+      "type": "directory",
+      "title": "Carpeta de descargas",
+      "description": "Dónde guarda la herramienta descargar cuando la llamada no indica carpeta. Vacío: Descargas/normativa-colombia.",
       "required": false,
       "default": ""
     },
@@ -85,6 +93,10 @@
     {
       "name": "datos",
       "description": "Busca datasets públicos de Colombia (estadísticas, territorio, ambiente, energía, economía) y trámites del Estado (SUIT) y lee sus filas."
+    },
+    {
+      "name": "descargar",
+      "description": "Guarda en disco hasta 10 documentos de las demás herramientas: el fichero original si la fuente lo publica y, si no, el texto completo en .md."
     }
   ],
   "prompts": [

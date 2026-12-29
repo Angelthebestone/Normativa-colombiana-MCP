@@ -32,9 +32,9 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 ## 4. `descargar`
 
 - [x] 4.1 Subir el presupuesto de `scripts/contexto.ts` a 9 herramientas, 26.000 y 2.400 caracteres en su propio commit; verificar que la décima falla.
-- [ ] 4.2 Escribir en disco con nombre saneado, temporal y renombrado, reutilización del idéntico y sufijo si difiere; verificar con carpeta relativa, sin permiso, repetida y nombre con `..`.
-- [ ] 4.3 Herramienta `descargar` por `ref` o identificación, con fallos por elemento, original o texto, censura de la SIC y todas las fuentes del catálogo; verificar sobre el bundle una `ref` por dominio en la misma llamada, una inexistente y que `scripts/catalogo.ts` rechaza una fuente sin descarga.
-- [ ] 4.4 Anotaciones, `DOMINIOS=-descargar`, `CARPETA_DESCARGAS`, guía, `docs/` y campo en `manifest.json`; verificar `tools/list` con y sin la herramienta y la extensión instalada en un directorio limpio.
+- [x] 4.2 Escribir en disco con nombre saneado, temporal y renombrado, reutilización del idéntico y sufijo si difiere; verificar con carpeta relativa, sin permiso, repetida y nombre con `..`.
+- [x] 4.3 Herramienta `descargar` por `ref` o identificación, con fallos por elemento, original o texto, censura de la SIC y todas las fuentes del catálogo; verificar sobre el bundle una `ref` por dominio en la misma llamada, una inexistente y que `scripts/catalogo.ts` rechaza una fuente sin descarga.
+- [x] 4.4 Anotaciones, `DOMINIOS=-descargar`, `CARPETA_DESCARGAS`, guía, `docs/` y campo en `manifest.json`; verificar `tools/list` con y sin la herramienta y la extensión instalada en un directorio limpio.
 
 ## 5. `comercio_exterior`
 

@@ -79,6 +79,14 @@ export function fuenteDeRef(ref: Ref): FuenteNorma {
   return f
 }
 
+const FUNCION_PUBLICA = 'https://www.funcionpublica.gov.co'
+
+/** Desde dónde se admite bajar el fichero de un documento: solo el Gestor y los sectoriales publican uno por enlace. */
+export function dominiosDeRef(ref: Ref): ReadonlyArray<string> {
+  if (ref.fuente !== 'sectorial') return [FUNCION_PUBLICA]
+  return ADAPTADORES.find((a) => a.id === ref.entidad)?.dominios ?? []
+}
+
 export async function leerRef(ref: Ref): Promise<{ lectura: Lectura; fuente: FuenteNorma }> {
   const fuente = fuenteDeRef(ref)
   if (!activa(fuente.clave)) throw new Error(avisoApagada(fuente.clave, fuente.nombre))

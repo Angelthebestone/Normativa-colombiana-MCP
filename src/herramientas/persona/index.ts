@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type FiltroPersona, PORTALES_PERSONA } from '../../fuentes/persona/catalogo.ts'
-import { buscarEnDominio, leerDeDominio } from '../../nucleo/dominios/consulta.ts'
+import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { abrirRef, exigirModo, LIMITE_MAXIMO, paginacionDe, portalesDe } from '../../nucleo/dominios/pedido.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
@@ -76,11 +76,11 @@ function abrir(ref: string): ReturnType<typeof abrirRef<FiltroPersona, undefined
   }
 }
 
-export async function escribir(p: Parametros): Promise<string> {
+export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Promise<string> {
   if (p.ref !== undefined) {
     exigirModo(p, ['nombre', 'registro', 'profesion', 'fuente', 'limite', 'pagina'], 'ficha', MODOS)
     const { portal, id } = abrir(p.ref)
-    return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Registro público de una persona', sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA })
+    return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Registro público de una persona', sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, siFalta })
   }
   const { nombre, registro, profesion } = p
   exigir(nombre || registro, `Falta nombre o registro. ${MODOS} No se consultó ningún portal.`)

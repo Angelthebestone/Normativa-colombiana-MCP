@@ -225,6 +225,14 @@ export function pedidoDe(r: Resueltos): Pedido {
   return lista(consultaDe(r), r.limite)
 }
 
+/** La lectura entera de una norma identificada, para guardarla. */
+export function pedidoEntero(e: Elemento): PedidoLectura {
+  const r = schema.parse({ ...e, cabecera: true, notas: 'completas' })
+  const via = viaDe(r)
+  exigir(via, `Para descargar una norma identifícala, ${FORMA_LECTURA}.`)
+  return lecturaDe(r, via)
+}
+
 function ladoComparado(norma: Elemento, limite: number, cual: string): PedidoLectura {
   const r = schema.parse({ ...norma, limite })
   const via = viaDe(r)

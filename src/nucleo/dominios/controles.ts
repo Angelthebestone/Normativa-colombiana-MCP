@@ -2,12 +2,18 @@ import { type Eleccion, elegidasDe } from './lista.ts'
 import { type DescriptorFuente, type Dominio, DOMINIOS, HERRAMIENTA_DE_DOMINIO } from './portal.ts'
 import { activa, eleccionDeFuentes } from '../respuesta/alcance.ts'
 
+// La herramienta que usa las fuentes de los demás dominios y no tiene las suyas; se apaga con la misma variable.
+const SIN_DOMINIO = 'descargar'
+
 let eleccion: Eleccion | undefined
 
-const eleccionDeDominios = (): Eleccion => (eleccion ??= elegidasDe('DOMINIOS', { elegibles: DOMINIOS, implicita: 'norma', ejemplos: ['jurisprudencia,contratacion', '-contratacion'] }))
+const eleccionDeDominios = (): Eleccion => (eleccion ??= elegidasDe('DOMINIOS', { elegibles: [...DOMINIOS, SIN_DOMINIO], implicita: 'norma', ejemplos: ['jurisprudencia,contratacion', '-contratacion'] }))
 
 /** Lo que se ignoró de FUENTES y DOMINIOS; lanza si alguna de las dos no se puede aplicar. */
 export const avisosDeControles = (): ReadonlyArray<string> => [eleccionDeFuentes(), eleccionDeDominios()].flatMap((e) => e.aviso ?? [])
+
+/** Por qué no se publica `descargar`; nada si se publica. */
+export const omisionDeDescargar = (): string | undefined => (eleccionDeDominios().activas.has(SIN_DOMINIO) ? undefined : `${SIN_DOMINIO} (apagada con DOMINIOS)`)
 
 /** Por qué no se publica la herramienta de un dominio en esta instalación; nada si se publica. */
 export function omisionDe(dominio: Dominio, fuentes: ReadonlyArray<string>): string | undefined {

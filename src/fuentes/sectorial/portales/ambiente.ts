@@ -183,7 +183,7 @@ export const anmAvisos = deListado({
     const { status, datos } = await pedirBytes(url)
     if (status !== 200) throw new Error(`El PDF de la ANM respondió ${status}.`)
     const { texto, ilegibles, totalPaginas } = textoDePdf(datos)
-    if (!texto.trim()) return leerPdf(anmAvisos, { titulo, url })
-    return { titulo, url, urlPdf: url, ficha: [], texto: sinDatosDePersonas(texto), ilegibles: { paginas: ilegibles, total: totalPaginas } }
+    if (!texto.trim()) return { ...(await leerPdf(anmAvisos, { titulo, url })), censurada: true }
+    return { titulo, url, urlPdf: url, ficha: [], censurada: true, texto: sinDatosDePersonas(texto), ilegibles: { paginas: ilegibles, total: totalPaginas } }
   },
 })

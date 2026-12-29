@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { BUSQUEDA_EMPRESA, FICHA_EMPRESA, PORTALES_EMPRESA } from '../../fuentes/empresa/catalogo.ts'
-import { buscarEnDominio, leerDeDominio } from '../../nucleo/dominios/consulta.ts'
+import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { baseDeNit, digitoDeVerificacion, dvEscrito, nitDe } from '../../nucleo/dominios/nit.ts'
 import { abrirRef, exigirModo, paginacionDe, portalesDe } from '../../nucleo/dominios/pedido.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
@@ -88,7 +88,7 @@ function empresaPedida({ nit, ref }: Parametros): Pedida {
   return { id, titulo: `Empresa con NIT ${escrito}${aviso}`, portales: FICHA_EMPRESA }
 }
 
-export async function escribir(p: Parametros): Promise<string> {
+export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Promise<string> {
   const selectores = (['nombre', 'nit', 'ref'] as const).filter((k) => p[k] !== undefined)
   exigir(selectores.length === 1, `Pide exactamente uno de nombre, nit o ref${selectores.length ? ` (llegaron ${selectores.join(' y ')})` : ''}. ${MODOS} No se consultó ningún portal.`)
   const conAnio = p.fuente?.trim().toLowerCase() === 'dian_comercio' || p.ref?.startsWith('dian_comercio:')
@@ -96,7 +96,7 @@ export async function escribir(p: Parametros): Promise<string> {
   if (p.nombre === undefined) {
     exigirModo(p, ['limite', 'pagina'], 'ficha', MODOS)
     const { id, titulo, portales } = empresaPedida(p)
-    return leerDeDominio({ portales: portalesPedidos(p.fuente, portales), id, extra: { anio: p.anio }, titulo, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, comparables: COMPARABLES })
+    return leerDeDominio({ portales: portalesPedidos(p.fuente, portales), id, extra: { anio: p.anio }, titulo, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, comparables: COMPARABLES, siFalta })
   }
   // Una letra suelta casaría con casi todo el registro; los puntos se ignoran para admitir siglas como «S.A.S.».
   exigir(/[\p{L}\p{N}]{2}/u.test(p.nombre.replace(/\./g, '')), `"nombre" necesita al menos dos letras o cifras seguidas y llegó «${p.nombre}». No se consultó ningún portal.`)

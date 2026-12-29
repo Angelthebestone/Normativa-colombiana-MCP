@@ -93,6 +93,10 @@ export type Lectura = {
   readonly sinTexto?: string
   readonly ilegibles?: PaginasSinTexto
   readonly urlPdf?: string
+  /** La fuente oculta datos personales de este texto: su fichero original no se entrega. */
+  readonly censurada?: true
+  /** El fichero publicado cuando no se baja por un enlace. */
+  readonly original?: () => Promise<Buffer>
   readonly ficha: ReadonlyArray<string>
   readonly notas?: ReadonlyArray<NotaDeArticulo>
   readonly cita?: CitaOficial
