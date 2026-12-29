@@ -18,8 +18,7 @@ import { registrar } from './nucleo/registro.ts'
 import { DESCARGO } from './nucleo/respuesta/alcance.ts'
 import { soloTexto, type Contenido } from './nucleo/respuesta/contenido.ts'
 import { buscarVersionNueva, tomarAvisoVersion } from './servidor/aviso_version.ts'
-import { instrucciones } from './servidor/instrucciones.ts'
-import { registrarPrompts } from './servidor/prompts.ts'
+import { instrucciones, registrarPrompts } from './servidor/instrucciones.ts'
 
 // Abrir la conexión con npm retrasaba 90 ms la respuesta al primer mensaje del cliente (medido el 2026-12-21).
 const ESPERA_VERSION_MS = 1000

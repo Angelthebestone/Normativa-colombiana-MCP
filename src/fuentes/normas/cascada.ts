@@ -1,10 +1,9 @@
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
-import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
+import type { ConsultaNorma, Hallazgo, Busqueda, FuenteNorma } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, esDelAnioDe, tipoEnSingular } from '../../nucleo/norma/identidad.ts'
-import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/instituciones.ts'
+import { institucionDe, INSTITUCIONES } from '../../nucleo/norma/cobertura.ts'
 import { ArgumentoInvalidoError, CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from './registro.ts'
-import type { Busqueda, FuenteNorma } from '../../nucleo/norma/fuente.ts'
 
 export type Cascada = {
   readonly fuente?: string

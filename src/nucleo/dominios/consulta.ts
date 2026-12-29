@@ -4,9 +4,8 @@ import { mensajeDe } from '../registro.ts'
 import { activa, avisoApagada } from '../respuesta/alcance.ts'
 import { escribirListadoDeDominio, escribirSecciones, type Elemento, type ResultadoFuente, type Seccion } from '../respuesta/dominio.ts'
 import { paraComparar } from '../parse/texto.ts'
-import type { Paginacion } from './pedido.ts'
+import { type Paginacion, codificarRef } from './pedido.ts'
 import type { Pagina, Portal, Registro, Tramo } from './portal.ts'
-import { codificarRef } from './referencia.ts'
 
 type Busqueda<F, E> = Paginacion & {
   readonly portales: ReadonlyArray<Portal<F, E>>

@@ -9,7 +9,7 @@ import { exigir } from '../../nucleo/parse/errores.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 export { TITULO, DESCRIPCION, esquemaPublicado as schema } from './pedido.ts'
 
 export const GUIA = `# Guía de uso de \`jurisprudencia\`

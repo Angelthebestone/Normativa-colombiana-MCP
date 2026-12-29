@@ -7,7 +7,7 @@ import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/p
 import { FIRMA_CONSTITUCIONAL, ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
 import { paraComparar, recortado, sinTildes } from '../../nucleo/parse/texto.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
-import { vacio } from '../../nucleo/respuesta/vacio.ts'
+import { vacio } from '../../nucleo/respuesta/contenido.ts'
 
 const TOPE_PORTAL = 100
 const TEMA_MAXIMO = 220

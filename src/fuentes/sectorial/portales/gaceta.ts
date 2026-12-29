@@ -4,7 +4,7 @@ import { enBloquesDeLineas } from '../../../nucleo/norma/documento.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { sesionWebForms } from '../../../nucleo/http/webforms.ts'
+import { sesionWebForms } from '../../../nucleo/http/formularios.ts'
 import { regulador, type ActoSectorial, actosDe, celdasDe, porTexto } from '../adaptador.ts'
 import { hojasXlsx } from '../../../nucleo/documento/xlsx.ts'
 

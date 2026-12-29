@@ -4,7 +4,7 @@ import { filtrarPorTipo, normalizarNumero } from '../../../nucleo/norma/identida
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
 import { regulador, actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 import { leerUrl } from '../../../nucleo/url.ts'

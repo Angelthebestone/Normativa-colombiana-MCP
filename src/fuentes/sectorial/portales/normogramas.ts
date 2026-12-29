@@ -1,5 +1,5 @@
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { buscarAvance } from '../../../nucleo/documento/buscador_avance.ts'
+import { buscarAvance } from '../../../nucleo/documento/lectura.ts'
 import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'

@@ -1,4 +1,4 @@
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 
 const RELATORIAS: ReadonlyArray<Omit<DescriptorFuente, 'dominio' | 'capacidades'>> = [
   {

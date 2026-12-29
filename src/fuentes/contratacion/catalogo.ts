@@ -1,4 +1,4 @@
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import { MULTAS } from './multas/index.ts'
 import { PAA, PAA_I } from './paa/index.ts'
 import { PROPONENTES, PROPONENTES_I } from './proponentes/index.ts'

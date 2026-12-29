@@ -5,7 +5,7 @@ import { exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, limiteDeResultados, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
 export const GUIA = `# Guía de uso de \`buscar_diario_oficial\`
 

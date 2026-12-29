@@ -5,7 +5,7 @@ import { abrirRef, exigirModo, LIMITE_MAXIMO, paginacionDe, portalesDe } from '.
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
 export const TITULO = 'Consultar registros públicos de personas'
 

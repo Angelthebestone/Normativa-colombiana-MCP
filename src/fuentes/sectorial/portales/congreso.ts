@@ -1,7 +1,7 @@
 import { cuerpoDeBytes } from '../../../nucleo/documento/lectura.ts'
 import { fechaDmy } from '../../../nucleo/fecha.ts'
 import { exigirOrigen, pedir, pedirBytes } from '../../../nucleo/http/index.ts'
-import { CABECERAS_PARCIAL, camposDePagina, camposDeTabla, tablaDeParcial } from '../../../nucleo/http/primefaces.ts'
+import { CABECERAS_PARCIAL, camposDePagina, camposDeTabla, tablaDeParcial } from '../../../nucleo/http/formularios.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'

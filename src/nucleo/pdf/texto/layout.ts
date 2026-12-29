@@ -1,6 +1,4 @@
-import type { FuentePdf } from './fuente.ts'
-import { avanzar, componer, type Matriz } from './matriz.ts'
-import { normalizarUnicode } from './unicode.ts'
+import { type FuentePdf, avanzar, componer, type Matriz, normalizarUnicode } from './fuente.ts'
 
 /** El estado gráfico que decide dónde cae cada letra. */
 export type Estado = {

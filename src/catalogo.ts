@@ -5,9 +5,8 @@ import { PORTALES_EMPRESA } from './fuentes/empresa/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
 import { anexoDeCobertura, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
 import { PORTALES_PERSONA } from './fuentes/persona/catalogo.ts'
-import { textoDeCatalogo } from './nucleo/dominios/catalogo.ts'
-import { omisionDe } from './nucleo/dominios/controles.ts'
-import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/tipos.ts'
+import { textoDeCatalogo, omisionDe } from './nucleo/dominios/controles.ts'
+import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/portal.ts'
 import { apagadas, CLAVES } from './nucleo/respuesta/alcance.ts'
 
 export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [

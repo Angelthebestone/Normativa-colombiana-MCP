@@ -5,7 +5,7 @@ import { EJEMPLO_LOTE, type Elemento, type Parametros, pedidoDe, pedidoDeCompara
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 export { TITULO, DESCRIPCION, esquemaPublicado as schema } from './validacion.ts'
 
 export const GUIA = `# Guía de uso de \`norma\`

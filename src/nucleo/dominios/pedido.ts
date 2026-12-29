@@ -1,8 +1,48 @@
-import { esFechaIso } from '../fecha.ts'
-import { exigir } from '../parse/errores.ts'
-import { activa } from '../respuesta/alcance.ts'
-import { decodificarRef } from './referencia.ts'
+import { createHash } from 'node:crypto'
 import type { Portal } from './portal.ts'
+import { esFechaIso } from '../fecha.ts'
+import { ArgumentoInvalidoError, exigir } from '../parse/errores.ts'
+import { activa } from '../respuesta/alcance.ts'
+
+type RefDominio = { readonly fuente: string; readonly id: string }
+
+type ValidarId = (id: string) => boolean
+
+type ContextoRef = {
+  readonly dominio: string
+  readonly fuentes: ReadonlyMap<string, ValidarId>
+  readonly ejemplo: string
+}
+
+const LARGO_SUMA = 6
+
+const suma = (fuente: string, id: string): string =>
+  createHash('sha256').update(`${fuente}:${id}`).digest('hex').slice(0, LARGO_SUMA)
+
+export const codificarRef = (fuente: string, id: string): string => `${fuente}:${id}:${suma(fuente, id)}`
+
+function invalida(texto: string, motivo: string, contexto: ContextoRef): ArgumentoInvalidoError {
+  return new ArgumentoInvalidoError(
+    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. No se consultó ningún portal.`,
+  )
+}
+
+export function decodificarRef(texto: string, contexto: ContextoRef): RefDominio {
+  const limpio = texto.trim()
+  const primero = limpio.indexOf(':')
+  const ultimo = limpio.lastIndexOf(':')
+  if (primero <= 0 || ultimo <= primero) throw invalida(limpio, 'no tiene las tres partes', contexto)
+  const fuente = limpio.slice(0, primero).toLowerCase()
+  const id = limpio.slice(primero + 1, ultimo)
+  const validar = contexto.fuentes.get(fuente)
+  if (!validar) {
+    const validas = [...contexto.fuentes.keys()].join(', ')
+    throw invalida(limpio, `«${fuente}» no es una fuente activa de ${contexto.dominio} (fuentes: ${validas})`, contexto)
+  }
+  if (!validar(id)) throw invalida(limpio, `«${id}» no tiene la forma de un identificador de ${fuente}`, contexto)
+  if (limpio.slice(ultimo + 1) !== suma(fuente, id)) throw invalida(limpio, 'el control no corresponde', contexto)
+  return { fuente, id }
+}
 
 export const LIMITE_MAXIMO = 10
 const PAGINA_MAXIMA = 1_000

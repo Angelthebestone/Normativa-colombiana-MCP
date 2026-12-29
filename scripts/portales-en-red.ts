@@ -1,5 +1,5 @@
 /** Lo que comparten las sondas que leen portales: casos, la guarda `--red` y la carga del servidor sin caché. */
-import type { Ref } from '../src/nucleo/norma/consulta.ts'
+import type { Ref } from '../src/nucleo/norma/fuente.ts'
 
 export type Caso = { readonly id: string; readonly texto: string }
 

@@ -1,5 +1,5 @@
 import { elegidasDe, type Eleccion } from '../dominios/lista.ts'
-import { INSTITUCIONES } from '../norma/instituciones.ts'
+import { INSTITUCIONES } from '../norma/cobertura.ts'
 
 export const DESCARGO = 'Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.'
 

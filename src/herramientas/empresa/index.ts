@@ -6,7 +6,7 @@ import { abrirRef, exigirModo, paginacionDe, portalesDe } from '../../nucleo/dom
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
 export const TITULO = 'Consultar empresas en registros públicos'
 

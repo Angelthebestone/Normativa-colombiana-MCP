@@ -5,7 +5,7 @@ import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/ident
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
 import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
 import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../adaptador.ts'
 

@@ -7,7 +7,7 @@ import { VENTANA_MAXIMA } from '../../nucleo/http/elastic.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
-import { vacio } from '../../nucleo/respuesta/vacio.ts'
+import { vacio } from '../../nucleo/respuesta/contenido.ts'
 
 const TOPE = 20
 

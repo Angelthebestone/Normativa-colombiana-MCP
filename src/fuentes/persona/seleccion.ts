@@ -1,5 +1,4 @@
-import type { Portal, Registro, Tramo } from '../../nucleo/dominios/portal.ts'
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { Portal, Registro, Tramo, DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import type { Nodo } from '../../nucleo/html/index.ts'
 import { sinVacias } from '../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'

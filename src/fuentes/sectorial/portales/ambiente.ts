@@ -6,7 +6,7 @@ import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
 import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
 import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../adaptador.ts'
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'

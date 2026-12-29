@@ -1,5 +1,5 @@
 import { recordando } from '../cache/memoria.ts'
-import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from '../parse/articulos.ts'
+import { abreBloqueCitado, articulosAnunciados, NUM_ARTICULO } from '../parse/secciones.ts'
 import { sinTildes } from '../parse/texto.ts'
 import { sinVacias } from '../parse/stopwords.ts'
 

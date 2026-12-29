@@ -1,17 +1,34 @@
 import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
 import { Memoria } from '../cache/memoria.ts'
+import { entradasZip, esZip, leerEntradaZip } from './xlsx.ts'
 import type { Nodo } from '../html/index.ts'
-import { exigirOrigen, pedir, pedirBytes, pedirOk, type Origen } from '../http/index.ts'
+import { exigirOrigen, type Origen, pedir, pedirBytes, pedirOk } from '../http/index.ts'
 import type { Lectura } from '../norma/fuente.ts'
-import { leerAvanceJuridico, traeCajas, type DocumentoAvance } from '../parse/avance_juridico.ts'
+import { type DocumentoAvance, leerAvanceJuridico, traeCajas } from '../parse/avance_juridico.ts'
 import { CanarioError } from '../parse/errores.ts'
+import { listaJson } from '../parse/json.ts'
 import { cargar, textoDe } from '../parse/limpieza.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo, pdfSoloTraeSello } from '../parse/pdf.ts'
-import { decodificarEntidades } from '../parse/texto.ts'
-import { mensajeDe, registrar } from '../registro.ts'
+import { decodificarEntidades, textoDeFragmento } from '../parse/texto.ts'
 import { textoDePdf } from '../pdf/texto/index.ts'
-import { entradasZip, esZip, leerEntradaZip } from './zip.ts'
+import { mensajeDe, registrar } from '../registro.ts'
+
+const CAMPOS = ['nombre', 'link', 'entidad', 'epigrafe', 'tipo', 'year', 'numero'] as const
+
+/** Un documento del buscador de Avance Jurídico, con sus textos ya limpios. */
+export type HallazgoAvance = Readonly<Record<(typeof CAMPOS)[number], string>>
+
+type Buscador = { readonly buscador: string; readonly quien: string; readonly plazo?: number; readonly rechazo?: (status: number) => Error }
+
+/** Lo que halla el buscador de normogramas de Avance Jurídico, que entrega la lista entera. @example buscarAvance({ buscador: 'prueba-dian', quien: 'la DIAN' }, 'retención') */
+export async function buscarAvance({ buscador, quien, plazo, rechazo }: Buscador, consulta: string): Promise<ReadonlyArray<HallazgoAvance>> {
+  const url = `https://normograma.info/${buscador}/buscador/Buscar.ashx?texto=${encodeURIComponent(consulta)}`
+  const { cuerpo } = await pedirOk(`El buscador del normograma de ${quien}`, url, { plazo, rechazo, accept: 'application/json,*/*' })
+  if (/^\W*no se encontraron resultados/i.test(cuerpo)) return []
+  const items = listaJson<Partial<Record<keyof HallazgoAvance, string | null>>>(cuerpo, `la respuesta del buscador del normograma de ${quien}`)
+  return items.map((d) => Object.fromEntries(CAMPOS.map((c) => [c, textoDeFragmento(d[c] ?? '').replace(/\ufffd$/, '…')])) as HallazgoAvance)
+}
 
 type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas'> & { readonly ficha?: ReadonlyArray<string> }
 

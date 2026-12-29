@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { BUSQUEDAS_SUELTAS, type Contrato, type Expediente, type FiltroContratos, type FuenteContratos, FUENTES_CONTRATACION, type PortalContratacion, PORTALES_CON_FICHA, type Relacionados, valorLegible } from '../../fuentes/contratacion/catalogo.ts'
 import { buscarEnDominio, leerDeDominio } from '../../nucleo/dominios/consulta.ts'
 import { baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
-import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas } from '../../nucleo/dominios/pedido.ts'
-import { codificarRef, decodificarRef } from '../../nucleo/dominios/referencia.ts'
+import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
@@ -11,7 +10,7 @@ import { mensajeDe } from '../../nucleo/registro.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { type Elemento, escribirFichaDeDominio, escribirListadoDeDominio, type Ficha, type ResultadoFuente } from '../../nucleo/respuesta/dominio.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
 export const TITULO = 'Buscar contratos estatales publicados'
 

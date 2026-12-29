@@ -1,7 +1,6 @@
 import { sinConsultarCedula, type ExtraEmpresa, type FiltroEmpresa } from '../identidad.ts'
 import { Memoria } from '../../../nucleo/cache/memoria.ts'
-import { type Hoja, hojasXlsx } from '../../../nucleo/documento/xlsx.ts'
-import { entradasZip, leerEntradaZip } from '../../../nucleo/documento/zip.ts'
+import { type Hoja, hojasXlsx, entradasZip, leerEntradaZip } from '../../../nucleo/documento/xlsx.ts'
 import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/dominios/portal.ts'
 import { exigirOrigen, pedirBytes, pedirOk } from '../../../nucleo/http/index.ts'

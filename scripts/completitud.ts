@@ -6,7 +6,7 @@
  *
  * @example node scripts/completitud.ts --red
  */
-import type { Ref } from '../src/nucleo/norma/consulta.ts'
+import type { Ref } from '../src/nucleo/norma/fuente.ts'
 import { abrirPortales, NORMOGRAMAS, refSectorial, type Caso as CasoDeTexto } from './portales-en-red.ts'
 
 const { ADAPTADORES, leerRef } = await abrirPortales('Completitud de lectura')

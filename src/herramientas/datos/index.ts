@@ -5,7 +5,7 @@ import { abrirRef, exigirModo, paginacionDe, portalesDe, rangoDeFechas } from '.
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
 export const TITULO = 'Consultar datos abiertos y estadísticas'
 

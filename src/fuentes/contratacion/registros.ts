@@ -1,6 +1,5 @@
 import { baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, esPersonaJuridica, type FiltroIdentidad, type Nit, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
-import { paginaDe, type Portal, type Registro } from '../../nucleo/dominios/portal.ts'
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import { paginaDe, type Portal, type Registro, type DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import { sinDatosPersonales } from '../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../nucleo/parse/errores.ts'
 import { entreFechas, literal, palabrasDeNombre } from '../../nucleo/parse/soql.ts'

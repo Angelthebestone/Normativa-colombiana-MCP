@@ -2,7 +2,7 @@ import * as suprema from '../../fuentes/jurisprudencia/suprema/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
-import { vacio } from '../../nucleo/respuesta/vacio.ts'
+import { vacio } from '../../nucleo/respuesta/contenido.ts'
 import { type Crudo, anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
 
