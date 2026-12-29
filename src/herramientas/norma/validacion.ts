@@ -4,7 +4,7 @@ import { elementoPublicado, MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
 import { destinoDe, escribirLectura } from './lectura.ts'
 import { escribirListado, escribirTema, escribirTemaAnla } from './listado.ts'
 import type { Pedido, PedidoLectura, Via } from './pedido.ts'
-import { codigoDe, codigoPorNombre } from '../../nucleo/norma/codigos.ts'
+import { CODIGOS, codigoDe, codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 import type { ConsultaNorma } from '../../nucleo/norma/fuente.ts'
 import { diferenciaDeTextos } from '../../nucleo/norma/diferencia.ts'
 import { articuloPorNumero } from '../../nucleo/norma/documento.ts'
@@ -208,6 +208,14 @@ function viaDe(r: Resueltos): Via | undefined {
   return { consulta: consultaDe(r), codigo: r.tipo ? codigoDe(r.tipo, r.numero, r.anio) : undefined }
 }
 
+/** Un «código …» que no está en la lista no puede leerse ni listarse por su nombre: se dice cuáles sí. */
+function exigirNombreDeCodigo({ tipo = '', palabras, institucion }: Resueltos): void {
+  exigir(
+    !/^\s*c[oó]digo\s+\S/i.test(tipo) || palabras !== undefined || institucion !== undefined,
+    `No reconozco «${tipo}» entre los códigos que se leen por nombre: ${CODIGOS.map((c) => c.nombre).join(', ')}. Pide cualquier otro por tipo, número y año (el anterior Código Contencioso Administrativo es tipo="decreto", numero="1", anio="1984") o búscalo con palabras.`,
+  )
+}
+
 export function pedidoDe(r: Resueltos): Pedido {
   exigir(
     r.historial_desde === undefined || r.seccion === 'historial',
@@ -220,6 +228,7 @@ export function pedidoDe(r: Resueltos): Pedido {
     const p = lecturaDe(r, via)
     return { clase: 'lectura', cabecera: p.cabecera, escribir: () => escribirLectura(p) }
   }
+  exigirNombreDeCodigo(r)
   exigirSinLectura(r)
   exigir(r.palabras || r.institucion || r.tipo, `Indica qué norma leer o qué listar, ${FORMA_LECTURA}; para listar, ${FORMA_LISTA}.`)
   return lista(consultaDe(r), r.limite)
