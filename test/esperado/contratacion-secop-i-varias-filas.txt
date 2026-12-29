@@ -1,0 +1,31 @@
+Modo: ficha. Fuentes: SECOP I (Colombia Compra Eficiente) (secop_i).
+Contrato 13-1-89249 — VALLE DEL CAUCA - METROCALI
+Aviso: Este número reúne 9 filas de contrato y aquí se muestra la primera. Sociedades contratistas publicadas: CONSTRUCTORA MECO S.A. SUCURSAL COLOMBIA; CONALVIAS CONSTRUCCIONES S.A.S.; PAVCOL S.A.S. Para otra, usa la ref de su fila en un listado.
+Entidad: VALLE DEL CAUCA - METROCALI (NIT 805013171)
+Identificador en SECOP: 13-1-89249
+Contratista: CONSTRUCTORA MECO S.A. SUCURSAL COLOMBIA (NIT 900395291-6)
+Objeto: EL CONTRATISTA SE OBLIGA A EJECUTAR PARA METRO CALI S.A. POR EL SISTEMA DE PRECIOS UNITARIOS FIJOS NO REAJUSTABTES LA ADECUACION DE LA CONDICION FUNCIONAL VIAL DE LOS CORREDORES PRETRONCALES Y ALIMENTADORES DEL SISTEMA INTEGMDO DE TMNSPORTE MASIVO SITM - MIO PARA EL GRUPO TRES (3) DE ACUERDO CON EL PLIEGO DE CONDICIONES DE LA RESPECTIVA LICITACION LA PROPUESTA DEL CONTRATISTA ACEPTADA POR METRO CALI S.A Y BAJO TAS CONDICIONES ESTIPULADAS EN E[ PRESENTE CONTRATO
+Tipo de contrato: Obra
+Modalidad: Licitación Pública
+Fecha de firma: 2013-07-09
+Fecha de inicio: 2013-07-31
+Fecha de fin: 2014-07-31
+Valor del contrato: 91.312.265.208
+Estado publicado: Liquidado
+Ubicación: Cali, Valle del Cauca
+Proceso de compra: MC-5.8.2.01.13
+Enlace oficial: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=13-1-89249
+ref: secop_i:13-1-89249~ee84eeb7:e08fc4
+Otros contratos del mismo proceso: CONSTRUCTORA MECO S.A. SUCURSAL COLOMBIA; valor 91.312.265.208; firma 2013-07-09
+CONSTRUCTORA MECO S.A. SUCURSAL COLOMBIA; valor 91.312.265.208; firma 2013-07-09
+CONALVIAS CONSTRUCCIONES S.A.S.; valor 91.312.265.208; firma 2013-07-10
+CONALVIAS CONSTRUCCIONES S.A.S.; valor 91.312.265.208; firma 2013-07-10
+CONALVIAS CONSTRUCCIONES S.A.S.; valor 91.312.265.208; firma 2013-07-10
+PAVCOL S.A.S.; valor 91.312.265.208; firma 2013-07-10
+PAVCOL S.A.S.; valor 91.312.265.208; firma 2013-07-10
+PAVCOL S.A.S.; valor 91.312.265.208; firma 2013-07-10
+
+La fuente no publica: referencia del contrato, última actualización en SECOP.
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

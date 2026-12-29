@@ -8,7 +8,7 @@ Autores: Ruth Amelia Caycedo Rosero
 Objeto: La presente ley tiene como objeto promover la capacitación y formación técnica para jóvenes y adultos en Colombia, a fin de mejorar la empleabilidad, reducir la informalidad laboral y contribuir al desarrollo económico y social del país.
 Enlace oficial: https://www.camara.gov.co/capacitacion-y-formacion-tecnica-2509/
 Documentos:
-- Publicación del proyecto: https://www.camara.gov.co/wp-content/uploads/2025/10/proyectos-ley/documentos/proyecto-34888/pl_500_2025c_capacitacion_y_formacion_tecnica-2b88db38.docx
+1. Publicación del proyecto: https://www.camara.gov.co/wp-content/uploads/2025/10/proyectos-ley/documentos/proyecto-34888/pl_500_2025c_capacitacion_y_formacion_tecnica-2b88db38.docx
 
 --- Texto: Publicación del proyecto ---
 Bogotá D.C., de febrero de 2025
@@ -19,6 +19,6 @@ Honorable Cámara de Representantes
 Ciudad
 Asunto: Radicación PROYECTO DE LEY No. ________ de 2025 “Por medio de la cual se impulsa la capacitación y formación técnica para jóvenes y adultos en Colombia, con el fin de promover el empleo digno y el desarrollo económico del país.”
 Respetado Secretario,
-Trozo siguiente: norma con proyectos=true, ref="proyecto:camara:capacitacion-y-formacion-tecnica-2509", desde=4.
+Trozo siguiente: norma con proyectos=true, ref="proyecto:camara:capacitacion-y-formacion-tecnica-2509", limite_caracteres=400, desde=4.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

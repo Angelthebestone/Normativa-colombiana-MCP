@@ -10,19 +10,20 @@ Fechas: 24/08/2023
 Autores: MINISTRA DEL TRABAJO DRA GLORIA INES RAMIREZ RIOS, H.S. GLORIA INÉS FLÓREZ SCHNEIDER
 Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9379
 Documentos:
-- Senado: Primera Ponencia: Gaceta 803/2025 (norma con institucion="gaceta_congreso", palabras="803/2025")
-- Senado: Primera Ponencia: Gaceta 807/2025 (norma con institucion="gaceta_congreso", palabras="807/2025")
-- Senado: Segunda Ponencia: Gaceta 870/2025 (norma con institucion="gaceta_congreso", palabras="870/2025")
-- Senado: Segunda Ponencia: Gaceta 898/2025 (norma con institucion="gaceta_congreso", palabras="898/2025")
-- Senado: Texto Plenaria: Gaceta 1061/2025 (norma con institucion="gaceta_congreso", palabras="1061/2025")
-- Senado: Conciliación: Gaceta 1075/2025 (norma con institucion="gaceta_congreso", palabras="1075/2025")
-- Cámara: Exposición de motivos: Gaceta 1152/2023 (norma con institucion="gaceta_congreso", palabras="1152/2023")
-- Cámara: Primera Ponencia: Gaceta 1662/2023 (norma con institucion="gaceta_congreso", palabras="1662/2023")
-- Cámara: Primera Ponencia: Gaceta 1763/2023 (norma con institucion="gaceta_congreso", palabras="1763/2023")
-- Cámara: Primera Ponencia: Gaceta 1758/2023 (norma con institucion="gaceta_congreso", palabras="1758/2023")
-- Cámara: Segunda Ponencia: Gaceta 1162/2024 (norma con institucion="gaceta_congreso", palabras="1162/2024")
-- Cámara: Segunda Ponencia: Gaceta 1167/2024 (norma con institucion="gaceta_congreso", palabras="1167/2024")
-- Cámara: Texto Plenaria: Gaceta 1900/2024 (norma con institucion="gaceta_congreso", palabras="1900/2024")
-- Cámara: Conciliación: Gaceta 1077/2025 (norma con institucion="gaceta_congreso", palabras="1077/2025")
+1. Senado: Primera Ponencia: Gaceta 803/2025
+2. Senado: Primera Ponencia: Gaceta 807/2025
+3. Senado: Segunda Ponencia: Gaceta 870/2025
+4. Senado: Segunda Ponencia: Gaceta 898/2025
+5. Senado: Texto Plenaria: Gaceta 1061/2025
+6. Senado: Conciliación: Gaceta 1075/2025
+7. Cámara: Exposición de motivos: Gaceta 1152/2023
+8. Cámara: Primera Ponencia: Gaceta 1662/2023
+9. Cámara: Primera Ponencia: Gaceta 1763/2023
+10. Cámara: Primera Ponencia: Gaceta 1758/2023
+11. Cámara: Segunda Ponencia: Gaceta 1162/2024
+12. Cámara: Segunda Ponencia: Gaceta 1167/2024
+13. Cámara: Texto Plenaria: Gaceta 1900/2024
+14. Cámara: Conciliación: Gaceta 1077/2025
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

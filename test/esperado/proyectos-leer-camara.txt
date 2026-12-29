@@ -9,10 +9,12 @@ Autores: Catherine Juvinao Clavijo, Eimy Julieth Suarez González, Estefanel Gut
 Objeto: La presente ley tiene por objeto reconocer el derecho al cuidado, establecer sus garantías básicas y crear el Sistema Nacional del Cuidado como instancia de articulación institucional, territorial, comunitaria, económica, social e híbrida destinada a garantizar el derecho de todas las personas a cuidar, a ser cuidadas, a recibir apoyos o asistencia cuando lo requieran, y al autocuidado, en condiciones de dignidad, autonomía, igualdad, accesibilidad y corresponsabilidad.
 Enlace oficial: https://www.camara.gov.co/sistema-nacional-del-cuidado/
 Documentos:
-- Publicación del proyecto: https://www.camara.gov.co/wp-content/uploads/2026/07/proyectos-ley/documentos/proyecto-36106/P.L.001-2026SC-SISTEMA-NACIONAL-DEL-CUIDADO.pdf
-- Publicación del proyecto: Gaceta 865/2026 (norma con institucion="gaceta_congreso", palabras="865/2026")
-- Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: https://www.camara.gov.co/wp-content/uploads/2026/09/proyectos-ley/publicaciones/proyecto-36106/ilovepdf_merged-31.pdf
-- Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: Gaceta 1399/2026 (norma con institucion="gaceta_congreso", palabras="1399/2026")
+1. Publicación del proyecto: https://www.camara.gov.co/wp-content/uploads/2026/07/proyectos-ley/documentos/proyecto-36106/P.L.001-2026SC-SISTEMA-NACIONAL-DEL-CUIDADO.pdf
+2. Publicación del proyecto: Gaceta 865/2026
+3. Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: https://www.camara.gov.co/wp-content/uploads/2026/09/proyectos-ley/publicaciones/proyecto-36106/ilovepdf_merged-31.pdf
+4. Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: Gaceta 1399/2026
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
+Para leer o guardar otro documento de la lista, añade su número a la ref: proyecto:camara:sistema-nacional-del-cuidado:2.
 
 --- Texto: Publicación del proyecto ---
 PROYECTO DE LEY No. ___ DE 2026
@@ -41,6 +43,6 @@ y de cuidado que permiten reproducir la vida cotidiana, sostener hogares, formar
 participación de otras personas en el mercado laboral, la educación y la vida pública. En Colombia, la Ley 1413 de 2010
 reconoció la economía del cuidado y ordenó incluir el trabajo de hogar no remunerado en el Sistema de Cuentas Nacionales,
 precisamente para medir la contribución de las mujeres al desarrollo económico y social del país y orientar políticas públicas.
-Trozo siguiente: norma con proyectos=true, ref="proyecto:camara:sistema-nacional-del-cuidado", desde=1.
+Trozo siguiente: norma con proyectos=true, ref="proyecto:camara:sistema-nacional-del-cuidado", limite_caracteres=600, desde=1.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

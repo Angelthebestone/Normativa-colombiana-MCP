@@ -68,6 +68,10 @@ for (const e of ESCENARIOS) {
     // En contratos y proyectos un NIT o un valor parecen una cédula: solo se vigila el correo.
     if (FILAS_CON_NOMBRES.has(e.nombre)) assert.deepEqual(datosPersonales(salida).filter((d) => d.clase === 'correo'), [], `${e.nombre}: la salida trae un correo`)
     if (e.nombre === 'datos-camara-comerciantes-sin-cedula') assert.match(salida, /NIT: \[omitido: puede ser una cédula\]/, 'el NIT de un comerciante, que es su cédula, sale sin tapar')
+    // La forma admite líneas de más: que la ref de una fila abra otra solo se ve en el contratista.
+    if (e.nombre === 'contratacion-secop-i-fila') assert.match(salida, /^Contratista: CONALVIAS/m, 'la ref de una fila de SECOP I abrió otra')
+    // En una línea compacta los datos propios no son líneas de la forma: perder la tasa solo se ve buscándola.
+    if (e.nombre === 'comercio-mexico-compuesta') assert.match(salida, /IGI general \(importación\)/, 'las líneas compactas perdieron su tasa')
     if (CON_CONTRATISTAS.has(e.nombre)) assert.deepEqual(datosPersonales(salida).filter((d) => d.clase === 'correo'), [], `${e.nombre}: la salida trae un correo`)
     const sinPersonas = CON_CONTRATISTAS.has(e.nombre) ? sinContratistas(salida) : FILAS_CON_NOMBRES.has(e.nombre) ? sinFilas(salida) : TITULOS_CON_PARTES.has(e.nombre) ? sinPartes(salida) : salida
     const vivo = e.herramienta === 'persona' ? soloForma(salida) : sinPersonas

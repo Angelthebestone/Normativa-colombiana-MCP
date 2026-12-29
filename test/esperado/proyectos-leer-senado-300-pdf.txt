@@ -8,9 +8,10 @@ Fechas: 20/10/2026
 Autores: H.S. EDGARDO MIGUEL ESPITIA CABRALES, CARLOS MARIO FARELO DAZA, NELSON JAVIER LÓPEZ RODRÍGUEZ, H.R. LEONARDO RAMÓN RAMÍREZ
 Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10224
 Documentos:
-- Texto radicado: https://leyes.senado.gov.co/p-ley/2026-2027/PL%20300-2026%20-%20UCI%20ACOMPA%C3%91ADO.pdf
-- Senado: Exposición de motivos: Gaceta 1617/2026 (norma con institucion="gaceta_congreso", palabras="1617/2026")
-- Cámara: Exposición de motivos: Gaceta 1617/2026 (norma con institucion="gaceta_congreso", palabras="1617/2026")
+1. Texto radicado: https://leyes.senado.gov.co/p-ley/2026-2027/PL%20300-2026%20-%20UCI%20ACOMPA%C3%91ADO.pdf
+2. Senado: Exposición de motivos: Gaceta 1617/2026
+3. Cámara: Exposición de motivos: Gaceta 1617/2026
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
 
 --- Texto: Texto radicado ---
 CARLOS MARIO
@@ -60,6 +61,6 @@ Atentamente,
 Edgardo Miguel Espitia Cabrales Carlos Mario Farelo Daza
 Senador Partido Cambio Radical Senador Partido Cambio Radical
 Leonardo Ramón Ramírez
-Trozo siguiente: norma con proyectos=true, ref="proyecto:senado:pdly-10224", desde=1.
+Trozo siguiente: norma con proyectos=true, ref="proyecto:senado:pdly-10224", limite_caracteres=600, desde=1.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

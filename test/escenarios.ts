@@ -537,4 +537,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-ue-maiz', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'ue', destino: 'ES', codigo: '100590' } },
   { nombre: 'comercio-china-tabaco-req', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '240220', seccion: 'requisitos' } },
   { nombre: 'comercio-china-maiz-req', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '100590', seccion: 'requisitos' } },
+  // Ronda 4 uso-real: fila elegida en SECOP I, documento legible de un proyecto y homónimo con años sin fila.
+  { nombre: 'contratacion-secop-i-varias-filas', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249:89141f' } },
+  { nombre: 'contratacion-secop-i-fila', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~c8a7d074:234755' } },
+  { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
+  { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
 ]
