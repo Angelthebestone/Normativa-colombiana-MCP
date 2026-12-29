@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { BUSQUEDAS_SUELTAS, type Contrato, type Expediente, type FiltroContratos, type FuenteContratos, FUENTES_CONTRATACION, type PortalContratacion, PORTALES_CON_FICHA, type Relacionados, valorLegible } from '../../fuentes/contratacion/catalogo.ts'
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
-import { baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
+import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
 import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
@@ -298,7 +298,11 @@ function identidad(campo: string, f: FiltroIdentidad | undefined): string | unde
   if (f.clase === 'nombre') return `${campo} por nombre que contiene «${f.nombre}»`
   const [base, escrito] = [baseDeNit(f.nit), dvEscrito(f.nit)]
   const calculado = digitoDeVerificacion(base)
-  const nota = escrito === undefined || escrito === calculado ? '' : ` (el dígito de verificación ${escrito} no corresponde al calculado, ${calculado}; se buscó por la base ${base})`
+  const notas = [
+    f.sinCerosDe && avisoNitSinCeros(f.sinCerosDe, f.nit),
+    escrito !== undefined && escrito !== calculado && `el dígito de verificación ${escrito} no corresponde al calculado, ${calculado}; se buscó por la base ${base}`,
+  ].filter(Boolean)
+  const nota = notas.length ? ` (${notas.join('; ')})` : ''
   return `${campo} por NIT ${f.nit}${nota}`
 }
 
