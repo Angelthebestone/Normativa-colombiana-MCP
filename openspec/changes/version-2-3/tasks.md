@@ -16,8 +16,8 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 
 ## 2. Documentación
 
-- [ ] 2.1 Generar `docs/fuentes.md` desde el catálogo y comprobarlo en `npm run check`; verificar que cambiar un descriptor sin regenerar hace fallar la puerta.
-- [ ] 2.2 Escribir `docs/` (instalación, herramientas, llamadas en paralelo y lotes, configuración, límites) y reducir el README a resumen y enlaces; verificar que cada comando y ejemplo se ejecuta tal como está escrito y que no hay enlaces rotos.
+- [x] 2.1 Generar `docs/fuentes.md` desde el catálogo y comprobarlo en `npm run check`; verificar que cambiar un descriptor sin regenerar hace fallar la puerta.
+- [x] 2.2 Escribir `docs/` (instalación, herramientas, llamadas en paralelo y lotes, configuración, límites) y reducir el README a resumen y enlaces; verificar que cada comando y ejemplo se ejecuta tal como está escrito y que no hay enlaces rotos.
 - [ ] 2.3 Añadir `docs/internal/` a `.gitignore` y `docs/` a `.mcpbignore`; verificar con `git check-ignore` y con el listado del `.mcpb`.
 - [ ] 2.4 Escribir en local una ficha por portal en `docs/internal/` (método, URL, parámetros, sesión, rarezas, fecha de medida); verificar que hay una por cada clave del catálogo.
 

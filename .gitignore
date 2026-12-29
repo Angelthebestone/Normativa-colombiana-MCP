@@ -42,3 +42,6 @@ CRITICA_SRC.md
 
 # Scripts desechables de una sola vez
 *.tmp.ts
+
+# Fichas técnicas de cada portal: solo para quien mantiene el proyecto, en su equipo.
+docs/internal/
