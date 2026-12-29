@@ -54,16 +54,15 @@ function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): Readonly
   ]
 }
 
-function lineaDeArancel(l: LineaHts, r: Revision): Linea {
+function lineaDeArancel(l: LineaHts): Linea {
   const heredada = l.h ? ' (heredada de la línea de 8 dígitos)' : ''
   return {
     titulo: `${l.n} — ${l.d}`,
     datos: [
       ['Tasa general (NMF)', l.g ? `${l.g}${heredada}` : 'no publicada en esta línea'],
       ['Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba)', l.s || undefined],
-      ['Columna 2', l.o || undefined],
+      ['Columna 2 (países sin trato de nación más favorecida; no es la de Colombia)', l.o || undefined],
       ['Notas de la fuente', l.f || undefined],
-      ['Versión', `${r.nombre}, publicada el ${r.fecha}`],
     ],
     enlace: PORTAL,
   }
@@ -72,8 +71,8 @@ function lineaDeArancel(l: LineaHts, r: Revision): Linea {
 async function arancel(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
-  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, c.revision))
-  const notas = [...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), 'Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.']
+  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map(lineaDeArancel)
+  const notas = [...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), `Versión: ${c.revision.nombre}, publicada el ${c.revision.fecha}. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.`]
   const estado = { tipo: 'parcial', motivo: 'Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.', enlace: PORTAL } as const
   return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
 }
