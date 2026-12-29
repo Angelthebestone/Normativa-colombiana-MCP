@@ -1,6 +1,7 @@
 import { dominiosDeRef, fuenteDeRef } from '../../fuentes/normas/registro.ts'
 import { leerCompleta } from '../../fuentes/senado/index.ts'
 import { destinoDe, documentoCompleto, type NormaCargada } from '../norma/lectura.ts'
+import { proyectoDeRef } from '../norma/proyectos.ts'
 import { pedidoEntero } from '../norma/validacion.ts'
 import { type Ref, refDeTexto } from '../../nucleo/norma/fuente.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
@@ -48,8 +49,25 @@ async function delSenado(archivo: string, nombre: string): Promise<Documento> {
   return documentoDeTexto({ nombre, titulo: l.titulo, url: l.url, cuerpo: [...l.ficha, l.texto].join('\n\n') })
 }
 
+const NO_ES_NORMA = 'Es un proyecto, NO una norma vigente.'
+const PROYECTO = /^\s*proyecto:/i
+
+/** El documento que publica la fuente del proyecto; sin él, su ficha. */
+async function deProyecto(ref: string): Promise<Documento> {
+  const { proyecto, ficha, documento, origen } = await proyectoDeRef(ref)
+  const nombre = ref.trim().replaceAll(':', '-')
+  const deFicha = (motivo: string): Documento => documentoDeTexto({ nombre, titulo: proyecto.titulo, url: proyecto.url, cuerpo: ficha, aviso: `${NO_ES_NORMA} ${motivo}` })
+  if (!documento?.url) return deFicha('La fuente no enlaza su texto: se guardó la ficha.')
+  try {
+    return { ...(await documentoOriginal(nombre, documento.url, origen)), aviso: `${NO_ES_NORMA} Documento: ${documento.etapa}.` }
+  } catch (e) {
+    return deFicha(`No se pudo bajar su documento (${mensajeDe(e)}): se guardó la ficha.`)
+  }
+}
+
 /** Una norma entera por su ref o por tipo, número, año e institución; con varias coincidencias falla y las lista. */
 export async function documentoDeNorma(p: Pedido): Promise<Documento> {
+  if (p.ref !== undefined && PROYECTO.test(p.ref)) return deProyecto(p.ref)
   const ref = p.ref === undefined ? undefined : refDeTexto(p.ref)
   if (ref?.fuente === 'senado') return delSenado(ref.archivo, `senado-${ref.archivo}`)
   const destino = await destinoDe(pedidoEntero(p))

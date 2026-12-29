@@ -15,6 +15,7 @@ descargar({documentos: [{ref: "gestor:14861"}], carpeta: "/home/ana/caso"})
 | Qué | Forma |
 | --- | --- |
 | Norma | la `ref` de `norma` o `{tipo, numero, anio, institucion}`. Con varias coincidencias falla y lista las `ref` |
+| Proyecto | la `ref` que da `norma` con `proyectos: true`; con `:memoria`, la memoria justificativa de SUCOP |
 | Código por nombre | `{tipo: "código de comercio"}` |
 | Corte Constitucional | `constitucional:C-337/11` o `constitucional:<ruta o URL de la lista>` |
 | Corte Suprema | `suprema:<sala>:<ruta de la lista>` |
@@ -31,6 +32,7 @@ Multas y proponentes no dan `ref`: su listado ya es todo lo que publican.
 | Fuente | Fichero |
 | --- | --- |
 | Gestor Normativo, reguladores con PDF o Word, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC (`.xlsx`), Diario Oficial | El original |
+| Proyectos de ley, decreto o resolución | El original que enlaza la fuente; si no lo enlaza, la ficha en `.md` |
 | SUIN, Senado, normogramas, páginas web, Corte Constitucional, Corte Suprema | Texto completo en `.md`, con título, enlace, fecha de consulta y, en las normas, lo que la fuente publica sobre su vigencia |
 | SIC, JEP, Supersociedades, laudos CCB, actos de la SIC, avisos de la ANM | Texto en `.md` con las cédulas ocultas: **no** se guarda el original |
 | Contratación, empresa, persona, datos | La ficha que escribe su herramienta, con sus omisiones y advertencias (10 filas en un dataset) |

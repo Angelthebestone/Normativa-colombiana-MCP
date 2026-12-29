@@ -4,6 +4,7 @@ import { BASE, descargarEdicion } from '../../fuentes/diario_oficial/index.ts'
 import { PORTALES_EMPRESA } from '../../fuentes/empresa/catalogo.ts'
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from '../../fuentes/normas/registro.ts'
 import { PORTALES_PERSONA } from '../../fuentes/persona/catalogo.ts'
+import { DESCRIPTORES_PROYECTOS } from '../../fuentes/proyectos/index.ts'
 import * as contratacion from '../contratacion/index.ts'
 import * as datos from '../datos/index.ts'
 import * as empresa from '../empresa/index.ts'
@@ -83,7 +84,7 @@ const CONTRATOS = [...FUENTES_CONTRATACION, ...PORTALES_CON_FICHA]
 
 /** Cómo se descarga cada dominio: el tipo obliga a declarar uno nuevo y scripts/catalogo.ts, cada fuente. */
 export const DESCARGA_DE: Readonly<Record<Dominio, Descarga>> = {
-  norma: { fuentes: new Set([...GENERALES, ...RESPALDOS, ...POR_INSTITUCION.values()].map((f) => f.clave)), prefijos: new Set(), obtener: documentoDeNorma },
+  norma: { fuentes: new Set([...GENERALES, ...RESPALDOS, ...POR_INSTITUCION.values(), ...Object.values(DESCRIPTORES_PROYECTOS)].map((f) => f.clave)), prefijos: new Set(), obtener: documentoDeNorma },
   jurisprudencia: { fuentes: new Set(Object.values(RELATORIAS).map((r) => r.fuente)), prefijos: new Set(Object.keys(RELATORIAS)), obtener: (p) => documentoDeProvidencia(refDe(p)) },
   diario: { fuentes: new Set(['diario']), prefijos: new Set(['diario']), obtener: delDiario },
   contratacion: {

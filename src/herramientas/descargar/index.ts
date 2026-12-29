@@ -41,6 +41,7 @@ Guarda documentos en una carpeta del equipo donde corre el servidor. La respuest
 | Qué | Forma |
 | --- | --- |
 | Norma | la \`ref\` de \`norma\` (\`gestor:\`, \`gestor_anexo:\`, \`suin:\`, \`creg:\`, \`dian:\`, \`senado:\`, \`sectorial:\`) o \`{tipo, numero, anio, institucion}\` |
+| Proyecto | la \`ref\` que da \`norma\` con \`proyectos:true\` (\`proyecto:sucop:37292\`, y \`:memoria\` para la memoria) |
 | Código por nombre | \`{tipo:"código de comercio"}\` |
 | Corte Constitucional | \`constitucional:C-337/11\`, \`constitucional:<ruta o URL de la lista>\` |
 | Corte Suprema | \`suprema:<sala>:<ruta de la lista>\` |
