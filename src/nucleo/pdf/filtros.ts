@@ -332,12 +332,16 @@ export function decodificarCcitt(datos: Uint8Array, o: OpcionesCcitt): MapaBits 
 
 const OPCIONES_ZLIB = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: TOPE_DESCOMPRIDO }
 
+// CM=8 y control módulo 31 (RFC 1950).
+const traeCabeceraZlib = (d: Uint8Array): boolean => ((d[0] ?? 0) & 0x0f) === 8 && (((d[0] ?? 0) << 8) | (d[1] ?? 0)) % 31 === 0
+
 function inflar(datos: Uint8Array): Uint8Array {
   let error: unknown
-  // Algunos generadores omiten la cabecera zlib: se prueba con ella y sin ella.
-  for (const descomprimir of [inflateSync, inflateRawSync]) {
+  // Unos generadores omiten la cabecera zlib y otros declaran en ella una ventana menor que la que usan (Senado 300/26, medido el 2026-12-29).
+  const crudo = traeCabeceraZlib(datos) ? datos.subarray(2) : datos
+  for (const descomprimir of [() => inflateSync(datos, OPCIONES_ZLIB), () => inflateRawSync(crudo, OPCIONES_ZLIB)]) {
     try {
-      return descomprimir(datos, OPCIONES_ZLIB)
+      return descomprimir()
     } catch (e) {
       if (e instanceof Error && 'code' in e && e.code === 'ERR_BUFFER_TOO_LARGE') throw errorDeTope('FlateDecode')
       error = e
