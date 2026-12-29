@@ -13,7 +13,10 @@ function textoDeNodo(e: Elemento, salto: string): string {
   const marcas = e.nombre === 'ol' && salto.includes('\n') ? marcasDe(e) : undefined
   for (const h of e.hijos) {
     if (typeof h === 'string') t += h
-    else {
+    else if (h.nombre === 'tr' && salto.includes('\n')) {
+      t += filaDeTabla(h, salto)
+      t += salto
+    } else {
       // Dos celdas de una fila sin salto entre ellas quedarían pegadas: «42,0016.000,00».
       if (salto && CELDAS.has(h.nombre) && /\S[ \t\u00a0]*$/.test(t)) t = `${t.trimEnd()}${t.trimEnd().endsWith(':') ? ' ' : ' | '}`
       // Una lista pegada a un texto en línea empezaría su primer número en ese mismo renglón.
@@ -24,6 +27,15 @@ function textoDeNodo(e: Elemento, salto: string): string {
     }
   }
   return t
+}
+
+// Una fila por renglón: el <p> de cada celda no parte la tabla, y la celda vacía intermedia se conserva (D. 1076, medido el 2026-12-29).
+function filaDeTabla(tr: Elemento, salto: string): string {
+  const celdas: string[] = []
+  for (const h of tr.hijos) {
+    if (typeof h !== 'string' && CELDAS.has(h.nombre)) celdas.push(textoDeNodo(h, salto).replace(/\s+/g, ' ').trim())
+  }
+  return celdas.join(' | ')
 }
 
 const unicos = (xs: Elemento[]): Elemento[] => (xs.length > 1 ? [...new Set(xs)] : xs)
