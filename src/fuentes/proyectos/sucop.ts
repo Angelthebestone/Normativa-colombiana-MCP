@@ -16,9 +16,11 @@ const FILAS = 5000
 // Lista blanca: en la carpeta hay comentarios y suscripciones de ciudadanos que nunca se leen ni se nombran.
 const BORRADOR_VERSION = /^pdf_v(\d+)\.pdf$/i
 const BORRADOR_CONSULTA = /^Documento de consulta - [0-9a-f]+\.pdf$/i
+// Nombre estable del borrador antiguo, medido el 2026-12-29 en 12 procesos de 2021-2022.
+const BORRADOR_ANTIGUO = /^pdf\.pdf$/i
 const MEMORIA = /^Memoria justificativa del proyecto PN-\d{4}-\d+\.pdf$/i
 // El mismo recorte se pide al portal para que los demás nombres ni siquiera lleguen.
-const SOLO_PERMITIDOS = "startswith(Name,'pdf_v') or startswith(Name,'Documento de consulta') or startswith(Name,'Memoria justificativa')"
+const SOLO_PERMITIDOS = "startswith(Name,'pdf_v') or startswith(Name,'Documento de consulta') or startswith(Name,'Memoria justificativa') or Name eq 'pdf.pdf'"
 
 type Fila = {
   readonly Id?: number
@@ -133,7 +135,7 @@ const versionDe = (nombre: string): number => Number(BORRADOR_VERSION.exec(nombr
 function documentosPermitidos(ficheros: ReadonlyArray<Fichero>): ReadonlyArray<Documento> {
   const conNombre = ficheros.flatMap((f) => (f.Name && f.ServerRelativeUrl ? [{ nombre: f.Name, url: new URL(f.ServerRelativeUrl, BASE).toString() }] : []))
   const versiones = conNombre.filter((f) => BORRADOR_VERSION.test(f.nombre)).sort((a, b) => versionDe(b.nombre) - versionDe(a.nombre))
-  const borrador = versiones[0] ?? conNombre.find((f) => BORRADOR_CONSULTA.test(f.nombre))
+  const borrador = versiones[0] ?? conNombre.find((f) => BORRADOR_CONSULTA.test(f.nombre)) ?? conNombre.find((f) => BORRADOR_ANTIGUO.test(f.nombre))
   const memoria = conNombre.find((f) => MEMORIA.test(f.nombre))
   return [...(borrador ? [{ etapa: 'Borrador del proyecto', url: borrador.url }] : []), ...(memoria ? [{ etapa: 'Memoria justificativa', url: memoria.url }] : [])]
 }
