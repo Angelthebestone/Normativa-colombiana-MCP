@@ -30,6 +30,27 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 - **Escaneos con datos personales.** Un aviso de la ANM o un acto de la SIC sin texto se entregaba por páginas, sin ocultar las cédulas: ahora no se envían las páginas y se remite al enlace.
 - **Corte Constitucional:** una caída de su buscador ya no impide leer sentencias. Tres respuestas 500 del buscador (su Elasticsearch, «No alive nodes», medido el 2026-12-29) cortaban 60 s todo el portal, que seguía sirviendo los textos.
 - **TerriData:** los municipios homónimos salen siempre en el mismo orden.
+- **Normas del Gestor y del Senado:**
+  - Las listas numeradas de las páginas conservan sus ordinales (Código Sustantivo del Trabajo, arts. 62, 64 y 239).
+  - Una línea que es solo un número ya no se borra: vuelven números de artículo, de párrafo y cifras de tablas. En sentencias largas cambian los índices de `desde`.
+  - El subrayado y la cursiva salen como `__…__` y `^^…^^` cuando una nota habla de ellos: en la Ley 153 de 1887, art. 12, son lo inexequible y lo exequible.
+  - Se leen los artículos rotulados «Articulo. 8º.», «Art. 41.» y los transitorios con letra de la Constitución de 1886; los rótulos de título y capítulo encabezan su artículo.
+  - Una ley leída del Gestor avisa de que puede no incorporar reformas (la Ley 100 de 1993 sale sin la 797 de 2003) y enlaza la Secretaría del Senado.
+  - `descargar` de un código del Senado ya no repite la cabecera y el pie de cada página.
+- **Jurisprudencia:**
+  - Todo `id` que lista el Consejo de Estado se puede leer: SAMAI da más documentos con el radicado en dígitos que con guiones.
+  - Un laudo de la CCB lee el texto más completo, no el extracto vacío, y avisa si viene cortado.
+  - Las notas `[1]Cfr.` ya no se cuelan en la decisión; se reconocen «FUNDAMENTOS JURÍDICOS», «1. ANTECEDENTES» y el cierre «NO CASA» de la Sala Laboral; se quitan los membretes repetidos de los PDF.
+  - Una edición antigua del Diario Oficial sin PDF se informa así.
+- **Fuentes sectoriales:**
+  - Un Word servido sin extensión (Superfinanciera) ya no se da por vacío, y `descargar` guarda el original; se lee un PDF precedido de otra cabecera (ANM).
+  - La SIC excluye las circulares abiertas a comentarios; la Unidad para las Víctimas, las tutelas, que nombran a quien las puso.
+  - Los normogramas atribuyen cada norma a su emisor y no al compilador; la ANT no llama «Resolución» a un memorando.
+  - Números, años y epígrafes mejor leídos en Colombia Compra, MinAgricultura, MinSalud, Minciencias, DNDA, ICBF, CNDJ y Aerocivil.
+- **`contratacion`:** una fila de SECOP I con entidad «NO DEFINIDO» ya no tumba la página; se marcan las fechas de firma futuras que publica el portal.
+- **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
+- **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.
+- **Mensajes:** un error 5xx nombra el host; un código no reconocido dice cuáles se leen por nombre; cada aviso de notas nombra su artículo.
 
 ## [2.2.0] — 2026-12-26
 

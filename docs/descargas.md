@@ -35,7 +35,7 @@ Multas y proponentes no dan `ref`: su listado ya es todo lo que publican.
 | Proyectos de ley, decreto o resolución | El original que enlaza la fuente; si no lo enlaza, la ficha en `.md` |
 | SUIN, Senado, normogramas, páginas web, Corte Constitucional, Corte Suprema | Texto completo en `.md`, con título, enlace, fecha de consulta y, en las normas, lo que la fuente publica sobre su vigencia |
 | SIC, JEP, Supersociedades, laudos CCB, actos de la SIC, avisos de la ANM | Texto en `.md` con las cédulas ocultas: **no** se guarda el original |
-| Contratación, empresa, persona, datos, comercio exterior | La ficha que escribe su herramienta, con sus omisiones y advertencias (10 filas en un dataset) |
+| Contratación, empresa, persona, datos, comercio exterior | La ficha que escribe su herramienta, con sus omisiones y advertencias (10 filas en un dataset; en comercio exterior, hasta 5 páginas) |
 
 Un código del Senado se baja parte por parte, a una petición por segundo: el Código Civil son 84 páginas.
 

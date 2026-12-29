@@ -43,6 +43,7 @@ Proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y
 - **Nunca corta un artículo.** El parámetro `limite_caracteres` (por defecto `8000`) es orientativo y mide solo el texto normativo, no las notas, la cabecera ni los avisos: el último artículo que empieza dentro del límite se entrega completo aunque lo sobrepase, y un artículo que por sí solo supera el límite se entrega entero con el aviso «El artículo mide N caracteres; supera limite_caracteres=M». Un artículo con tablas, fórmulas o gráficos que el portal publica como imagen lo avisa y da el enlace al PDF.
 - **Búsqueda interna sin red.** El parámetro `buscar` recorre el texto completo de la norma segmentada y guardada en la caché de la sesión (las 32 últimas normas leídas), sin volver a consultar el portal. Ignora las palabras vacías («de», «la», «y»…) y compara palabras completas, así que «ser elegido» no casa dentro de «elegidos»; `exacto:true` busca la frase literal.
 - **Las providencias que SUIN registra sobre una norma.** `seccion="jurisprudencia"` lee la lista de afectaciones por jurisprudencia de la ficha de SUIN-Juriscol —qué providencia, qué artículo y qué efecto anota— en vez de buscar palabras en su índice, que traería providencias que solo la mencionan. Solo se consulta para normas de numeración nacional (ley, decreto, acto legislativo): SUIN indexa por tipo, número y año. Si SUIN no responde lo dice, y un vacío de la ficha no prueba que ninguna providencia la haya afectado.
+- **Marcas del Gestor.** `__texto__` es subrayado y `^^texto^^` cursiva en el portal; salen solo si una nota del artículo los menciona (suele decir qué aparte es inexequible). Toda ley leída del Gestor advierte que puede no incorporar reformas posteriores.
 - **Los códigos van por nombre.** `tipo: "código de comercio"`, `"código civil"` o `"estatuto tributario"` identifican la norma contenedora sin número; el Código Civil se lee del Senado, artículo por artículo (`articulos`).
 
 ## Comercio exterior
@@ -51,12 +52,12 @@ Proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y
 
 | Mercado (clave) | Arancel | Impuestos | Requisitos | Sanciones |
 | --- | --- | --- | --- | --- |
-| EE. UU. (`hts`) | cubierto, con el recargo de Colombia aparte y sin sus exenciones | parcial: MPF y HMF | parcial: alertas de la FDA para Colombia | parcial: 19 USC 1592 |
+| EE. UU. (`hts`) | parcial: HTS, recargo de Colombia, exenciones y medidas sectoriales por capítulo, sin cruzarlas | parcial: MPF y HMF | parcial: alertas de la FDA para Colombia | parcial: 19 USC 1592 |
 | UE (`a2m`) | cubierto | cubierto: IVA y especiales por Estado | cubierto: documentos de Access2Markets | parcial: artículo 42 del Código Aduanero (la cuantía es nacional) |
-| China (`mof_china`) | parcial: NMF y general del arancel 2027 | no cubierto | parcial: enlace al Decreto GACC 280 | parcial: reglamento de sanciones en chino |
+| China (`mof_china`) | parcial: NMF, provisional y general del arancel 2027, sin el capítulo 10 | no cubierto | parcial: enlace al Decreto GACC 280 (capítulos 01-24) | parcial: reglamento de sanciones en chino |
 | México (`snice`) | parcial: IGI general y preferencia de la Alianza del Pacífico (LIGIE 2012) | no cubierto | parcial: regulaciones que marca SNICE | no cubierto |
 | Brasil (`siscomex`) | cubierto: TEC, aplicada, excepciones y ACE 72 (NALADI/SH 96) | parcial: IPI, sin ICMS | parcial: órganos anuentes | parcial: Livro VI del Regulamento Aduaneiro |
-| Importar a Colombia (`arancel`) | cubierto: gravamen de la DIAN | cubierto: IVA | no cubierto | parcial: Ley 2586 de 2026 |
+| Importar a Colombia (`arancel`) | parcial: gravamen de la DIAN, sin preferencias ni defensa comercial | parcial: solo IVA | no cubierto | parcial: Ley 2586 de 2026 |
 
 Lo que no hace: sumar tasas, calcular el valor a pagar o una multa, afirmar que una preferencia o un recargo aplica al envío, ni convertir códigos entre nomenclaturas. Un código que no existe se informa como no encontrado, nunca como tasa cero. La tabla china viaja con el servidor y se regenera con `node scripts/tabla-china.ts` cuando el MOF publica un arancel nuevo. Los ficheros grandes (HTS, base de SNICE, anexos de Gecex, TIPI) se bajan al primer uso y se guarda solo un índice en la caché; con `CACHE_DIR=off` se vuelven a bajar en cada sesión. Siscomex para a diario de 01:00 a 03:00 de Brasilia y admite 10 descargas de la NCM por hora (por IP, medido el 2026-12-29): se guarda una al día.
 
