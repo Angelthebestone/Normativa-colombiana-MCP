@@ -42,7 +42,8 @@ export const documentoDeBytes = (nombre: string, datos: Buffer, url: string): Do
 
 /** El fichero que publica la fuente, solo desde sus dominios y con el plazo y el tope de cualquier descarga. */
 export async function documentoOriginal(nombre: string, url: string, origen: Origen): Promise<Documento> {
-  const { status, datos } = await pedirBytes(exigirOrigen(origen, url), { accept: '*/*' })
+  const { status, datos, nombre: cabecera } = await pedirBytes(exigirOrigen(origen, url), { accept: '*/*' })
   if (status !== 200) throw new Error(`El fichero ${url} respondió ${status}.`)
-  return documentoDeBytes(nombre, datos, url)
+  const elegido = cabecera ? cabecera.replace(/\.\w{2,5}$/, '') : nombre
+  return documentoDeBytes(elegido, datos, url)
 }

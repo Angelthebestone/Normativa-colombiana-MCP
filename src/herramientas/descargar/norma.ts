@@ -26,8 +26,8 @@ function nombreDe({ identidad, ref, titulo, lectura }: NormaCargada): string {
 async function original(n: NormaCargada, nombre: string): Promise<Documento | undefined> {
   const { lectura } = n
   if (lectura.censurada) return undefined
-  if (lectura.original) return documentoDeBytes(nombre, await lectura.original(), lectura.url)
-  const url = lectura.urlPdf ?? (ENLACE_A_FICHERO.test(lectura.url.split(/[?#]/)[0]!) ? lectura.url : undefined)
+  if (lectura.original && !n.titulo.startsWith('Acto d')) return documentoDeBytes(nombre, await lectura.original(), lectura.url)
+  const url = lectura.urlPdf ?? (lectura.original || ENLACE_A_FICHERO.test(lectura.url.split(/[?#]/)[0]!) ? lectura.url : undefined)
   if (!url) return undefined
   const ref: Ref = refDeTexto(n.ref)
   return documentoOriginal(nombre, url, { nombre: n.fuente, dominios: dominiosDeRef(ref) })
