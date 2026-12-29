@@ -117,7 +117,9 @@ async function consultar(texto: string, { desde = 0, limite, pagina, exacto }: {
   if (!filas.length && !cuerpo.includes('ResultadoBusqueda1')) {
     throw new CanarioError('SAMAI respondió sin el armazón de resultados: el enlace permanente de búsqueda dejó de devolver resultados')
   }
-  const paginas = Number(rotulo?.replace(/[.,]/g, '') ?? 0)
+  // Si todo cabe en una página SAMAI no pinta la paginación: vale el total que sí declara (medido el 2026-12-29).
+  const total = Number(colapsarEspacios(raiz.find('[id$="LblCantidadTotal"]').first().text()).replace(/[.,]/g, '') || Number.NaN)
+  const paginas = rotulo ? Number(rotulo.replace(/[.,]/g, '')) : total <= POR_PAGINA ? Math.ceil(total / POR_PAGINA) : 0
   if (!items.length && (pedidas.length || (!filas.length && pagina <= paginas))) {
     throw new CanarioError(`SAMAI dice tener ${paginas} página(s) de resultados pero no se pudo leer ninguna providencia (los identificadores del repetidor cambiaron)`)
   }
