@@ -17,7 +17,7 @@ const FACETA = 'faceta'
 const FUENTE = 'fuente:'
 const DOMINIO = 'dominio:'
 /** Dominios con carpeta propia que agrupa varios portales: `fuentes/<dominio>/<portal>/`. */
-const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion', 'empresa', 'persona', 'datos'])
+const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion', 'empresa', 'persona', 'datos', 'comercio'])
 
 /** La familia de un fichero: es lo que decide qué puede importar. */
 function familia(fichero: string): string {

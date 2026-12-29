@@ -5,6 +5,7 @@ import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/
 import type { z } from 'zod'
 import { catalogoDeFuentes, FUENTES_APAGADAS, herramientaActiva, HERRAMIENTAS_ACTIVAS, OMISIONES } from './catalogo.ts'
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
+import * as comercioExterior from './herramientas/comercio_exterior/index.ts'
 import * as contratacion from './herramientas/contratacion/index.ts'
 import * as datos from './herramientas/datos/index.ts'
 import * as empresa from './herramientas/empresa/index.ts'
@@ -84,6 +85,7 @@ registrarHerramienta('contratacion', contratacion, 'Modos, filtros, NIT, paginac
 registrarHerramienta('empresa', empresa, 'Modos, formato del NIT, secciones por fuente, discrepancias y ejemplos.')
 registrarHerramienta('persona', persona, 'Alcance permitido, selectores, homónimos y lo que no se puede afirmar.')
 registrarHerramienta('datos', datos, 'Modos, filtros comunes, paginación, advertencias estadísticas y ejemplos.')
+registrarHerramienta('comercio_exterior', comercioExterior, 'Mercados, bloques cubiertos, códigos, preferencias y límites de comercio exterior.')
 registrarRecurso('catalogo-fuentes', 'catalogo://fuentes', {
   titulo: 'Catálogo de fuentes oficiales',
   descripcion: 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.',

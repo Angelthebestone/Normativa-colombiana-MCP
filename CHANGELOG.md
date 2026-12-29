@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] — sin publicar
+
+### Añadido
+
+- **Herramienta `comercio_exterior`.** Arancel, impuestos, requisitos y sanciones de un código para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia (arancel de la DIAN, el mismo de `datos`). Cada bloque declara si está cubierto, en parte o no; las tasas salen por separado y sin sumar. `DOMINIOS=-comercio` la quita.
+
+### Corregido
+
+- **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
+
 ## [2.2.0] — 2026-12-26
 
 Reúne los cambios OpenSpec `dominio-empresa-2-2`, `dominio-persona-2-3`, `dominio-datos-2-4` y `ampliacion-fuentes` en una sola versión. Los descartes, con su petición, están en los ficheros `sondeo-*.md` de cada cambio.

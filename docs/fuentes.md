@@ -1,6 +1,6 @@
 # Fuentes oficiales
 
-El servidor consulta 100 fuentes públicas. Esta página se genera del catálogo del código con `node scripts/catalogo.ts --escribir`: no la edites a mano.
+El servidor consulta 105 fuentes públicas. Esta página se genera del catálogo del código con `node scripts/catalogo.ts --escribir`: no la edites a mano.
 
 La clave sirve para apagar la fuente con `FUENTES` y, en `norma`, para elegir la institución. Un agente conectado puede leer lo mismo en `catalogo://fuentes`.
 
@@ -138,6 +138,16 @@ La clave sirve para apagar la fuente con `FUENTES` y, en `norma`, para elegir la
 | [Banco de la República (SUAMECA)](https://suameca.banrep.gov.co/estadisticas-economicas/) | `banrep` | 254 series estadísticas del catálogo SUAMECA: inflación, IPC, IPP, UVR, TRM, IBR, DTF, TIB, reservas internacionales, balanza de pagos, actividad económica, mercado laboral y sector público (medido el 2026-12-26). | Solo las series del catálogo de datos (sin SDMX de totoro, en mantenimiento, ni el repositorio documental, con captcha). Sin desglose territorial. |
 | [SNIES — Programas (HECAA)](https://hecaa.mineducacion.gov.co/consultaspublicas/programas) | `snies` | Registro público de programas de educación superior en Colombia (HECAA / MinEducación): código SNIES, institución, estado, reconocimiento, créditos, duración, título, modalidad y clasificación CINE/NBC. | Consulta el buscador público por nombre de programa o código SNIES (hasta 200 resultados por búsqueda). El listado de IES está en datos_gov (n5yy-8nav). |
 | [DIAN — Arancel de Aduanas (MUISCA)](https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces) | `arancel` | Consulta del Arancel de Aduanas de Colombia por código de nomenclatura (2 a 10 dígitos): subpartidas, descripción completa, unidad física, gravamen general e IVA de importaciones. | Solo búsqueda por código numérico (la búsqueda por texto del formulario JSF 1.1 no devuelve resultados en POST directo). No consulta acuerdos comerciales, cupos ni restricciones por país. |
+
+## comercio (herramienta `comercio_exterior`)
+
+| Fuente | Clave | Qué cubre | Qué no cubre |
+| --- | --- | --- | --- |
+| [USITC — Harmonized Tariff Schedule](https://hts.usitc.gov/) | `hts` | Sin consulta automática todavía. | No se consulta ningún portal. |
+| [Comisión Europea — Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/home) | `a2m` | Sin consulta automática todavía. | No se consulta ningún portal. |
+| [Ministerio de Finanzas de China — Arancel](https://gss.mof.gov.cn/gzdt/zhengcefabu/) | `mof_china` | Sin consulta automática todavía. | No se consulta ningún portal. |
+| [Secretaría de Economía de México — SNICE](https://www.snice.gob.mx/cs/avi/snice/home.html) | `snice` | Sin consulta automática todavía. | No se consulta ningún portal. |
+| [Gobierno de Brasil — Siscomex, Gecex y Receita](https://www.gov.br/siscomex/pt-br) | `siscomex` | Sin consulta automática todavía. | No se consulta ningún portal. |
 
 ## Cobertura por área jurídica (85 áreas)
 - Derecho Constitucional: senado, gestor, suin, corte (tipos: ley, decreto, resolución, sentencia, auto)

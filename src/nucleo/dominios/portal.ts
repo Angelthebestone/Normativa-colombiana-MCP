@@ -6,6 +6,7 @@ export const HERRAMIENTA_DE_DOMINIO = {
   empresa: 'empresa',
   persona: 'persona',
   datos: 'datos',
+  comercio: 'comercio_exterior',
 } as const
 
 export type Dominio = keyof typeof HERRAMIENTA_DE_DOMINIO
