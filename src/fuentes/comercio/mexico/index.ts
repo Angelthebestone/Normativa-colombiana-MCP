@@ -55,7 +55,7 @@ function lineaDeArancel(l: LineaMx): Linea {
   return {
     titulo: `${l.n} — ${l.d}`,
     datos: [
-      ['IGI general (importación)', l.igi ? (l.igi.startsWith('Ex') ? `${l.igi} (exento)` : `${l.igi} %`) : 'no publicado'],
+      ['IGI general (importación)', l.igi ? (l.igi.startsWith('Ex') ? `${l.igi} (exento)` : tasaMx(l.igi)) : 'no publicado'],
       ['IGE (exportación)', l.ige || undefined],
       ['Unidad', l.um || undefined],
       ['NICO', l.nicos > 1 ? `${l.nicos} subdivisiones estadísticas` : undefined],
