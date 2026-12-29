@@ -59,13 +59,15 @@ function repartir(porLinea: ReadonlyArray<Datos>): { readonly comunes: ReadonlyA
   return { comunes, propios }
 }
 
-function escribirUna(numero: number, titulo: string, datos: Datos, enlace: string | undefined): ReadonlyArray<string> {
+type Entrada = { readonly titulo: string; readonly datos: Datos; readonly enlace: string | undefined; readonly maximo: number }
+
+function escribirUna(numero: number, { titulo, datos, enlace, maximo }: Entrada): ReadonlyArray<string> {
   // La cola de una descripción que solo repite la designación del título no se escribe dos veces.
   const designacion = sinGuiones(partir(titulo)?.texto ?? '')
   const propios = datos.filter(([, v]) => !designacion || sinGuiones(v) !== designacion)
   const campos = [...propios.map(([e, v]) => `${e}: ${v}`), ...(enlace ? [`Enlace: ${enlace}`] : [])]
   const junta = [`${numero}. ${titulo}`, ...campos].join(' · ')
-  const larga = junta.length > LARGO_DE_UNA_LINEA || campos.some((c) => c.includes('\n'))
+  const larga = junta.length > maximo || campos.some((c) => c.includes('\n'))
   return larga ? [`${numero}. ${titulo}`, ...campos.map((c) => `   ${c}`)] : [junta]
 }
 
@@ -75,11 +77,13 @@ export function compactar(lineas: ReadonlyArray<Linea>, desde: number): Readonly
   const conValor = lineas.map((l) => l.datos.flatMap(([e, v]) => (v === undefined ? [] : [[e, v] as const])))
   const { comunes, propios } = repartir(conValor)
   const mismoEnlace = lineas.length > 1 && new Set(lineas.map((l) => l.enlace)).size === 1
+  // Un resultado solo no repite nada: sus campos se quedan uno por línea.
+  const maximo = lineas.length > 1 ? LARGO_DE_UNA_LINEA : 0
   return [
     '',
     ...(comun ? [`Encabezado común: ${comun}`] : []),
     ...(comunes.length ? ['Común a estas líneas:', ...comunes.map((c) => `   ${c}`)] : []),
     ...(mismoEnlace ? [`Enlace de estas líneas: ${lineas[0]!.enlace}`] : []),
-    ...lineas.flatMap((l, i) => escribirUna(desde + i + 1, titulos[i]!, propios[i]!, mismoEnlace ? undefined : l.enlace)),
+    ...lineas.flatMap((l, i) => escribirUna(desde + i + 1, { titulo: titulos[i]!, datos: propios[i]!, enlace: mismoEnlace ? undefined : l.enlace, maximo })),
   ]
 }
