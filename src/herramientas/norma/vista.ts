@@ -74,7 +74,19 @@ const MARCA_DE_ENCABEZADO =
 // Al seguir leyendo, del encabezado se repite solo lo que cambia si se puede citar.
 const MARCA_CRITICA = /derogad|subrogad|suspendid|inexequible|nul[oa]\b/i
 
-const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => ({ rotulo, original: texto, ...compactar(texto, notas) })
+const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:[\s\S]*?(?:FIN DEL TEXTO ANTERIOR|$)/g
+
+function textoSegunNotas(texto: string, notas: Notas): { readonly texto: string; readonly aviso: string } {
+  if (!/TEXTO ANTERIOR:/.test(texto)) return { texto, aviso: '' }
+  if (notas === 'completas') return { texto: /FIN DEL TEXTO ANTERIOR/.test(texto) ? texto : `${texto.trim()}\nFIN DEL TEXTO ANTERIOR`, aviso: '' }
+  return { texto: texto.replace(RE_TEXTO_ANTERIOR, '').trim(), aviso: 'Hay redacción anterior: pídela con notas="completas".' }
+}
+
+const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => {
+  const visto = textoSegunNotas(texto, notas)
+  const c = compactar(visto.texto, notas)
+  return { rotulo, original: texto, texto: c.texto, ver: [visto.aviso, c.ver].filter(Boolean).join('\n') }
+}
 
 // Con «ninguna» quedan solo las que dicen qué le pasó al artículo.
 const NOTA_DE_VIGENCIA = /^[^:]{0,60}(?:vigencia|constitucional|jurisprudencia)/i

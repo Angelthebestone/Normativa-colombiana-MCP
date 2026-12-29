@@ -240,11 +240,33 @@ function aplanarPestanas(pagina: Nodo): void {
     const tarjeta = pagina.find(`#juris${/\((\d+)\)/.exec(boton.attr('onclick') ?? '')?.[1] ?? ''}`)
     tarjeta.children('.card-header').reemplazar()
     if (/norma anterior/i.test(boton.text())) {
-      const primero = tarjeta.find('p').first()
-      ;(primero.length ? primero : tarjeta).insertar('TEXTO ANTERIOR: ', 'dentro')
+      tarjeta.insertar('TEXTO ANTERIOR:\n', 'dentro')
+      tarjeta.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
     }
     boton.reemplazar()
   })
+}
+
+// El Gestor también publica la redacción anterior en cursiva, rotulada «Texto anterior» (Ley 769 art. 131, medido el 2026-12-29).
+function marcarTextoAnteriorCursiva(pagina: Nodo): void {
+  const parrafos = pagina.find('div.descripcion-contenido p, div.col-lg-9 p')
+  let ultimo: Nodo | undefined
+  parrafos.cada((p) => {
+    const t = p.text().trim()
+    if (!ultimo && /^texto anterior\b/i.test(t)) {
+      p.insertar('TEXTO ANTERIOR:\n', 'dentro')
+      ultimo = p
+      return
+    }
+    if (!ultimo) return
+    if (/^(?:ART[IÍ]CULO|Art[ií]culo)\b/.test(t)) {
+      ultimo.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
+      ultimo = undefined
+      return
+    }
+    ultimo = p
+  })
+  ultimo?.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
 }
 
 // Word parte la línea de HTML entre «ARTÍCULO» y su número (Acto Legislativo 1 de 1968, medido el 2026-12-29).
@@ -289,6 +311,7 @@ const leerNorma = recordando((html): Norma => {
     if (src) img.reemplazar(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${new URL(src, `${BASE_GESTOR}/`)}]`)
   })
   aplanarPestanas(pagina)
+  marcarTextoAnteriorCursiva(pagina)
   if (/subrayad|cursiva/i.test(html)) senalarResaltes(pagina)
   const bruto = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
   const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2').replace(PUNTO_TRAS_NUMERO, '$1. ')
