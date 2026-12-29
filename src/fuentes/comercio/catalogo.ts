@@ -1,7 +1,7 @@
 import { BRASIL } from './brasil/index.ts'
+import { CHINA } from './china/index.ts'
 import { EEUU } from './eeuu/index.ts'
 import { MEXICO } from './mexico/index.ts'
-import { pendiente } from './pendiente.ts'
 import type { Mercado, PortalMercado } from './tipos.ts'
 import { UE } from './ue/index.ts'
 
@@ -10,7 +10,7 @@ export * from './tipos.ts'
 export const PORTALES_COMERCIO: Readonly<Record<Mercado, PortalMercado>> = {
   eeuu: EEUU,
   ue: UE,
-  china: pendiente({ mercado: 'china', clave: 'mof_china', nombre: 'Ministerio de Finanzas de China — Arancel', portal: 'https://gss.mof.gov.cn/gzdt/zhengcefabu/' }),
+  china: CHINA,
   mexico: MEXICO,
   brasil: BRASIL,
 }
