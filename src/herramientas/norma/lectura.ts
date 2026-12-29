@@ -347,6 +347,15 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   return vigencia === VIGENCIA_SIN_SUIN && fallo.includes('SUIN') ? '' : `No se pudo consultar: ${fallo}.`
 }
 
+// El Gestor sirve leyes sin reformas posteriores (Ley 100 de 1993, arts. 18 y 33 sin la 797 de 2003; medido el 2026-12-29).
+function avisoDeReformas({ ref, identidad: i }: NormaCargada): string {
+  if (!ref.startsWith('gestor:') || i?.tipo !== 'ley') return ''
+  // El Senado compila las leyes desde 1992; de las anteriores solo consta la página de los códigos.
+  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
+  const aviso = 'El texto del Gestor puede no incorporar reformas posteriores: que un artículo no traiga notas no significa que no haya cambiado.'
+  return archivo ? `${aviso} Contrástalo en la Secretaría del Senado: ${BASE_SENADO}/${archivo}.html` : aviso
+}
+
 /** El cuerpo con la procedencia: cabecera entera si se pide; si no, lo crítico arriba y una línea al pie. */
 function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<string>): string {
   const { lectura, vigencia, estado } = n
@@ -356,7 +365,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
   if (!completa) {
     const deFicha = lectura.ficha.filter((l) => /^Estado\b/.test(l))
     const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, vigencia?.compacta, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
-    return enLineas(...criticos, ...partes, `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
+    return enLineas(...criticos, ...partes, avisoDeReformas(n), `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
   }
   const { cita } = lectura
   return `${enLineas(
@@ -371,6 +380,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     ...lectura.ficha,
     vacancia,
     fechas,
+    avisoDeReformas(n),
     ...n.avisos,
   )}\n${enLineas(...partes)}`
 }
