@@ -50,16 +50,23 @@ function datoDeGecex(f: FilaGecex): Dato {
 
 const TOPE_ACE = 8
 
+const textoDeAce = (f: { readonly c: string; readonly d: string; readonly k: string }): string => {
+  const categoria = f.k ? `categoría ${f.k}: ${CATEGORIAS[f.k] ?? 'ver el anexo II del acuerdo'}` : 'sin categoría en este apéndice (régimen aparte)'
+  return `ACE 72, línea NALADI/SH 96 ${f.c}: ${f.d} — ${categoria}`
+}
+
 // NALADI/SH 96 no tiene las subpartidas de versiones posteriores del SA (0603.11 es 0603.10): se muestra la partida, sin convertir.
-async function datosDeAce(codigo: string): Promise<ReadonlyArray<Dato>> {
+async function notasDeAce(codigo: string): Promise<ReadonlyArray<string>> {
   const { filas } = await indiceAce()
-  const exactas = porPrefijo(filas, codigo.slice(0, 6))
-  const partida = codigo.slice(0, 4)
+  const [seis, partida] = [codigo.slice(0, 6), codigo.slice(0, 4)]
+  const exactas = porPrefijo(filas, seis)
   const ace = exactas.length ? exactas : porPrefijo(filas, partida)
-  if (!ace.length) return [['ACE 72 (Colombia)', `el apéndice no trae ninguna línea NALADI de la partida ${partida}; no significa que no haya preferencia`]]
-  const aviso: ReadonlyArray<Dato> = exactas.length ? [] : [['ACE 72, aviso', `no hay línea NALADI/SH 96 con los dígitos ${codigo.slice(0, 6)}; las siguientes son de la partida ${partida}: verifica cuál corresponde`]]
-  const omitidas: ReadonlyArray<Dato> = ace.length > TOPE_ACE ? [['ACE 72, más líneas', `${ace.length - TOPE_ACE} no mostradas; ver el apéndice`]] : []
-  return [...aviso, ...ace.slice(0, TOPE_ACE).map((f): Dato => [`ACE 72, línea NALADI/SH 96 ${f.c}`, `${f.d} — categoría ${f.k}: ${CATEGORIAS[f.k] ?? 'ver el anexo II del acuerdo'}`]), ...omitidas]
+  if (!ace.length) return [`ACE 72 (Colombia): el apéndice no trae ninguna línea NALADI de la partida ${partida}; no significa que no haya preferencia. ${URL_ACE}`]
+  return [
+    ...(exactas.length ? [] : [`ACE 72: no hay línea NALADI/SH 96 con los dígitos ${seis}; las siguientes son de la partida ${partida}: verifica cuál corresponde.`]),
+    ...ace.slice(0, TOPE_ACE).map(textoDeAce),
+    ...(ace.length > TOPE_ACE ? [`ACE 72: ${ace.length - TOPE_ACE} líneas más no mostradas; ver ${URL_ACE}`] : []),
+  ]
 }
 
 async function arancel(p: Pedido): Promise<Respuesta> {
@@ -71,11 +78,12 @@ async function arancel(p: Pedido): Promise<Respuesta> {
     const filas = porPrefijo(gecex.filas, n.c).filter(vigente)
     lineas.push({
       titulo: `${n.c} — ${n.d}`,
-      datos: [...filas.map(datoDeGecex), ...(await datosDeAce(n.c))],
+      datos: filas.map(datoDeGecex),
       enlace: PAGINA_GECEX,
     })
   }
   const notas = [
+    ...(await notasDeAce(p.codigo.slice(0, DIGITOS_NCM))),
     `Versiones: ${l.ncm.version}; fichero ${gecex.archivo}; anexo I: ${gecex.actualizado['I'] ?? 'sin fecha'}.`,
     'Los anexos IV, V, VI, VIII, IX y X prevalecen sobre la TEC y la alícuota aplicada (lo dice el propio anexo); aquí no se elige cuál aplica.',
     `La preferencia del ACE 72 usa NALADI/SH 96 (${URL_ACE}), distinta de la NCM: verifica la correspondencia. Exige certificado de origen, que no se comprueba.`,

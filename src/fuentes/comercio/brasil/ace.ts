@@ -19,16 +19,16 @@ const INDICE = z.object({ filas: z.array(z.object({ c: texto, d: texto, k: texto
 
 const CABECERA = /^(?:\d{1,4}|ANEXO .*|Ap[êe]ndice \d.*|Notas Explicativas.*|C[óo]digo|NALADI.*|Prefer[êe]ncias outorgadas pela|Republica Federativa.*|Rep[úu]blica da Col[ôo]mbia|Cronograma Nota|Explicativa)$/
 
-/** Las líneas «código NALADI, descripción, categoría» del apéndice; una fila puede venir partida en varias. */
+/** Toda línea del apéndice; la que no trae categoría («Ver Apêndice 4.2», bienes usados) va con su texto literal y `k` vacía. */
 function filasDe(pdf: string): ReadonlyArray<{ c: string; d: string; k: string }> {
   const bloques: string[] = []
   for (const linea of pdf.split('\n').map((l) => l.trim()).filter((l) => l && !CABECERA.test(l))) {
     if (/^\d{8}\b/.test(linea)) bloques.push(linea)
     else if (bloques.length) bloques[bloques.length - 1] += ` ${linea}`
   }
-  return bloques.flatMap((b) => {
+  return bloques.map((b) => {
     const partes = /^(\d{8}) (.*?) ([A-Z]{1,2})(?: \(?\d{1,2}\)?)?$/.exec(b)
-    return partes ? [{ c: partes[1]!, d: partes[2]!, k: partes[3]! }] : []
+    return partes ? { c: partes[1]!, d: partes[2]!, k: partes[3]! } : { c: b.slice(0, 8), d: b.slice(8).trim(), k: '' }
   })
 }
 
@@ -39,4 +39,4 @@ async function armar(): Promise<z.output<typeof INDICE>> {
 }
 
 // El acuerdo no cambia de mes a mes: se vuelve a leer una vez al mes.
-export const indiceAce = () => indiceDeFichero(`br-ace:${fechaBogota().slice(0, 7)}`, INDICE, armar)
+export const indiceAce = () => indiceDeFichero(`br-ace-literal:${fechaBogota().slice(0, 7)}`, INDICE, armar)
