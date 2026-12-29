@@ -5,7 +5,7 @@ export type FuenteDeProyecto = Camara | 'sucop'
 export type ClaseDeProyecto = 'ley' | 'acto_legislativo' | 'decreto' | 'resolucion'
 
 /** El número con que una cámara radicó el proyecto: «311/2024S» es Senado, número 311, año 2024. */
-export type NumeroDeProyecto = { readonly camara: Camara; readonly numero: string; readonly anio: string }
+export type NumeroDeProyecto = { readonly camara: Camara; readonly numero: string; readonly anio: string; readonly acumulado?: true }
 
 /** Un documento que el portal asocia al proyecto; sin `url`, solo se conoce su gaceta. */
 export type Documento = { readonly etapa: string; readonly url?: string; readonly gaceta?: string }
@@ -60,6 +60,7 @@ export type Hallados = { readonly proyectos: ReadonlyArray<Proyecto>; readonly d
 export type ContextoDeNumero = { readonly legislatura?: string; readonly fecha?: string }
 
 const NUMERO = /(\d{1,4})\s*\/\s*(\d{2}|\d{4})(?!\d)/g
+const ACUMULADO = /\bacum(?:ulado)?\b/i
 const ANIO = /\b((?:19|20)\d{2})\b/g
 
 const añosDe = (texto: string | undefined): ReadonlyArray<string> => [...(texto ?? '').matchAll(ANIO)].map((m) => m[1]!)
@@ -79,9 +80,21 @@ function anioDe(crudo: string, contexto: ContextoDeNumero | undefined): string {
   return candidato
 }
 
-/** Todos los números de un campo; los acumulados («166/23 Acum 192/23») salen en orden. */
-export const numerosDe = (texto: string | null | undefined, camara: Camara, contexto?: ContextoDeNumero): ReadonlyArray<NumeroDeProyecto> =>
-  [...(texto ?? '').matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({ camara, numero: numero.padStart(3, '0'), anio: anioDe(anio, contexto) }))
+const numerosEn = (texto: string, camara: Camara, contexto: ContextoDeNumero | undefined, acumulado: boolean): ReadonlyArray<NumeroDeProyecto> =>
+  [...texto.matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({
+    camara,
+    numero: numero.padStart(3, '0'),
+    anio: anioDe(anio, contexto),
+    ...(acumulado ? { acumulado: true as const } : {}),
+  }))
+
+/** Todos los números de un campo; los acumulados («166/23 Acum 192/23») salen marcados. */
+export const numerosDe = (texto: string | null | undefined, camara: Camara, contexto?: ContextoDeNumero): ReadonlyArray<NumeroDeProyecto> => {
+  const t = texto ?? ''
+  const corte = t.search(ACUMULADO)
+  if (corte < 0) return numerosEn(t, camara, contexto, false)
+  return [...numerosEn(t.slice(0, corte), camara, contexto, false), ...numerosEn(t.slice(corte), camara, contexto, true)]
+}
 
 export const sinCeros = (numero: string): string => numero.replace(/^0+(?=\d)/, '')
 

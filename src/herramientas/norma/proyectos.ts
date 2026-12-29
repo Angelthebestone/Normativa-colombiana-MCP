@@ -94,7 +94,8 @@ function estadoDeFuente(r: Respuesta, mostrados: number): string {
   return `${nombre}: ${cuantos}.${r.nota ? ` ${r.nota}` : ''}`
 }
 
-const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>): string => numeros.map((n) => `${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`).join(', ')
+const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>): string =>
+  numeros.map((n) => `${n.acumulado ? 'acumulado ' : ''}${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`).join(', ')
 
 const estadoSegun = (fuente: FuenteDeProyecto, estado: string): string => (estado ? `Estado según ${NOMBRE_FUENTE[fuente]}: ${estado}` : `${NOMBRE_FUENTE[fuente]} no publica estado.`)
 
