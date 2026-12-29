@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { leerActo } from '../../../nucleo/documento/lectura.ts'
+import { cuerpoDeBytes, leerActo } from '../../../nucleo/documento/lectura.ts'
 import { pedirBytes, pedirOk } from '../../../nucleo/http/index.ts'
 import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
 import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
@@ -57,18 +58,6 @@ export async function buscar(texto: string, pagina: number, limite: number): Pro
   return { total: total.value, items }
 }
 
-/** Quita líneas iguales en al menos la mitad de las páginas: membrete repetido del PDF de la JEP (medido el 2026-12-29). */
-function sinMembretes(paginas: ReadonlyArray<string>): string {
-  if (paginas.length < 2) return paginas.join('\n')
-  const cuenta = new Map<string, number>()
-  for (const pagina of paginas) {
-    for (const linea of new Set(pagina.split('\n').map((l) => l.trim()).filter(Boolean))) cuenta.set(linea, (cuenta.get(linea) ?? 0) + 1)
-  }
-  const minimo = Math.max(2, Math.ceil(paginas.length / 2))
-  const membrete = new Set([...cuenta].filter(([, n]) => n >= minimo).map(([l]) => l))
-  return paginas.map((p) => p.split('\n').filter((l) => !membrete.has(l.trim())).join('\n')).join('\n')
-}
-
 /** El documento publicado de una providencia, por la ruta que da la búsqueda. */
 export async function leer(ruta: string): Promise<Lectura> {
   exigir(RUTA.test(ruta), `«ruta» de la JEP es la que da una lista, como "documentos/providencias/…/nombre.pdf": recibí «${ruta}».`)
@@ -79,14 +68,16 @@ export async function leer(ruta: string): Promise<Lectura> {
   const url = urlDe(ruta)
   const pdf = await pedirBytes(url)
   if (pdf.status !== 200) throw new Error(`El PDF de la JEP respondió ${pdf.status}.`)
+  const cuerpo = cuerpoDeBytes(pdf.datos, url)
+  if (!cuerpo.texto) return { titulo: `Acto de ${ORIGEN.nombre}`, url, ficha: [], ...cuerpo }
   const doc = new DocumentoPdf(pdf.datos)
-  const paginas = doc.paginas.map((p) => textoDePagina(doc, p))
-  const texto = sinMembretes(paginas.map((p) => p.texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))).replace(/\n{3,}/g, '\n\n').trim()
+  const paginas = doc.paginas.map((p) => textoDePagina(doc, p).texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
   return {
     titulo: `Acto de ${ORIGEN.nombre}`,
     url,
-    texto: sinDatosDePersonas(texto),
+    texto: sinDatosDePersonas(sinMembretesDePagina(paginas).replace(/\n{3,}/g, '\n\n').trim()),
     ficha: [],
-    ilegibles: { paginas: paginas.flatMap((p, i) => (p.ilegible ? [i + 1] : [])), total: paginas.length },
+    ilegibles: cuerpo.ilegibles,
+    urlPdf: cuerpo.urlPdf,
   }
 }
