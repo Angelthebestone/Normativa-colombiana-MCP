@@ -1,6 +1,7 @@
 import { recordando } from '../../nucleo/cache/memoria.ts'
 import { primerAnio } from '../../nucleo/fecha.ts'
 import type { Nodo } from '../../nucleo/html/index.ts'
+import { CODIGOS as NORMAS_CON_NOMBRE } from '../../nucleo/norma/codigos.ts'
 import { pedir, pedirOk } from '../../nucleo/http/index.ts'
 import { type ConsultaNorma, type Hallazgo, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, identidadDeTitulo, normalizarNumero } from '../../nucleo/norma/identidad.ts'
@@ -92,8 +93,11 @@ export async function articulo(archivo: string, numero: string): Promise<Articul
   }
   const indice = await traer(urlDe(archivo), 'el índice')
   if ('fallo' in indice) return { ok: false, razon: 'no-respondio', detalle: indice.fallo }
-  const parte = parteDe(partesPorArticulo(indice.html, archivo), numero)
+  const partes = partesPorArticulo(indice.html, archivo)
+  const parte = parteDe(partes, numero)
   if (!parte) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" no lista el artículo ${numero}` }
+  const ultimo = Math.max(...partes.keys())
+  if (Number(numero) > ultimo) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" llega hasta el artículo ${ultimo}` }
   const pagina = parte === archivo ? indice : await traer(urlDe(parte), 'la parte')
   if ('fallo' in pagina) return { ok: false, razon: 'no-respondio', detalle: pagina.fallo }
   const fragmento = fragmentoDe(pagina.html, numero)
@@ -213,13 +217,27 @@ function partesDe(html: string, archivo: string): ReadonlyArray<string> {
   return partes
 }
 
+// Cada parte trae su cabecera y el aviso de derechos: al unirlas va solo el documento, y el aviso una vez.
+const DOCUMENTO = /<!--Inicio documento-->([\s\S]*?)<!--Fin documento-->([\s\S]*)/
+
+function soloDocumento(cuerpo: string, url: string): string {
+  const fragmento = DOCUMENTO.exec(cuerpo)?.[1]
+  const texto = fragmento === undefined ? '' : textoLimpio(cargar(fragmento))
+  if (!texto) throw new CanarioError(`la página del Senado (${url}) ya no marca dónde empieza y acaba el documento`)
+  return texto
+}
+
 /** La norma entera, parte por parte; `leer` solo trae la primera. */
 export async function leerCompleta(archivo: string): Promise<Lectura> {
   const primera = await leer(archivo)
   const { cuerpo } = await pedirOk('La Secretaría del Senado', primera.url)
-  const resto: string[] = []
-  for (const parte of partesDe(cuerpo, archivo).slice(1)) resto.push((await leer(parte)).texto.replace(AVISO_HTTP, ''))
-  return { ...primera, texto: [primera.texto, ...resto].join('\n\n') }
+  const trozos = [soloDocumento(cuerpo, primera.url)]
+  for (const parte of partesDe(cuerpo, archivo).slice(1)) {
+    trozos.push(soloDocumento((await pedirOk('La Secretaría del Senado', urlDe(parte))).cuerpo, urlDe(parte)))
+  }
+  const pie = textoLimpio(cargar(DOCUMENTO.exec(cuerpo)?.[2] ?? ''))
+  const nombre = NORMAS_CON_NOMBRE.find((c) => c.senado === archivo)?.nombre
+  return { ...primera, titulo: nombre ? `${nombre} — ${NOMBRE}` : primera.titulo, texto: [AVISO_HTTP.trim(), ...trozos, pie].join('\n\n') }
 }
 
 export const SENADO: FuenteNorma = { clave: 'senado', nombre: NOMBRE, buscar, leer: (ref) => leer(refDe(ref, 'senado').archivo) }

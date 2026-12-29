@@ -8,8 +8,6 @@ Considerandos: 2793 caracteres, no incluidos. Pídelos con seccion="considerando
 Artículo 1o a Artículo 1o (1 de 742 bloques)
 ARTÍCULO 1o. ÁMBITO DE APLICACIÓN. La presente resolución se aplica en la totalidad del Territorio Aduanero Nacional y regula las relaciones jurídicas que se establecen entre la administración aduanera y quienes intervienen en el ingreso, permanencia, traslado y salida de las mercancías, hacia y desde el Territorio Aduanero Nacional, con sujeción a la Constitución y la ley.
 Así mismo, se aplica sin perjuicio de las disposiciones especiales y las resultantes de acuerdos o tratados internacionales a los que haya adherido o adhiera Colombia.
-TÍTULO 2.
-SISTEMATIZACIÓN DE LOS PROCEDIMIENTOS ADUANEROS.
 Trozo siguiente: norma con ref="dian:resolucion_dian_0046_2019.htm", limite_caracteres=3000, desde=1.
 Resolución 46 de 2019 DIAN — Normograma de la DIAN — https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0046_2019.htm — ref: dian:resolucion_dian_0046_2019.htm
 

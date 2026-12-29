@@ -110,16 +110,23 @@ function avisosDelBloque({ rotulo, original }: Compacto, pdf: string | undefined
   }
 }
 
+const EXPLICACION_DE_MARCAS = [
+  [/__(?![_\s])[^_]+__/, 'Lo que va entre __ __ está subrayado en el portal: la nota del artículo dice qué significa.'],
+  [/\^\^[^^]+\^\^/, 'Lo que va entre ^^ ^^ está en cursiva en el portal: la nota del artículo dice qué significa.'],
+] as const
+
 function cuerpo({ lectura, tipo }: Norma, bloques: ReadonlyArray<Compacto>, notas: Notas): string {
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   const avisos = bloques.map((b) => avisosDelBloque(b, lectura.urlPdf))
   return enLineas(
-    ...advertenciasVigencia(bloques.map((b) => b.original).join('\n')),
+    // Con un solo bloque el aviso dice cuál: suelto se leía como del artículo de arriba.
+    ...advertenciasVigencia(bloques.map((b) => b.original).join('\n')).map((a) => (bloques.length === 1 ? `${bloques[0]!.rotulo} — ${a}` : a)),
     ...(lectura.notas ?? []).filter((n) => mostrados.has(n.articulo.toLowerCase())).map(({ articulo, nota }) => ({ articulo, nota: notaDeCaja(nota, notas) })).map(({ articulo, nota }) => nota && `Nota de la fuente, ${articulo}: ${nota}`),
     ...avisos.map((a) => a.numeracion),
     ...bloques.flatMap((b) => avisosDeJerarquia(tipo, b.original).map((a) => `${b.rotulo} — ${a}`)),
     ...avisos.map((a) => a.imagenes),
     ...avisos.map((a) => a.simbolos),
+    ...EXPLICACION_DE_MARCAS.map(([marca, dicho]) => (bloques.some((b) => marca.test(b.texto)) ? dicho : '')),
     ...bloques.flatMap((b) => [b.texto, b.ver]),
   )
 }

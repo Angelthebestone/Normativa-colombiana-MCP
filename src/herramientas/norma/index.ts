@@ -76,7 +76,7 @@ function etiquetaDe(e: Elemento): string {
   const de = institucion ? ` (${institucion})` : ''
   const nombre = (): string => {
     if (ref) return `ref "${ref}"`
-    const codigo = tipo && codigoPorNombre(tipo)
+    const codigo = tipo && codigoPorNombre(tipo, anio)
     if (codigo) return codigo.nombre
     if (numero) return `${quien} ${numero}${anio ? ` de ${anio}` : ''}${de}`
     if (tipo) return anio ? `${quien} de ${anio}` : `${quien}${de}`

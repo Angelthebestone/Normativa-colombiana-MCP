@@ -247,6 +247,35 @@ function aplanarPestanas(pagina: Nodo): void {
   })
 }
 
+// Word parte la línea de HTML entre «ARTÍCULO» y su número (Acto Legislativo 1 de 1968, medido el 2026-12-29).
+const ROTULO_PARTIDO = /^(ART[IÍ]CULO|Art[ií]culo)[ \t]*\n[ \t]*(\d+[ \t]*[.º°o])/gm
+
+// El Gestor dice con subrayado y cursiva qué aparte es exequible o inexequible: solo importan donde una nota lo menciona.
+const RESALTES = [
+  { selector: 'u', abre: '\uE000', cierra: '\uE001', huecos: /[\uE000\uE001]/g, mencion: /subrayad/i, marca: '__' },
+  { selector: 'em, i', abre: '\uE002', cierra: '\uE003', huecos: /[\uE002\uE003]/g, mencion: /cursiva/i, marca: '^^' },
+] as const
+
+const COMIENZO_DE_ARTICULO = /(?=^[\uE000-\uE003 ]*(?:ART[IÍ]CULO|Art[ií]culo)\.?[\uE000-\uE003 ]*\d)/m
+
+function senalarResaltes(pagina: Nodo): void {
+  const contenido = pagina.find('div.descripcion-contenido, div.col-lg-9')
+  for (const { selector, abre, cierra } of RESALTES) {
+    // De dentro afuera: al volver texto un resalte exterior se llevaría la marca del interior.
+    for (const resalte of contenido.find(selector).mapa((n) => n).reverse()) {
+      const [, antes = '', dicho = '', despues = ''] = /^(\s*)([\s\S]*?)(\s*)$/.exec(resalte.textoConSaltos()) ?? []
+      if (dicho) resalte.reemplazar(`${antes}${abre}${dicho}${cierra}${despues}`)
+    }
+  }
+}
+
+/** Cada artículo conserva la marca de la que habla su propia nota y pierde la otra. */
+const marcarResaltes = (texto: string): string =>
+  texto
+    .split(COMIENZO_DE_ARTICULO)
+    .map((articulo) => RESALTES.reduce((t, r) => t.replace(r.huecos, r.mencion.test(t) ? r.marca : ''), articulo))
+    .join('')
+
 const leerNorma = recordando((html): Norma => {
   const pagina = cargar(html)
   const titulo = pagina.find('h2.titulo-norma').text().trim()
@@ -258,7 +287,9 @@ const leerNorma = recordando((html): Norma => {
     if (src) img.reemplazar(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${new URL(src, `${BASE_GESTOR}/`)}]`)
   })
   aplanarPestanas(pagina)
-  const marcado = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
+  if (/subrayad|cursiva/i.test(html)) senalarResaltes(pagina)
+  const bruto = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
+  const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2')
   return {
     titulo,
     fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),

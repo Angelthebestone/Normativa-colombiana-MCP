@@ -1,4 +1,4 @@
-Sección "salvamentos": 245 bloques, 96703 caracteres de los 322669 de la providencia.
+Sección "salvamentos": 245 bloques, 96703 caracteres de los 322716 de la providencia.
 ATENCIÓN: es un voto particular, no la doctrina de la Sala: esa está en las consideraciones de la mayoría.
 Bloques 0 a 3 de 245; Párrafo 168 a Párrafo 171: 391 caracteres; quedan 96312. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="239", anio="1997", seccion="salvamentos", limite_caracteres=600, desde=4.
 --- salvamento de voto ---

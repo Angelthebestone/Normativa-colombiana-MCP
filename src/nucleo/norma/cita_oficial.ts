@@ -54,8 +54,12 @@ export function citaNorma(datos: DatosDeCita): CitaOficial | undefined {
   const identificador = m ? `${enTitulo(m[1]!)} ${m[2]!} de ${m[3]!}` : titulo
   const faltan = ['entidad expedidora']
 
-  const expedicion = fechaDeCita(datos.fechas['Fecha de Expedición'] ?? '')
-  if (!expedicion) faltan.push('fecha de expedición')
+  // La cita lleva día y mes: si la ficha fecha otro año (Ley 4 de 1913 con «1912») se leerían como del año de la norma.
+  const declarada = datos.fechas['Fecha de Expedición'] ?? ''
+  const anio = /\b(?:1[89]|20)\d{2}\b/.exec(declarada)?.[0]
+  const deOtroAnio = m !== null && anio !== undefined && anio !== m[3]
+  const expedicion = deOtroAnio ? '' : fechaDeCita(declarada)
+  if (!expedicion) faltan.push(deOtroAnio ? `fecha de expedición fiable: la ficha da «${declarada}», de otro año` : 'fecha de expedición')
 
   const diario = /Diario Oficial\s+(?:No\.?|N[°º]\.?|N\.)?\s*(\d[\d.]*)/i.exec(datos.fechas['Medio de Publicación'] ?? '')?.[1] ?? ''
   if (!diario) faltan.push('Diario Oficial')

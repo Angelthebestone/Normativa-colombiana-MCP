@@ -19,10 +19,13 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*)(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
+// La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
+const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
+const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
 const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|consideraciones|que,? ?\n|el congreso de colombia|decreta|resuelve)/i
 
 const numeroLimpio = (n: string): string =>
@@ -37,7 +40,9 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
   let anunciados = new Set<string>()
   for (const m of texto.matchAll(RE_ENCABEZADO)) {
     const pos = m.index + (m[0].startsWith('\n') ? 1 : 0)
-    const numero = `${m[1] ? 'transitorio ' : ''}${numeroLimpio(m[2]!)}`
+    const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
+    // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
+    if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -104,14 +109,54 @@ export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): 
   return bloques.join('\n\n')
 }
 
+function transitoriosConLetra(texto: string): Array<{ pos: number; rotulo: string }> {
+  const titulo = RE_TRANSITORIOS.exec(texto)
+  if (!titulo) return []
+  return [...texto.matchAll(RE_CON_LETRA)].filter((m) => m.index > titulo.index).map((m) => ({ pos: m.index, rotulo: `Artículo transitorio ${m[1]}` }))
+}
+
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
-  const articulos = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const numerados = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const articulos = numerados.length ? [...numerados, ...transitoriosConLetra(texto)] : []
   const primero = articulos[0]?.pos
   if (primero === undefined) return []
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
   return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
+}
+
+const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
+const RE_EN_MAYUSCULAS = /^(?=[^a-záéíóúñ]{4,100}$)(?=.*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ]/
+// También van en mayúsculas el estado del artículo, sus partes, las tablas y las marcas de nota o anexo (⟦).
+const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA)/
+const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
+
+const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
+
+/** Dónde empiezan los rótulos de sección que cierran un artículo y encabezan el siguiente. */
+function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
+  let corte = lineas.length
+  for (let i = lineas.length - 1; i > 0; i--) {
+    const l = lineas[i]!.trim()
+    if (esRotulo(l)) corte = i
+    // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
+    else if (l && !(l.length <= 100 && !/[.;:,]$/.test(l) && RE_ROTULO.test(lineas[i - 1]!.trim()))) break
+  }
+  return corte
+}
+
+function conRotulosAlSiguiente(bloques: ReadonlyArray<Bloque>): Bloque[] {
+  const salida = [...bloques]
+  for (let i = 0; i + 1 < salida.length; i++) {
+    const lineas = salida[i]!.texto.split('\n')
+    const corte = inicioDeRotulos(lineas)
+    const queda = lineas.slice(0, corte).join('\n').trim()
+    if (corte === lineas.length || !salida[i + 1]!.rotulo.startsWith('Artículo') || !/[a-záéíóúñ]/.test(queda) || RE_CIERRE_DEL_ACTO.test(salida[i]!.texto)) continue
+    salida[i] = { ...salida[i]!, texto: queda }
+    salida[i + 1] = { ...salida[i + 1]!, texto: `${lineas.slice(corte).join('\n').trim()}\n${salida[i + 1]!.texto}` }
+  }
+  return salida
 }
 
 export function partirEnBloques(texto: string): Documento {
@@ -121,7 +166,7 @@ export function partirEnBloques(texto: string): Documento {
     rotulo,
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
   }))
-  return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
+  return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques: conRotulosAlSiguiente(bloques) }
 }
 
 export const segmentar = recordando(partirEnBloques)
@@ -180,14 +225,14 @@ export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[i
 export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
   if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
   const transitorio = /^\s*transitorio\s+/i.test(numero) ? 'transitorio ' : ''
-  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-z]/g, ''))}`
+  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-zÑñ]/g, ''))}`
   const iguales = bloques.filter((b) => b.rotulo === buscado)
   return iguales.length ? iguales : bloques.filter((b) => b.rotulo === `${buscado}o`)
 }
 
 export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
 
-const NUMERAL = /^\s*(\d{1,2})\.\s/
+const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.\s/
 
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')

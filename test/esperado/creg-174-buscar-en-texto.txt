@@ -28,8 +28,6 @@ Sistemas de suministro de energía de emergencia. Son aquellas plantas, unidades
 Sistema de Transmisión Regional, STR. Sistema de transporte de energía eléctrica compuesto por los Activos de Conexión del OR al STN y el conjunto de líneas, equipos y subestaciones, con sus equipos asociados, que operan en el nivel de tensión 4. Los STR pueden estar conformados por los activos de uno o más OR.
 Sistema de Transmisión Nacional, STN. Es el sistema interconectado de transmisión de energía eléctrica compuesto por el conjunto de líneas, equipos de compensación y subestaciones que operan a tensiones iguales o superiores a 220 kV, los transformadores con este nivel de tensión en el lado de baja, y los correspondientes módulos de conexión.
 Transmisor Nacional, TN. Persona jurídica que realiza la actividad de Transmisión de Energía Eléctrica en el STN, o que ha constituido una empresa cuyo objeto es el desarrollo de dichas actividades. Para todos los propósitos, son las empresas que tienen aprobado por la CREG un inventario de activos del STN o un Ingreso Esperado. El TN siempre debe ser una Empresa de Servicios Públicos Domiciliarios, ESP.
-CAPITULO II.
-INTEGRACIÓN A LA RED DE LA AUTOGENERACIÓN Y LA GENERACIÓN DISTRIBUIDA.
 Trozo siguiente: norma con ref="creg:docs/resolucion_creg_0174_2021.htm", buscar="excedentes", desde=1.
 Resolución CREG 174 de 2021 — Gestor Normativo de la CREG — https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0174_2021.htm — ref: creg:docs/resolucion_creg_0174_2021.htm
 

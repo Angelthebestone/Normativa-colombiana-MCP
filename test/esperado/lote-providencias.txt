@@ -1,8 +1,8 @@
 Lote de 3 providencias.
 
 1. Constitucional, C-337 de 2011, seccion "decision"
-Sección "decision": 24 bloques, 801 caracteres de los 133462 de la providencia.
-Bloques 0 a 23 de 24; Párrafo 321 a Párrafo 344: 801 caracteres; no quedan más.
+Sección "decision": 24 bloques, 801 caracteres de los 133620 de la providencia.
+Bloques 0 a 23 de 24; Párrafo 325 a Párrafo 348: 801 caracteres; no quedan más.
 --- decisión ---
 DECISIÓN
 En mérito de lo expuesto, la Corte Constitucional, administrando justicia, en nombre del pueblo y por mandato de la Constitución,

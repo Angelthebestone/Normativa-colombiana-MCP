@@ -87,7 +87,7 @@ const casa = (clave: string, pedida: string): boolean => clave === pedida || (pe
 export function conParagrafos(texto: string, rotulo: string, pedido: PedidoParagrafos): { readonly texto: string; readonly aviso: string } {
   if (pedido.clase === 'todos') return { texto, aviso: '' }
   const { cuerpo, paragrafos, cola } = partirParagrafos(texto)
-  const lista = paragrafos.map((p) => p.clave).join(', ')
+  const lista = paragrafos.map((p) => (p.clave === 'unico' ? 'único' : p.clave)).join(', ')
   if (pedido.clase === 'sin') {
     return { texto: [cuerpo, cola].filter(Boolean).join('\n'), aviso: paragrafos.length ? `${rotulo}: se omitieron sus parágrafos (${lista}).` : '' }
   }

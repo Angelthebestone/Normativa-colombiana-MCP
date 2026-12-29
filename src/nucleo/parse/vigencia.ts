@@ -1,13 +1,20 @@
-const DOCUMENTO_EXTERNO = /\b(?:Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b[^.;\n]{0,110}/g
+// El tope corta en frontera de palabra, nunca a mitad.
+const DOCUMENTO_EXTERNO = /\b(?:Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b[^.;\n]{0,110}(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ\d])/g
+
+/** El nombre acaba en la comilla que lo cerraba: abierta antes de él, quedaba suelta y repetía el aviso. */
+function hastaLaComilla(doc: string): string {
+  const curvas = doc.replace(/^([^“«]*?)[”»].*$/, '$1')
+  return curvas.split('"').length % 2 === 0 ? curvas.slice(0, curvas.indexOf('"')) : curvas
+}
 
 function documentosRemitidos(texto: string): string[] {
   const plano = texto.replace(/\s+/g, ' ')
   const vistos = new Set<string>()
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
-    const doc = m[0].replace(/\s+/g, ' ').replace(/[,;:]$/, '').trim()
+    const doc = hastaLaComilla(m[0]).replace(/[\s,;:(]+$/, '').trim()
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
     if (doc.length < 12) continue
-    vistos.add(doc.length > 120 ? `${doc.slice(0, 119)}…` : doc)
+    vistos.add(doc)
   }
   return [...vistos]
 }

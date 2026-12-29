@@ -3,8 +3,6 @@ Artículo 99 a Artículo 179 (5 de 12 bloques)
 Contiene 3 nota(s) de "Modificado por". El texto original pudo haber cambiado.
 Contiene 1 nota(s) de control constitucional (exequibilidad condicionada, inexequibilidad o inhibición). El aparte afectado puede no regir tal como está escrito: lee la sentencia citada.
 ARTÍCULO 99. La calidad de ciudadano en ejercicio es condición previa e indispensable para ejercer el derecho de sufragio, para ser elegido y para desempeñar cargos públicos que lleven anexa autoridad o jurisdicción.
-CAPÍTULO 3.
-DE LOS EXTRANJEROS
 Ver: Sentencias C-027/93, C-545/93, C-406/94, C-169/01, C-581/01, C-523/03.
 ARTÍCULO 126. Los servidores públicos no podrán en ejercicio de sus funciones, nombrar, postular, ni contratar con personas con las cuales tengan parentesco hasta el cuarto grado de consanguinidad, segundo de afinidad, primero civil, o con quien esten ligados por matrimonio o union permanente.
 Tampoco podrán nombrar ni postular como servidores públicos, ni celebrar contratos estatales, con quienes hubieren intervenido en su postulación o designación, ni con personas que tengan con estas los mismos vinculos señalados en el inciso anterior.
@@ -20,6 +18,8 @@ Ver: Ley 190 de 1995 (art. 6); Ley 136 de 1994 (art. 174, Lit. f); Ley 1904 de 2
 ARTÍCULO 172. Para ser elegido senador se requiere ser colombiano de nacimiento, ciudadano en ejercicio y tener mas de treinta años de edad en la fecha de la elección.
 Ver: Ley 5 de 1992 (arts. 60 y 61); Leyes 43 (art. 28) y 80 (art. 43) de 1993; Sentencias C-487/93, C-130/94, C-145/94, C-093/01.
 ARTÍCULO 177. Para ser elegido representante se requiere ser ciudadano en ejercicio y tener mas de veinticinco años de edad en la fecha de la elección.
+CAPÍTULO 6.
+DE LOS CONGRESISTAS
 ARTÍCULO 179. No podrán ser congresistas:
 1. Quienes hayan sido condenados en cualquier época por sentencia judicial, a pena privativa de la libertad, excepto por delitos políticos o culposos.
 2. Quienes hubieren ejercido, como empleados públicos, jurisdicción o autoridad política, civil, administrativa o militar, dentro de los doce meses anteriores a la fecha de la elección.
