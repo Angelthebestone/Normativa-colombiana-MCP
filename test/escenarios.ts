@@ -492,4 +492,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  // Ronda 2 jurisprudencia (2026-12-29): cada uno cubre un arreglo que el portal puede volver a romper.
+  { nombre: 'consejo-id-lista-nulidad', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', id: '11001032400020090014300:135CB03E06EE9A79BC6A687A7B0ACD0E9E7B317FEDB4C38301FC9476036FB9AE', cabecera: true, limite_caracteres: 400 } },
+  { nombre: 'ccb-laudo-ocr-equirent', herramienta: 'jurisprudencia', argumentos: { corte: 'ccb', id: '129ca483-2703-4c53-951b-8ec1912cc9d0', seccion: 'decision', cabecera: true, limite_caracteres: 400 } },
+  { nombre: 'c-131-93-notas', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '131', anio: '1993', seccion: 'notas', limite_caracteres: 400 } },
+  { nombre: 'su-047-99-consideraciones', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'SU', numero: '47', anio: '1999', seccion: 'consideraciones', limite_caracteres: 300 } },
+  { nombre: 'laboral-10962-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'suprema', sala: 'Laboral', ruta: '/var/www/html/Index/LABORAL/PERMANENTE/1998/Dr. José Roberto Herrera Vergara/Sentencias/10962(29-09-98).doc', seccion: 'decision', limite_caracteres: 400 } },
+  { nombre: 'diario-40000-sin-pdf', herramienta: 'descargar', argumentos: { documentos: [{ tipo: 'diario oficial', numero: '40000' }] } },
 ]
