@@ -232,7 +232,7 @@ export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: strin
 
 export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
 
-const NUMERAL = /^\s*(\d{1,2})\.\s/
+const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.\s/
 
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')
