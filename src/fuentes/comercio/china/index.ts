@@ -127,7 +127,7 @@ export const CHINA: PortalMercado = {
     nombre: 'Ministerio de Finanzas de China — Arancel',
     portal: PORTAL,
     cobertura: `Arancel de importación ${ORIGEN.anio} (tabla empaquetada del PDF oficial), el decreto GACC 280 y el reglamento de sanciones aduaneras en chino.`,
-    limitaciones: 'Sin tasas de acuerdos, sin el capítulo 10 (no viene como texto en el PDF), sin impuestos y sin requisitos por código. La tabla se regenera con cada arancel.',
+    limitaciones: 'Sin tasas provisionales ni de acuerdos, sin impuestos y sin requisitos por código. La tabla se regenera con cada arancel.',
     capacidades: ['ficha'],
   },
   mercado: 'china',
