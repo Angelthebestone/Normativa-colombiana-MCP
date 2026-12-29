@@ -47,8 +47,9 @@ function registroDe(fila: Fila): Registro {
     ['Fecha de vinculación', vinculacion && vinculacion > fechaBogota() ? `${vinculacion} (futura: así la publica la fuente)` : vinculacion],
     ['Fecha de desvinculación', diaDe(fila['fecha_desvinculacion'])],
   ]
-  const corte = diaDe(fila[':updated_at'])
-  return { id, titulo: nombre, datos, enlace: enlaceSigepDe(fila['enlace_hoja_vida_sigep']) ?? URL_CONJUNTO, notas: corte ? [`Corte del conjunto: ${corte}; lo posterior no aparece.`] : undefined }
+  // Es la fecha de la fila, no el corte trimestral: hay vinculaciones posteriores a ella (medido el 2026-12-29).
+  const actualizada = diaDe(fila[':updated_at'])
+  return { id, titulo: nombre, datos, enlace: enlaceSigepDe(fila['enlace_hoja_vida_sigep']) ?? URL_CONJUNTO, notas: actualizada ? [`Fila actualizada en datos.gov.co: ${actualizada}.`] : undefined }
 }
 
 const consultar = (consulta: Readonly<Record<string, string>>): Promise<ReadonlyArray<Fila>> => filasDe(RECURSO, consulta, QUE)
