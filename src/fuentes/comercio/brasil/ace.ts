@@ -16,20 +16,20 @@ export const CATEGORIAS: Readonly<Record<string, string>> = {
 }
 
 const texto = z.string()
-const INDICE = z.object({ filas: z.array(z.object({ c: texto, d: texto, k: texto })) })
+const INDICE = z.object({ filas: z.array(z.object({ c: texto, d: texto, k: texto, n: texto })) })
 
 const CABECERA = /^(?:\d{1,4}|ANEXO .*|Ap[êe]ndice \d.*|Notas Explicativas.*|C[óo]digo|NALADI.*|Prefer[êe]ncias outorgadas pela|Republica Federativa.*|Rep[úu]blica da Col[ôo]mbia|Cronograma Nota|Explicativa)$/
 
-/** Toda línea del apéndice; la que no trae categoría («Ver Apêndice 4.2», bienes usados) va con su texto literal y `k` vacía. */
-function filasDe(pdf: string): ReadonlyArray<{ c: string; d: string; k: string }> {
+/** Toda línea del apéndice; `n` es su nota explicativa y sin categoría («Ver Apêndice 4.2») va con su texto literal y `k` vacía. */
+function filasDe(pdf: string): ReadonlyArray<{ c: string; d: string; k: string; n: string }> {
   const bloques: string[] = []
   for (const linea of pdf.split('\n').map((l) => l.trim()).filter((l) => l && !CABECERA.test(l))) {
     if (/^\d{8}\b/.test(linea)) bloques.push(linea)
     else if (bloques.length) bloques[bloques.length - 1] += ` ${linea}`
   }
   return bloques.map((b) => {
-    const partes = /^(\d{8}) (.*?) ([A-Z]{1,2})(?: \(?\d{1,2}\)?)?$/.exec(b)
-    return partes ? { c: partes[1]!, d: partes[2]!, k: partes[3]! } : { c: b.slice(0, 8), d: b.slice(8).trim(), k: '' }
+    const partes = /^(\d{8}) (.*?) ([A-Z]{1,2})((?: \(?\d{1,2}\)?)*)$/.exec(b)
+    return partes ? { c: partes[1]!, d: partes[2]!, k: partes[3]!, n: partes[4]!.trim() } : { c: b.slice(0, 8), d: b.slice(8).trim(), k: '', n: '' }
   })
 }
 
@@ -42,4 +42,4 @@ async function armar(): Promise<z.output<typeof INDICE>> {
 }
 
 // El acuerdo no cambia de mes a mes: se vuelve a leer una vez al mes.
-export const indiceAce = () => indiceDeFichero(`br-ace-literal:${fechaBogota().slice(0, 7)}`, INDICE, armar)
+export const indiceAce = () => indiceDeFichero(`br-ace-notas:${fechaBogota().slice(0, 7)}`, INDICE, armar)

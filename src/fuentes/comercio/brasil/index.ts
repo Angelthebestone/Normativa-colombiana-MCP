@@ -50,9 +50,10 @@ function datoDeGecex(f: FilaGecex): Dato {
 
 const TOPE_ACE = 8
 
-const textoDeAce = (f: { readonly c: string; readonly d: string; readonly k: string }): string => {
+const textoDeAce = (f: { readonly c: string; readonly d: string; readonly k: string; readonly n: string }): string => {
   const categoria = f.k ? `categoría ${f.k}: ${CATEGORIAS[f.k] ?? 'ver el anexo II del acuerdo'}` : 'sin categoría en este apéndice (régimen aparte)'
-  return `ACE 72, línea NALADI/SH 96 ${f.c}: ${f.d} — ${categoria}`
+  const nota = f.n ? ` · con nota explicativa ${f.n}, que puede condicionarlo: su texto no está en este apéndice, ver el acuerdo` : ''
+  return `ACE 72, línea NALADI/SH 96 ${f.c}: ${f.d} — ${categoria}${nota}`
 }
 
 // NALADI/SH 96 no tiene las subpartidas de versiones posteriores del SA (0603.11 es 0603.10): se muestra la partida, sin convertir.
