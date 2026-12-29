@@ -55,6 +55,8 @@ export type Opciones = {
   readonly cuerpo?: string
   // Una página que abre sesión no se guarda ni se comparte: la copia arrastraría los filtros de la consulta anterior.
   readonly abreSesion?: true
+  // Una aplicación del portal que puede fallar sola: sus respuestas malas no cortan el resto del host.
+  readonly servicio?: string
 }
 
 /** El cuerpo y las cabeceras con que se envía un formulario dentro de una sesión. Ejemplo: `pedir(url, { ...formulario({ q: 'x' }, r.cookies), abreSesion: true })`. */
@@ -76,28 +78,36 @@ export const redDesde = (antes: Readonly<typeof red>): Readonly<typeof red> => (
   copias: red.copias - antes.copias,
 })
 
-async function traer(url: string, envio: Envio): Promise<Cruda> {
-  const { host } = new URL(url)
+const zonaDe = (host: string, servicio?: string): string => (servicio ? `${host} (${servicio})` : host)
+
+function exigirSanas(host: string, zona: string): void {
   exigirSana(host)
+  if (zona !== host) exigirSana(zona)
+}
+
+async function traer(url: string, envio: Envio, servicio?: string): Promise<Cruda> {
+  const { host } = new URL(url)
+  const zona = zonaDe(host, servicio)
+  exigirSanas(host, zona)
   let r: Cruda
   try {
     // Se vuelve a mirar al llegar el turno: lo encolado tras un fallo repetiría su espera entera.
     r = await enTurno(host, async () => {
-      exigirSana(host)
+      exigirSanas(host, zona)
       return enviar(url, envio)
     })
   } catch (e) {
-    if (e instanceof RespuestaNoCompletada) anotarFallo(host, { tipo: 'respuesta_mala', causa: e.message })
+    if (e instanceof RespuestaNoCompletada) anotarFallo(zona, { tipo: 'respuesta_mala', causa: e.message })
     else if (!(e instanceof TopeExcedido || e instanceof PortalEnPausaError || e instanceof FuenteDegradadaError)) anotarFallo(host, { tipo: 'sin_conexion', causa: mensajeDe(e) })
     throw e
   }
   if (pideCalma(r.status)) throw errorDeCalma(host, r)
-  if (r.status >= 500) anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
+  if (r.status >= 500) anotarFallo(zona, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
   return r
 }
 
-function anotarExito(host: string, bytes: number): void {
-  restablecer(host)
+function anotarExito(zona: string, bytes: number): void {
+  restablecer(zona)
   red.peticiones++
   red.bytes += bytes
 }
@@ -107,8 +117,9 @@ function deCopia({ status, cuerpo, cabeceras }: Copia): Respuesta {
   return { status, cuerpo, cookies: '', cabeceras }
 }
 
-async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo, abreSesion }: Opciones): Promise<Respuesta> {
+async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo, abreSesion, servicio }: Opciones): Promise<Respuesta> {
   const { host } = new URL(url)
+  const zona = zonaDe(host, servicio)
   if (pedidas.obtener(url)) red.repetidas++
   pedidas.poner(url, true)
   const esGet = cuerpo === undefined
@@ -117,10 +128,10 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
   if (copia && Date.now() < copia.vence) return deCopia(copia)
 
   const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}
-  const r = await traer(url, { plazo, accept, cuerpo, cabeceras: { ...cabeceras, ...condicionales }, tope: TOPE_TEXTO })
+  const r = await traer(url, { plazo, accept, cuerpo, cabeceras: { ...cabeceras, ...condicionales }, tope: TOPE_TEXTO }, servicio)
   const fecha = Date.now()
   if (r.status === 304 && copia) {
-    anotarExito(host, 0)
+    anotarExito(zona, 0)
     guardarCopia(clave, { ...copia, fecha, vence: fecha + (ttlDe({ url, esGet, contentType: 'text/html', cuerpo: copia.cuerpo }, fecha) ?? 0) })
     return deCopia(copia)
   }
@@ -129,10 +140,10 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
   const texto = decodificar(r.datos, r.contentType)
   const rotura = diagnosticarRespuesta(url, { status: r.status, cabeceras: r.cabeceras, cuerpo: texto })
   if (rotura) {
-    anotarFallo(host, { tipo: 'respuesta_mala', causa: rotura })
+    anotarFallo(zona, { tipo: 'respuesta_mala', causa: rotura })
     throw new Error(`El portal ${host} no está sirviendo el documento (${rotura}); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.`)
   }
-  anotarExito(host, r.datos.length)
+  anotarExito(zona, r.datos.length)
   const ttl = r.status === 200 && !abreSesion ? ttlDe({ url, esGet, contentType: r.contentType, cuerpo: texto }, fecha) : undefined
   if (ttl !== undefined) guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
   return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
