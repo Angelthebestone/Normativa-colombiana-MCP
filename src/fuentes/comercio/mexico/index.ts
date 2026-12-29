@@ -45,7 +45,7 @@ function textoDeFila(f: FilaAcuerdo): string {
 function notasDePreferencia(prefijo: string, acuerdo: IndiceAcuerdo): ReadonlyArray<string> {
   const seis = prefijo.slice(0, 6)
   const filas = porPrefijo(acuerdo.filas, seis)
-  if (!filas.length) return [`Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos ${seis} figura en las excepciones que rigen para Colombia. El punto 1 dice: «${acuerdo.punto1}»`]
+  if (!filas.length) return [`Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos ${seis} figura en las excepciones que rigen para Colombia (si el código se creó después del SA 2012, su equivalente antiguo no aparecerá aquí: revisa la partida ${seis.slice(0, 4)} o la tabla de correlación). El punto 1 dice: «${acuerdo.punto1}»`]
   // La regla de las listas sin columnas de año se cita una vez, no en cada fracción.
   const reglas = [...new Set(filas.filter((f) => !f.anios.length).map((f) => f.regla))]
   return [`Alianza del Pacífico, fracciones LIGIE 2012 con los dígitos ${seis} (no se convierten a las vigentes):`, ...filas.map(textoDeFila), ...reglas.map((r) => `Regla de la lista sin columnas de año, texto del acuerdo: «${r}»`)]
