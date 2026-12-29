@@ -110,6 +110,11 @@ function avisosDelBloque({ rotulo, original }: Compacto, pdf: string | undefined
   }
 }
 
+const EXPLICACION_DE_MARCAS = [
+  [/__(?![_\s])[^_]+__/, 'Lo que va entre __ __ está subrayado en el portal: la nota del artículo dice qué significa.'],
+  [/\^\^[^^]+\^\^/, 'Lo que va entre ^^ ^^ está en cursiva en el portal: la nota del artículo dice qué significa.'],
+] as const
+
 function cuerpo({ lectura, tipo }: Norma, bloques: ReadonlyArray<Compacto>, notas: Notas): string {
   const mostrados = new Set(bloques.map((b) => b.rotulo.toLowerCase()))
   const avisos = bloques.map((b) => avisosDelBloque(b, lectura.urlPdf))
@@ -120,6 +125,7 @@ function cuerpo({ lectura, tipo }: Norma, bloques: ReadonlyArray<Compacto>, nota
     ...bloques.flatMap((b) => avisosDeJerarquia(tipo, b.original).map((a) => `${b.rotulo} — ${a}`)),
     ...avisos.map((a) => a.imagenes),
     ...avisos.map((a) => a.simbolos),
+    ...EXPLICACION_DE_MARCAS.map(([marca, dicho]) => (bloques.some((b) => marca.test(b.texto)) ? dicho : '')),
     ...bloques.flatMap((b) => [b.texto, b.ver]),
   )
 }
