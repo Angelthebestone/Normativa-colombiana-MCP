@@ -171,13 +171,25 @@ function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): Readonly
   return [...votos, ...sueltas.filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
 }
 
+/** Una «DECISION» anterior a las consideraciones es un descriptor o una cita si más adelante hay otra (C-577/11). O(n). */
+function sinDecisionPrematura(texto: string, marcas: ReadonlyArray<Marca>): Marca[] {
+  const primerVoto = Math.min(texto.length, ...marcas.filter((m) => esVoto(m.clave)).map((m) => m.desde))
+  const fundamentos = [
+    ...marcas.filter((m) => m.clave === 'consideraciones').map((m) => m.desde),
+    ...RESPALDOS_DE_CONSIDERACIONES.flatMap((re) => [...texto.matchAll(re)].map((m) => m.index)),
+  ]
+  const primero = Math.min(...fundamentos.filter((i) => i < primerVoto))
+  const hayPosterior = marcas.some((m) => m.clave === 'decision' && m.desde > primero)
+  return marcas.filter((m) => !(hayPosterior && m.clave === 'decision' && m.desde < primero))
+}
+
 /** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
 const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
 
 export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
 
 export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma, cierreCasacion }: OpcionesDeMapa = {}): Tramo[] {
-  const marcas: Marca[] = []
+  let marcas: Marca[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
     const re = new RegExp(SECCIONES[clave].source, 'g')
     for (const m of texto.matchAll(re)) if (m.index !== undefined) marcas.push({ clave, desde: m.index })
@@ -186,6 +198,7 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
     const cierre = CIERRE_CASACION.exec(texto)
     if (cierre?.index !== undefined) marcas.push({ clave: 'decision', desde: cierre.index })
   }
+  marcas = sinDecisionPrematura(texto, marcas)
   const notas = inicioDeNotas(texto, firma)
   marcas.push(...marcasDeRespaldo(texto, marcas))
   marcas.sort((a, b) => a.desde - b.desde)
