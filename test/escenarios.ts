@@ -478,5 +478,6 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   // `descargar`: sin carpeta escribe en la desechable de la prueba. Van en este orden: la segunda halla los ficheros de la primera.
   { nombre: 'descargar-varias', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
   { nombre: 'descargar-repetida', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
+  { nombre: 'descargar-proyectos', herramienta: 'descargar', argumentos: { documentos: [{ ref: 'proyecto:sucop:37292:memoria' }, { ref: 'proyecto:senado:pdly-9379' }] } },
   { nombre: 'error-descargar-carpeta-relativa', herramienta: 'descargar', argumentos: { documentos: [{ ref: 'gestor:14861' }], carpeta: 'salida' } },
 ]
