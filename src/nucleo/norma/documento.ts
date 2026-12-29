@@ -66,6 +66,12 @@ function citadoTrasQuedaraAsi(texto: string, previo: { pos: number; numero: stri
   return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
 }
 
+const dentroDeTextoAnterior = (texto: string, pos: number): boolean => {
+  const antes = texto.slice(0, pos)
+  const abre = antes.lastIndexOf('TEXTO ANTERIOR:')
+  return abre >= 0 && antes.lastIndexOf('FIN DEL TEXTO ANTERIOR') < abre
+}
+
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
   let anunciados = new Set<string>()
@@ -75,6 +81,9 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
     // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
     if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
     if (citadoTrasQuedaraAsi(texto, inicios.at(-1), pos, numero)) continue
+    if (dentroDeTextoAnterior(texto, pos)) continue
+    // «Artículo 76 de la Constitución… quedará así» es cita, no artículo de este acto (AL 1 de 1968, medido el 2026-12-29).
+    if (/^(?:ART[IÍ]CULO|Art[ií]culo|ARTÍTCULO)\s+\S+\s+de(?:l| la| las| los)\s+/i.test(texto.slice(pos, texto.indexOf('\n', pos) < 0 ? texto.length : texto.indexOf('\n', pos)))) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))

@@ -6,8 +6,8 @@ export const abreBloqueCitado = (previo: string): boolean => {
   return /\b(?:art[íi]culos?|incisos?|par[áa]grafos?|numerales?|literal(?:es)?|qued|as[íi]\s*:|modific|adici|sustitu|subrog|reempl|t[ée]rminos)/i.test(frase)
 }
 
-// El Decreto 1076 de 2015 intercala letra: «2.2.1.3A.1.2». El Gestor a veces separa la letra: «104 A» (Ley 1761, medido el 2026-12-29).
-export const NUM_ARTICULO = String.raw`\d+(?:[ \t]*[A-Za-z])?(?:\.\d+(?:[ \t]*[A-Za-z])?)*(?:-\d+)?`
+// Letra pegada («3A», «104A») o suelta si no abre palabra («104 A.»). «53 Horarios» no es letra de artículo (D. 1083, medido el 2026-12-29).
+export const NUM_ARTICULO = String.raw`\d+(?:[A-Za-z]|[ \t]+[A-Za-z](?![A-Za-z]))?(?:\.\d+(?:[A-Za-z]|[ \t]+[A-Za-z](?![A-Za-z]))?)*(?:-\d+)?`
 const RE_ANUNCIADOS = new RegExp(
   String.raw`\bart[íi]culos?\s+((?:${NUM_ARTICULO})(?:\s*(?:,|y|e)\s*${NUM_ARTICULO})*)`,
   'gi',
