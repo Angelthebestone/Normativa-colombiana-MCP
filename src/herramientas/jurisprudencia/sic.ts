@@ -3,10 +3,9 @@ import { exigir } from '../../nucleo/parse/errores.ts'
 import type { Tramo } from '../../nucleo/parse/secciones.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import type { Crudo } from './esquema.ts'
+import { type Crudo, anioDe, CAMPOS_DE_LECTURA, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
-import { anioDe, CAMPOS_DE_LECTURA, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
-import { loQueQueda } from './relatoria.ts'
+import { loQueQueda } from './relatorias.ts'
 import { VENTANA_MAXIMA } from '../../nucleo/http/elastic.ts'
 
 const TOPE = 20

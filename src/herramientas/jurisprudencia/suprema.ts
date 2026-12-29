@@ -3,9 +3,8 @@ import { exigir } from '../../nucleo/parse/errores.ts'
 import { CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import type { Crudo } from './esquema.ts'
+import { type Crudo, anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
-import { anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 
 const { POR_PAGINA } = suprema
 const NORMAS_VISIBLES = 8

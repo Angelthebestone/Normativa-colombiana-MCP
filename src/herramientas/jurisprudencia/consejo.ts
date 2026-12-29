@@ -5,9 +5,8 @@ import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/p
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import type { Crudo } from './esquema.ts'
+import { type Crudo, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 import { cargada, lectura, type Destino } from './lectura.ts'
-import { CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 
 const POR_PAGINA = 10
