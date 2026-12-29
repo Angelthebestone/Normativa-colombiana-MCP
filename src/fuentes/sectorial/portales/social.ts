@@ -1,6 +1,6 @@
 import type { Nodo } from '../../../nucleo/html/index.ts'
 import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
-import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
+import { pedirBytes, exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
@@ -140,7 +140,7 @@ export const icbf = deListado({
     if (esPdf(archivo)) return leerPdf(icbf, { titulo, url, urlPdf: archivo })
     if (!esWord(archivo)) throw new CanarioError(`formato de archivo inesperado en ICBF: ${archivo}`)
     const texto = await textoDeWord(icbf, archivo)
-    return { titulo, url, ficha: [`Archivo: ${archivo}`], texto: texto ?? '', sinTexto: texto ? undefined : `Archivo Word sin texto legible en ${archivo}.` }
+    return { titulo, url, original: async () => (await pedirBytes(archivo)).datos, ficha: [`Archivo: ${archivo}`], texto: texto ?? '', sinTexto: texto ? undefined : `Archivo Word sin texto legible en ${archivo}.` }
   },
 })
 
