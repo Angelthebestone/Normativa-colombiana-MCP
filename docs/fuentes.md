@@ -144,7 +144,7 @@ La clave sirve para apagar la fuente con `FUENTES` y, en `norma`, para elegir la
 | Fuente | Clave | Qué cubre | Qué no cubre |
 | --- | --- | --- | --- |
 | [USITC — Harmonized Tariff Schedule](https://hts.usitc.gov/) | `hts` | Sin consulta automática todavía. | No se consulta ningún portal. |
-| [Comisión Europea — Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/home) | `a2m` | Sin consulta automática todavía. | No se consulta ningún portal. |
+| [Comisión Europea — Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/home) | `a2m` | Arancel para Colombia y terceros, IVA e impuestos especiales por Estado de destino, documentos y requisitos de importación y el artículo 42 del Código Aduanero de la Unión. | API interna sin contrato. Las sanciones nacionales, las reglas de origen y el antidumping no se consultan. |
 | [Ministerio de Finanzas de China — Arancel](https://gss.mof.gov.cn/gzdt/zhengcefabu/) | `mof_china` | Sin consulta automática todavía. | No se consulta ningún portal. |
 | [Secretaría de Economía de México — SNICE](https://www.snice.gob.mx/cs/avi/snice/home.html) | `snice` | Sin consulta automática todavía. | No se consulta ningún portal. |
 | [Gobierno de Brasil — Siscomex, Gecex y Receita](https://www.gov.br/siscomex/pt-br) | `siscomex` | Sin consulta automática todavía. | No se consulta ningún portal. |
