@@ -102,7 +102,7 @@ const bibliotecaMinsalud = biblioteca({
   id: 'minsalud',
   nombre: 'Ministerio de Salud y Protección Social',
   cobertura: 'Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).',
-  limitaciones: 'Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
+  limitaciones: 'Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año y palabras recorre el año, hasta 1.500 actos, y avisa si no alcanza. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
   portal: 'https://www.minsalud.gov.co/Normativa/Paginas/actos-administrativos.aspx',
   api: 'la API de Normatividad_Nuevo de MinSalud',
   lista: 'Normatividad_Nuevo',

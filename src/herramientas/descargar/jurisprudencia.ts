@@ -1,6 +1,6 @@
 import * as consejo from '../../fuentes/jurisprudencia/consejoestado/index.ts'
 import { SALAS } from '../../fuentes/jurisprudencia/suprema/index.ts'
-import { destinoDe as deConsejo } from '../jurisprudencia/consejo.ts'
+import { destinoDe as deConsejo, votoAparte } from '../jurisprudencia/consejo.ts'
 import { destinoDe as deConstitucional } from '../jurisprudencia/constitucional.ts'
 import type { Cargada, Destino } from '../jurisprudencia/lectura.ts'
 import type { Corte } from '../jurisprudencia/pedido.ts'
@@ -47,12 +47,7 @@ const nombreDeSupersociedades = (cuerpo: string): string | undefined => {
   return numero && `${clase}-supersociedades-${numero}-${anio}`
 }
 
-// El nombre que sirve SAMAI es su código interno; solo se conserva que sea un voto particular.
-const VOTO = /(salvamento|aclaraci[oó]n)/i
-const votoDe = (nombre: string): string => {
-  const clase = VOTO.exec(nombre)?.[1]?.toLowerCase()
-  return clase ? `-${clase}-de-voto` : ''
-}
+const SUFIJO_DE_VOTO = { salvamentos: '-salvamento-de-voto', aclaraciones: '-aclaracion-de-voto' } as const
 
 const ultimo = (ruta: string): string => ruta.split('/').at(-1)!.replace(/\.\w+$/, '')
 
@@ -74,7 +69,9 @@ async function delConsejo(pedido: string, r: Relatoria): Promise<Documento> {
   // La dirección del fichero lleva un permiso temporal: el origen citable es la ficha del proceso, y no se repite en un error.
   try {
     const fichero = await documentoOriginal(nombre, doc.url, { nombre: 'el Consejo de Estado', dominios: [r.portal, ALMACEN_DE_SAMAI] })
-    return { ...fichero, nombre: `${nombre}${votoDe(fichero.nombre)}`, origen: hallada.prov.url }
+    const voto = votoAparte(doc)
+    // El nombre que sirve SAMAI es su código interno: solo se conserva que sea un voto particular.
+    return { ...fichero, nombre: `${nombre}${voto ? SUFIJO_DE_VOTO[voto.clave] : ''}`, origen: hallada.prov.url, ...(voto && { aviso: voto.aviso }) }
   } catch (e) {
     registrar({ aviso: 'no se pudo bajar el fichero de SAMAI', error: e instanceof Error ? e.name : typeof e })
     const texto = await deDestino(nombre, deConsejo(id), r)

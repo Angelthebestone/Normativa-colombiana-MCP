@@ -18,11 +18,19 @@ const VOTO_EN_FICHERO = /(ACLARACION|SALVAMENTO)(?:PARCIAL)?DEV/i
 const VOTO_AL_ABRIR = /^[ \t]*(Aclaraci[óo]n|Salvamento)(?:[ \t]+parcial)?[ \t]+de[ \t]+voto[ \t]+(?:del|de la|de los)[ \t]+(?:magistrad|consejer)/im
 const ARRANQUE = 1_500
 
-function vistaDe(cabecera: ReadonlyArray<string>, texto: string, fichero: string): Cargada {
+/** Si el documento es un voto particular y no la providencia: su sección y el aviso que lo dice. */
+export function votoAparte({ texto, fichero }: { readonly texto: string; readonly fichero: string }): { readonly clave: 'salvamentos' | 'aclaraciones'; readonly aviso: string } | undefined {
   const voto = VOTO_EN_FICHERO.exec(fichero)?.[1] ?? VOTO_AL_ABRIR.exec(texto.slice(0, ARRANQUE))?.[1]
-  if (!voto) return cargada(cabecera, texto)
+  if (!voto) return undefined
   const clave = /^salvamento/i.test(voto) ? 'salvamentos' : 'aclaraciones'
-  const aviso = `ATENCIÓN: este documento es ${clave === 'salvamentos' ? 'un salvamento' : 'una aclaración'} de voto publicado aparte, no la providencia ni la doctrina de la Sala.`
+  return { clave, aviso: `ATENCIÓN: este documento es ${clave === 'salvamentos' ? 'un salvamento' : 'una aclaración'} de voto publicado aparte, no la providencia ni la doctrina de la Sala.` }
+}
+
+function vistaDe(cabecera: ReadonlyArray<string>, doc: consejo.Documento): Cargada {
+  const { texto } = doc
+  const voto = votoAparte(doc)
+  if (!voto) return cargada(cabecera, texto)
+  const { clave, aviso } = voto
   return { cabecera: [...cabecera, aviso], texto, tramos: [{ clave, etiqueta: ROTULO_SECCION[clave], desde: 0, hasta: texto.length }] }
 }
 
@@ -40,7 +48,7 @@ export function destinoDe(id: consejo.IdProvidencia): Destino {
         `Ficha del proceso: ${prov.url}`,
         avisoPaginasSinTexto(doc.ilegibles, () => prov.url),
       ].filter(Boolean)
-      if (doc.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return vistaDe(cabecera, doc.texto, doc.fichero)
+      if (doc.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return vistaDe(cabecera, doc)
       const motivo = doc.texto
         ? avisoSinTexto(doc.texto.length, prov.url)
         : 'Esta actuación no se sirve como PDF (viene comprimida o en otro formato), así que aquí no hay texto que extraer. Ábrela desde la ficha de arriba. Que no haya texto NO dice nada sobre lo que resuelve.'

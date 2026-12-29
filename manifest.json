@@ -100,7 +100,7 @@
     },
     {
       "name": "descargar",
-      "description": "Guarda en disco hasta 10 documentos de las demás herramientas: el fichero original si la fuente lo publica y, si no, el texto completo en .md."
+      "description": "Guarda en disco hasta 10 documentos de las demás herramientas: el original si la fuente lo publica y, si no, su texto en .md."
     }
   ],
   "prompts": [
