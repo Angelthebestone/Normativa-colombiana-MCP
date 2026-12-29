@@ -241,7 +241,7 @@ function aplanarPestanas(pagina: Nodo): void {
     tarjeta.children('.card-header').reemplazar()
     if (/norma anterior/i.test(boton.text())) {
       tarjeta.insertar('TEXTO ANTERIOR:\n', 'dentro')
-      tarjeta.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
+      tarjeta.insertar('\nFIN DEL TEXTO ANTERIOR\n', 'detras')
     }
     boton.reemplazar()
   })
@@ -253,16 +253,21 @@ const enCursiva = (p: Nodo): boolean => p.find('em, i').text().trim().length >= 
 // El Gestor también publica la redacción anterior en cursiva, rotulada «Texto anterior»: acaba donde acaba la cursiva (Ley 769 arts. 37 y 131, medido el 2026-12-29).
 function marcarTextoAnteriorCursiva(pagina: Nodo): void {
   let ultimo: Nodo | undefined
+  let esPrimero = true
   const cerrar = (): void => {
-    ultimo?.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
+    ultimo?.insertar('\nFIN DEL TEXTO ANTERIOR\n', 'detras')
     ultimo = undefined
+    esPrimero = true
   }
   pagina.find('div.descripcion-contenido p, div.col-lg-9 p').cada((p) => {
     const t = p.text().trim()
     if (!t) return
-    if (!enCursiva(p)) return cerrar()
-    if (ultimo) ultimo = p
-    else if (/^texto anterior\b/i.test(t)) {
+    // La redacción anterior puede abrir con su «ARTÍCULO N»; otro más adelante ya es el artículo siguiente.
+    if (!enCursiva(p) || (ultimo && !esPrimero && /^ART[IÍ]CULO\s+\d/i.test(t))) return cerrar()
+    if (ultimo) {
+      ultimo = p
+      esPrimero = false
+    } else if (/^texto anterior\b/i.test(t)) {
       p.insertar('TEXTO ANTERIOR:\n', 'dentro')
       ultimo = p
     }

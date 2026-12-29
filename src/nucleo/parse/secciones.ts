@@ -156,8 +156,10 @@ function notaSueltaTrasFirma(texto: string, firma: RegExp, votos: ReadonlyArray<
 
 function inicioDeNotas(texto: string, firma?: RegExp): number | null {
   const votos = indicesDeVoto(texto)
+  // Una lista «[1]… [2]…» de la motivación no son notas: la decisión viene después.
+  const primeraDecision = texto.search(SECCIONES.decision)
   for (const m of [...texto.matchAll(/\n\[1\]/g)].reverse()) {
-    if (m.index === undefined) continue
+    if (m.index === undefined || m.index < primeraDecision) continue
     const hasta = votos.find((v) => v > m.index) ?? texto.length
     if (serieDeNotas(texto, m.index, hasta)) return m.index
   }

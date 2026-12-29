@@ -32,13 +32,15 @@ function textoDeNodo(e: Elemento, salto: string): string {
 }
 
 const CELDA_DE_DATOS_MAXIMA = 1_000
+const ABRE_ARTICULO = /^["“«]?ART[IÍ]CULO\s+\d/i
 // Una fila por renglón: el <p> de cada celda no parte la tabla, y la celda vacía intermedia se conserva (D. 1076, medido el 2026-12-29).
 // Una tabla de maquetación (una sola celda, o una celda con el documento entero) no es una fila de datos: devuelve undefined.
 function filaDeDatos(tr: Elemento, salto: string): string | undefined {
   const celdas = tr.hijos.filter((h): h is Elemento => typeof h !== 'string' && CELDAS.has(h.nombre))
   if (celdas.length < 2) return undefined
-  const textos = celdas.map((c) => textoDeNodo(c, salto).replace(/\s+/g, ' ').trim())
-  return textos.some((t) => t.length > CELDA_DE_DATOS_MAXIMA) ? undefined : textos.join(' | ')
+  // Se mide el texto plano antes de formatearlo: hacerlo después repetía el trabajo en cada nivel de anidamiento.
+  if (celdas.map((c) => textoDeNodo(c, '').trim()).some((t) => t.length > CELDA_DE_DATOS_MAXIMA || ABRE_ARTICULO.test(t))) return undefined
+  return celdas.map((c) => textoDeNodo(c, salto).replace(/\s+/g, ' ').trim()).join(' | ')
 }
 
 const unicos = (xs: Elemento[]): Elemento[] => (xs.length > 1 ? [...new Set(xs)] : xs)

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 import { ArgumentoInvalidoError, SIN_RED } from '../parse/errores.ts'
@@ -103,10 +103,14 @@ function colocar(temporal: string, ruta: string): boolean {
     return true
   } catch (e) {
     if (existe(e)) return false
-    // Hay discos sin enlaces duros (FAT, algunas unidades de red): se mira y se renombra.
-    if (existsSync(ruta)) return false
-    renameSync(temporal, ruta)
+  }
+  // Hay discos sin enlaces duros (FAT, algunas unidades de red). Renombrar pisaría en Windows; la copia exclusiva no.
+  try {
+    copyFileSync(temporal, ruta, constants.COPYFILE_EXCL)
     return true
+  } catch (e) {
+    if (existe(e)) return false
+    throw e
   }
 }
 

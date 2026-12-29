@@ -27,10 +27,13 @@ const INDICE = z.object({ li: z.array(LI), lpco: z.array(LPCO), porDescripcion: 
 const OCHO_DIGITOS = /\b\d{4}\.?\d{2}\.?\d{2}\b/g
 const CODIGO_DE_LISTA = /\b\d{2}(?:\d{2}(?:\.?\d{2}){0,2}|\d{3}|\d{5})?\b/g
 
+const ACUERDO = /\b(?:AAPCE|APTR|ACE)\b[\s.-]*(?:n[ºo.]*\s*)?\d+/gi
+
 // Capítulos y partidas solo valen detrás de «NCM»: fuera, un número es un acuerdo («Cota AAPCE 41 - Suriname»).
 function codigosDe(condicion: string): ReadonlyArray<string> {
-  const desde = condicion.indexOf('NCM')
-  const hallados = desde < 0 ? condicion.matchAll(OCHO_DIGITOS) : condicion.slice(desde).matchAll(CODIGO_DE_LISTA)
+  const dicha = condicion.replace(ACUERDO, '')
+  const desde = dicha.indexOf('NCM')
+  const hallados = desde < 0 ? dicha.matchAll(OCHO_DIGITOS) : dicha.slice(desde).matchAll(CODIGO_DE_LISTA)
   return [...hallados].map((m) => soloDigitos(m[0]))
 }
 

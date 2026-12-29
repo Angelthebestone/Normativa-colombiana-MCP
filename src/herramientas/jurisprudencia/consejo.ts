@@ -3,7 +3,7 @@ import { radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
-import { ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
+import { ROTULO_SECCION, SECCIONES } from '../../nucleo/parse/secciones.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/contenido.ts'
 import { type Crudo, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
@@ -15,12 +15,13 @@ const PARA_LEER = 'Para leer una: jurisprudencia con corte="consejo_estado" e id
 
 // SAMAI publica cada voto como documento propio («…ACLARACIONDEV….pdf»); un auto que aclara una sentencia no lleva «DEV».
 const VOTO_EN_FICHERO = /(ACLARACION|SALVAMENTO)(?:PARCIAL)?DEV/i
-const VOTO_AL_ABRIR = /^[ \t]*(Aclaraci[óo]n|Salvamento)(?:[ \t]+parcial)?[ \t]+de[ \t]+voto[ \t]+(?:del|de la|de los)[ \t]+(?:magistrad|consejer)/im
+// En mayúscula inicial y en un documento que no resuelve: una sentencia cita votos y relaciona a quienes los firman.
+const VOTO_AL_ABRIR = /^[ \t]*(Aclaraci[óo]n|ACLARACI[ÓO]N|Salvamento|SALVAMENTO)(?:[ \t]+(?:parcial|PARCIAL))?[ \t]+(?:de|DE)[ \t]+(?:voto|VOTO)[ \t]+(?:del|de la|de los|DEL|DE LA|DE LOS)[ \t]+(?:[Mm]agistrad|[Cc]onsejer|MAGISTRAD|CONSEJER)/m
 const ARRANQUE = 1_500
 
 /** Si el documento es un voto particular y no la providencia: su sección y el aviso que lo dice. */
 export function votoAparte({ texto, fichero }: { readonly texto: string; readonly fichero: string }): { readonly clave: 'salvamentos' | 'aclaraciones'; readonly aviso: string } | undefined {
-  const voto = VOTO_EN_FICHERO.exec(fichero)?.[1] ?? VOTO_AL_ABRIR.exec(texto.slice(0, ARRANQUE))?.[1]
+  const voto = VOTO_EN_FICHERO.exec(fichero)?.[1] ?? (SECCIONES.decision.test(texto) ? undefined : VOTO_AL_ABRIR.exec(texto.slice(0, ARRANQUE))?.[1])
   if (!voto) return undefined
   const clave = /^salvamento/i.test(voto) ? 'salvamentos' : 'aclaraciones'
   return { clave, aviso: `ATENCIÓN: este documento es ${clave === 'salvamentos' ? 'un salvamento' : 'una aclaración'} de voto publicado aparte, no la providencia ni la doctrina de la Sala.` }

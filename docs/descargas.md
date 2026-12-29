@@ -15,7 +15,7 @@ descargar({documentos: [{ref: "gestor:14861"}], carpeta: "/home/ana/caso"})
 | Qué | Forma |
 | --- | --- |
 | Norma | la `ref` de `norma` o `{tipo, numero, anio, institucion}`. Con varias coincidencias falla y lista las `ref` |
-| Proyecto | la `ref` que da `norma` con `proyectos: true`; con `:memoria`, la memoria justificativa de SUCOP |
+| Proyecto | la `ref` que da `norma` con `proyectos: true`; con `:memoria`, la memoria justificativa de SUCOP, y con `:2`, `:3`…, los demás documentos de su lista |
 | Código por nombre | `{tipo: "código de comercio"}` |
 | Corte Constitucional | `constitucional:C-337/11` o `constitucional:<ruta o URL de la lista>` |
 | Corte Suprema | `suprema:<sala>:<ruta de la lista>` |

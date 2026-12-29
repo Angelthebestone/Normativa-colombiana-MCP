@@ -70,7 +70,7 @@ export const ancp = regulador({
       let p = 1
       while (p < tope && (!anio || actos.length < cupo)) actos.push(...porAnio((await paginaAncp(seccion, texto, ++p)).actos, anio))
       listas.push(actos)
-      quedan += primera.paginas - p
+      quedan += Math.max(0, primera.paginas - p)
       leidas = Math.max(leidas, p)
     }
     const max = Math.max(0, ...listas.map((l) => l.length))

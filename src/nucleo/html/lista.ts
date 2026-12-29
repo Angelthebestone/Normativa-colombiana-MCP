@@ -4,7 +4,7 @@ const SIN_NUMERO = /list-style(?:-type)?\s*:[^;]*\b(?:none|disc|circle|square)\b
 const TIPO_CSS = /list-style(?:-type)?\s*:[^;]*\b(lower-alpha|lower-latin|upper-alpha|upper-latin|lower-roman|upper-roman)\b/i
 const TIPOS: Readonly<Record<string, string>> = { 'lower-alpha': 'a', 'lower-latin': 'a', 'upper-alpha': 'A', 'upper-latin': 'A', 'lower-roman': 'i', 'upper-roman': 'I' }
 const YA_NUMERADO =
-  /^\s*\(?(?:\d{1,3}\s*[a-zº°]?\s*(?:\.(?!\d)|\)|-\s)|\d{1,3}[º°](?=\s)|[a-zñ]\s?[.)](?=\s)|[ivxl]{1,6}[.)](?=\s)|(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[eé]ptim[oa]|octav[oa]|noven[oa]|d[eé]cim[oa])\s*[.:-])/i
+  /^\s*["“«]?\(?(?:§|art[ií]culo\s+\d|par[aá]grafo\b|\d{1,3}(?:\.\d{1,2})+\.?(?=\s)|\d{1,3}\s*[a-zº°]?\s*(?:\.(?!\d)|\)|-\s)|\d{1,3}[º°](?=\s)|[a-zñ]\s?[.)](?=\s)|[ivxl]{1,6}[.)](?=\s)|(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[eé]ptim[oa]|octav[oa]|noven[oa]|d[eé]cim[oa])\s*[.:-])/i
 const ROMANOS = [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const
 
 function letras(n: number): string {

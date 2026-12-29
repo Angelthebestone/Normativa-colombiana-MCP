@@ -26,7 +26,7 @@ const RE_ENCABEZADO = new RegExp(
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 // La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
-const RE_ARTICULO_NUEVO = /\n[ \t]*Art[ií]culo[ \t]+Nuevo\b/gi
+const RE_ARTICULO_NUEVO = /\n[ \t]*(?:Art[ií]culo[ \t]+Nuevo|ART[IÍ]CULO[ \t]+NUEVO)\b/g
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
 const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
@@ -47,11 +47,12 @@ const inicioDeEncabezado = (texto: string, m: RegExpMatchArray): number => {
 }
 
 type Inicio = { readonly pos: number; readonly numero: string }
+type Encabezado = Inicio & { readonly abreviado: boolean; readonly entreComillas: boolean }
 
 // «Artículo 76 de la Constitución… quedará así» es cita, no artículo de este acto (AL 1 de 1968); «ARTÍCULO 1. DEL OBJETO» sí lo es (Ley 80): medido el 2026-12-29.
 const RE_REMISION = /^(?:ART[IÍ]CULO|Art[ií]culo)\s+\d(?:[\d.]*[\dA-Za-z])?\s+de(?:l| la| las| los)\s/
 const ENTERO = /^\d+$/
-const esElMismoConLetra = (previo: string, actual: string): boolean => actual.replace(/[A-Za-z]$/, '') === previo
+const esElMismoConLetra = (previo: string, actual: string): boolean => actual.replace(/(?:[A-Za-z]|-\d+)$/, '') === previo
 const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
   ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
 
@@ -72,23 +73,31 @@ function citadoTrasQuedaraAsi(texto: string, previo: Inicio | undefined, { pos, 
   return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
 }
 
+/** Una cita de otra norma que parece encabezado: entre comillas o abreviada («Art. 6» partido de renglón), si no sigue la cuenta o si el artículo propio de ese número está escrito aparte. */
+function esCitaDeOtraNorma({ abreviado, entreComillas, numero }: Encabezado, previo: string | undefined, numeros: { readonly plenos: ReadonlySet<string>; readonly todos: ReadonlySet<string> }): boolean {
+  if (!abreviado && !entreComillas) return false
+  if (!sigueCuenta(previo ?? '0', numero) || numeros.plenos.has(numero)) return true
+  // Un «Art. 1» solo abre una norma si también hay un 2.
+  return abreviado && !previo && !numeros.todos.has('2')
+}
+
 /** La redacción anterior que delimitó el adaptador. El «TEXTO ANTERIOR: …» que escribe el portal no dice dónde acaba (Constitución, art. 176; medido el 2026-12-29) y se deja como está. */
-export const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:\n[\s\S]*?FIN DEL TEXTO ANTERIOR/g
+export const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:\n(?:(?!TEXTO ANTERIOR:\n)[\s\S])*?FIN DEL TEXTO ANTERIOR/g
 
 // O(n): cada encabezado se mira una vez; el último lugar de cada número sale de un índice.
 function iniciosDeArticulo(texto: string): Inicio[] {
   const inicios: Inicio[] = []
   let anunciados = new Set<string>()
-  const encabezados = [...texto.matchAll(RE_ENCABEZADO)].map((m) => ({ abreviado: Boolean(m[1]), entreComillas: /["“”«»]/.test(m[0]), pos: inicioDeEncabezado(texto, m), numero: `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}` }))
+  const encabezados: ReadonlyArray<Encabezado> = [...texto.matchAll(RE_ENCABEZADO)].map((m) => ({ abreviado: Boolean(m[1]), entreComillas: /["“”«»]/.test(m[0]), pos: inicioDeEncabezado(texto, m), numero: `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}` }))
   const ultimaVez = new Map(encabezados.map((e) => [e.numero, e.pos]))
   const anteriores = [...texto.matchAll(RE_TEXTO_ANTERIOR)].map((m) => [m.index, m.index + m[0].length] as const)
-  for (const { abreviado, entreComillas, pos, numero } of encabezados) {
-    // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
-    if (abreviado && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
+  const numeros = { todos: new Set(ultimaVez.keys()), plenos: new Set(encabezados.flatMap((e) => (e.abreviado || e.entreComillas ? [] : [e.numero]))) }
+  for (const encabezado of encabezados) {
+    const { pos, numero } = encabezado
+    if (esCitaDeOtraNorma(encabezado, inicios.at(-1)?.numero, numeros)) continue
     if (citadoTrasQuedaraAsi(texto, inicios.at(-1), { pos, numero }, ultimaVez)) continue
     if (anteriores.some(([desde, hasta]) => pos > desde && pos < hasta)) continue
     if (RE_REMISION.test(texto.slice(pos, pos + 60))) continue
-    if (entreComillas && !sigueCuenta(inicios.at(-1)?.numero ?? '0', numero)) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -169,7 +178,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
+  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero && !abreBloqueCitado(texto.slice(Math.max(0, m.index - 300), m.index))).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
   return [...articulos, ...anexos, ...nuevos].sort((a, b) => a.pos - b.pos)
 }
 
@@ -177,6 +186,8 @@ const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Par
 const RE_EN_MAYUSCULAS = /^(?=[^a-záéíóúñ]{4,100}$)(?=.*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ]/
 // También van en mayúsculas el estado del artículo, sus partes, las tablas y las marcas de nota o anexo (⟦).
 const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA|(?:FIN DEL )?TEXTO ANTERIOR)/
+// Un renglón en mayúsculas suelto puede ser del artículo («MINISTRO»): solo abre rótulos el de división o el que empieza «DE LA…», «DISPOSICIONES…».
+const RE_ABRE_ROTULOS = /^(?:DEL?|DISPOSICION(?:ES)?)\s/
 const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
@@ -186,9 +197,12 @@ function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
   let corte = lineas.length
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
-    if (esRotulo(l)) corte = i
+    if (esRotulo(l)) {
+      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l)) corte = i
+      continue
+    }
     // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
-    else if (l && !(l.length <= 100 && !/[.;:,]$/.test(l) && RE_ROTULO.test(lineas[i - 1]!.trim()))) break
+    if (l && !(l.length <= 100 && !/[.;:,]$/.test(l) && RE_ROTULO.test(lineas[i - 1]!.trim()))) break
   }
   return corte
 }
@@ -254,10 +268,12 @@ export function buscarBloques<B extends Bloque, L extends Bloque>(bloques: Reado
   if (!patrones.length) return []
   // Leer un bloque solo quita notas: si le falta una palabra antes, también después.
   const sueltas = exacto ? frase.split(' ').map((p) => new RegExp(patronDe(p), 'i')) : patrones
+  // El subrayado y la cursiva del portal salen como marcas y partirían una frase que sí está (Ley 769, art. 132).
+  const sinMarcas = (t: string): string => t.replace(/__|\^\^/g, '')
   return bloques.flatMap((b) => {
     if (!sueltas.every((p) => p.test(b.texto))) return []
     const leido = leer(b)
-    return patrones.every((p) => p.test(leido.texto)) ? [leido] : []
+    return patrones.every((p) => p.test(sinMarcas(leido.texto))) ? [leido] : []
   })
 }
 

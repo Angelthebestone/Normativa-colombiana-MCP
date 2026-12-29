@@ -1,10 +1,15 @@
 // El tope corta en frontera de palabra, nunca a mitad.
 const DOCUMENTO_EXTERNO = /\b(?:Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b[^.;\n]{0,110}(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ\d])/g
 
+const NOMBRE_MINIMO = 12
+
 /** El nombre acaba en la comilla que lo cerraba: abierta antes de él, quedaba suelta y repetía el aviso. */
 function hastaLaComilla(doc: string): string {
   const curvas = doc.replace(/^([^“«]*?)[”»].*$/, '$1')
-  return curvas.split('"').length % 2 === 0 ? curvas.slice(0, curvas.indexOf('"')) : curvas
+  if (curvas.split('"').length % 2) return curvas
+  const antes = curvas.slice(0, curvas.indexOf('"'))
+  // La comilla abre el nombre («Manual "de Buenas Prácticas…»): se quita ella, no el nombre.
+  return antes.length < NOMBRE_MINIMO ? curvas.replace('"', '') : antes
 }
 
 function documentosRemitidos(texto: string): string[] {
@@ -13,7 +18,7 @@ function documentosRemitidos(texto: string): string[] {
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
     const doc = hastaLaComilla(m[0]).replace(/[\s,;:(]+$/, '').trim()
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
-    if (doc.length < 12) continue
+    if (doc.length < NOMBRE_MINIMO) continue
     vistos.add(doc)
   }
   return [...vistos]
@@ -22,8 +27,11 @@ function documentosRemitidos(texto: string): string[] {
 const ERRATAS_VERIFICADAS = ['validas', 'intensión']
 
 // «el artículo 5, modificado por la Ley 9,» en mitad de una frase habla de otra norma; entre signos es una nota (DIAN oficio 70413 de 2005, medido el 2026-12-29).
-const esInciso = (texto: string, desde: number): boolean =>
-  texto[desde] === 'm' && /,\s*$/.test(texto.slice(Math.max(0, desde - 3), desde)) && !/[(<[][^)>\]\n]*$/.test(texto.slice(Math.max(0, desde - 300), desde))
+// «ARTÍCULO 3o, modificado por…», al comienzo del renglón, sí es la nota del artículo.
+const esInciso = (texto: string, desde: number): boolean => {
+  const renglon = texto.slice(Math.max(0, desde - 300), desde).split('\n').at(-1)!
+  return texto[desde] === 'm' && /,\s*$/.test(renglon) && !/[(<[][^)>\]]*$/.test(renglon) && !/^\s*(?:art[ií]culo|inciso|par[aá]grafo|numeral|literal)\b[^.;,]{0,30},\s*$/i.test(renglon)
+}
 
 export function advertenciasVigencia(texto: string): string[] {
   const avisos: string[] = []
