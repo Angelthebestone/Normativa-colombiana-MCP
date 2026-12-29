@@ -126,6 +126,39 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
 }
 
+const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
+const RE_EN_MAYUSCULAS = /^(?=[^a-záéíóúñ]{4,100}$)(?=.*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ]/
+// También van en mayúsculas el estado del artículo, sus partes, las tablas y las marcas de nota o anexo (⟦).
+const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA)/
+const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
+
+const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
+
+/** Dónde empiezan los rótulos de sección que cierran un artículo y encabezan el siguiente. */
+function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
+  let corte = lineas.length
+  for (let i = lineas.length - 1; i > 0; i--) {
+    const l = lineas[i]!.trim()
+    if (esRotulo(l)) corte = i
+    // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
+    else if (l && !(l.length <= 100 && !/[.;:,]$/.test(l) && RE_ROTULO.test(lineas[i - 1]!.trim()))) break
+  }
+  return corte
+}
+
+function conRotulosAlSiguiente(bloques: ReadonlyArray<Bloque>): Bloque[] {
+  const salida = [...bloques]
+  for (let i = 0; i + 1 < salida.length; i++) {
+    const lineas = salida[i]!.texto.split('\n')
+    const corte = inicioDeRotulos(lineas)
+    const queda = lineas.slice(0, corte).join('\n').trim()
+    if (corte === lineas.length || !salida[i + 1]!.rotulo.startsWith('Artículo') || !/[a-záéíóúñ]/.test(queda) || RE_CIERRE_DEL_ACTO.test(salida[i]!.texto)) continue
+    salida[i] = { ...salida[i]!, texto: queda }
+    salida[i + 1] = { ...salida[i + 1]!, texto: `${lineas.slice(corte).join('\n').trim()}\n${salida[i + 1]!.texto}` }
+  }
+  return salida
+}
+
 export function partirEnBloques(texto: string): Documento {
   const inicios = partes(texto)
   if (!inicios.length) return { epigrafe: '', considerandos: '', bloques: parrafosAcotados(texto) }
@@ -133,7 +166,7 @@ export function partirEnBloques(texto: string): Documento {
     rotulo,
     texto: texto.slice(pos, inicios[i + 1]?.pos ?? texto.length).trim(),
   }))
-  return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques }
+  return { ...partirCabeza(texto.slice(0, inicios[0]!.pos)), bloques: conRotulosAlSiguiente(bloques) }
 }
 
 export const segmentar = recordando(partirEnBloques)
