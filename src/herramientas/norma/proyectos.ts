@@ -146,13 +146,13 @@ async function listar(p: PedidoDeProyectos): Promise<string> {
   return escribirLista(await Promise.all(fuentes.map((f) => preguntar(f, filtro))), p.limite)
 }
 
-type RefDeProyecto = { readonly fuente: FuenteDeProyecto; readonly id: string; readonly memoria: boolean }
+type RefDeProyecto = { readonly fuente: FuenteDeProyecto; readonly id: string; readonly pedido?: 'memoria' | number }
 
 function refDe(ref: string): RefDeProyecto {
-  const [, dicha, id = '', memoria] = /^proyecto:([a-z]+):([^:]+?)(:memoria)?$/.exec(ref.trim()) ?? []
+  const [, dicha, id = '', cual] = /^proyecto:([a-z]+):([^:]+?)(?::(memoria|[1-9]\d{0,2}))?$/.exec(ref.trim()) ?? []
   const fuente = FUENTES.find((f) => f === dicha)
-  exigir(fuente && PROYECTOS[fuente].formaDeId.test(id) && (!memoria || fuente === 'sucop'), `«${ref}» no es la ref de un proyecto: usa una tal como la da la lista, proyecto:<camara|senado|sucop>:<id>.`)
-  return { fuente, id, memoria: Boolean(memoria) }
+  exigir(fuente && PROYECTOS[fuente].formaDeId.test(id) && (cual !== 'memoria' || fuente === 'sucop'), `«${ref}» no es la ref de un proyecto: usa una tal como la da la lista, proyecto:<camara|senado|sucop>:<id>.`)
+  return { fuente, id, pedido: cual === 'memoria' ? 'memoria' : cual ? Number(cual) : undefined }
 }
 
 /** El estado que la otra cámara publica del mismo número; nunca se elige entre los dos. */
@@ -175,14 +175,24 @@ function leyDe(ley: string | undefined, fuente: FuenteDeProyecto): string {
   return `Ley resultante según ${NOMBRE_FUENTE[fuente]} (dato suyo, sin comprobar): ${ley.replace(/\.$/, '')}.${como}`
 }
 
-const documentoDicho = ({ etapa, url, gaceta }: Documento): string =>
-  `- ${etapa}:${url ? ` ${url}` : ''}${gaceta ? ` Gaceta ${gaceta} (norma con institucion="gaceta_congreso", palabras="${gaceta}")` : ''}`
+const documentoDicho = ({ etapa, url, gaceta }: Documento, i: number): string => `${i + 1}. ${etapa}:${url ? ` ${url}` : ''}${gaceta ? ` Gaceta ${gaceta}` : ''}`
+
+// Cómo pedir lo que la lista no entrega sola, dicho una vez.
+function comoPedirDocumentos(p: Proyecto): string {
+  const conEnlace = p.documentos.filter((d) => d.url).length
+  return enLineas(
+    p.documentos.some((d) => d.gaceta) && 'Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.',
+    conEnlace > 1 && `Para leer o guardar otro documento de la lista, añade su número a la ref: ${refDeProyecto(p)}:2.`,
+  )
+}
+
+const rotuloDeLectura = (p: Proyecto): string => `Lectura de un proyecto de ${NOMBRE_CLASE[p.clase]}: NO es una norma vigente.`
 
 async function fichaDe(p: Proyecto): Promise<string> {
   const otra = 'numeros' in p ? await estadoEnLaOtra(p) : ''
   const ley = 'numeros' in p ? leyDe(p.leySegunFuente, p.fuente) : ''
   return enLineas(
-    `Lectura de un proyecto de ${NOMBRE_CLASE[p.clase]}: NO es una norma vigente.`,
+    rotuloDeLectura(p),
     nombreDe(p, true),
     p.titulo,
     estadoSegun(p.fuente, p.estadoPublicado),
@@ -193,21 +203,31 @@ async function fichaDe(p: Proyecto): Promise<string> {
     `Enlace oficial: ${p.url}`,
     p.documentos.length ? 'Documentos:' : 'La fuente no publica documentos de este proyecto aquí: consulta el enlace.',
     ...p.documentos.map(documentoDicho),
+    comoPedirDocumentos(p),
   )
 }
 
-type Recorte = { readonly origen: Origen; readonly desde: number; readonly limite: number; readonly ref: string }
+// En los trozos siguientes, la memoria y los demás documentos basta con decir de qué proyecto es.
+const fichaBreve = (p: Proyecto, ref: string): string =>
+  enLineas(rotuloDeLectura(p), nombreDe(p, true), p.titulo, estadoSegun(p.fuente, p.estadoPublicado), `Enlace oficial: ${p.url}`, `La ficha completa: norma con proyectos=true, ref="${refDeProyecto(p)}"${ref === refDeProyecto(p) ? ' sin desde' : ''}.`)
+
+type Recorte = { readonly origen: Origen; readonly desde: number; readonly limite?: number; readonly ref: string }
+
+// El lector no abre un Word antiguo ni un comprimido.
+const ILEGIBLE = /\.(?:doc|zip|xls)(?:$|[?#])/i
 
 /** El texto de un documento del proyecto por párrafos, o por qué no se puede leer aquí. */
 async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, ref }: Recorte): Promise<string> {
   const titulo = `--- Texto: ${etapa} ---`
   exigirOrigen(origen, url)
+  if (ILEGIBLE.test(url)) return `${titulo}\nEs un Word antiguo (.doc) o un comprimido y no se lee aquí: guárdalo con descargar o ábrelo en ${url}.`
   try {
     const cuerpo = await leerActo(origen, url)
     if (cuerpo.sinTexto) return `${titulo}\n${cuerpo.sinTexto}`
-    const { bloques, siguiente, total } = paginar(segmentarDoctrina(cuerpo.texto).bloques, desde, limite)
+    const { bloques, siguiente, total } = paginar(segmentarDoctrina(cuerpo.texto).bloques, desde, limite ?? CARACTERES_POR_DEFECTO)
     if (!bloques.length) return `${titulo}\ndesde=${desde} está más allá del final: hay ${total} párrafos (desde=0 a ${total - 1}).`
-    const sigue = siguiente === null ? 'No quedan más.' : `Trozo siguiente: norma con proyectos=true, ref="${ref}", desde=${siguiente}.`
+    const tope = limite === undefined ? '' : `, limite_caracteres=${limite}`
+    const sigue = siguiente === null ? 'No quedan más.' : `Trozo siguiente: norma con proyectos=true, ref="${ref}"${tope}, desde=${siguiente}.`
     const ilegibles = cuerpo.ilegibles ? avisoPaginasSinTexto(cuerpo.ilegibles, (n) => `${url}#page=${n}`) : ''
     return enLineas(titulo, ilegibles, ...bloques.map((b) => b.texto), sigue)
   } catch (e) {
@@ -218,31 +238,48 @@ async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, 
 
 const esMemoria = (d: Documento): boolean => d.etapa === 'Memoria justificativa'
 
-/** Un proyecto con su ficha escrita y el documento que pide su ref: el principal o la memoria. */
-type ProyectoCargado = { readonly proyecto: Proyecto; readonly ficha: string; readonly documento?: Documento; readonly origen: Origen }
-
-async function cargarProyecto({ fuente, id, memoria }: RefDeProyecto): Promise<ProyectoCargado> {
-  const { origen, leer } = PROYECTOS[fuente]
-  const proyecto = await leer(id)
-  return { proyecto, ficha: await fichaDe(proyecto), documento: proyecto.documentos.find((d) => d.url && esMemoria(d) === memoria), origen }
+/** El documento de la ref: la memoria, el de ese número o el primero que se pueda leer. */
+function documentoPedido(p: Proyecto, pedido: RefDeProyecto['pedido']): Documento | undefined {
+  if (typeof pedido === 'number') {
+    const elegido = p.documentos[pedido - 1]
+    exigir(elegido, `El proyecto lista ${p.documentos.length} documentos: no hay el número ${pedido}.`)
+    return elegido
+  }
+  const candidatos = p.documentos.filter((d) => d.url && esMemoria(d) === (pedido === 'memoria'))
+  return candidatos.find((d) => !ILEGIBLE.test(d.url!)) ?? candidatos[0]
 }
 
-/** El proyecto de una ref para guardarlo; lanza si su fuente está apagada. */
-export async function proyectoDeRef(ref: string): Promise<ProyectoCargado> {
+/** Un proyecto con el documento que pide su ref. */
+type ProyectoCargado = { readonly proyecto: Proyecto; readonly documento?: Documento; readonly origen: Origen }
+
+async function cargarProyecto({ fuente, id, pedido }: RefDeProyecto): Promise<ProyectoCargado> {
+  const { origen, leer } = PROYECTOS[fuente]
+  const proyecto = await leer(id)
+  return { proyecto, documento: documentoPedido(proyecto, pedido), origen }
+}
+
+/** El proyecto de una ref para guardarlo, con su ficha escrita; lanza si su fuente está apagada. */
+export async function proyectoDeRef(ref: string): Promise<ProyectoCargado & { readonly ficha: string }> {
   const pedida = refDe(ref)
   const { clave, nombre } = DESCRIPTORES_PROYECTOS[pedida.fuente]
   if (!activa(clave)) throw new Error(avisoApagada(clave, nombre))
-  return cargarProyecto(pedida)
+  const cargado = await cargarProyecto(pedida)
+  return { ...cargado, ficha: await fichaDe(cargado.proyecto) }
 }
+
+const soloGaceta = (d: Documento): string => `--- ${d.etapa} ---\nSin enlace directo: está en la Gaceta ${d.gaceta ?? 'que no consta'} (norma con institucion="gaceta_congreso" y palabras="${d.gaceta ?? 'N/AAAA'}").`
 
 async function leer(p: PedidoDeProyectos, ref: string): Promise<string> {
   const pedida = refDe(ref)
-  const { fuente, memoria } = pedida
+  const { fuente, pedido } = pedida
   const { clave, nombre } = DESCRIPTORES_PROYECTOS[fuente]
   if (!activa(clave)) return `Lectura de un proyecto: NO es una norma vigente.\n${avisoApagada(clave, nombre)}`
-  const { proyecto, ficha, documento, origen } = await cargarProyecto(pedida)
-  const aviso = fuente === 'sucop' && !memoria && proyecto.documentos.some(esMemoria) ? `Para el texto de la memoria justificativa: norma con proyectos=true, ref="${ref}:memoria".` : ''
-  const texto = documento ? await textoDe(documento, { origen, desde: p.desde ?? 0, limite: p.limite_caracteres ?? CARACTERES_POR_DEFECTO, ref }) : ''
+  const { proyecto, documento, origen } = await cargarProyecto(pedida)
+  const desde = p.desde ?? 0
+  const entera = !desde && pedido === undefined
+  const ficha = entera ? await fichaDe(proyecto) : fichaBreve(proyecto, ref)
+  const aviso = entera && fuente === 'sucop' && proyecto.documentos.some(esMemoria) ? `Para el texto de la memoria justificativa: norma con proyectos=true, ref="${ref}:memoria".` : ''
+  const texto = !documento ? '' : documento.url ? await textoDe(documento, { origen, desde, limite: p.limite_caracteres, ref }) : soloGaceta(documento)
   return [ficha, texto, aviso].filter(Boolean).join('\n\n')
 }
 

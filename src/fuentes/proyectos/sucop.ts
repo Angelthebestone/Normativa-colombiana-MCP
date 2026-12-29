@@ -78,7 +78,8 @@ function proyectoDe(f: Fila, nombres: ReadonlyMap<string, string>): ProyectoDeNo
     clase,
     fuente: 'sucop',
     id: String(Id),
-    codigo: Title,
+    // Algunos procesos publican por título un sello numérico («Norma 1761765578626»), no su consecutivo PN.
+    codigo: /^PN-/i.test(Title) ? Title : `sin consecutivo PN (id SUCOP ${Id})`,
     titulo: nombreProyecto.trim(),
     entidad: nombres.get(f.Entidad?.Label ?? '') ?? '',
     estadoPublicado: f.estadoView?.trim() ?? '',
