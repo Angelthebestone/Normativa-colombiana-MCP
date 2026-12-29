@@ -4,14 +4,14 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 
 ## 1. Reorganización sin cambio de comportamiento
 
-- [ ] 1.1 Subir el límite a 500 en `AGENTS.md` y comprobarlo en `scripts/arquitectura.ts`, en un commit sin código; verificar que un fichero de 501 líneas hace fallar `npm run arquitectura`.
-- [ ] 1.2 Guardar la salida cruda de la 2.2.0 para los escenarios existentes como referencia; verificar que dos pasadas seguidas de la 2.2.0 dan la misma forma.
-- [ ] 1.3 Fusionar los portales de `empresa` (`sipi`, `siis`, `estados`, `comercio`), `contratacion` (`secop`, `secop_i`, `paa`, `proponentes`) y `datos` (`arcgis`, `datos_gov`); verificar con `npm run arquitectura` y la comparación contra 1.2.
-- [ ] 1.4 Fusionar `gestor`, `diario_oficial` y lo que proceda de `normas` y `sectorial`; verificar igual que 1.3.
-- [ ] 1.5 Fusionar las herramientas pequeñas (`datos`, `empresa`, `persona`, `buscar_diario_oficial`, `contratacion`) y agrupar `norma` y `jurisprudencia` por modo; verificar que `tools/list` es byte a byte el mismo.
-- [ ] 1.6 Fusionar lo que proceda en `nucleo` (`parse`, `pdf`, `respuesta`, `dominios`, `http`) sin mezclar conceptos; verificar con 1.2 y `scripts/diferencial-pdf.ts`.
-- [ ] 1.7 Resolver los 8 pares de `scripts/duplicados.ts 0.65` y los bloques repetidos que sean lógica; verificar el antes y el después con el script y anotar los que se dejan.
-- [ ] 1.8 Compartir descriptor y envoltura de errores entre `Portal` y `Adaptador` (D2); verificar con la comparación contra 1.2.
+- [x] 1.1 Subir el límite a 500 en `AGENTS.md` y comprobarlo en `scripts/arquitectura.ts`, en un commit sin código; verificar que un fichero de 501 líneas hace fallar `npm run arquitectura`.
+- [x] 1.2 Guardar la salida cruda de la 2.2.0 para los escenarios existentes como referencia; verificar que dos pasadas seguidas de la 2.2.0 dan la misma forma.
+- [x] 1.3 Fusionar los portales de `empresa` (`sipi`, `siis`, `estados`, `comercio`), `contratacion` (`secop`, `secop_i`, `paa`, `proponentes`) y `datos` (`arcgis`, `datos_gov`); verificar con `npm run arquitectura` y la comparación contra 1.2.
+- [x] 1.4 Fusionar `gestor`, `diario_oficial` y lo que proceda de `normas` y `sectorial`; verificar igual que 1.3.
+- [x] 1.5 Fusionar las herramientas pequeñas (`datos`, `empresa`, `persona`, `buscar_diario_oficial`, `contratacion`) y agrupar `norma` y `jurisprudencia` por modo; verificar que `tools/list` es byte a byte el mismo.
+- [x] 1.6 Fusionar lo que proceda en `nucleo` (`parse`, `pdf`, `respuesta`, `dominios`, `http`) sin mezclar conceptos; verificar con 1.2 y `scripts/diferencial-pdf.ts`.
+- [x] 1.7 Resolver los 8 pares de `scripts/duplicados.ts 0.65` y los bloques repetidos que sean lógica; verificar el antes y el después con el script y anotar los que se dejan.
+- [x] 1.8 Compartir descriptor entre `Portal` y `Adaptador` (D2); verificar con la comparación contra 1.2. Resultado: ya se compartía (`deAdaptador` en `normas/catalogo.ts`). La envoltura de errores no se une: la cascada se detiene en la primera fuente con resultados y los dominios las consultan todas.
 - [ ] 1.9 Medir ficheros, líneas, tamaño del bundle, arranque y RAM con `npm run medir` antes y después; verificar que no empeoran y dejar las cifras en el PR.
 
 ## 2. Documentación

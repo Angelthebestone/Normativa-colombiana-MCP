@@ -24,7 +24,7 @@ Una carpeta de un solo portal pasa a un fichero si cabe en 500 líneas. Quedan s
 *Alternativa:* fusionar todo hasta 500 líneas. Se descarta: mezclaría portales sin relación y cada cambio tocaría más conceptos.
 
 ### D2. Un contrato común solo donde hay repetición
-`Portal` (dominios) y `Adaptador` (sectorial) comparten metadatos, `buscar` y `leer`, pero devuelven cosas distintas: registros y normas. Se comparte el descriptor y la envoltura de errores, y no el resultado. Se tratan los 8 pares de 0,65 uno a uno; si dos funciones solo se parecen en la forma, se dejan y se anota.
+`Portal` (dominios) y `Adaptador` (sectorial) comparten metadatos, `buscar` y `leer`, pero devuelven cosas distintas: registros y normas. Se comparte el descriptor. La envoltura de errores no: la cascada de `norma` se detiene en la primera fuente con resultados y los dominios consultan todas. Se tratan los 8 pares de 0,65 uno a uno; si dos funciones solo se parecen en la forma, se dejan y se anota.
 
 ### D3. `descargar` es una herramienta aparte
 Entrada: `{documentos: [{ref} | {tipo, numero, anio, institucion}], carpeta?}`.
