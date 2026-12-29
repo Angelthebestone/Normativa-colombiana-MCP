@@ -19,10 +19,13 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*)(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
+// La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
+const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
+const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
 const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|consideraciones|que,? ?\n|el congreso de colombia|decreta|resuelve)/i
 
 const numeroLimpio = (n: string): string =>
@@ -37,7 +40,9 @@ function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }
   let anunciados = new Set<string>()
   for (const m of texto.matchAll(RE_ENCABEZADO)) {
     const pos = m.index + (m[0].startsWith('\n') ? 1 : 0)
-    const numero = `${m[1] ? 'transitorio ' : ''}${numeroLimpio(m[2]!)}`
+    const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
+    // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
+    if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -104,8 +109,15 @@ export function enBloquesDeLineas(lineas: ReadonlyArray<string>, maximo = 600): 
   return bloques.join('\n\n')
 }
 
+function transitoriosConLetra(texto: string): Array<{ pos: number; rotulo: string }> {
+  const titulo = RE_TRANSITORIOS.exec(texto)
+  if (!titulo) return []
+  return [...texto.matchAll(RE_CON_LETRA)].filter((m) => m.index > titulo.index).map((m) => ({ pos: m.index, rotulo: `Artículo transitorio ${m[1]}` }))
+}
+
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
-  const articulos = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const numerados = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const articulos = numerados.length ? [...numerados, ...transitoriosConLetra(texto)] : []
   const primero = articulos[0]?.pos
   if (primero === undefined) return []
   const anexos = [...texto.matchAll(RE_ANEXO)]
@@ -180,7 +192,7 @@ export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[i
 export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
   if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
   const transitorio = /^\s*transitorio\s+/i.test(numero) ? 'transitorio ' : ''
-  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-z]/g, ''))}`
+  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-zÑñ]/g, ''))}`
   const iguales = bloques.filter((b) => b.rotulo === buscado)
   return iguales.length ? iguales : bloques.filter((b) => b.rotulo === `${buscado}o`)
 }
