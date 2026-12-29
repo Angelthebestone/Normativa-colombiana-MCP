@@ -2,6 +2,7 @@ import { enCascada } from '../../fuentes/normas/cascada.ts'
 import { fuenteDeRef, leerRef } from '../../fuentes/normas/registro.ts'
 import { articulo, articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
+import { destinoSenadoPedido } from './senado_pedido.ts'
 import { leerEscaneo, tramoVisible, vista } from './vista.ts'
 import { recorrido } from './listado.ts'
 import { enLineas, type PedidoLectura } from './pedido.ts'
@@ -29,7 +30,7 @@ async function vigencia(c: Codigo): Promise<string> {
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
   const f = await suin.ficha(c.tipo, c.numero, c.anio)
   if (f.ok) return `Estado de vigencia de la norma según SUIN-Juriscol (ficha consultada hoy): ${f.ficha.estado || 'no lo publica'} — ${f.ficha.url}`
-  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : `SUIN-Juriscol no respondió: ${f.detalle}`}).`
+  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : 'SUIN-Juriscol no responde; reintenta en unos minutos'}).`
 }
 
 /** Un código que se lee del Senado, artículo por artículo. */
@@ -283,7 +284,7 @@ async function vigenciaDe(ref: Ref, i: Identidad | undefined): Promise<Vigencia 
     return { completa: linea, compacta: linea }
   }
   if (f.razon === 'ficha-caida') {
-    return { completa: `Estado de vigencia: no consta; SUIN-Juriscol no respondió (${f.detalle}). No es que la norma carezca de estado.`, compacta: VIGENCIA_SIN_SUIN }
+    return { completa: 'Estado de vigencia: no consta (SUIN-Juriscol no responde; reintenta en unos minutos). No significa que la norma carezca de estado.', compacta: VIGENCIA_SIN_SUIN }
   }
   return {
     completa: 'Estado de vigencia: no consta (SUIN-Juriscol no tiene ficha de esta norma). No concluyas que rige ni que está derogada.',
@@ -321,6 +322,8 @@ export async function destinoDe(p: PedidoLectura): Promise<Destino> {
   }
   const { consulta, codigo } = p.via
   if (codigo?.senado) return { senado: { ...codigo, senado: codigo.senado } }
+  const delSenado = await destinoSenadoPedido(consulta, p.avisos, cargar, descripcionDe)
+  if (delSenado) return delSenado
   const r = await enCascada(consulta, CANDIDATAS)
   const unicas = [...new Map(r.hallazgos.map((h) => [refATexto(h.ref), h])).values()]
   const [primera] = unicas
