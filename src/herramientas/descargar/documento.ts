@@ -40,10 +40,17 @@ function extensionDe(datos: Buffer, url: string): string {
 
 export const documentoDeBytes = (nombre: string, datos: Buffer, url: string): Documento => ({ nombre, extension: extensionDe(datos, url), datos, origen: url, clase: 'original' })
 
+// Node lee las cabeceras como latin-1 y el Gestor escribe en ellas UTF-8 (medido el 2026-12-29).
+function enUtf8(nombre: string): string {
+  if ([...nombre].some((c) => c.charCodeAt(0) > 0xff)) return nombre
+  const leido = Buffer.from(nombre, 'latin1').toString('utf8')
+  return leido.includes('\uFFFD') ? nombre : leido
+}
+
 /** El fichero que publica la fuente, solo desde sus dominios y con el plazo y el tope de cualquier descarga. */
 export async function documentoOriginal(nombre: string, url: string, origen: Origen): Promise<Documento> {
   const { status, datos, nombre: cabecera } = await pedirBytes(exigirOrigen(origen, url), { accept: '*/*' })
   if (status !== 200) throw new Error(`El fichero ${url} respondió ${status}.`)
-  const elegido = cabecera ? cabecera.replace(/\.\w{2,5}$/, '') : nombre
+  const elegido = cabecera ? enUtf8(cabecera).replace(/\.\w{2,5}$/, '') : nombre
   return documentoDeBytes(elegido, datos, url)
 }
