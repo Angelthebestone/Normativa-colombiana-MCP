@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { clausulasDeFiltros, type ColumnasDeFiltros, porNombreONit, nitVisible, proponenteSecopI, indiceDe, filasDelContrato, relacionadosDe, type Contrato, type FiltroContratos, type FuenteContratos, type PaginaContratos, type Relacionados, enlaceDeProceso, texto, textoEntero, textoLibre, ubicacionDe, valorLegible } from '../registros.ts'
 import { diaDe } from '../../../nucleo/fecha.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
@@ -36,8 +37,11 @@ const QUE = rotuloDe('SECOP I', RECURSO)
 const ES_SECOP_I = "origen='SECOPI'"
 const JURIDICA = 'Nit de Persona Jurídica'
 const ID_PROCESO = /^\d{2}-\d{1,3}-\d+$/
+// La ref de una fila lleva su número y, tras «~», su huella: varias filas comparten número (medido el 2026-12-29).
+const ID_FICHA = /^\d{2}-\d{1,3}-\d+(?:~[0-9a-f]{8})?$/
 const SIN_ENTIDAD = 'Entidad no publicada'
 const FILAS_DE_UN_PROCESO = 11
+const FILAS_DE_UNA_FICHA = 1000
 const COLUMNAS =
   'numero_del_contrato,nombre_de_la_entidad,nit_de_la_entidad,nom_raz_social_contratista,tipo_documento_proveedor,documento_proveedor,objeto_a_contratar,objeto_del_proceso,tipo_de_contrato,modalidad_de_contrataci_n,fecha_de_firma_del_contrato,fecha_inicio_ejecuci_n,fecha_fin_ejecuci_n,valor_contrato,estado_del_proceso,municipio_entidad,departamento_entidad,numero_de_proceso,url_contrato'
 const ORDEN = 'fecha_de_firma_del_contrato DESC NULL LAST, numero_del_contrato'
@@ -61,11 +65,14 @@ function consultaDe(f: FiltroContratos): Consulta {
   return consultaPaginada({ columnas: COLUMNAS, orden: ORDEN, donde, texto: [f.palabras, ...indiceDe(f.entidad, f.contratista)] }, { desde: (f.pagina - 1) * f.limite, cuantos: f.limite })
 }
 
+// Sin el documento del contratista: el de una persona natural es su cédula.
+const huellaDe = (c: Contrato): string => createHash('sha256').update(JSON.stringify([c.contratista, c.objeto, c.valor, c.fechaFirma])).digest('hex').slice(0, 8)
+
 function contratoDe(fila: Fila): Contrato {
   const id = texto(fila['numero_del_contrato'])
   const entidad = texto(fila['nombre_de_la_entidad']) ?? SIN_ENTIDAD
   if (!id || !ID_PROCESO.test(id)) throw new CanarioError(`${QUE}: "numero_del_contrato" llegó con otra forma («${id}»)`)
-  return {
+  const contrato: Contrato = {
     id,
     entidad,
     nitEntidad: texto(fila['nit_de_la_entidad']),
@@ -83,6 +90,7 @@ function contratoDe(fila: Fila): Contrato {
     proceso: texto(fila['numero_de_proceso']),
     enlace: enlaceDeProceso(fila['url_contrato']),
   }
+  return { ...contrato, fila: huellaDe(contrato) }
 }
 
 // «NO DEFINIDO» en una fila es dato faltante; la columna ausente en todas delata un cambio del portal.
@@ -112,12 +120,26 @@ async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
 
 const resumenDe = (c: Contrato): string => [c.contratista ?? 'sin contratista publicado', c.valor && `valor ${valorLegible(c.valor)}`, c.fechaFirma && `firma ${c.fechaFirma}`].filter(Boolean).join('; ')
 
-async function leer(id: string): Promise<Contrato | undefined> {
-  const consulta = { $select: COLUMNAS, $where: `numero_del_contrato=${literal(id)} AND ${ES_SECOP_I}`, $order: 'fecha_de_firma_del_contrato, nom_raz_social_contratista, valor_contrato', $limit: String(FILAS_DE_UN_PROCESO + 1) }
-  const [primero, ...resto] = await contratos(consulta)
-  if (!primero || !resto.length) return primero
+/** Qué se muestra cuando la ref no elige entre varias filas; solo se nombran las sociedades. */
+function avisoDeVarias(filas: ReadonlyArray<Contrato>, huella: string | undefined): string | undefined {
+  if (new Set(filas.map((c) => c.fila)).size < 2) return undefined
+  const sociedades = [...new Set(filas.flatMap((c) => (c.nitContratista && c.contratista ? [c.contratista] : [])))]
+  const perdida = huella ? ' La fila de tu ref ya no se publica igual.' : ''
+  const nombres = sociedades.length ? ` Sociedades contratistas publicadas: ${sociedades.join('; ').replace(/\.$/, '')}.` : ''
+  return `Este número reúne ${filas.length} filas de contrato y aquí se muestra la primera.${perdida}${nombres} Para otra, usa la ref de su fila en un listado.`
+}
+
+async function leer(pedido: string): Promise<Contrato | undefined> {
+  const [id = '', huella] = pedido.split('~')
+  const consulta = { $select: COLUMNAS, $where: `numero_del_contrato=${literal(id)} AND ${ES_SECOP_I}`, $order: 'fecha_de_firma_del_contrato, nom_raz_social_contratista, valor_contrato', $limit: String(FILAS_DE_UNA_FICHA) }
+  const filas = await contratos(consulta)
+  const elegida = huella ? filas.find((c) => c.fila === huella) : undefined
+  const primero = elegida ?? filas[0]
+  if (!primero) return undefined
+  const resto = filas.filter((c) => c !== primero)
+  if (!resto.length) return primero
   const mas = resto.length >= FILAS_DE_UN_PROCESO ? `\n… y más: el proceso completo está en ${primero.enlace ?? URL_CONJUNTO}` : ''
-  return { ...primero, otros: `${resto.slice(0, FILAS_DE_UN_PROCESO - 1).map(resumenDe).join('\n')}${mas}` }
+  return { ...primero, aviso: elegida ? undefined : avisoDeVarias(filas, huella), otros: `${resto.slice(0, FILAS_DE_UN_PROCESO - 1).map(resumenDe).join('\n')}${mas}` }
 }
 
 export const SECOP_I: FuenteContratos = {
@@ -135,7 +157,7 @@ export const SECOP_I: FuenteContratos = {
   advertencia:
     'Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.',
   sobreVacio: 'Un vacío no prueba que el contrato no exista ni que la entidad no haya contratado: SECOP I no cubre SECOP II (repite sin fuente) ni la Tienda Virtual.',
-  esId: (id) => ID_PROCESO.test(id),
+  esId: (id) => ID_FICHA.test(id),
   buscar,
   leer,
   relacionados: relacionadosSecopI,

@@ -73,7 +73,7 @@ No son contratos. Admiten \`desde\` y \`hasta\` solos; un filtro que el portal n
 - \`paa\`: plan anual de adquisiciones, en SECOP II y SECOP I. Filtra por entidad (SECOP II solo por nombre), palabras, departamento y año (con \`desde\`/\`hasta\`); SECOP II además por estado y presupuesto (\`valor_min\`, \`valor_max\`). Con la \`ref\` lee el plan; en SECOP I, con las adquisiciones previstas. En la respuesta, los de SECOP I salen rotulados \`paa_i\`.
 
 ## SECOP I
-- Lee el conjunto «SECOP Integrado» de datos.gov.co (rpmr-utcd). Un número de proceso (15-4-4116838) puede reunir varios contratos: el listado trae una fila por contrato y la ficha, el primero y un resumen de los demás.
+- Lee el conjunto «SECOP Integrado» de datos.gov.co (rpmr-utcd). Un número de proceso (15-4-4116838) puede reunir varios contratos: el listado trae una fila por contrato y su \`ref\` abre esa fila, con un resumen de las demás. Una ref sin fila (de antes) muestra la primera y lo dice arriba.
 - Sin expediente por API: \`detallado:true\` añade solo modificaciones y proponentes; los documentos están en el enlace del proceso.
 - Por número solo halla contratistas que son persona jurídica; los demás, por nombre.
 
@@ -205,6 +205,8 @@ const conNit = (nombre: string, nit: string | undefined): string => (nit ? `${no
 const marcaFirma = (fecha: string): string => (fecha > fechaBogota() ? `${fecha} (fecha futura publicada por el portal)` : fecha)
 const enlaceDe = (f: FuenteContratos, c: Contrato): string => c.enlace ?? `${f.conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 
+const refDe = (f: FuenteContratos, c: Contrato): string => codificarRef(f.descriptor.clave, c.fila ? `${c.id}~${c.fila}` : c.id)
+
 export function elementoDe(f: FuenteContratos, c: Contrato): Elemento {
   const datos = [c.fechaFirma && `Firma: ${marcaFirma(c.fechaFirma)}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
   return {
@@ -215,7 +217,7 @@ export function elementoDe(f: FuenteContratos, c: Contrato): Elemento {
       ...(c.objeto ? [`Objeto: ${recortado(c.objeto, OBJETO_EN_LISTADO)}`] : []),
       `Enlace: ${enlaceDe(f, c)}`,
     ],
-    ref: codificarRef(f.descriptor.clave, c.id),
+    ref: refDe(f, c),
   }
 }
 
@@ -236,7 +238,7 @@ const camposBase = (f: FuenteContratos, c: Contrato): Array<readonly [string, st
   ['Proceso de compra', c.proceso],
   ['Última actualización en SECOP', c.actualizado],
   ['Enlace oficial', enlaceDe(f, c)],
-  ['ref', codificarRef(f.descriptor.clave, c.id)],
+  ['ref', refDe(f, c)],
 ]
 
 // La primera página comparte espacio con la ficha; las siguientes traen solo documentos y empiezan por el primero.
@@ -262,7 +264,7 @@ function documentosDe({ documentos: d }: Expediente, pagina: number): ReadonlyAr
 const paginaDeDocumentos = (f: FuenteContratos, c: Contrato, e: Expediente, pagina: number): Ficha => ({
   fuente: f.descriptor,
   titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
-  campos: [...documentosDe(e, pagina), ['Enlace oficial', enlaceDe(f, c)], ['ref', codificarRef(f.descriptor.clave, c.id)]],
+  campos: [...documentosDe(e, pagina), ['Enlace oficial', enlaceDe(f, c)], ['ref', refDe(f, c)]],
   pie: ['noLeidos' in e.documentos ? e.documentos.noLeidos : ADVERTENCIA_AMPLIADA],
 })
 
@@ -285,7 +287,7 @@ export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relaci
   return {
     fuente: f.descriptor,
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
-    campos: [...base, ['Otros contratos del mismo proceso', c.otros] as const, ...(e ? camposDelExpediente(e, c) : []), ...(r?.campos ?? [])].filter((x): x is readonly [string, string] => x[1] !== undefined),
+    campos: [['Aviso', c.aviso] as const, ...base, ['Otros contratos del mismo proceso', c.otros] as const, ...(e ? camposDelExpediente(e, c) : []), ...(r?.campos ?? [])].filter((x): x is readonly [string, string] => x[1] !== undefined),
     pie: [
       ...lineaDeAusentes(base),
       f.advertencia,
