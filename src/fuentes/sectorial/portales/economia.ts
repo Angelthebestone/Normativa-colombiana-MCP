@@ -123,7 +123,11 @@ const tablaFinanciera = leerUnaVez(async (url: string, falta: string) => {
   const tabla = pagina.find('table').first()
   if (!tabla.length) throw new CanarioError(falta)
   const filas = tabla.find('tr:not(:has(th))')
-  return filas.mapa((tr) => tr.find('td').mapa((td) => ({ texto: limpio(td), href: td.find('a[href]').attr('href') }))).filter((celdas) => celdas.length >= 3)
+  return filas.mapa((tr) => tr.find('td').mapa((td) => ({
+    texto: limpio(td),
+    href: td.find('a[href]').attr('href'),
+    enlaces: td.find('a[href]').mapa((a) => ({ texto: limpio(a), href: a.attr('href') ?? '' })).filter((e) => e.href),
+  }))).filter((celdas) => celdas.length >= 3)
 })
 
 async function aniosFinanciera(): Promise<{ anio: string; urls: string[] }[]> {
@@ -147,14 +151,18 @@ export const superfinanciera = regulador({
         const filas = await tablaFinanciera(urls[i]!, `la página de ${t.toLowerCase()}s de ${anio} ya no trae su tabla de actos`)
         return filas
           .filter(([numero, , epigrafe]) => numero!.texto || epigrafe!.texto)
-          .map(([numero, fecha, epigrafe]) => ({
-            tipo: t,
-            numero: numero!.texto,
-            anio,
-            fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
-            epigrafe: epigrafe!.texto,
-            url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
-          }))
+          .map(([numero, fecha, epigrafe]) => {
+            const anexos = (epigrafe!.enlaces ?? []).map((e) => `${e.texto || 'Anexo'}: ${new URL(e.href, urls[i]).toString()}`)
+            const base = epigrafe!.texto.replace(/\s*(?:Anexo\d*\.?\s*)+$/i, '').trim() || epigrafe!.texto
+            return {
+              tipo: t,
+              numero: numero!.texto,
+              anio,
+              fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
+              epigrafe: [base, anexos.length ? `Anexos: ${anexos.join(', ')}` : ''].filter(Boolean).join(' '),
+              url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
+            }
+          })
       }),
     )
     if (pedidos.length && !actos.flat().length) throw new CanarioError(`ninguna tabla de ${anio} (${pedidos.map(({ t }) => t).join(', ')}) trajo filas legibles`)
@@ -188,10 +196,11 @@ export const sic = deListado({
       enlace: 'h2.field__label a',
       repetidos: true,
       leer(fila) {
-        const tipo = limpio(fila.find('strong').first())
+        const crudoTipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const excluida = /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) || /^proyecto\b/i.test(epigrafe) || /\/proyecto-/i.test(fila.find('h2.field__label a').attr('href') ?? '')
+        const tipo = crudoTipo || (/^(circular(?:\s+externa)?|resoluci[oó]n|decreto|ley)\b/i.exec(epigrafe)?.[1] ?? '')
+        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(tipo).toLowerCase())
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
@@ -199,11 +208,15 @@ export const sic = deListado({
       },
     })
   },
+  descartar: (a) => {
+    const plano = sinTildes(`${a.tipo} ${a.epigrafe}`).toLowerCase()
+    return /proyectos? de (?:resolucion|circular)|recibir comentarios|consulta publica/.test(plano) || /^proyecto\b/.test(sinTildes(a.epigrafe).toLowerCase()) || /\/proyecto-/i.test(a.url)
+  },
   filtrar: (xs, { anio }) => xs.filter((a) => !anio || !a.anio || a.anio === anio),
   total: () => undefined,
   declara: (p) => Number(/Mostrando la p.gina \d+ de (\d+) p.ginas/i.exec(p.html)?.[1]) || undefined,
-  nota: ({ declarado: [ultima = '?'], leidos }, { texto }) =>
-    `${leidos ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
+  nota: ({ declarado: [ultima = '?'], leidos, descartados }, { texto }) =>
+    `${descartados ? `Se excluyeron ${descartados} proyecto(s) o consulta(s) pública(s) sin expedir. ` : ''}${leidos - descartados ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
       texto
         ? 'La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.'
         : 'Sin texto de búsqueda solo se listan Resoluciones: sin palabra clave la vista la domina el nombramiento de personal, no la normativa.'

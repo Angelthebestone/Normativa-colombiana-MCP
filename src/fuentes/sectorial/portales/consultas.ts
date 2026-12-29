@@ -57,18 +57,20 @@ export const ancp = regulador({
   portal: `${RELATORIA}/normativa/`,
   async buscar({ texto = '', tipo, anio, limite }) {
     const secciones = tipo ? segunTipo<ReadonlyArray<SeccionAncp>>(tipo, [['concepto', ['conceptos']]], ['normativa']) : (['normativa', 'conceptos'] as const)
-    const items: ActoSectorial[] = []
+    const listas: ActoSectorial[][] = []
     let quedan = 0
     for (const seccion of secciones) {
-      const faltan = limite - items.length
-      if (faltan <= 0) break
       const primera = await paginaAncp(seccion, texto, 1)
       const actos = [...primera.actos]
-      const hasta = Math.min(primera.paginas, Math.ceil(limite / POR_PAGINA_ANCP))
+      const cupo = Math.ceil(limite / secciones.length)
+      const hasta = Math.min(primera.paginas, Math.ceil(cupo / POR_PAGINA_ANCP))
       for (let p = 2; p <= hasta; p++) actos.push(...(await paginaAncp(seccion, texto, p)).actos)
-      items.push(...porAnio(actos, anio))
+      listas.push(porAnio(actos, anio))
       quedan += primera.paginas - hasta
     }
+    const max = Math.max(0, ...listas.map((l) => l.length))
+    const items: ActoSectorial[] = []
+    for (let i = 0; i < max; i++) for (const l of listas) if (l[i]) items.push(l[i]!)
     const nota = quedan ? `El portal tiene ${quedan} página(s) más de resultados: sube limite o afina las palabras.` : undefined
     return { items: items.slice(0, limite), nota }
   },
@@ -94,10 +96,14 @@ function actoMinciencias({ _source: fuente }: HitMinciencias): ActoSectorial | n
   const campo = (nombre: string): string => (typeof fuente?.[nombre] === 'string' ? String(fuente[nombre]).trim() : '')
   if (!campo('url').startsWith('https://')) return null
   const documentacion = campo('documentacion')
-  const numero = (/\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i.exec(documentacion) ?? /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/.exec(documentacion))?.[1]
+  const tipo = campo('tipo_norma') || 'Sin clasificar'
+  const sentencia = /sentencia/i.test(tipo) ? /sentencia[-_\s]*(SU|C|T)[-_\s]*0*(\d+)[-_](?:19|20)\d{2}/i.exec(campo('url')) ?? /\b(SU|C|T)[-_\s]?0*(\d{1,4})\b/.exec(documentacion) : null
+  const numero = sentencia
+    ? `${sentencia[1]!.toUpperCase()}-${sentencia[2]!}`
+    : (/\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i.exec(documentacion) ?? /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/.exec(documentacion))?.[1]
   const enArchivo = /(?:ley|decreto|resolucion|circular|acuerdo|acta)_0*(\d+)[-_](?:19|20)\d{2}/i.exec(campo('url'))?.[1]
   return acto({
-    tipo: campo('tipo_norma') || 'Sin clasificar',
+    tipo,
     numero: numero?.replace(/\./g, '') ?? enArchivo,
     anio: /^\d{4}$/.test(campo('anio')) ? campo('anio') : primerAnio(documentacion),
     epigrafe: textoDeFragmento(campo('tema')) || textoDeFragmento(documentacion) || 'Sin epígrafe',

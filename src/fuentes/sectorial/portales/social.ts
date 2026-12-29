@@ -112,7 +112,7 @@ export const icbf = deListado({
       repetidos: true,
       leer(tr) {
         const [tipo, numero, anio, resumen] = [0, 1, 2, 3].map((i) => limpio(tr.find('td').eq(i))) as [string, string, string, string]
-        return tipo ? { tipo, numero, anio, epigrafe: [`${tipo} ${numero} de ${anio}`, resumen].filter(Boolean).join(' — ') } : null
+        return tipo ? { tipo, numero, anio, epigrafe: resumen || `${tipo} ${numero} de ${anio}` } : null
       },
     })
   },
@@ -149,8 +149,8 @@ const VICTIMAS = 'https://www.unidadvictimas.gov.co'
 export const unidadvictimas = deListado({
   id: 'unidadvictimas',
   nombre: 'Unidad para las Víctimas',
-  cobertura: 'víctimas, reparación integral y atención humanitaria; tipos: Informes, Planeación, Presupuesto, Documento.',
-  advertencia: 'Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento.',
+  cobertura: 'víctimas, reparación integral y atención humanitaria; tipos: Informes, Planeación, Presupuesto, Documento (excluye tutelas).',
+  advertencia: 'Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). Excluye tutelas para no exponer nombres de accionantes particulares. No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento.',
   portal: `${VICTIMAS}/documentos_bibliotec/`,
   paginas: () => [{ url: `${VICTIMAS}/documentos_bibliotec/`, plazo: 60_000 }],
   extraer: (p) =>
@@ -174,8 +174,13 @@ export const unidadvictimas = deListado({
         }
       },
     }),
+  descartar: (a) => /\btutelas?\b/i.test(a.tipo) || /\baccionante\s*:/i.test(a.epigrafe),
   filtrar: (xs, { texto }) => porTexto(xs, texto, (a) => `${a.tipo} ${a.anio} ${a.fecha} ${a.epigrafe}`),
-  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.` : undefined),
+  nota: ({ total, descartados }, { limite }) =>
+    [
+      descartados && `Se excluyeron ${descartados} tutela(s) para no mostrar nombres de accionantes.`,
+      total > limite && `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.`,
+    ].filter(Boolean).join(' ') || undefined,
 })
 
 const VIVIENDA = 'https://www.minvivienda.gov.co'

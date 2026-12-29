@@ -30,7 +30,7 @@ export async function buscarAvance({ buscador, quien, plazo, rechazo }: Buscador
   return items.map((d) => Object.fromEntries(CAMPOS.map((c) => [c, textoDeFragmento(d[c] ?? '').replace(/\ufffd$/, '…')])) as HallazgoAvance)
 }
 
-type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas'> & { readonly ficha?: ReadonlyArray<string> }
+type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas' | 'original'> & { readonly ficha?: ReadonlyArray<string> }
 
 const avances = new Memoria<{ readonly notas: string; readonly documento: DocumentoAvance | null }>({ entradas: 4 })
 
@@ -101,6 +101,15 @@ function textoDeXml(xml: string): string {
   return decodificarEntidades(conSaltos).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+async function textoDeZip(datos: Buffer): Promise<string | undefined> {
+  try {
+    const entrada = entradasZip(datos).get('word/document.xml')
+    return entrada && (textoDeXml(new TextDecoder().decode(await leerEntradaZip(datos, entrada))) || undefined)
+  } catch {
+    return undefined
+  }
+}
+
 /** El texto de un .docx, o undefined si es un .doc binario o no trae ninguno. */
 export async function textoDeWord(o: Origen, url: string): Promise<string | undefined> {
   exigirOrigen(o, url)
@@ -108,12 +117,7 @@ export async function textoDeWord(o: Origen, url: string): Promise<string | unde
   if (status !== 200) throw new Error(`El documento Word respondió ${status}.`)
   if (datos.subarray(0, 4).equals(OLE2)) return undefined
   if (!esZip(datos)) throw new Error(`El documento en ${url} no es un Word legible: el portal lo publica en otro formato o dañado. No significa que no diga nada: ábrelo en el enlace.`)
-  try {
-    const entrada = entradasZip(datos).get('word/document.xml')
-    return entrada && (textoDeXml(new TextDecoder().decode(await leerEntradaZip(datos, entrada))) || undefined)
-  } catch {
-    return undefined
-  }
+  return textoDeZip(datos)
 }
 
 // Lo que la propia página marca como contenido, para no leer su menú; si no marca nada, entera.
@@ -127,6 +131,31 @@ function textoPrincipal(pagina: Nodo): string {
   return textoDe(pagina.find('body'))
 }
 
+async function cuerpoHtml(url: string, html: string): Promise<Cuerpo> {
+  const avance = await leerDocumentoAvance(url, html)
+  const texto = avance?.texto ?? textoPrincipal(cargar(html))
+  if (texto.length < CARACTERES_MINIMOS_DE_TEXTO) return { texto: '', sinTexto: avisoSinTexto(texto.length, url) }
+  return { texto, ficha: avance?.ficha, notas: avance?.notas }
+}
+
+async function cuerpoBinario(o: Origen, url: string): Promise<Cuerpo> {
+  const { status, datos } = await pedirBytes(url, { plazo: 90_000, accept: '*/*' })
+  if (status !== 200) throw new Error(`El enlace del acto respondió ${status}.`)
+  if (datos.subarray(0, 1024).includes('%PDF-')) return cuerpoDeBytes(datos, url)
+  if (datos.subarray(0, 4).equals(OLE2)) {
+    return { texto: '', original: async () => datos, sinTexto: `El enlace publica un documento binario de Office (.doc/.xls) sin texto legible aquí: ábrelo en ${url}` }
+  }
+  if (esZip(datos)) {
+    const texto = await textoDeZip(datos)
+    return texto
+      ? { texto, original: async () => datos }
+      : { texto: '', original: async () => datos, sinTexto: `El enlace publica un archivo comprimido o de Office (.docx/.xlsx/.zip) sin texto legible aquí: ábrelo en ${url}` }
+  }
+  return cuerpoPdf(o, url)
+}
+
+const FIRMAS_BINARIAS = ['\u00d0\u00cf\u0011\u00e0', '\ufffd\ufffd\u0011\ufffd', 'PK\x03\x04']
+
 async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
   exigirOrigen(o, url)
   const ruta = url.split(/[?#]/)[0]!
@@ -135,13 +164,17 @@ async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
     const texto = await textoDeWord(o, url)
     return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office y los .zip con anexos no se pueden leer aquí).` }
   }
-  const { cuerpo } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
-  // Hay portales que sirven el PDF en una ruta sin extensión: se reconoce por su firma.
-  if (cuerpo.startsWith('%PDF-')) return cuerpoPdf(o, url)
-  const avance = await leerDocumentoAvance(url, cuerpo)
-  const texto = avance?.texto ?? textoPrincipal(cargar(cuerpo))
-  if (texto.length < CARACTERES_MINIMOS_DE_TEXTO) return { texto: '', sinTexto: avisoSinTexto(texto.length, url) }
-  return { texto, ficha: avance?.ficha, notas: avance?.notas }
+  const { cuerpo, cabeceras } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
+  const ct = cabeceras['content-type'] ?? ''
+  const cd = cabeceras['content-disposition'] ?? ''
+  // Hay portales que sirven PDF, Word o ZIP en una ruta sin extensión.
+  if (cuerpo.slice(0, 1024).includes('%PDF-') || /application\/pdf/i.test(ct)) return cuerpoPdf(o, url)
+  const pareceBinario =
+    FIRMAS_BINARIAS.some((f) => cuerpo.startsWith(f)) ||
+    /(?:msword|officedocument|vnd\.ms-excel|zip)/i.test(ct) ||
+    /\.(?:docx?|xlsx?|zip)(?:$|["';\s])/i.test(cd)
+  if (pareceBinario) return cuerpoBinario(o, url)
+  return cuerpoHtml(url, cuerpo)
 }
 
 const lectura = (titulo: string, url: string, { ficha = [], ...cuerpo }: Cuerpo): Lectura => ({ titulo, url, ...cuerpo, ficha })

@@ -160,23 +160,33 @@ export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> 
   return enCurso
 }
 
+const DISPOSICION = /filename\*=UTF-8''([^;\r\n]+)|filename="([^"]+)"|filename=([^;\r\n]+)/i
+
+function nombreDe(cabeceras: Record<string, string>): string | undefined {
+  const m = DISPOSICION.exec(cabeceras['content-disposition'] ?? '')
+  if (!m) return undefined
+  if (m[1]) try { return decodeURIComponent(m[1].trim()) } catch { return m[1].trim() }
+  return (m[2] ?? m[3])?.trim() || undefined
+}
+
 // Un escaneo se lee por páginas y cada llamada necesita el PDF entero: se guardan los últimos.
 const TTL_BINARIO_MS = 10 * 60_000
-const binarios = new Memoria<Buffer>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.length })
+const binarios = new Memoria<{ readonly datos: Buffer; readonly nombre?: string }>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.datos.length })
 
 type OpcionesBytes = Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> & {
   // Para un fichero que se reduce a un índice: no se retienen sus megas en memoria.
   readonly efimero?: boolean
 }
 
-export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo, efimero }: OpcionesBytes = {}): Promise<{ status: number; datos: Buffer }> {
+export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo, efimero }: OpcionesBytes = {}): Promise<{ status: number; datos: Buffer; nombre?: string }> {
   // Un POST depende de su sesión: ni se guarda ni se sirve de la copia.
   const guardado = cuerpo === undefined && !efimero ? binarios.obtener(url) : undefined
-  if (guardado) return { status: 200, datos: guardado }
-  const { status, datos } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
+  if (guardado) return { status: 200, ...guardado }
+  const { status, datos, cabeceras: resp } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
   if (status < 500) anotarExito(new URL(url).host, datos.length)
-  if (status === 200 && cuerpo === undefined && !efimero) binarios.poner(url, datos, TTL_BINARIO_MS)
-  return { status, datos }
+  const nombre = nombreDe(resp)
+  if (status === 200 && cuerpo === undefined && !efimero) binarios.poner(url, { datos, nombre }, TTL_BINARIO_MS)
+  return { status, datos, nombre }
 }
 
 export async function pedirJson<T>(url: string, consulta: unknown, plazo = 40_000): Promise<T> {

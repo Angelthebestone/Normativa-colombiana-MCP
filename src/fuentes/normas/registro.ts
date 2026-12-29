@@ -19,7 +19,7 @@ function hallazgo(entidad: string, emisor: string, a: ActoSectorial): Hallazgo {
   const rotulo = a.titulo ?? [presentarTipo(a.tipo), a.numero, a.anio ? `de ${a.anio}` : ''].filter(Boolean).join(' ')
   return {
     ref: { fuente: 'sectorial', entidad, url: a.url },
-    titulo: `${rotulo} — ${emisor}`,
+    titulo: `${rotulo} — ${a.emisor ?? emisor}`,
     resumen: a.epigrafe,
     url: a.url,
     emisor,

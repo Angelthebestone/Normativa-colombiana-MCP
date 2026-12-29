@@ -7,6 +7,33 @@ import { regulador, type Adaptador, type Metadatos, acto, actosDe, deListado, li
 
 type Normograma = Metadatos & { readonly buscador: string; readonly docs: string }
 
+const SINGULAR_AVANCE: Readonly<Record<string, string>> = {
+  resoluciones: 'Resolución',
+  decretos: 'Decreto',
+  leyes: 'Ley',
+  circulares: 'Circular',
+  conceptos: 'Concepto',
+  acuerdos: 'Acuerdo',
+  directivas: 'Directiva',
+  actos: 'Acto',
+  oficios: 'Oficio',
+  ordenes: 'Orden',
+}
+
+function tipoAvance(tipo: string, nombre: string): string {
+  const crudo = tipo.trim()
+  if (/autos y sentencias/i.test(crudo)) {
+    if (/^auto\b/i.test(nombre)) return 'Auto'
+    if (/^sentencia\b/i.test(nombre)) return 'Sentencia'
+    return 'Providencia'
+  }
+  return SINGULAR_AVANCE[crudo.toLowerCase()] ?? (crudo || 'Sin clasificar')
+}
+
+// Avance Jurídico recorta los epígrafes a 128 caracteres sin añadir elipsis.
+const epigrafeAvance = (crudo: string): string =>
+  crudo.length >= 120 && !/[.!?…”"»)\]]$/.test(crudo) ? `${crudo}…` : crudo
+
 /** Un normograma de Avance Jurídico: un mismo buscador JSON con los documentos en el dominio de cada entidad. */
 const normograma = (f: Normograma): Adaptador =>
   regulador({
@@ -16,7 +43,16 @@ const normograma = (f: Normograma): Adaptador =>
       const consulta = [palabras, anio && `(year contains (${anio}~~${anio}))`].filter(Boolean).join(' AND ')
       if (!consulta) throw new ArgumentoInvalidoError(`${f.nombre} no permite listar sin filtro: indica palabras, numero o anio para consultar su normograma.`)
       const hallados = await buscarAvance({ buscador: f.buscador, quien: f.nombre }, consulta)
-      const actos = hallados.map((h) => acto({ tipo: h.tipo || 'Sin clasificar', numero: h.numero, anio: h.year, epigrafe: h.epigrafe || h.nombre, url: h.link ? new URL(h.link, f.docs).toString() : f.portal }))
+      const actos = hallados.map((h) =>
+        acto({
+          tipo: tipoAvance(h.tipo, h.nombre),
+          numero: h.numero,
+          anio: h.year,
+          emisor: h.entidad || `vía normograma de ${f.nombre}`,
+          epigrafe: epigrafeAvance(h.epigrafe || h.nombre),
+          url: h.link ? new URL(h.link, f.docs).toString() : f.portal,
+        }),
+      )
       const items = filtrarPorTipo(actos, tipo)
       return { items: items.slice(0, limite), total: items.length }
     },

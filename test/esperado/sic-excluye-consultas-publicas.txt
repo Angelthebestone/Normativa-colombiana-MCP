@@ -1,0 +1,18 @@
+Lista de normas.
+Fuente: Superintendencia de Industria y Comercio
+No se pudo consultar: SUIN-Juriscol (no aceptó la conexión en 8000 ms)
+Superintendencia de Industria y Comercio: Se excluyeron 10 proyecto(s) o consulta(s) pública(s) sin expedir. Página 1 de 8 (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.
+
+- Circulares 002 de 2025 — Superintendencia de Industria y Comercio
+  Circular Externa No. 002 del 07 de octubre de 2025. Publicada en el Diario Oficial No. 53.268 del 09 de octubre de 2025. Asunto: Instrucciones aplicables a los procesos de transferencia de tecnología en los que se transfieran datos personales o en los que se transfieran tecnologías que permitan o...
+  ref: sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-no-002-del-07-de-octubre-de-2025
+- Norma — Superintendencia de Industria y Comercio
+  "Circular Externa. Instrucciones aplicables a los procesos de transferencia de tecnología en los que se transfieran datos personales o en los que se transfieran tecnologías que permitan o tengan como objeto el tratamiento de datos personales".
+  ref: sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-instrucciones-aplicables-los-procesos-de-transferencia-de-tecnologia-en-los-que-se-transfieran-datos
+- Circulares de 2025 — Superintendencia de Industria y Comercio
+  Circular Externa No. 001 del 18 de septiembre de 2025. Publicada en el Diario Oficial No. 53.248 del 19 de septiembre de 2025. Para Sujetos vigilados por la Superintendencia de Industria y Comercio que realicen tratamiento de datos personales en cualquiera de los roles previstos por las leyes...
+  ref: sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-001-del-18-de-septiembre-de-2025
+
+Para leer una: norma con su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

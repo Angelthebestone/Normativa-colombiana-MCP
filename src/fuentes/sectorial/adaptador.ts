@@ -17,6 +17,7 @@ export type ActoSectorial = {
   readonly epigrafe: string
   readonly url: string
   readonly titulo?: string
+  readonly emisor?: string
 }
 
 export type ResultadoSectorial = { readonly items: ReadonlyArray<ActoSectorial>; readonly total?: number; readonly nota?: string }

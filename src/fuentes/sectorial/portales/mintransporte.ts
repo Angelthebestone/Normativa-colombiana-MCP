@@ -32,7 +32,7 @@ const RUIDO = /notific|certific|aviso|prueba de envio|\btabla\b|anexo|checklist|
 const NUMERO_EPIGRAFE = /^\W*(?:resoluci[oó]n|decreto)\s*(?:n[uú]mero|n[º°o.]|no\.?|n\.?)?\s*[:.]?\s*(\d[\d.]*)/i
 const NUMERO_ARCHIVO = /(?:decreto|resoluci[oó]n|n[uú]mero|n[º°o]|\bno\.?)\s*[:.]?\s*(\d+)/i
 
-type Seccion = { readonly nombre: string; readonly ruta: string; readonly porDefecto: 'Resolucion' | 'Decreto' }
+type Seccion = { readonly nombre: string; readonly ruta: string; readonly porDefecto: 'Resolución' | 'Decreto' }
 type DocumentoAntiguo = ActoSectorial & { readonly archivo: string }
 
 const contiene = (hay: string, texto = ''): boolean => paraComparar(texto).split(/\s+/).every((w) => paraComparar(hay).includes(w))
@@ -41,11 +41,11 @@ function seccionesDe(anio: string): Seccion[] {
   const ids = CATALOGO[anio]
   const ruta = (id: string, slug: string): string => `/documentos/${id}/${slug}/`
   return [
-    ids?.res && { nombre: `Resoluciones ${anio}`, ruta: ruta(ids.res, anio), porDefecto: 'Resolucion' as const },
+    ids?.res && { nombre: `Resoluciones ${anio}`, ruta: ruta(ids.res, anio), porDefecto: 'Resolución' as const },
     ids && { nombre: `Decretos ${anio}`, ruta: ruta(ids.dec, anio), porDefecto: 'Decreto' as const },
     anio <= '2022' && { nombre: 'Decretos (raíz, 2008–2022)', ruta: ruta('13', 'decretos'), porDefecto: 'Decreto' as const },
-    ids?.dt && { nombre: `Resoluciones Direcciones Territoriales ${anio}`, ruta: ruta(ids.dt, `resoluciones-direcciones-territoriales-${anio}`), porDefecto: 'Resolucion' as const },
-    anio === '2024' && { nombre: 'Decretos 2024 (contiene resoluciones)', ruta: ruta('910', 'decretos-2024'), porDefecto: 'Resolucion' as const },
+    ids?.dt && { nombre: `Resoluciones Direcciones Territoriales ${anio}`, ruta: ruta(ids.dt, `resoluciones-direcciones-territoriales-${anio}`), porDefecto: 'Resolución' as const },
+    anio === '2024' && { nombre: 'Decretos 2024 (contiene resoluciones)', ruta: ruta('910', 'decretos-2024'), porDefecto: 'Resolución' as const },
   ].filter((s): s is Seccion => Boolean(s))
 }
 
@@ -67,7 +67,7 @@ const paginaAntigua = leerUnaVez(async (s: Seccion, cual: number): Promise<{ doc
     const esDecreto = /^\W*decreto/i.test(archivo) || /^\W*decreto/i.test(epigrafe)
     return {
       archivo,
-      tipo: esDecreto ? 'Decreto' : /resol/i.test(archivo) ? 'Resolucion' : s.porDefecto,
+      tipo: esDecreto ? 'Decreto' : /resol/i.test(archivo) ? 'Resolución' : s.porDefecto,
       numero: (NUMERO_EPIGRAFE.exec(epigrafe) ?? NUMERO_ARCHIVO.exec(archivo) ?? /^\W*R\.?\s*(\d{6,})/i.exec(archivo))?.[1] ?? archivo.replace(/\.pdf$/i, ''),
       anio: FECHA_FINAL.exec(epigrafe)?.[1] ?? fecha.slice(0, 4),
       fecha,
@@ -124,7 +124,8 @@ const tablaDeActos = leerUnaVez(async () => {
     const [epigrafe, tema, numero, rotulo, fecha] = [0, 1, 2, 3, 4].map((i) => limpio(celdas.eq(i))) as [string, string, string, string, string]
     const href = celdas.eq(0).find('a[href]').attr('href')
     if (!href || !numero || !rotulo || !/^(?:19|20)\d{2}-\d{2}-\d{2}$/.test(fecha)) return
-    temas.set({ tipo: rotulo, numero, anio: fecha.slice(0, 4), fecha, epigrafe, url: new URL(href, MINTRANSPORTE).toString() }, tema)
+    const tipo = /^resolucion$/i.test(rotulo) ? 'Resolución' : rotulo
+    temas.set({ tipo, numero, anio: fecha.slice(0, 4), fecha, epigrafe, url: new URL(href, MINTRANSPORTE).toString() }, tema)
   })
   if (!filas.length) throw new CanarioError('no se encontró la tabla #tableActos de actos administrativos')
   if (!temas.size) throw new CanarioError('ninguna fila de #tableActos tiene la forma esperada (epígrafe, tema, número, tipo, fecha ISO)')
