@@ -1,0 +1,21 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Cámara de Representantes (proyectos): 1 de 1 mostrados.
+Senado de la República (proyectos): 1 de 1 mostrados.
+
+1. Proyecto de ley Cámara 001/2026 — Por medio de la cual se reconoce el derecho al cuidado, se crea y organiza el Sistema Nacional del Cuidado, se establecen medidas para la garantía de los derechos de las personas que requieren cuidados, apoyos o asistencia, de las personas cuidadoras, de las familias y de las comunidades, y se…
+   Estado según Cámara: Trámite en Plenaria
+   Legislatura: 2026-2027
+   Autores: Catherine Juvinao Clavijo, Eimy Julieth Suarez González, Estefanel Gutiérrez Pérez
+   Enlace: https://www.camara.gov.co/sistema-nacional-del-cuidado/
+   ref: proyecto:camara:sistema-nacional-del-cuidado
+
+2. Proyecto de ley Senado 001/2026 — POR LA CUAL SE GARANTIZA EL PRINCIPIO DE NO REGRESIVIDAD EN LA PROTECCIÓN ANIMAL, SE REFUERZAN LOS ESTÁNDARES DE RESPONSABILIDAD CONTRA EL MALTRATO ANIMAL, SE ADOPTAN MEDIDAS PARA FAVORECER LA RESOCIALIZACIÓN DE LAS PERSONAS CONDENADAS POR DELITOS CONTRA LOS ANIMALES, Y SE DICTAN OTRAS…
+   Estado según Senado: PENDIENTE DISCUTIR PONENCIA PARA PRIMER DEBATE EN SENADO
+   Legislatura: 2026-2027
+   Autores: H.S. ANDREA PADILLA VILLARRAGA, DANIEL RESTREPO CARMONA, CRISTIAN GÓMEZ PAZ, NORMA HURTADO SÁNCHEZ, GUSTAVO MORENO HURTADO, ARIEL ÁVILA MARTÍNEZ, WILDER ESCOBAR ORTIZ, ALFREDO DELUQUE ZULETA, LUIS…
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9924
+   ref: proyecto:senado:pdly-9924
+
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

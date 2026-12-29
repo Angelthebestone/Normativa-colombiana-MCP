@@ -4,6 +4,7 @@ import { DESCRIPTORES_DIARIO } from './fuentes/diario_oficial/index.ts'
 import { PORTALES_EMPRESA } from './fuentes/empresa/catalogo.ts'
 import { DESCRIPTORES_JURISPRUDENCIA } from './fuentes/jurisprudencia/catalogo.ts'
 import { anexoDeCobertura, descriptoresDeNorma } from './fuentes/normas/catalogo.ts'
+import { DESCRIPTORES_PROYECTOS } from './fuentes/proyectos/index.ts'
 import { PORTALES_PERSONA } from './fuentes/persona/catalogo.ts'
 import { textoDeCatalogo, omisionDe } from './nucleo/dominios/controles.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO, type DescriptorFuente } from './nucleo/dominios/portal.ts'
@@ -11,6 +12,7 @@ import { apagadas, CLAVES } from './nucleo/respuesta/alcance.ts'
 
 export const DESCRIPTORES: ReadonlyArray<DescriptorFuente> = [
   ...descriptoresDeNorma(),
+  ...Object.values(DESCRIPTORES_PROYECTOS),
   ...DESCRIPTORES_JURISPRUDENCIA,
   ...DESCRIPTORES_DIARIO,
   ...DESCRIPTORES_CONTRATACION,

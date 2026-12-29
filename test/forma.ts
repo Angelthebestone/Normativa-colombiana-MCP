@@ -82,6 +82,11 @@ export const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set([
   'gestor-anexos-enlazados',
   'gestor-anexo-leer',
   'dian-respaldo-decreto-2147',
+  // El estado y los documentos de un proyecto los cambia el trámite.
+  'proyectos-leer-camara',
+  'proyectos-leer-senado-reforma-laboral',
+  'proyectos-leer-senado-300-pdf',
+  'proyectos-leer-sucop',
 ])
 
 // Un valor crudo de JavaScript en la salida delata un campo que se perdió: no es un dato del portal y se

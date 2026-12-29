@@ -452,4 +452,15 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'datos-municipio-publicado-sin-cero', herramienta: 'datos', argumentos: { ref: 'ideam:Calidad_Agua/FeatureServer/0:0743ee', territorio: '05847', limite: 1 } },
   { nombre: 'datos-busqueda-general-bogota', herramienta: 'datos', argumentos: { palabras: 'colegios bogotá', limite: 5 } },
   { nombre: 'error-datos-siata-codigo-dane', herramienta: 'datos', argumentos: { ref: 'siata:2/niveles:7b31d4', territorio: '05001' } },
+  // Proyectos: solo con proyectos:true; el PDF del radicado 300/26 cubre el FlateDecode de ventana corta.
+  { nombre: 'proyectos-ley-educacion', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', palabras: 'educación', limite: 4 } },
+  { nombre: 'proyectos-ley-001-2026', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '001', anio: '2026' } },
+  { nombre: 'proyectos-sin-resultados', herramienta: 'norma', argumentos: { proyectos: true, palabras: 'zzzqqqxxx' } },
+  { nombre: 'proyectos-acto-legislativo-2026', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'acto legislativo', anio: '2026', limite: 2 } },
+  { nombre: 'proyectos-decreto-sucop-2026', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'decreto', anio: '2026', palabras: 'energía', limite: 2 } },
+  { nombre: 'proyectos-leer-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:sistema-nacional-del-cuidado', limite_caracteres: 600 } },
+  { nombre: 'proyectos-leer-senado-reforma-laboral', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-9379' } },
+  { nombre: 'proyectos-leer-senado-300-pdf', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-10224', limite_caracteres: 600 } },
+  { nombre: 'proyectos-leer-sucop', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:sucop:37292', limite_caracteres: 600 } },
+  { nombre: 'error-proyectos-con-seccion', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', seccion: 'historial' } },
 ]
