@@ -276,7 +276,7 @@ export function vista(n: Norma, v: Vista): string {
     alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
     avisoPrimerArticulo(n, v.ref),
-    ...ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))).map((m) => `Del encabezado: ${m}`),
+    ...[...new Set(ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))))].map((m) => `Del encabezado: ${m}`),
     contenido(n, v),
   )
 }
