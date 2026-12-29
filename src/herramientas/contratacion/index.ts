@@ -3,6 +3,7 @@ import { BUSQUEDAS_SUELTAS, type Contrato, type Expediente, type FiltroContratos
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
 import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
+import { fechaBogota } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
@@ -201,10 +202,11 @@ const ADVERTENCIA_AMPLIADA =
   'El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.'
 
 const conNit = (nombre: string, nit: string | undefined): string => (nit ? `${nombre} (NIT ${nit})` : nombre)
+const marcaFirma = (fecha: string): string => (fecha > fechaBogota() ? `${fecha} (fecha futura publicada por el portal)` : fecha)
 const enlaceDe = (f: FuenteContratos, c: Contrato): string => c.enlace ?? `${f.conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 
 export function elementoDe(f: FuenteContratos, c: Contrato): Elemento {
-  const datos = [c.fechaFirma && `Firma: ${c.fechaFirma}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
+  const datos = [c.fechaFirma && `Firma: ${marcaFirma(c.fechaFirma)}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
   return {
     titulo: `${conNit(c.entidad, c.nitEntidad)} — contrato ${c.referencia ?? c.id}`,
     lineas: [
@@ -225,7 +227,7 @@ const camposBase = (f: FuenteContratos, c: Contrato): Array<readonly [string, st
   ['Objeto', c.objeto],
   ['Tipo de contrato', c.tipo],
   ['Modalidad', c.modalidad],
-  ['Fecha de firma', c.fechaFirma],
+  ['Fecha de firma', c.fechaFirma && marcaFirma(c.fechaFirma)],
   ['Fecha de inicio', c.fechaInicio],
   ['Fecha de fin', c.fechaFin],
   ['Valor del contrato', c.valor && valorLegible(c.valor)],
