@@ -137,9 +137,11 @@ function camposDe(tabla: Nodo): ReadonlyMap<string, string> {
   return campos
 }
 
-// Cada celda es texto libre con varias referencias: cada «N/AA» es una gaceta.
+// Cada celda es texto libre: «N/AA» o «N de AAAA» (medido el 2026-12-29).
 const referenciasDe = (etapa: string, literal: string): ReadonlyArray<Documento> => {
-  const gacetas = [...new Set(numerosDe(literal, 'senado').map((n) => `${Number(n.numero)}/${n.anio}`))]
+  const porBarra = numerosDe(literal, 'senado').map((n) => `${Number(n.numero)}/${n.anio}`)
+  const porDe = [...literal.matchAll(/(\d{1,4})\s+de\s+((?:19|20)\d{2})/gi)].map(([, n = '', a = '']) => `${Number(n)}/${a}`)
+  const gacetas = [...new Set([...porBarra, ...porDe])]
   return gacetas.length ? gacetas.map((gaceta) => ({ etapa, gaceta })) : [{ etapa: `${etapa}: ${literal}` }]
 }
 
