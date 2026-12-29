@@ -11,10 +11,13 @@ const ENLACE_A_FICHERO = /\.(?:pdf|docx?|xlsx?|zip)(?:$|\/)/i
 const CENSURADA = 'La fuente oculta datos personales de este texto: se guardó el texto censurado y no el fichero original.'
 const NO_ES_VIGENCIA = 'Un fichero guardado no prueba vigencia: compruébala con norma.'
 
-function nombreDe({ identidad, ref, titulo }: NormaCargada): string {
+// Varios portales titulan todos sus actos igual («Acto del …»): ahí distingue el final del enlace.
+const tituloOEnlace = (titulo: string, url: string): string => (titulo.startsWith('Acto d') ? (url.split(/[?#]/)[0]!.split('/').filter(Boolean).at(-1)?.replace(/\.\w{3,4}$/, '') ?? titulo) : titulo)
+
+function nombreDe({ identidad, ref, titulo, lectura }: NormaCargada): string {
   const [fuente = '', id = '', ...resto] = ref.split(':')
   if (fuente === 'gestor_anexo') return `gestor-${id}-${resto.join(':').split('/').at(-1)!.replace(/\.\w+$/, '')}`
-  if (!identidad) return titulo.replace(/\s*\(\.\w+\)$/, '')
+  if (!identidad) return tituloOEnlace(titulo, lectura.url).replace(/\s*\(\.\w+\)$/, '')
   const clave = fuente === 'gestor' ? '' : `-${fuenteDeRef(refDeTexto(ref)).clave}`
   return `${identidad.tipo}-${identidad.numero}-de-${identidad.anio}${clave}`
 }

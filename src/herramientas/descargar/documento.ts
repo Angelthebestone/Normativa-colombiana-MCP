@@ -29,6 +29,9 @@ const FIRMAS: ReadonlyArray<readonly [firma: Buffer, admitidas: readonly [string
 function extensionDe(datos: Buffer, url: string): string {
   // El Gestor antepone un tabulador y un salto a su PDF (medido el 2026-12-29); la norma admite la firma en el primer KB.
   if (datos.subarray(0, 1024).includes('%PDF-')) return 'pdf'
+  // Un Word o un Excel son un ZIP: los delata su contenido aunque el enlace no diga la extensión.
+  if (datos.includes('word/document.xml')) return 'docx'
+  if (datos.includes('xl/workbook.xml')) return 'xlsx'
   const admitidas = FIRMAS.find(([firma]) => datos.subarray(0, firma.length).equals(firma))?.[1]
   if (!admitidas) throw new Error(`El enlace ${url} no entregó un PDF, Word, Excel ni ZIP: no se guardó como documento.`)
   // La extensión puede ir en la consulta: SIPI sirve su .xlsx desde «Save.ashx?p=…xlsx&m=0».
