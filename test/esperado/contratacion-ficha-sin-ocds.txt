@@ -55,7 +55,7 @@ Ejecución — Pendiente de ejecución: 2.112.870.670 COP
 Ejecución — transacciones: 2023-11-21 — 0 COP — MUNICIPIO DE SOGAMOSO
 Entidad — caracterización: Dependencia: MUNICIPIO DE SOGAMOSO · Orden: Territorial Centralizada · Nivel: Territorial
 Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 20 de 39; la lista completa, con esta ref, detallado=true y pagina=2: 
+Documentos 1 a 20 de 39; la lista completa, con esta ref, detallado=true y pagina=2:
 636580821 1. CDP.pdf
 636580825 2. ESTUDIOS PREVIOS.pdf
 636580827 3. MATRIZ DE RIESGO.pdf

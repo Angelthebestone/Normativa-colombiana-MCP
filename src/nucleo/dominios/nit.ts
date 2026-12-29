@@ -4,7 +4,7 @@ import { sinTildes } from '../parse/texto.ts'
 export type Nit = string & { readonly __marca: 'Nit' }
 
 export type FiltroIdentidad =
-  | { readonly clase: 'nit'; readonly nit: Nit }
+  | { readonly clase: 'nit'; readonly nit: Nit; readonly sinCerosDe?: string }
   | { readonly clase: 'nombre'; readonly nombre: string }
 
 const PESOS_DV = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71] as const
@@ -48,9 +48,19 @@ export function dvEscrito(nit: Nit): number | undefined {
   return dv === undefined ? undefined : Number(dv)
 }
 
+/** Si se quitaron ceros iniciales para interpretar un NIT de sociedad, devuelve la nota explicativa. */
+export const avisoNitSinCeros = (escrito: string, nit: Nit): string | undefined => {
+  const crudo = escrito.replace(/^nit\.?\s*/i, '').trim().split('-')[0]?.replace(/[.\s]/g, '') ?? ''
+  const base = baseDeNit(nit)
+  return crudo !== base && crudo.replace(/^0+/, '') === base ? `se quitaron ceros iniciales de ${escrito.trim()} y se interpretó como NIT de sociedad ${nit}` : undefined
+}
+
 export function nitDe(campo: string, valor: string): Nit {
   const partes = valor.replace(/^nit\.?\s*/i, '').trim().split('-')
-  const base = (partes[0] ?? '').replace(/[.\s]/g, '')
+  const crudo = (partes[0] ?? '').replace(/[.\s]/g, '')
+  const sinCeros = crudo.replace(/^0+/, '')
+  // Solo quita ceros iniciales cuando lo que queda tiene forma inequívoca de NIT de sociedad.
+  const base = sinCeros !== crudo && tieneFormaDeSociedad(sinCeros) ? sinCeros : crudo
   const dv = partes[1]?.trim()
   const valido =
     partes.length <= 2 &&
@@ -66,7 +76,10 @@ export function nitDe(campo: string, valor: string): Nit {
 
 export function filtroDeIdentidad(campo: string, valor: string): FiltroIdentidad {
   const limpio = valor.trim().replace(/\s+/g, ' ')
-  if (/^(nit\.?\s*)?[\d.\s-]+$/i.test(limpio)) return { clase: 'nit', nit: nitDe(campo, limpio) }
+  if (/^(nit\.?\s*)?[\d.\s-]+$/i.test(limpio)) {
+    const nit = nitDe(campo, limpio)
+    return avisoNitSinCeros(limpio, nit) ? { clase: 'nit', nit, sinCerosDe: limpio } : { clase: 'nit', nit }
+  }
   const letras = (limpio.match(/\p{L}/gu) ?? []).length
   if (letras < LETRAS_MINIMAS_NOMBRE || limpio.length > LARGO_MAXIMO_NOMBRE) {
     throw new ArgumentoInvalidoError(`"${campo}": «${valor}» no es un NIT ni un nombre buscable. ${FORMATO}; un nombre necesita al menos 4 letras (ej. "Municipio de Bucaramanga").`)

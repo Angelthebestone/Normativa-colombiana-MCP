@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { BUSQUEDAS_SUELTAS, type Contrato, type Expediente, type FiltroContratos, type FuenteContratos, FUENTES_CONTRATACION, type PortalContratacion, PORTALES_CON_FICHA, type Relacionados, valorLegible } from '../../fuentes/contratacion/catalogo.ts'
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
-import { baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
+import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
 import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
+import { fechaBogota } from '../../nucleo/fecha.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
@@ -107,7 +108,7 @@ const DE_TEXTO = ['modalidad', 'tipo', 'estado', 'departamento'] as const
 const DE_VALOR = ['valor_min', 'valor_max'] as const
 const DE_BUSQUEDA = ['palabras', 'entidad', 'contratista', 'fuente', 'desde', 'hasta', ...DE_VALOR, ...DE_TEXTO, 'limite', 'pagina'] as const
 const MODOS =
-  'Búsqueda: palabras, entidad o contratista (al menos uno), con desde, hasta, limite y pagina. Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original y admite pagina para sus documentos).'
+  'Búsqueda: palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento (al menos uno), con desde, hasta, limite y pagina. Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original y admite pagina para sus documentos).'
 const LARGO_MAXIMO_PALABRAS = 200
 const LARGO_MAXIMO_TEXTO = 80
 // Un billón de billones de pesos: por encima, el número se escribiría en notación exponencial.
@@ -160,7 +161,10 @@ function filtroDe(p: Parametros, suelta = false): FiltroContratos {
   const { palabras, entidad, contratista } = p
   const extra = [...DE_VALOR, ...DE_TEXTO].some((k) => p[k] !== undefined)
   const porFecha = suelta && (p.desde !== undefined || p.hasta !== undefined)
-  exigir(palabras || entidad || contratista || extra || porFecha, `Falta un filtro: pide palabras, entidad o contratista${suelta ? ', o solo un rango con desde y hasta' : ''}. ${suelta ? '' : `${MODOS} `}Ejemplo: {entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}.`)
+  exigir(
+    palabras || entidad || contratista || extra || porFecha,
+    `Falta un filtro: pide palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento${suelta ? ', o solo un rango con desde y hasta' : ' (desde y hasta solos solo valen en multas, proponentes y paa)'}. ${suelta ? '' : `${MODOS} `}Ejemplo: {entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}.`,
+  )
   exigir(!palabras || palabras.length <= LARGO_MAXIMO_PALABRAS, `"palabras" admite hasta ${LARGO_MAXIMO_PALABRAS} caracteres; acorta la consulta.`)
   const { desde, hasta } = rangoDeFechas(p)
   return {
@@ -198,10 +202,11 @@ const ADVERTENCIA_AMPLIADA =
   'El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.'
 
 const conNit = (nombre: string, nit: string | undefined): string => (nit ? `${nombre} (NIT ${nit})` : nombre)
+const marcaFirma = (fecha: string): string => (fecha > fechaBogota() ? `${fecha} (fecha futura publicada por el portal)` : fecha)
 const enlaceDe = (f: FuenteContratos, c: Contrato): string => c.enlace ?? `${f.conjunto} (enlace del conjunto: el contrato no trae el suyo)`
 
 export function elementoDe(f: FuenteContratos, c: Contrato): Elemento {
-  const datos = [c.fechaFirma && `Firma: ${c.fechaFirma}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
+  const datos = [c.fechaFirma && `Firma: ${marcaFirma(c.fechaFirma)}`, c.valor && `Valor: ${valorLegible(c.valor)}`, c.estado && `Estado publicado: ${c.estado}`].filter(Boolean)
   return {
     titulo: `${conNit(c.entidad, c.nitEntidad)} — contrato ${c.referencia ?? c.id}`,
     lineas: [
@@ -222,7 +227,7 @@ const camposBase = (f: FuenteContratos, c: Contrato): Array<readonly [string, st
   ['Objeto', c.objeto],
   ['Tipo de contrato', c.tipo],
   ['Modalidad', c.modalidad],
-  ['Fecha de firma', c.fechaFirma],
+  ['Fecha de firma', c.fechaFirma && marcaFirma(c.fechaFirma)],
   ['Fecha de inicio', c.fechaInicio],
   ['Fecha de fin', c.fechaFin],
   ['Valor del contrato', c.valor && valorLegible(c.valor)],
@@ -277,7 +282,7 @@ type Ampliado = { readonly expediente?: Expediente; readonly relacionados?: Rela
 /** La ficha de un contrato; ampliada, también lo que publican su expediente y los conjuntos que lo nombran. */
 export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relacionados: r }: Ampliado = {}): Ficha {
   const base = camposBase(f, c)
-  const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
+  const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase().replace(/\bsecop\b/g, 'SECOP'))
   return {
     fuente: f.descriptor,
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
@@ -298,7 +303,11 @@ function identidad(campo: string, f: FiltroIdentidad | undefined): string | unde
   if (f.clase === 'nombre') return `${campo} por nombre que contiene «${f.nombre}»`
   const [base, escrito] = [baseDeNit(f.nit), dvEscrito(f.nit)]
   const calculado = digitoDeVerificacion(base)
-  const nota = escrito === undefined || escrito === calculado ? '' : ` (el dígito de verificación ${escrito} no corresponde al calculado, ${calculado}; se buscó por la base ${base})`
+  const notas = [
+    f.sinCerosDe && avisoNitSinCeros(f.sinCerosDe, f.nit),
+    escrito !== undefined && escrito !== calculado && `el dígito de verificación ${escrito} no corresponde al calculado, ${calculado}; se buscó por la base ${base}`,
+  ].filter(Boolean)
+  const nota = notas.length ? ` (${notas.join('; ')})` : ''
   return `${campo} por NIT ${f.nit}${nota}`
 }
 

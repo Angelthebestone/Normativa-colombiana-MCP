@@ -79,7 +79,7 @@ function subpartidasDe(html: string): ReadonlyArray<Subpartida> {
 const registroDeLista = (s: Subpartida): Registro => ({
   id: s.limpio,
   titulo: `${s.codigo} — ${s.designacion}`,
-  datos: [['Código', s.codigo], ['Designación', s.designacion]],
+  datos: [],
   enlace: MENU,
 })
 

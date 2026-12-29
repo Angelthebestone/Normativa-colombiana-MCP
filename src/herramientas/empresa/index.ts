@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { BUSQUEDA_EMPRESA, FICHA_EMPRESA, PORTALES_EMPRESA } from '../../fuentes/empresa/catalogo.ts'
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
-import { baseDeNit, digitoDeVerificacion, dvEscrito, nitDe } from '../../nucleo/dominios/nit.ts'
+import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, nitDe } from '../../nucleo/dominios/nit.ts'
 import { abrirRef, exigirModo, paginacionDe, portalesDe } from '../../nucleo/dominios/pedido.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
@@ -84,7 +84,9 @@ function empresaPedida({ nit, ref }: Parametros): Pedida {
   const id = baseDeNit(escrito)
   const dv = dvEscrito(escrito)
   const calculado = dv === undefined ? undefined : digitoDeVerificacion(id)
-  const aviso = calculado !== undefined && calculado !== dv ? ` (aviso: el dígito de verificación calculado para ${id} es ${calculado}, no ${dv}; se consultó sin dígito)` : ''
+  const avisoDv = calculado !== undefined && calculado !== dv ? `el dígito de verificación calculado para ${id} es ${calculado}, no ${dv}; se consultó sin dígito` : undefined
+  const avisos = [avisoNitSinCeros(nit ?? '', escrito), avisoDv].filter(Boolean)
+  const aviso = avisos.length ? ` (aviso: ${avisos.join('; ')})` : ''
   return { id, titulo: `Empresa con NIT ${escrito}${aviso}`, portales: FICHA_EMPRESA }
 }
 

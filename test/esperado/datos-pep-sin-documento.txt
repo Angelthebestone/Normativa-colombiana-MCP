@@ -9,7 +9,7 @@ Cobertura geográfica: Nacional
 Frecuencia: Trimestral
 Actualización: 2026-11-24
 Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
-Total de filas: 42678 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 42678 (según metadatos del portal)
 Fila 1: <fila>
 Fila 2: <fila>
 Enlace oficial: https://www.datos.gov.co/d/3qxn-uc22

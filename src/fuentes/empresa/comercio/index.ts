@@ -100,7 +100,7 @@ async function delAnio(anio: number | undefined): Promise<ReadonlyArray<DelAnio>
 const datoDe = ({ anio, tipo, libro }: DelAnio, o: Operador | undefined): Dato => {
   const rotulo = `${tipo === 'Importadores' ? 'Importaciones' : 'Exportaciones'} ${anio}${libro.corte ? ` (${libro.corte})` : ''}`
   if (!o) return [rotulo, 'no figura en el directorio de ese año']
-  const [valor, unidad] = tipo === 'Importadores' ? ['CIF', 'declaraciones'] : ['FOB', 'registros']
+  const [valor, unidad] = tipo === 'Importadores' ? ['CIF', o.registros === 1 ? 'declaración' : 'declaraciones'] : ['FOB', o.registros === 1 ? 'registro' : 'registros']
   return [rotulo, `${valor} USD ${numero.format(o.valorUsd)}; peso neto ${numero.format(o.pesoKg)} kg; ${numero.format(o.registros)} ${unidad}; principales subpartidas ${o.subpartidas.join(', ')}`]
 }
 

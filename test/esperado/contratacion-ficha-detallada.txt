@@ -55,7 +55,7 @@ Ejecución — Pendiente de ejecución: 118.400.000 COP
 Ejecución — transacciones: 2023-01-18 — 0 COP — SECRETARIA DISTRITAL DE SEGURIDAD, CONVIVENCIA Y JUSTICIA
 Entidad — caracterización: Dependencia: Direccion de Operaciones · Orden: Nacional Centralizada · Nivel: Nacional
 Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 20 de 72; la lista completa, con esta ref, detallado=true y pagina=2: 
+Documentos 1 a 20 de 72; la lista completa, con esta ref, detallado=true y pagina=2:
 434428270 SCJ-67-2023..pdf
 434428271 DOCUMENTOS DEL PROCESO.zip
 434428272 DOCUMENTOS DEL CONTRATISTA.zip

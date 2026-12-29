@@ -492,4 +492,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  // Ronda 2 (datos): regresiones de los hallazgos 1, 2, 4 y 5.
+  { nombre: 'contratacion-secop-i-no-definido', herramienta: 'contratacion', argumentos: { fuente: 'secop_i', valor_min: 1000000000000, limite: 5 } },
+  { nombre: 'empresa-nit-ceros-iniciales', herramienta: 'empresa', argumentos: { nit: '00860005224' } },
+  { nombre: 'error-contratacion-sin-filtros', herramienta: 'contratacion', argumentos: { fuente: 'secop_i', desde: '2006-01-01', hasta: '2007-12-31', limite: 5 } },
+  { nombre: 'contratacion-secop-i-fecha-futura', herramienta: 'contratacion', argumentos: { entidad: 'Colciencias', fuente: 'secop_i', limite: 2 } },
 ]

@@ -1,0 +1,20 @@
+Modo: búsqueda. Filtros: entidad por nombre que contiene «Colciencias»; limite 2.
+SECOP I (Colombia Compra Eficiente) (secop_i): 2 en la página 1; hay más: pide pagina=2.
+
+1. DEPARTAMENTO ADMINISTRATIVO DE LA CIENCIA TECNOLOGÍA E INNOVACIÓN (COLCIENCIAS) (NIT 899999296) — contrato 13-12-2043635
+   Contratista: CENIUVA / ASOCIACION PRODUCTORA VITIVINICOLA DE MARES
+   Firma: 2099-02-15 (fecha futura publicada por el portal) · Valor: 120.000.000 · Estado publicado: Celebrado
+   Objeto: LLEVAR A CABO EL PROYECTO DESARROLLO TECNOLOGICO DE PYMES VITIVINICOLAS EN SANTANDER.
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=13-12-2043635
+   ref: secop_i:13-12-2043635:dafb88
+
+2. DEPARTAMENTO ADMINISTRATIVO DE LA CIENCIA TECNOLOGÍA E INNOVACIÓN (COLCIENCIAS) (NIT 899999296) — contrato 13-12-2044937
+   Contratista: ZURICH S.A. ORGANIZACION PARA ALTA TECNOLOGIA (NIT 8908068811)
+   Firma: 2098-12-30 (fecha futura publicada por el portal) · Valor: 1.027.642.000 · Estado publicado: Celebrado
+   Objeto: FINANCIAMIENTO A LA SOCIEDAD POR PARTE DE COLCIENCIAS EN LA MODALIDAD DE RECUPERACION CONTINGENTE DEL PROYECTO CONVERSION TECNOLOGICA DEL SISTEMA INTEGRADO DE GESTION MEDICO ADMINISTRATIVA-SIGMA
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=13-12-2044937
+   ref: secop_i:13-12-2044937:69b755
+
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

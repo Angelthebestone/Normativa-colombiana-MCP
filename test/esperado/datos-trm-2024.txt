@@ -10,7 +10,7 @@ Frecuencia: Diaria
 Unidades: ver columna «UNIDAD»
 Actualización: 2026-12-24
 Filtros admitidos: admite desde/hasta (vigenciadesde, calendar_date); no admite territorio (sin columnas territoriales reconocidas)
-Total de filas: 8413 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 8413 (según metadatos del portal)
 Fila 1: VALOR: 3895.53 | UNIDAD: COP | VIGENCIADESDE: 2024-01-03 | VIGENCIAHASTA: 2024-01-03
 Fila 2: VALOR: 3914.6 | UNIDAD: COP | VIGENCIADESDE: 2024-01-04 | VIGENCIAHASTA: 2024-01-04
 Fila 3: VALOR: 3927.64 | UNIDAD: COP | VIGENCIADESDE: 2024-01-05 | VIGENCIAHASTA: 2024-01-05

@@ -107,7 +107,7 @@ type Bloque = { readonly cabeza: ReadonlyArray<string>; readonly campos: Readonl
 /** Escribe los bloques y, si no caben en el tope, recorta los campos más largos y lo dice. */
 function escribirBloques(bloques: ReadonlyArray<Bloque>): string {
   const unir = (tope: number): string =>
-    bloques.flatMap((b) => [...b.cabeza, ...b.campos.map(([etiqueta, valor]) => `${etiqueta}: ${recortarA(valor, tope)}`), ...b.pie]).join('\n')
+    bloques.flatMap((b) => [...b.cabeza, ...b.campos.map(([etiqueta, valor]) => `${etiqueta}:${valor.startsWith('\n') ? '' : ' '}${recortarA(valor, tope)}`), ...b.pie]).join('\n')
   const completa = unir(Infinity)
   if (completa.length <= TOPE_DOMINIO) return completa
   const fijo = bloques.flatMap((b) => [...b.cabeza, ...b.pie]).join('\n').length

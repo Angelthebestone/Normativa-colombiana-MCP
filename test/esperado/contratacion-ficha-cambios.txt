@@ -18,7 +18,7 @@ Proceso de compra: CO1.BDOS.10802772
 Enlace oficial: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.10948714&isFromPublicArea=True&isModal=true&asPopupView=true
 ref: secop:CO1.PCCNTR.10184724:9f1225
 Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 5 de 5: 
+Documentos 1 a 5 de 5:
 916827954 Anexo 4600109304 DE 2026. .pdf
 916827957 RP 5200005532 - CM 4600109304 - Interv. Andenes.pdf
 916827958 VALLEJO H INGENIEROS CONSULTORES.zip
