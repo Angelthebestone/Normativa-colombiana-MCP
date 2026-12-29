@@ -9,6 +9,12 @@ export function jsonDe<T>(cuerpo: string, que: string): T {
   }
 }
 
+export function objetoJson<T extends object>(cuerpo: string, que: string): T {
+  const datos = jsonDe<unknown>(cuerpo, que)
+  if (datos === null || typeof datos !== 'object') throw new CanarioError(`${que} no llegó como objeto`)
+  return datos as T
+}
+
 export function listaJson<T>(cuerpo: string, que: string): T[] {
   const datos = jsonDe<unknown>(cuerpo, que)
   if (!Array.isArray(datos)) throw new CanarioError(`${que} no llegó como lista`)

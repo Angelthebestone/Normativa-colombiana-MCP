@@ -4,6 +4,7 @@ import { exigirOrigen, formulario, type Origen, pedir, pedirOk } from '../../nuc
 import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { type Documento, esElNumero, type FiltroDeProyectos, type Hallados, numerosDe, type ProyectoDeLey, sinCeros } from './tipos.ts'
+import { objetoJson } from '../../nucleo/parse/json.ts'
 
 const BASE = 'https://www.camara.gov.co'
 export const ORIGEN_CAMARA: Origen = { nombre: 'la Cámara de Representantes', dominios: [BASE] }
@@ -55,7 +56,7 @@ async function consultar(campos: Readonly<Record<string, string>>): Promise<Resp
 }
 
 function respuestaDe(cuerpo: string): Respuesta {
-  const json = jsonDe(cuerpo)
+  const json = objetoJson<Sobre>(cuerpo, 'la búsqueda de proyectos de la Cámara')
   if (json.success !== true) throw new Error('La Cámara respondió con error a la búsqueda de proyectos.')
   const { items, total, debug } = json.data ?? {}
   if (debug) throw new Error(`La Cámara rechazó la consulta (${debug.reason ?? 'sin motivo'}): no es un vacío.`)
@@ -64,16 +65,6 @@ function respuestaDe(cuerpo: string): Respuesta {
 }
 
 type Sobre = { readonly success?: unknown; readonly data?: { readonly items?: ReadonlyArray<Fila>; readonly total?: unknown; readonly debug?: { readonly reason?: string } } }
-
-function jsonDe(cuerpo: string): Sobre {
-  try {
-    const json: unknown = JSON.parse(cuerpo)
-    if (json && typeof json === 'object') return json
-  } catch {
-    throw new CanarioError('la búsqueda de proyectos de la Cámara no devolvió JSON')
-  }
-  throw new CanarioError('la búsqueda de proyectos de la Cámara no devolvió un objeto')
-}
 
 const nombresDe = (paquete: string | null | undefined): ReadonlyArray<string> => (paquete ?? '').split('::').flatMap((a) => a.split('||')[1]?.trim() || [])
 

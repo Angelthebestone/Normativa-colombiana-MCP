@@ -3,6 +3,7 @@ import { cuerpoOk, formulario, type Origen, pedir, pedirOk } from '../../nucleo/
 import { ArgumentoInvalidoError, CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
 import { type Documento, esElNumero, type FiltroDeProyectos, type Hallados, numerosDe, type ProyectoDeLey } from './tipos.ts'
+import { objetoJson } from '../../nucleo/parse/json.ts'
 
 const BASE = 'https://leyes.senado.gov.co'
 export const ORIGEN_SENADO: Origen = { nombre: 'el Senado', dominios: [BASE] }
@@ -39,7 +40,7 @@ async function consultar(coleccion: Coleccion, campos: Readonly<Record<string, s
 
 function filasDe(cuerpo: string): ReadonlyArray<Fila> {
   if (/Web Page Blocked/i.test(cuerpo)) throw new Error('El cortafuegos del Senado bloqueó la consulta: no es un vacío.')
-  const json = jsonDe(cuerpo)
+  const json = objetoJson<Sobre>(cuerpo, 'la búsqueda del Senado')
   if (json.success === true && Array.isArray(json.data)) return json.data
   if (json.success === false && typeof json.message === 'string') {
     if (SIN_RESULTADOS.test(json.message)) return []
@@ -49,16 +50,6 @@ function filasDe(cuerpo: string): ReadonlyArray<Fila> {
 }
 
 type Sobre = { readonly success?: unknown; readonly data?: ReadonlyArray<Fila>; readonly message?: unknown }
-
-function jsonDe(cuerpo: string): Sobre {
-  try {
-    const json: unknown = JSON.parse(cuerpo)
-    if (json && typeof json === 'object') return json
-  } catch {
-    throw new CanarioError('la búsqueda del Senado no devolvió JSON')
-  }
-  throw new CanarioError('la búsqueda del Senado no devolvió un objeto')
-}
 
 function proyectoDe(coleccion: Coleccion, f: Fila, legislatura: string): ProyectoDeLey | undefined {
   const { id, titulo } = f
