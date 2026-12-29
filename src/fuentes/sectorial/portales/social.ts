@@ -112,7 +112,7 @@ export const icbf = deListado({
       repetidos: true,
       leer(tr) {
         const [tipo, numero, anio, resumen] = [0, 1, 2, 3].map((i) => limpio(tr.find('td').eq(i))) as [string, string, string, string]
-        return tipo ? { tipo, numero, anio, epigrafe: [`${tipo} ${numero} de ${anio}`, resumen].filter(Boolean).join(' — ') } : null
+        return tipo ? { tipo, numero, anio, epigrafe: resumen || `${tipo} ${numero} de ${anio}` } : null
       },
     })
   },
