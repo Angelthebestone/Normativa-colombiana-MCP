@@ -240,4 +240,4 @@ export async function leerCompleta(archivo: string): Promise<Lectura> {
   return { ...primera, titulo: nombre ? `${nombre} — ${NOMBRE}` : primera.titulo, texto: [AVISO_HTTP.trim(), ...trozos, pie].join('\n\n') }
 }
 
-export const SENADO: FuenteNorma = { clave: 'senado', nombre: NOMBRE, buscar, leer: (ref) => leer(refDe(ref, 'senado').archivo) }
+export const SENADO: FuenteNorma = { clave: 'senado', nombre: NOMBRE, buscar, leer: (ref) => leerCompleta(refDe(ref, 'senado').archivo) }
