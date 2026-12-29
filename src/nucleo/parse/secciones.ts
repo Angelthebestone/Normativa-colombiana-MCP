@@ -6,7 +6,8 @@ export const abreBloqueCitado = (previo: string): boolean => {
   return /\b(?:art[íi]culos?|incisos?|par[áa]grafos?|numerales?|literal(?:es)?|qued|as[íi]\s*:|modific|adici|sustitu|subrog|reempl|t[ée]rminos)/i.test(frase)
 }
 
-export const NUM_ARTICULO = String.raw`[\d.]+(?:-\d+)?[A-Za-z]?`
+// El Decreto 1076 de 2015 intercala letra en el número: «2.2.1.3A.1.2» (medido el 2026-12-29).
+export const NUM_ARTICULO = String.raw`\d+[A-Za-z]?(?:\.\d+[A-Za-z]?)*(?:-\d+)?`
 const RE_ANUNCIADOS = new RegExp(
   String.raw`\bart[íi]culos?\s+((?:${NUM_ARTICULO})(?:\s*(?:,|y|e)\s*${NUM_ARTICULO})*)`,
   'gi',
