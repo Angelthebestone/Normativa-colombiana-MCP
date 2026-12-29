@@ -188,10 +188,11 @@ export const sic = deListado({
       enlace: 'h2.field__label a',
       repetidos: true,
       leer(fila) {
-        const tipo = limpio(fila.find('strong').first())
+        const crudoTipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const excluida = /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) || /^proyecto\b/i.test(epigrafe) || /\/proyecto-/i.test(fila.find('h2.field__label a').attr('href') ?? '')
+        const tipo = crudoTipo || (/^(circular(?:\s+externa)?|resoluci[oó]n|decreto|ley)\b/i.exec(epigrafe)?.[1] ?? '')
+        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(tipo).toLowerCase())
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
@@ -199,11 +200,15 @@ export const sic = deListado({
       },
     })
   },
+  descartar: (a) => {
+    const plano = sinTildes(`${a.tipo} ${a.epigrafe}`).toLowerCase()
+    return /proyectos? de (?:resolucion|circular)|recibir comentarios|consulta publica/.test(plano) || /^proyecto\b/.test(sinTildes(a.epigrafe).toLowerCase()) || /\/proyecto-/i.test(a.url)
+  },
   filtrar: (xs, { anio }) => xs.filter((a) => !anio || !a.anio || a.anio === anio),
   total: () => undefined,
   declara: (p) => Number(/Mostrando la p.gina \d+ de (\d+) p.ginas/i.exec(p.html)?.[1]) || undefined,
-  nota: ({ declarado: [ultima = '?'], leidos }, { texto }) =>
-    `${leidos ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
+  nota: ({ declarado: [ultima = '?'], leidos, descartados }, { texto }) =>
+    `${descartados ? `Se excluyeron ${descartados} proyecto(s) o consulta(s) pública(s) sin expedir. ` : ''}${leidos - descartados ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
       texto
         ? 'La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.'
         : 'Sin texto de búsqueda solo se listan Resoluciones: sin palabra clave la vista la domina el nombramiento de personal, no la normativa.'
