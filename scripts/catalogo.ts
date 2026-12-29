@@ -1,11 +1,12 @@
 /**
  * Valida el catálogo de fuentes sin arrancar el servidor ni tocar la red: claves repetidas, campos vacíos y claves que
- * FUENTES no sabe activar o que manifest.json y docs/configuracion.md no nombran. También comprueba que docs/fuentes.md esté al día.
+ * FUENTES no sabe activar, que `descargar` no sabe guardar o que manifest.json y docs/configuracion.md no nombran. También comprueba que docs/fuentes.md esté al día.
  * Uso: `node scripts/catalogo.ts` (lo corre `npm run check`); con `--escribir` regenera docs/fuentes.md.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { CLAVES_REGISTRADAS, DESCRIPTORES } from '../src/catalogo.ts'
 import { anexoDeCobertura } from '../src/fuentes/normas/catalogo.ts'
+import { DESCARGA_DE } from '../src/herramientas/descargar/dominios.ts'
 import { DOMINIOS, HERRAMIENTA_DE_DOMINIO } from '../src/nucleo/dominios/portal.ts'
 
 const CAMPOS = ['clave', 'nombre', 'portal', 'cobertura', 'limitaciones'] as const
@@ -22,6 +23,12 @@ const errores = DESCRIPTORES.flatMap((d, i) => {
 })
 const ficheros = ['manifest.json', 'docs/configuracion.md'].map((f) => [f, readFileSync(f, 'utf8')] as const)
 errores.push(...ficheros.flatMap(([f, texto]) => [...CLAVES_REGISTRADAS].filter((c) => !new RegExp(`[ \`]${c}\\b`).test(texto)).map((c) => `${f} no nombra la clave "${c}" de FUENTES`)))
+
+errores.push(
+  ...DESCRIPTORES.filter((d) => !DESCARGA_DE[d.dominio].fuentes.has(d.clave) && !DESCARGA_DE[d.dominio].sinRef?.has(d.clave)).map(
+    (d) => `la fuente "${d.clave}" (${d.dominio}) no tiene descarga: decláralo en src/herramientas/descargar/dominios.ts`,
+  ),
+)
 
 const RUTA_DOC = 'docs/fuentes.md'
 const celda = (texto: string): string => texto.replaceAll('|', '\\|').replace(/\s+/g, ' ').trim()
