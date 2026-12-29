@@ -25,9 +25,14 @@ export const minagricultura = deListado({
     return filas
       .mapa(($a) => {
         const dato = (nombre: string): string => colapsarEspacios($a.attr(`data-${nombre}`) ?? '')
-        const [titulo, anio] = [dato('title'), dato('year')]
+        const [titulo, anioAttr] = [dato('title'), dato('year')]
         const href = $a.find('a[itemprop="url"]').attr('href')
-        return acto({ tipo: p.tipo, numero: dato('number'), anio, fecha: fechaAgro(titulo, anio), epigrafe: dato('info') || titulo, url: href ? new URL(href, AGRO).toString() : p.url })
+        const url = href ? new URL(href, AGRO).toString() : p.url
+        const archivo = decodeURIComponent(url.split(/[?#]/)[0]!.split('/').at(-1) ?? '').replace(/\.pdf$/i, '')
+        const deArchivo = /(?:ley|decreto|resoluci[oó]n|acuerdo)[_\s-]+(?:n[o°º.]?[_\s-]+)?(\d+)[_\s-]+.*?((?:19|20)\d{2})/i.exec(archivo)
+        const numero = dato('number') || deArchivo?.[1] || ''
+        const anio = anioAttr || deArchivo?.[2] || ''
+        return acto({ tipo: p.tipo, numero, anio, fecha: fechaAgro(titulo, anio), epigrafe: dato('info') || titulo, url })
       })
       .filter((a) => a.numero || a.epigrafe)
   },
