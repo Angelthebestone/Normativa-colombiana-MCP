@@ -1,0 +1,26 @@
+Modo: consulta. Fuentes: TerriData (DNP) (terridata).
+Dataset 444
+
+## TerriData (DNP) (terridata)
+Tasa de mortalidad infantil en menores de 1 año (x cada 1.000 nacidos vivos)
+Fuente del dato: Ministerio de Salud y Protección Social
+Unidad: Casos por cada 1.000 nacidos vivos
+Periodicidad: Anual
+Años: 2005 a 2025
+Descripción: Mide la relación de las muertes en población menor de un año respecto a los nacimientos ocurridos en el mismo período, por cada 1.000 nacidos vivos.
+Filtros admitidos: territorio (código DANE o nombre) y desde/hasta por años enteros
+Territorio de las filas: Buenavista, Quindío (código 63111)
+Fila 1: Año: 2024 | Valor: 76.9231
+Fila 2: Año: 2021 | Valor: 86.9565
+Fila 3: Año: 2020 | Valor: 38.4615
+Fila 4: Año: 2019 | Valor: 37.037
+Fila 5: Año: 2016 | Valor: 10.2213
+Enlace oficial: https://terridata.dnp.gov.co/
+ref: terridata:444:0a7478
+Mostrando 5 fila(s) (página 1, desde fila 1); no hay más filas.
+Sin fila publicada para 2017, 2018, 2022, 2023, 2025: no significa cero.
+Limitaciones: El DNP compila cifras de otras entidades: la fuente de cada una consta en su ficha. No todas cubren todos los territorios ni años, y varias son proyecciones.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

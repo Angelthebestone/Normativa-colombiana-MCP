@@ -20,6 +20,8 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 - **El año lo eliges tú**: las fuentes que publican por año (CREG, Superfinanciera, Supertransporte, MinDeporte, conceptos de la Auditoría, Gaceta de la SIC) piden \`anio\`.
 - **Códigos por nombre en \`tipo\`**: "código de comercio", "código civil", "estatuto tributario", etc. El Código Civil se lee del Senado artículo por artículo.
 
+Formas de \`ref\`, tal como las da una lista: \`gestor:<id>\`, \`gestor_anexo:<id>:documentos/<archivo>.pdf\`, \`suin:<id>\`, \`creg:docs/<archivo>.htm\`, \`dian:<archivo>.htm\`, \`senado:<archivo>\` (el nombre de la página de la Secretaría del Senado sin \`.html\`, ej. \`senado:ley_1761_2015\`) y \`sectorial:<entidad>:<url>\`.
+
 ## Dentro de una norma identificada
 - \`articulos\`: artículos enteros y en ese orden (["5", "6"]); un anexo, por su rótulo ("Anexo 1"). Uno que no exista se informa sin tumbar los demás.
 - \`paragrafos\` (con \`articulos\`): \`"sin"\` entrega el artículo sin sus parágrafos, \`"solo"\` solo sus parágrafos sin el cuerpo, y \`"2"\` o \`"1, transitorio 2"\` solo esos (\`"transitorio"\` = todos los transitorios). La respuesta dice qué se omitió y qué parágrafos tiene el artículo si pides uno que no existe.
@@ -32,7 +34,7 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 ## Proyectos (\`proyectos: true\`)
 - Proyectos de ley y de acto legislativo (Cámara y Senado) y de decreto y resolución (SUCOP). NO son normas vigentes y sin \`proyectos\` nunca salen. El estado se traslada como lo publica cada fuente; si las dos cámaras difieren salen ambos.
 - **Listar**: \`tipo\` ("ley", "acto legislativo", "decreto", "resolución"; sin él, todos), \`palabras\`, \`numero\` (ley: con \`anio\`; decreto o resolución: el consecutivo PN de SUCOP), \`anio\` (ley: legislatura que empieza ese año; SUCOP: año de cierre de la consulta, sin él solo las consultas abiertas), \`institucion\` ("camara", "senado" o el nombre de una entidad) y \`limite\`.
-- **Leer**: \`ref\` (\`proyecto:<fuente>:<id>\`) da la ficha, los documentos y el texto del principal, con \`desde\` y \`limite_caracteres\`; \`ref\` + \`:memoria\` lee la memoria justificativa de un decreto o resolución. Un PDF escaneado o dañado se declara y se da su enlace.
+- **Leer**: \`ref\` (\`proyecto:<fuente>:<id>\`) da la ficha, los documentos numerados y el texto del primero que se puede leer, con \`desde\` y \`limite_caracteres\`; \`ref\` + \`:2\`, \`:3\`… lee otro documento de la lista y \`:memoria\`, la memoria justificativa de un decreto o resolución. Con sufijo o \`desde\` la ficha sale abreviada. Un PDF escaneado o dañado se declara y se da su enlace.
 - No admite \`comparar\`, \`seccion\`, \`articulos\`, \`buscar\`, \`tema\` ni \`normas\`.
 
 ## Varias a la vez

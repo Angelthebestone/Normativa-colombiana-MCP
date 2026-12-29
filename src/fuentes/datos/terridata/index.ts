@@ -82,18 +82,22 @@ async function buscar(filtro: FiltroDatos, { desde, cuantos }: Tramo): Promise<P
   return { registros: vivas.slice(desde), hayMas: false }
 }
 
-/** La entidad pedida por código DANE o nombre; sin pedir ninguna, el país. */
-async function entidadDe(territorio: string | undefined): Promise<Entidad> {
+type EntidadUbicada = Entidad & { readonly departamento?: string }
+
+/** La entidad pedida por código DANE o nombre, con el departamento si es un municipio; sin pedir ninguna, el país. */
+async function entidadDe(territorio: string | undefined): Promise<EntidadUbicada> {
   const entidades = await listaDe(ENTIDAD, 'entidades')
-  const porCodigo = (codigo: string): Entidad => {
+  const departamentos = new Map(entidades.filter((e) => e.idTipoEntidad === DEPARTAMENTO).map((e) => [e.codigoDepartamento, e.nombre]))
+  const porCodigo = (codigo: string): EntidadUbicada => {
     const completo = codigo.length <= 2 ? `${codigo.padStart(2, '0')}000` : codigo.padStart(5, '0')
     const hallada = entidades.find((e) => e.codigoTerridata === (completo === BOGOTA.departamento ? BOGOTA.municipio : completo))
     if (!hallada) throw new ArgumentoInvalidoError(`TerriData no tiene el territorio «${codigo}»: usa el código DANE (2 dígitos el departamento, 5 el municipio) o el nombre oficial. No se consultaron filas.`)
-    return hallada
+    const departamento = departamentos.get(hallada.codigoDepartamento)
+    // Bogotá es municipio y departamento a la vez: no se repite su nombre.
+    return { ...hallada, departamento: hallada.idTipoEntidad === DEPARTAMENTO || departamento === hallada.nombre ? undefined : departamento }
   }
   const pedido = territorio?.trim() ?? NACIONAL
   if (/^\d{1,5}$/.test(pedido)) return porCodigo(pedido)
-  const departamentos = new Map(entidades.filter((e) => e.idTipoEntidad === DEPARTAMENTO).map((e) => [e.codigoDepartamento, e.nombre]))
   const candidatos = entidades.flatMap(({ nombre, codigoDepartamento, codigoTerridata, idTipoEntidad }): ReadonlyArray<Candidato> => {
     if (idTipoEntidad === PAIS) return []
     if (idTipoEntidad === DEPARTAMENTO) return [{ nivel: 'departamento', nombre, codigo: codigoDepartamento }]
@@ -153,6 +157,12 @@ async function leerRanking(variable: Variable, pedido: string, extra: ConsultaDa
   }
 }
 
+/** Los años pedidos que el indicador publica para otros territorios y no para este. */
+function sinFila(anios: ReadonlyArray<number>, serie: ReadonlyArray<{ readonly anio: number }>, { primero, ultimo }: { readonly primero: number; readonly ultimo: number }): ReadonlyArray<number> {
+  const con = new Set(serie.map((d) => d.anio))
+  return anios.filter((a) => a >= primero && a <= ultimo && !con.has(a)).sort((a, b) => a - b)
+}
+
 async function leer(id: string, extra: ConsultaDatos): Promise<Registro | undefined> {
   const { desde, hasta, territorio, palabras, tramo } = extra
   if (palabras) throw new ArgumentoInvalidoError('TerriData no admite «palabras» junto con ref: busca el indicador por palabras sin ref y luego consulta su ref con territorio y desde/hasta.')
@@ -168,14 +178,17 @@ async function leer(id: string, extra: ConsultaDatos): Promise<Registro | undefi
   const serie = (await serieDe(variable.id, entidad))
     .filter((d) => d.anio >= primero && d.anio <= ultimo)
     .sort((a, b) => Number(a.anio > hoy) - Number(b.anio > hoy) || (a.anio > hoy ? a.anio - b.anio : b.anio - a.anio) || (b.mes ?? 0) - (a.mes ?? 0))
-  const lugar = `${entidad.nombre} (${entidad.codigoTerridata === NACIONAL ? 'total nacional' : `código ${entidad.codigoTerridata}`})`
+  const conDepartamento = entidad.departamento ? `${entidad.nombre}, ${entidad.departamento}` : entidad.nombre
+  const lugar = `${conDepartamento} (${entidad.codigoTerridata === NACIONAL ? 'total nacional' : `código ${entidad.codigoTerridata}`})`
   const { vistas, nota } = ventanaDe(serie, tramo)
-  const filas = escribirFilas(vistas, tramo, (d) => [['Territorio', lugar], ['Año', d.anio], ...(d.mes && d.mes !== 12 ? [['Mes', d.mes] as const] : []), ['Valor', d.valor]])
+  const filas = escribirFilas(vistas, tramo, (d) => [['Año', d.anio], ...(d.mes && d.mes !== 12 ? [['Mes', d.mes] as const] : []), ['Valor', d.valor]])
+  const faltan = desde || hasta ? sinFila(anios, serie, { primero, ultimo }) : []
   return {
-    ...registroDe(variable, anios, [['Filtros admitidos', 'territorio (código DANE o nombre) y desde/hasta por años enteros'], ...filas]),
+    ...registroDe(variable, anios, [['Filtros admitidos', 'territorio (código DANE o nombre) y desde/hasta por años enteros'], ['Territorio de las filas', lugar], ...filas]),
     notas: [
       nota,
-      `Territorio: ${lugar}.${territorio ? '' : ' Pide territorio para un departamento o municipio; hay variables sin total nacional.'}`,
+      ...(faltan.length && serie.length ? [`Sin fila publicada para ${faltan.join(', ')}: no significa cero.`] : []),
+      ...(territorio ? [] : ['Pide territorio para un departamento o municipio; hay variables sin total nacional.']),
       ...(vistas.some((d) => d.anio > hoy) ? [`Los años posteriores a ${hoy} son proyecciones.`] : []),
     ],
   }

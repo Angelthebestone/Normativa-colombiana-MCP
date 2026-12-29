@@ -3,17 +3,13 @@ Fuente: Secretaría de Economía de México — SNICE (snice). Textos de la fuen
 Estado del bloque: cubierto en parte. La preferencia sale del acuerdo publicado en 2016 con fracciones de la LIGIE 2012; las modificaciones posteriores no se revisaron.
 Enlace oficial: https://sidof.segob.gob.mx/dof/sidof/notas/nota/5435456
 
-1. 0402.10.01 — Leche en polvo o en pastillas.
-   IGI general (importación): 45 %
+Encabezado común: Leche y nata (crema), concentradas o con adición de azúcar u otro edulcorante › En polvo, gránulos o demás formas sólidas, con un contenido de materias grasas inferior o igual al 1.5% en peso
+Común a estas líneas:
    IGE (exportación): Ex.
    Unidad: Kg
-   Enlace: https://www.snice.gob.mx/cs/avi/snice/home.html
-
-2. 0402.10.99 — Las demás.
-   IGI general (importación): AMX (10%+0.36 Dls por Kg de azúcar)
-   IGE (exportación): Ex.
-   Unidad: Kg
-   Enlace: https://www.snice.gob.mx/cs/avi/snice/home.html
+Enlace de estas líneas: https://www.snice.gob.mx/cs/avi/snice/home.html
+1. 0402.10.01 — Leche en polvo o en pastillas · IGI general (importación): 45 %
+2. 0402.10.99 — Las demás · IGI general (importación): AMX (10%+0.36 Dls por Kg de azúcar)
 
 Líneas 1-2 de 2.
 Alianza del Pacífico, fracciones LIGIE 2012 con los dígitos 040210 (no se convierten a las vigentes):

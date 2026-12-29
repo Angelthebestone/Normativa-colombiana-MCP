@@ -3,42 +3,21 @@ Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en ingl�
 Estado del bloque: cubierto en parte. Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.
 Enlace oficial: https://hts.usitc.gov/
 
-1. 8703.23.01.10 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Motor homes
+Encabezado común: Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc
+Común a estas líneas:
    Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
-   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Columna especial: Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2: 10%
    Notas de la fuente: See 9903.90.08 (solo Federación de Rusia, según esa partida).
-   Enlace: https://hts.usitc.gov/
-
-2. 8703.23.01.20 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Station wagons under 160 cm in height
-   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
-   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
-   Notas de la fuente: See 9903.90.08 (solo Federación de Rusia, según esa partida).
-   Enlace: https://hts.usitc.gov/
-
-3. 8703.23.01.30 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Other
-   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
-   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
-   Notas de la fuente: See 9903.90.08 (solo Federación de Rusia, según esa partida).
-   Enlace: https://hts.usitc.gov/
-
-4. 8703.23.01.40 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Other
-   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
-   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
-   Notas de la fuente: See 9903.90.08 (solo Federación de Rusia, según esa partida).
-   Enlace: https://hts.usitc.gov/
-
-5. 8703.23.01.60 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with more than 4 cylinders but not more than 6 cylinders
-   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
-   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
-   Notas de la fuente: See 9903.90.08 (solo Federación de Rusia, según esa partida).
-   Enlace: https://hts.usitc.gov/
+Enlace de estas líneas: https://hts.usitc.gov/
+1. 8703.23.01.10 — Motor homes
+2. 8703.23.01.20 — Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Station wagons under 160 cm in height
+3. 8703.23.01.30 — Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Other
+4. 8703.23.01.40 — Other › New › Having engines with not more than 4 cylinders › Other
+5. 8703.23.01.60 — Other › New › Having engines with more than 4 cylinders but not more than 6 cylinders
 
 Líneas 1-5 de 7: faltan 2; repite con pagina=2.
+Columna especial: CO figura si hay preferencia del acuerdo (exige origen, que no se comprueba). Columna 2: países sin trato de nación más favorecida; no es la de Colombia.
 Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se comprueba si este código está exento (nota 52 del capítulo 99): https://hts.usitc.gov/search?query=9903.05.32
 Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):
 Exención 9903.05.86: «The duty provided in the applicable subheading» — Articles provided for in subdivision (b) of U.S. note 52 to this subchapter

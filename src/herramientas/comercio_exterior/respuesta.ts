@@ -1,5 +1,6 @@
 import { type Bloque, NOMBRE_DE_MERCADO, type Mercado, type Respuesta } from '../../fuentes/comercio/catalogo.ts'
 import { codificarRef } from '../../nucleo/dominios/pedido.ts'
+import { compactar } from './compacto.ts'
 
 export const PREFIJO_REF = 'comercio'
 
@@ -38,7 +39,7 @@ function lineasDeEstado(c: Consulta, r: Extract<Respuesta, { readonly tipo: 'hal
 
 function lineasHalladas(c: Consulta, r: Extract<Respuesta, { readonly tipo: 'hallado' }>, desde: number): ReadonlyArray<string> {
   if (!r.lineas.length) return r.total ? [`La página ${c.pagina} no tiene líneas: hay ${r.total} en total.`] : []
-  const lineas = r.lineas.flatMap((l, i) => [
+  const lineas = r.compacta ? compactar(r.lineas, desde) : r.lineas.flatMap((l, i) => [
     '',
     `${desde + i + 1}. ${l.titulo}`,
     ...l.datos.flatMap(([etiqueta, valor]) => (valor === undefined ? [] : [`   ${etiqueta}: ${valor}`])),

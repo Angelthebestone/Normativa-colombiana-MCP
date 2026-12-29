@@ -6,8 +6,9 @@ Entidad: Instituto Colombiano De Bienestar Familiar - ICBF
 Consulta: del 2026-12-28 al 2026-12-31
 Enlace oficial: https://www.sucop.gov.co/entidades/icbf/Normativa?IDNorma=37292
 Documentos:
-- Borrador del proyecto: https://www.sucop.gov.co/formulacion_/Procesos/PN-2027-37292/pdf_v0.pdf
-- Memoria justificativa: https://www.sucop.gov.co/formulacion_/Procesos/PN-2027-37292/Memoria%20justificativa%20del%20proyecto%20PN-2027-37292.pdf
+1. Borrador del proyecto: https://www.sucop.gov.co/formulacion_/Procesos/PN-2027-37292/pdf_v0.pdf
+2. Memoria justificativa: https://www.sucop.gov.co/formulacion_/Procesos/PN-2027-37292/Memoria%20justificativa%20del%20proyecto%20PN-2027-37292.pdf
+Para leer o guardar otro documento de la lista, añade su número a la ref: proyecto:sucop:37292:2.
 
 --- Texto: Borrador del proyecto ---
 Línea gratuita nacional ICBF
@@ -45,7 +46,7 @@ de reasumir la competencia y revisar los actos expedidos, conforme al
 ordenamiento jurídico.
 Que el artículo 12 de la Ley 80 de 1993 permite a los jefes y representantes legales
 delegar total o parcialmente la competencia contractual en servidores del nivel
-Trozo siguiente: norma con proyectos=true, ref="proyecto:sucop:37292", desde=1.
+Trozo siguiente: norma con proyectos=true, ref="proyecto:sucop:37292", limite_caracteres=600, desde=1.
 
 Para el texto de la memoria justificativa: norma con proyectos=true, ref="proyecto:sucop:37292:memoria".
 

@@ -44,7 +44,7 @@ const CAMPOS = ['infoEmpresa.nombreEmpresa', 'infoEmpresa.corte', 'procesos']
 type Documento = z.infer<typeof DOCUMENTO>
 
 const linea = (p: z.infer<typeof PROCESO>, corte: string): string =>
-  [p.nombre, `etapa ${p.etapa_proceso ?? 'no publicada'}`, `admitido ${p.fecha_admision ?? 'sin fecha'}`, p.fecha_cierre ? `cerrado ${p.fecha_cierre}` : 'sin fecha de cierre publicada', p.origen_proceso, `según el corte ${corte}`]
+  [p.nombre, `etapa ${p.etapa_proceso?.trim() || 'no publicada'}`, `admitido ${p.fecha_admision?.trim() || 'sin fecha'}`, p.fecha_cierre ? `cerrado ${p.fecha_cierre}` : 'sin fecha de cierre publicada', p.origen_proceso, `según el corte ${corte}`]
     .filter(Boolean)
     .join(' · ')
 

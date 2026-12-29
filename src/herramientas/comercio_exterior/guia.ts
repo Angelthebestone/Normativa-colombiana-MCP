@@ -9,6 +9,7 @@ Arancel, impuestos, requisitos y sanciones de un producto en fuentes oficiales. 
 - \`codigo\`: 6 a 10 dígitos. No hace falta para \`seccion: "sanciones"\`.
 - \`seccion\`: \`arancel\` (defecto), \`impuestos\`, \`requisitos\` o \`sanciones\`.
 - \`destino\`: obligatorio al exportar a la UE salvo en sanciones (dos letras).
+- Al importar, \`arancel\` ya trae el IVA y la base legal que la DIAN publica de cada tasa; \`impuestos\` solo repite el IVA.
 - \`pagina\`: líneas de la siguiente página. Seis dígitos pueden abarcar varias líneas nacionales: se listan todas o se dice cuántas faltan.
 - \`ref\`: repite una consulta anterior.
 
@@ -29,6 +30,7 @@ Los ficheros grandes se guardan reducidos en la caché de disco; con \`CACHE_DIR
 - Las tasas salen por separado, con su año o vigencia, su acto y su enlace. **No se suman**, no se calcula el valor a pagar ni la multa, y no se afirma que una preferencia o un recargo aplique a un envío.
 - Si la tabla es de un año distinto al actual, la respuesta lo dice.
 - Las descripciones salen en el idioma de la fuente y la respuesta dice cuál es.
+- En EE. UU., México y la DIAN lo que comparten varias líneas sale una vez (\`Encabezado común\`, \`Común a estas líneas\`) y cada código va en una línea.
 
 ## Ejemplos
 

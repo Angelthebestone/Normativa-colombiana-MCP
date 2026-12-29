@@ -44,7 +44,7 @@ async function deLaDian(bloque: 'arancel' | 'impuestos', codigo: string, mercado
   }
   const notas = [`No se comprobaron preferencias por origen (si aplica algún acuerdo comercial con ${NOMBRE_DE_MERCADO[mercado]}) ni medidas de defensa comercial.`]
   const estado: Estado = { tipo: 'parcial', motivo: LO_QUE_FALTA[bloque], enlace: ARANCEL_CO.descriptor.portal }
-  return { tipo: 'hallado', estado, lineas, total: codigos.length, notas }
+  return { tipo: 'hallado', estado, lineas, total: codigos.length, notas, compacta: true }
 }
 
 type Importacion = { readonly seccion: Bloque; readonly codigo: string; readonly mercado: Mercado; readonly desde: number }

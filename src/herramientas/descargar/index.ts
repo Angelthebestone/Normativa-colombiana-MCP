@@ -14,7 +14,7 @@ export const ANOTACIONES: ToolAnnotations = { readOnlyHint: false, destructiveHi
 export const TITULO = 'Descargar documentos a una carpeta'
 
 export const DESCRIPCION =
-  'Guarda en disco hasta 10 documentos de las demás herramientas: el fichero original si la fuente lo publica y, si no, el texto completo en .md. Cada uno se pide con la ref que dio un listado o, si es una norma, con tipo, numero y anio. Devuelve ruta, bytes, formato y origen, nunca el texto. No sobrescribe. Formas de ref por fuente en guia://descargar.'
+  'Guarda en disco hasta 10 documentos de las demás herramientas: el original si la fuente lo publica y, si no, su texto en .md. De un proyecto guarda uno, quizá no el radicado. Cada uno: la ref de un listado o, si es norma, tipo, numero y anio. Devuelve ruta, bytes, formato y origen, nunca el texto. No sobrescribe. Más en guia://descargar.'
 
 const numeroOAnio = z.coerce.string().optional()
 
@@ -41,7 +41,7 @@ Guarda documentos en una carpeta del equipo donde corre el servidor. La respuest
 | Qué | Forma |
 | --- | --- |
 | Norma | la \`ref\` de \`norma\` (\`gestor:\`, \`gestor_anexo:\`, \`suin:\`, \`creg:\`, \`dian:\`, \`senado:\`, \`sectorial:\`) o \`{tipo, numero, anio, institucion}\` |
-| Proyecto | la \`ref\` que da \`norma\` con \`proyectos:true\` (\`proyecto:sucop:37292\`, y \`:memoria\` para la memoria) |
+| Proyecto | la \`ref\` que da \`norma\` con \`proyectos:true\` (\`proyecto:sucop:37292\`; \`:memoria\` para la memoria y \`:2\`, \`:3\`… para otro documento de su lista). Sin sufijo se guarda el primero que se puede leer |
 | Código por nombre | \`{tipo:"código de comercio"}\` |
 | Corte Constitucional | \`constitucional:C-337/11\`, \`constitucional:<ruta o URL de la lista>\` |
 | Corte Suprema | \`suprema:<sala>:<ruta de la lista>\` |

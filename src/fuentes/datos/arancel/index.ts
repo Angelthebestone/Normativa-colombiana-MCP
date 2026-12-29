@@ -100,13 +100,33 @@ async function buscar(filtro: FiltroDatos, { desde, cuantos }: Tramo): Promise<P
   return paginaDe(filas.slice(desde), cuantos, registroDeLista, filas.length ? 'Consulta la ref de una subpartida para leer descripción completa, unidad física, gravamen e IVA.' : undefined)
 }
 
+// La columna «Leg» no trae texto: la norma que fija la tasa va en el globo de su imagen (medido el 2026-12-29).
+const GLOBO = /toolTip\(this,\s*'((?:[^'\\]|\\.)*)'/
+const SIN_DIARIO = /\s*DIARIO OFICIAL NO\.\s+PÁG\.\s*$/i
+
+const baseLegalDe = (globo: string | undefined): string | undefined => {
+  const dicho = GLOBO.exec(globo ?? '')?.[1]
+  return dicho ? colapsarEspacios(dicho.replace(SIN_DIARIO, '')).trim() : undefined
+}
+
+type Celda = { readonly texto: string; readonly esFecha: boolean; readonly legal?: string }
+
+/** «15% desde 01-ene-2017 (base legal: …)»; un «…» en la columna «Hasta» es que no publica fin. */
+function filaDePopup(celdas: ReadonlyArray<Celda>): string | undefined {
+  const valores = celdas.filter((c) => !c.esFecha && c.texto && c.texto !== 'GRAVAMEN ARANCELARIO').map((c) => c.texto)
+  if (!valores.length) return undefined
+  const [desde, hasta] = celdas.filter((c) => c.esFecha).map((c) => (c.texto === '...' ? '' : c.texto))
+  const legal = celdas.flatMap((c) => c.legal ?? [])
+  return [valores.join(' — '), desde && `desde ${desde}`, hasta && `hasta ${hasta}`, legal.length && `(base legal: ${legal.join('; ')})`].filter(Boolean).join(' ')
+}
+
 function textoPopup(html: string): string | undefined {
   const doc = leerHtml(html)
-  const filas = doc.find('tbody tr').mapa((tr) => {
-    const celdas = tr.find('td').mapa((td) => colapsarEspacios(td.text())).filter(Boolean)
-    return celdas.length >= 2 ? celdas.join(' | ') : undefined
-  })
-  return filas.length ? filas.join('; ') : textoONada(doc.find('body').text())
+  const filas = doc.find('tbody tr').mapa((tr) =>
+    filaDePopup(tr.find('td').mapa((td) => ({ texto: colapsarEspacios(td.text()), esFecha: td.attr('class') === 'tdFechas', legal: baseLegalDe(td.find('img').attr('onmouseover')) }))),
+  )
+  const leidas = filas.filter(Boolean)
+  return leidas.length ? leidas.join('; ') : textoONada(doc.find('body').text())
 }
 
 async function medida(url: string, params: Readonly<Record<string, string>>, cookie: string): Promise<string | undefined> {
@@ -124,7 +144,8 @@ function camposDePerfil(html: string): ReadonlyArray<Dato> {
   const texto = colapsarEspacios(doc.text())
   const descripcion = /Descripci[oó]n\s+(.+?)\s+\d{2}-[a-z]{3}-\d{4}/i.exec(texto)?.[1]?.trim()
   const unidad = /Unidad\s+f[ií]sica\s+(.+?)\s+\d{2}-[a-z]{3}-\d{4}/i.exec(texto)?.[1]?.trim()
-  const vigencia = /ARIAN\s+[\d.]+\s+(\d{2}-[a-z]{3}-\d{4}(?:\s*\.\.\.)?)/i.exec(texto)?.[1]?.trim()
+  const [, desde, hasta] = /ARIAN\s+[\d.]+\s+(\d{2}-[a-z]{3}-\d{4})(?:\s+(\d{2}-[a-z]{3}-\d{4}))?/i.exec(texto) ?? []
+  const vigencia = desde && `desde ${desde}${hasta ? ` hasta ${hasta}` : ''}`
   return [['Descripción completa', descripcion], ['Unidad física', unidad], ['Vigencia', vigencia]]
 }
 

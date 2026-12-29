@@ -23,6 +23,8 @@ type Relatoria = {
   readonly fuente: string
   readonly portal: string
   readonly censura?: true
+  /** El nombre del fichero a partir del texto leído, cuando el identificador no dice nada. */
+  readonly nombreDe?: (cuerpo: string) => string | undefined
   obtener(id: string, r: Relatoria): Promise<Documento>
 }
 
@@ -32,7 +34,24 @@ async function deDestino(nombre: string, destino: Destino, r: Relatoria): Promis
   const texto = (x: Cargada): string => `${x.cabecera.join('\n')}\n\n${x.texto}`
   const cuerpo = typeof c === 'string' ? c : texto(c)
   const titulo = cuerpo.split('\n')[0]!
-  return documentoDeTexto({ nombre, titulo, url: ENLACE.exec(cuerpo)?.[1] ?? r.portal, cuerpo, aviso: r.censura && CENSURADA })
+  return documentoDeTexto({ nombre: r.nombreDe?.(cuerpo) ?? nombre, titulo, url: ENLACE.exec(cuerpo)?.[1] ?? r.portal, cuerpo, aviso: r.censura && CENSURADA })
+}
+
+const nombreDeSic = (cuerpo: string): string | undefined => {
+  const [, clase, fecha, expediente] = /^(Sentencia|Auto) del (\d{4}-\d{2}-\d{2}), expediente ([\d-]+)/m.exec(cuerpo) ?? []
+  return expediente && `${clase}-sic-${expediente}-${fecha}`
+}
+
+const nombreDeSupersociedades = (cuerpo: string): string | undefined => {
+  const [, clase, numero, anio] = /^(Sentencia|Concepto)\b[^\n]*?(\d{3}-\d+) del (\d{4})-\d{2}-\d{2}/m.exec(cuerpo) ?? []
+  return numero && `${clase}-supersociedades-${numero}-${anio}`
+}
+
+// El nombre que sirve SAMAI es su código interno; solo se conserva que sea un voto particular.
+const VOTO = /(salvamento|aclaraci[oó]n)/i
+const votoDe = (nombre: string): string => {
+  const clase = VOTO.exec(nombre)?.[1]?.toLowerCase()
+  return clase ? `-${clase}-de-voto` : ''
 }
 
 const ultimo = (ruta: string): string => ruta.split('/').at(-1)!.replace(/\.\w+$/, '')
@@ -50,12 +69,12 @@ async function delConsejo(pedido: string, r: Relatoria): Promise<Documento> {
   const id = await idDeConsejo(pedido)
   const hallada = await consejo.leer(id)
   const doc = hallada?.doc
-  const nombre = `consejo-estado-${id.replace(':', '-')}`
+  const nombre = `consejo-estado-${id.split(':')[0]}`
   if (!hallada || !doc?.url) return deDestino(nombre, deConsejo(id), r)
   // La dirección del fichero lleva un permiso temporal: el origen citable es la ficha del proceso, y no se repite en un error.
   try {
     const fichero = await documentoOriginal(nombre, doc.url, { nombre: 'el Consejo de Estado', dominios: [r.portal, ALMACEN_DE_SAMAI] })
-    return { ...fichero, origen: hallada.prov.url }
+    return { ...fichero, nombre: `${nombre}${votoDe(fichero.nombre)}`, origen: hallada.prov.url }
   } catch (e) {
     registrar({ aviso: 'no se pudo bajar el fichero de SAMAI', error: e instanceof Error ? e.name : typeof e })
     const texto = await deDestino(nombre, deConsejo(id), r)
@@ -76,10 +95,10 @@ export const RELATORIAS: Readonly<Record<Corte, Relatoria>> = {
   constitucional: { fuente: 'corte', portal: 'https://www.corteconstitucional.gov.co/relatoria', obtener: (id, r) => deDestino(`sentencia-${ultimo(id.replace(/\/(\d{2,4})$/, '-$1'))}`, deConstitucional(`ruta="${id}"`, id, id.includes('/') && !/\.html?$/i.test(id) ? id : ultimo(id)), r) },
   suprema: { fuente: 'suprema', portal: 'https://consultaprovidenciasbk.cortesuprema.gov.co/', obtener: deLaSuprema },
   consejo_estado: { fuente: 'consejo', portal: 'https://samai.consejodeestado.gov.co', obtener: delConsejo },
-  sic: { fuente: 'sic_relatoria', portal: 'https://relatoria.sic.gov.co', censura: true, obtener: (id, r) => deDestino(`sic-${id}`, deSic(id), r) },
+  sic: { fuente: 'sic_relatoria', portal: 'https://relatoria.sic.gov.co', censura: true, nombreDe: nombreDeSic, obtener: (id, r) => deDestino(`sic-${id}`, deSic(id), r) },
   jep: { fuente: 'jep_relatoria', portal: 'https://relatoria.jep.gov.co', censura: true, obtener: (id, r) => deDestino(`jep-${ultimo(id)}`, destinoDeJep(id), r) },
   ccb: { fuente: 'ccb_laudos', portal: 'https://bibliotecadigital.ccb.org.co', censura: true, obtener: (id, r) => deDestino(`laudo-ccb-${id}`, destinoDeCcb(id), r) },
-  supersociedades: { fuente: 'supersociedades_relatoria', portal: 'https://tesauro.supersociedades.gov.co', censura: true, obtener: (id, r) => deDestino(`supersociedades-${id}`, destinoDeSupersociedades(id), r) },
+  supersociedades: { fuente: 'supersociedades_relatoria', portal: 'https://tesauro.supersociedades.gov.co', censura: true, nombreDe: nombreDeSupersociedades, obtener: (id, r) => deDestino(`supersociedades-${id}`, destinoDeSupersociedades(id), r) },
 }
 
 export async function documentoDeProvidencia(ref: string): Promise<Documento> {

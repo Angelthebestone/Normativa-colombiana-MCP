@@ -552,4 +552,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'consejo-id-por-radicado', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', id: '25000232700020100254001:2BAB6685C71FC5DBA623C381090473EBC602938ADF40BDF78E322AC43D24A070', cabecera: true, limite_caracteres: 400 } },
   { nombre: 'consejo-una-sola-pagina', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', palabras: 'órbita geoestacionaria', limite: 1 } },
   { nombre: 'sic-ficha-sin-adjunto', herramienta: 'norma', argumentos: { ref: 'sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/resolucion-00071-de-2026' } },
+  // Ronda 4 uso-real: fila elegida en SECOP I, documento legible de un proyecto y homónimo con años sin fila.
+  { nombre: 'contratacion-secop-i-varias-filas', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249:89141f' } },
+  { nombre: 'contratacion-secop-i-fila', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~c8a7d074:234755' } },
+  { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
+  { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
 ]

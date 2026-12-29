@@ -58,11 +58,16 @@ const PROYECTO = /^\s*proyecto:/i
 /** El documento que publica la fuente del proyecto; sin él, su ficha. */
 async function deProyecto(ref: string): Promise<Documento> {
   const { proyecto, ficha, documento, origen } = await proyectoDeRef(ref)
-  const nombre = ref.trim().replaceAll(':', '-')
+  const base = `proyecto-${proyecto.fuente}-${proyecto.id}`
+  const nombre = documento ? `${base}-${documento.etapa}` : base
   const deFicha = (motivo: string): Documento => documentoDeTexto({ nombre, titulo: proyecto.titulo, url: proyecto.url, cuerpo: ficha, aviso: `${NO_ES_NORMA} ${motivo}` })
-  if (!documento?.url) return deFicha('La fuente no enlaza su texto: se guardó la ficha.')
+  if (!documento?.url) {
+    const gacetas = proyecto.documentos.some((d) => d.gaceta) ? ' Sus textos están en las gacetas de la lista: pídelas con norma.' : ''
+    return deFicha(`La fuente no enlaza su texto: se guardó la ficha.${gacetas}`)
+  }
   try {
-    return { ...(await documentoOriginal(nombre, documento.url, origen)), aviso: `${NO_ES_NORMA} Documento: ${documento.etapa}.` }
+    // El nombre que sirve el portal no dice qué documento es («pdf_v0.pdf»).
+    return { ...(await documentoOriginal(nombre, documento.url, origen)), nombre, aviso: `${NO_ES_NORMA} Documento: ${documento.etapa}.` }
   } catch (e) {
     return deFicha(`No se pudo bajar su documento (${mensajeDe(e)}): se guardó la ficha.`)
   }

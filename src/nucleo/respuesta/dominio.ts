@@ -133,7 +133,9 @@ type FichaPorSecciones = { readonly modo?: string; readonly titulo: string; read
 const bloqueDe = (s: Seccion): Bloque => {
   const cabeza = ['', `## ${s.nombre} (${s.clave})`]
   if ('aviso' in s) return { cabeza: [...cabeza, s.aviso], campos: [], pie: [] }
-  return { cabeza: [...cabeza, s.titulo], campos: s.campos, pie: s.pie }
+  // La ficha de empresa repite el título en «Razón social», que es el campo que se compara entre fuentes.
+  const repetido = s.campos.some(([etiqueta, valor]) => etiqueta === 'Razón social' && valor === s.titulo)
+  return { cabeza: repetido ? cabeza : [...cabeza, s.titulo], campos: s.campos, pie: s.pie }
 }
 
 /** Una ficha con una sección por fuente; las vacías, caídas o apagadas también salen, con su motivo. */

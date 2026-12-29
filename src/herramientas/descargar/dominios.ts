@@ -75,7 +75,9 @@ async function deDatos(p: Pedido): Promise<Documento> {
 
 async function deComercio(p: Pedido): Promise<Documento> {
   const ref = refDe(p)
-  return documentoDeFicha(`comercio-${idDe(ref).replaceAll('.', '-')}`, 'Comercio exterior', await comercio.escribirCompleto(ref))
+  // El id termina en la página, que aquí no cuenta: se guarda la consulta entera.
+  const partes = idDe(ref).split('.').slice(0, -1).filter((x) => x !== '-')
+  return documentoDeFicha(`comercio-${partes.join('-')}`, 'Comercio exterior', await comercio.escribirCompleto(ref))
 }
 
 async function delDiario(p: Pedido): Promise<Documento> {

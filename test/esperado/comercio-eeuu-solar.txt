@@ -3,17 +3,16 @@ Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en ingl�
 Estado del bloque: cubierto en parte. Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.
 Enlace oficial: https://hts.usitc.gov/
 
-1. 8541.43.00.10 — Semiconductor devices (for example, diodes, transistors, semiconductor-based transducers); photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED), whether or not assembled with other light-emitting diodes (LED); mounted piezo-electric crystals; parts thereof › Photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED) › Photovoltaic cells assembled in modules or made up into panels › Crystalline silicon photovoltaic cells of a kind described in statistical note 12 to this chapter
+Encabezado común: Semiconductor devices (for example, diodes, transistors, semiconductor-based transducers); photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED), whether or not assembled with other light-emitting diodes (LED); mounted piezo-electric crystals; parts thereof › Photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED) › Photovoltaic cells assembled in modules or made up into panels
+Común a estas líneas:
    Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 35%
-   Enlace: https://hts.usitc.gov/
-
-2. 8541.43.00.80 — Semiconductor devices (for example, diodes, transistors, semiconductor-based transducers); photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED), whether or not assembled with other light-emitting diodes (LED); mounted piezo-electric crystals; parts thereof › Photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED) › Photovoltaic cells assembled in modules or made up into panels › Other
-   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
-   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 35%
-   Enlace: https://hts.usitc.gov/
+   Columna 2: 35%
+Enlace de estas líneas: https://hts.usitc.gov/
+1. 8541.43.00.10 — Crystalline silicon photovoltaic cells of a kind described in statistical note 12 to this chapter
+2. 8541.43.00.80 — Other
 
 Líneas 1-2 de 2.
+Columna especial: CO figura si hay preferencia del acuerdo (exige origen, que no se comprueba). Columna 2: países sin trato de nación más favorecida; no es la de Colombia.
 Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se comprueba si este código está exento (nota 52 del capítulo 99): https://hts.usitc.gov/search?query=9903.05.32
 Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):
 Exención 9903.05.86: «The duty provided in the applicable subheading» — Articles provided for in subdivision (b) of U.S. note 52 to this subchapter

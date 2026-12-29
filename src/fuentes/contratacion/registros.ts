@@ -10,8 +10,8 @@ import { leerUrl } from '../../nucleo/url.ts'
 
 type Opcional = 'nitEntidad' | 'referencia' | 'contratista' | 'nitContratista' | 'objeto' | 'tipo' | 'modalidad' | 'fechaFirma' | 'fechaInicio' | 'fechaFin' | 'valor' | 'estado' | 'ubicacion' | 'proceso' | 'enlace' | 'actualizado'
 
-/** `otros` resume las demás filas del mismo proceso, donde un número reúne varios contratos. */
-export type Contrato = { readonly id: string; readonly entidad: string; readonly otros?: string } & { readonly [K in Opcional]?: string }
+/** `otros` resume las demás filas del mismo proceso; `fila` distingue las que comparten número y `aviso` dice cuál se muestra. */
+export type Contrato = { readonly id: string; readonly entidad: string; readonly otros?: string; readonly fila?: string; readonly aviso?: string } & { readonly [K in Opcional]?: string }
 
 export type FiltroContratos = {
   readonly palabras?: string

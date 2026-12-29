@@ -77,9 +77,8 @@ function consultaDeRef(p: Parametros): Consulta {
   return consultaDe(leida.data)
 }
 
-async function exportar(c: Consulta, portal: PortalMercado, desde: number): Promise<Respuesta> {
+async function exportar(c: Consulta, portal: PortalMercado, { desde, cuantos }: { readonly desde: number; readonly cuantos: number }): Promise<Respuesta> {
   if (!activa(portal.descriptor.clave)) throw new ArgumentoInvalidoError(avisoApagada(portal.descriptor.clave, portal.descriptor.nombre))
-  const cuantos = c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA
   if (c.seccion === 'sanciones') return portal.sanciones({ desde, cuantos })
   const pedido: Pedido = { codigo: c.codigo!, destino: c.destino, desde, cuantos }
   return portal[c.seccion](pedido)
@@ -96,9 +95,9 @@ async function pagina(c: Consulta): Promise<Pagina> {
     const arancel = { nombre: ARANCEL_CO.descriptor.nombre, clave: 'arancel', idioma: 'español' }
     return { origen: c.seccion === 'sanciones' ? ORIGEN_SANCIONES_CO : arancel, respuesta, desde, tamano }
   }
-  const tamano = c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA
+  const tamano = c.seccion === 'sanciones' ? 1 : (portal.porPagina?.[c.seccion] ?? LINEAS_POR_PAGINA)
   const desde = (c.pagina - 1) * tamano
-  const respuesta = await exportar(c, portal, desde)
+  const respuesta = await exportar(c, portal, { desde, cuantos: tamano })
   const { nombre, clave } = portal.descriptor
   return { origen: { nombre, clave, idioma: portal.idioma }, respuesta, desde, tamano }
 }

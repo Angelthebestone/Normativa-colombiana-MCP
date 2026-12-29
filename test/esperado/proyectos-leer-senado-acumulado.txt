@@ -8,7 +8,8 @@ Fechas: 14/03/2023
 Autores: H.S.. JUAN DIEGO ECHAVARRIA SANCHEZ, JUAN CARLOS GARCÉS ROJAS
 Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=8707
 Documentos:
-- Senado: Exposición de motivos: Gaceta 152/2023 (norma con institucion="gaceta_congreso", palabras="152/2023")
-- Senado: Primera Ponencia: Gaceta 567/2023 (norma con institucion="gaceta_congreso", palabras="567/2023")
+1. Senado: Exposición de motivos: Gaceta 152/2023
+2. Senado: Primera Ponencia: Gaceta 567/2023
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -20,9 +20,9 @@ const LARGO_RUTA = 230
 const SUFIJOS = 999
 const RESERVADOS = /^(?:con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i
 
-/** Un nombre válido en Windows, macOS y Linux, sin separadores ni «..». @example nombreSeguro('../Ley 909: 2004') // 'ley-909-2004' */
+/** Un nombre válido en Windows, macOS y Linux: minúsculas y guiones, sin separadores ni «..». @example nombreSeguro('../Ley_909: 2004') // 'ley-909-2004' */
 function nombreSeguro(texto: string, largo = LARGO_NOMBRE): string {
-  const limpio = sinTildes(texto).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/\.{2,}/g, '.').replace(/-{2,}/g, '-')
+  const limpio = sinTildes(texto).toLowerCase().replace(/[^a-z0-9.-]+/g, '-').replace(/\.{2,}/g, '.').replace(/-{2,}/g, '-')
   const recortado = limpio.replace(/^[-._]+/, '').slice(0, largo).replace(/[-._]+$/, '') || 'documento'
   return RESERVADOS.test(recortado) ? `_${recortado}` : recortado
 }
