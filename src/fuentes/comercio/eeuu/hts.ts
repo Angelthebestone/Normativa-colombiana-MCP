@@ -87,7 +87,7 @@ function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
 const esIndice = (x: unknown): x is IndiceHts => INDICE.safeParse(x).success
 
 export async function indiceHts(r: Revision): Promise<IndiceHts> {
-  return indiceDe(`hts:${r.url}`, esIndice, async () => {
+  return indiceDe(`hts-2:${r.url}`, esIndice, async () => {
     const { status, datos } = await pedirBytes(r.url, { accept: 'application/json', efimero: true })
     if (status !== 200) throw new Error(`${QUIEN} respondió ${status} al pedir el arancel.`)
     return armarIndice(jsonConForma(z.array(FILA), datos.toString('utf8'), QUIEN))

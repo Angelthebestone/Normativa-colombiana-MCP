@@ -1,7 +1,7 @@
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import { hallado, type Inexistente, type Linea, type Pedido, type PortalMercado, type Respuesta } from '../tipos.ts'
 import { porCodigoNacional } from '../indice.ts'
-import { type Fila99, filasPara } from './capitulo99.ts'
+import { type Fila99, filasPara, notasSoloRusia } from './capitulo99.ts'
 import { hmf, mpf } from './cargos.ts'
 import { ARCHIVO, indiceHts, type IndiceHts, type LineaHts, type Revision, revisionVigente } from './hts.ts'
 import { ALERTAS, alertasDeColombia } from './requisitos.ts'
@@ -31,22 +31,29 @@ const fila = (f: Fila99): string => `«${f.g}» — ${f.d}`
 function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): ReadonlyArray<string> {
   // Quien consulta el propio capítulo 99 ya tiene las filas como líneas.
   if (p.codigo.startsWith('99')) return []
-  const { colombia, exenciones, medidas } = filasPara(indice.capitulo99, p.codigo)
-  if (!colombia.length) return [`El ${r.nombre} no trae ninguna fila del capítulo 99 que nombre a Colombia; compruébalo en ${PORTAL}.`]
+  const { colombia, exenciones, global, exencionesGlobales, medidas } = filasPara(indice.capitulo99, p.codigo)
+  if (!colombia.length && !global.length) return [`El ${r.nombre} no trae ninguna fila del capítulo 99 que nombre a Colombia ni recargo global 9903.03.01; compruébalo en ${PORTAL}.`]
   const recargo = colombia.map((c) => `Recargo aparte, no incluido en las tasas de arriba: ${c.n} ${fila(c)}. No se comprueba si este código está exento (nota 52 del capítulo 99): ${NOTA_52}`)
+  const recargoGlobal = global.map((g) => `Recargo global publicado en el HTS (el servidor no comprueba si sigue en vigor ni si este código está exento): ${g.n} ${fila(g)}`)
   // Las filas largas solo en la primera página; las siguientes remiten a ella.
-  if (p.desde > 0) return [...recargo, 'Las exenciones y las medidas sectoriales del capítulo 99 van en la página 1.']
+  if (p.desde > 0) return [...recargo, ...recargoGlobal, 'Las exenciones y las medidas sectoriales del capítulo 99 van en la página 1.']
   return [
     ...recargo,
     'Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):',
     ...exenciones.map((f) => `Exención ${f.n}: ${fila(f)}`),
+    ...(recargoGlobal.length
+      ? [...recargoGlobal, ...exencionesGlobales.map((f) => `Exención de 9903.03.01 (${f.n}): ${fila(f)}`)]
+      : []),
     ...(medidas.length
       ? [`Medidas sectoriales del capítulo 99 que pueden tocar el capítulo ${p.codigo.slice(0, 2)}, por sí o como parte o derivado; suman derecho y no se cruzan con el código:`, ...medidas.map((f) => `Medida sectorial ${f.n}: ${fila(f)}`)]
       : []),
   ]
 }
 
-function lineaDeArancel(l: LineaHts): Linea {
+const anotarRusia = (nota: string, soloRusia: ReadonlySet<string>): string =>
+  nota ? nota.replace(/\b9903\.90\.\d{2}\b/g, (id) => (soloRusia.has(id) ? `${id} (solo Federación de Rusia, según esa partida)` : id)) : ''
+
+function lineaDeArancel(l: LineaHts, soloRusia: ReadonlySet<string>): Linea {
   const heredada = l.h ? ' (heredada de la línea de 8 dígitos)' : ''
   return {
     titulo: `${l.n} — ${l.d}`,
@@ -54,7 +61,7 @@ function lineaDeArancel(l: LineaHts): Linea {
       ['Tasa general (NMF)', l.g ? `${l.g}${heredada}` : 'no publicada en esta línea'],
       ['Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba)', l.s || undefined],
       ['Columna 2 (países sin trato de nación más favorecida; no es la de Colombia)', l.o || undefined],
-      ['Notas de la fuente', l.f || undefined],
+      ['Notas de la fuente', anotarRusia(l.f, soloRusia) || undefined],
     ],
     enlace: PORTAL,
   }
@@ -63,7 +70,8 @@ function lineaDeArancel(l: LineaHts): Linea {
 async function arancel(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
-  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map(lineaDeArancel)
+  const soloRusia = notasSoloRusia(c.indice.capitulo99)
+  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, soloRusia))
   const notas = [...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), `Versión: ${c.revision.nombre}, publicada el ${c.revision.fecha}. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.`]
   const estado = { tipo: 'parcial', motivo: 'Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.', enlace: PORTAL } as const
   return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
