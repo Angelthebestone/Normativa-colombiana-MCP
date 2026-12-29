@@ -1,0 +1,18 @@
+Modo: comercio exterior. Exportar de Colombia a Unión Europea (destino DE). Bloque: arancel. Código: 060311.
+Fuente: Comisión Europea — Access2Markets (a2m). Textos de la fuente en inglés (el Código Aduanero, en español).
+Estado del bloque: cubierto.
+
+1. 060311 — Roses
+   Third country duty (ERGA OMNES): 8.50% · período 01/11/2026 a 31/12/2026 · acto R2519260
+   Low-value consignment customs duty (ERGA OMNES): 3.00 EUR · período 01/11/2026 a sin fin publicado · acto R2603820 · 7 condición(es)
+   Supplementary unit (ERGA OMNES): p/st · período 01/01/2008 a 01/01/3000 · acto R0615492
+   Tariff preference (Colombia): 0% · período 01/08/2013 a sin fin publicado · acto D1207350
+   Additional duties (ERGA OMNES): sin fórmula publicada (ver condiciones en el enlace) · período 20/07/2025 a sin fin publicado · acto R2512270 · 2 condición(es) · excluye: Belarus, Russian Federation · nota: In case the goods are exported directly or indirectly from the Russian Federation or from Belarus, the additional customs duty based on Council Regulation (EU) 2025/1227 is applied.
+   Enlace: https://trade.ec.europa.eu/access-to-markets/en/results?product=060311&origin=CO&destination=DE
+
+Líneas 1-1 de 1.
+Códigos de la nomenclatura combinada de la UE para 060311; las tasas son las que publica Access2Markets hoy.
+ref: comercio:exportar.ue.arancel.060311.DE.1:4a9e8f
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

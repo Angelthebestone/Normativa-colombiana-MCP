@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { Cliente } from './cliente.ts'
 
 const PLAZO_MS = 20_000
-const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion', 'empresa', 'persona', 'datos']
+const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion', 'empresa', 'persona', 'datos', 'comercio_exterior']
 const sin = (...n: ReadonlyArray<string>): string[] => TODAS.filter((t) => !n.includes(t))
 
 type Vista = { readonly herramientas: ReadonlyArray<string>; readonly instrucciones: string; readonly llamar: Cliente['herramienta'] }
@@ -28,10 +28,12 @@ const HERRAMIENTAS: ReadonlyArray<readonly [Record<string, string>, ReadonlyArra
   [{ DOMINIOS: '-diario' }, sin('buscar_diario_oficial')],
   [{ DOMINIOS: '-contratacion' }, sin('contratacion')],
   [{ DOMINIOS: '-datos' }, sin('datos')],
+  [{ DOMINIOS: '-comercio' }, sin('comercio_exterior')],
+  [{ FUENTES: '-hts,-a2m,-mof_china,-snice,-siscomex' }, sin('comercio_exterior')],
   [{ DOMINIOS: '-persona' }, sin('persona')],
   [{ FUENTES: '-sirna,-copnia,-conalpe,-jcc,-pep,-sigep,-cvlac' }, sin('persona')],
   [{ DOMINIOS: '-empresa' }, sin('empresa')],
-  [{ DOMINIOS: '-norma,-jurisprudencia,-diario,-contratacion,-empresa,-persona,-datos' }, []],
+  [{ DOMINIOS: '-norma,-jurisprudencia,-diario,-contratacion,-empresa,-persona,-datos,-comercio' }, []],
   [{ DOMINIOS: 'jurisprudencia' }, ['norma', 'jurisprudencia']],
   [{ DOMINIOS: 'norma' }, ['norma']],
   [{ FUENTES: 'corte,suin' }, ['norma', 'jurisprudencia']],
@@ -65,6 +67,8 @@ test('una fuente apagada no se consulta y la respuesta lo dice', async () => {
     ['-multas', 'contratacion', { fuente: 'multas', entidad: '899999239' }],
     ['-paa_i', 'contratacion', { ref: 'paa_i:371183:5f741e' }],
     ['-suit', 'datos', { ref: 'suit:7603:ec6ccf' }],
+    ['-a2m', 'comercio_exterior', { operacion: 'exportar', mercado: 'ue', destino: 'DE', codigo: '060311' }],
+    ['-arancel', 'comercio_exterior', { operacion: 'importar', mercado: 'china', codigo: '0901119000' }],
     ['-jcc', 'persona', { ref: 'jcc:7693:12b139' }],
     ['-jep_relatoria', 'jurisprudencia', { corte: 'jep', palabras: 'amnistía' }],
     ['-ccb_laudos', 'jurisprudencia', { corte: 'ccb', palabras: 'arrendamiento' }],
@@ -86,7 +90,7 @@ test('una configuración que no se puede aplicar impide arrancar y dice por qué
   const casos: ReadonlyArray<readonly [Record<string, string>, RegExp]> = [
     [{ FUENTES: 'corte,-suin' }, /mezcla claves/],
     [{ FUENTES: 'cortee' }, /no conozco "cortee" \(¿corte\?\)/],
-    [{ DOMINIOS: 'foo' }, /Las claves son: norma, jurisprudencia, diario, contratacion, empresa, persona, datos/],
+    [{ DOMINIOS: 'foo' }, /Las claves son: norma, jurisprudencia, diario, contratacion, empresa, persona, datos, comercio/],
   ]
   for (const [entorno, motivo] of casos) {
     const r = spawnSync(process.execPath, ['server/index.js'], { env: { ...process.env, ...entorno }, input: '', encoding: 'utf8', timeout: PLAZO_MS })

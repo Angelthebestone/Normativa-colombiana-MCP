@@ -1,0 +1,7 @@
+Modo: comercio exterior. Exportar de Colombia a China. Bloque: impuestos. Código: 060311.
+Fuente: Ministerio de Finanzas de China — Arancel (mof_china). Textos de la fuente en chino.
+Estado del bloque: no cubierto. No hay una fuente oficial de IVA ni de impuesto al consumo consultable por código por esta vía.
+Enlace oficial: https://gss.mof.gov.cn/
+No significa que no haya impuestos.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
