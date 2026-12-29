@@ -28,6 +28,7 @@ export const schema = estricto({
 
 export type Parametros = z.infer<typeof schema>
 
+const ORIGEN_SANCIONES_CO = { nombre: 'Gestor Normativo de Función Pública', clave: 'gestor', idioma: 'español' }
 const LINEAS_POR_PAGINA = 5
 const PAGINA_MAXIMA = 100
 const ESTADOS_UE: ReadonlyArray<string> = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']
@@ -91,7 +92,8 @@ export async function escribir(p: Parametros): Promise<string> {
   if (c.operacion === 'importar') {
     const desde = (c.pagina - 1) * LINEAS_POR_PAGINA_DIAN
     const respuesta = await importar({ seccion: c.seccion, codigo: c.codigo ?? '', mercado: c.mercado, desde })
-    return escribirRespuesta(c, { nombre: ARANCEL_CO.descriptor.nombre, clave: 'arancel', idioma: 'español' }, respuesta, desde)
+    const arancel = { nombre: ARANCEL_CO.descriptor.nombre, clave: 'arancel', idioma: 'español' }
+    return escribirRespuesta(c, c.seccion === 'sanciones' ? ORIGEN_SANCIONES_CO : arancel, respuesta, desde)
   }
   const desde = (c.pagina - 1) * (c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA)
   const respuesta = await exportar(c, portal, desde)

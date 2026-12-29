@@ -21,6 +21,8 @@ const sentido = (c: Consulta): string => {
   return c.operacion === 'exportar' ? `Exportar de Colombia a ${mercado}` : `Importar a Colombia desde ${mercado}`
 }
 
+const NO_SE_SUMA = 'Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.'
+
 const NO_ES_CERO: Readonly<Record<Bloque, string>> = {
   arancel: 'No significa que no haya arancel ni que sea cero.',
   impuestos: 'No significa que no haya impuestos.',
@@ -61,6 +63,6 @@ export function escribirRespuesta(c: Consulta, origen: Origen, r: Respuesta, des
     ...lineasDeEstado(c, r),
     ...lineasHalladas(c, r, desde),
     ...r.notas,
-    ...(r.estado.tipo === 'no_cubierto' ? [] : [`ref: ${refDe(c)}`, 'Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.']),
+    ...(r.estado.tipo === 'no_cubierto' ? [] : [`ref: ${refDe(c)}`, ...(c.seccion === 'arancel' || c.seccion === 'impuestos' ? [NO_SE_SUMA] : [])]),
   ].join('\n')
 }

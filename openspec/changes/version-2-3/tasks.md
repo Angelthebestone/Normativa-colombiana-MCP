@@ -39,7 +39,7 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 ## 5. `comercio_exterior`
 
 - [x] 5.1 Tipos por bloque y estado, dominio nuevo, esquema y guía, con `importar` sobre el arancel de la DIAN; verificar que coincide con `datos` para `0901119000`.
-- [ ] 5.2 Confirmar en `norma` cuál es el régimen sancionatorio aduanero colombiano que rige y enlazarlo al importar; verificar leyendo la norma y sus marcas de vigencia.
+- [x] 5.2 Confirmar en `norma` cuál es el régimen sancionatorio aduanero colombiano que rige y enlazarlo al importar; verificar leyendo la norma y sus marcas de vigencia.
 - [ ] 5.3 UE con Access2Markets y CAU art. 42; verificar en vivo `060311` a DE, `2709009000` a ES y un código inexistente.
 - [ ] 5.4 EE. UU. con índice del HTS por revisión, recargo del capítulo 99, MPF, HMF y 19 USC 1592; verificar en vivo café, rosas y petróleo, y medir la RAM.
 - [ ] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.

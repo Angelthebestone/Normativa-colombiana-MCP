@@ -1,8 +1,9 @@
-import { type Bloque, type Estado, hallado, type Linea, type Mercado, NOMBRE_DE_MERCADO, noCubierto, type Respuesta } from '../../fuentes/comercio/catalogo.ts'
+import { type Bloque, type Estado, type Linea, type Mercado, NOMBRE_DE_MERCADO, noCubierto, type Respuesta } from '../../fuentes/comercio/catalogo.ts'
 import { PORTALES_DATOS } from '../../fuentes/datos/catalogo.ts'
 import type { Registro } from '../../nucleo/dominios/portal.ts'
-import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { ArgumentoInvalidoError } from '../../nucleo/parse/errores.ts'
+import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
+import { sancionesColombia } from './sanciones_colombia.ts'
 
 export const ARANCEL_CO = PORTALES_DATOS.find((p) => p.descriptor.clave === 'arancel')!
 
@@ -50,5 +51,5 @@ type Importacion = { readonly seccion: Bloque; readonly codigo: string; readonly
 export async function importar({ seccion, codigo, mercado, desde }: Importacion): Promise<Respuesta> {
   if (seccion === 'arancel' || seccion === 'impuestos') return deLaDian(seccion, codigo, mercado, desde)
   if (seccion === 'requisitos') return noCubierto('Los requisitos, permisos y registros de importación dependen del producto y de la entidad competente y no se consultan aquí.', VUCE)
-  return hallado({ tipo: 'no_cubierto', motivo: 'El régimen sancionatorio aduanero todavía no se enlaza en esta versión.', enlace: 'https://www.dian.gov.co/' }, [], { desde, cuantos: 1 })
+  return sancionesColombia(desde)
 }
