@@ -2,7 +2,7 @@ import { Memoria } from '../cache/memoria.ts'
 import { ArgumentoInvalidoError, exigir, SIN_RED } from '../parse/errores.ts'
 import { mensajeDe } from '../registro.ts'
 import { activa, avisoApagada } from '../respuesta/alcance.ts'
-import { escribirListadoDeDominio, escribirSecciones, type Elemento, type ResultadoFuente, type Seccion } from '../respuesta/dominio.ts'
+import { escribirListadoDeDominio, escribirSecciones, type Elemento, type ResultadoFuente, type Seccion, lineaDeFallo, lineaDeAusentes } from '../respuesta/dominio.ts'
 import { paraComparar } from '../parse/texto.ts'
 import { type Paginacion, codificarRef } from './pedido.ts'
 import type { Pagina, Portal, Registro, Tramo } from './portal.ts'
@@ -113,17 +113,16 @@ async function leerDe<F, E>({ descriptor: d, leer }: Portal<F, E>, l: Lectura<F,
   try {
     const { valor: r } = await recordar(registros, [clave, id, extra], async () => ({ valor: await leer(id, extra) }))
     if (!r) return { clave, nombre, aviso: `${nombre} respondió vacío. ${sobreVacio}` }
-    const ausentes = r.datos.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase())
     return {
       clave,
       nombre,
       titulo: r.titulo,
       campos: [...r.datos.flatMap(([k, v]) => (v === undefined ? [] : [[k, v] as const])), ['Enlace oficial', r.enlace], ['ref', codificarRef(clave, r.id)]],
-      pie: [...(r.notas ?? []), ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []), `Limitaciones: ${d.limitaciones}`],
+      pie: [...(r.notas ?? []), ...lineaDeAusentes(r.datos), `Limitaciones: ${d.limitaciones}`],
     }
   } catch (e) {
     if (l.portales.length === 1 && e instanceof ArgumentoInvalidoError) throw e
-    return { clave, nombre, fallo: true, aviso: `${nombre} FALLÓ: ${mensajeDe(e).replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.` }
+    return { clave, nombre, fallo: true, aviso: lineaDeFallo(nombre, mensajeDe(e)) }
   }
 }
 

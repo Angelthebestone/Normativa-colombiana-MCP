@@ -9,7 +9,7 @@ import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
-import { type Elemento, escribirFichaDeDominio, escribirListadoDeDominio, type Ficha, type ResultadoFuente } from '../../nucleo/respuesta/dominio.ts'
+import { type Elemento, escribirFichaDeDominio, escribirListadoDeDominio, type Ficha, type ResultadoFuente, lineaDeAusentes } from '../../nucleo/respuesta/dominio.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 
@@ -282,13 +282,12 @@ type Ampliado = { readonly expediente?: Expediente; readonly relacionados?: Rela
 /** La ficha de un contrato; ampliada, también lo que publican su expediente y los conjuntos que lo nombran. */
 export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relacionados: r }: Ampliado = {}): Ficha {
   const base = camposBase(f, c)
-  const ausentes = base.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase().replace(/\bsecop\b/g, 'SECOP'))
   return {
     fuente: f.descriptor,
     titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
     campos: [...base, ['Otros contratos del mismo proceso', c.otros] as const, ...(e ? camposDelExpediente(e, c) : []), ...(r?.campos ?? [])].filter((x): x is readonly [string, string] => x[1] !== undefined),
     pie: [
-      ...(ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []),
+      ...lineaDeAusentes(base),
       f.advertencia,
       ...(e?.sinRelease ? [`Aviso de la capa ampliada: ${e.sinRelease}`] : []),
       ...(e && 'noLeidos' in e.documentos ? [`Aviso de la capa ampliada: ${e.documentos.noLeidos}`] : []),

@@ -1,6 +1,15 @@
 import { sinTildes } from '../parse/texto.ts'
 import { leerUrl } from '../url.ts'
 
+/** Una fuente que falló no es una fuente vacía. */
+export const lineaDeFallo = (nombre: string, fallo: string): string => `${nombre} FALLÓ: ${fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`
+
+/** Qué campos de una ficha no publica la fuente; nada si están todos. */
+export function lineaDeAusentes(campos: ReadonlyArray<readonly [string, string | undefined]>): ReadonlyArray<string> {
+  const ausentes = campos.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase().replace(/\bsecop\b/g, 'SECOP'))
+  return ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []
+}
+
 const TOPE_DOMINIO = 8_000
 
 export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref?: string }
@@ -48,7 +57,7 @@ function estadoDeFuentes({ fuentes, pagina, sobreVacio }: Listado): ReadonlyArra
     ...visibles.map((f) => `${conClave([f])}: ${f.elementos.length} en la página ${pagina}; ${f.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'}.${f.nota ? ` ${f.nota}` : ''}`),
     ...(sinCupo.length ? [[`Con resultados que no cupieron en esta página: ${conClave(sinCupo)}; pide pagina=${pagina + 1} o repite con su clave en fuente.`, ...notasDe(sinCupo)].join(' ')] : []),
     ...(vacias.length ? [[`Respondieron vacío para estos filtros (página ${pagina}): ${conClave(vacias)}. ${sobreVacio}`, ...notasDe(vacias)].join(' ')] : []),
-    ...fuentes.flatMap((f) => ('fallo' in f ? [`${f.nombre} FALLÓ: ${f.fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`] : 'omitida' in f ? [f.omitida] : [])),
+    ...fuentes.flatMap((f) => ('fallo' in f ? [lineaDeFallo(f.nombre, f.fallo)] : 'omitida' in f ? [f.omitida] : [])),
   ]
 }
 

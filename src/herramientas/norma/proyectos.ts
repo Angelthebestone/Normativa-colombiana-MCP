@@ -13,6 +13,7 @@ import { mensajeDe } from '../../nucleo/registro.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import { enLineas } from './pedido.ts'
+import { lineaDeFallo } from '../../nucleo/respuesta/dominio.ts'
 
 /** Los parámetros de `norma` que entran al pedir proyectos, ya validados por el esquema. */
 type PedidoDeProyectos = {
@@ -87,7 +88,7 @@ async function preguntar(fuente: FuenteDeProyecto, filtro: FiltroDeProyectos): P
 
 function estadoDeFuente(r: Respuesta, mostrados: number): string {
   const { nombre } = DESCRIPTORES_PROYECTOS[r.fuente]
-  if ('fallo' in r) return `${nombre} FALLÓ: ${r.fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`
+  if ('fallo' in r) return lineaDeFallo(nombre, r.fallo)
   if ('omitida' in r) return r.omitida
   const hay = r.proyectos.length
   const cuantos = hay ? `${mostrados} de ${hay} mostrados` : 'respondió sin resultados'
