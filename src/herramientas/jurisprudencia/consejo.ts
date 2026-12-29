@@ -3,21 +3,35 @@ import { radicadoOMuere } from '../../nucleo/citas/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
+import { ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/contenido.ts'
 import { type Crudo, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
-import { cargada, lectura, noHallada, type Destino } from './lectura.ts'
+import { cargada, lectura, noHallada, type Cargada, type Destino } from './lectura.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 
 const POR_PAGINA = 10
 const PARA_LEER = 'Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.'
+
+// SAMAI publica cada voto como documento propio («…ACLARACIONDEV….pdf»); un auto que aclara una sentencia no lleva «DEV».
+const VOTO_EN_FICHERO = /(ACLARACION|SALVAMENTO)(?:PARCIAL)?DEV/i
+const VOTO_AL_ABRIR = /^[ \t]*(Aclaraci[óo]n|Salvamento)(?:[ \t]+parcial)?[ \t]+de[ \t]+voto[ \t]+(?:del|de la|de los)[ \t]+(?:magistrad|consejer)/im
+const ARRANQUE = 1_500
+
+function vistaDe(cabecera: ReadonlyArray<string>, texto: string, fichero: string): Cargada {
+  const voto = VOTO_EN_FICHERO.exec(fichero)?.[1] ?? VOTO_AL_ABRIR.exec(texto.slice(0, ARRANQUE))?.[1]
+  if (!voto) return cargada(cabecera, texto)
+  const clave = /^salvamento/i.test(voto) ? 'salvamentos' : 'aclaraciones'
+  const aviso = `ATENCIÓN: este documento es ${clave === 'salvamentos' ? 'un salvamento' : 'una aclaración'} de voto publicado aparte, no la providencia ni la doctrina de la Sala.`
+  return { cabecera: [...cabecera, aviso], texto, tramos: [{ clave, etiqueta: ROTULO_SECCION[clave], desde: 0, hasta: texto.length }] }
+}
 
 export function destinoDe(id: consejo.IdProvidencia): Destino {
   return {
     args: `corte="consejo_estado", id="${id}"`,
     async cargar() {
       const hallada = await consejo.leer(id)
-      if (!hallada) return noHallada(`SAMAI ya no lista una providencia titulada con el id ${id} en su radicado. Repite jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que devuelva.`)
+      if (!hallada) return noHallada(`No se pudo volver a localizar la providencia ${id}: el buscador por radicado de SAMAI no la devolvió, lo que no prueba que no exista. Repite la lista que la dio, o jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que salgan.`)
       const { prov, doc } = hallada
       if (!doc) return noHallada(`SAMAI lista la providencia ${id} pero su visor no entregó el documento. Ficha: ${prov.url}`)
       const cabecera = [
@@ -26,7 +40,7 @@ export function destinoDe(id: consejo.IdProvidencia): Destino {
         `Ficha del proceso: ${prov.url}`,
         avisoPaginasSinTexto(doc.ilegibles, () => prov.url),
       ].filter(Boolean)
-      if (doc.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return cargada(cabecera, doc.texto)
+      if (doc.texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return vistaDe(cabecera, doc.texto, doc.fichero)
       const motivo = doc.texto
         ? avisoSinTexto(doc.texto.length, prov.url)
         : 'Esta actuación no se sirve como PDF (viene comprimida o en otro formato), así que aquí no hay texto que extraer. Ábrela desde la ficha de arriba. Que no haya texto NO dice nada sobre lo que resuelve.'
@@ -67,11 +81,20 @@ function fichasDe(items: ReadonlyArray<consejo.Providencia>): string[] {
 
 const paraLeer = (items: ReadonlyArray<consejo.Providencia>): string[] => (items.some((x) => x.id) ? [PARA_LEER] : [])
 
+// Una página puede quedar vacía por el filtro local de términos, no solo por pasarse del final.
+function sinEnEstaPagina(paginas: number, o: { readonly limite: number; readonly pagina: number }): string {
+  if (!paginas) return 'Prueba con un término más general.'
+  const tiene = `La búsqueda tiene unas ${paginas} página(s) de ${o.limite}`
+  if (o.pagina > paginas) return `${tiene}: pide una anterior.`
+  const sigue = o.pagina < paginas ? ` prueba pagina=${o.pagina + 1} o` : ''
+  return `${tiene}, pero ninguna de esta trae todos los términos en su problema jurídico, respuesta o nota:${sigue} repite con exacto=false.`
+}
+
 async function escribirLista(texto: string, o: { readonly limite: number; readonly pagina: number; readonly exacto: boolean }): Promise<string> {
   const { pagina } = o
   const { items, paginas, ampliada, nota } = await consejo.buscar(texto, o)
   if (!items.length) {
-    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, paginas > 0 ? `La búsqueda tiene unas ${paginas} página(s) de ${o.limite}: pide una anterior.` : 'Prueba con un término más general.', alcance('consejo', '0 providencias'))
+    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, sinEnEstaPagina(paginas, o), alcance('consejo', '0 providencias'))
   }
   const fichas = fichasDe(items)
   const cuantas = items.length === fichas.length ? `${items.length} providencia(s)` : `${items.length} documento(s) de ${fichas.length} radicado(s)`

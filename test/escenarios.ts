@@ -544,4 +544,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'decreto-1260-art-81-errata', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1260', anio: '1970', articulos: ['81'] } },
   { nombre: 'ley-1761-art-2-tenor', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '1761', anio: '2015', articulos: ['2'] } },
   { nombre: 'ley-769-art-52-sin-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:5557', articulos: ['52'] } },
+  // Ronda 4 jurisprudencia y sectoriales (2026-12-29).
+  { nombre: 'dian-anio-antes-del-recorte', herramienta: 'norma', argumentos: { institucion: 'dian', tipo: 'oficio', palabras: 'leasing habitacional', anio: '2005', limite: 3 } },
+  { nombre: 'minsalud-anio-completo', herramienta: 'norma', argumentos: { institucion: 'minsalud', palabras: 'hotelero', anio: '2020', limite: 3 } },
+  { nombre: 'c-577-11-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'C', numero: '577', anio: '2011', seccion: 'decision', limite_caracteres: 400 } },
+  { nombre: 'consejo-id-por-radicado', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', id: '25000232700020100254001:2BAB6685C71FC5DBA623C381090473EBC602938ADF40BDF78E322AC43D24A070', cabecera: true, limite_caracteres: 400 } },
+  { nombre: 'consejo-una-sola-pagina', herramienta: 'jurisprudencia', argumentos: { corte: 'consejo_estado', palabras: 'órbita geoestacionaria', limite: 1 } },
+  { nombre: 'sic-ficha-sin-adjunto', herramienta: 'norma', argumentos: { ref: 'sectorial:sic:https://sedeelectronica.sic.gov.co/transparencia/normativa/resolucion-00071-de-2026' } },
 ]

@@ -1,0 +1,10 @@
+Sección "decision": 36 bloques, 1950 caracteres de los 851425 de la providencia.
+Bloques 0 a 3 de 36; Párrafo 1084 a Párrafo 1087: 309 caracteres; quedan 1641. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="577", anio="2011", seccion="decision", limite_caracteres=400, desde=4.
+--- decisión ---
+VII. DECISION
+En mérito de lo expuesto, la Corte Constitucional, administrando justicia en nombre del pueblo y por mandato de la Constitución,
+RESUELVE:
+PRIMERO.- Declarar EXEQUIBLE, por los cargos analizados en esta sentencia, la expresión “un hombre y una mujer”, contenida en el artículo 113 del Código Civil.
+Sentencia C-577/11 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/2011/C-577-11.htm
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,6 +1,6 @@
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { buscarAvance } from '../../../nucleo/documento/lectura.ts'
-import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
+import { buscarAvance, leerActo } from '../../../nucleo/documento/lectura.ts'
+import { filtrarPorTipo, normalizarNumero, normalizarTipo, presentarTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { regulador, type Adaptador, type Metadatos, acto, actosDe, deListado, limpio } from '../adaptador.ts'
@@ -34,6 +34,23 @@ function tipoAvance(tipo: string, nombre: string): string {
 const epigrafeAvance = (crudo: string): string =>
   crudo.length >= 120 && !/[.!?…”"»)\]]$/.test(crudo) ? `${crudo}…` : crudo
 
+// En el documento el rótulo y la entidad van en mayúsculas, cada uno en su renglón; las notas de vigencia, no.
+const ROTULO_DEL_ACTO = /^(RESOLUCI[ÓO]N|DECRETO(?: LEY)?|CIRCULAR(?: [A-ZÁÉÍÓÚ]+){0,2}|LEY|ACUERDO|CONCEPTO|OFICIO|DIRECTIVA)\s+(?:N[Oo]?\.?\s*)?(\d[\d.-]*[A-Z]?)\s+DE\s+(\d{4})\b/
+const ENTIDAD_DEL_ACTO = /^(?:EL |LA )?(?:MINISTERIO|SUPERINTENDENCIA|COMISI[ÓO]N|INSTITUTO|PRESIDENCIA|PRESIDENTE|DEPARTAMENTO|AGENCIA|UNIDAD|CONGRESO|CONSEJO|DIRECCI[ÓO]N)\b[^a-záéíóúñ]{0,120}$/
+const NOMBRE_DE_FICHERO = /\/([a-z]+)(?:_[a-z_]+?)?_(\d+)_(\d{4})\.html?$/i
+const SENTENCIA = /^Sentencia\s+(?:No\.?\s*)?((?:C|T|SU|A)-\s?\d+\/\d{2,4})$/i
+const RENGLONES_DEL_ENCABEZADO = 30
+
+/** El título con el tipo y la entidad del propio documento o de su nombre; lo que no consta no se adivina. */
+function tituloDelActo(texto: string, url: string, normograma: string): string {
+  const renglones = texto.split('\n', RENGLONES_DEL_ENCABEZADO).map((r) => r.trim())
+  const [, tipo, numero, anio] = renglones.map((r) => ROTULO_DEL_ACTO.exec(r)).find((m) => m !== null) ?? NOMBRE_DE_FICHERO.exec(url) ?? []
+  const entidad = renglones.find((r) => ENTIDAD_DEL_ACTO.test(r))?.replace(/^(?:EL |LA )|[,.:]+$/g, '')
+  const sentencia = renglones.map((r) => SENTENCIA.exec(r)?.[1]).find((s) => s !== undefined)
+  const acto = sentencia ? `Sentencia ${sentencia}` : tipo ? `${presentarTipo(normalizarTipo(tipo))} ${normalizarNumero(numero!)} de ${anio}` : 'Documento'
+  return entidad ? `${acto} — ${entidad} (normograma de ${normograma})` : `${acto}, publicado en el normograma de ${normograma}`
+}
+
 /** Un normograma de Avance Jurídico: un mismo buscador JSON con los documentos en el dominio de cada entidad. */
 const normograma = (f: Normograma): Adaptador =>
   regulador({
@@ -55,6 +72,10 @@ const normograma = (f: Normograma): Adaptador =>
       )
       const items = filtrarPorTipo(actos, tipo)
       return { items: items.slice(0, limite), total: items.length }
+    },
+    async leer(url) {
+      const lectura = await leerActo({ nombre: f.nombre, dominios: [new URL(f.docs).origin] }, url)
+      return { ...lectura, titulo: tituloDelActo(lectura.texto, url, f.nombre) }
     },
   })
 

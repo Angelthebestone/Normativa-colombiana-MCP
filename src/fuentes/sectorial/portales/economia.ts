@@ -1,8 +1,9 @@
 import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
-import { leerActo, leerPdf } from '../../../nucleo/documento/lectura.ts'
+import { leerPdf } from '../../../nucleo/documento/lectura.ts'
+import type { Nodo } from '../../../nucleo/html/index.ts'
 import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
-import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
+import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
@@ -173,11 +174,41 @@ export const superfinanciera = regulador({
 
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 
+const TIPO_NOMBRADO = /^["“]?(circular(?:\s+(?:externa|conjunta|[úu]nica))?|resoluci[oó]n|decreto|ley|acuerdo|concepto|informe motivado)\b/i
+const TIPO_DE_CATEGORIA: Readonly<Record<string, string>> = { resoluciones: 'Resolución', circulares: 'Circular', decretos: 'Decreto', leyes: 'Ley' }
+const OTRO_EMISOR = /\sdel?\s+(?:la\s+)?((?:ministerio|comisi[óo]n|superintendencia|departamento|presidencia|unidad|agencia|instituto)\b.*)$/i
+// Categorías con las que la SIC publica actos que no ha expedido ella.
+const CATEGORIA_AJENA = /otras entidades|normativa aplicable/i
+
+/** El tipo sale del nombre del acto; la categoría del portal solo cuando no lo nombra. */
+function tipoYEmisorSic(categoria: string, titulo: string, epigrafe: string): { tipo: string; emisor?: string } {
+  const nombrado = TIPO_NOMBRADO.exec(titulo)?.[1] ?? TIPO_NOMBRADO.exec(epigrafe)?.[1]
+  const tipo = nombrado ? presentarTipo(nombrado.toLowerCase()) : (TIPO_DE_CATEGORIA[categoria.split(',')[0]!.toLowerCase()] ?? 'Documento')
+  const emisor = OTRO_EMISOR.exec(titulo)?.[1] ?? (CATEGORIA_AJENA.test(categoria) ? 'publicado en la normativa de la SIC' : undefined)
+  return { tipo, emisor }
+}
+
 function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   const adyacente = /(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i.exec(titulo)
   // «Resolución 86504 del 24 de 10 de 2025»: junto al año está el mes, no el número.
   const numero = (/(?:No\.?|resoluci[oó]n|circular|decreto|ley)\s*(\d[\d.]*)/i.exec(titulo) ?? adyacente)?.[1]?.replace(/\.$/, '').replace(/\./g, '')
   return { numero, anio: adyacente?.[2] ?? (fechaEscrita(titulo).slice(0, 4) || titulo.match(/(?:19|20)\d{2}/g)?.at(-1)) }
+}
+
+/** La ficha de un acto sin PDF: su descripción y a dónde lo enlaza la SIC. El resto de la página es menú. */
+function sinAdjunto(pagina: Nodo, { titulo, url }: { readonly titulo: string; readonly url: string }): Lectura {
+  const descripcion = limpio(pagina.find('.node--sic--descripcion').first())
+  if (!titulo || !pagina.find('.data--node').length) throw new CanarioError('la ficha de la SIC ya no trae su título y su bloque de datos')
+  // El enlace va en un showModal con la URL escapada como cadena de JavaScript.
+  const enlace = /showModal\('([^']+)'/.exec(pagina.find('.sic-enlace-link').attr('onclick') ?? '')?.[1]?.replace(/\\u002D/g, '-').replace(/\\u003A/g, ':').replace(/\\\//g, '/')
+  const fecha = limpio(pagina.find('.sic--fecha1 time').first())
+  const motivo = [
+    'La SIC no adjunta el documento en su ficha: lo que sigue NO es el texto del acto.',
+    enlace && `Lo enlaza a ${enlace} (no verificado: compruebe que sea ese acto).`,
+    descripcion && `Descripción de la ficha: ${descripcion}`,
+    fecha && `Fecha de expedición según la ficha: ${fecha}`,
+  ].filter(Boolean).join('\n')
+  return { titulo, url, ficha: [], texto: '', sinTexto: motivo }
 }
 
 export const sic = deListado({
@@ -199,12 +230,13 @@ export const sic = deListado({
         const crudoTipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const tipo = crudoTipo || (/^(circular(?:\s+externa)?|resoluci[oó]n|decreto|ley)\b/i.exec(epigrafe)?.[1] ?? '')
-        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(tipo).toLowerCase())
+        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(crudoTipo).toLowerCase())
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
-        return { tipo, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
+        // La categoría «Proyectos de…» se conserva: con ella se descartan.
+        const identidad = /^proyecto/i.test(crudoTipo) ? { tipo: crudoTipo } : tipoYEmisorSic(crudoTipo, titulo, epigrafe)
+        return { ...identidad, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
       },
     })
   },
@@ -225,7 +257,8 @@ export const sic = deListado({
     const url = exigirOrigen(sic, pedida)
     const pagina = cargar((await pedirOk('La SIC', url)).cuerpo)
     const pdf = pagina.find('.sic--adjuntos a[href*=".pdf"]').attr('href')
-    return pdf ? leerPdf(sic, { titulo: limpio(pagina.find('h1').first()), url, urlPdf: new URL(pdf, url).toString() }) : leerActo(sic, url)
+    const titulo = limpio(pagina.find('h1').first())
+    return pdf ? leerPdf(sic, { titulo, url, urlPdf: new URL(pdf, url).toString() }) : sinAdjunto(pagina, { titulo, url })
   },
 })
 

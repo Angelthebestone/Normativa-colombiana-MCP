@@ -27,9 +27,9 @@ const NUMERAL = String.raw`(?:(?:[IVXl]+|\d+)[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
 const espaciado = (palabra: string): string => [...palabra].join('[ \\t]*\\n?[ \\t]*')
 
 export const SECCIONES = {
-  antecedentes: new RegExp(String.raw`\n[ \t]*(?:${NUMERAL}ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes[ \t]*\.?)(?=\n)`),
+  antecedentes: new RegExp(String.raw`\n[ \t]*(?:${NUMERAL}ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes(?: del [Tt]r[aá]mite[^\n]{0,30})?[ \t]*\.?)(?=\n)`),
   consideraciones: new RegExp(
-    String.raw`\n[ \t]*(?:${NUMERAL}CONSIDERACIONES[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)`,
+    String.raw`\n[ \t]*(?:${NUMERAL}${espaciado('CONSIDERACIONES')}[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)`,
   ),
   // «SÍNTESIS DE LA / DECISIÓN», en dos renglones, no es el resuelve.
   decision: new RegExp(String.raw`(?<!\bDE LA[ \t]*)\n[ \t]*${NUMERAL}(?:DECISI[ÓO]N|${espaciado('RESUELVE')}|${espaciado('FALLA')})[ \t]*[.:]?[ \t]*(?=\n)`),
@@ -38,9 +38,12 @@ export const SECCIONES = {
 } as const
 
 /** Los rótulos que solo cuentan a falta del usual: «FUNDAMENTOS JURÍDICOS» como consideraciones y los votos en minúsculas tras el resuelve. */
-const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?)[ \t]*[.:]?[ \t]*(?=\n)`, 'g')
+const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)[ \t]*[.:]?[ \t]*(?=\n)`, 'g')
+// «2. Consideraciones», «V. Consideraciones del tribunal» y el «CONSIDERANDO» de un auto.
+const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
+const RESPALDOS_DE_CONSIDERACIONES = [FUNDAMENTOS, CONSIDERACIONES_SUELTAS] as const
 const VOTOS_EN_MINUSCULA = [
-  ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
+  ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:y\s+[Aa]claraci[óo]n\s+de\s+voto\s+)?(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
   ['aclaraciones', /\n[ \t]*Aclaraci[óo]n\s+(?:\p{L}+\s+)?de\s+voto\s+a\s+la\s+[Ss]entencia\b/gu],
 ] as const
 
@@ -66,6 +69,8 @@ export const FIRMA_CONSTITUCIONAL = /\n[ \t]*Secretari[oa]\s+General(?:[ \t]*\([
 
 const MINIMO_TRAS_FIRMAS = 2_000
 const ANTES_DE_LA_FIRMA = 1_500
+// Dos rótulos de voto más juntos que esto son uno solo partido en renglones (C-233/21).
+const ROTULO_DE_VOTO = 80
 
 export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
@@ -165,16 +170,29 @@ function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): Readonly
   const votos = VOTOS_EN_MINUSCULA.flatMap(([clave, re]) => [...texto.matchAll(re)].filter((m) => m.index > resuelve).map((m) => ({ clave, desde: m.index })))
   // Un «CONSIDERACIONES» dentro de un salvamento no impide tomar «FUNDAMENTOS JURÍDICOS» de la mayoría (SU-047/99, 2026-12-29).
   if (marcas.some((m) => m.clave === 'consideraciones' && m.desde < resuelve)) return votos
-  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
+  const sueltas = RESPALDOS_DE_CONSIDERACIONES.flatMap((re) => [...texto.matchAll(re)])
+  return [...votos, ...sueltas.filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
 }
 
-/** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
-const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
+/** Una «DECISION» anterior a las consideraciones es un descriptor o una cita si más adelante hay otra (C-577/11). O(n). */
+function sinDecisionPrematura(texto: string, marcas: ReadonlyArray<Marca>): Marca[] {
+  const primerVoto = Math.min(texto.length, ...marcas.filter((m) => esVoto(m.clave)).map((m) => m.desde))
+  const fundamentos = [
+    ...marcas.filter((m) => m.clave === 'consideraciones').map((m) => m.desde),
+    ...RESPALDOS_DE_CONSIDERACIONES.flatMap((re) => [...texto.matchAll(re)].map((m) => m.index)),
+  ]
+  const primero = Math.min(...fundamentos.filter((i) => i < primerVoto))
+  const hayPosterior = marcas.some((m) => m.clave === 'decision' && m.desde > primero)
+  return marcas.filter((m) => !(hayPosterior && m.clave === 'decision' && m.desde < primero))
+}
+
+/** Cierre de casación: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
+const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de (?:lo expuesto|las? [^,.]{0,60}consideraciones)[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
 
 export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
 
 export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma, cierreCasacion }: OpcionesDeMapa = {}): Tramo[] {
-  const marcas: Marca[] = []
+  let marcas: Marca[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
     const re = new RegExp(SECCIONES[clave].source, 'g')
     for (const m of texto.matchAll(re)) if (m.index !== undefined) marcas.push({ clave, desde: m.index })
@@ -183,6 +201,7 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
     const cierre = CIERRE_CASACION.exec(texto)
     if (cierre?.index !== undefined) marcas.push({ clave: 'decision', desde: cierre.index })
   }
+  marcas = sinDecisionPrematura(texto, marcas)
   const notas = inicioDeNotas(texto, firma)
   marcas.push(...marcasDeRespaldo(texto, marcas))
   marcas.sort((a, b) => a.desde - b.desde)
@@ -192,6 +211,7 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
     const ultimo = tramos.at(-1)
     const repetible = esVoto(marca.clave)
     if (ultimo && ultimo.clave === marca.clave && !repetible) continue
+    if (repetible && ultimo && esVoto(ultimo.clave) && marca.desde - ultimo.desde < ROTULO_DE_VOTO) continue
     // Dentro de un voto, un «CONSIDERACIONES DE LA CORTE» es una cita: nunca la mayoría.
     if (!repetible && tramos.some((t) => t.clave === 'decision') && tramos.some((t) => esVoto(t.clave))) continue
     if (marca.clave === 'antecedentes' && tramos.some((t) => t.clave !== 'antecedentes')) continue
