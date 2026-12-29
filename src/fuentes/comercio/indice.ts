@@ -2,7 +2,8 @@ import { escribirEnDisco, leerDeDisco } from '../../nucleo/cache/disco.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
 
 // El índice de un fichero grande, por su revisión: se arma una vez y sobrevive a la sesión salvo con CACHE_DIR=off.
-const enMemoria = new Memoria<{ readonly valor: unknown }>({ entradas: 4 })
+// Caben todos los índices: desalojar uno obliga a bajar otra vez el fichero, y Siscomex limita a 10 descargas por hora.
+const enMemoria = new Memoria<{ readonly valor: unknown }>({ entradas: 16 })
 
 type Sobre<T> = { readonly valor: T }
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { conPocaMemoria, ES_V8 } from '../../../nucleo/documento/lectura.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { fechaBogota } from '../../../nucleo/fecha.ts'
@@ -33,7 +34,9 @@ function filasDe(pdf: string): ReadonlyArray<{ c: string; d: string; k: string }
 }
 
 async function armar(): Promise<z.output<typeof INDICE>> {
-  const filas = filasDe(textoDePdf(await descargar(URL_ACE)).texto)
+  const pdf = await descargar(URL_ACE)
+  // Leer los 2,6 MB del PDF sin ahorrar memoria subía el pico de la consulta de 130 a 330 MB (medido el 2026-12-29).
+  const filas = filasDe(conPocaMemoria(ES_V8, () => textoDePdf(pdf).texto))
   if (filas.length < 5_000 || !filas.some((f) => f.c === '09011110' && f.k === 'A')) throw new CanarioError(`ALADI: el apéndice del ACE 72 solo dio ${filas.length} líneas`)
   return { filas: [...filas].sort((a, b) => (a.c < b.c ? -1 : 1)) }
 }

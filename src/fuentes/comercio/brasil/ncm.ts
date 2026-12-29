@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { pedirOk } from '../../../nucleo/http/index.ts'
+import { pedir } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { hoy, indiceDeFichero, soloDigitos } from './fichero.ts'
@@ -16,13 +16,18 @@ export type IndiceNcm = z.output<typeof INDICE>
 
 const RESPUESTA = z.object({ Data_Ultima_Atualizacao_NCM: z.string(), Ato: z.string(), Nomenclaturas: z.array(z.object({ Codigo: z.string(), Descricao: z.string() })) })
 
-// En su parada diaria (01:00-03:00 de Brasilia) responde 200 con un código de error: es un fallo, no una lista vacía.
+// La parada diaria (01:00-03:00 de Brasilia) llega como 200 y el límite de 10 descargas por hora como 422, ambos con un código: son fallos.
+const FALLO = z.object({ code: z.string(), message: z.string().optional() })
+
 export function leerNomenclatura(cuerpo: string): IndiceNcm {
   const crudo = jsonDe<unknown>(cuerpo, QUIEN)
   const leida = RESPUESTA.safeParse(crudo)
   if (!leida.success) {
-    const codigo = typeof crudo === 'object' && crudo !== null && 'code' in crudo ? String(crudo.code) : undefined
-    if (codigo) throw new Error(`${QUIEN} no está disponible (${codigo}): su parada diaria es de 01:00 a 03:00 de Brasilia. No es un vacío; reintenta más tarde.`)
+    const fallo = FALLO.safeParse(crudo)
+    if (fallo.success) {
+      const motivo = fallo.data.message?.replace(/<[^>]*>/g, '') ?? 'su parada diaria es de 01:00 a 03:00 de Brasilia'
+      throw new Error(`${QUIEN} no está disponible (${fallo.data.code}): ${motivo} No es un vacío; reintenta más tarde.`)
+    }
     throw new CanarioError(`${QUIEN}: la respuesta ya no trae Nomenclaturas`)
   }
   const { Nomenclaturas, Data_Ultima_Atualizacao_NCM, Ato } = leida.data
@@ -36,4 +41,8 @@ export function leerNomenclatura(cuerpo: string): IndiceNcm {
 }
 
 export const indiceNcm = (): Promise<IndiceNcm> =>
-  indiceDeFichero(`br-ncm:${hoy()}`, INDICE, async () => leerNomenclatura((await pedirOk(QUIEN, URL_NCM, { accept: 'application/json' })).cuerpo))
+  indiceDeFichero(`br-ncm:${hoy()}`, INDICE, async () => {
+    const r = await pedir(URL_NCM, { accept: 'application/json' })
+    if (r.status !== 200 && r.status !== 422) throw new Error(`${QUIEN} respondió ${r.status}.`)
+    return leerNomenclatura(r.cuerpo)
+  })

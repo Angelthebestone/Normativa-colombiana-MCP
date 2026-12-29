@@ -138,7 +138,7 @@ export const BRASIL: PortalMercado = {
     nombre: 'Gobierno de Brasil — Siscomex, Gecex y Receita',
     portal: PORTAL,
     cobertura: 'NCM, arancel externo y aplicado con sus excepciones, IPI, preferencia del ACE 72, tratamiento administrativo y el libro de sanciones del Regulamento Aduaneiro.',
-    limitaciones: 'Sin ICMS ni cálculo de tributos. La preferencia está en NALADI/SH 96 y no se convierte. Siscomex para a diario de 01:00 a 03:00 de Brasilia.',
+    limitaciones: 'Sin ICMS ni cálculo de tributos. La preferencia está en NALADI/SH 96 y no se convierte. Siscomex para a diario de 01:00 a 03:00 de Brasilia y admite 10 descargas de la NCM por hora.',
     capacidades: ['ficha'],
   },
   mercado: 'brasil',
