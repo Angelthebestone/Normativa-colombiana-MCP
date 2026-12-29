@@ -362,9 +362,11 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
   const vacancia = avisoDeVacancia(n)
   const fechas = publicacionIncoherente(n.identidad?.anio, lectura.ficha, lectura.texto) ?? undefined
   const titulo = nombreCanonico(n.titulo)
+  const constitucionAnterior = /^Constitución Política de \d/.test(titulo)
   if (!completa) {
     const deFicha = lectura.ficha.filter((l) => /^Estado\b/.test(l))
-    const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, vigencia?.compacta, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
+    const publicada = vigencia?.compacta ?? (constitucionAnterior ? 'Vigencia: no consta.' : undefined)
+    const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, publicada, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
     return enLineas(...criticos, ...partes, avisoDeReformas(n), `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
   }
   const { cita } = lectura
@@ -374,7 +376,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     `URL: ${lectura.url}`,
     `ref: ${n.ref}`,
     cita && `Cita oficial: ${cita.cita}${cita.faltan.length ? ` (no consta en la ficha: ${cita.faltan.join(', ')})` : ''}`,
-    /^Constitución Política de \d/.test(titulo) ? 'Nivel: constitución anterior a la de 1991, cuyo artículo 380 derogó «la Constitución hasta ahora vigente».' : lineaDeNivel(n.nivel),
+    constitucionAnterior ? 'Nivel: constitución anterior a la de 1991, cuyo artículo 380 derogó «la Constitución hasta ahora vigente».' : lineaDeNivel(n.nivel),
     estado && `Estado: ${estado}`,
     vigencia?.completa,
     ...lectura.ficha,
