@@ -254,6 +254,16 @@ function ignorados(v: Vista): string[] {
   return [deConsiderandos && v.articulos.length > 0 && 'articulos', sueltos && v.buscar && 'buscar', sueltos && !deConsiderandos && v.desde > 0 && 'desde'].filter((x): x is string => Boolean(x))
 }
 
+// El PDF del Diario Oficial puede abrir con otra norma; el OCR no se repara (Ley 23 de 1981, medido el 2026-12-29).
+function avisoPrimerArticulo(n: Norma, ref: string): string {
+  if (!ref.startsWith('sectorial:sidn:')) return ''
+  const primero = n.documento.bloques.find((b) => b.rotulo.startsWith('Artículo'))
+  if (!primero) return ''
+  const numero = numeroDeRotulo(primero.rotulo)
+  if (numero === '1' || numero.startsWith('1.') || /^1[A-Za-z]$/.test(numero)) return ''
+  return `El primer artículo reconocido es el ${numero}, no el 1: el PDF puede traer el final de otra norma o el OCR no leyó el encabezado. Contrástalo en el enlace.`
+}
+
 /** El texto de la norma que pide la vista, con los avisos que hacen falta para citarlo. */
 export function vista(n: Norma, v: Vista): string {
   const { epigrafe, considerandos } = n.documento
@@ -265,6 +275,7 @@ export function vista(n: Norma, v: Vista): string {
     alInicio && compactar(recortado(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto,
     alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
+    avisoPrimerArticulo(n, v.ref),
     ...ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))).map((m) => `Del encabezado: ${m}`),
     contenido(n, v),
   )
