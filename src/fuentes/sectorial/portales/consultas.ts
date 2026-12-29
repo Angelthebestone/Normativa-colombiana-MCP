@@ -57,18 +57,20 @@ export const ancp = regulador({
   portal: `${RELATORIA}/normativa/`,
   async buscar({ texto = '', tipo, anio, limite }) {
     const secciones = tipo ? segunTipo<ReadonlyArray<SeccionAncp>>(tipo, [['concepto', ['conceptos']]], ['normativa']) : (['normativa', 'conceptos'] as const)
-    const items: ActoSectorial[] = []
+    const listas: ActoSectorial[][] = []
     let quedan = 0
     for (const seccion of secciones) {
-      const faltan = limite - items.length
-      if (faltan <= 0) break
       const primera = await paginaAncp(seccion, texto, 1)
       const actos = [...primera.actos]
-      const hasta = Math.min(primera.paginas, Math.ceil(limite / POR_PAGINA_ANCP))
+      const cupo = Math.ceil(limite / secciones.length)
+      const hasta = Math.min(primera.paginas, Math.ceil(cupo / POR_PAGINA_ANCP))
       for (let p = 2; p <= hasta; p++) actos.push(...(await paginaAncp(seccion, texto, p)).actos)
-      items.push(...porAnio(actos, anio))
+      listas.push(porAnio(actos, anio))
       quedan += primera.paginas - hasta
     }
+    const max = Math.max(0, ...listas.map((l) => l.length))
+    const items: ActoSectorial[] = []
+    for (let i = 0; i < max; i++) for (const l of listas) if (l[i]) items.push(l[i]!)
     const nota = quedan ? `El portal tiene ${quedan} página(s) más de resultados: sube limite o afina las palabras.` : undefined
     return { items: items.slice(0, limite), nota }
   },
