@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { conPocaMemoria, ES_V8 } from '../../../nucleo/documento/lectura.ts'
+import { conPocaMemoria, ES_V8 } from '../../../nucleo/documento/memoria_v8.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
 import { fechaBogota } from '../../../nucleo/fecha.ts'
