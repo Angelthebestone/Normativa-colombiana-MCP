@@ -1,6 +1,6 @@
 import { pedirOk } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { textoDeFragmento } from '../../../nucleo/parse/texto.ts'
+import { recortado, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 import { lineasDeNorma } from '../texto.ts'
 import type { Linea } from '../tipos.ts'
 import { destinoDeGovinfo } from './cargos.ts'
@@ -24,6 +24,6 @@ export async function ley1592(): Promise<{ readonly lineas: ReadonlyArray<Linea>
   const version = `United States Code, edición ${edicion}, en inglés; no refleja enmiendas posteriores`
   return {
     lineas: lineasDeNorma({ titulo: '19 U.S.C. § 1592 (fraude, culpa grave y negligencia)', texto, version, enlace: url }),
-    notas: [...(futura ? [`Nota de enmienda futura de la fuente: ${futura.slice(0, 600)}`] : []), ...(credito ? [`Historial de la fuente: ${credito.slice(0, 400)}`] : [])],
+    notas: [...(futura ? [`Nota de enmienda futura de la fuente: ${recortado(futura, 600)}`] : []), ...(credito ? [`Historial de la fuente: ${recortado(credito, 400)}`] : [])],
   }
 }

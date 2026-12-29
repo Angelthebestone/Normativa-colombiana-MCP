@@ -25,7 +25,9 @@ async function compilado(): Promise<string> {
 export async function articulo42(): Promise<string> {
   const cuerpo = await compilado()
   const desde = cuerpo.search(titulo(42))
-  const hasta = cuerpo.search(titulo(43))
-  if (desde < 0 || hasta <= desde) throw new CanarioError('Cellar: la compilación del Código Aduanero ya no trae los artículos 42 y 43')
+  const rotulo = cuerpo.search(titulo(43))
+  if (desde < 0 || rotulo <= desde) throw new CanarioError('Cellar: la compilación del Código Aduanero ya no trae los artículos 42 y 43')
+  // El rótulo del 43 casa en el «>» de su etiqueta: se corta donde esta abre.
+  const hasta = cuerpo.lastIndexOf('<', rotulo)
   return textoDeFragmento(cuerpo.slice(desde + 1, hasta).replace(/^[^<]*</, '<')).replace(/\s*(?:▼[BCM]\d*|Sección 6 Recursos)\s*/g, ' ').trim()
 }

@@ -504,4 +504,10 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'gestor-articulos-mal-rotulados', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '89', anio: '1890', articulos: ['8', '41'] } },
   { nombre: 'gestor-rotulo-de-capitulo', herramienta: 'norma', argumentos: { ref: 'gestor:199983', articulos: ['404', '405'] } },
   { nombre: 'error-codigo-no-listado', herramienta: 'norma', argumentos: { tipo: 'código penal de 1936' } },
+  // Dos tasas en China, el capítulo que el PDF no trae como texto, las medidas sectoriales de EE. UU., un código de otro país y el impuesto sin fecha de la UE.
+  { nombre: 'comercio-china-provisional', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '080440' } },
+  { nombre: 'comercio-china-cereales', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '100630' } },
+  { nombre: 'comercio-eeuu-vehiculos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'eeuu', codigo: '870323' } },
+  { nombre: 'comercio-eeuu-codigo-nacional', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'eeuu', codigo: '0804400000' } },
+  { nombre: 'comercio-ue-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'ue', destino: 'DE', codigo: '300490', seccion: 'impuestos' } },
 ]

@@ -135,7 +135,7 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
     guardarCopia(clave, { ...copia, fecha, vence: fecha + (ttlDe({ url, esGet, contentType: 'text/html', cuerpo: copia.cuerpo }, fecha) ?? 0) })
     return deCopia(copia)
   }
-  if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
+  if (r.status >= 500) throw new Error(`El portal ${host} respondió ${r.status}.`)
 
   const texto = decodificar(r.datos, r.contentType)
   const rotura = diagnosticarRespuesta(url, { status: r.status, cabeceras: r.cabeceras, cuerpo: texto })

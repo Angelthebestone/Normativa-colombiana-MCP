@@ -10,7 +10,6 @@ const PORTAL = 'https://trade.ec.europa.eu/access-to-markets/en/home'
 const ORIGEN = 'CO'
 const LARGO_TARIC = 10
 const DETALLE_REQUISITO = 1_200
-const REQUISITOS_CON_TEXTO = 3
 
 const resultados = (codigo: string, destino: string): string => `https://trade.ec.europa.eu/access-to-markets/en/results?product=${codigo}&origin=${ORIGEN}&destination=${destino}`
 
@@ -27,13 +26,12 @@ type Medida = {
   readonly conditions: ReadonlyArray<unknown>
 }
 
-type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; readonly taxRate: string | null; readonly noteFileContent: string | null; readonly revisionDate: string }
+type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; readonly taxRate: string | null; readonly noteFileContent: string | null; readonly revisionDate: string | null }
 
 type Documento = { readonly code: string; readonly label?: string; readonly type: string }
 
-type Lineas = { readonly pedidas: ReadonlyArray<Hoja>; readonly total: number; readonly codigo: string }
+type Lineas = { readonly pedidas: ReadonlyArray<Hoja>; readonly total: number; readonly codigo: string; readonly avisos: ReadonlyArray<string> }
 
-// Más largo que la línea de la nomenclatura (TARIC de 10 dígitos): se consulta ese código y la línea aporta la descripción.
 async function lineasDe(p: Pedido): Promise<Lineas | Respuesta> {
   const destino = p.destino!
   const hojas = await hojasDe(p.codigo, destino)
@@ -41,21 +39,24 @@ async function lineasDe(p: Pedido): Promise<Lineas | Respuesta> {
   if (!primera) {
     return { tipo: 'codigo_inexistente', detalle: `La nomenclatura de Access2Markets no tiene ${p.codigo}.`, enlace: PORTAL }
   }
-  const mayorQueLaLinea = p.codigo.length > primera.codigo.length
-  const todas = mayorQueLaLinea ? [{ codigo: p.codigo, descripcion: primera.descripcion }] : hojas
-  return { pedidas: todas.slice(p.desde, p.desde + p.cuantos), total: todas.length, codigo: p.codigo }
+  // Más largo que la línea solo vale si son ceros de relleno; si no, se dice que no hay más desglose.
+  const sobra = p.codigo.length > primera.codigo.length && p.codigo !== primera.codigo.padEnd(p.codigo.length, '0')
+  const avisos = sobra ? [`Access2Markets no tiene ${p.codigo}: no desglosa más allá de ${primera.codigo}, que es la línea que se muestra.`] : []
+  return { pedidas: hojas.slice(p.desde, p.desde + p.cuantos), total: hojas.length, codigo: sobra ? primera.codigo : p.codigo, avisos }
 }
 
 const completo = (codigo: string): string => codigo.padEnd(LARGO_TARIC, '0')
 
 function datoDeMedida(m: Medida): Dato {
   if (typeof m.type !== 'string' || typeof m.regulationId !== 'string' || !Array.isArray(m.footnotes)) throw new CanarioError(`${QUIEN}: una medida ya no trae type, regulationId y footnotes`)
-  const periodo = `${m.startDate ?? 'sin inicio publicado'} a ${m.endDate ?? 'sin fin publicado'}`
+  // «01/01/3000» es el fin abierto de la fuente.
+  const fin = m.endDate && !m.endDate.endsWith('/3000') ? m.endDate : 'sin fin publicado'
+  const periodo = `${m.startDate ?? 'sin inicio publicado'} a ${fin}`
   const partes = [
     m.tariffFormula ?? 'sin fórmula publicada (ver condiciones en el enlace)',
     `período ${periodo}`,
     `acto ${m.regulationId}`,
-    ...(m.conditions.length ? [`${m.conditions.length} condición(es)`] : []),
+    ...(m.conditions.length ? ['con condiciones (ver enlace)'] : []),
     ...(m.exclusions ? [`excluye: ${m.exclusions}`] : []),
     ...(m.additionalCodeText ? [`código adicional: ${m.additionalCodeText}`] : []),
     ...(!m.tariffFormula && m.footnotes[0] ? [`nota: ${recortado(textoDeFragmento(m.footnotes[0].text), 200)}`] : []),
@@ -70,15 +71,30 @@ async function lineaArancel(h: Hoja, destino: string): Promise<Linea> {
   return { titulo: `${h.codigo} — ${h.descripcion}`, datos, enlace: resultados(h.codigo, destino) }
 }
 
-const textoDeNota = (html: string | null): string | undefined => (html ? recortado(textoDeFragmento(html), 500) : undefined)
+// La nota del IVA de España mide 2.000 caracteres y la regla del producto va al final (medido el 2026-12-29).
+const textoDeNota = (html: string | null): string | undefined => (html ? recortado(textoDeFragmento(html), 2_500) : undefined)
+
+const sinRepetirNotas = (lineas: ReadonlyArray<Linea>): ReadonlyArray<Linea> => {
+  const vistas = new Set<string>()
+  return lineas.map((l) => ({
+    ...l,
+    datos: l.datos.map(([etiqueta, valor]): Dato => {
+      if (!etiqueta.startsWith('Nota del ') || valor === undefined) return [etiqueta, valor]
+      if (vistas.has(valor)) return [etiqueta, 'la misma de una línea anterior']
+      vistas.add(valor)
+      return [etiqueta, valor]
+    }),
+  }))
+}
 
 async function lineaImpuestos(h: Hoja, destino: string): Promise<Linea> {
   const impuestos = await lista<Impuesto>(`taxes/get/${completo(h.codigo)}/${ORIGEN}/${destino}`)
   const datos = impuestos.flatMap((i): ReadonlyArray<Dato> => {
-    if (typeof i.taxType !== 'string' || typeof i.revisionDate !== 'string') throw new CanarioError(`${QUIEN}: un impuesto ya no trae taxType y revisionDate`)
+    if (typeof i.taxType !== 'string' || !('revisionDate' in i)) throw new CanarioError(`${QUIEN}: un impuesto ya no trae taxType y revisionDate`)
     const nombre = i.taxType === 'VAT' ? 'IVA' : i.taxType === 'EXC' ? 'Impuesto especial' : i.taxType
     return [
-      [`${nombre}${i.taxLabel ? ` (${i.taxLabel})` : ''}`, `${i.taxRate ?? 'sin tasa publicada'} · revisado por la fuente el ${i.revisionDate}`],
+      // Access2Markets marca con «-» y sin fecha el impuesto que no publica (medido el 2026-12-29).
+      [`${nombre}${i.taxLabel ? ` (${i.taxLabel})` : ''}`, `${!i.taxRate || i.taxRate === '-' ? 'sin tasa publicada' : i.taxRate}${i.revisionDate ? ` · revisado por la fuente el ${i.revisionDate}` : ''}`],
       [`Nota del ${nombre}`, textoDeNota(i.noteFileContent)],
     ]
   })
@@ -92,7 +108,7 @@ async function porLineas(p: Pedido, lineaDe: (h: Hoja, destino: string) => Promi
   const escritas: Linea[] = []
   for (const h of lineas.pedidas) escritas.push(await lineaDe(h, p.destino!))
   const notas = [`Códigos de la nomenclatura combinada de la UE para ${lineas.codigo}; las tasas son las que publica Access2Markets hoy.`]
-  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: escritas, total: lineas.total, notas }
+  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: sinRepetirNotas(escritas), total: lineas.total, notas: [...notas, ...lineas.avisos] }
 }
 
 async function textoDeRequisito(d: Documento, p: Pedido): Promise<string> {
@@ -106,18 +122,17 @@ async function textoDeRequisito(d: Documento, p: Pedido): Promise<string> {
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const lineas = await lineasDe(p)
   if ('tipo' in lineas) return lineas
-  const documentos = await lista<Documento>(`v2/document/list?destinationCountry=${p.destino}&originCountry=${ORIGEN}&product=${p.codigo}&lang=EN`)
+  const documentos = await lista<Documento>(`v2/document/list?destinationCountry=${p.destino}&originCountry=${ORIGEN}&product=${lineas.codigo}&lang=EN`)
   // Los propios del producto van antes que los generales de cualquier importación.
   const ordenados = documentos.filter((d) => d.label).sort((a, b) => Number(b.type === 's') - Number(a.type === 's'))
-  if (!ordenados.length) throw new CanarioError(`${QUIEN}: la lista de documentos para ${p.codigo} llegó sin ninguno`)
-  const enlace = resultados(p.codigo, p.destino!)
+  if (!ordenados.length) throw new CanarioError(`${QUIEN}: la lista de documentos para ${lineas.codigo} llegó sin ninguno`)
+  const enlace = resultados(lineas.codigo, p.destino!)
   const escritas: Linea[] = []
-  let conTexto = 0
   for (const d of ordenados.slice(p.desde, p.desde + p.cuantos)) {
-    const texto = d.type === 's' && conTexto++ < REQUISITOS_CON_TEXTO ? await textoDeRequisito(d, p) : undefined
+    const texto = d.type === 's' ? await textoDeRequisito(d, { ...p, codigo: lineas.codigo }) : undefined
     escritas.push({ titulo: d.label!, datos: [['Tipo', d.type === 's' ? 'propio del producto' : 'general de importación'], ['Extracto', texto]], enlace })
   }
-  const notas = ['Los generales aplican a cualquier importación; el extracto está recortado: lee el texto completo en el enlace.']
+  const notas = ['Los generales aplican a cualquier importación; el extracto está recortado: lee el texto completo en el enlace.', ...lineas.avisos]
   return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: escritas, total: ordenados.length, notas }
 }
 

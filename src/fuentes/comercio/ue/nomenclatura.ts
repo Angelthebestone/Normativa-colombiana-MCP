@@ -1,6 +1,7 @@
 import { pedirOk } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { listaJson } from '../../../nucleo/parse/json.ts'
+import { textoDeFragmento } from '../../../nucleo/parse/texto.ts'
 
 export const API = 'https://trade.ec.europa.eu/access-to-markets/api'
 export const QUIEN = 'Access2Markets'
@@ -16,16 +17,22 @@ type Nodo = { readonly id: number; readonly code: string | null; readonly descri
 
 const compatible = (nodo: string, buscado: string): boolean => nodo.startsWith(buscado) || buscado.startsWith(nodo)
 
-async function recorrer(nodos: ReadonlyArray<Nodo>, buscado: string, destino: string, hojas: Hoja[]): Promise<void> {
+// El capítulo (2 dígitos) se omite: de la partida hacia abajo cada nivel distingue la línea.
+const nivelDe = (n: Nodo): string => (n.code?.length === 2 ? '' : textoDeFragmento(n.description).replace(/^[-\s]+|:$/g, ''))
+
+type Recorrido = { readonly buscado: string; readonly destino: string; readonly hojas: Hoja[] }
+
+async function recorrer(nodos: ReadonlyArray<Nodo>, ruta: ReadonlyArray<string>, r: Recorrido): Promise<void> {
   for (const n of nodos) {
     if (typeof n.id !== 'number' || typeof n.hasChildren !== 'boolean') throw new CanarioError(`${QUIEN}: la nomenclatura ya no trae id y hasChildren`)
-    if (n.code !== null && !compatible(n.code, buscado)) continue
+    if (n.code !== null && !compatible(n.code, r.buscado)) continue
+    const niveles = [...ruta, nivelDe(n)].filter(Boolean)
     if (!n.hasChildren) {
-      if (n.code) hojas.push({ codigo: n.code, descripcion: n.description })
+      if (n.code) r.hojas.push({ codigo: n.code, descripcion: niveles.join(' › ') })
       continue
     }
-    const hijos = n.children?.length ? n.children : await lista<Nodo>(`v2/nomenclature/products?lang=EN&country=${destino}&parent=${n.id}`)
-    await recorrer(hijos, buscado, destino, hojas)
+    const hijos = n.children?.length ? n.children : await lista<Nodo>(`v2/nomenclature/products?lang=EN&country=${r.destino}&parent=${n.id}`)
+    await recorrer(hijos, niveles, r)
   }
 }
 
@@ -33,6 +40,6 @@ async function recorrer(nodos: ReadonlyArray<Nodo>, buscado: string, destino: st
 export async function hojasDe(codigo: string, destino: string): Promise<ReadonlyArray<Hoja>> {
   const raiz = await lista<Nodo>(`v2/nomenclature/productsByCode?lang=EN&code=${codigo.slice(0, 4)}&country=${destino}`)
   const hojas: Hoja[] = []
-  await recorrer(raiz, codigo, destino, hojas)
+  await recorrer(raiz, [], { buscado: codigo, destino, hojas })
   return hojas
 }

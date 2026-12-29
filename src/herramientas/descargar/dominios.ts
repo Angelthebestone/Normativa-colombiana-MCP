@@ -75,7 +75,7 @@ async function deDatos(p: Pedido): Promise<Documento> {
 
 async function deComercio(p: Pedido): Promise<Documento> {
   const ref = refDe(p)
-  return documentoDeFicha(`comercio-${idDe(ref).replaceAll('.', '-')}`, 'Comercio exterior', await comercio.escribir(comercio.schema.parse({ ref })))
+  return documentoDeFicha(`comercio-${idDe(ref).replaceAll('.', '-')}`, 'Comercio exterior', await comercio.escribirCompleto(ref))
 }
 
 async function delDiario(p: Pedido): Promise<Documento> {

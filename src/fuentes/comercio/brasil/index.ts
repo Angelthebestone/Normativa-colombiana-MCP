@@ -1,6 +1,6 @@
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import type { Dato } from '../../../nucleo/dominios/portal.ts'
-import { porPrefijo } from '../indice.ts'
+import { porCodigoNacional, porPrefijo } from '../indice.ts'
 import { hallado, type Inexistente, type Linea, type Pedido, type PortalMercado, type Respuesta } from '../tipos.ts'
 import { CATEGORIAS, indiceAce, URL_ACE } from './ace.ts'
 import { type IndiceNcm, indiceNcm } from './ncm.ts'
@@ -9,15 +9,14 @@ import { libroSexto, URL_DECRETO } from './sanciones.ts'
 import { type FilaGecex, indiceGecex, indiceTipi, PAGINA_GECEX, URL_TIPI } from './tarifas.ts'
 
 const PORTAL = 'https://www.gov.br/siscomex/pt-br'
-const DIGITOS_NCM = 8
 const LC_214 = '2027-01-01'
 
-type Lineas = { readonly ncm: IndiceNcm; readonly pedidas: ReadonlyArray<IndiceNcm['lineas'][number]> }
+type Lineas = { readonly ncm: IndiceNcm; readonly pedidas: ReadonlyArray<IndiceNcm['lineas'][number]>; readonly prefijo: string; readonly aviso: ReadonlyArray<string> }
 
 async function lineasDe(codigo: string): Promise<Lineas | Inexistente> {
   const ncm = await indiceNcm()
-  const pedidas = porPrefijo(ncm.lineas, codigo.slice(0, DIGITOS_NCM))
-  if (pedidas.length) return { ncm, pedidas }
+  const { filas, prefijo, aviso } = porCodigoNacional(ncm.lineas, codigo)
+  if (filas.length) return { ncm, pedidas: filas, prefijo, aviso }
   return { tipo: 'codigo_inexistente', detalle: `La ${ncm.version} no tiene líneas que empiecen por ${codigo}.`, enlace: PORTAL }
 }
 
@@ -50,9 +49,10 @@ function datoDeGecex(f: FilaGecex): Dato {
 
 const TOPE_ACE = 8
 
-const textoDeAce = (f: { readonly c: string; readonly d: string; readonly k: string }): string => {
+const textoDeAce = (f: { readonly c: string; readonly d: string; readonly k: string; readonly n: string }): string => {
   const categoria = f.k ? `categoría ${f.k}: ${CATEGORIAS[f.k] ?? 'ver el anexo II del acuerdo'}` : 'sin categoría en este apéndice (régimen aparte)'
-  return `ACE 72, línea NALADI/SH 96 ${f.c}: ${f.d} — ${categoria}`
+  const nota = f.n ? ` · con nota explicativa ${f.n}, que puede condicionarlo: su texto no está en este apéndice, ver el acuerdo` : ''
+  return `ACE 72, línea NALADI/SH 96 ${f.c}: ${f.d} — ${categoria}${nota}`
 }
 
 // NALADI/SH 96 no tiene las subpartidas de versiones posteriores del SA (0603.11 es 0603.10): se muestra la partida, sin convertir.
@@ -83,11 +83,11 @@ async function arancel(p: Pedido): Promise<Respuesta> {
     })
   }
   const notas = [
-    ...(await notasDeAce(p.codigo.slice(0, DIGITOS_NCM))),
+    ...(await notasDeAce(l.prefijo)),
     `Versiones: ${l.ncm.version}; fichero ${gecex.archivo}; anexo I: ${gecex.actualizado['I'] ?? 'sin fecha'}.`,
     'Los anexos IV, V, VI, VIII, IX y X prevalecen sobre la TEC y la alícuota aplicada (lo dice el propio anexo); aquí no se elige cuál aplica.',
     `La preferencia del ACE 72 usa NALADI/SH 96 (${URL_ACE}), distinta de la NCM: verifica la correspondencia. Exige certificado de origen, que no se comprueba.`,
-    ...(p.codigo.length > DIGITOS_NCM ? [`La NCM llega a 8 dígitos: se consultó ${p.codigo.slice(0, DIGITOS_NCM)}.`] : []),
+    ...l.aviso,
   ]
   return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas, total: l.pedidas.length, notas }
 }
@@ -112,17 +112,17 @@ async function impuestos(p: Pedido): Promise<Respuesta> {
     return { titulo: `${n.c} — ${n.d}`, datos, enlace: URL_TIPI }
   })
   const estado = { tipo: 'parcial', motivo: 'Solo IPI por NCM. El ICMS es estatal y no se consulta.', enlace: URL_TIPI } as const
-  const notas = [notaPisCofins(), 'La TIPI sale del fichero vigente de Receita Federal al consultar; desde 2027 la LC 214 reduce a cero parte del IPI.']
+  const notas = [...l.aviso, notaPisCofins(), 'La TIPI sale del fichero vigente de Receita Federal al consultar; desde 2027 la LC 214 reduce a cero parte del IPI.']
   return { tipo: 'hallado', estado, lineas, total: l.pedidas.length, notas }
 }
 
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const l = await lineasDe(p.codigo)
   if ('tipo' in l) return l
-  const lineas = await requisitosDe(p.codigo.slice(0, DIGITOS_NCM))
-  const estado = { tipo: 'parcial', motivo: 'Solo el tratamiento administrativo de los órganos anuentes; las reglas por capítulo o lista se leen de una celda y pueden escaparse.', enlace: URL_LI } as const
+  const { lineas, aviso } = await requisitosDe(l.prefijo)
+  const estado = { tipo: 'parcial', motivo: 'Solo el tratamiento administrativo de los órganos anuentes que se publica por código; las reglas por descripción no se cruzan.', enlace: URL_LI } as const
   const sinFilas = lineas.length ? [] : ['Ninguna fila de órgano anuente casa con este código: no significa que no haya requisitos.']
-  return hallado(estado, lineas, p, sinFilas)
+  return hallado(estado, lineas, p, [...l.aviso, ...sinFilas, aviso])
 }
 
 async function sanciones(p: Pick<Pedido, 'desde' | 'cuantos'>): Promise<Respuesta> {

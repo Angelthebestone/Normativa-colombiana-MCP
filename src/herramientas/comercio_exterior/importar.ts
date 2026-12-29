@@ -13,7 +13,11 @@ const TOPE_SUBPARTIDAS = 500
 // Cada línea cuesta varias peticiones a la DIAN: se leen pocas por página.
 export const LINEAS_POR_PAGINA_DIAN = 3
 
-const COMPLETO: Estado = { tipo: 'cubierto' }
+// Ningún bloque al importar está completo: se dice qué deja fuera cada uno.
+const LO_QUE_FALTA: Readonly<Record<'arancel' | 'impuestos', string>> = {
+  arancel: 'Lo que publica el arancel de la DIAN; las preferencias por origen y las medidas de defensa comercial no se comprueban.',
+  impuestos: 'Solo el IVA de importación que publica la DIAN; el impuesto al consumo y otros tributos no se consultan.',
+}
 
 async function codigosNacionales(codigo: string): Promise<ReadonlyArray<string>> {
   if (codigo.length === LINEA_NACIONAL) return [codigo]
@@ -23,7 +27,7 @@ async function codigosNacionales(codigo: string): Promise<ReadonlyArray<string>>
 
 const lineaDe = (r: Registro, etiquetas: ReadonlyArray<string>): Linea => ({
   titulo: r.titulo,
-  datos: r.datos.filter(([etiqueta]) => !etiquetas.includes(etiqueta)),
+  datos: r.datos.filter(([etiqueta]) => etiqueta !== 'Código' && !etiquetas.includes(etiqueta)),
   enlace: r.enlace,
 })
 
@@ -38,11 +42,9 @@ async function deLaDian(bloque: 'arancel' | 'impuestos', codigo: string, mercado
   if (!codigos.length || (!lineas.length && desde === 0)) {
     return { tipo: 'codigo_inexistente', detalle: `La DIAN no publica ninguna subpartida de 10 dígitos para ${codigo}.`, enlace: ARANCEL_CO.descriptor.portal }
   }
-  const notas = [
-    `No se comprobaron preferencias por origen (${NOMBRE_DE_MERCADO[mercado]} puede tener acuerdo con Colombia) ni medidas de defensa comercial.`,
-    ...(bloque === 'impuestos' ? ['Solo IVA de importación según la DIAN: no incluye otros tributos.'] : []),
-  ]
-  return { tipo: 'hallado', estado: COMPLETO, lineas, total: codigos.length, notas }
+  const notas = [`No se comprobaron preferencias por origen (${NOMBRE_DE_MERCADO[mercado]} puede tener acuerdo con Colombia) ni medidas de defensa comercial.`]
+  const estado: Estado = { tipo: 'parcial', motivo: LO_QUE_FALTA[bloque], enlace: ARANCEL_CO.descriptor.portal }
+  return { tipo: 'hallado', estado, lineas, total: codigos.length, notas }
 }
 
 type Importacion = { readonly seccion: Bloque; readonly codigo: string; readonly mercado: Mercado; readonly desde: number }
