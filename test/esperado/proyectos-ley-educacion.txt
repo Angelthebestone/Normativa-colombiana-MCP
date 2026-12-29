@@ -1,0 +1,36 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Cámara de Representantes (proyectos): 2 de 93 mostrados. La Cámara declara 266 coincidencias antes de filtrar en local; se miraron las 100 primeras.
+Senado de la República (proyectos): 2 de 267 mostrados.
+
+1. Proyecto de ley Cámara 550/2026 — Por medio de la cual se establecen garantías para los estudiantes frente al uso de herramientas de detección de contenidos generados por inteligencia artificial en la educación superior y se dictan otras disposiciones
+   Estado según Cámara: Trámite en Comisión
+   Legislatura: 2026-2027
+   Autores: David Alejandro Toro Ramírez, Jaime Arturo Santamaria Acosta, Jorge Augusto Palacio Garzón, María del Mar Pizarro García, Miguel Ángel Grisales Suarez
+   Enlace: https://www.camara.gov.co/garantias-estudiantiles-frente-a-detectores-de-ia/
+   ref: proyecto:camara:garantias-estudiantiles-frente-a-detectores-de-ia
+
+2. Proyecto de ley Senado 304/2026 — POR MEDIO DE LA CUAL SE CREA UNA POLÍTICA PÚBLICA EN EL SECTOR EDUCACIÓN CON EL FIN DE GENERAR CONCIENCIA FINANCIERA Y TRIBUTARIA Y SE DICTAN OTRAS DISPOSICIONES
+   Estado según Senado: PENDIENTE DESIGNAR PONENTES EN SENADO
+   Legislatura: cuatrenio 2026-2030
+   Autores: H.S. GUSTAVO MORENO HURTADO
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10228
+   ref: proyecto:senado:pdly-10228
+
+3. Proyecto de ley Cámara 478/2026 — Por medio de la cual se establece la formación en comunicación multilingüe mediante herramientas de traducción asistida por inteligencia artificial en la educación básica y media, se adicionan las Leyes 2626 y 2630 de 2026 y se dictan otras disposiciones
+   Estado según Cámara: Trámite en Comisión
+   Legislatura: 2026-2027
+   Autores: David Alejandro Toro Ramírez, Renso Alexander García
+   Enlace: https://www.camara.gov.co/comunicacion-multilingue/
+   ref: proyecto:camara:comunicacion-multilingue
+
+4. Proyecto de ley Senado 235/2026 — POR MEDIO DEL CUAL SE ORDENA LA CREACIÓN DE LA POLÍTICA PÚBLICA DE AMPLIACIÓN DE LA OFERTA DE CUPOS DE EDUCACIÓN SUPERIOR Y SE CREA UN AUXILIO DE TRANSPORTE, ALOJAMIENTO Y ALIMENTACIÓN PARA LOS BENEFICIARIOS DE LA POLÍTICA DE MATRÍCULA 0 Y SE DICTAN OTRAS DISPOSICIONES
+   Estado según Senado: PENDIENTE DISCUTIR PONENCIA PARA PRIMER DEBATE EN SENADO
+   Legislatura: cuatrenio 2026-2030
+   Autores: H.S. ESTEBAN QUINTERO CARDONA, JUAN FERNANDO CAICEDO CALLEJAS, HERNÁN DARÍO CADAVID MÁRQUEZ, CLAUDIA MARGARITA ZULETA MURGAS, MARÍA ANGÉLICA GUERRA LÓPEZ, H.R. ANA LIGIA MORA MARTÍNEZ, CARLOS EDWARD…
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10159
+   ref: proyecto:senado:pdly-10159
+
+Hay más: sube limite (hasta 50) o acota con palabras, numero o anio.
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

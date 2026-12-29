@@ -1,0 +1,22 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Cámara de Representantes (proyectos): 1 de 24 mostrados.
+Senado de la República (proyectos): 1 de 27 mostrados.
+
+1. Proyecto de acto legislativo Cámara 447/2026 — Por el cual se modifican los artículos 180, 182, 183 y 346 de la Constitución Política, se establece el régimen de declaración pública de intereses de los congresistas y se dictan otras disposiciones
+   Estado según Cámara: Archivado
+   Legislatura: 2026-2027
+   Autores: Alejandra Gabriela Abasolo Gómez, Alejandro Castillo Gaitán, Ana Ligia Mora Martínez, Arledy Alvarado Patiño, Astrid Sánchez Montes de Oca, Carlos Alberto Pantoja Cortes, Carol Stefanny Borda…
+   Enlace: https://www.camara.gov.co/declaracion-publica-de-intereses-de-congresistas/
+   ref: proyecto:camara:declaracion-publica-de-intereses-de-congresistas
+
+2. Proyecto de acto legislativo Senado 027/2026 — POR MEDIO DE LA CUAL SE RECONOCE EL ACCESO A LOS SERVICIOS PÚBLICOS DOMICILIARIOS COMO UN DERECHO FUNDAMENTAL, SE GARANTIZA EL MÍNIMO VITAL Y SE MODIFICA LA CONSTITUCIÓN POLÍTICA
+   Estado según Senado: PENDIENTE DESIGNAR PONENTES EN SENADO
+   Legislatura: 2026-2027
+   Autores: H.S. ÁLEX FLÓREZ HERNÁNDEZ, JORGE ALEJANDRO OCAMPO GIRALDO, ISABEL CRISTINA ZULETA LÓPEZ, CARLOS ALBERTO BENAVIDES MORA, MARTHA PERALTA EPIEYÚ, SANDRA CHINDOY JAMIOY, PEDRO HERNANDO FLÓREZ PORRAS,…
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pal.php?id=797
+   ref: proyecto:senado:pal-797
+
+Hay más: sube limite (hasta 50) o acota con palabras, numero o anio.
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

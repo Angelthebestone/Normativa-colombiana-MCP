@@ -1,0 +1,2 @@
+isError
+Con proyectos:true no aplica «seccion». Con proyectos:true norma admite, para listar, tipo ("ley", "acto legislativo", "decreto" o "resolución"), numero, anio, palabras, institucion ("camara", "senado" o el nombre de una entidad) y limite; para leer, ref con desde y limite_caracteres. No se consultó ningún portal.

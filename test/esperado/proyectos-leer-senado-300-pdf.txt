@@ -1,0 +1,63 @@
+Lectura de un proyecto de ley: NO es una norma vigente.
+Proyecto de ley Senado 300/2026
+POR MEDIO DE LA CUAL SE ESTABLECEN MEDIDAS PARA GARANTIZAR EL ACOMPAÑAMIENTO DE LOS PACIENTES DURANTE LA ATENCIÓN EN UNIDADES DE CUIDADO INTENSIVO E INTERMEDIO, SE ESTABLECE UNA PROTECCIÓN REFORZADA PARA NIÑOS, NIÑAS Y ADOLESCENTES Y SE DICTAN OTRAS DISPOSICIONES
+Estado según Senado: PENDIENTE RENDIR PONENCIA PARA PRIMER DEBATE EN SENADO
+Legislatura: 2026-2027
+Autores: H.S. EDGARDO MIGUEL ESPITIA CABRALES, CARLOS MARIO FARELO DAZA, NELSON JAVIER LÓPEZ RODRÍGUEZ, H.R. LEONARDO RAMÓN RAMÍREZ
+Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10224
+Documentos:
+- Texto radicado: https://leyes.senado.gov.co/p-ley/2026-2027/PL%20300-2026%20-%20UCI%20ACOMPA%C3%91ADO.pdf
+- Senado: Exposición de motivos: Gaceta 1617/2026 (norma con institucion="gaceta_congreso", palabras="1617/2026")
+- Cámara: Exposición de motivos: Gaceta 1617/2026 (norma con institucion="gaceta_congreso", palabras="1617/2026")
+
+--- Texto: Texto radicado ---
+CARLOS MARIO
+AREL
+Bogotá D.C., octubre de 2026.
+Doctor
+Diego Alejandro Gonzales G.
+Secretario General
+Honorable Senado de la República.
+Congreso de Colombia
+Asunto: Radicación del Proyecto de Ley
+Respetado Doctor,
+En el marco de las funciones constitucionales y legales que nos asisten en calidad de
+congresistas, nos permitos radicar el Proyecto de Ley - UCI ACOMPAÑADO - "Por medio
+de la cual se establecen medidas para garantizar el acompañamiento de los pacientes
+durante la atención en unidades de cuidado intensivo e intermedio, se establece una
+protección reforzada para niños, niñas y adolescentes y se dictan otras
+disposiciones"
+En tal sentido, solicitamos proceder según el trámite legislativo previsto legal y
+constitucionalmente para este fin.
+Atentamente,
+Q___Edgardo Miguel Espitia Cabrales Carlos Mario Farelo Daza
+Senador Partido Cambio Radical Senador Partido Cambio Radical
+Leonardo Ramón Ramírez
+Nelson Javier López Rodríguez Representante Partido Cambio Radical
+Senador Partido Cambio Radical
+f X t @CarlosMFarelo farelosenador.com 1
+CARLOS MARIO
+AREL
+Bogotá D.C., octubre de 2026.
+Doctor
+Diego Alejandro Gonza les G.
+Secretario General
+Honorable Senado de la República.
+Congreso de Colombia
+Asunto: Radicación del Proyecto de Ley
+Respetado Doctor,
+En el marco de las funciones constitucionales y legales que nos asisten en calidad de
+congresistas, nos permitos radicar el Proyecto de Ley - UCI ACOMPAÑADO - "Por medio
+de la cual se establecen medidas para garantizar el acompañamiento de los pacientes
+durante la atención en unidades de cuidado intensivo e intermedio, se establece una
+protección reforzada para niños, niñas y adolescentes y se dictan otras
+disposiciones"
+En tal sentido, solicitamos proceder según el trámite legislativo previsto legal y
+constitucionalmente para este fin.
+Atentamente,
+Edgardo Miguel Espitia Cabrales Carlos Mario Farelo Daza
+Senador Partido Cambio Radical Senador Partido Cambio Radical
+Leonardo Ramón Ramírez
+Trozo siguiente: norma con proyectos=true, ref="proyecto:senado:pdly-10224", desde=1.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
