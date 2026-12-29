@@ -54,14 +54,32 @@ export type FiltroDeProyectos = {
 /** Lo que una fuente halló, o por qué no se le preguntó; un fallo se lanza. */
 export type Hallados = { readonly proyectos: ReadonlyArray<Proyecto>; readonly declarados?: number; readonly nota?: string } | { readonly omitida: string }
 
-const NUMERO = /(\d{1,4})\s*\/\s*(\d{2}|\d{4})(?!\d)/g
+/** Legislatura o fecha de presentación: el siglo de un año de dos dígitos sale de aquí. */
+export type ContextoDeNumero = { readonly legislatura?: string; readonly fecha?: string }
 
-// Los dos dígitos del Senado van de 1990 en adelante.
-const anioDe = (crudo: string): string => (crudo.length === 4 ? crudo : `${Number(crudo) >= 90 ? 19 : 20}${crudo}`)
+const NUMERO = /(\d{1,4})\s*\/\s*(\d{2}|\d{4})(?!\d)/g
+const ANIO = /\b((?:19|20)\d{2})\b/g
+
+const añosDe = (texto: string | undefined): ReadonlyArray<string> => [...(texto ?? '').matchAll(ANIO)].map((m) => m[1]!)
+
+/** El siglo de la legislatura o de la fecha; si no hay contexto, el umbral de 1990. */
+function anioDe(crudo: string, contexto: ContextoDeNumero | undefined): string {
+  if (crudo.length === 4) return crudo
+  const aa = crudo.padStart(2, '0')
+  const años = [...añosDe(contexto?.legislatura), ...añosDe(contexto?.fecha)]
+  const porSufijo = años.find((y) => y.endsWith(aa))
+  if (porSufijo) return porSufijo
+  const siglo = años[0]?.slice(0, 2)
+  const candidato = `${siglo ?? (Number(aa) >= 90 ? '19' : '20')}${aa}`
+  const legs = añosDe(contexto?.legislatura)
+  // «030/19» en la legislatura 1991-1992 no es 1919 ni 2019: manda la fecha o el año en que empieza (medido el 2026-12-29).
+  if (legs.length && !legs.includes(candidato) && !años.some((y) => y.endsWith(aa))) return añosDe(contexto?.fecha)[0] ?? legs[0]!
+  return candidato
+}
 
 /** Todos los números de un campo; los acumulados («166/23 Acum 192/23») salen en orden. */
-export const numerosDe = (texto: string | null | undefined, camara: Camara): ReadonlyArray<NumeroDeProyecto> =>
-  [...(texto ?? '').matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({ camara, numero: numero.padStart(3, '0'), anio: anioDe(anio) }))
+export const numerosDe = (texto: string | null | undefined, camara: Camara, contexto?: ContextoDeNumero): ReadonlyArray<NumeroDeProyecto> =>
+  [...(texto ?? '').matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({ camara, numero: numero.padStart(3, '0'), anio: anioDe(anio, contexto) }))
 
 export const sinCeros = (numero: string): string => numero.replace(/^0+(?=\d)/, '')
 

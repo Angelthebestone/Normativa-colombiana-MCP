@@ -85,7 +85,7 @@ function proyectoDe(f: Fila): ProyectoDeLey {
     clase: f.tipo === 'Acto Legislativo' ? 'acto_legislativo' : 'ley',
     fuente: 'camara',
     id,
-    numeros: [...numerosDe(f.nro_camara, 'camara'), ...numerosDe(f.nro_senado, 'senado')],
+    numeros: [...numerosDe(f.nro_camara, 'camara', { legislatura: f.vigencia?.trim() }), ...numerosDe(f.nro_senado, 'senado', { legislatura: f.vigencia?.trim() })],
     // El campo «vigencia» de este portal es la legislatura, no una vigencia.
     legislatura: f.vigencia?.trim() ?? '',
     titulo: titulo.trim(),
@@ -122,7 +122,7 @@ function tarjetasDe(pagina: Nodo): { readonly numeros: ProyectoDeLey['numeros'];
     grupo.find('.pl-kpi-card').cada((c) => {
       const [etiqueta, valor] = [textoDe(c.find('.pl-kpi-label')).trim(), valorDe(c.find('.pl-kpi-value'))]
       if (!valor) return
-      if (titulo.startsWith('No. de Proyecto')) numeros.push(...numerosDe(valor, etiqueta === 'Senado' ? 'senado' : 'camara'))
+      if (titulo.startsWith('No. de Proyecto')) numeros.push(...numerosDe(valor, etiqueta === 'Senado' ? 'senado' : 'camara', { legislatura: campo.get('Legislatura') }))
       else if (!campo.has(etiqueta)) campo.set(etiqueta, valor)
     })
   })
