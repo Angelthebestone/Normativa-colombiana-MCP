@@ -130,7 +130,7 @@ function tarjetasDe(pagina: Nodo): { readonly numeros: ProyectoDeLey['numeros'];
 }
 
 function enlaceDe(href: string | undefined): string | undefined {
-  if (!href || !/\.pdf(?:$|[?#])/i.test(href) || !href.startsWith(`${BASE}/wp-content/`)) return undefined
+  if (!href || !/\.(?:pdf|docx?)(?:$|[?#])/i.test(href) || !href.startsWith(`${BASE}/wp-content/`)) return undefined
   return exigirOrigen(ORIGEN_CAMARA, href)
 }
 

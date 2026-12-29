@@ -1,9 +1,9 @@
 import {
   type ClaseDeProyecto, DESCRIPTORES_PROYECTOS, type Documento, type FiltroDeProyectos, type FuenteDeProyecto, type Hallados, type NumeroDeProyecto, type Proyecto, type ProyectoDeLey, PROYECTOS, refDeProyecto, sinCeros,
 } from '../../fuentes/proyectos/index.ts'
-import { exigirOrigen, type Origen, pedirBytes } from '../../nucleo/http/index.ts'
+import { exigirOrigen, type Origen } from '../../nucleo/http/index.ts'
 import { institucionDe } from '../../nucleo/norma/cobertura.ts'
-import { cuerpoDeBytes } from '../../nucleo/documento/lectura.ts'
+import { leerActo } from '../../nucleo/documento/lectura.ts'
 import { paginar, segmentarDoctrina } from '../../nucleo/norma/documento.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { paraComparar, recortado } from '../../nucleo/parse/texto.ts'
@@ -191,9 +191,7 @@ async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, 
   const titulo = `--- Texto: ${etapa} ---`
   exigirOrigen(origen, url)
   try {
-    const { status, datos } = await pedirBytes(url)
-    if (status !== 200) return `${titulo}\nEl PDF respondió ${status}: consúltalo en ${url}.`
-    const cuerpo = cuerpoDeBytes(datos, url)
+    const cuerpo = await leerActo(origen, url)
     if (cuerpo.sinTexto) return `${titulo}\n${cuerpo.sinTexto}`
     const { bloques, siguiente, total } = paginar(segmentarDoctrina(cuerpo.texto).bloques, desde, limite)
     if (!bloques.length) return `${titulo}\ndesde=${desde} está más allá del final: hay ${total} párrafos (desde=0 a ${total - 1}).`
