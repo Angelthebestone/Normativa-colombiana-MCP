@@ -1,5 +1,6 @@
 import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
-import { leerActo, leerPdf } from '../../../nucleo/documento/lectura.ts'
+import { leerPdf } from '../../../nucleo/documento/lectura.ts'
+import type { Nodo } from '../../../nucleo/html/index.ts'
 import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
@@ -180,6 +181,22 @@ function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   return { numero, anio: adyacente?.[2] ?? (fechaEscrita(titulo).slice(0, 4) || titulo.match(/(?:19|20)\d{2}/g)?.at(-1)) }
 }
 
+/** La ficha de un acto sin PDF: su descripción y a dónde lo enlaza la SIC. El resto de la página es menú. */
+function sinAdjunto(pagina: Nodo, { titulo, url }: { readonly titulo: string; readonly url: string }): Lectura {
+  const descripcion = limpio(pagina.find('.node--sic--descripcion').first())
+  if (!titulo || !pagina.find('.data--node').length) throw new CanarioError('la ficha de la SIC ya no trae su título y su bloque de datos')
+  // El enlace va en un showModal con la URL escapada como cadena de JavaScript.
+  const enlace = /showModal\('([^']+)'/.exec(pagina.find('.sic-enlace-link').attr('onclick') ?? '')?.[1]?.replace(/\\u002D/g, '-').replace(/\\u003A/g, ':').replace(/\\\//g, '/')
+  const fecha = limpio(pagina.find('.sic--fecha1 time').first())
+  const motivo = [
+    'La SIC no adjunta el documento en su ficha: lo que sigue NO es el texto del acto.',
+    enlace && `Lo enlaza a ${enlace} (no verificado: compruebe que sea ese acto).`,
+    descripcion && `Descripción de la ficha: ${descripcion}`,
+    fecha && `Fecha de expedición según la ficha: ${fecha}`,
+  ].filter(Boolean).join('\n')
+  return { titulo, url, ficha: [], texto: '', sinTexto: motivo }
+}
+
 export const sic = deListado({
   id: 'sic',
   nombre: 'Superintendencia de Industria y Comercio',
@@ -225,7 +242,8 @@ export const sic = deListado({
     const url = exigirOrigen(sic, pedida)
     const pagina = cargar((await pedirOk('La SIC', url)).cuerpo)
     const pdf = pagina.find('.sic--adjuntos a[href*=".pdf"]').attr('href')
-    return pdf ? leerPdf(sic, { titulo: limpio(pagina.find('h1').first()), url, urlPdf: new URL(pdf, url).toString() }) : leerActo(sic, url)
+    const titulo = limpio(pagina.find('h1').first())
+    return pdf ? leerPdf(sic, { titulo, url, urlPdf: new URL(pdf, url).toString() }) : sinAdjunto(pagina, { titulo, url })
   },
 })
 
