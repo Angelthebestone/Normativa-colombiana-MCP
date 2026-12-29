@@ -7,7 +7,14 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Añadido
 
-- **Herramienta `comercio_exterior`.** Arancel, impuestos, requisitos y sanciones de un código para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia (arancel de la DIAN, el mismo de `datos`). Cada bloque declara si está cubierto, en parte o no; las tasas salen por separado y sin sumar. `DOMINIOS=-comercio` la quita.
+- **Herramienta `comercio_exterior`.** Arancel, impuestos, requisitos y sanciones de un código para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia (arancel de la DIAN, el mismo de `datos`). Cada bloque declara si está cubierto, en parte o no; las tasas salen por separado y sin sumar; un código inexistente no sale como tasa cero. `DOMINIOS=-comercio` la quita; las fuentes son `hts`, `a2m`, `mof_china`, `snice` y `siscomex`.
+  - UE: Access2Markets, con el código validado contra su nomenclatura, y el art. 42 del Código Aduanero desde Cellar.
+  - EE. UU.: HTS por revisión con el recargo 9903.05.32 aparte, MPF, HMF, alertas de la FDA y 19 USC 1592.
+  - Brasil: NCM, anexos Gecex, TIPI, ACE 72, órganos anuentes y Livro VI del Regulamento Aduaneiro.
+  - México: Base única de SNICE y preferencia de la Alianza del Pacífico (LIGIE 2012).
+  - China: tabla del arancel 2027 generada del PDF del MOF (`scripts/tabla-china.ts`) y reglamento de sanciones en chino.
+  - Importar: gravamen e IVA de la DIAN y enlace a la Ley 2586 de 2026.
+  - Fuentes descartadas, con su respuesta medida el 2026-12-29: `hts.usitc.gov/reststop` (sin respuesta o 403), TARIC `dds2` y `flk.npc.gov.cn` (vetados por robots.txt), EUR-Lex HTML (202 con reto antibot), CROSS (403 de Cloudflare), TTCE (hCaptcha), CIFER (respuesta cifrada).
 
 ### Corregido
 

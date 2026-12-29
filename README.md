@@ -58,6 +58,7 @@ VS Code, Bun, instalación desde el código y cómo comprobar que quedó bien: [
 | `empresa` | Arma la ficha pública de una empresa por nombre o NIT |
 | `persona` | Consulta registros profesionales, sanciones y cargos públicos, nunca por cédula |
 | `datos` | Busca y lee datos abiertos, indicadores territoriales, trámites y el arancel de aduanas |
+| `comercio_exterior` | Arancel, impuestos, requisitos y sanciones para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia |
 
 Parámetros y ejemplos: [docs/herramientas.md](docs/herramientas.md). Cómo pedir varias cosas a la vez: [docs/llamadas-en-paralelo.md](docs/llamadas-en-paralelo.md).
 
@@ -80,6 +81,7 @@ La lista completa está en [docs/limites.md](docs/limites.md).
 - «¿Qué reformas tiene anotadas el artículo 6 de la Ley 1221?»
 - «Búscame jurisprudencia reciente de la Corte Constitucional sobre estabilidad laboral reforzada.»
 - «Búscame tutelas de la Corte Suprema sobre teletrabajo y dime qué normas citan.»
+- «¿Qué arancel pagan las rosas colombianas en Alemania?»
 - «¿Qué contratos de interventoría publicó en SECOP II el Municipio de Bucaramanga desde 2024?»
 
 El servidor incluye además cinco prompts: *¿Qué normas aplican sobre un tema?*, *¿Esta norma sigue vigente?*, *Explícame esta norma en lenguaje sencillo*, *Compara dos normas* y *Aclarar una consulta ambigua*.

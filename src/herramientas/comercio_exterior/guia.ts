@@ -12,6 +12,16 @@ Arancel, impuestos, requisitos y sanciones de un producto en fuentes oficiales. 
 - \`pagina\`: líneas de la siguiente página. Seis dígitos pueden abarcar varias líneas nacionales: se listan todas o se dice cuántas faltan.
 - \`ref\`: repite una consulta anterior.
 
+## Qué cubre cada mercado
+
+- **EE. UU.:** HTS con el recargo de Colombia aparte (sin saber si el código está exento), MPF y HMF, alertas de la FDA y 19 USC 1592.
+- **UE:** arancel, IVA, especiales y requisitos de Access2Markets por Estado; art. 42 del Código Aduanero (las multas son nacionales).
+- **China:** NMF y general del arancel 2027 (tabla incluida; no rige antes del 2027-01-01), sin impuestos; reglamento de sanciones en chino.
+- **México:** IGI de SNICE y preferencia de la Alianza del Pacífico en LIGIE 2012; sin impuestos ni Ley Aduanera.
+- **Brasil:** TEC, aplicada, excepciones, ACE 72 en NALADI/SH 96, IPI, órganos anuentes y Livro VI del Regulamento Aduaneiro; sin ICMS. Siscomex para de 01:00 a 03:00 de Brasilia.
+
+Los ficheros grandes se guardan reducidos en la caché de disco; con \`CACHE_DIR=off\` se vuelven a bajar en cada sesión.
+
 ## Cómo leer la respuesta
 
 - Cada bloque declara si está \`cubierto\`, \`cubierto en parte\` o \`no cubierto\`, con el motivo y el enlace. Un bloque no cubierto no significa que no haya arancel, impuestos, requisitos o sanciones.
