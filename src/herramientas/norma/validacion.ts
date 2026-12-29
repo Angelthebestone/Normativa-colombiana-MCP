@@ -97,7 +97,10 @@ async function ladoDe(p: PedidoLectura): Promise<Lado> {
   const { via } = p
   const destino = await destinoDe('consulta' in via && via.codigo ? { ...p, via: { ...via, codigo: { ...via.codigo, senado: undefined } } } : p)
   if ('lista' in destino) return { dicho: destino.lista }
-  if ('vacio' in destino) return { dicho: destino.vacio }
+  if ('vacio' in destino) {
+    const senado = 'consulta' in via && via.codigo?.senado ? via.codigo.nombre : ''
+    return { dicho: senado ? `«${senado}» se lee del Senado artículo por artículo y no se compara aquí: léelo con norma.` : destino.vacio }
+  }
   if ('senado' in destino) return { dicho: `«${destino.senado.nombre}» se lee del Senado artículo por artículo y no se compara aquí.` }
   const { titulo, lectura, documento, ref } = destino.norma
   if (lectura.sinTexto) return { dicho: `${titulo} es un PDF escaneado: no hay texto que comparar.` }
