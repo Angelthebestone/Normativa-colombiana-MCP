@@ -151,7 +151,8 @@ function publicacionesDe(pagina: Nodo): ReadonlyArray<Documento> {
     const debate = textoDe(d.find('.e-n-accordion-item-title-text')).trim()
     d.find('li.pl-pub-item').cada((li) => {
       const titulo = textoDe(li.find('.pl-pub-title')).replace(/:\s*$/, '').trim()
-      porDebate.push(...documentosDe(li, `${debate}: ${titulo || 'publicación'}`))
+      // Los memoriales de ciudadanos traen nombres de particulares y no se enlazan.
+      if (!/ciudadan/i.test(titulo)) porDebate.push(...documentosDe(li, `${debate}: ${titulo || 'publicación'}`))
     })
   })
   return [...principales, ...porDebate]

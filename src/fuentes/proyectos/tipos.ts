@@ -61,7 +61,7 @@ const anioDe = (crudo: string): string => (crudo.length === 4 ? crudo : `${Numbe
 
 /** Todos los números de un campo; los acumulados («166/23 Acum 192/23») salen en orden. */
 export const numerosDe = (texto: string | null | undefined, camara: Camara): ReadonlyArray<NumeroDeProyecto> =>
-  [...(texto ?? '').matchAll(NUMERO)].map((m) => ({ camara, numero: m[1]!.padStart(3, '0'), anio: anioDe(m[2]!) }))
+  [...(texto ?? '').matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({ camara, numero: numero.padStart(3, '0'), anio: anioDe(anio) }))
 
 export const sinCeros = (numero: string): string => numero.replace(/^0+(?=\d)/, '')
 

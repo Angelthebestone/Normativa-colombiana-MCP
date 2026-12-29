@@ -3,6 +3,12 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] — sin publicar
+
+### Añadido
+
+- **Proyectos en `norma`** con `proyectos:true`: proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y resolución en la consulta pública de SUCOP, con búsqueda, ficha y texto del documento principal. Toda respuesta los rotula como proyectos, no como normas, y traslada el estado con su fuente; sin `proyectos` nada cambia. De SUCOP solo se leen el borrador y la memoria justificativa. Claves de `FUENTES`: `camara_proyectos`, `senado_proyectos` y `sucop`.
+
 ## [2.2.0] — 2026-12-26
 
 Reúne los cambios OpenSpec `dominio-empresa-2-2`, `dominio-persona-2-3`, `dominio-datos-2-4` y `ampliacion-fuentes` en una sola versión. Los descartes, con su petición, están en los ficheros `sondeo-*.md` de cada cambio.

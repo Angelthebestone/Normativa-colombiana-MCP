@@ -1,9 +1,11 @@
 import { escribirLote, exigirLote } from '../lote.ts'
+import { AYUDA_PROYECTOS, escribirProyectos } from './proyectos.ts'
 import { VIGENCIA_SIN_SUIN } from './lectura.ts'
 import type { Pedido } from './pedido.ts'
 import { EJEMPLO_LOTE, type Elemento, type Parametros, pedidoDe, pedidoDeComparacion, schema } from './validacion.ts'
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
-import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
+import { exigir } from '../../nucleo/parse/errores.ts'
+import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 export { TITULO, DESCRIPCION, esquemaPublicado as schema } from './validacion.ts'
@@ -27,6 +29,12 @@ Lee una norma colombiana o lista normas (Gestor Normativo, SUIN-Juriscol, Senado
 - \`notas\`: \`"resumen"\` (defecto) agrupa las remisiones \`(Ver …)\` del editor en una línea \`Ver:\` por artículo («Leyes 1436, 1438 y 1474 de 2011; Sentencias C-221/92»); \`"completas"\` las deja literales donde las puso la fuente; \`"ninguna"\` las quita. Las marcas de modificación, derogatoria o adición del texto se conservan siempre. En los normogramas (DIAN, CREG…), salvo con \`"completas"\`, cada nota de vigencia queda sin el título citado de la norma que reforma y la «Legislación Anterior» se cuenta en vez de copiarse. Solo en lecturas: en una lista se rechaza.
 - \`cabecera\`: por defecto la lectura empieza por el texto y cierra con una línea de procedencia (enlace oficial y fecha de consulta). Con \`cabecera: true\` añade al inicio la cita oficial, el nivel en la pirámide normativa, la vigencia publicada, las fechas, el medio de publicación y el PDF.
 
+## Proyectos (\`proyectos: true\`)
+- Proyectos de ley y de acto legislativo (Cámara y Senado) y de decreto y resolución (SUCOP). NO son normas vigentes y sin \`proyectos\` nunca salen. El estado se traslada como lo publica cada fuente; si las dos cámaras difieren salen ambos.
+- **Listar**: \`tipo\` ("ley", "acto legislativo", "decreto", "resolución"; sin él, todos), \`palabras\`, \`numero\` (ley: con \`anio\`; decreto o resolución: el consecutivo PN de SUCOP), \`anio\` (ley: legislatura que empieza ese año; SUCOP: año de cierre de la consulta, sin él solo las consultas abiertas), \`institucion\` ("camara", "senado" o el nombre de una entidad) y \`limite\`.
+- **Leer**: \`ref\` (\`proyecto:<fuente>:<id>\`) da la ficha, los documentos y el texto del principal, con \`desde\` y \`limite_caracteres\`; \`ref\` + \`:memoria\` lee la memoria justificativa de un decreto o resolución. Un PDF escaneado o dañado se declara y se da su enlace.
+- No admite \`comparar\`, \`seccion\`, \`articulos\`, \`buscar\`, \`tema\` ni \`normas\`.
+
 ## Varias a la vez
 - \`normas\`: hasta 10 elementos, cada uno con su identificación (\`tipo\`+\`numero\`+\`anio\`, \`ref\` o código) y su \`articulos\`, \`buscar\` o \`seccion\`; un elemento que falla sale con su error y los demás se leen. No se combina con parámetros sueltos salvo \`limite\`, \`limite_caracteres\`, \`notas\`, \`cabecera\`, \`exacto\` y \`paragrafos\`, que valen para todos.
 - \`comparar: true\` con exactamente dos \`normas\` de UN artículo cada una: diferencia literal por párrafo y palabra (\`[-sale-] {+entra+}\`); no dice cuál prima ni cuál rige.
@@ -40,6 +48,8 @@ Texto plano y compacto: párrafos de un salto, sin repetir avisos. La lectura ci
 - \`{tipo:"resolución", numero:"174", anio:"2021", institucion:"creg"}\`
 - \`{palabras:"teletrabajo"}\`
 - \`{tema:"teletrabajo"}\`
+- \`{proyectos:true, tipo:"ley", palabras:"educación"}\`
+- \`{proyectos:true, ref:"proyecto:camara:sistema-nacional-del-cuidado"}\`
 - \`{ref:"gestor:14861", buscar:"carrera administrativa"}\`
 - \`{ref:"gestor:4125", articulos:["40"], notas:"completas", cabecera:true}\`
 - \`{ref:"gestor:4125", buscar:"elegir y ser elegido", exacto:true}\`
@@ -49,7 +59,8 @@ Texto plano y compacto: párrafos de un salto, sin repetir avisos. La lectura ci
 `
 
 const MODO = { lectura: 'Lectura de una norma.', lista: 'Lista de normas.', comparacion: 'Comparación de dos artículos.' } as const
-const VALEN_PARA_TODAS: ReadonlySet<string> = new Set(['limite', 'limite_caracteres', 'notas', 'cabecera', 'exacto', 'paragrafos', 'comparar'])
+const VALEN_PARA_TODAS: ReadonlySet<string> = new Set(['limite', 'limite_caracteres', 'notas', 'cabecera', 'exacto', 'paragrafos', 'comparar', 'proyectos'])
+const ADMITIDOS_CON_PROYECTOS: ReadonlySet<string> = new Set(['proyectos', 'tipo', 'numero', 'anio', 'palabras', 'institucion', 'ref', 'limite', 'desde', 'limite_caracteres'])
 
 async function escribirUna(p: Pedido): Promise<Contenido> {
   const r: Contenido & { readonly esLista?: true } = await p.escribir()
@@ -80,7 +91,16 @@ function unaVez(texto: string, linea: string): string {
   return texto.split('\n').filter((l) => l !== linea || (!vista && (vista = true))).join('\n')
 }
 
+/** Los proyectos van aparte: ni cascada ni lote, y su primera línea ya dice que no son normas. */
+async function conProyectos(p: Parametros): Promise<Contenido> {
+  const sobran = Object.entries(p).flatMap(([k, v]) => (v === undefined || v === false || ADMITIDOS_CON_PROYECTOS.has(k) ? [] : [k]))
+  exigir(!sobran.length, `Con proyectos:true no aplica «${sobran.join('», «')}». ${AYUDA_PROYECTOS} No se consultó ningún portal.`)
+  const { normas: _, ...resto } = p
+  return soloTexto(await escribirProyectos(schema.parse(resto)))
+}
+
 export async function escribir(p: Parametros): Promise<Contenido> {
+  if (p.proyectos) return conProyectos(p)
   const { normas, ...resto } = p
   const lote = normas && {
     que: 'normas' as const,

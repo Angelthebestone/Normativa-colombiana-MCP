@@ -130,7 +130,7 @@ type Fichero = { readonly Name?: string; readonly ServerRelativeUrl?: string }
 const versionDe = (nombre: string): number => Number(BORRADOR_VERSION.exec(nombre)?.[1] ?? -1)
 
 /** Borrador (la versión más alta, o el documento de consulta) y memoria justificativa; nada más. */
-export function documentosPermitidos(ficheros: ReadonlyArray<Fichero>): ReadonlyArray<Documento> {
+function documentosPermitidos(ficheros: ReadonlyArray<Fichero>): ReadonlyArray<Documento> {
   const conNombre = ficheros.flatMap((f) => (f.Name && f.ServerRelativeUrl ? [{ nombre: f.Name, url: new URL(f.ServerRelativeUrl, BASE).toString() }] : []))
   const versiones = conNombre.filter((f) => BORRADOR_VERSION.test(f.nombre)).sort((a, b) => versionDe(b.nombre) - versionDe(a.nombre))
   const borrador = versiones[0] ?? conNombre.find((f) => BORRADOR_CONSULTA.test(f.nombre))

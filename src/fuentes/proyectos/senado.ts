@@ -6,7 +6,8 @@ import { type Documento, esElNumero, type FiltroDeProyectos, type Hallados, nume
 
 const BASE = 'https://leyes.senado.gov.co'
 export const ORIGEN_SENADO: Origen = { nombre: 'el Senado', dominios: [BASE] }
-const SIN_RESULTADOS = 'No se encontraron resultados con los criterios especificados'
+// La búsqueda de ley y la de acto legislativo redactan distinto el vacío (medido el 2026-12-29).
+const SIN_RESULTADOS = /^No se encontraron resultados(?: con los criterios especificados)?\.?$/
 const SIN_PROYECTO = 'No se encontró un proyecto con el ID'
 // Sin ningún filtro el portal corta en 100 filas (medido el 2026-12-29).
 const TOPE_SIN_FILTRO = 100
@@ -40,8 +41,8 @@ function filasDe(cuerpo: string): ReadonlyArray<Fila> {
   const json = jsonDe(cuerpo)
   if (json.success === true && Array.isArray(json.data)) return json.data
   if (json.success === false && typeof json.message === 'string') {
-    if (json.message === SIN_RESULTADOS) return []
-    throw new Error(`El Senado respondió con error: «${json.message}». No es un vacío.`)
+    if (SIN_RESULTADOS.test(json.message)) return []
+    throw new Error(`El Senado respondió con error: «${json.message}».`)
   }
   throw new CanarioError('la búsqueda del Senado ya no trae success, data y message')
 }
@@ -107,21 +108,28 @@ function camposDe(tabla: Nodo): ReadonlyMap<string, string> {
   const campos = new Map<string, string>()
   tabla.find('tr').cada((tr) => {
     const celdas = tr.children('td').mapa((td) => td)
-    for (let i = 0; i + 1 < celdas.length; i += 2) {
-      const etiqueta = textoDe(celdas[i]!).trim().replace(/:$/, '')
-      const completo = celdas[i + 1]!.find('span[id^="fullautor_"]')
-      const valor = textoDe(completo.length ? completo : celdas[i + 1]!).replace(/\s*Ver menos\s*$/, '').trim()
-      if (valor) campos.set(etiqueta, valor)
-    }
+    celdas.forEach((celda, i) => {
+      const dato = celdas[i + 1]
+      if (i % 2 || !dato) return
+      const completo = dato.find('span[id^="fullautor_"]')
+      const valor = textoDe(completo.length ? completo : dato).replace(/\s*Ver menos\s*$/, '').trim()
+      if (valor) campos.set(textoDe(celda).trim().replace(/:$/, ''), valor)
+    })
   })
   return campos
+}
+
+// Cada celda es texto libre con varias referencias: cada «N/AA» es una gaceta.
+const referenciasDe = (etapa: string, literal: string): ReadonlyArray<Documento> => {
+  const gacetas = [...new Set(numerosDe(literal, 'senado').map((n) => `${Number(n.numero)}/${n.anio}`))]
+  return gacetas.length ? gacetas.map((gaceta) => ({ etapa, gaceta })) : [{ etapa: `${etapa}: ${literal}` }]
 }
 
 function gacetasDe(pagina: Nodo, bloque: string, camara: string): ReadonlyArray<Documento> {
   const salida: Documento[] = []
   pagina.find(`#${bloque} tr`).cada((tr) => {
     const [etiquetas, datos] = [tr.find('.celda-etiqueta').mapa((n) => textoDe(n).trim()), tr.find('.celda-dato').mapa((n) => textoDe(n).trim())]
-    etiquetas.forEach((etiqueta, i) => datos[i] && salida.push({ etapa: `${camara}: ${etiqueta}`, gaceta: datos[i] }))
+    etiquetas.forEach((etiqueta, i) => datos[i] && salida.push(...referenciasDe(`${camara}: ${etiqueta}`, datos[i])))
   })
   return salida
 }
@@ -157,7 +165,8 @@ function fichaDe(html: string, coleccion: Coleccion, id: string): ProyectoDeLey 
 
 /** La ficha de un proyecto; `id` es «pdly-N» (ley) o «pal-N» (acto legislativo). */
 export async function leerDeSenado(id: string): Promise<ProyectoDeLey> {
-  const [coleccion, numero = ''] = id.split('-') as [Coleccion, string?]
+  const coleccion: Coleccion = id.startsWith('pal-') ? 'pal' : 'pdly'
+  const numero = id.slice(coleccion.length + 1)
   const { cuerpo } = await pedirOk('La ficha del proyecto en el Senado', enlaceDe(coleccion, numero))
   if (cuerpo.includes(SIN_PROYECTO)) throw new ArgumentoInvalidoError(`El Senado no tiene ningún proyecto «${id}»: usa una ref tal como la da la lista.`)
   if (/Error al cargar los detalles/i.test(cuerpo)) throw new Error('El Senado respondió con error al cargar el detalle del proyecto.')

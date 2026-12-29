@@ -4,7 +4,7 @@ import { z } from 'zod'
 const CABECERA = 'Fuentes oficiales de normativa, jurisprudencia, contratación, empresas, registros de personas y datos abiertos de Colombia (ver catalogo://fuentes).'
 
 const LINEA_DE: Readonly<Record<string, string>> = {
-  norma: '- norma: leyes, decretos, códigos (por nombre en tipo), resoluciones y conceptos. Con tipo+numero+anio o ref lee; con palabras, tema o sin numero lista; buscar busca dentro; normas (hasta 10) lee en lote y comparar=true contrasta dos. Guía: guia://norma.',
+  norma: '- norma: leyes, decretos, códigos (por nombre en tipo), resoluciones y conceptos. Con tipo+numero+anio o ref lee; con palabras, tema o sin numero lista; buscar busca dentro; normas (hasta 10) lee en lote y comparar=true contrasta dos; proyectos=true busca proyectos. Guía: guia://norma.',
   jurisprudencia: '- jurisprudencia: providencias de Corte Constitucional, Corte Suprema (sala obligatoria), Consejo de Estado, SIC, JEP, Supersociedades y laudos CCB (corte obligatoria). seccion="citada_por" (solo Constitucional) lista citantes; providencias (hasta 10) lee en lote. Guía: guia://jurisprudencia.',
   buscar_diario_oficial: '- buscar_diario_oficial: ediciones del Diario Oficial por número, fechas o tipo+numero de norma; sin articulado. Guía: guia://buscar_diario_oficial.',
   contratacion: '- contratacion: contratos de SECOP II (o SECOP I con fuente="secop_i") por palabras, entidad, contratista, valor o departamento; fuente multas, proponentes o paa; ficha con ref. Guía: guia://contratacion.',

@@ -18,7 +18,7 @@ import { avisoExactoSinBuscar, CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERE
 
 export const TITULO = 'Leer una norma o buscar normas'
 
-export const DESCRIPCION = 'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos. Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
+export const DESCRIPCION = 'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos; proyectos:true busca proyectos, no normas. Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
 
 const RESULTADOS = 10
 
@@ -61,6 +61,7 @@ export const schema = estricto({
   paragrafos: textoNoVacio('paragrafos').optional().describe('Con articulos: "sin" (sin parágrafos), "solo" (solo parágrafos) o cuáles ("2", "1, transitorio 2")'),
   limite: z.coerce.number().int().min(1).max(50).default(RESULTADOS).describe(`Resultados de lista (1-50, defecto ${RESULTADOS})`),
   comparar: z.boolean().optional().describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
+  proyectos: z.boolean().optional().describe('true: proyectos de ley, decreto o resolución, que no son normas vigentes (guia://norma)'),
   normas: z.array(estricto(IDENTIFICACION)).optional().describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
 })
 
