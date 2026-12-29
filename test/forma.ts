@@ -87,6 +87,10 @@ export const LECTURAS_DE_FICHA: ReadonlySet<string> = new Set([
   'proyectos-leer-senado-reforma-laboral',
   'proyectos-leer-senado-300-pdf',
   'proyectos-leer-sucop',
+  'proyectos-leer-camara-word',
+  'proyectos-leer-sucop-antiguo',
+  'proyectos-leer-acto-camara',
+  'proyectos-leer-senado-acumulado',
 ])
 
 // Un valor crudo de JavaScript en la salida delata un campo que se perdió: no es un dato del portal y se

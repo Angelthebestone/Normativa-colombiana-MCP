@@ -492,4 +492,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  // Ronda 2 proyectos-descargar: Word de Cámara, borrador antiguo de SUCOP, fila incompleta, acto, siglo 1991 y acumulados.
+  { nombre: 'proyectos-leer-camara-word', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:capacitacion-y-formacion-tecnica-2509', limite_caracteres: 400 } },
+  { nombre: 'proyectos-leer-sucop-antiguo', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:sucop:10286', limite_caracteres: 400 } },
+  { nombre: 'proyectos-senado-218-2020', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '218', anio: '2020', institucion: 'senado', limite: 3 } },
+  { nombre: 'proyectos-leer-acto-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:control-legislativo-6082', limite_caracteres: 300 } },
+  { nombre: 'proyectos-senado-030-1991', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '030', anio: '1991', institucion: 'senado', limite: 3 } },
+  { nombre: 'proyectos-leer-senado-acumulado', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-8707', limite_caracteres: 300 } },
 ]

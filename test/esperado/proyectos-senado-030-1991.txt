@@ -1,0 +1,14 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Senado de la República (proyectos): 1 de 1 mostrados.
+
+1. Proyecto de ley Senado 030/1991 — POR LA CUAL LA NACION CELEBRA LA FUNDACION DE LA CIUDAD DE MALAGA Y SE DICTAN OTRAS DISPOSICIONES.
+   Estado según Senado: ARCHIVADO
+   Legislatura: 1991-1992
+   Comisión: Segunda
+   Autores: H.S.. TITO RUEDA GUARIN, ELIAS MATUS TORRES
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=30
+   ref: proyecto:senado:pdly-30
+
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

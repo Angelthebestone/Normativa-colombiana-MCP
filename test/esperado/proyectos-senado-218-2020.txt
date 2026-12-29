@@ -1,0 +1,14 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Senado de la República (proyectos): 1 de 1 mostrados. Se omitió 1 fila incompleta del Senado.
+
+1. Proyecto de ley Senado 218/2020, Cámara 643/2021 — POR MEDIO DE LA CUAL SE PROTEGE EL PATRIMONIO ESPELEOLÓGICO COLOMBIANO
+   Estado según Senado: LEY
+   Legislatura: 2020-2021
+   Comisión: SEXTA
+   Autores: H.S.. IVÁN DARÍO AGUDELO ZAPATA, ANDRÉS CRISTO BUSTOS, RODRIGO VILLALBA MOSQUERA, HORACIO JOSÉ SERPA MONCADA, JULIÁN BEDOYA PULGARÍN, MIGUEL ÁNGEL PINTO HERNÁNDEZ, FABIO RAÚL AMÍN SALEME, GUILLERMO…
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=7730
+   ref: proyecto:senado:pdly-7730
+
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
