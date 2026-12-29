@@ -96,10 +96,14 @@ function actoMinciencias({ _source: fuente }: HitMinciencias): ActoSectorial | n
   const campo = (nombre: string): string => (typeof fuente?.[nombre] === 'string' ? String(fuente[nombre]).trim() : '')
   if (!campo('url').startsWith('https://')) return null
   const documentacion = campo('documentacion')
-  const numero = (/\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i.exec(documentacion) ?? /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/.exec(documentacion))?.[1]
+  const tipo = campo('tipo_norma') || 'Sin clasificar'
+  const sentencia = /sentencia/i.test(tipo) ? /sentencia[-_\s]*(SU|C|T)[-_\s]*0*(\d+)[-_](?:19|20)\d{2}/i.exec(campo('url')) ?? /\b(SU|C|T)[-_\s]?0*(\d{1,4})\b/.exec(documentacion) : null
+  const numero = sentencia
+    ? `${sentencia[1]!.toUpperCase()}-${sentencia[2]!}`
+    : (/\bN(?:[°º]|o\.?)?\s*([\d.]{1,8})\b/i.exec(documentacion) ?? /\b([\d.]{1,8})\s+de\s+(?:19|20)\d{2}\b/.exec(documentacion))?.[1]
   const enArchivo = /(?:ley|decreto|resolucion|circular|acuerdo|acta)_0*(\d+)[-_](?:19|20)\d{2}/i.exec(campo('url'))?.[1]
   return acto({
-    tipo: campo('tipo_norma') || 'Sin clasificar',
+    tipo,
     numero: numero?.replace(/\./g, '') ?? enArchivo,
     anio: /^\d{4}$/.test(campo('anio')) ? campo('anio') : primerAnio(documentacion),
     epigrafe: textoDeFragmento(campo('tema')) || textoDeFragmento(documentacion) || 'Sin epígrafe',
