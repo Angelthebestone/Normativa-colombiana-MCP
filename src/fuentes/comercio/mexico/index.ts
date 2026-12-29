@@ -78,7 +78,7 @@ async function arancel(p: Pedido): Promise<Respuesta> {
     'El TLC entre México y Colombia (G2) puede dar otra preferencia: no se consultó.',
     'Las tasas de IGI son ad valorem salvo que la base diga otra cosa; cuotas compensatorias y precios estimados figuran en requisitos.',
   ]
-  return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
+  return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas, compacta: true }
 }
 
 async function requisitos(p: Pedido): Promise<Respuesta> {
@@ -93,7 +93,7 @@ async function requisitos(p: Pedido): Promise<Respuesta> {
     enlace: PORTADA,
   }))
   const estado = { tipo: 'parcial', motivo: 'Solo se dice qué acuerdo o regulación marca SNICE, no el requisito concreto; SENASICA se busca por nombre de producto, no por código.', enlace: SENASICA } as const
-  return hallado(estado, lineas, p, [...c.aviso, `Para vegetales y animales, consulta los requisitos fitozoosanitarios por producto en ${SENASICA}.`])
+  return { ...hallado(estado, lineas, p, [...c.aviso, `Para vegetales y animales, consulta los requisitos fitozoosanitarios por producto en ${SENASICA}.`]), compacta: true }
 }
 
 export const MEXICO: PortalMercado = {

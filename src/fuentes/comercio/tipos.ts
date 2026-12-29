@@ -32,6 +32,8 @@ export type Hallado = {
   /** Cuántas hay en total, para decir cuántas faltan. */
   readonly total: number
   readonly notas: ReadonlyArray<string>
+  /** Se escribe con el encabezado común una vez y una línea por código. */
+  readonly compacta?: true
 }
 
 /** El código no está en la nomenclatura del mercado: no es arancel cero ni ausencia de medidas. */
@@ -44,6 +46,8 @@ export type PortalMercado = {
   readonly mercado: Mercado
   /** El idioma de las descripciones y textos de la fuente. */
   readonly idioma: string
+  /** Líneas por página de los bloques que no usan las de siempre. */
+  readonly porPagina?: Readonly<Partial<Record<Bloque, number>>>
   readonly arancel: (p: Pedido) => Promise<Respuesta>
   readonly impuestos: (p: Pedido) => Promise<Respuesta>
   readonly requisitos: (p: Pedido) => Promise<Respuesta>

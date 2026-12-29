@@ -53,14 +53,16 @@ function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): Readonly
 const anotarRusia = (nota: string, soloRusia: ReadonlySet<string>): string =>
   nota ? nota.replace(/\b9903\.90\.\d{2}\b/g, (id) => (soloRusia.has(id) ? `${id} (solo Federación de Rusia, según esa partida)` : id)) : ''
 
+const LEYENDA = 'Columna especial: CO figura si hay preferencia del acuerdo (exige origen, que no se comprueba). Columna 2: países sin trato de nación más favorecida; no es la de Colombia.'
+
 function lineaDeArancel(l: LineaHts, soloRusia: ReadonlySet<string>): Linea {
   const heredada = l.h ? ' (heredada de la línea de 8 dígitos)' : ''
   return {
     titulo: `${l.n} — ${l.d}`,
     datos: [
       ['Tasa general (NMF)', l.g ? `${l.g}${heredada}` : 'no publicada en esta línea'],
-      ['Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba)', l.s || undefined],
-      ['Columna 2 (países sin trato de nación más favorecida; no es la de Colombia)', l.o || undefined],
+      ['Columna especial', l.s || undefined],
+      ['Columna 2', l.o || undefined],
       ['Notas de la fuente', anotarRusia(l.f, soloRusia) || undefined],
     ],
     enlace: PORTAL,
@@ -72,9 +74,9 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   if ('tipo' in c) return c
   const soloRusia = notasSoloRusia(c.indice.capitulo99)
   const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, soloRusia))
-  const notas = [...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), `Versión: ${c.revision.nombre}, publicada el ${c.revision.fecha}. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.`]
+  const notas = [LEYENDA, ...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), `Versión: ${c.revision.nombre}, publicada el ${c.revision.fecha}. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.`]
   const estado = { tipo: 'parcial', motivo: 'Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.', enlace: PORTAL } as const
-  return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
+  return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas, compacta: true }
 }
 
 async function impuestos(p: Pedido): Promise<Respuesta> {
@@ -89,12 +91,13 @@ async function requisitos(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
   const estado = { tipo: 'parcial', motivo: 'Solo las alertas de importación de la FDA para Colombia, que no van por código; APHIS y CBP no admiten consulta automática.', enlace: ALERTAS } as const
-  return hallado(estado, await alertasDeColombia(), p, [
+  const alertas = hallado(estado, await alertasDeColombia(), p, [
     ...c.aviso,
     'Para alimentos la FDA exige aviso previo (21 CFR 1.279): https://www.ecfr.gov/current/title-21/section-1.279',
     'Para plantas y flores, APHIS (7 CFR 319): https://www.ecfr.gov/current/title-7/part-319 y https://acir.aphis.usda.gov/s/',
     'Que no salga una alerta del producto no significa que no haya requisitos.',
   ])
+  return { ...alertas, compacta: true }
 }
 
 async function sanciones(p: Pick<Pedido, 'desde' | 'cuantos'>): Promise<Respuesta> {
@@ -115,6 +118,8 @@ export const EEUU: PortalMercado = {
   },
   mercado: 'eeuu',
   idioma: 'inglés',
+  // Las alertas no van por código: en tramos de cinco, la del producto puede quedar en la quinta página.
+  porPagina: { requisitos: 30 },
   arancel,
   impuestos,
   requisitos,
