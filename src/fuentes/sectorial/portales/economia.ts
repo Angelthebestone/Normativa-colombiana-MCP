@@ -123,7 +123,11 @@ const tablaFinanciera = leerUnaVez(async (url: string, falta: string) => {
   const tabla = pagina.find('table').first()
   if (!tabla.length) throw new CanarioError(falta)
   const filas = tabla.find('tr:not(:has(th))')
-  return filas.mapa((tr) => tr.find('td').mapa((td) => ({ texto: limpio(td), href: td.find('a[href]').attr('href') }))).filter((celdas) => celdas.length >= 3)
+  return filas.mapa((tr) => tr.find('td').mapa((td) => ({
+    texto: limpio(td),
+    href: td.find('a[href]').attr('href'),
+    enlaces: td.find('a[href]').mapa((a) => ({ texto: limpio(a), href: a.attr('href') ?? '' })).filter((e) => e.href),
+  }))).filter((celdas) => celdas.length >= 3)
 })
 
 async function aniosFinanciera(): Promise<{ anio: string; urls: string[] }[]> {
@@ -147,14 +151,18 @@ export const superfinanciera = regulador({
         const filas = await tablaFinanciera(urls[i]!, `la página de ${t.toLowerCase()}s de ${anio} ya no trae su tabla de actos`)
         return filas
           .filter(([numero, , epigrafe]) => numero!.texto || epigrafe!.texto)
-          .map(([numero, fecha, epigrafe]) => ({
-            tipo: t,
-            numero: numero!.texto,
-            anio,
-            fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
-            epigrafe: epigrafe!.texto,
-            url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
-          }))
+          .map(([numero, fecha, epigrafe]) => {
+            const anexos = (epigrafe!.enlaces ?? []).map((e) => `${e.texto || 'Anexo'}: ${new URL(e.href, urls[i]).toString()}`)
+            const base = epigrafe!.texto.replace(/\s*(?:Anexo\d*\.?\s*)+$/i, '').trim() || epigrafe!.texto
+            return {
+              tipo: t,
+              numero: numero!.texto,
+              anio,
+              fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
+              epigrafe: [base, anexos.length ? `Anexos: ${anexos.join(', ')}` : ''].filter(Boolean).join(' '),
+              url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
+            }
+          })
       }),
     )
     if (pedidos.length && !actos.flat().length) throw new CanarioError(`ninguna tabla de ${anio} (${pedidos.map(({ t }) => t).join(', ')}) trajo filas legibles`)
