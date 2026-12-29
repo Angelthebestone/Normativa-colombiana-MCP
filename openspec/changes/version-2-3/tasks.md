@@ -42,7 +42,7 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 - [x] 5.2 Confirmar en `norma` cuál es el régimen sancionatorio aduanero colombiano que rige y enlazarlo al importar; verificar leyendo la norma y sus marcas de vigencia.
 - [x] 5.3 UE con Access2Markets y CAU art. 42; verificar en vivo `060311` a DE, `2709009000` a ES y un código inexistente.
 - [x] 5.4 EE. UU. con índice del HTS por revisión, recargo del capítulo 99, MPF, HMF y 19 USC 1592; verificar en vivo café, rosas y petróleo, y medir la RAM.
-- [ ] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.
+- [x] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.
 - [ ] 5.6 México con SNICE (lector `.xlsb` propio), preferencia de 2016 y SENASICA; verificar en vivo los tres códigos y que las sanciones salen como no cubiertas.
 - [ ] 5.7 China con el script que genera la tabla del MOF, y los textos de GACC y del Ministerio de Justicia; verificar 30 códigos al azar contra el PDF y el peso añadido al `.mcpb`.
 - [ ] 5.8 Escenarios de los cinco mercados, instrucciones, `docs/` y fichas internas; verificar con `npm run test:red`.
