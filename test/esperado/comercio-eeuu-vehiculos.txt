@@ -1,0 +1,70 @@
+Modo: comercio exterior. Exportar de Colombia a Estados Unidos. Bloque: arancel. Código: 870323.
+Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en inglés.
+Estado del bloque: cubierto en parte. Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.
+Enlace oficial: https://hts.usitc.gov/
+
+1. 8703.23.01.10 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Motor homes
+   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Notas de la fuente: See 9903.90.08.
+   Enlace: https://hts.usitc.gov/
+
+2. 8703.23.01.20 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Station wagons under 160 cm in height
+   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Notas de la fuente: See 9903.90.08.
+   Enlace: https://hts.usitc.gov/
+
+3. 8703.23.01.30 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Station wagons and passenger vans › Other
+   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Notas de la fuente: See 9903.90.08.
+   Enlace: https://hts.usitc.gov/
+
+4. 8703.23.01.40 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with not more than 4 cylinders › Other
+   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Notas de la fuente: See 9903.90.08.
+   Enlace: https://hts.usitc.gov/
+
+5. 8703.23.01.60 — Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 8702), including station wagons and racing cars › Other vehicles, with only spark-ignition internal combustion piston engines › Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc › Other › New › Having engines with more than 4 cylinders but not more than 6 cylinders
+   Tasa general (NMF): 2.5% (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,B,BH,CL,CO,D,E,IL,JO,KR,MA,OM, P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 10%
+   Notas de la fuente: See 9903.90.08.
+   Enlace: https://hts.usitc.gov/
+
+Líneas 1-5 de 7: faltan 2; repite con pagina=2.
+Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se comprueba si este código está exento (nota 52 del capítulo 99): https://hts.usitc.gov/search?query=9903.05.32
+Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):
+Exención 9903.05.86: «The duty provided in the applicable subheading» — Articles provided for in subdivision (b) of U.S. note 52 to this subchapter
+Exención 9903.05.87: «The duty provided in the applicable subheading» — Articles provided for in subdivision (c) of U.S. note 52 to this subchapter
+Exención 9903.05.90: «The duty provided in the applicable subheading» — Articles of aluminum, of steel or of copper or derivative aluminum or steel articles; passenger vehicles (sedans, sport utility vehicles, crossover utility vehicles, minivans and cargo vans) and light trucks; parts of passenger vehicles (sedans, sport utility vehicles, crossover utility vehicles, minivans and cargo vans) and light trucks; medium- and heavy-duty vehicles; parts of medium- and heavy-duty vehicles; wood products; patented pharmaceutical articles; semiconductor articles; and polysilicon, doped wafers and chemical compounds, photovoltaic cells and photovoltaic modules, as provided in subdivision (f) of U.S. note 52 to this subchapter
+Medidas sectoriales del capítulo 99 que pueden tocar el capítulo 87, por sí o como parte o derivado; suman derecho y no se cruzan con el código:
+Medida sectorial 9903.74.01: «The duty provided in the applicable subheading + 25%» — Medium- and heavy-duty vehicles as provided for in subdivision (b) of U.S. note 38 to this subchapter.
+Medida sectorial 9903.74.02: «The duty provided in the applicable subheading + 10%» — Buses and other vehicles classified in HTSUS heading 8702 as provided for in subdivision (c) of U.S. note 38 to this subchapter.
+Medida sectorial 9903.74.03: «The duty provided in the applicable subheading + a duty of 25% upon the value of the non-U.S. content» — Medium- and heavy-duty vehicles, as provided for in subdivision (d) of U.S. note 38 to this subchapter.
+Medida sectorial 9903.74.08: «The duty provided in the applicable subheading + 25%» — Medium- and heavy-duty vehicle parts, as provided for in subdivision (i) of U.S. note 38 to this subchapter.
+Medida sectorial 9903.74.09: «The duty provided in the applicable subheading + 25%» — Medium- and heavy-duty vehicle parts, as provided for in subdivision (j) of U.S. note 38 to this subchapter.
+Medida sectorial 9903.82.02: «The duty provided in the applicable subheading + 50%» — Except as provided for in headings 9903.82.14, 9903.85.67 and 9903.85.68, articles of aluminum, of steel or of copper and derivative aluminum or steel articles, as provided for in subdivisions (c)(i)–(v) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.06: «The duty provided in the applicable subheading + 10%» — Except as provided for in headings 9903.82.15 and 9903.85.68, articles of copper and derivative aluminum and steel articles, as provided for in subdivisions (c)(ii), (iv), (vi)–(viii), (xi) and (e) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.07: «10%» — Except as provided for in headings 9903.82.12, 9903.82.17 and 9903.85.68, derivative aluminum and steel articles with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 10 percent, as provided for in subdivisions (c)(ix)–(x) and (e) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.09: «The duty provided in the applicable subheading + 25%» — Except as provided for in headings 9903.82.16, 9903.82.20–9903.82.26 and 9903.85.68, articles of copper and derivative aluminum and steel articles, as provided for in subdivisions (c)(vi)–(viii) and (xi) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.10: «15%» — Except as provided for in headings 9903.82.12, 9903.82.17 and 9903.85.68, derivative aluminum and steel articles with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 15 percent, as provided for in subdivision (f) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.12: «The duty provided in the applicable subheading + 25%» — Except as provided for in headings 9903.82.17 and 9903.85.68, derivative aluminum and steel articles the product of any country identified in general note 3(b), as provided for in subdivisions (c)(ix)–(x) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.20: «The duty provided in the applicable subheading + a duty of 25%» — Derivative steel articles as provided in subdivision (j) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.23: «10%» — Articles of copper and derivative aluminum and steel articles with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 10 percent, as provided for in subdivisions (e) and (k) of U.S. note 16 to this subchapter
+Medida sectorial 9903.82.25: «15%» — Articles of copper and derivative aluminum and steel articles with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 15 percent, as provided for in subdivisions (f) and (k) of U.S. note 16 to this subchapter
+Medida sectorial 9903.94.01: «The duty provided in the applicable subheading + 25%» — Except for products described in headings 9903.94.02, 9903.94.03, 9903.94.04, 9903.94.31, 9903.94.40, 9903.94.41, 9903.94.50, 9903.94.51, 9903.94.60, and 9903.94.61, passenger vehicles (sedans, sport utility vehicles, crossover utility vehicles, minivans, and cargo vans) and light trucks, as specified in note 33 to this subchapter, as provided for in subdivision (b) of U.S. note 33 to this subchapter
+Medida sectorial 9903.94.03: «The duty provided in the applicable subheading + a duty of 25% upon the value of the non-U.S. content» — Effective with respect to entries on or after April 3, 2025, certain passenger vehicles and light trucks, as provided for in subdivision (d) of U.S. note 33 to this subchapter.
+Medida sectorial 9903.94.05: «The duty provided in the applicable subheading + 25%» — Except for products described in headings 9903.94.06, 9903.94.32, 9903.94.33, 9903.94.42, 9903.94.43, 9903.94.44, 9903.94.45, 9903.94.52, 9903.94.53, 9903.94.54, 9903.94.55, 9903.94.62, 9903.94.63, 9903.94.66 and 9903.94.67, automobile parts, as provided for in subdivision (g) of U.S. note 33 to this subchapter
+Medida sectorial 9903.94.07: «The duty provided in the applicable subheading + 25%» — Except as provided for in headings 9903.94.33, 9903.94.44, 9903.94.45, 9903.94.54, 9903.94.55, 9903.94.64, 9903.94.65, 9903.94.68, and 9903.94.69, automobile parts as provided for in subdivision (p) of U.S. note 33 to this subchapter.
+Versión: HTS 2026, revisión 24, publicada el 2026-12-03. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.
+ref: comercio:exportar.eeuu.arancel.870323.-.1:40ee0c
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

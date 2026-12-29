@@ -5,7 +5,7 @@ Personas Expuestas Políticamente (PEP) (pep): <texto>
    Entidad: <texto>
    Cargo: <texto>
    Fecha de vinculación: <fecha>
-   Corte del conjunto: <texto>
+   Fila actualizada en datos.gov.co: <texto>
    Fuente: <texto>
    Enlace: https://oculto.invalid/
    ref: persona:oculto
@@ -14,7 +14,7 @@ Personas Expuestas Políticamente (PEP) (pep): <texto>
    Entidad: <texto>
    Cargo: <texto>
    Fecha de vinculación: <fecha>
-   Corte del conjunto: <texto>
+   Fila actualizada en datos.gov.co: <texto>
    Fuente: <texto>
    Enlace: https://oculto.invalid/
    ref: persona:oculto

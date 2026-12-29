@@ -9,7 +9,7 @@ Fecha de vinculación: <fecha>
 Fecha de desvinculación: <fecha>
 Enlace oficial: https://oculto.invalid/
 ref: persona:oculto
-Corte del conjunto: <texto>
+Fila actualizada en datos.gov.co: <texto>
 Limitaciones: La condición PEP se conserva durante el cargo y dos años tras la desvinculación (Decreto 1081 de 2015); el corte puede estar desactualizado. Un vacío no prueba que la persona no sea PEP. No se expone el documento ni busca por registro profesional.
 
 Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.

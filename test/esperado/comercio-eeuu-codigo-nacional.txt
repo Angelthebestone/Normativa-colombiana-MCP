@@ -1,0 +1,34 @@
+Modo: comercio exterior. Exportar de Colombia a Estados Unidos. Bloque: arancel. Código: 0804400000.
+Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en inglés.
+Estado del bloque: cubierto en parte. Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.
+Enlace oficial: https://hts.usitc.gov/
+
+1. 0804.40.00.20 — Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens, fresh or dried › Avocados › Hass avocados and avocados determined by the Secretary of Agriculture to be Hass-like › Certified organic
+   Tasa general (NMF): 11.2¢/kg (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,BH,CL,CO,D,E,IL,JO,KR,MA,OM,P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 33.1¢/kg
+   Enlace: https://hts.usitc.gov/
+
+2. 0804.40.00.40 — Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens, fresh or dried › Avocados › Hass avocados and avocados determined by the Secretary of Agriculture to be Hass-like › Other
+   Tasa general (NMF): 11.2¢/kg (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,BH,CL,CO,D,E,IL,JO,KR,MA,OM,P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 33.1¢/kg
+   Enlace: https://hts.usitc.gov/
+
+3. 0804.40.00.90 — Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens, fresh or dried › Avocados › Other
+   Tasa general (NMF): 11.2¢/kg (heredada de la línea de 8 dígitos)
+   Columna especial (CO figura si hay preferencia del acuerdo; exige origen, que no se comprueba): Free (A+,AU,BH,CL,CO,D,E,IL,JO,KR,MA,OM,P,PA,PE,S,SG)
+   Columna 2 (países sin trato de nación más favorecida; no es la de Colombia): 33.1¢/kg
+   Enlace: https://hts.usitc.gov/
+
+Líneas 1-3 de 3.
+No hay líneas para 0804400000: se muestran las de 08044000. Los dígitos del séptimo en adelante son propios de cada país.
+Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se comprueba si este código está exento (nota 52 del capítulo 99): https://hts.usitc.gov/search?query=9903.05.32
+Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):
+Exención 9903.05.86: «The duty provided in the applicable subheading» — Articles provided for in subdivision (b) of U.S. note 52 to this subchapter
+Exención 9903.05.87: «The duty provided in the applicable subheading» — Articles provided for in subdivision (c) of U.S. note 52 to this subchapter
+Versión: HTS 2026, revisión 24, publicada el 2026-12-03. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.
+ref: comercio:exportar.eeuu.arancel.0804400000.-.1:0c392c
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

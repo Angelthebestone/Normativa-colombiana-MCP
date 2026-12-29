@@ -492,4 +492,10 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  // Dos tasas en China, el capítulo que el PDF no trae como texto, las medidas sectoriales de EE. UU., un código de otro país y el impuesto sin fecha de la UE.
+  { nombre: 'comercio-china-provisional', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '080440' } },
+  { nombre: 'comercio-china-cereales', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '100630' } },
+  { nombre: 'comercio-eeuu-vehiculos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'eeuu', codigo: '870323' } },
+  { nombre: 'comercio-eeuu-codigo-nacional', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'eeuu', codigo: '0804400000' } },
+  { nombre: 'comercio-ue-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'ue', destino: 'DE', codigo: '300490', seccion: 'impuestos' } },
 ]
