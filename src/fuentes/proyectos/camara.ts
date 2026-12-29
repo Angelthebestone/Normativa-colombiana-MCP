@@ -126,6 +126,11 @@ function tarjetasDe(pagina: Nodo): { readonly numeros: ProyectoDeLey['numeros'];
       else if (!campo.has(etiqueta)) campo.set(etiqueta, valor)
     })
   })
+  // «Tipo de ley» queda fuera de `.pl-nums-group` (medido el 2026-12-29).
+  pagina.find('.pl-kpi-card').cada((c) => {
+    const [etiqueta, valor] = [textoDe(c.find('.pl-kpi-label')).trim(), valorDe(c.find('.pl-kpi-value'))]
+    if (etiqueta === 'Tipo de ley' && valor && !campo.has(etiqueta)) campo.set(etiqueta, valor)
+  })
   return { numeros, campo }
 }
 
