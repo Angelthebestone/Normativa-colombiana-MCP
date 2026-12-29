@@ -21,11 +21,14 @@ function documentosRemitidos(texto: string): string[] {
 
 const ERRATAS_VERIFICADAS = ['validas', 'intensión']
 
+// «el artículo 5, modificado por la Ley 9,» en mitad de una frase habla de otra norma; entre signos es una nota (DIAN oficio 70413 de 2005, medido el 2026-12-29).
+const esInciso = (texto: string, desde: number): boolean =>
+  texto[desde] === 'm' && /,\s*$/.test(texto.slice(Math.max(0, desde - 3), desde)) && !/[(<[][^)>\]\n]*$/.test(texto.slice(Math.max(0, desde - 300), desde))
+
 export function advertenciasVigencia(texto: string): string[] {
   const avisos: string[] = []
   const derogado = (texto.match(/\bDerogad[oa]\b/gi) ?? []).length
-  // Solo la marca de nota, no la frase en mitad del artículo (DIAN oficio 70413 de 2005 y Ley 1542 de 2012, medido el 2026-12-29).
-  const modificado = (texto.match(/(?:^|\n|[([])\s*<?\s*(?:Art[ií]culo\s+)?Modificad[oa] por\b/gi) ?? []).length
+  const modificado = [...texto.matchAll(/\bModificad[oa] por\b/gi)].filter((m) => !esInciso(texto, m.index)).length
   const reformado = (texto.match(/\(\s*(?:Adiciona|Modifica|Deroga|Sustituye|Subroga|Corrige)\b[^)\n]{0,160}\)/gi) ?? []).length
   const notas = texto.match(/\bDeclarad[oa]s?\b(?=[^\n]{0,160}\b(?:C|T|SU)-\s?\d)[^\n]{0,300}/gi) ?? []
   const exequibles = notas.filter((n) => /\bexequible/i.test(n) && !/inexequib|condicionad|entendid|entiend|t[eé]rminos|siempre que|salvo|inhib/i.test(n)).length

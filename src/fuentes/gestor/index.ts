@@ -247,26 +247,27 @@ function aplanarPestanas(pagina: Nodo): void {
   })
 }
 
-// El Gestor también publica la redacción anterior en cursiva, rotulada «Texto anterior» (Ley 769 art. 131, medido el 2026-12-29).
+// Casi todo el párrafo en cursiva: queda fuera el espacio o el signo suelto que Word deja sin marcar.
+const enCursiva = (p: Nodo): boolean => p.find('em, i').text().trim().length >= 0.8 * p.text().trim().length
+
+// El Gestor también publica la redacción anterior en cursiva, rotulada «Texto anterior»: acaba donde acaba la cursiva (Ley 769 arts. 37 y 131, medido el 2026-12-29).
 function marcarTextoAnteriorCursiva(pagina: Nodo): void {
-  const parrafos = pagina.find('div.descripcion-contenido p, div.col-lg-9 p')
   let ultimo: Nodo | undefined
-  parrafos.cada((p) => {
+  const cerrar = (): void => {
+    ultimo?.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
+    ultimo = undefined
+  }
+  pagina.find('div.descripcion-contenido p, div.col-lg-9 p').cada((p) => {
     const t = p.text().trim()
-    if (!ultimo && /^texto anterior\b/i.test(t)) {
+    if (!t) return
+    if (!enCursiva(p)) return cerrar()
+    if (ultimo) ultimo = p
+    else if (/^texto anterior\b/i.test(t)) {
       p.insertar('TEXTO ANTERIOR:\n', 'dentro')
       ultimo = p
-      return
     }
-    if (!ultimo) return
-    if (/^(?:ART[IÍ]CULO|Art[ií]culo)\b/.test(t)) {
-      ultimo.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
-      ultimo = undefined
-      return
-    }
-    ultimo = p
   })
-  ultimo?.insertar('\nFIN DEL TEXTO ANTERIOR', 'detras')
+  cerrar()
 }
 
 // Word parte la línea de HTML entre «ARTÍCULO» y su número (Acto Legislativo 1 de 1968, medido el 2026-12-29).

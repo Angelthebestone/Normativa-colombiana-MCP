@@ -13,10 +13,12 @@ function textoDeNodo(e: Elemento, salto: string): string {
   const marcas = e.nombre === 'ol' && salto.includes('\n') ? marcasDe(e) : undefined
   for (const h of e.hijos) {
     if (typeof h === 'string') t += h
-    else if (h.nombre === 'tr' && salto.includes('\n')) {
-      t += filaDeTabla(h, salto)
-      t += salto
-    } else {
+    else {
+      const fila = h.nombre === 'tr' && salto.includes('\n') ? filaDeDatos(h, salto) : undefined
+      if (fila !== undefined) {
+        t += fila + salto
+        continue
+      }
       // Dos celdas de una fila sin salto entre ellas quedarían pegadas: «42,0016.000,00».
       if (salto && CELDAS.has(h.nombre) && /\S[ \t\u00a0]*$/.test(t)) t = `${t.trimEnd()}${t.trimEnd().endsWith(':') ? ' ' : ' | '}`
       // Una lista pegada a un texto en línea empezaría su primer número en ese mismo renglón.
@@ -29,13 +31,14 @@ function textoDeNodo(e: Elemento, salto: string): string {
   return t
 }
 
+const CELDA_DE_DATOS_MAXIMA = 1_000
 // Una fila por renglón: el <p> de cada celda no parte la tabla, y la celda vacía intermedia se conserva (D. 1076, medido el 2026-12-29).
-function filaDeTabla(tr: Elemento, salto: string): string {
-  const celdas: string[] = []
-  for (const h of tr.hijos) {
-    if (typeof h !== 'string' && CELDAS.has(h.nombre)) celdas.push(textoDeNodo(h, salto).replace(/\s+/g, ' ').trim())
-  }
-  return celdas.join(' | ')
+// Una tabla de maquetación (una sola celda, o una celda con el documento entero) no es una fila de datos: devuelve undefined.
+function filaDeDatos(tr: Elemento, salto: string): string | undefined {
+  const celdas = tr.hijos.filter((h): h is Elemento => typeof h !== 'string' && CELDAS.has(h.nombre))
+  if (celdas.length < 2) return undefined
+  const textos = celdas.map((c) => textoDeNodo(c, salto).replace(/\s+/g, ' ').trim())
+  return textos.some((t) => t.length > CELDA_DE_DATOS_MAXIMA) ? undefined : textos.join(' | ')
 }
 
 const unicos = (xs: Elemento[]): Elemento[] => (xs.length > 1 ? [...new Set(xs)] : xs)

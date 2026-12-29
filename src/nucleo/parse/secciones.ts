@@ -6,8 +6,8 @@ export const abreBloqueCitado = (previo: string): boolean => {
   return /\b(?:art[íi]culos?|incisos?|par[áa]grafos?|numerales?|literal(?:es)?|qued|as[íi]\s*:|modific|adici|sustitu|subrog|reempl|t[ée]rminos)/i.test(frase)
 }
 
-// Letra pegada («3A», «104A») o suelta si no abre palabra («104 A.»). «53 Horarios» no es letra de artículo (D. 1083, medido el 2026-12-29).
-export const NUM_ARTICULO = String.raw`\d+(?:[A-Za-z]|[ \t]+[A-Za-z](?![A-Za-z]))?(?:\.\d+(?:[A-Za-z]|[ \t]+[A-Za-z](?![A-Za-z]))?)*(?:-\d+)?`
+// La letra va pegada («3A»), en medio («2.2.1.3A.1.2», D. 1076) o suelta ante el punto («134 A.», Código Penal): medido el 2026-12-29.
+export const NUM_ARTICULO = String.raw`[\d.]+(?:[A-Za-z]\.[\d.]+)*(?:-\d+)?(?:[A-Za-z]|[ \t]+[A-Z](?=[ \t]*[.–-]))?`
 const RE_ANUNCIADOS = new RegExp(
   String.raw`\bart[íi]culos?\s+((?:${NUM_ARTICULO})(?:\s*(?:,|y|e)\s*${NUM_ARTICULO})*)`,
   'gi',

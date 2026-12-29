@@ -46,7 +46,12 @@ const inicioDeEncabezado = (texto: string, m: RegExpMatchArray): number => {
   return pos
 }
 
+type Inicio = { readonly pos: number; readonly numero: string }
+
+// «Artículo 76 de la Constitución… quedará así» es cita, no artículo de este acto (AL 1 de 1968); «ARTÍCULO 1. DEL OBJETO» sí lo es (Ley 80): medido el 2026-12-29.
+const RE_REMISION = /^(?:ART[IÍ]CULO|Art[ií]culo)\s+\d(?:[\d.]*[\dA-Za-z])?\s+de(?:l| la| las| los)\s/
 const ENTERO = /^\d+$/
+const esElMismoConLetra = (previo: string, actual: string): boolean => actual.replace(/[A-Za-z]$/, '') === previo
 const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
   ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
 
@@ -58,32 +63,32 @@ function encabezadoConComilla(texto: string, pos: number): boolean {
 
 // Tras «quedará así» los ARTÍCULO siguientes son de la norma citada hasta que reaparece el número propio (Ley 5 de 1975, medido el 2026-12-29).
 // Si ese número coincide con el artículo reformado y el encabezado va entre comillas, sigue siendo cita (Ley 2466 de 2025, art. 2).
-function citadoTrasQuedaraAsi(texto: string, previo: { pos: number; numero: string } | undefined, pos: number, numero: string): boolean {
-  if (!previo) return false
+// Sin el número propio más adelante no hay cita que cerrar: el artículo falta o es el último, y callar los siguientes sería peor.
+function citadoTrasQuedaraAsi(texto: string, previo: Inicio | undefined, { pos, numero }: Inicio, ultimaVez: ReadonlyMap<string, number>): boolean {
+  if (!previo || !ENTERO.test(previo.numero)) return false
   const cuerpo = texto.slice(previo.pos, pos)
   if (!/quedar[áa]n?\s+as[íi]|del siguiente tenor/i.test(cuerpo)) return false
-  if (!sigueCuenta(previo.numero, numero)) return true
+  if (!sigueCuenta(previo.numero, numero)) return !esElMismoConLetra(previo.numero, numero) && (ultimaVez.get(String(Number(previo.numero) + 1)) ?? -1) > pos
   return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
 }
 
-const dentroDeTextoAnterior = (texto: string, pos: number): boolean => {
-  const antes = texto.slice(0, pos)
-  const abre = antes.lastIndexOf('TEXTO ANTERIOR:')
-  return abre >= 0 && antes.lastIndexOf('FIN DEL TEXTO ANTERIOR') < abre
-}
+/** La redacción anterior que delimitó el adaptador. El «TEXTO ANTERIOR: …» que escribe el portal no dice dónde acaba (Constitución, art. 176; medido el 2026-12-29) y se deja como está. */
+export const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:\n[\s\S]*?FIN DEL TEXTO ANTERIOR/g
 
-function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
-  const inicios: Array<{ pos: number; numero: string }> = []
+// O(n): cada encabezado se mira una vez; el último lugar de cada número sale de un índice.
+function iniciosDeArticulo(texto: string): Inicio[] {
+  const inicios: Inicio[] = []
   let anunciados = new Set<string>()
-  for (const m of texto.matchAll(RE_ENCABEZADO)) {
-    const pos = inicioDeEncabezado(texto, m)
-    const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
+  const encabezados = [...texto.matchAll(RE_ENCABEZADO)].map((m) => ({ abreviado: Boolean(m[1]), entreComillas: /["“”«»]/.test(m[0]), pos: inicioDeEncabezado(texto, m), numero: `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}` }))
+  const ultimaVez = new Map(encabezados.map((e) => [e.numero, e.pos]))
+  const anteriores = [...texto.matchAll(RE_TEXTO_ANTERIOR)].map((m) => [m.index, m.index + m[0].length] as const)
+  for (const { abreviado, entreComillas, pos, numero } of encabezados) {
     // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
-    if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
-    if (citadoTrasQuedaraAsi(texto, inicios.at(-1), pos, numero)) continue
-    if (dentroDeTextoAnterior(texto, pos)) continue
-    // «Artículo 76 de la Constitución… quedará así» es cita, no artículo de este acto (AL 1 de 1968, medido el 2026-12-29).
-    if (/^(?:ART[IÍ]CULO|Art[ií]culo|ARTÍTCULO)\s+\S+\s+de(?:l| la| las| los)\s+/i.test(texto.slice(pos, texto.indexOf('\n', pos) < 0 ? texto.length : texto.indexOf('\n', pos)))) continue
+    if (abreviado && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
+    if (citadoTrasQuedaraAsi(texto, inicios.at(-1), { pos, numero }, ultimaVez)) continue
+    if (anteriores.some(([desde, hasta]) => pos > desde && pos < hasta)) continue
+    if (RE_REMISION.test(texto.slice(pos, pos + 60))) continue
+    if (entreComillas && !sigueCuenta(inicios.at(-1)?.numero ?? '0', numero)) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -171,7 +176,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
 const RE_EN_MAYUSCULAS = /^(?=[^a-záéíóúñ]{4,100}$)(?=.*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ]/
 // También van en mayúsculas el estado del artículo, sus partes, las tablas y las marcas de nota o anexo (⟦).
-const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA)/
+const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA|(?:FIN DEL )?TEXTO ANTERIOR)/
 const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))

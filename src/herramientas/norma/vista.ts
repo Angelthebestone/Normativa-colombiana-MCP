@@ -1,6 +1,6 @@
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { pedirBytes } from '../../nucleo/http/index.ts'
-import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, numeralesQueFaltan, numeroDeRotulo, parrafos } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, numeralesQueFaltan, numeroDeRotulo, parrafos, RE_TEXTO_ANTERIOR } from '../../nucleo/norma/documento.ts'
 import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/cita_oficial.ts'
 import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
@@ -78,12 +78,10 @@ const MARCA_DE_ENCABEZADO =
 // Al seguir leyendo, del encabezado se repite solo lo que cambia si se puede citar.
 const MARCA_CRITICA = /derogad|subrogad|suspendid|inexequible|nul[oa]\b/i
 
-const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:[\s\S]*?(?:FIN DEL TEXTO ANTERIOR|$)/g
-
 function textoSegunNotas(texto: string, notas: Notas): { readonly texto: string; readonly aviso: string } {
-  if (!/TEXTO ANTERIOR:/.test(texto)) return { texto: texto.replace(/\n?FIN DEL TEXTO ANTERIOR\n?/g, '\n').trim(), aviso: '' }
-  if (notas === 'completas') return { texto: /FIN DEL TEXTO ANTERIOR/.test(texto) ? texto : `${texto.trim()}\nFIN DEL TEXTO ANTERIOR`, aviso: '' }
-  return { texto: texto.replace(RE_TEXTO_ANTERIOR, '').replace(/\n?FIN DEL TEXTO ANTERIOR\n?/g, '\n').trim(), aviso: 'Hay redacción anterior: pídela con notas="completas".' }
+  if (notas === 'completas') return { texto, aviso: '' }
+  const vigente = texto.replace(RE_TEXTO_ANTERIOR, '').trim()
+  return { texto: vigente, aviso: vigente.length < texto.trim().length ? 'Hay redacción anterior: pídela con notas="completas".' : '' }
 }
 
 const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => {
