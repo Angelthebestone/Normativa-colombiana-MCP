@@ -22,10 +22,12 @@ function cabecera({ totalPaginas: total, paginas }: EscaneoPdf, { desde, url, re
   if (!primera || !ultima) return `El documento escaneado tiene ${total} página(s): desde=${desde} está más allá del final. Usa desde=1 para empezar.`
   const enviadas = paginas.filter((p) => p.imagenes.length).length
   const cuales = primera === ultima ? `la página ${primera}` : `las páginas ${primera}–${ultima}`
-  const conTexto = paginas.length - enviadas
-  const como = !enviadas
-    ? `Va el texto que trae ${cuales}, del OCR del portal y con posibles errores; no se envían imágenes.`
-    : `Se envía${primera === ultima ? '' : 'n'} ${cuales} de ${total} como ${enviadas === 1 ? 'una imagen' : `${enviadas} imágenes`}${conTexto ? ` y ${conTexto} como texto` : ''}; la imagen la lee el modelo, este servidor no hace OCR.`
+  const conTexto = paginas.filter((p) => p.texto).length
+  const como = !enviadas && !conTexto
+    ? `Ninguna de ${cuales} se puede entregar: no hay texto ni imagen. Ábrelas en ${url}.`
+    : !enviadas
+      ? `Va el texto que trae ${cuales}, del OCR del portal y con posibles errores; no se envían imágenes.`
+      : `Se envía${primera === ultima ? '' : 'n'} ${cuales} de ${total} como ${enviadas === 1 ? 'una imagen' : `${enviadas} imágenes`}${conTexto ? ` y ${conTexto} como texto` : ''}; la imagen la lee el modelo, este servidor no hace OCR.`
   return enLineas(
     `Documento escaneado: ${total} página(s). ${como}`,
     primera === 1 ? `URL: ${url}` : `URL de la página ${primera}: ${url}#page=${primera}`,
@@ -47,13 +49,15 @@ export async function leerEscaneo(url: string, ref: string, { desde, limite }: {
   }
   const { paginas } = escaneo
   const imagenes = paginas.flatMap((p) => p.imagenes.map((i) => ({ mimeType: i.mimeType, datos: i.datos })))
-  const avisos = paginas
-    .filter((p) => !p.imagenes.length && !p.texto)
-    .map((p) =>
-      p.noSoportadas.length
-        ? `La página ${p.num} usa ${p.noSoportadas.join(', ')}, que este servidor no decodifica: ábrela en ${url}#page=${p.num}.`
-        : `La página ${p.num} no trae texto ni una imagen que la cubra: ábrela en ${url}#page=${p.num}.`,
-    )
+  const mudas = paginas.filter((p) => !p.imagenes.length && !p.texto)
+  const codecs = [...new Set(mudas.flatMap((p) => p.noSoportadas))]
+  const avisos = !mudas.length
+    ? []
+    : [
+        codecs.length
+          ? `Las páginas ${mudas.map((p) => p.num).join(', ')} usan ${codecs.join(', ')}, que este servidor no decodifica: ábrelas en ${url}.`
+          : `Las páginas ${mudas.map((p) => p.num).join(', ')} no traen texto ni una imagen que las cubra: ábrelas en ${url}.`,
+      ]
   return { texto: [cabecera(escaneo, { desde, url, ref }), ...paginas.map((p) => p.texto).filter(Boolean), ...avisos].join('\n\n'), imagenes }
 }
 
