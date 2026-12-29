@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm'
 import { Memoria } from '../cache/memoria.ts'
 import { entradasZip, esZip, leerEntradaZip } from './xlsx.ts'
 import type { Nodo } from '../html/index.ts'
-import { exigirOrigen, type Origen, decodificar, pedir, pedirBytes, pedirOk } from '../http/index.ts'
+import { exigirOrigen, type Origen, pedir, pedirBytes, pedirOk } from '../http/index.ts'
 import type { Lectura } from '../norma/fuente.ts'
 import { type DocumentoAvance, leerAvanceJuridico, traeCajas } from '../parse/avance_juridico.ts'
 import { CanarioError } from '../parse/errores.ts'
@@ -138,18 +138,7 @@ async function cuerpoHtml(url: string, html: string): Promise<Cuerpo> {
   return { texto, ficha: avance?.ficha, notas: avance?.notas }
 }
 
-async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
-  exigirOrigen(o, url)
-  const ruta = url.split(/[?#]/)[0]!
-  if (/\.pdf(?:$|\/)/i.test(ruta)) return cuerpoPdf(o, url)
-  if (/\.(docx?|zip)$/i.test(ruta)) {
-    const texto = await textoDeWord(o, url)
-    return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office y los .zip con anexos no se pueden leer aquí).` }
-  }
-  if (/\.html?$/i.test(ruta)) {
-    const { cuerpo } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
-    return cuerpoHtml(url, cuerpo)
-  }
+async function cuerpoBinario(o: Origen, url: string): Promise<Cuerpo> {
   const { status, datos } = await pedirBytes(url, { plazo: 90_000, accept: '*/*' })
   if (status !== 200) throw new Error(`El enlace del acto respondió ${status}.`)
   if (datos.subarray(0, 1024).includes('%PDF-')) return cuerpoDeBytes(datos, url)
@@ -162,7 +151,30 @@ async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
       ? { texto, original: async () => datos }
       : { texto: '', original: async () => datos, sinTexto: `El enlace publica un archivo comprimido o de Office (.docx/.xlsx/.zip) sin texto legible aquí: ábrelo en ${url}` }
   }
-  return cuerpoHtml(url, decodificar(datos))
+  return cuerpoPdf(o, url)
+}
+
+const FIRMAS_BINARIAS = ['\u00d0\u00cf\u0011\u00e0', '\ufffd\ufffd\u0011\ufffd', 'PK\x03\x04']
+
+async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
+  exigirOrigen(o, url)
+  const ruta = url.split(/[?#]/)[0]!
+  if (/\.pdf(?:$|\/)/i.test(ruta)) return cuerpoPdf(o, url)
+  if (/\.(docx?|zip)$/i.test(ruta)) {
+    const texto = await textoDeWord(o, url)
+    return texto ? { texto } : { texto: '', sinTexto: `${avisoSinTexto(0, url)} (los .doc binarios de Office y los .zip con anexos no se pueden leer aquí).` }
+  }
+  const { cuerpo, cabeceras } = await pedirOk('El enlace del acto', url, { plazo: 90_000 })
+  const ct = cabeceras['content-type'] ?? ''
+  const cd = cabeceras['content-disposition'] ?? ''
+  // Hay portales que sirven PDF, Word o ZIP en una ruta sin extensión.
+  if (cuerpo.slice(0, 1024).includes('%PDF-') || /application\/pdf/i.test(ct)) return cuerpoPdf(o, url)
+  const pareceBinario =
+    FIRMAS_BINARIAS.some((f) => cuerpo.startsWith(f)) ||
+    /(?:msword|officedocument|vnd\.ms-excel|zip)/i.test(ct) ||
+    /\.(?:docx?|xlsx?|zip)(?:$|["';\s])/i.test(cd)
+  if (pareceBinario) return cuerpoBinario(o, url)
+  return cuerpoHtml(url, cuerpo)
 }
 
 const lectura = (titulo: string, url: string, { ficha = [], ...cuerpo }: Cuerpo): Lectura => ({ titulo, url, ...cuerpo, ficha })
