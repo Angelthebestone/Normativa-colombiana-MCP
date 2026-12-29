@@ -26,9 +26,9 @@ const NUMERAL = String.raw`(?:(?:[IVXl]+|\d+)[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
 const espaciado = (palabra: string): string => [...palabra].join('[ \\t]*\\n?[ \\t]*')
 
 export const SECCIONES = {
-  antecedentes: new RegExp(String.raw`\n[ \t]*(?:${NUMERAL}ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes[ \t]*\.?)(?=\n)`),
+  antecedentes: new RegExp(String.raw`\n[ \t]*(?:${NUMERAL}ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes(?: del [Tt]r[aá]mite[^\n]{0,30})?[ \t]*\.?)(?=\n)`),
   consideraciones: new RegExp(
-    String.raw`\n[ \t]*(?:${NUMERAL}CONSIDERACIONES[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)`,
+    String.raw`\n[ \t]*(?:${NUMERAL}${espaciado('CONSIDERACIONES')}[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)`,
   ),
   // «SÍNTESIS DE LA / DECISIÓN», en dos renglones, no es el resuelve.
   decision: new RegExp(String.raw`(?<!\bDE LA[ \t]*)\n[ \t]*${NUMERAL}(?:DECISI[ÓO]N|${espaciado('RESUELVE')}|${espaciado('FALLA')})[ \t]*[.:]?[ \t]*(?=\n)`),
@@ -37,7 +37,10 @@ export const SECCIONES = {
 } as const
 
 /** Los rótulos que solo cuentan a falta del usual: «FUNDAMENTOS JURÍDICOS» como consideraciones y los votos en minúsculas tras el resuelve. */
-const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?)[ \t]*[.:]?[ \t]*(?=\n)`, 'g')
+const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)[ \t]*[.:]?[ \t]*(?=\n)`, 'g')
+// «2. Consideraciones», «V. Consideraciones del tribunal» y el «CONSIDERANDO» de un auto.
+const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
+const RESPALDOS_DE_CONSIDERACIONES = [FUNDAMENTOS, CONSIDERACIONES_SUELTAS] as const
 const VOTOS_EN_MINUSCULA = [
   ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
   ['aclaraciones', /\n[ \t]*Aclaraci[óo]n\s+(?:\p{L}+\s+)?de\s+voto\s+a\s+la\s+[Ss]entencia\b/gu],
@@ -164,7 +167,8 @@ function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): Readonly
   const votos = VOTOS_EN_MINUSCULA.flatMap(([clave, re]) => [...texto.matchAll(re)].filter((m) => m.index > resuelve).map((m) => ({ clave, desde: m.index })))
   // Un «CONSIDERACIONES» dentro de un salvamento no impide tomar «FUNDAMENTOS JURÍDICOS» de la mayoría (SU-047/99, 2026-12-29).
   if (marcas.some((m) => m.clave === 'consideraciones' && m.desde < resuelve)) return votos
-  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
+  const sueltas = RESPALDOS_DE_CONSIDERACIONES.flatMap((re) => [...texto.matchAll(re)])
+  return [...votos, ...sueltas.filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
 }
 
 /** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
