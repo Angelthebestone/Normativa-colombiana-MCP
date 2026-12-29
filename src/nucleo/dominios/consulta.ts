@@ -1,5 +1,5 @@
 import { Memoria } from '../cache/memoria.ts'
-import { ArgumentoInvalidoError, exigir } from '../parse/errores.ts'
+import { ArgumentoInvalidoError, exigir, SIN_RED } from '../parse/errores.ts'
 import { mensajeDe } from '../registro.ts'
 import { activa, avisoApagada } from '../respuesta/alcance.ts'
 import { escribirListadoDeDominio, escribirSecciones, type Elemento, type ResultadoFuente, type Seccion } from '../respuesta/dominio.ts'
@@ -78,7 +78,7 @@ async function buscarEnVarias<F, E>({ portales, filtro }: Busqueda<F, E>, filas:
 export async function buscarEnDominio<F, E>(b: Busqueda<F, E>): Promise<string> {
   const varias = b.portales.filter((p) => omisionDe(p, b.filtro) === undefined).length > 1
   const [antes, hasta] = [(b.pagina - 1) * b.limite, b.pagina * b.limite]
-  exigir(!varias || hasta <= FILAS_COMPUESTAS, `Con varias fuentes se llega hasta el resultado ${FILAS_COMPUESTAS} y pediste hasta el ${hasta}: sigue con una sola en "fuente" (${b.portales.map((p) => p.descriptor.clave).join(', ')}). No se consultó ningún portal.`)
+  exigir(!varias || hasta <= FILAS_COMPUESTAS, `Con varias fuentes se llega hasta el resultado ${FILAS_COMPUESTAS} y pediste hasta el ${hasta}: sigue con una sola en "fuente" (${b.portales.map((p) => p.descriptor.clave).join(', ')}). ${SIN_RED}`)
   const leidas = varias ? await buscarEnVarias(b, hasta) : await Promise.all(b.portales.map((p) => buscarEn(p, b.filtro, { tramo: { desde: antes, cuantos: b.limite }, unica: b.portales.length === 1 })))
   const largos = leidas.map((l) => ('registros' in l ? l.registros.length : 0))
   const [vistos, tomados] = [turnos(largos, varias ? antes : 0), turnos(largos, varias ? hasta : b.limite)]

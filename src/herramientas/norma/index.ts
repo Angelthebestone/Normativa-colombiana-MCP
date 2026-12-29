@@ -4,7 +4,7 @@ import { VIGENCIA_SIN_SUIN } from './lectura.ts'
 import type { Pedido } from './pedido.ts'
 import { EJEMPLO_LOTE, type Elemento, type Parametros, pedidoDe, pedidoDeComparacion, schema } from './validacion.ts'
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
@@ -94,7 +94,7 @@ function unaVez(texto: string, linea: string): string {
 /** Los proyectos van aparte: ni cascada ni lote, y su primera línea ya dice que no son normas. */
 async function conProyectos(p: Parametros): Promise<Contenido> {
   const sobran = Object.entries(p).flatMap(([k, v]) => (v === undefined || v === false || ADMITIDOS_CON_PROYECTOS.has(k) ? [] : [k]))
-  exigir(!sobran.length, `Con proyectos:true no aplica «${sobran.join('», «')}». ${AYUDA_PROYECTOS} No se consultó ningún portal.`)
+  exigir(!sobran.length, `Con proyectos:true no aplica «${sobran.join('», «')}». ${AYUDA_PROYECTOS} ${SIN_RED}`)
   const { normas: _, ...resto } = p
   return soloTexto(await escribirProyectos(schema.parse(resto)))
 }

@@ -1,4 +1,4 @@
-import { ArgumentoInvalidoError } from '../parse/errores.ts'
+import { ArgumentoInvalidoError, SIN_RED } from '../parse/errores.ts'
 import { sinTildes } from '../parse/texto.ts'
 
 export type Nit = string & { readonly __marca: 'Nit' }
@@ -68,7 +68,7 @@ export function nitDe(campo: string, valor: string): Nit {
     base.length >= DIGITOS_MINIMOS &&
     base.length <= DIGITOS_MAXIMOS &&
     (dv === undefined || /^\d$/.test(dv))
-  if (!valido) throw new ArgumentoInvalidoError(`"${campo}": «${valor}» no es un NIT válido. ${FORMATO}. No se consultó ningún portal.`)
+  if (!valido) throw new ArgumentoInvalidoError(`"${campo}": «${valor}» no es un NIT válido. ${FORMATO}. ${SIN_RED}`)
   // Un NIT de sociedad copiado con el dígito pegado se separa: los portales guardan la base.
   if (dv === undefined && base.length === 10 && esNitDeSociedad(base)) return `${base.slice(0, 9)}-${base[9]}` as Nit
   return (dv === undefined ? base : `${base}-${dv}`) as Nit

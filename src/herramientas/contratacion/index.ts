@@ -4,7 +4,7 @@ import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/domin
 import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
 import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
 import { fechaBogota } from '../../nucleo/fecha.ts'
-import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
@@ -116,17 +116,17 @@ const VALOR_MAXIMO = 1e15
 
 function textoDeFiltro(campo: (typeof DE_TEXTO)[number], valor: string | undefined): string | undefined {
   if (valor === undefined) return undefined
-  exigir(/[\p{L}\p{N}]/u.test(valor) && valor.length <= LARGO_MAXIMO_TEXTO, `"${campo}": escribe entre 1 y ${LARGO_MAXIMO_TEXTO} caracteres con letras, o quita el parámetro. No se consultó ningún portal.`)
+  exigir(/[\p{L}\p{N}]/u.test(valor) && valor.length <= LARGO_MAXIMO_TEXTO, `"${campo}": escribe entre 1 y ${LARGO_MAXIMO_TEXTO} caracteres con letras, o quita el parámetro. ${SIN_RED}`)
   return valor.trim()
 }
 
 function valores(p: Parametros): Pick<FiltroContratos, 'valorMin' | 'valorMax'> {
   const [valorMin, valorMax] = DE_VALOR.map((campo) => {
     const v = p[campo]
-    exigir(v === undefined || (v >= 0 && v <= VALOR_MAXIMO), `"${campo}" admite de 0 a ${VALOR_MAXIMO} pesos. No se consultó ningún portal.`)
+    exigir(v === undefined || (v >= 0 && v <= VALOR_MAXIMO), `"${campo}" admite de 0 a ${VALOR_MAXIMO} pesos. ${SIN_RED}`)
     return v
   })
-  exigir(valorMin === undefined || valorMax === undefined || valorMin <= valorMax, `"valor_min" (${valorMin}) es mayor que "valor_max" (${valorMax}). No se consultó ningún portal.`)
+  exigir(valorMin === undefined || valorMax === undefined || valorMin <= valorMax, `"valor_min" (${valorMin}) es mayor que "valor_max" (${valorMax}). ${SIN_RED}`)
   return { valorMin, valorMax }
 }
 
@@ -135,7 +135,7 @@ function contratistaDe(valor: string): FiltroIdentidad {
   const f = filtroDeIdentidad('contratista', valor)
   if (f.clase === 'nombre' || esNitDeSociedad(f.nit)) return f
   const conDigito = tieneFormaDeSociedad(f.nit) ? ` Si es una sociedad, escríbelo con su dígito de verificación: "${f.nit}-${digitoDeVerificacion(f.nit)}".` : ''
-  throw new ArgumentoInvalidoError(`"contratista": por número solo se busca el NIT de una sociedad y «${valor}» puede ser una cédula.${conDigito} Una persona natural se busca por nombre. No se consultó ningún portal.`)
+  throw new ArgumentoInvalidoError(`"contratista": por número solo se busca el NIT de una sociedad y «${valor}» puede ser una cédula.${conDigito} Una persona natural se busca por nombre. ${SIN_RED}`)
 }
 
 const porClave = (clave: string): FuenteContratos | undefined => FUENTES_CONTRATACION.find((f) => f.descriptor.clave === clave)
@@ -149,14 +149,14 @@ export function destinoDe(pedida: string | undefined): Destino {
   const fuente = porClave(clave)
   if (fuente) return { fuente }
   const portales = BUSQUEDAS_SUELTAS.get(clave)
-  exigir(portales, `"fuente" no admite «${pedida}»; usa secop (SECOP II), secop_i (SECOP I), ${[...BUSQUEDAS_SUELTAS.keys()].join(', ')}. No se consultó ningún portal.`)
+  exigir(portales, `"fuente" no admite «${pedida}»; usa secop (SECOP II), secop_i (SECOP I), ${[...BUSQUEDAS_SUELTAS.keys()].join(', ')}. ${SIN_RED}`)
   return { suelta: clave, portales }
 }
 
 function filtroDe(p: Parametros, suelta = false): FiltroContratos {
   exigir(
     p.detallado === undefined,
-    '«detallado» solo aplica a la lectura de una ficha con ref; en modo búsqueda no se acepta, ni siquiera en false. Quita detallado para buscar, o abre una ficha con su ref y detallado:true para ampliarla con el expediente original de SECOP II. No se consultó ningún portal.',
+    `«detallado» solo aplica a la lectura de una ficha con ref; en modo búsqueda no se acepta, ni siquiera en false. Quita detallado para buscar, o abre una ficha con su ref y detallado:true para ampliarla con el expediente original de SECOP II. ${SIN_RED}`,
   )
   const { palabras, entidad, contratista } = p
   const extra = [...DE_VALOR, ...DE_TEXTO].some((k) => p[k] !== undefined)
@@ -186,13 +186,13 @@ type FichaPedido = { readonly fuente: FuenteContratos; readonly id: string } | {
 
 function fichaPedida(ref: string, p: Parametros): FichaPedido {
   const sobran = DE_BUSQUEDA.filter((k) => p[k] !== undefined && !(k === 'pagina' && p.detallado))
-  exigir(!sobran.length, `Con ref se lee la ficha de un contrato y no aplica «${sobran.join('», «')}». ${MODOS} Quita esos parámetros, o quita ref para buscar. No se consultó ningún portal.`)
+  exigir(!sobran.length, `Con ref se lee la ficha de un contrato y no aplica «${sobran.join('», «')}». ${MODOS} Quita esos parámetros, o quita ref para buscar. ${SIN_RED}`)
   const [{ descriptor, ejemploId }] = FUENTES_CONTRATACION
   const conFicha = [...FUENTES_CONTRATACION.map((f) => [f.descriptor.clave, f.esId] as const), ...PORTALES_CON_FICHA.map((x) => [x.descriptor.clave, x.esId] as const)]
   const { fuente: clave, id } = decodificarRef(ref, { dominio: 'contratacion', fuentes: new Map(conFicha), ejemplo: `${descriptor.clave}:${ejemploId}:<control>` })
   const fuente = porClave(clave)
   if (fuente) return { fuente, id }
-  exigir(!p.detallado, '«detallado» amplía solo fichas de contratos: quítalo para leer el plan. No se consultó ningún portal.')
+  exigir(!p.detallado, `«detallado» amplía solo fichas de contratos: quítalo para leer el plan. ${SIN_RED}`)
   return { portal: PORTALES_CON_FICHA.find((x) => x.descriptor.clave === clave)!, id }
 }
 

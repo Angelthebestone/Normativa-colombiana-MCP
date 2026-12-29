@@ -3,7 +3,7 @@ import { BUSQUEDA_EMPRESA, FICHA_EMPRESA, PORTALES_EMPRESA } from '../../fuentes
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { avisoNitSinCeros, baseDeNit, digitoDeVerificacion, dvEscrito, nitDe } from '../../nucleo/dominios/nit.ts'
 import { abrirRef, exigirModo, paginacionDe, portalesDe } from '../../nucleo/dominios/pedido.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
@@ -92,16 +92,16 @@ function empresaPedida({ nit, ref }: Parametros): Pedida {
 
 export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Promise<string> {
   const selectores = (['nombre', 'nit', 'ref'] as const).filter((k) => p[k] !== undefined)
-  exigir(selectores.length === 1, `Pide exactamente uno de nombre, nit o ref${selectores.length ? ` (llegaron ${selectores.join(' y ')})` : ''}. ${MODOS} No se consultó ningún portal.`)
+  exigir(selectores.length === 1, `Pide exactamente uno de nombre, nit o ref${selectores.length ? ` (llegaron ${selectores.join(' y ')})` : ''}. ${MODOS} ${SIN_RED}`)
   const conAnio = p.fuente?.trim().toLowerCase() === 'dian_comercio' || p.ref?.startsWith('dian_comercio:')
-  exigir(p.anio === undefined || conAnio, `"anio" solo aplica con fuente="dian_comercio". No se consultó ningún portal.`)
+  exigir(p.anio === undefined || conAnio, `"anio" solo aplica con fuente="dian_comercio". ${SIN_RED}`)
   if (p.nombre === undefined) {
     exigirModo(p, ['limite', 'pagina'], 'ficha', MODOS)
     const { id, titulo, portales } = empresaPedida(p)
     return leerDeDominio({ portales: portalesPedidos(p.fuente, portales), id, extra: { anio: p.anio }, titulo, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, comparables: COMPARABLES, siFalta })
   }
   // Una letra suelta casaría con casi todo el registro; los puntos se ignoran para admitir siglas como «S.A.S.».
-  exigir(/[\p{L}\p{N}]{2}/u.test(p.nombre.replace(/\./g, '')), `"nombre" necesita al menos dos letras o cifras seguidas y llegó «${p.nombre}». No se consultó ningún portal.`)
+  exigir(/[\p{L}\p{N}]{2}/u.test(p.nombre.replace(/\./g, '')), `"nombre" necesita al menos dos letras o cifras seguidas y llegó «${p.nombre}». ${SIN_RED}`)
   const paginacion = paginacionDe(p, 5)
   return buscarEnDominio({ ...paginacion, portales: portalesPedidos(p.fuente, BUSQUEDA_EMPRESA), filtro: { nombre: p.nombre, anio: p.anio }, filtros: `nombre que contiene «${p.nombre}»${p.anio === undefined ? '' : `; año ${p.anio}`}; limite ${paginacion.limite}`, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA })
 }

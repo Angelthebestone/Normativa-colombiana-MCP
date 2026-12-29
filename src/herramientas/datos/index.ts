@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { PORTALES_DATOS } from '../../fuentes/datos/catalogo.ts'
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { abrirRef, exigirModo, paginacionDe, portalesDe, rangoDeFechas } from '../../nucleo/dominios/pedido.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
@@ -98,7 +98,7 @@ export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Prom
   }
   exigirModo(p, ['desde', 'hasta', 'territorio'], 'búsqueda', MODOS)
   const { palabras, tema, fuente } = p
-  exigir(palabras || tema || fuente, `Falta palabras, tema o fuente. ${MODOS} No se consultó ningún portal.`)
+  exigir(palabras || tema || fuente, `Falta palabras, tema o fuente. ${MODOS} ${SIN_RED}`)
   const filtros = [palabras && `palabras «${palabras}»`, tema && `tema «${tema}»`, fuente && `fuente ${fuente}`, `limite ${limite}`].filter(Boolean).join('; ')
   return buscarEnDominio({ limite, pagina, portales: portalesDe(PORTALES_DATOS, fuente), filtro: { palabras, tema, fuente }, filtros, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA })
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { BASE, buscar, MAXIMO, type Resultado, TIPOS } from '../../fuentes/diario_oficial/index.ts'
 import { esFechaIso, fechaBogota, fechaDmy } from '../../nucleo/fecha.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, limiteDeResultados, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 
@@ -54,7 +54,7 @@ const NOMBRES = Object.keys(TIPOS) as Array<keyof typeof TIPOS>
 const enPortal = (iso: string): string => iso.split('-').reverse().join('/')
 
 function exigirAntes(condicion: unknown, motivo: string): asserts condicion {
-  exigir(condicion, `${motivo} No se consultó ningún portal.`)
+  exigir(condicion, `${motivo} ${SIN_RED}`)
 }
 
 const PRIMER_ANIO = 1864

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { BLOQUES, MERCADOS, type Pedido, PORTALES_COMERCIO, type PortalMercado, type Respuesta } from '../../fuentes/comercio/catalogo.ts'
 import { decodificarRef } from '../../nucleo/dominios/pedido.ts'
-import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { GUIA } from './guia.ts'
@@ -32,7 +32,6 @@ const ORIGEN_SANCIONES_CO = { nombre: 'Gestor Normativo de Función Pública', c
 const LINEAS_POR_PAGINA = 5
 const PAGINA_MAXIMA = 100
 const ESTADOS_UE: ReadonlyArray<string> = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']
-const SIN_RED = 'No se consultó ningún portal.'
 
 function codigoDe(crudo: string | undefined, obligatorio: boolean): string | undefined {
   const codigo = crudo?.replace(/[\s.]/g, '')

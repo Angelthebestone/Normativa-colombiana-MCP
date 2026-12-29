@@ -19,3 +19,6 @@ export class LecturaBloqueadaError extends Error {
 export function exigir(condicion: unknown, motivo: string): asserts condicion {
   if (!condicion) throw new ArgumentoInvalidoError(motivo)
 }
+
+/** Cierra el rechazo de un pedido: quien consulta sabe que no gastó ninguna petición. */
+export const SIN_RED = 'No se consultó ningún portal.'

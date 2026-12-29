@@ -1,5 +1,5 @@
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { CanarioError, SIN_RED } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
 import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/dominios/portal.ts'
@@ -103,7 +103,7 @@ function leerDetalle(ds: Dataset): Registro {
 }
 
 async function leer(id: string, extra: ConsultaDatos): Promise<Registro | undefined> {
-  exigirSinFiltros(extra, (puestos) => `El catálogo NADA del DANE solo publica la ficha de cada operación estadística y no filas consultables: no admite ${puestos}. Quita esos filtros para leer la ficha y su enlace oficial. No se consultó ningún portal.`)
+  exigirSinFiltros(extra, (puestos) => `El catálogo NADA del DANE solo publica la ficha de cada operación estadística y no filas consultables: no admite ${puestos}. Quita esos filtros para leer la ficha y su enlace oficial. ${SIN_RED}`)
   const r = await pedir(`${API}/${id}?id_format=id`, JSON_ACEPTADO)
   if (r.status === 404 || (r.status === 400 && r.cuerpo.includes('NOT_FOUND'))) return undefined
   const data = jsonDe<RespuestaDetalle>(cuerpoOk(r, QUE), QUE)

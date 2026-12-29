@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Portal } from './portal.ts'
 import { esFechaIso } from '../fecha.ts'
-import { ArgumentoInvalidoError, exigir } from '../parse/errores.ts'
+import { ArgumentoInvalidoError, exigir, SIN_RED } from '../parse/errores.ts'
 import { activa } from '../respuesta/alcance.ts'
 
 type RefDominio = { readonly fuente: string; readonly id: string }
@@ -23,7 +23,7 @@ export const codificarRef = (fuente: string, id: string): string => `${fuente}:$
 
 function invalida(texto: string, motivo: string, contexto: ContextoRef): ArgumentoInvalidoError {
   return new ArgumentoInvalidoError(
-    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. No se consultó ningún portal.`,
+    `La ref «${texto}» no es válida en ${contexto.dominio}: ${motivo}. Usa una ref tal como la devuelve un listado de ${contexto.dominio}, sin editarla; formato fuente:identificador:control, ej. ${contexto.ejemplo}. ${SIN_RED}`,
   )
 }
 
@@ -46,7 +46,6 @@ export function decodificarRef(texto: string, contexto: ContextoRef): RefDominio
 
 export const LIMITE_MAXIMO = 10
 const PAGINA_MAXIMA = 1_000
-const SIN_RED = 'No se consultó ningún portal.'
 
 export type Paginacion = { readonly limite: number; readonly pagina: number }
 

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
-import { ArgumentoInvalidoError } from '../parse/errores.ts'
+import { ArgumentoInvalidoError, SIN_RED } from '../parse/errores.ts'
 import { sinTildes } from '../parse/texto.ts'
 import { textoDePdf } from '../pdf/texto/index.ts'
 import { mensajeDe, registrar } from '../registro.ts'
@@ -51,7 +51,7 @@ export function carpetaConfigurada(): string | undefined {
 export function prepararCarpeta(pedida: string | undefined): string {
   const escrita = pedida?.trim()
   if (escrita !== undefined && !esAbsoluta(escrita)) {
-    throw new ArgumentoInvalidoError(`«carpeta» debe ser una ruta absoluta y llegó "${pedida}": el servidor no conoce la carpeta desde la que trabajas. No se consultó ningún portal.`)
+    throw new ArgumentoInvalidoError(`«carpeta» debe ser una ruta absoluta y llegó "${pedida}": el servidor no conoce la carpeta desde la que trabajas. ${SIN_RED}`)
   }
   const carpeta = resolve(escrita ?? carpetaConfigurada() ?? join(descargasDelSistema(), APARTE))
   const prueba = join(carpeta, `.prueba-${randomBytes(6).toString('hex')}.tmp`)
@@ -60,7 +60,7 @@ export function prepararCarpeta(pedida: string | undefined): string {
     writeFileSync(prueba, '', { flag: 'wx' })
     unlinkSync(prueba)
   } catch (e) {
-    throw new ArgumentoInvalidoError(`No se puede escribir en la carpeta "${carpeta}": ${mensajeDe(e)}. No se consultó ningún portal.`)
+    throw new ArgumentoInvalidoError(`No se puede escribir en la carpeta "${carpeta}": ${mensajeDe(e)}. ${SIN_RED}`)
   }
   return carpeta
 }

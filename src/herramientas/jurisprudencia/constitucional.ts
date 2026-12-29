@@ -2,7 +2,7 @@ import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import { type Crudo, anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, type Pedido, puestos, rangoDe, soloAdmite } from './pedido.ts'
 import { cargada, type Destino, lectura, noHallada, numeroDeSentencia, tiposDe } from './lectura.ts'
 import { rutaDeSentencia } from '../../nucleo/citas/index.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { FIRMA_CONSTITUCIONAL, ROTULO_SECCION } from '../../nucleo/parse/secciones.ts'
 import { paraComparar, recortado, sinTildes } from '../../nucleo/parse/texto.ts'
@@ -136,7 +136,7 @@ function porCita(r: Crudo, numeroCrudo: string): Destino {
   const anio = anioDe(r.anio, 'anio')
   exigir(
     Number(anio) >= PRIMER_ANIO_CORTE && Number(anio) <= new Date().getFullYear(),
-    `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. No se consultó ningún portal.`,
+    `La Corte Constitucional publica sentencias desde ${PRIMER_ANIO_CORTE}: «anio»=${anio} está fuera de ese rango. ${SIN_RED}`,
   )
   const numero = numeroDeSentencia(numeroCrudo)
   const sentencia = `${tipos[0]}-${numero}/${anio.slice(2)}`

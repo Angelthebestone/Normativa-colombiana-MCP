@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { type FiltroPersona, PORTALES_PERSONA } from '../../fuentes/persona/catalogo.ts'
 import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { abrirRef, exigirModo, LIMITE_MAXIMO, paginacionDe, portalesDe } from '../../nucleo/dominios/pedido.ts'
-import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
@@ -65,7 +65,7 @@ const ADVERTENCIA =
   'Pueden ser homónimos: dos registros con el mismo nombre no prueban que sean la misma persona; compara los datos en el enlace oficial de cada uno. Una fuente cubre solo su ámbito y no encontrar nada no prueba ausencia de sanciones, procesos o antecedentes. No se evalúa idoneidad ni solvencia.'
 const SOBRE_VACIO = 'Un vacío no prueba que la persona no exista, que no esté registrada ni que no tenga sanciones.'
 
-const REF_INVALIDA = 'La ref no es válida en persona: usa una tal como la devuelve un listado de persona, sin editarla (fuente:identificador:control, ej. sirna:100000:204395). No se consultó ningún portal.'
+const REF_INVALIDA = `La ref no es válida en persona: usa una tal como la devuelve un listado de persona, sin editarla (fuente:identificador:control, ej. sirna:100000:204395). ${SIN_RED}`
 
 // El rechazo común cita la ref, y aquí puede venir escrito un nombre o una cédula.
 function abrir(ref: string): ReturnType<typeof abrirRef<FiltroPersona, undefined>> {
@@ -83,8 +83,8 @@ export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Prom
     return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Registro público de una persona', sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, siFalta })
   }
   const { nombre, registro, profesion } = p
-  exigir(nombre || registro, `Falta nombre o registro. ${MODOS} No se consultó ningún portal.`)
-  exigir(nombre === undefined || /\p{L}{2}/u.test(nombre), `"nombre" necesita al menos dos letras seguidas y llegó «${nombre}». No se consultó ningún portal.`)
+  exigir(nombre || registro, `Falta nombre o registro. ${MODOS} ${SIN_RED}`)
+  exigir(nombre === undefined || /\p{L}{2}/u.test(nombre), `"nombre" necesita al menos dos letras seguidas y llegó «${nombre}». ${SIN_RED}`)
   const paginacion = paginacionDe(p, LIMITE_MAXIMO)
   const filtros = [nombre && `nombre «${nombre}»`, registro && `registro «${registro}»`, profesion && `profesión «${profesion}»`, `limite ${paginacion.limite}`].filter(Boolean).join('; ')
   return buscarEnDominio({ ...paginacion, portales: portalesDe(PORTALES_PERSONA, p.fuente), filtro: { nombre, registro, profesion }, filtros, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA })
