@@ -93,8 +93,11 @@ export async function articulo(archivo: string, numero: string): Promise<Articul
   }
   const indice = await traer(urlDe(archivo), 'el índice')
   if ('fallo' in indice) return { ok: false, razon: 'no-respondio', detalle: indice.fallo }
-  const parte = parteDe(partesPorArticulo(indice.html, archivo), numero)
+  const partes = partesPorArticulo(indice.html, archivo)
+  const parte = parteDe(partes, numero)
   if (!parte) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" no lista el artículo ${numero}` }
+  const ultimo = Math.max(...partes.keys())
+  if (Number(numero) > ultimo) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" llega hasta el artículo ${ultimo}` }
   const pagina = parte === archivo ? indice : await traer(urlDe(parte), 'la parte')
   if ('fallo' in pagina) return { ok: false, razon: 'no-respondio', detalle: pagina.fallo }
   const fragmento = fragmentoDe(pagina.html, numero)
