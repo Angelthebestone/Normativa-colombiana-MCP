@@ -208,15 +208,31 @@ async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, 
 
 const esMemoria = (d: Documento): boolean => d.etapa === 'Memoria justificativa'
 
+/** Un proyecto con su ficha escrita y el documento que pide su ref: el principal o la memoria. */
+export type ProyectoCargado = { readonly proyecto: Proyecto; readonly ficha: string; readonly documento?: Documento; readonly origen: Origen }
+
+async function cargarProyecto({ fuente, id, memoria }: RefDeProyecto): Promise<ProyectoCargado> {
+  const { origen, leer } = PROYECTOS[fuente]
+  const proyecto = await leer(id)
+  return { proyecto, ficha: await fichaDe(proyecto), documento: proyecto.documentos.find((d) => d.url && esMemoria(d) === memoria), origen }
+}
+
+/** El proyecto de una ref para guardarlo; lanza si su fuente está apagada. */
+export async function proyectoDeRef(ref: string): Promise<ProyectoCargado> {
+  const pedida = refDe(ref)
+  const { clave, nombre } = DESCRIPTORES_PROYECTOS[pedida.fuente]
+  if (!activa(clave)) throw new Error(avisoApagada(clave, nombre))
+  return cargarProyecto(pedida)
+}
+
 async function leer(p: PedidoDeProyectos, ref: string): Promise<string> {
-  const { fuente, id, memoria } = refDe(ref)
+  const pedida = refDe(ref)
+  const { fuente, memoria } = pedida
   const { clave, nombre } = DESCRIPTORES_PROYECTOS[fuente]
   if (!activa(clave)) return `Lectura de un proyecto: NO es una norma vigente.\n${avisoApagada(clave, nombre)}`
-  const proyecto = await PROYECTOS[fuente].leer(id)
-  const ficha = await fichaDe(proyecto)
-  const documento = proyecto.documentos.find((d) => d.url && esMemoria(d) === memoria)
+  const { proyecto, ficha, documento, origen } = await cargarProyecto(pedida)
   const aviso = fuente === 'sucop' && !memoria && proyecto.documentos.some(esMemoria) ? `Para el texto de la memoria justificativa: norma con proyectos=true, ref="${ref}:memoria".` : ''
-  const texto = documento ? await textoDe(documento, { origen: PROYECTOS[fuente].origen, desde: p.desde ?? 0, limite: p.limite_caracteres ?? CARACTERES_POR_DEFECTO, ref }) : ''
+  const texto = documento ? await textoDe(documento, { origen, desde: p.desde ?? 0, limite: p.limite_caracteres ?? CARACTERES_POR_DEFECTO, ref }) : ''
   return [ficha, texto, aviso].filter(Boolean).join('\n\n')
 }
 
