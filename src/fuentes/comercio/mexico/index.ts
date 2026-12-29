@@ -1,6 +1,5 @@
 import { fechaBogota } from '../../../nucleo/fecha.ts'
-import type { Dato } from '../../../nucleo/dominios/portal.ts'
-import { porPrefijo } from '../indice.ts'
+import { porCodigoNacional, porPrefijo } from '../indice.ts'
 import { type Inexistente, type Linea, noCubierto, type Pedido, type PortalMercado, type Respuesta, hallado } from '../tipos.ts'
 import { indiceBase, type IndiceMx, type LineaMx, PORTADA } from './base.ts'
 import { type FilaAcuerdo, indiceAcuerdo, type IndiceAcuerdo, URL_ACUERDO } from './preferencia.ts'
@@ -9,12 +8,12 @@ const SENASICA = 'https://sistemasssl.senasica.gob.mx/mcrfi/'
 const LEY_ADUANERA = 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LAdua.pdf'
 const IVA = 'http://www.ordenjuridico.gob.mx/leyes.php'
 
-type Consultado = { readonly base: IndiceMx; readonly lineas: ReadonlyArray<LineaMx> }
+type Consultado = { readonly base: IndiceMx; readonly lineas: ReadonlyArray<LineaMx>; readonly prefijo: string; readonly aviso: ReadonlyArray<string> }
 
 async function consultar(codigo: string): Promise<Consultado | Inexistente> {
   const base = await indiceBase()
-  const lineas = porPrefijo(base.lineas, codigo.slice(0, 8))
-  if (lineas.length) return { base, lineas }
+  const { filas, prefijo, aviso } = porCodigoNacional(base.lineas, codigo)
+  if (filas.length) return { base, lineas: filas, prefijo, aviso }
   return { tipo: 'codigo_inexistente', detalle: `La Base única ${base.archivo} no tiene fracciones que empiecen por ${codigo}.`, enlace: PORTADA }
 }
 
@@ -31,22 +30,26 @@ export function calendario({ anios, tasas }: Pick<FilaAcuerdo, 'anios' | 'tasas'
 
 const anioActual = (): string => fechaBogota().slice(0, 4)
 
-function datoDeFila(f: FilaAcuerdo): Dato {
-  const etiqueta = `Alianza del Pacífico, fracción LIGIE 2012 ${f.n} (${f.d})`
-  if (!f.anios.length) return [etiqueta, f.tasas.length ? `${f.tasas.join(' / ')} (columnas sin año identificable; ver el acuerdo). ${f.regla}` : `listada sin tasa preferencial: ${f.regla}`]
+function textoDeFila(f: FilaAcuerdo): string {
+  const fraccion = `Fracción LIGIE 2012 ${f.n} (${f.d})`
+  if (!f.anios.length) return `${fraccion}: ${f.tasas.length ? `${f.tasas.join(' / ')} (columnas sin año identificable; ver el acuerdo)` : 'listada sin tasa preferencial'}`
   const hoy = anioActual()
   const i = f.anios.findLastIndex((a) => a <= hoy)
   const vigente = i < 0 ? '' : `columna ${f.anios[i]}: ${f.tasas[i]} % · `
-  return [etiqueta, `${vigente}calendario: ${calendario(f)}`]
+  return `${fraccion}: ${vigente}calendario: ${calendario(f)}`
 }
 
-function datosDePreferencia(codigo: string, acuerdo: IndiceAcuerdo): ReadonlyArray<Dato> {
-  const filas = porPrefijo(acuerdo.filas, codigo.slice(0, 6))
-  if (filas.length) return filas.map(datoDeFila)
-  return [['Alianza del Pacífico', `ninguna fracción LIGIE 2012 con los dígitos ${codigo.slice(0, 6)} figura en las excepciones que rigen para Colombia. El punto 1 dice: «${acuerdo.punto1}»`]]
+// La preferencia va por los 6 dígitos comunes, así que se escribe una vez y no bajo cada fracción.
+function notasDePreferencia(prefijo: string, acuerdo: IndiceAcuerdo): ReadonlyArray<string> {
+  const seis = prefijo.slice(0, 6)
+  const filas = porPrefijo(acuerdo.filas, seis)
+  if (!filas.length) return [`Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos ${seis} figura en las excepciones que rigen para Colombia. El punto 1 dice: «${acuerdo.punto1}»`]
+  // La regla de las listas sin columnas de año se cita una vez, no en cada fracción.
+  const reglas = [...new Set(filas.filter((f) => !f.anios.length).map((f) => f.regla))]
+  return [`Alianza del Pacífico, fracciones LIGIE 2012 con los dígitos ${seis} (no se convierten a las vigentes):`, ...filas.map(textoDeFila), ...reglas.map((r) => `Regla de la lista sin columnas de año, texto del acuerdo: «${r}»`)]
 }
 
-function lineaDeArancel(l: LineaMx, base: IndiceMx, acuerdo: IndiceAcuerdo): Linea {
+function lineaDeArancel(l: LineaMx): Linea {
   return {
     titulo: `${l.n} — ${l.d}`,
     datos: [
@@ -54,8 +57,6 @@ function lineaDeArancel(l: LineaMx, base: IndiceMx, acuerdo: IndiceAcuerdo): Lin
       ['IGE (exportación)', l.ige || undefined],
       ['Unidad', l.um || undefined],
       ['NICO', l.nicos > 1 ? `${l.nicos} subdivisiones estadísticas` : undefined],
-      ...datosDePreferencia(l.c, acuerdo),
-      ['Versión', base.archivo],
     ],
     enlace: PORTADA,
   }
@@ -65,9 +66,12 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
   const acuerdo = await indiceAcuerdo()
-  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, c.base, acuerdo))
+  const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map(lineaDeArancel)
   const estado = { tipo: 'parcial', motivo: 'La preferencia sale del acuerdo publicado en 2016 con fracciones de la LIGIE 2012; las modificaciones posteriores no se revisaron.', enlace: URL_ACUERDO } as const
   const notas = [
+    ...c.aviso,
+    ...notasDePreferencia(c.prefijo, acuerdo),
+    `Versión: ${c.base.archivo}.`,
     'La fracción vigente y la de 2012 no se convierten: verifica la correspondencia. Exige origen certificado, que no se comprueba.',
     'El TLC entre México y Colombia (G2) puede dar otra preferencia: no se consultó.',
     'Las tasas de IGI son ad valorem salvo que la base diga otra cosa; cuotas compensatorias y precios estimados figuran en requisitos.',
@@ -87,7 +91,7 @@ async function requisitos(p: Pedido): Promise<Respuesta> {
     enlace: PORTADA,
   }))
   const estado = { tipo: 'parcial', motivo: 'Solo se dice qué acuerdo o regulación marca SNICE, no el requisito concreto; SENASICA se busca por nombre de producto, no por código.', enlace: SENASICA } as const
-  return hallado(estado, lineas, p, [`Para vegetales y animales, consulta los requisitos fitozoosanitarios por producto en ${SENASICA}.`])
+  return hallado(estado, lineas, p, [...c.aviso, `Para vegetales y animales, consulta los requisitos fitozoosanitarios por producto en ${SENASICA}.`])
 }
 
 export const MEXICO: PortalMercado = {
