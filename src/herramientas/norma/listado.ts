@@ -22,9 +22,9 @@ export const recorrido = (r: Cascada): string =>
   )
 
 function sugerencia(c: ConsultaNorma): string {
-  const pasos = [c.anio && 'otro año', c.tipo && 'sin tipo', c.palabras && 'otras palabras o menos', !c.institucion && 'indicando institucion'].filter(Boolean)
+  const pasos = [c.anio && 'con otro año', c.tipo && 'sin tipo', c.palabras && 'con otras palabras o menos', !c.institucion && 'indicando institucion'].filter(Boolean)
   if (!pasos.length) return ''
-  return ` Prueba con ${pasos.length > 1 ? `${pasos.slice(0, -1).join(', ')} o ${pasos.at(-1)}` : pasos[0]}.`
+  return ` Prueba ${pasos.length > 1 ? `${pasos.slice(0, -1).join(', ')} o ${pasos.at(-1)}` : pasos[0]}.`
 }
 
 export async function escribirListado(consulta: ConsultaNorma, limite: number, aviso: string): Promise<string> {
