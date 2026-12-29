@@ -12,7 +12,7 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 - [x] 1.6 Fusionar lo que proceda en `nucleo` (`parse`, `pdf`, `respuesta`, `dominios`, `http`) sin mezclar conceptos; verificar con 1.2 y `scripts/diferencial-pdf.ts`.
 - [x] 1.7 Resolver los 8 pares de `scripts/duplicados.ts 0.65` y los bloques repetidos que sean lógica; verificar el antes y el después con el script y anotar los que se dejan.
 - [x] 1.8 Compartir descriptor entre `Portal` y `Adaptador` (D2); verificar con la comparación contra 1.2. Resultado: ya se compartía (`deAdaptador` en `normas/catalogo.ts`). La envoltura de errores no se une: la cascada se detiene en la primera fuente con resultados y los dominios las consultan todas.
-- [ ] 1.9 Medir ficheros, líneas, tamaño del bundle, arranque y RAM con `npm run medir` antes y después; verificar que no empeoran y dejar las cifras en el PR.
+- [x] 1.9 Medir ficheros, líneas, tamaño del bundle, arranque y RAM antes y después; verificar que no empeoran. Medido el 2026-12-29: 264 → 157 ficheros, bundle 909.765 → 908.919 B, arranque igual dentro del ruido (525 y 606 ms → 522 y 533 ms) y 87 MB de RAM en ambas.
 
 ## 2. Documentación
 
