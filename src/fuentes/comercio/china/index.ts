@@ -1,7 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import type { Dato } from '../../../nucleo/dominios/portal.ts'
-import { porPrefijo } from '../indice.ts'
+import { porCodigoNacional } from '../indice.ts'
 import { hallado, type Hallado, type Inexistente, type Linea, noCubierto, type Pedido, type PortalMercado, type Respuesta } from '../tipos.ts'
 import { reglamentoDeSanciones, URL_REGLAMENTO } from './sanciones.ts'
 import { ORIGEN, TABLA_GZ } from './tabla.ts'
@@ -41,9 +41,11 @@ const notaDeAnio = (): string => {
   return `Atención: la tabla es del arancel ${ORIGEN.anio}; ${cuando}. No la presentes como la tasa actual.`
 }
 
-function lineasDe(codigo: string): ReadonlyArray<Fila> | Inexistente | Hallado {
-  const filas = porPrefijo(tabla().filas, codigo.slice(0, 8))
-  if (filas.length) return filas
+type Lineas = { readonly filas: ReadonlyArray<Fila>; readonly aviso: ReadonlyArray<string> }
+
+function lineasDe(codigo: string): Lineas | Inexistente | Hallado {
+  const halladas = porCodigoNacional(tabla().filas, codigo)
+  if (halladas.filas.length) return halladas
   const capitulo = codigo.slice(0, 2)
   if (ORIGEN.capitulosSinTexto.includes(capitulo)) return noCubierto(`El capítulo ${capitulo} no viene como texto en el PDF oficial y no está en la tabla: léelo en el PDF.`, ORIGEN.pdf)
   return { tipo: 'codigo_inexistente', detalle: `El arancel ${ORIGEN.anio} del MOF no tiene líneas que empiecen por ${codigo}.`, enlace: ORIGEN.enlace }
@@ -83,14 +85,15 @@ function lineaDeArancel(f: Fila): Linea {
 }
 
 async function arancel(p: Pedido): Promise<Respuesta> {
-  const filas = lineasDe(p.codigo)
-  if ('tipo' in filas) return filas
+  const halladas = lineasDe(p.codigo)
+  if ('tipo' in halladas) return halladas
+  const { filas, aviso } = halladas
   const lineas = filas.slice(p.desde, p.desde + p.cuantos).map(lineaDeArancel)
   const estado = { tipo: 'parcial', motivo: 'Solo la nación más favorecida, su tasa provisional y la general del arancel; las de acuerdos y preferenciales no están aquí.', enlace: AJUSTE } as const
   const notas = [
     notaDeAnio(),
     'Colombia no figura en la tabla de acuerdos (附6) del ajuste 2027 (medido el 2026-12-29); no se afirma qué tasa aplica a un envío.',
-    ...(p.codigo.length > 8 ? [`El arancel chino llega a 8 dígitos: se consultó ${p.codigo.slice(0, 8)}.`] : []),
+    ...aviso,
   ]
   return { tipo: 'hallado', estado, lineas, total: filas.length, notas }
 }

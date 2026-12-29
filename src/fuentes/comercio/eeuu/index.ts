@@ -1,6 +1,6 @@
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import { hallado, type Inexistente, type Linea, type Pedido, type PortalMercado, type Respuesta } from '../tipos.ts'
-import { porPrefijo } from '../indice.ts'
+import { porCodigoNacional } from '../indice.ts'
 import { type Fila99, filasPara } from './capitulo99.ts'
 import { hmf, mpf } from './cargos.ts'
 import { ARCHIVO, indiceHts, type IndiceHts, type LineaHts, type Revision, revisionVigente } from './hts.ts'
@@ -12,19 +12,11 @@ const NOTA_52 = 'https://hts.usitc.gov/search?query=9903.05.32'
 
 type Consultado = { readonly revision: Revision; readonly indice: IndiceHts; readonly lineas: ReadonlyArray<LineaHts>; readonly aviso: ReadonlyArray<string> }
 
-// Los 6 primeros dígitos son del sistema armonizado; los demás, de cada país: un código ajeno cae a 8 y luego a 6.
-const PREFIJOS = [8, 6]
-
 async function consultar(codigo: string): Promise<Consultado | Inexistente> {
   const revision = await revisionVigente()
   const indice = await indiceHts(revision)
-  for (const largo of [codigo.length, ...PREFIJOS.filter((n) => n < codigo.length)]) {
-    const prefijo = codigo.slice(0, largo)
-    const lineas = porPrefijo(indice.lineas, prefijo)
-    if (!lineas.length) continue
-    const aviso = prefijo === codigo ? [] : [`El HTS no tiene líneas para ${codigo}: se muestran las de ${prefijo}. Los dígitos del séptimo en adelante son propios de cada país.`]
-    return { revision, indice, lineas, aviso }
-  }
+  const { filas, aviso } = porCodigoNacional(indice.lineas, codigo)
+  if (filas.length) return { revision, indice, lineas: filas, aviso }
   return { tipo: 'codigo_inexistente', detalle: `El ${revision.nombre} no tiene líneas que empiecen por ${codigo}.`, enlace: PORTAL }
 }
 
