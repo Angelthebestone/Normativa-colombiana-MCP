@@ -86,17 +86,50 @@ async function exportar(c: Consulta, portal: PortalMercado, desde: number): Prom
   return portal[c.seccion](pedido)
 }
 
-export async function escribir(p: Parametros): Promise<string> {
-  const c = p.ref === undefined ? consultaDe(p) : consultaDeRef(p)
+type Pagina = { readonly origen: { readonly nombre: string; readonly clave: string; readonly idioma: string }; readonly respuesta: Respuesta; readonly desde: number; readonly tamano: number }
+
+async function pagina(c: Consulta): Promise<Pagina> {
   const portal = PORTALES_COMERCIO[c.mercado]
   if (c.operacion === 'importar') {
-    const desde = (c.pagina - 1) * LINEAS_POR_PAGINA_DIAN
+    const tamano = c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA_DIAN
+    const desde = (c.pagina - 1) * tamano
     const respuesta = await importar({ seccion: c.seccion, codigo: c.codigo ?? '', mercado: c.mercado, desde })
     const arancel = { nombre: ARANCEL_CO.descriptor.nombre, clave: 'arancel', idioma: 'español' }
-    return escribirRespuesta(c, c.seccion === 'sanciones' ? ORIGEN_SANCIONES_CO : arancel, respuesta, desde)
+    return { origen: c.seccion === 'sanciones' ? ORIGEN_SANCIONES_CO : arancel, respuesta, desde, tamano }
   }
-  const desde = (c.pagina - 1) * (c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA)
+  const tamano = c.seccion === 'sanciones' ? 1 : LINEAS_POR_PAGINA
+  const desde = (c.pagina - 1) * tamano
   const respuesta = await exportar(c, portal, desde)
   const { nombre, clave } = portal.descriptor
-  return escribirRespuesta(c, { nombre, clave, idioma: portal.idioma }, respuesta, desde)
+  return { origen: { nombre, clave, idioma: portal.idioma }, respuesta, desde, tamano }
+}
+
+export async function escribir(p: Parametros): Promise<string> {
+  const c = p.ref === undefined ? consultaDe(p) : consultaDeRef(p)
+  const { origen, respuesta, desde } = await pagina(c)
+  return escribirRespuesta(c, origen, respuesta, desde)
+}
+
+// Más páginas que estas no se piden solas: cada una puede costar varias peticiones al portal.
+const PAGINAS_A_GUARDAR = 5
+
+const argumentosDe = ({ operacion, mercado, seccion, codigo, destino }: Consulta): string =>
+  JSON.stringify({ operacion, mercado, seccion, codigo, destino, pagina: 2 })
+
+/** La consulta de una ref entera, para guardarla: todas sus líneas si caben en 5 páginas; si no, la primera y cómo pedir el resto. */
+export async function escribirCompleto(ref: string): Promise<string> {
+  const c = { ...consultaDeRef(schema.parse({ ref })), pagina: 1 }
+  const primera = await pagina(c)
+  const { origen, respuesta, tamano } = primera
+  if (respuesta.tipo !== 'hallado') return escribirRespuesta(c, origen, respuesta, 0)
+  const paginas = Math.ceil(respuesta.total / tamano)
+  if (paginas > PAGINAS_A_GUARDAR) {
+    return `${escribirRespuesta(c, origen, respuesta, 0)}\nEste fichero trae la página 1 de ${paginas}: pide las demás a comercio_exterior con ${argumentosDe(c)} y los números siguientes (la ref no admite pagina).`
+  }
+  const lineas = [...respuesta.lineas]
+  for (let n = 2; n <= paginas; n++) {
+    const siguiente = (await pagina({ ...c, pagina: n })).respuesta
+    if (siguiente.tipo === 'hallado') lineas.push(...siguiente.lineas)
+  }
+  return escribirRespuesta(c, origen, { ...respuesta, lineas }, 0)
 }
