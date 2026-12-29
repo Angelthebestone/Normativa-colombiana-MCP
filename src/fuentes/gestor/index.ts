@@ -16,7 +16,7 @@ import { quitarStopwords, terminosSignificativos } from '../../nucleo/parse/stop
 import { colapsarEspacios, paraComparar, sinTildes } from '../../nucleo/parse/texto.ts'
 import { mensajeDe, registrar } from '../../nucleo/registro.ts'
 
-export const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
+const BASE_GESTOR = 'https://www.funcionpublica.gov.co/eva/gestornormativo'
 
 export async function traer(url: string, siNoExiste = 'El portal redirigió la consulta en vez de responderla.'): Promise<string> {
   let r: Respuesta
@@ -52,7 +52,7 @@ async function catalogos(): Promise<Catalogos> {
   return (guardados = c)
 }
 
-export async function idDeTipo(tipo: string): Promise<string | undefined> {
+async function idDeTipo(tipo: string): Promise<string | undefined> {
   if (/^\d+$/.test(tipo)) return tipo
   const buscado = paraComparar(tipo)
   const { tipos } = await catalogos()
@@ -65,7 +65,7 @@ const ROTULOS: Readonly<Record<string, ReadonlyArray<string>>> = {
   minagricultura: ['Ministerio de Agricultura y Desarrollo Rural'],
 }
 
-export async function entidadesDe(institucion: string): Promise<string[]> {
+async function entidadesDe(institucion: string): Promise<string[]> {
   const i = institucionDe(institucion)
   if (!i) return []
   const nombres = new Set((ROTULOS[i.id] ?? i.alias).map(normalizarNombre))
@@ -247,7 +247,7 @@ function aplanarPestanas(pagina: Nodo): void {
   })
 }
 
-export const leerNorma = recordando((html): Norma => {
+const leerNorma = recordando((html): Norma => {
   const pagina = cargar(html)
   const titulo = pagina.find('h2.titulo-norma').text().trim()
   if (!titulo) throw new CanarioError('no se encontró h2.titulo-norma')
@@ -269,7 +269,7 @@ export const leerNorma = recordando((html): Norma => {
 
 export type DocumentoTematico = { readonly tema: string; readonly subtema: string; readonly titulo: string; readonly id: string; readonly url: string }
 
-export type Tematica = {
+type Tematica = {
   readonly declarados: number
   readonly normas: ReadonlyArray<DocumentoTematico>
   readonly conceptos: ReadonlyArray<DocumentoTematico>

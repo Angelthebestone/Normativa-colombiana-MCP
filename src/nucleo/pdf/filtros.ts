@@ -3,13 +3,13 @@ import { ImagenNoSoportadaError, PdfIlegibleError, type Diccionario, numeroEn } 
 import { esBlanco } from './lexico.ts'
 
 const MB = 1024 * 1024
-export const TOPE_DESCOMPRIDO = 64 * MB
+const TOPE_DESCOMPRIDO = 64 * MB
 
-export const errorDeTope = (que: string): PdfIlegibleError =>
+const errorDeTope = (que: string): PdfIlegibleError =>
   new PdfIlegibleError(`${que} produce más de ${TOPE_DESCOMPRIDO / MB} MB al descomprimir: el flujo es una bomba de compresión`)
 
 /** Junta lo que va descomprimiendo un filtro y se niega a pasar del tope. */
-export class SalidaAcotada {
+class SalidaAcotada {
   readonly #trozos: Uint8Array[] = []
   readonly #filtro: string
   #largo = 0
@@ -62,7 +62,7 @@ function deshacerTiff(datos: Uint8Array, paso: number, porFila: number): Uint8Ar
 }
 
 /** Deshace la predicción de filas que declara /DecodeParms, si declara alguna. */
-export function sinPredictor(datos: Uint8Array, parms: Diccionario | undefined): Uint8Array {
+function sinPredictor(datos: Uint8Array, parms: Diccionario | undefined): Uint8Array {
   const predictor = numeroEn(parms, 'Predictor', 1)
   if (predictor === 1) return datos
   const medida = { Columns: numeroEn(parms, 'Columns', 1), Colors: numeroEn(parms, 'Colors', 1), BitsPerComponent: numeroEn(parms, 'BitsPerComponent', 8) }
@@ -89,7 +89,7 @@ const BITS_MINIMOS = 9
 const BITS_MAXIMOS = 12
 const LITERALES = Array.from({ length: 256 }, (_, i) => Uint8Array.of(i))
 
-export function lzw(datos: Uint8Array, cambioTemprano: number): Uint8Array {
+function lzw(datos: Uint8Array, cambioTemprano: number): Uint8Array {
   const salida = new SalidaAcotada('LZWDecode')
   let tabla: Uint8Array[] = []
   let anterior: Uint8Array | undefined
@@ -140,7 +140,7 @@ const NEGRAS = `
   0000001111 000011001000 000011001001 000001011011 000000110011 000000110100 000000110101 0000001101100 0000001101101 0000001001010 0000001001011 0000001001100 0000001001101 0000001110010 0000001110011 0000001110100
   0000001110101 0000001110110 0000001110111 0000001010010 0000001010011 0000001010100 0000001010101 0000001011010 0000001011011 0000001100100 0000001100101`
 
-export const BITS_DE_CARRERA = 13
+const BITS_DE_CARRERA = 13
 
 /** Para los próximos 13 bits del flujo, la carrera que empieza ahí y cuántos bits ocupa: `carrera << 4 | bits`, o 0 si no hay código. */
 function tabla(codigos: string): Uint16Array {
@@ -153,8 +153,8 @@ function tabla(codigos: string): Uint16Array {
   return t
 }
 
-export const CARRERAS_BLANCAS = tabla(BLANCAS + EXTENDIDAS)
-export const CARRERAS_NEGRAS = tabla(NEGRAS + EXTENDIDAS)
+const CARRERAS_BLANCAS = tabla(BLANCAS + EXTENDIDAS)
+const CARRERAS_NEGRAS = tabla(NEGRAS + EXTENDIDAS)
 
 const CAMBIOS_EXTRA = 16
 const AVANCES_NULOS = 8

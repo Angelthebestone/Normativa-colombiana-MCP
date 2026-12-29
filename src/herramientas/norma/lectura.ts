@@ -32,7 +32,7 @@ async function vigencia(c: Codigo): Promise<string> {
 }
 
 /** Un código que se lee del Senado, artículo por artículo. */
-export async function leerDelSenado(codigo: Codigo & { readonly senado: string }, articulos: ReadonlyArray<string>): Promise<string> {
+async function leerDelSenado(codigo: Codigo & { readonly senado: string }, articulos: ReadonlyArray<string>): Promise<string> {
   const indice = `${BASE_SENADO}/${codigo.senado}.html`
   const cita = referencia(codigo)
   const cabecera = codigo.tipo === 'constitucion' ? cita : `${cita} — ${codigo.nombre}\n${equivalencia(codigo, cita)}`
@@ -248,7 +248,7 @@ function clausulasDeVigencia({ texto }: Bloque): Detectada[] {
 const halladas = new WeakMap<ReadonlyArray<Bloque>, ReadonlyArray<Detectada>>()
 
 /** La vacancia que declara la propia norma, si a hoy no rige toda o en parte; nada si rige o no consta. */
-export function vacanciaDe(bloques: ReadonlyArray<Bloque>, texto: string, ficha: ReadonlyArray<string>): Vacancia | undefined {
+function vacanciaDe(bloques: ReadonlyArray<Bloque>, texto: string, ficha: ReadonlyArray<string>): Vacancia | undefined {
   const detectadas = halladas.get(bloques) ?? bloques.flatMap(clausulasDeVigencia)
   halladas.set(bloques, detectadas)
   if (!detectadas.length) return undefined

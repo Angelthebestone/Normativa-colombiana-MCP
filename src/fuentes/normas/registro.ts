@@ -29,7 +29,7 @@ function hallazgo(entidad: string, emisor: string, a: ActoSectorial): Hallazgo {
 }
 
 /** Un regulador del registro sectorial como fuente de la cascada de normas. */
-export function deSectorial(a: Adaptador): FuenteNorma {
+function deSectorial(a: Adaptador): FuenteNorma {
   const nombre = a.emisor ?? a.nombre
   return {
     clave: a.id,

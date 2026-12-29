@@ -8,7 +8,7 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { palabrasDeNombre } from '../../../nucleo/parse/soql.ts'
 import { colapsarEspacios, paraComparar } from '../../../nucleo/parse/texto.ts'
 
-export const PAGINA_DIAN = 'https://www.dian.gov.co/dian/cifras/Paginas/EstadisticasComEx.aspx'
+const PAGINA_DIAN = 'https://www.dian.gov.co/dian/cifras/Paginas/EstadisticasComEx.aspx'
 export const TIPOS = ['Importadores', 'Exportadores'] as const
 export type Tipo = (typeof TIPOS)[number]
 
@@ -19,7 +19,7 @@ const TTL_MS = 10 * 60_000
 // La columna se rotula «NIT **» o «N.I.T.*» según el año y el fichero (medido el 2026-12-25 en 2017, 2022, 2025 y 2026).
 const COLUMNA_NIT = /^N\.?I\.?T\b/
 
-export type Operador = { readonly nit: string; readonly razon: string; readonly valorUsd: number; readonly pesoKg: number; readonly registros: number; readonly subpartidas: ReadonlyArray<string> }
+type Operador = { readonly nit: string; readonly razon: string; readonly valorUsd: number; readonly pesoKg: number; readonly registros: number; readonly subpartidas: ReadonlyArray<string> }
 
 export type Directorio = { readonly url: string; readonly corte: string; readonly porNit: ReadonlyMap<string, Operador> }
 

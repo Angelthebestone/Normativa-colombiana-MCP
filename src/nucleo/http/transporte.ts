@@ -80,7 +80,7 @@ async function aprender(host: string, puerto: number, descargar: Descargar): Pro
 
 const intentos = new Map<string, { readonly resultado: Promise<boolean>; readonly cuando: number }>()
 
-export function aprenderCadena(host: string, puerto: number, descargar: Descargar): Promise<boolean> {
+function aprenderCadena(host: string, puerto: number, descargar: Descargar): Promise<boolean> {
   const previo = intentos.get(host)
   if (previo && Date.now() - previo.cuando < REINTENTO_POR_HOST_MS) return previo.resultado
   const resultado = aprender(host, puerto, descargar)

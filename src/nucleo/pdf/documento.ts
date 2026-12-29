@@ -3,7 +3,7 @@ import { PdfIlegibleError, PdfProtegidoError, arregloDe, bytesDe, type Diccionar
 import { aplicarFiltros } from './filtros.ts'
 import { Lector, vistaDe } from './lexico.ts'
 
-export type Cifrado = {
+type Cifrado = {
   descifrarCadena(bytes: Uint8Array, num: number, gen: number): Uint8Array
   descifrarFlujo(bytes: Uint8Array, num: number, gen: number, esMetadatos: boolean): Uint8Array
 }
@@ -93,7 +93,7 @@ function clavePorObjeto(clave: Uint8Array, num: number, gen: number, metodo: Met
 }
 
 /** El cifrado estándar de un PDF que abre sin contraseña; si pide una, lanza `PdfProtegidoError`. */
-export function cargarCifrado(enc: Diccionario, id: Uint8Array | undefined, resolver: (obj: Objeto | undefined) => Objeto): Cifrado {
+function cargarCifrado(enc: Diccionario, id: Uint8Array | undefined, resolver: (obj: Objeto | undefined) => Objeto): Cifrado {
   const numero = (clave: string, defecto: number): number => numeroDe(resolver(enc.get(clave))) ?? defecto
   const bytes = (clave: string): Uint8Array | undefined => bytesDe(resolver(enc.get(clave)))
   const filtro = nombreDe(enc.get('Filter')) ?? 'Standard'
@@ -128,13 +128,13 @@ export function cargarCifrado(enc: Diccionario, id: Uint8Array | undefined, reso
 /** Dónde está un objeto: su posición en el fichero, el flujo que lo contiene o `null` si está libre. */
 export type Entrada = number | { readonly flujo: number } | null
 type Entradas = Map<number, Entrada>
-export type Xref = { readonly entradas: ReadonlyMap<number, Entrada>; readonly trailer: Diccionario }
+type Xref = { readonly entradas: ReadonlyMap<number, Entrada>; readonly trailer: Diccionario }
 
 const MAXIMO_PREV = 64
 const MAXIMO_ENTRADAS = 1_000_000
 
 /** La tabla de referencias del PDF o, si no se puede leer, la que sale de recorrerlo entero. */
-export function leerXref(bytes: Uint8Array): Xref {
+function leerXref(bytes: Uint8Array): Xref {
   try {
     const entradas: Entradas = new Map()
     const i = vistaDe(bytes).lastIndexOf('startxref')
@@ -232,7 +232,7 @@ function dictEn(bytes: Uint8Array, pos: number): Diccionario | undefined {
 }
 
 /** Busca todos los «n g obj» del fichero y arma con ellos la tabla y el trailer. */
-export function reconstruir(bytes: Uint8Array): { readonly entradas: ReadonlyMap<number, Entrada>; readonly trailer?: Diccionario } {
+function reconstruir(bytes: Uint8Array): { readonly entradas: ReadonlyMap<number, Entrada>; readonly trailer?: Diccionario } {
   const entradas: Entradas = new Map()
   const texto = vistaDe(bytes).toString('latin1')
   const campos = new Map<string, Objeto>()

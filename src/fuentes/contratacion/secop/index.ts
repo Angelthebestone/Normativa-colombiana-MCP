@@ -13,16 +13,16 @@ import { mensajeDe } from '../../../nucleo/registro.ts'
 import { conjuntoDe, consultaPaginada, type Fila, filasDe } from '../../../nucleo/socrata.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
-export const ID_CONTRATO = /^CO1\.PCCNTR\.\d+$/
+const ID_CONTRATO = /^CO1\.PCCNTR\.\d+$/
 
 const secopDe = (url: unknown): URL | undefined => {
   const u = typeof url === 'string' ? leerUrl(url) : undefined
   return u?.protocol === 'https:' && (u.hostname === 'secop.gov.co' || u.hostname.endsWith('.secop.gov.co')) ? u : undefined
 }
 
-export const esUrlSecop = (url: unknown): url is string => secopDe(url) !== undefined
+const esUrlSecop = (url: unknown): url is string => secopDe(url) !== undefined
 
-export function esUrlOportunidad(url: unknown): url is string {
+function esUrlOportunidad(url: unknown): url is string {
   const u = secopDe(url)
   return u?.hostname === 'community.secop.gov.co' && u.pathname === '/Public/Tendering/OpportunityDetail/Index'
 }
@@ -69,13 +69,13 @@ function clausulaContratista(f: FiltroIdentidad): string {
   return `documento_proveedor in (${[...formas, ...conGuion].map(literal).join(', ')})`
 }
 
-export function consultaDeBusqueda(f: FiltroContratos): Consulta {
+function consultaDeBusqueda(f: FiltroContratos): Consulta {
   const nombres = [f.entidad, f.contratista].flatMap((x) => (x?.clase === 'nombre' ? palabrasDeNombre(x.nombre) : []))
   const donde = [f.entidad && clausulaEntidad(f.entidad), f.contratista && clausulaContratista(f.contratista), ...clausulasDeFiltros(f, FILTRABLES)]
   return consultaPaginada({ columnas: COLUMNAS.join(','), orden: ORDEN, donde, texto: [f.palabras, ...nombres] }, { desde: (f.pagina - 1) * f.limite, cuantos: f.limite })
 }
 
-export const consultaDeFicha = (id: string): Consulta => ({ $select: COLUMNAS.join(','), $where: `id_contrato = ${literal(id)}`, $limit: '2' })
+const consultaDeFicha = (id: string): Consulta => ({ $select: COLUMNAS.join(','), $where: `id_contrato = ${literal(id)}`, $limit: '2' })
 
 const PORTAL = 'SECOP II (community.secop.gov.co)'
 const TABLA = '#grdContractDocument'
@@ -98,7 +98,7 @@ function nombreDe(a: Nodo, id: string): string {
 }
 
 /** La ruta de descarga de un documento, con <id> en lugar del suyo. */
-export const RUTA_DE_DOCUMENTO = 'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier='
+const RUTA_DE_DOCUMENTO = 'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier='
 
 /** Los documentos descargables de la ficha pública de un contrato, sin repetir. */
 export function documentosDe(html: string): ReadonlyArray<{ readonly nombre: string; readonly id: string }> {
@@ -361,7 +361,7 @@ async function proponentes(proceso: string | undefined): Promise<ReadonlyArray<s
   return filas.map((f) => nombreConNit(f['proveedor'], f['nit_proveedor']))
 }
 
-export const relacionadosSecop = ({ id, proceso }: Contrato): Promise<Relacionados> =>
+const relacionadosSecop = ({ id, proceso }: Contrato): Promise<Relacionados> =>
   relacionadosDe([
     { etiqueta: 'Adiciones y modificaciones', recurso: ADICIONES, renglones: () => cambios(id) },
     { etiqueta: 'Suspensiones y reanudaciones', recurso: SUSPENSIONES, renglones: () => suspensiones(id) },

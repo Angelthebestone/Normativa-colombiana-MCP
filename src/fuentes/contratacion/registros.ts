@@ -167,7 +167,7 @@ function formasEscritas(nit: Nit): string {
   return [base!, ...conDv, ...conDv.map((x) => `${base}-${x.slice(-1)}`)].map(literal).join(', ')
 }
 
-export type ClausulaDeIdentidad = (f: FiltroIdentidad) => string
+type ClausulaDeIdentidad = (f: FiltroIdentidad) => string
 
 /** La cláusula que busca una entidad o un contratista por su nombre o por su NIT escrito como texto. */
 export const porNombreONit = (nombre: string, nit: string): ClausulaDeIdentidad => (f) => (f.clase === 'nombre' ? contiene(nombre, f.nombre) : `${nit} in (${formasEscritas(f.nit)})`)

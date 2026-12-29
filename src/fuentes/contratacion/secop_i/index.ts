@@ -22,7 +22,7 @@ async function proponentes(id: string): Promise<ReadonlyArray<string>> {
   return filas.map(proponenteSecopI)
 }
 
-export const relacionadosSecopI = ({ id }: Contrato): Promise<Relacionados> =>
+const relacionadosSecopI = ({ id }: Contrato): Promise<Relacionados> =>
   relacionadosDe([
     { etiqueta: 'Modificaciones al proceso', recurso: MODIFICACIONES, renglones: () => modificaciones(id) },
     { etiqueta: 'Proponentes del proceso', recurso: PROPONENTES, renglones: () => proponentes(id) },

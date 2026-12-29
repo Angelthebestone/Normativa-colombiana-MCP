@@ -8,7 +8,7 @@ import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/erro
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { decodificarEntidades, paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
 
-export type ConfigArcgis = {
+type ConfigArcgis = {
   readonly descriptor: DescriptorFuente
   readonly carpetas: ReadonlyArray<string>
   readonly ejemploId: string
@@ -21,19 +21,19 @@ export type ConfigArcgis = {
 export type Campo = { readonly nombre: string; readonly alias: string; readonly tipo: string }
 
 /** ArcGIS contesta HTTP 200 con el fallo dentro. */
-export type ConError = { readonly error?: Campos<'code' | 'message'> }
+type ConError = { readonly error?: Campos<'code' | 'message'> }
 
-export type ConsultaJson = ConError & Campos<'fields' | 'features' | 'exceededTransferLimit'>
+type ConsultaJson = ConError & Campos<'fields' | 'features' | 'exceededTransferLimit'>
 
 // Las de auditoría (quién y cuándo editó la fila en el servidor) no son datos del conjunto: «created_date» no es la fecha del registro.
-export const CAMPOS_OMITIDOS = new Set(['objectid', 'fid', 'oid', 'globalid', 'shape', 'shape__area', 'shape__length', 'st_area(shape)', 'st_length(shape)', 'ruleid', 'created_user', 'created_date', 'last_edited_user', 'last_edited_date', 'creationdate', 'creator', 'editdate', 'editor'])
+const CAMPOS_OMITIDOS = new Set(['objectid', 'fid', 'oid', 'globalid', 'shape', 'shape__area', 'shape__length', 'st_area(shape)', 'st_length(shape)', 'ruleid', 'created_user', 'created_date', 'last_edited_user', 'last_edited_date', 'creationdate', 'creator', 'editdate', 'editor'])
 
 export const texto = (v: unknown): string | undefined => textoONada(typeof v === 'string' ? v.replace(/<[^>]+>/g, ' ') : v)
 
-export const errorArcgis = (que: string, { code, message }: Campos<'code' | 'message'>): Error =>
+const errorArcgis = (que: string, { code, message }: Campos<'code' | 'message'>): Error =>
   new Error(`${que} respondió error ${texto(code) ?? ''}: ${texto(message) ?? 'sin detalle'}.`)
 
-export async function traerJson<T>(url: string, que: string): Promise<T> {
+async function traerJson<T>(url: string, que: string): Promise<T> {
   return jsonDe<T>(cuerpoOk(await pedir(url, { accept: 'application/json', plazo: 30_000 }), que), que)
 }
 
@@ -59,7 +59,7 @@ function porAnio({ nombre, tipo }: Campo, { desde, hasta }: ConsultaDatos): Filt
   return { clausula: partes.filter(Boolean).join(' AND '), nota: `La capa publica año (${nombre}) y no fecha completa: entran años enteros, ${rango}.` }
 }
 
-export const columnasUtiles = (campos: ReadonlyArray<Campo>): ReadonlyArray<Campo> => campos.filter((c) => !CAMPOS_OMITIDOS.has(c.nombre.toLowerCase()))
+const columnasUtiles = (campos: ReadonlyArray<Campo>): ReadonlyArray<Campo> => campos.filter((c) => !CAMPOS_OMITIDOS.has(c.nombre.toLowerCase()))
 
 const columnaTemporal = (utiles: ReadonlyArray<Campo>): { readonly fecha?: Campo; readonly anio?: Campo } => ({
   fecha: utiles.find((c) => c.tipo === 'esriFieldTypeDate'),
@@ -67,13 +67,13 @@ const columnaTemporal = (utiles: ReadonlyArray<Campo>): { readonly fecha?: Campo
 })
 
 /** Con qué columna filtraría «desde»/«hasta», para la ficha. */
-export function describirFecha(campos: ReadonlyArray<Campo>): string | undefined {
+function describirFecha(campos: ReadonlyArray<Campo>): string | undefined {
   const { fecha, anio } = columnaTemporal(columnasUtiles(campos))
   if (fecha) return `desde/hasta (${fecha.nombre})`
   return anio ? `desde/hasta por años enteros (${anio.nombre})` : undefined
 }
 
-export function filtroFecha(campos: ReadonlyArray<Campo>, extra: ConsultaDatos): Filtro {
+function filtroFecha(campos: ReadonlyArray<Campo>, extra: ConsultaDatos): Filtro {
   if (!extra.desde && !extra.hasta) return {}
   const utiles = columnasUtiles(campos)
   const { fecha, anio } = columnaTemporal(utiles)
@@ -104,7 +104,7 @@ function columnasDe(campos: ReadonlyArray<Campo>): ColumnasTerritorio {
 }
 
 /** Las columnas por las que se puede filtrar territorio en una capa. */
-export function columnasTerritoriales(campos: ReadonlyArray<Campo>): ReadonlyArray<string> {
+function columnasTerritoriales(campos: ReadonlyArray<Campo>): ReadonlyArray<string> {
   const columnas = columnasDe(campos)
   const usadas = [...nivelesDe(columnas).flatMap((n) => [n.nombre, n.codigo]), columnas.codMpio]
   return [...new Set(usadas.flatMap((c) => (c ? [c.campo] : [])))]
@@ -130,7 +130,7 @@ const distintasDe = ({ url, que }: Capa): FuenteTerritorio['distintas'] => async
 }
 
 /** La cláusula del territorio pedido en una capa. */
-export async function filtroTerritorio(capa: Capa, territorio: string | undefined): Promise<ClausulaTerritorio> {
+async function filtroTerritorio(capa: Capa, territorio: string | undefined): Promise<ClausulaTerritorio> {
   const limpio = territorio?.trim()
   if (!limpio) return {}
   return filtrarTerritorio({ columnas: columnasDe(capa.campos), distintas: distintasDe(capa), sinColumna: (pedido) => sinDimension(pedido, capa.campos) }, limpio)
@@ -142,7 +142,7 @@ type CarpetaJson = Campos<'services' | 'folders'>
 
 const SERVICIOS_SOPORTADOS = new Set(['FeatureServer', 'MapServer'])
 
-export const tituloServicio = (nombre: string): string => (nombre.split('/').at(-1) ?? nombre).replaceAll('_', ' ')
+const tituloServicio = (nombre: string): string => (nombre.split('/').at(-1) ?? nombre).replaceAll('_', ' ')
 
 function serviciosDeCarpeta(data: CarpetaJson, que: string): ReadonlyArray<Servicio> {
   if (!Array.isArray(data.services) || !Array.isArray(data.folders)) {
@@ -210,7 +210,7 @@ function porNombre(todos: ReadonlyArray<Servicio>, terminos: ReadonlyArray<strin
   return { hallados: [...completos, ...parciales], nota: `Solo busca en el nombre del servicio, no en su descripción.${aviso}` }
 }
 
-export async function buscarArcgis(cfg: ConfigArcgis, filtro: FiltroDatos, tramo: Tramo): Promise<Pagina> {
+async function buscarArcgis(cfg: ConfigArcgis, filtro: FiltroDatos, tramo: Tramo): Promise<Pagina> {
   const { hallados, nota } = porNombre(await listarServicios(cfg), terminosDe(filtro).filter((t) => !cfg.propias?.includes(t)))
   return paginaDe(hallados.slice(tramo.desde), tramo.cuantos, (s) => registroListado(cfg, s), nota)
 }
@@ -293,7 +293,7 @@ async function consultarCapa(cfg: ConfigArcgis, urlCapa: string, extra: Consulta
   return { campos, omitidas, features: features.slice(0, extra.tramo.cuantos), hayMas: features.length > extra.tramo.cuantos || res.exceededTransferLimit === true, nota: [fecha.nota, terr.nota].filter(Boolean).join(' ') || undefined }
 }
 
-export async function leerArcgis(cfg: ConfigArcgis, id: string, extra: ConsultaDatos): Promise<Registro | undefined> {
+async function leerArcgis(cfg: ConfigArcgis, id: string, extra: ConsultaDatos): Promise<Registro | undefined> {
   if (extra.palabras) throw new ArgumentoInvalidoError(`${cfg.descriptor.nombre} no admite «palabras» junto con ref: admite desde/hasta y territorio si la capa los publica.`)
   const { servicio, capa } = partirId(id)
   const urlServicio = `${cfg.descriptor.portal}/${servicio}`

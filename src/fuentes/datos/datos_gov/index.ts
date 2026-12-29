@@ -12,13 +12,13 @@ import { entreFechas, literal } from '../../../nucleo/parse/soql.ts'
 import { paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
 import { conjuntoDe, cuerpoSocrata, filasDe } from '../../../nucleo/socrata.ts'
 
-export type Columna = {
+type Columna = {
   readonly fieldName: string
   readonly name: string
   readonly dataTypeName: string
 }
 
-export type EsquemaDataset = {
+type EsquemaDataset = {
   readonly columnas: ReadonlyArray<Columna>
   readonly fecha?: Columna
   readonly anioNumerico?: Columna
@@ -55,16 +55,16 @@ function columnasTerritorio(columnas: ReadonlyArray<Columna>): Partial<Record<Ro
   return Object.fromEntries(ROLES.flatMap((rol) => (de(rol) ? [[rol, de(rol)]] : [])))
 }
 
-export function analizarEsquema(columnas: ReadonlyArray<Columna>): EsquemaDataset {
+function analizarEsquema(columnas: ReadonlyArray<Columna>): EsquemaDataset {
   const fecha = columnaFecha(columnas)
   const anioNumerico = columnas.find((c) => c.dataTypeName === 'number' && NOMBRES_ANIO.has(c.fieldName.toLowerCase()))
   const unidad = columnas.find((c) => NOMBRES_UNIDAD.has(c.fieldName.toLowerCase()))
   return { columnas, fecha, anioNumerico, unidad, territorio: columnasTerritorio(columnas) }
 }
 
-export const tieneTerritorio = (e: EsquemaDataset): boolean => Object.keys(e.territorio).length > 0
+const tieneTerritorio = (e: EsquemaDataset): boolean => Object.keys(e.territorio).length > 0
 
-export function describirFiltros(e: EsquemaDataset): string {
+function describirFiltros(e: EsquemaDataset): string {
   const si: string[] = []
   const no: string[] = []
   if (e.fecha) si.push(`desde/hasta (${e.fecha.fieldName}, ${e.fecha.dataTypeName})`)
@@ -76,15 +76,15 @@ export function describirFiltros(e: EsquemaDataset): string {
 }
 
 const HOST_DATOS = 'www.datos.gov.co'
-export const PORTAL_DATOS_GOV = `https://${HOST_DATOS}`
+const PORTAL_DATOS_GOV = `https://${HOST_DATOS}`
 const CATALOGO = 'https://api.us.socrata.com/api/catalog/v1'
 
-export const ID_SOCRATA = /^[a-z0-9]{4}-[a-z0-9]{4}$/
+const ID_SOCRATA = /^[a-z0-9]{4}-[a-z0-9]{4}$/
 
-export const URL_CATEGORIAS = `${CATALOGO}/domain_categories?domains=${HOST_DATOS}`
+const URL_CATEGORIAS = `${CATALOGO}/domain_categories?domains=${HOST_DATOS}`
 
 // El catálogo desempata al azar (medido el 2026-12-24: dos llamadas iguales cambian de orden): las páginas salen de una misma ventana, que la caché conserva.
-export const VENTANA_CATALOGO = 50
+const VENTANA_CATALOGO = 50
 
 export function urlCatalogo(filtro: FiltroDatos, desde: number, categoria?: string): string {
   const params = new URLSearchParams({
@@ -102,10 +102,10 @@ export function urlCatalogo(filtro: FiltroDatos, desde: number, categoria?: stri
   return `${CATALOGO}?${params.toString()}`
 }
 
-export const urlVista = (id: string): string => `${PORTAL_DATOS_GOV}/api/views/${id}.json`
+const urlVista = (id: string): string => `${PORTAL_DATOS_GOV}/api/views/${id}.json`
 
 /** Sin rango de fechas pedido, las filas salen de la más reciente a la más antigua. */
-export const masReciente = (e: EsquemaDataset, c: ConsultaDatos): boolean => Boolean(e.fecha) && !c.desde && !c.hasta
+const masReciente = (e: EsquemaDataset, c: ConsultaDatos): boolean => Boolean(e.fecha) && !c.desde && !c.hasta
 
 // `:id` desempata: sin un orden único, dos páginas seguidas repiten y saltan filas. Sin `NULL LAST`: en SECOP II tardaba 26 s frente a 0,9 (medido el 2026-12-24).
 function ordenDe(esquema: EsquemaDataset, c: ConsultaDatos): string {
@@ -118,7 +118,7 @@ function ordenDe(esquema: EsquemaDataset, c: ConsultaDatos): string {
 type Filas = { readonly consulta: ConsultaDatos; readonly where?: string; readonly q?: string; readonly select?: ReadonlyArray<Columna> }
 
 /** Los parámetros SoQL de la página de filas pedida. */
-export function consultaDeFilas(esquema: EsquemaDataset, { consulta, where, q, select }: Filas): Readonly<Record<string, string>> {
+function consultaDeFilas(esquema: EsquemaDataset, { consulta, where, q, select }: Filas): Readonly<Record<string, string>> {
   const donde = [...(esquema.fecha ? entreFechas(esquema.fecha.fieldName, consulta) : []), where].filter(Boolean)
   return {
     $limit: String(consulta.tramo.cuantos + 1),
@@ -131,7 +131,7 @@ export function consultaDeFilas(esquema: EsquemaDataset, { consulta, where, q, s
   }
 }
 
-export const CategoriasSchema = z.object({
+const CategoriasSchema = z.object({
   results: z.array(z.object({ domain_category: z.string(), count: z.number() })),
 })
 
@@ -153,7 +153,7 @@ const ResultadoCatalogoSchema = z.object({
   permalink: z.string().nullish(),
 })
 
-export const CatalogoSchema = z.object({
+const CatalogoSchema = z.object({
   results: z.array(ResultadoCatalogoSchema),
   resultSetSize: z.number(),
 })
@@ -165,7 +165,7 @@ const ColumnaVistaSchema = z.object({
   cachedContents: z.object({ count: z.string().optional() }).optional(),
 })
 
-export const VistaSchema = z.object({
+const VistaSchema = z.object({
   id: z.string(),
   name: z.string(),
   assetType: z.string().optional(),
@@ -184,16 +184,16 @@ export const VistaSchema = z.object({
 type ResultadoCatalogo = z.output<typeof ResultadoCatalogoSchema>
 export type Vista = z.output<typeof VistaSchema>
 
-export const fechaEpoch = (seg: number | undefined): string | undefined =>
+const fechaEpoch = (seg: number | undefined): string | undefined =>
   seg === undefined ? undefined : new Date(seg * 1000).toISOString().slice(0, 10)
 
-export const esDatasetTabular = (v: Vista): boolean =>
+const esDatasetTabular = (v: Vista): boolean =>
   (v.assetType === undefined || v.assetType === 'dataset') && v.viewType === 'tabular' && (v.displayType === undefined || !/map|story|href/i.test(v.displayType))
 
 const metaCatalogo = (r: ResultadoCatalogo, sufijo: string): string | undefined =>
   textoONada(r.classification?.domain_metadata?.find((m) => m.key.endsWith(sufijo))?.value)
 
-export function registroDeCatalogo(r: ResultadoCatalogo): Registro {
+function registroDeCatalogo(r: ResultadoCatalogo): Registro {
   const enlace = textoONada(r.permalink)
   return {
     id: r.resource.id,
@@ -209,20 +209,20 @@ export function registroDeCatalogo(r: ResultadoCatalogo): Registro {
   }
 }
 
-export const metaVista = (v: Vista, seccion: string, clave: string): string | undefined => textoONada(v.metadata?.custom_fields?.[seccion]?.[clave])
+const metaVista = (v: Vista, seccion: string, clave: string): string | undefined => textoONada(v.metadata?.custom_fields?.[seccion]?.[clave])
 
-export function columnasDeVista(v: Vista): ReadonlyArray<Columna> {
+function columnasDeVista(v: Vista): ReadonlyArray<Columna> {
   if (!v.columns?.length) throw new CanarioError(`datos.gov.co (dataset ${v.id}): el esquema no trae columnas`)
   return v.columns
 }
 
-export function totalFilasDe(v: Vista): string | undefined {
+function totalFilasDe(v: Vista): string | undefined {
   const count = v.columns?.[0]?.cachedContents?.count
   return count && /^\d+$/.test(count) ? count : undefined
 }
 
 /** De los metadatos de un conjunto, solo lo que puede recordarse: nada de valores de ejemplo ni de columnas personales. */
-export type Conjunto = {
+type Conjunto = {
   readonly id: string
   readonly titulo: string
   readonly datos: ReadonlyArray<Dato>
@@ -258,7 +258,7 @@ function filtrar(v: Vista, id: string): Conjunto {
 }
 
 /** El esquema de un conjunto sin lo personal; `undefined` si no existe. */
-export async function abrirConjunto(id: string): Promise<Conjunto | undefined> {
+async function abrirConjunto(id: string): Promise<Conjunto | undefined> {
   const recordado = recordados.obtener(id)
   if (recordado) return recordado
   // Los metadatos traen valores de ejemplo de cada columna, cédulas incluidas, y el portal no deja pedirlos sin ellas: no se guardan (abreSesion).
@@ -282,7 +282,7 @@ const distintasDe = (id: string): FuenteTerritorio['distintas'] => (consultas) =
   )
 
 /** La cláusula SoQL del territorio pedido, por código DANE o por nombre sin ambigüedad. */
-export function resolverTerritorio(id: string, esquema: EsquemaDataset, valor: string): Promise<{ readonly clausula: string; readonly nota?: string }> {
+function resolverTerritorio(id: string, esquema: EsquemaDataset, valor: string): Promise<{ readonly clausula: string; readonly nota?: string }> {
   const sinColumna: FuenteTerritorio['sinColumna'] = (pedido, clase) =>
     new ArgumentoInvalidoError(`El dataset ${id} no publica columna de ${clase} territorial para «${pedido}». Este dataset ${describirFiltros(esquema)}.`)
   return filtrarTerritorio({ columnas: columnasDe(esquema), distintas: distintasDe(id), sinColumna }, valor)

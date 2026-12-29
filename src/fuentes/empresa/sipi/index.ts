@@ -20,7 +20,7 @@ export type Clase = {
   readonly rotuloOrden: string
 }
 
-export const CLASES: ReadonlyArray<Clase> = [
+const CLASES: ReadonlyArray<Clase> = [
   { clave: 'sipi_marcas', nombre: 'SIC — marcas y signos distintivos (SIPI)', plural: 'signos distintivos', menu: 'lnkTMSearch', control: 'ctrlTMSearch', campoTexto: 'txtDeno', orden: 'DTRENEWAL', rotuloOrden: 'por vigencia, de la más lejana a la más antigua' },
   { clave: 'sipi_patentes', nombre: 'SIC — patentes (SIPI)', plural: 'patentes y trazados', menu: 'lnkPTSearch', control: 'ctrlPTSearch', campoTexto: 'txtTitle', orden: 'PatentDate', rotuloOrden: 'de la presentada más recientemente a la más antigua' },
   { clave: 'sipi_disenos', nombre: 'SIC — diseños industriales (SIPI)', plural: 'diseños industriales', menu: 'lnkDSSearch', control: 'ctrlDSSearch', campoTexto: 'txtTitle', orden: 'DesignDate', rotuloOrden: 'del presentado más recientemente al más antiguo' },
@@ -62,7 +62,7 @@ function expedienteDe(celdas: ReadonlyArray<Nodo>, cabecera: ReadonlyArray<strin
 }
 
 /** El listado de una clase; sin tabla, solo es «sin resultados» si el panel de resultados sigue ahí y vacío. */
-export function resultadosDe(html: string, { control }: Clase): Resultados {
+function resultadosDe(html: string, { control }: Clase): Resultados {
   const pagina = cargar(html)
   const prefijo = `#MainContent_${control}`
   const unico = expedienteDeDetalle(pagina, control)
@@ -106,7 +106,7 @@ function otrosDe(pagina: Nodo, prefijo: string): ReadonlyArray<readonly [string,
 }
 
 /** La ficha a la que SIPI salta cuando una búsqueda tiene un solo resultado; `undefined` si la página no es una. */
-export function expedienteDeDetalle(pagina: Nodo, control: string): Expediente | undefined {
+function expedienteDeDetalle(pagina: Nodo, control: string): Expediente | undefined {
   const prefijo = `#MainContent_${control.replace('Search', '')}`
   const estado = pagina.find(`${prefijo}_lblCurrentStatus`)
   if (!estado.length) return undefined
@@ -119,7 +119,7 @@ export function expedienteDeDetalle(pagina: Nodo, control: string): Expediente |
 }
 
 // Sin credenciales ni captcha: es la consulta que SIPI ofrece sin iniciar sesión (medido el 2026-12-25).
-export const PORTAL_SIPI = 'https://sipi.sic.gov.co/sipi/Extra/Default.aspx'
+const PORTAL_SIPI = 'https://sipi.sic.gov.co/sipi/Extra/Default.aspx'
 const ORIGEN = { nombre: 'SIPI (SIC)', dominios: ['https://sipi.sic.gov.co'] }
 const CLIENTE = 'ctl00$MainContent$ctrlCustomerSearch'
 
@@ -158,7 +158,7 @@ function casillasDe({ html }: Pantalla, nit: string): ReadonlyArray<string> {
 }
 
 /** Lo que un NIT tiene registrado como solicitante o titular, con lo más reciente primero. */
-export async function porTitular(clase: Clase, nit: string): Promise<Resultados | undefined> {
+async function porTitular(clase: Clase, nit: string): Promise<Resultados | undefined> {
   const { sesion, pantalla } = await avanzada(clase)
   const solicitantes = await sesion.enviar(pantalla, `${criterio(clase)}$ApplicantOwnerList$lnkBtnSearch`)
   exigirEn(solicitantes, '#MainContent_ctrlCustomerSearch_lnkbtnSearch', 'abrir la búsqueda de solicitantes')
@@ -177,7 +177,7 @@ export async function porTitular(clase: Clase, nit: string): Promise<Resultados 
 type Pedido = { readonly campo: string; readonly valor: string; readonly pagina?: number }
 
 /** Lo que casa con un campo del formulario (denominación, título o expediente), en la página pedida de 50. */
-export async function porCampo(clase: Clase, { campo, valor, pagina = 1 }: Pedido): Promise<Resultados> {
+async function porCampo(clase: Clase, { campo, valor, pagina = 1 }: Pedido): Promise<Resultados> {
   const { sesion, pantalla } = await avanzada(clase)
   let listado = await sesion.enviar(pantalla, `${criterio(clase)}$lnkbtnSearch`, { [`${criterio(clase)}$${campo}`]: valor })
   if (pagina > 1 && resultadosDe(listado.html, clase).total > (pagina - 1) * resultadosDe(listado.html, clase).porPagina) {

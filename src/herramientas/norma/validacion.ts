@@ -22,7 +22,7 @@ export const DESCRIPCION = 'Lee o lista normas colombianas en Gestor, SUIN, Sena
 
 const RESULTADOS = 10
 
-export const EJEMPLO_COMPARAR = '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
+const EJEMPLO_COMPARAR = '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
 
 export const EJEMPLO_LOTE = '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
 
@@ -78,7 +78,7 @@ export const esquemaPublicado = estricto({
 
 export type Parametros = z.infer<typeof esquemaPublicado>
 export type Elemento = { readonly [K in Exclude<keyof typeof IDENTIFICACION, 'articulos' | 'historial_desde'>]?: string } & { readonly articulos?: ReadonlyArray<string>; readonly historial_desde?: number | string }
-export type Resueltos = z.infer<typeof schema>
+type Resueltos = z.infer<typeof schema>
 
 type Lado = { readonly dicho: string; readonly texto?: string }
 
@@ -110,7 +110,7 @@ const normativo = (texto: string): string =>
   compactar(texto, 'ninguna').texto.split('\n').filter((l) => !NOTA_DE_EDITOR.some((r) => r.test(l.trim()))).join('\n')
 
 /** En qué difieren, palabra por palabra, un artículo de cada norma. */
-export async function escribirComparacion(pedidoA: PedidoLectura, pedidoB: PedidoLectura): Promise<string> {
+async function escribirComparacion(pedidoA: PedidoLectura, pedidoB: PedidoLectura): Promise<string> {
   const a = await ladoDe(pedidoA)
   const b = await ladoDe(pedidoB)
   const cabecera = `A: ${a.dicho}\nB: ${b.dicho}`

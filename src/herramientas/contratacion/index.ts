@@ -16,7 +16,7 @@ export const TITULO = 'Buscar contratos estatales publicados'
 
 export const DESCRIPCION = 'Busca contratos estatales publicados en SECOP II o, con fuente:"secop_i", en SECOP I. Lee datos.gov.co y exige al menos un filtro (palabras, entidad o contratista por nombre o NIT, valor, modalidad, tipo, estado o departamento); admite desde/hasta, limite (1-10) y pagina. La ficha usa solo ref; detallado:true añade cambios, proponentes y, en SECOP II, el expediente y sus documentos. No certifica ni prueba vigencia, ejecución o estado procesal. Más en guia://contratacion.'
 
-export const LIMITE_POR_DEFECTO = 5
+const LIMITE_POR_DEFECTO = 5
 
 export const schema = estricto({
   palabras: textoNoVacio('palabras').optional().describe('Texto libre en los campos del contrato (objeto, entidad, contratista…)'),
@@ -152,7 +152,7 @@ export function destinoDe(pedida: string | undefined): Destino {
   return { suelta: clave, portales }
 }
 
-export function filtroDe(p: Parametros, suelta = false): FiltroContratos {
+function filtroDe(p: Parametros, suelta = false): FiltroContratos {
   exigir(
     p.detallado === undefined,
     '«detallado» solo aplica a la lectura de una ficha con ref; en modo búsqueda no se acepta, ni siquiera en false. Quita detallado para buscar, o abre una ficha con su ref y detallado:true para ampliarla con el expediente original de SECOP II. No se consultó ningún portal.',
@@ -178,9 +178,9 @@ export function filtroDe(p: Parametros, suelta = false): FiltroContratos {
   }
 }
 
-export type FichaPedido = { readonly fuente: FuenteContratos; readonly id: string } | { readonly portal: PortalContratacion; readonly id: string }
+type FichaPedido = { readonly fuente: FuenteContratos; readonly id: string } | { readonly portal: PortalContratacion; readonly id: string }
 
-export function fichaPedida(ref: string, p: Parametros): FichaPedido {
+function fichaPedida(ref: string, p: Parametros): FichaPedido {
   const sobran = DE_BUSQUEDA.filter((k) => p[k] !== undefined && !(k === 'pagina' && p.detallado))
   exigir(!sobran.length, `Con ref se lee la ficha de un contrato y no aplica «${sobran.join('», «')}». ${MODOS} Quita esos parámetros, o quita ref para buscar. No se consultó ningún portal.`)
   const [{ descriptor, ejemploId }] = FUENTES_CONTRATACION
@@ -254,7 +254,7 @@ function documentosDe({ documentos: d }: Expediente, pagina: number): ReadonlyAr
 }
 
 /** Una página de los documentos de un expediente, sin repetir la ficha. */
-export const paginaDeDocumentos = (f: FuenteContratos, c: Contrato, e: Expediente, pagina: number): Ficha => ({
+const paginaDeDocumentos = (f: FuenteContratos, c: Contrato, e: Expediente, pagina: number): Ficha => ({
   fuente: f.descriptor,
   titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
   campos: [...documentosDe(e, pagina), ['Enlace oficial', enlaceDe(f, c)], ['ref', codificarRef(f.descriptor.clave, c.id)]],
@@ -341,13 +341,13 @@ const TEXTOS: Readonly<Record<string, Texto>> = {
 type Suelta = { readonly suelta: string; readonly portales: ReadonlyArray<PortalContratacion> }
 
 /** Multas, proponentes o planes: un listado por portal, mezclados por turnos. */
-export function escribirSuelta({ suelta, portales }: Suelta, filtro: FiltroContratos): Promise<string> {
+function escribirSuelta({ suelta, portales }: Suelta, filtro: FiltroContratos): Promise<string> {
   const { desde, sobreVacio, advertencia } = TEXTOS[suelta]!
   return buscarEnDominio({ portales, filtro, filtros: filtrosDe(filtro, desde), limite: filtro.limite, pagina: filtro.pagina, sobreVacio, advertencia })
 }
 
 /** La ficha de un plan de adquisiciones. */
-export function escribirFichaSuelta(portal: PortalContratacion, id: string): Promise<string> {
+function escribirFichaSuelta(portal: PortalContratacion, id: string): Promise<string> {
   const { sobreVacio, advertencia } = TEXTOS['paa']!
   return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Plan anual de adquisiciones', sobreVacio, advertencia })
 }

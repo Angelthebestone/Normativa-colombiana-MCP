@@ -27,7 +27,7 @@ function trozo(tipo: string, datos: Uint8Array): Buffer {
 }
 
 /** Un PNG a partir de sus filas de píxeles, sin filtro. */
-export function pngDe({ filas, ancho, alto, porFila, bits, canales }: Imagen): Buffer {
+function pngDe({ filas, ancho, alto, porFila, bits, canales }: Imagen): Buffer {
   const cabecera = Buffer.alloc(13)
   cabecera.writeUInt32BE(ancho, 0)
   cabecera.writeUInt32BE(alto, 4)
@@ -39,7 +39,7 @@ export function pngDe({ filas, ancho, alto, porFila, bits, canales }: Imagen): B
   return Buffer.concat([FIRMA, trozo('IHDR', cabecera), trozo('IDAT', deflateSync(crudo)), trozo('IEND', Buffer.alloc(0))])
 }
 
-export type ImagenPagina = { readonly mimeType: 'image/png' | 'image/jpeg'; readonly datos: Uint8Array }
+type ImagenPagina = { readonly mimeType: 'image/png' | 'image/jpeg'; readonly datos: Uint8Array }
 type Dibujo = { readonly imagen: Flujo; readonly area: number }
 
 // Una imagen que cubre menos de esta parte de la página es un sello o un logotipo, no un escaneo.
@@ -115,7 +115,7 @@ function aImagen(doc: DocumentoPdf, imagen: Flujo): ImagenPagina {
 }
 
 /** Las imágenes que cubren la página y las que no se pudieron leer, con su motivo. */
-export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readonly imagenes: ReadonlyArray<ImagenPagina>; readonly noSoportadas: ReadonlyArray<string> } {
+function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readonly imagenes: ReadonlyArray<ImagenPagina>; readonly noSoportadas: ReadonlyArray<string> } {
   const [x0, y0, x1, y1] = pagina.caja
   const minima = (Math.abs((x1 - x0) * (y1 - y0)) || 1) * COBERTURA_MINIMA
   const imagenes: ImagenPagina[] = []

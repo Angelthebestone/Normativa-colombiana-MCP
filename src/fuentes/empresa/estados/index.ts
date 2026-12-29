@@ -7,7 +7,7 @@ import { conForma } from '../../../nucleo/parse/json.ts'
 import { conjuntoDe, type Fila, filasDe } from '../../../nucleo/socrata.ts'
 
 // «10.000 Empresas más Grandes del País»: cifras en billones de pesos, incluye vigiladas por otras superintendencias (medido el 2026-12-25).
-export const GRANDES = '6cat-2gcs'
+const GRANDES = '6cat-2gcs'
 const QUE = 'Las 10.000 empresas más grandes (Supersociedades, datos.gov.co)'
 
 const EMPRESA = z.object({
@@ -28,7 +28,7 @@ const renglonDe = (e: Empresa): string => {
   return `${e.a_o_de_corte.replace(/\.0+$/, '')} · ${e.raz_n_social} (supervisa ${e.supervisor ?? 'sin dato'}): ${escritas}`
 }
 
-export async function datosDeGrandes(nit: string): Promise<ReadonlyArray<Dato>> {
+async function datosDeGrandes(nit: string): Promise<ReadonlyArray<Dato>> {
   const filas = await filasDe(GRANDES, { $select: Object.keys(EMPRESA.shape).join(','), $where: `nit=${nit}`, $order: 'a_o_de_corte DESC', $limit: '20' }, QUE)
   if (!filas.length) return []
   return [['No reporta estados NIIF a Supersociedades; está en las 10.000 empresas más grandes (billones de COP)', `\n${filas.map((f) => renglonDe(conForma(EMPRESA, f, `${QUE}:`))).join('\n')}`]]

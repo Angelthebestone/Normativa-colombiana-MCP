@@ -49,7 +49,7 @@ export function esPersonal(...nombres: ReadonlyArray<string>): boolean {
 const COLUMNA_NIT = /^(?!.*entidad).*((^|_)nit(_|\d|$)|identificacion_tributaria)/
 
 /** El valor de una columna de NIT, tapado si puede ser la cédula de una persona natural. */
-export const sinCedulaEnNit = (columna: string, valor: string): string =>
+const sinCedulaEnNit = (columna: string, valor: string): string =>
   COLUMNA_NIT.test(normalizar(columna)) && /\d{5}/.test(valor) && !esNitDeSociedad(valor) ? '[omitido: puede ser una cédula]' : valor
 
 export const notaDeOmitidas = (nombres: ReadonlyArray<string>): string | undefined =>

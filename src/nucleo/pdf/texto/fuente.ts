@@ -75,7 +75,7 @@ const TABLAS: ReadonlyMap<string | undefined, Tabla> = new Map([
 ])
 
 /** Qué letra es cada código en una codificación base; la estándar si no es otra conocida. */
-export const tablaDeCodificacion = (nombre: string | undefined): Tabla => TABLAS.get(nombre) ?? ESTANDAR
+const tablaDeCodificacion = (nombre: string | undefined): Tabla => TABLAS.get(nombre) ?? ESTANDAR
 
 const ACENTOS: Readonly<Record<string, string>> = {
   acute: '\u0301', grave: '\u0300', circumflex: '\u0302', tilde: '\u0303', dieresis: '\u0308',
@@ -117,16 +117,16 @@ for (const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz') {
 }
 
 /** La letra de un glifo por su nombre: de la lista de Adobe, «uni00F1» o «u1F600». */
-export function unicodeDeGlifo(nombre: string): string | undefined {
+function unicodeDeGlifo(nombre: string): string | undefined {
   const hex = /^(?:uni([0-9a-f]{4})|u([0-9a-f]{4,6}))$/i.exec(nombre)
   return GLIFOS.get(nombre) ?? (hex ? String.fromCodePoint(Number.parseInt(hex[1] ?? hex[2]!, 16)) : undefined)
 }
 
-export type Categoria = 'espacio' | 'diacritico' | 'invisible' | undefined
+type Categoria = 'espacio' | 'diacritico' | 'invisible' | undefined
 
 const CATEGORIA = /^(\s)|(\p{Mn})|(\p{Cf})$/u
 
-export function categoriaDe(unicode: string): Categoria {
+function categoriaDe(unicode: string): Categoria {
   const m = CATEGORIA.exec(unicode)
   return m ? (m[1] ? 'espacio' : m[2] ? 'diacritico' : 'invisible') : undefined
 }
@@ -188,7 +188,7 @@ function textoTras(destino: Uint8Array, delta: number): string {
 }
 
 /** Lee el CMap de /ToUnicode: qué texto es cada código de la fuente. */
-export function leerToUnicode(datos: Uint8Array): MapaUnicode {
+function leerToUnicode(datos: Uint8Array): MapaUnicode {
   const tokens = tokensDe(datos)
   // Los tramos se resuelven al consultar un código: hay fuentes que declaran 65.536 y usan veinte.
   const tramos: Tramo[] = []

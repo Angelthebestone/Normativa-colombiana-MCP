@@ -55,7 +55,7 @@ async function escribir(sentencia: string, limite: number): Promise<string> {
   return `${cabecera}\n\n${recuento}\n\n${lista.join('\n')}\n\n${ADVERTENCIAS}\n\nPara leer cualquiera de ellas usa jurisprudencia con corte="constitucional" y su URL como ruta.`
 }
 
-export function citadaPor(r: Crudo): Pedido {
+function citadaPor(r: Crudo): Pedido {
   exigir(r.ruta === undefined, '«seccion»="citada_por" necesita la sentencia por su tipo, numero y anio (tipo="C", numero="337", anio="2011"): la ruta no dice quién la cita.')
   soloAdmite(r, { corte: 'constitucional', modo: 'la línea de citantes', permitidos: ['tipo', 'numero', 'anio', 'seccion', 'limite'], alternativa: 'Solo se identifica la sentencia con tipo+numero+anio: no lee texto, así que no lleva buscar, desde, hasta ni pagina.' })
   const { tipo, numero, anio } = r

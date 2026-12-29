@@ -58,7 +58,7 @@ function borrarViejas(raiz: string, conservar: ReadonlyArray<string>): void {
 }
 
 /** Deja descargada y comprobada una versión para el próximo inicio; `false` si no se puede usar. */
-export async function descargarVersion(version: string, integridad: string, actual: string): Promise<boolean> {
+async function descargarVersion(version: string, integridad: string, actual: string): Promise<boolean> {
   const raiz = carpetaDeVersiones()
   if (!raiz || !esVersion(version)) return false
   const previa = descargadas().find((d) => d.version === version)
