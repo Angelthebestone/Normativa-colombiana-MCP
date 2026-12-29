@@ -119,10 +119,10 @@ async function impuestos(p: Pedido): Promise<Respuesta> {
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const l = await lineasDe(p.codigo)
   if ('tipo' in l) return l
-  const lineas = await requisitosDe(p.codigo.slice(0, DIGITOS_NCM))
-  const estado = { tipo: 'parcial', motivo: 'Solo el tratamiento administrativo de los órganos anuentes; las reglas por capítulo o lista se leen de una celda y pueden escaparse.', enlace: URL_LI } as const
+  const { lineas, aviso } = await requisitosDe(p.codigo.slice(0, DIGITOS_NCM))
+  const estado = { tipo: 'parcial', motivo: 'Solo el tratamiento administrativo de los órganos anuentes que se publica por código; las reglas por descripción no se cruzan.', enlace: URL_LI } as const
   const sinFilas = lineas.length ? [] : ['Ninguna fila de órgano anuente casa con este código: no significa que no haya requisitos.']
-  return hallado(estado, lineas, p, sinFilas)
+  return hallado(estado, lineas, p, [...sinFilas, aviso])
 }
 
 async function sanciones(p: Pick<Pedido, 'desde' | 'cuantos'>): Promise<Respuesta> {
