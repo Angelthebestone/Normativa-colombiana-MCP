@@ -17,7 +17,7 @@ export function destinoDe(id: consejo.IdProvidencia): Destino {
     args: `corte="consejo_estado", id="${id}"`,
     async cargar() {
       const hallada = await consejo.leer(id)
-      if (!hallada) return noHallada(`SAMAI ya no lista una providencia titulada con el id ${id} en su radicado. Repite jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que devuelva.`)
+      if (!hallada) return noHallada(`No se pudo volver a localizar la providencia ${id}: el buscador por radicado de SAMAI no la devolvió, lo que no prueba que no exista. Repite la lista que la dio, o jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que salgan.`)
       const { prov, doc } = hallada
       if (!doc) return noHallada(`SAMAI lista la providencia ${id} pero su visor no entregó el documento. Ficha: ${prov.url}`)
       const cabecera = [
