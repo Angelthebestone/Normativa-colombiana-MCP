@@ -49,7 +49,9 @@ function lineasDe(codigo: string): ReadonlyArray<Fila> | Inexistente | Hallado {
   return { tipo: 'codigo_inexistente', detalle: `El arancel ${ORIGEN.anio} del MOF no tiene líneas que empiecen por ${codigo}.`, enlace: ORIGEN.enlace }
 }
 
-const descripcion = (f: Fila): string => [tabla().partidas.get(f.c.slice(0, 4)), f.d].filter(Boolean).join(' › ')
+const sinGuiones = (texto: string): string => texto.replace(/^-+/, '').replace(/[：:]$/, '')
+
+const descripcion = (f: Fila): string => [...new Set([tabla().partidas.get(f.c.slice(0, 4)) ?? '', f.d].map(sinGuiones).filter(Boolean))].join(' › ')
 
 // «40①» es un porcentaje con nota y «①» una tasa que solo dice la nota; lo específico («元») va como está.
 function tasa(t: string): string {
@@ -93,9 +95,13 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   return { tipo: 'hallado', estado, lineas, total: filas.length, notas }
 }
 
+// El decreto 280 es de alimentos: capítulos 01 a 24 del sistema armonizado.
+const ULTIMO_CAPITULO_DE_ALIMENTOS = 24
+
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const filas = lineasDe(p.codigo)
   if ('tipo' in filas && filas.tipo === 'codigo_inexistente') return filas
+  if (Number(p.codigo.slice(0, 2)) > ULTIMO_CAPITULO_DE_ALIMENTOS) return noCubierto('Los requisitos de productos que no son alimentos (capítulos 25 en adelante) no se consultan aquí.', GACC_280)
   const linea: Linea = {
     titulo: 'GACC Decree No. 280 — registro de productores extranjeros de alimentos ante la aduana china',
     datos: [['Alcance', 'productores extranjeros de alimentos; no responde qué exige este código en concreto'], ['Idioma', 'inglés, en la web de la GACC']],
