@@ -123,32 +123,39 @@ function apartarTrasFirmas(texto: string, marcas: ReadonlyArray<Marca>, { firma,
   return [...fuera, { clave: 'anexos' as const, desde }].sort((a, b) => a.desde - b.desde)
 }
 
-function inicioDeNotas(texto: string, firma?: RegExp): number | null {
-  // C-221/92 escribe «Sacretaria General»; la firma usual no la reconoce.
-  const cierreFirma = firma ? [...texto.matchAll(firma)].at(-1) : undefined
-  const cierreTypo = firma ? [...texto.matchAll(/\n[ \t]*Sacretaria\s+General[^\n]*(?=\n)/g)].at(-1) : undefined
-  const cierres = [cierreFirma, cierreTypo].flatMap((m) => (m?.index === undefined ? [] : [m]))
+function indicesDeVoto(texto: string): number[] {
+  const marcas = [SECCIONES.salvamentos, SECCIONES.aclaraciones, ...VOTOS_EN_MINUSCULA.map(([, re]) => re)]
+  return marcas.flatMap((re) => [...texto.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`))].flatMap((m) => (m.index === undefined ? [] : [m.index]))).sort((a, b) => a - b)
+}
+
+/** Serie [1], [2]… consecutiva hasta el final o hasta un voto. Un [1] suelto no basta. */
+function serieDeNotas(texto: string, desde: number, hasta: number): boolean {
+  const nums = [...texto.slice(desde, hasta).matchAll(/\n\[(\d{1,4})\]/g)].map((m) => Number(m[1]))
+  return nums.length >= 2 && nums[0] === 1 && nums.every((n, i) => n === i + 1)
+}
+
+function notaSueltaTrasFirma(texto: string, firma: RegExp, votos: ReadonlyArray<number>): number | null {
+  // C-221/92 cierra con «Sacretaria General» y una sola nota «1 Véase…».
+  const cierres = [...texto.matchAll(firma), ...texto.matchAll(/\n[ \t]*Sacretaria\s+General[^\n]*(?=\n)/g)].flatMap((m) => (m.index === undefined ? [] : [m]))
   const cierre = cierres.sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).at(-1)
-  if (cierre?.index !== undefined) {
-    const desdeFirma = cierre.index + cierre[0].length
-    const cola = texto.slice(desdeFirma)
-    // Las notas de la mayoría van tras la última firma; un [1] dentro de un salvamento no cuenta.
-    const votos = [...cola.matchAll(/\n[ \t]*(?:SALVAMENTO|Salvamento|ACLARACI[ÓO]N|Aclaraci[óo]n)[^\n]{0,80}(?:DE[ \t]+VOTO|de[ \t]+voto)/g)].map((m) => m.index)
-    const desde = votos.length ? Math.max(...votos) : 0
-    const zona = cola.slice(desde)
-    const pies = [...zona.matchAll(/\n\[1\]/g)]
-    // C-221/92 cierra con «1 Véase…», no con un índice «3. Título» del salvamento.
-    const suelta = votos.length ? null : /\n1[ \t]+[A-Za-zÁÉÍÓÚÑÜáéíóúñü]/.exec(zona)
-    const pie = pies.at(-1) ?? suelta
-    if (pie?.index !== undefined) return desdeFirma + desde + pie.index
+  if (cierre?.index === undefined) return null
+  const desde = cierre.index + cierre[0].length
+  const m = /\n1[ \t]+[A-Za-záéíóúñüÁÉÍÓÚÑÜ]/.exec(texto.slice(desde))
+  if (m?.index === undefined) return null
+  const p = desde + m.index
+  // Una lista de anexos sigue con «2 …»; la nota única de C-221/92 no.
+  if (votos.some((v) => v > p) || /\n2[ \t.]/.test(texto.slice(p + 1))) return null
+  return p
+}
+
+function inicioDeNotas(texto: string, firma?: RegExp): number | null {
+  const votos = indicesDeVoto(texto)
+  for (const m of [...texto.matchAll(/\n\[1\]/g)].reverse()) {
+    if (m.index === undefined) continue
+    const hasta = votos.find((v) => v > m.index) ?? texto.length
+    if (serieDeNotas(texto, m.index, hasta)) return m.index
   }
-  // Relatoría antigua: «[1]Cfr.» sin espacio. El [1] de un salvamento no abre notas: iría detrás del voto.
-  const ultimoVoto = Math.max(0, ...[...texto.matchAll(/\n[ \t]*(?:SALVAMENTO|Salvamento|ACLARACI[ÓO]N|Aclaraci[óo]n)[^\n]{0,80}(?:DE[ \t]+VOTO|de[ \t]+voto)/g)].map((m) => m.index))
-  const marcas = [...texto.matchAll(/\n\[1\]/g)].map((m) => m.index).filter((i) => i > Math.max(texto.length * 0.6, ultimoVoto))
-  if (!marcas.length) return null
-  const p = marcas.at(-1)!
-  const siguientes = (texto.slice(p).match(/\n\[\d{1,4}\]/g) ?? []).length
-  return siguientes >= 1 ? p : null
+  return firma ? notaSueltaTrasFirma(texto, firma, votos) : null
 }
 
 function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): ReadonlyArray<Marca> {
@@ -204,10 +211,12 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
   }
 
   if (notas !== null) {
-    while (tramos.length > 1 && tramos.at(-1)!.desde >= notas) tramos.pop()
-    if (notas > tramos.at(-1)!.desde) {
-      tramos.push({ clave: 'notas', etiqueta: ROTULO_SECCION.notas, desde: notas, hasta: texto.length })
-    }
+    const voto = tramos.find((t) => esVoto(t.clave) && t.desde > notas)
+    const fin = voto?.desde ?? texto.length
+    while (tramos.length > 1 && tramos.at(-1)!.desde >= notas && tramos.at(-1)!.desde < fin) tramos.pop()
+    const tramo = { clave: 'notas' as const, etiqueta: ROTULO_SECCION.notas, desde: notas, hasta: fin }
+    if (voto) tramos.splice(tramos.findIndex((t) => t.desde === voto.desde), 0, tramo)
+    else if (notas > tramos.at(-1)!.desde) tramos.push(tramo)
   }
 
   for (let i = 0; i < tramos.length - 1; i++) tramos[i]!.hasta = tramos[i + 1]!.desde
