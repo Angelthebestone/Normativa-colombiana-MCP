@@ -68,6 +68,8 @@ export const FIRMA_CONSTITUCIONAL = /\n[ \t]*Secretari[oa]\s+General(?:[ \t]*\([
 
 const MINIMO_TRAS_FIRMAS = 2_000
 const ANTES_DE_LA_FIRMA = 1_500
+// Dos rótulos de voto más juntos que esto son uno solo partido en renglones (C-233/21).
+const ROTULO_DE_VOTO = 80
 
 export const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
@@ -208,6 +210,7 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
     const ultimo = tramos.at(-1)
     const repetible = esVoto(marca.clave)
     if (ultimo && ultimo.clave === marca.clave && !repetible) continue
+    if (repetible && ultimo && esVoto(ultimo.clave) && marca.desde - ultimo.desde < ROTULO_DE_VOTO) continue
     // Dentro de un voto, un «CONSIDERACIONES DE LA CORTE» es una cita: nunca la mayoría.
     if (!repetible && tramos.some((t) => t.clave === 'decision') && tramos.some((t) => esVoto(t.clave))) continue
     if (marca.clave === 'antecedentes' && tramos.some((t) => t.clave !== 'antecedentes')) continue
