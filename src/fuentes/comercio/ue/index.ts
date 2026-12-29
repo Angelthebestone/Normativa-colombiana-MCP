@@ -49,12 +49,14 @@ const completo = (codigo: string): string => codigo.padEnd(LARGO_TARIC, '0')
 
 function datoDeMedida(m: Medida): Dato {
   if (typeof m.type !== 'string' || typeof m.regulationId !== 'string' || !Array.isArray(m.footnotes)) throw new CanarioError(`${QUIEN}: una medida ya no trae type, regulationId y footnotes`)
-  const periodo = `${m.startDate ?? 'sin inicio publicado'} a ${m.endDate ?? 'sin fin publicado'}`
+  // «01/01/3000» es el fin abierto de la fuente.
+  const fin = m.endDate && !m.endDate.endsWith('/3000') ? m.endDate : 'sin fin publicado'
+  const periodo = `${m.startDate ?? 'sin inicio publicado'} a ${fin}`
   const partes = [
     m.tariffFormula ?? 'sin fórmula publicada (ver condiciones en el enlace)',
     `período ${periodo}`,
     `acto ${m.regulationId}`,
-    ...(m.conditions.length ? [`${m.conditions.length} condición(es)`] : []),
+    ...(m.conditions.length ? ['con condiciones (ver enlace)'] : []),
     ...(m.exclusions ? [`excluye: ${m.exclusions}`] : []),
     ...(m.additionalCodeText ? [`código adicional: ${m.additionalCodeText}`] : []),
     ...(!m.tariffFormula && m.footnotes[0] ? [`nota: ${recortado(textoDeFragmento(m.footnotes[0].text), 200)}`] : []),
