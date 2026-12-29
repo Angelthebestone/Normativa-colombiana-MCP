@@ -186,8 +186,10 @@ const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Par
 const RE_EN_MAYUSCULAS = /^(?=[^a-záéíóúñ]{4,100}$)(?=.*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ]/
 // También van en mayúsculas el estado del artículo, sus partes, las tablas y las marcas de nota o anexo (⟦).
 const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPENDID|ANULAD|ADICIONAD|^(?:PAR[AÁ]GRAFO|ART[IÍ]CULO|NOTA|(?:FIN DEL )?TEXTO ANTERIOR)/
-// Un renglón en mayúsculas suelto puede ser del artículo («MINISTRO»): solo abre rótulos el de división o el que empieza «DE LA…», «DISPOSICIONES…».
+// Un renglón en mayúsculas puede ser del artículo («MINISTRO», «VER SENTENCIA C-355»): abre rótulos el de división, el que empieza «DE LA…» o el título solo tras una frase cerrada (Ley 909 de 2004, art. 5; medido el 2026-12-29).
 const RE_ABRE_ROTULOS = /^(?:DEL?|DISPOSICION(?:ES)?)\s/
+const RE_TITULO_SUELTO = /^(?:[^\d\s]+\s+){2,}[^\d\s]*[^\d\s.]$/
+const esTituloSuelto = (l: string, anterior: string): boolean => RE_TITULO_SUELTO.test(l) && /[.)”"]$/.test(anterior)
 const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
@@ -198,7 +200,7 @@ function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
     if (esRotulo(l)) {
-      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l)) corte = i
+      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
       continue
     }
     // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
