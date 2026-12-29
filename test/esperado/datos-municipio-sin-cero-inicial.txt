@@ -9,7 +9,7 @@ Cobertura geográfica: Nacional
 Frecuencia: Mensual
 Actualización: 2026-12-16
 Filtros admitidos: admite desde/hasta (fecha_hecho, calendar_date); territorio (cod_muni, municipio, cod_depto, departamento)
-Total de filas: 347524 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 347524 (según metadatos del portal)
 Fila 1: FECHA HECHO: 2024-01-01 | COD_DEPTO: 05 | DEPARTAMENTO: ANTIOQUIA | COD_MUNI: 05001 | MUNICIPIO: MEDELLIN | ZONA: URBANA | SEXO: FEMENINO | ARMA MEDIO: ARMA BLANCA / CORTOPUNZANTE |  MODALIDAD PRESUNTA: VIOLENCIA INTRAFAMILIAR | SPOA_CARACTERIZACION: FEMINICIDIO | CANTIDAD: 1
 Enlace oficial: https://www.datos.gov.co/d/m8fd-ahd9
 ref: datos_gov:m8fd-ahd9:10ec21

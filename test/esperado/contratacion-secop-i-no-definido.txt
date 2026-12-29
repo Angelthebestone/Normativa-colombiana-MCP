@@ -1,0 +1,41 @@
+Modo: búsqueda. Filtros: valor desde 1.000.000.000.000; limite 5.
+SECOP I (Colombia Compra Eficiente) (secop_i): 5 en la página 1; hay más: pide pagina=2.
+
+1. ANTIOQUIA - HOSPITAL SAN VICENTE DE PAÚL DE BARBOSA (NIT 890905193) — contrato 26-4-14874331
+   Contratista: DANIEL AMADO PIEDRAHITA MUÑOZ
+   Firma: 2026-10-29 · Valor: 21.202.010.030.901 · Estado publicado: Celebrado
+   Objeto: SUMINISTRO DE MATERIAL PARA EL MANTENIMIENTO DE LA PLANTA FISICA
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=26-4-14874331
+   ref: secop_i:26-4-14874331:e3dd28
+
+2. FONDO ROTATORIO DEL MINISTERIO DE RELACIONES EXTERIORES (NIT 860511071) — contrato 25-22-110137
+   Contratista: IMPRENSA NACIONAL CASA DA MONEDA S.A DE PORTUGAL
+   Firma: 2025-07-28 · Valor: 1.308.034.931.250 · Estado publicado: Celebrado
+   Objeto: EL PRESENTE CONVENIO TIENE POR OBJETO ESTABLECER LAS REGLAS PARA LA COOPERACIoN Y PARTICIPACIoN DE LA INCM EN EL PROCESO DE TRANSFERENCIA DE CONOCIMIENTO Y PUESTA EN MARCHA DEL PROYECTO DE PRODUCCIoN Y PERSONALIZACIoN DE LAS LIBRETAS DE PASAPORTE DOCUMENTOS DE VIAJE Y ETIQUETAS…
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=25-22-110137
+   ref: secop_i:25-22-110137:1f9150
+
+3. ATLÁNTICO - GOBERNACIÓN — contrato 24-22-91431
+   Contratista: ALCALDIA DISTRITAL DE BARRANQUILLA (NIT 890102018)
+   Firma: 2024-05-21 · Valor: 1.094.041.920.350 · Estado publicado: Celebrado
+   Objeto: AUNAR ESFUERZOS ADMINISTRATIVOS Y ECONOMICOS PARA LA IMPLEMENTACION DEL PLAN INTEGRAL DE SEGURIDAD Y CONVIVENCIA CIUDADANA EN EL AREA METROPOLITANA DE BARRANQUILLA ATLANTICO
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=24-22-91431
+   ref: secop_i:24-22-91431:009ca6
+
+4. ATLÁNTICO - ALCALDÍA DISTRITO ESPECIAL INDUSTRIAL Y PORTUARIO BARRANQUILLA — contrato 24-22-91435
+   Contratista: DEPARTAMENTO DEL ATLANTICO (NIT 890102006)
+   Firma: 2024-05-21 · Valor: 1.094.041.920.350 · Estado publicado: Celebrado
+   Objeto: AUNAR ESFUERZOS ADMINISTRATIVOS Y ECONOMICOS PARA LA IMPLEMENTACION DEL PLAN INTEGRAL DE SEGURIDAD Y CONVIVENCIA CIUDADANA EN EL AREA METROPOLITANA DE BARRANQUILLA ATLANTICO
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=24-22-91435
+   ref: secop_i:24-22-91435:5eea97
+
+5. Entidad no publicada — contrato 24-22-84449
+   Contratista: JJJJJJ
+   Firma: 2024-02-09 · Valor: 9.999.999.999.999 · Estado publicado: Celebrado
+   Objeto: AAAAAAAAA
+   Enlace: https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=24-22-84449
+   ref: secop_i:24-22-84449:e367db
+
+Datos publicados por SECOP I (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

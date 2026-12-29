@@ -5,7 +5,7 @@ Empresa con NIT 899999068
 ECOPETROL S.A.
 NIT: 899999068
 Total de diseños industriales: 6
-6 de 6 (del presentado más recientemente al más antiguo): 
+
 NC2021/0018283 · BANCO DE FILTRACIÓN · Concedido · Presentada 31 dic. 2021
 NC2021/0008571 · PROTECTOR DE VARILLAS · Concedido · Presentada 29 jun. 2021
 NC2019/0008438 · DISPOSITIVO PARA TOMA DE MUESTRAS · Concedido · Presentada 31 jul. 2019

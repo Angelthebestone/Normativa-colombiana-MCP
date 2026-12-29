@@ -9,7 +9,7 @@ Cobertura geográfica: Departamental
 Frecuencia: Anual
 Actualización: 2023-01-23
 Filtros admitidos: no admite desde/hasta (sin columna calendar_date/floating_timestamp) ni territorio (sin columnas territoriales reconocidas)
-Total de filas: 1280 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 1280 (según metadatos del portal)
 Fila 1: <fila>
 Fila 2: <fila>
 Fila 3: <fila>

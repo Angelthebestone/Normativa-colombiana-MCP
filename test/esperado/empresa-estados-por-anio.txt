@@ -3,7 +3,7 @@ Empresa con NIT 860005224
 
 ## Supersociedades — estados financieros NIIF por año (supersoc_estados)
 Cifras publicadas del NIT 860005224
-Estados financieros por año (miles de COP): 
+
 2025-12-31 · NIIF Plenas - Separado Grupo 1: activo 13.553.691.762; pasivo 8.434.533.779; patrimonio 5.119.157.983; ingresos 7.503.286.675; ganancia (pérdida) 3.340.116.479
 2024-12-31 · NIIF Plenas - Separado Grupo 1: activo 13.614.435.259; pasivo 9.470.246.097; patrimonio 4.144.189.162; ingresos 6.923.194.639; ganancia (pérdida) 2.306.254.715
 2023-12-31 · NIIF Plenas - Separado Grupo 1: activo 12.011.076.327; pasivo 9.294.528.503; patrimonio 2.716.547.824; ingresos 6.535.832.162; ganancia (pérdida) 2.086.546.783

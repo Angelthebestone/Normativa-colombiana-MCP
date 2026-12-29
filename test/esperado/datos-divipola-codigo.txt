@@ -9,7 +9,7 @@ Cobertura geográfica: Departamental
 Frecuencia: Semestral
 Actualización: 2025-01-24
 Filtros admitidos: admite territorio (cod_mpio, nom_mpio, cod_dpto, dpto); no admite desde/hasta (sin columna calendar_date/floating_timestamp)
-Total de filas: 1122 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 1122 (según metadatos del portal)
 Fila 1: Código Departamento: 05 | Nombre Departamento: ANTIOQUIA | Código Municipio: 05615 | Nombre Municipio: RIONEGRO | Tipo: Municipio / Isla / Área no municipalizada: Municipio | longitud: -75,377316 | Latitud: 6,147148
 Enlace oficial: https://www.datos.gov.co/d/gdxc-w37w
 ref: datos_gov:gdxc-w37w:a1dc84

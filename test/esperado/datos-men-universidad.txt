@@ -9,7 +9,7 @@ Cobertura geográfica: Nacional
 Frecuencia: Anual
 Actualización: 2025-01-14
 Filtros admitidos: admite territorio (cod_municipio, municipio_domicilio, departamento_domicilio); no admite desde/hasta (sin columna calendar_date/floating_timestamp)
-Total de filas: 361 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 361 (según metadatos del portal)
 Fila 1: Código Institución: 1712 | Nombre Institución: UNIVERSIDAD EAFIT- | Número Identificación Tributaria - NIT: 890.901.389 | Principal/Seccional: Principal | Naturaleza Jurídica: Fundación | Sector: Privado | Carácter Académico: Universidad | Cod Departamento: Antioquia | Departamento Domicilio: Antioquia | Cod Municipio: no publicado | Municipio Domicilio: Medellín | Norma de Creación: No informa 75 Gobernacion Departamental de Antioquia | Fecha Norma de Creación: 1960-06-28 | ¿Acreditada Alta Calidad?: SI | Fecha Acreditación: 2018-02-13 | Resolución de la acreditación: 2158 | Vigencia de la acreditación: 8 | Estado: Activa en la Fecha de Actualizacion | Fecha Actualizacion: 2022-07-08 | Página Web: www.eafit.edu.co
 Enlace oficial: https://www.datos.gov.co/d/n5yy-8nav
 ref: datos_gov:n5yy-8nav:c65591

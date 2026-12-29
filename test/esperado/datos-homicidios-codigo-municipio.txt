@@ -9,7 +9,7 @@ Cobertura geográfica: Nacional
 Frecuencia: Mensual
 Actualización: 2026-12-16
 Filtros admitidos: admite desde/hasta (fecha_hecho, calendar_date); territorio (cod_muni, municipio, cod_depto, departamento)
-Total de filas: 347524 (según metadatos del portal)
+Total de filas del conjunto (sin filtrar): 347524 (según metadatos del portal)
 Fila 1: FECHA HECHO: 2024-01-02 | COD_DEPTO: 68 | DEPARTAMENTO: SANTANDER | COD_MUNI: 68081 | MUNICIPIO: BARRANCABERMEJA | ZONA: URBANA | SEXO: MASCULINO | ARMA MEDIO: ARMA DE FUEGO |  MODALIDAD PRESUNTA: SICARIATO | SPOA_CARACTERIZACION: HOMICIDIO INTENCIONAL O CON DOLO | CANTIDAD: 1
 Enlace oficial: https://www.datos.gov.co/d/m8fd-ahd9
 ref: datos_gov:m8fd-ahd9:10ec21
