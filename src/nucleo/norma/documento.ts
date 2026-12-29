@@ -19,8 +19,9 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 // El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
+// El Decreto 1260 de 1970 escribe «ARTÍTCULO 81» (errata medida el 2026-12-29); no se admiten otras.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
