@@ -2,6 +2,7 @@ import { enCascada } from '../../fuentes/normas/cascada.ts'
 import { fuenteDeRef, leerRef } from '../../fuentes/normas/registro.ts'
 import { articulo, articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
+import { destinoSenadoPedido } from './senado_pedido.ts'
 import { leerEscaneo, tramoVisible, vista } from './vista.ts'
 import { recorrido } from './listado.ts'
 import { enLineas, type PedidoLectura } from './pedido.ts'
@@ -29,7 +30,7 @@ async function vigencia(c: Codigo): Promise<string> {
   if (!activa('suin')) return `Estado de vigencia: ${avisoApagada('suin')}`
   const f = await suin.ficha(c.tipo, c.numero, c.anio)
   if (f.ok) return `Estado de vigencia de la norma según SUIN-Juriscol (ficha consultada hoy): ${f.ficha.estado || 'no lo publica'} — ${f.ficha.url}`
-  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : `SUIN-Juriscol no respondió: ${f.detalle}`}).`
+  return `Estado de vigencia: no consta (${f.razon === 'no-consta' ? 'SUIN-Juriscol no tiene ficha' : 'SUIN-Juriscol no responde; reintenta en unos minutos'}).`
 }
 
 /** Un código que se lee del Senado, artículo por artículo. */
@@ -283,7 +284,7 @@ async function vigenciaDe(ref: Ref, i: Identidad | undefined): Promise<Vigencia 
     return { completa: linea, compacta: linea }
   }
   if (f.razon === 'ficha-caida') {
-    return { completa: `Estado de vigencia: no consta; SUIN-Juriscol no respondió (${f.detalle}). No es que la norma carezca de estado.`, compacta: VIGENCIA_SIN_SUIN }
+    return { completa: 'Estado de vigencia: no consta (SUIN-Juriscol no responde; reintenta en unos minutos). No significa que la norma carezca de estado.', compacta: VIGENCIA_SIN_SUIN }
   }
   return {
     completa: 'Estado de vigencia: no consta (SUIN-Juriscol no tiene ficha de esta norma). No concluyas que rige ni que está derogada.',
@@ -321,6 +322,8 @@ export async function destinoDe(p: PedidoLectura): Promise<Destino> {
   }
   const { consulta, codigo } = p.via
   if (codigo?.senado) return { senado: { ...codigo, senado: codigo.senado } }
+  const delSenado = await destinoSenadoPedido(consulta, p.avisos, cargar, descripcionDe)
+  if (delSenado) return delSenado
   const r = await enCascada(consulta, CANDIDATAS)
   const unicas = [...new Map(r.hallazgos.map((h) => [refATexto(h.ref), h])).values()]
   const [primera] = unicas
@@ -347,11 +350,20 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   return vigencia === VIGENCIA_SIN_SUIN && fallo.includes('SUIN') ? '' : `No se pudo consultar: ${fallo}.`
 }
 
+const DECRETO_CON_FUERZA = /^decreto (?:ley|legislativo|con fuerza de ley)$/
+
+function llevaAvisoDeReformas({ ref, identidad: i, titulo, lectura }: NormaCargada): boolean {
+  if (!ref.startsWith('gestor:') || !i) return false
+  if (i.tipo === 'ley' || DECRETO_CON_FUERZA.test(i.tipo)) return true
+  return i.tipo === 'decreto' && /[úu]nico reglamentario/i.test(`${titulo}\n${lectura.titulo}\n${lectura.texto.slice(0, 2000)}`)
+}
+
 // El Gestor sirve leyes sin reformas posteriores (Ley 100 de 1993, arts. 18 y 33 sin la 797 de 2003; medido el 2026-12-29).
-function avisoDeReformas({ ref, identidad: i }: NormaCargada): string {
-  if (!ref.startsWith('gestor:') || i?.tipo !== 'ley') return ''
+function avisoDeReformas(n: NormaCargada): string {
+  if (!llevaAvisoDeReformas(n) || !n.identidad) return ''
+  const i = n.identidad
   // El Senado compila las leyes desde 1992; de las anteriores solo consta la página de los códigos.
-  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
+  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (i.tipo === 'ley' && Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
   const aviso = 'El texto del Gestor puede no incorporar reformas posteriores: que un artículo no traiga notas no significa que no haya cambiado.'
   return archivo ? `${aviso} Contrástalo en la Secretaría del Senado: ${BASE_SENADO}/${archivo}.html` : aviso
 }

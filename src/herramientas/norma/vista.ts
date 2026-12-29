@@ -22,10 +22,12 @@ function cabecera({ totalPaginas: total, paginas }: EscaneoPdf, { desde, url, re
   if (!primera || !ultima) return `El documento escaneado tiene ${total} página(s): desde=${desde} está más allá del final. Usa desde=1 para empezar.`
   const enviadas = paginas.filter((p) => p.imagenes.length).length
   const cuales = primera === ultima ? `la página ${primera}` : `las páginas ${primera}–${ultima}`
-  const conTexto = paginas.length - enviadas
-  const como = !enviadas
-    ? `Va el texto que trae ${cuales}, del OCR del portal y con posibles errores; no se envían imágenes.`
-    : `Se envía${primera === ultima ? '' : 'n'} ${cuales} de ${total} como ${enviadas === 1 ? 'una imagen' : `${enviadas} imágenes`}${conTexto ? ` y ${conTexto} como texto` : ''}; la imagen la lee el modelo, este servidor no hace OCR.`
+  const conTexto = paginas.filter((p) => p.texto).length
+  const como = !enviadas && !conTexto
+    ? `Ninguna de ${cuales} se puede entregar: no hay texto ni imagen. Ábrelas en ${url}.`
+    : !enviadas
+      ? `Va el texto que trae ${cuales}, del OCR del portal y con posibles errores; no se envían imágenes.`
+      : `Se envía${primera === ultima ? '' : 'n'} ${cuales} de ${total} como ${enviadas === 1 ? 'una imagen' : `${enviadas} imágenes`}${conTexto ? ` y ${conTexto} como texto` : ''}; la imagen la lee el modelo, este servidor no hace OCR.`
   return enLineas(
     `Documento escaneado: ${total} página(s). ${como}`,
     primera === 1 ? `URL: ${url}` : `URL de la página ${primera}: ${url}#page=${primera}`,
@@ -47,13 +49,15 @@ export async function leerEscaneo(url: string, ref: string, { desde, limite }: {
   }
   const { paginas } = escaneo
   const imagenes = paginas.flatMap((p) => p.imagenes.map((i) => ({ mimeType: i.mimeType, datos: i.datos })))
-  const avisos = paginas
-    .filter((p) => !p.imagenes.length && !p.texto)
-    .map((p) =>
-      p.noSoportadas.length
-        ? `La página ${p.num} usa ${p.noSoportadas.join(', ')}, que este servidor no decodifica: ábrela en ${url}#page=${p.num}.`
-        : `La página ${p.num} no trae texto ni una imagen que la cubra: ábrela en ${url}#page=${p.num}.`,
-    )
+  const mudas = paginas.filter((p) => !p.imagenes.length && !p.texto)
+  const codecs = [...new Set(mudas.flatMap((p) => p.noSoportadas))]
+  const avisos = !mudas.length
+    ? []
+    : [
+        codecs.length
+          ? `Las páginas ${mudas.map((p) => p.num).join(', ')} usan ${codecs.join(', ')}, que este servidor no decodifica: ábrelas en ${url}.`
+          : `Las páginas ${mudas.map((p) => p.num).join(', ')} no traen texto ni una imagen que las cubra: ábrelas en ${url}.`,
+      ]
   return { texto: [cabecera(escaneo, { desde, url, ref }), ...paginas.map((p) => p.texto).filter(Boolean), ...avisos].join('\n\n'), imagenes }
 }
 
@@ -74,7 +78,19 @@ const MARCA_DE_ENCABEZADO =
 // Al seguir leyendo, del encabezado se repite solo lo que cambia si se puede citar.
 const MARCA_CRITICA = /derogad|subrogad|suspendid|inexequible|nul[oa]\b/i
 
-const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => ({ rotulo, original: texto, ...compactar(texto, notas) })
+const RE_TEXTO_ANTERIOR = /TEXTO ANTERIOR:[\s\S]*?(?:FIN DEL TEXTO ANTERIOR|$)/g
+
+function textoSegunNotas(texto: string, notas: Notas): { readonly texto: string; readonly aviso: string } {
+  if (!/TEXTO ANTERIOR:/.test(texto)) return { texto: texto.replace(/\n?FIN DEL TEXTO ANTERIOR\n?/g, '\n').trim(), aviso: '' }
+  if (notas === 'completas') return { texto: /FIN DEL TEXTO ANTERIOR/.test(texto) ? texto : `${texto.trim()}\nFIN DEL TEXTO ANTERIOR`, aviso: '' }
+  return { texto: texto.replace(RE_TEXTO_ANTERIOR, '').replace(/\n?FIN DEL TEXTO ANTERIOR\n?/g, '\n').trim(), aviso: 'Hay redacción anterior: pídela con notas="completas".' }
+}
+
+const compacto = ({ rotulo, texto }: Bloque, notas: Notas): Compacto => {
+  const visto = textoSegunNotas(texto, notas)
+  const c = compactar(visto.texto, notas)
+  return { rotulo, original: texto, texto: c.texto, ver: [visto.aviso, c.ver].filter(Boolean).join('\n') }
+}
 
 // Con «ninguna» quedan solo las que dicen qué le pasó al artículo.
 const NOTA_DE_VIGENCIA = /^[^:]{0,60}(?:vigencia|constitucional|jurisprudencia)/i
@@ -254,6 +270,16 @@ function ignorados(v: Vista): string[] {
   return [deConsiderandos && v.articulos.length > 0 && 'articulos', sueltos && v.buscar && 'buscar', sueltos && !deConsiderandos && v.desde > 0 && 'desde'].filter((x): x is string => Boolean(x))
 }
 
+// El PDF del Diario Oficial puede abrir con otra norma; el OCR no se repara (Ley 23 de 1981, medido el 2026-12-29).
+function avisoPrimerArticulo(n: Norma, ref: string): string {
+  if (!ref.startsWith('sectorial:sidn:')) return ''
+  const primero = n.documento.bloques.find((b) => b.rotulo.startsWith('Artículo'))
+  if (!primero) return ''
+  const numero = numeroDeRotulo(primero.rotulo)
+  if (numero === '1' || numero.startsWith('1.') || /^1[A-Za-z]$/.test(numero)) return ''
+  return `El primer artículo reconocido es el ${numero}, no el 1: el PDF puede traer el final de otra norma o el OCR no leyó el encabezado. Contrástalo en el enlace.`
+}
+
 /** El texto de la norma que pide la vista, con los avisos que hacen falta para citarlo. */
 export function vista(n: Norma, v: Vista): string {
   const { epigrafe, considerandos } = n.documento
@@ -265,7 +291,8 @@ export function vista(n: Norma, v: Vista): string {
     alInicio && compactar(recortado(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto,
     alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
-    ...ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))).map((m) => `Del encabezado: ${m}`),
+    avisoPrimerArticulo(n, v.ref),
+    ...[...new Set(ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))))].map((m) => `Del encabezado: ${m}`),
     contenido(n, v),
   )
 }

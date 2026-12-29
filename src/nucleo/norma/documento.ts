@@ -18,11 +18,15 @@ export type Pagina<B extends Bloque = Bloque> = {
   readonly total: number
 }
 
+// El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
+// El Decreto 1260 de 1970 escribe «ARTÍTCULO 81» (errata medida el 2026-12-29); no se admiten otras.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
+// La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
+const RE_ARTICULO_NUEVO = /\n[ \t]*Art[ií]culo[ \t]+Nuevo\b/gi
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
 const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
@@ -31,18 +35,55 @@ const RE_FIN_EPIGRAFE = /\n[ \t]*(?:en (?:uso|ejercicio) de|considerando|conside
 const numeroLimpio = (n: string): string =>
   n
     .replace(':', '.')
+    .replace(/\s+/g, '')
     .replace(/\.[A-Za-z]$/, '')
     .replace(/\.$/, '')
     .replace(/^0+(?=\d)/, '')
+
+const inicioDeEncabezado = (texto: string, m: RegExpMatchArray): number => {
+  let pos = m.index! + (m[0].startsWith('\n') ? 1 : 0)
+  while (pos < texto.length && /[\s"“”«»]/.test(texto[pos]!)) pos += 1
+  return pos
+}
+
+const ENTERO = /^\d+$/
+const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
+  ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
+
+function encabezadoConComilla(texto: string, pos: number): boolean {
+  let i = pos - 1
+  while (i >= 0 && /[ \t]/.test(texto[i]!)) i -= 1
+  return i >= 0 && /["“”«»]/.test(texto[i]!)
+}
+
+// Tras «quedará así» los ARTÍCULO siguientes son de la norma citada hasta que reaparece el número propio (Ley 5 de 1975, medido el 2026-12-29).
+// Si ese número coincide con el artículo reformado y el encabezado va entre comillas, sigue siendo cita (Ley 2466 de 2025, art. 2).
+function citadoTrasQuedaraAsi(texto: string, previo: { pos: number; numero: string } | undefined, pos: number, numero: string): boolean {
+  if (!previo) return false
+  const cuerpo = texto.slice(previo.pos, pos)
+  if (!/quedar[áa]n?\s+as[íi]|del siguiente tenor/i.test(cuerpo)) return false
+  if (!sigueCuenta(previo.numero, numero)) return true
+  return encabezadoConComilla(texto, pos) && articulosAnunciados(cuerpo).has(numero)
+}
+
+const dentroDeTextoAnterior = (texto: string, pos: number): boolean => {
+  const antes = texto.slice(0, pos)
+  const abre = antes.lastIndexOf('TEXTO ANTERIOR:')
+  return abre >= 0 && antes.lastIndexOf('FIN DEL TEXTO ANTERIOR') < abre
+}
 
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
   let anunciados = new Set<string>()
   for (const m of texto.matchAll(RE_ENCABEZADO)) {
-    const pos = m.index + (m[0].startsWith('\n') ? 1 : 0)
+    const pos = inicioDeEncabezado(texto, m)
     const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
     // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
     if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
+    if (citadoTrasQuedaraAsi(texto, inicios.at(-1), pos, numero)) continue
+    if (dentroDeTextoAnterior(texto, pos)) continue
+    // «Artículo 76 de la Constitución… quedará así» es cita, no artículo de este acto (AL 1 de 1968, medido el 2026-12-29).
+    if (/^(?:ART[IÍ]CULO|Art[ií]culo|ARTÍTCULO)\s+\S+\s+de(?:l| la| las| los)\s+/i.test(texto.slice(pos, texto.indexOf('\n', pos) < 0 ? texto.length : texto.indexOf('\n', pos)))) continue
     const previo = texto.slice(Math.max(inicios.at(-1)?.pos ?? 0, pos - 300), pos)
     if (abreBloqueCitado(previo)) {
       for (const n of articulosAnunciados(previo)) anunciados.add(numeroLimpio(n))
@@ -123,7 +164,8 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  return [...articulos, ...anexos].sort((a, b) => a.pos - b.pos)
+  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
+  return [...articulos, ...anexos, ...nuevos].sort((a, b) => a.pos - b.pos)
 }
 
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
