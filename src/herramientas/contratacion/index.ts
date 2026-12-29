@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { BUSQUEDAS_SUELTAS, type Contrato, type Expediente, type FiltroContratos, type FuenteContratos, FUENTES_CONTRATACION, type PortalContratacion, PORTALES_CON_FICHA, type Relacionados, valorLegible } from '../../fuentes/contratacion/catalogo.ts'
-import { buscarEnDominio, leerDeDominio } from '../../nucleo/dominios/consulta.ts'
+import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { baseDeNit, digitoDeVerificacion, dvEscrito, esNitDeSociedad, filtroDeIdentidad, type FiltroIdentidad, tieneFormaDeSociedad } from '../../nucleo/dominios/nit.ts'
 import { LIMITE_MAXIMO, paginacionDe, rangoDeFechas, codificarRef, decodificarRef } from '../../nucleo/dominios/pedido.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
@@ -347,9 +347,9 @@ function escribirSuelta({ suelta, portales }: Suelta, filtro: FiltroContratos): 
 }
 
 /** La ficha de un plan de adquisiciones. */
-function escribirFichaSuelta(portal: PortalContratacion, id: string): Promise<string> {
+function escribirFichaSuelta(portal: PortalContratacion, id: string, siFalta: SiFalta): Promise<string> {
   const { sobreVacio, advertencia } = TEXTOS['paa']!
-  return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Plan anual de adquisiciones', sobreVacio, advertencia })
+  return leerDeDominio({ portales: [portal], id, extra: undefined, titulo: 'Plan anual de adquisiciones', sobreVacio, advertencia, siFalta })
 }
 
 async function consultar(fuente: FuenteContratos, filtro: FiltroContratos): Promise<ResultadoFuente> {
@@ -364,7 +364,7 @@ async function consultar(fuente: FuenteContratos, filtro: FiltroContratos): Prom
   }
 }
 
-export async function escribir(p: Parametros): Promise<string> {
+export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Promise<string> {
   if (p.ref === undefined) {
     const destino = destinoDe(p.fuente)
     const filtro = filtroDe(p, 'suelta' in destino)
@@ -374,7 +374,7 @@ export async function escribir(p: Parametros): Promise<string> {
     return escribirListadoDeDominio({ filtros: filtrosDe(filtro), fuentes: [await consultar(fuente, filtro)], pagina: filtro.pagina, sobreVacio, advertencia })
   }
   const pedida = fichaPedida(p.ref, p)
-  if ('portal' in pedida) return escribirFichaSuelta(pedida.portal, pedida.id)
+  if ('portal' in pedida) return escribirFichaSuelta(pedida.portal, pedida.id, siFalta)
   const { fuente, id } = pedida
   const { clave, nombre } = fuente.descriptor
   if (!activa(clave)) return avisoApagada(clave, nombre)

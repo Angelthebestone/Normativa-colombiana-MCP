@@ -1,0 +1,45 @@
+import type { Fichero } from '../../nucleo/descarga/fichero.ts'
+import { fechaBogota } from '../../nucleo/fecha.ts'
+import { exigirOrigen, type Origen, pedirBytes } from '../../nucleo/http/index.ts'
+
+/** Un fichero listo para guardar, con lo que la respuesta dice de él. */
+export type Documento = Fichero & { readonly origen: string; readonly clase: 'original' | 'texto'; readonly aviso?: string }
+
+/** Lo que pide un elemento de la llamada. */
+export type Pedido = { readonly ref?: string; readonly tipo?: string; readonly numero?: string; readonly anio?: string; readonly institucion?: string }
+
+type Texto = { readonly nombre: string; readonly titulo: string; readonly url: string; readonly cuerpo: string; readonly aviso?: string }
+
+/** El texto como Markdown, con su título, su enlace y la fecha de consulta. */
+export const documentoDeTexto = ({ nombre, titulo, url, cuerpo, aviso }: Texto): Documento => ({
+  nombre,
+  extension: 'md',
+  datos: Buffer.from(`# ${titulo}\n\nEnlace oficial: ${url}\nFecha de consulta: ${fechaBogota()}\n\n${cuerpo}\n`, 'utf8'),
+  origen: url,
+  clase: 'texto',
+  aviso,
+})
+
+const FIRMAS: ReadonlyArray<readonly [firma: Buffer, admitidas: readonly [string, ...string[]]]> = [
+  [Buffer.from([0x50, 0x4b, 0x03, 0x04]), ['zip', 'docx', 'xlsx']],
+  [Buffer.from([0xd0, 0xcf, 0x11, 0xe0]), ['doc', 'xls']],
+]
+
+// La extensión la decide el contenido: una página de error no se guarda como si fuera el documento.
+function extensionDe(datos: Buffer, url: string): string {
+  // El Gestor antepone un tabulador y un salto a su PDF (medido el 2026-12-29); la norma admite la firma en el primer KB.
+  if (datos.subarray(0, 1024).includes('%PDF-')) return 'pdf'
+  const admitidas = FIRMAS.find(([firma]) => datos.subarray(0, firma.length).equals(firma))?.[1]
+  if (!admitidas) throw new Error(`El enlace ${url} no entregó un PDF, Word, Excel ni ZIP: no se guardó como documento.`)
+  // La extensión puede ir en la consulta: SIPI sirve su .xlsx desde «Save.ashx?p=…xlsx&m=0».
+  return admitidas.find((e) => new RegExp(`\\.${e}(?:$|[?#/&])`, 'i').test(url)) ?? admitidas[0]
+}
+
+export const documentoDeBytes = (nombre: string, datos: Buffer, url: string): Documento => ({ nombre, extension: extensionDe(datos, url), datos, origen: url, clase: 'original' })
+
+/** El fichero que publica la fuente, solo desde sus dominios y con el plazo y el tope de cualquier descarga. */
+export async function documentoOriginal(nombre: string, url: string, origen: Origen): Promise<Documento> {
+  const { status, datos } = await pedirBytes(exigirOrigen(origen, url), { accept: '*/*' })
+  if (status !== 200) throw new Error(`El fichero ${url} respondió ${status}.`)
+  return documentoDeBytes(nombre, datos, url)
+}

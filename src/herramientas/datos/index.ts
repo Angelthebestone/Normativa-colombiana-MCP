@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PORTALES_DATOS } from '../../fuentes/datos/catalogo.ts'
-import { buscarEnDominio, leerDeDominio } from '../../nucleo/dominios/consulta.ts'
+import { buscarEnDominio, leerDeDominio, type SiFalta } from '../../nucleo/dominios/consulta.ts'
 import { abrirRef, exigirModo, paginacionDe, portalesDe, rangoDeFechas } from '../../nucleo/dominios/pedido.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { estricto, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
@@ -87,14 +87,14 @@ const MODOS = 'Búsqueda: palabras, tema o fuente, con limite y pagina. Consulta
 const ADVERTENCIA = 'Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.'
 const SOBRE_VACIO = 'Un vacío no prueba que no existan datos del tema.'
 
-export async function escribir(p: Parametros): Promise<string> {
+export async function escribir(p: Parametros, siFalta: SiFalta = 'avisar'): Promise<string> {
   const { limite, pagina } = paginacionDe(p, 5)
   if (p.ref !== undefined) {
     exigirModo(p, ['tema', 'fuente'], 'consulta', MODOS)
     const { desde, hasta } = rangoDeFechas(p)
     const { portal, id } = abrirRef(p.ref, 'datos', PORTALES_DATOS)
     const { territorio, palabras } = p
-    return leerDeDominio({ modo: 'consulta', portales: [portal], id, extra: { desde, hasta, territorio, palabras, tramo: { desde: (pagina - 1) * limite, cuantos: limite } }, titulo: `Dataset ${id}`, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA })
+    return leerDeDominio({ modo: 'consulta', portales: [portal], id, extra: { desde, hasta, territorio, palabras, tramo: { desde: (pagina - 1) * limite, cuantos: limite } }, titulo: `Dataset ${id}`, sobreVacio: SOBRE_VACIO, advertencia: ADVERTENCIA, siFalta })
   }
   exigirModo(p, ['desde', 'hasta', 'territorio'], 'búsqueda', MODOS)
   const { palabras, tema, fuente } = p

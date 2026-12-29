@@ -7,6 +7,7 @@ import { catalogoDeFuentes, FUENTES_APAGADAS, herramientaActiva, HERRAMIENTAS_AC
 import * as buscarDiarioOficial from './herramientas/buscar_diario_oficial/index.ts'
 import * as contratacion from './herramientas/contratacion/index.ts'
 import * as datos from './herramientas/datos/index.ts'
+import * as descargar from './herramientas/descargar/index.ts'
 import * as empresa from './herramientas/empresa/index.ts'
 import * as jurisprudencia from './herramientas/jurisprudencia/index.ts'
 import * as norma from './herramientas/norma/index.ts'
@@ -23,7 +24,7 @@ import { instrucciones, registrarPrompts } from './servidor/instrucciones.ts'
 // Abrir la conexión con npm retrasaba 90 ms la respuesta al primer mensaje del cliente (medido el 2026-12-21).
 const ESPERA_VERSION_MS = 1000
 // Un error de estas herramientas puede repetir el nombre o el registro que mandó el cliente: en stderr va solo su clase.
-const CON_DATOS_PERSONALES: ReadonlySet<string> = new Set(['persona'])
+const CON_DATOS_PERSONALES: ReadonlySet<string> = new Set(['persona', 'descargar'])
 
 const server = new McpServer(
   { name: 'normativa-colombia', version: VERSION },
@@ -84,6 +85,7 @@ registrarHerramienta('contratacion', contratacion, 'Modos, filtros, NIT, paginac
 registrarHerramienta('empresa', empresa, 'Modos, formato del NIT, secciones por fuente, discrepancias y ejemplos.')
 registrarHerramienta('persona', persona, 'Alcance permitido, selectores, homónimos y lo que no se puede afirmar.')
 registrarHerramienta('datos', datos, 'Modos, filtros comunes, paginación, advertencias estadísticas y ejemplos.')
+registrarHerramienta('descargar', descargar, 'Formas de ref por fuente, qué se guarda, carpeta y datos censurados.')
 registrarRecurso('catalogo-fuentes', 'catalogo://fuentes', {
   titulo: 'Catálogo de fuentes oficiales',
   descripcion: 'Fuentes por dominio con acceso, cobertura, limitaciones y capacidades.',

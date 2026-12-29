@@ -90,6 +90,8 @@ export async function buscarEnDominio<F, E>(b: Busqueda<F, E>): Promise<string> 
   return escribirListadoDeDominio({ filtros: b.filtros, fuentes, pagina: b.pagina, sobreVacio: b.sobreVacio, advertencia: b.advertencia })
 }
 
+export type SiFalta = 'avisar' | 'fallar'
+
 type Lectura<F, E> = {
   readonly modo?: string
   readonly portales: ReadonlyArray<Portal<F, E>>
@@ -100,6 +102,8 @@ type Lectura<F, E> = {
   readonly advertencia: string
   /** Etiquetas que, si difieren entre fuentes, se señalan sin elegir una. */
   readonly comparables?: ReadonlyArray<string>
+  /** Con «fallar», una ficha que ninguna fuente llenó es un error y no una respuesta. */
+  readonly siFalta?: SiFalta
 }
 
 async function leerDe<F, E>({ descriptor: d, leer }: Portal<F, E>, l: Lectura<F, E>): Promise<Seccion> {
@@ -135,6 +139,7 @@ function discrepancias(secciones: ReadonlyArray<Seccion>, etiquetas: ReadonlyArr
 /** Lee el mismo identificador en cada portal: una sección por fuente, también para la vacía, la caída y la apagada. */
 export async function leerDeDominio<F, E>(l: Lectura<F, E>): Promise<string> {
   const secciones = await Promise.all(l.portales.map((p) => leerDe(p, l)))
+  if (l.siFalta === 'fallar' && !secciones.some((s) => 'campos' in s)) throw new Error(secciones.flatMap((s) => ('aviso' in s ? s.aviso : [])).join(' '))
   const consultadas = secciones.filter((s) => activa(s.clave))
   const todasCaidas = consultadas.length > 0 && consultadas.every((s) => 'fallo' in s)
   const titulo = todasCaidas ? `${l.titulo}\nFallaron todas las fuentes consultadas: no se sabe qué publican; no es un vacío.` : l.titulo

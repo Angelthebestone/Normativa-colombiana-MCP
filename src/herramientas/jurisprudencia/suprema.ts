@@ -4,19 +4,19 @@ import { CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/contenido.ts'
 import { type Crudo, anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
-import { cargada, lectura, type Destino } from './lectura.ts'
+import { cargada, lectura, noHallada, type Destino } from './lectura.ts'
 
 const { POR_PAGINA } = suprema
 const NORMAS_VISIBLES = 8
 const SIN_SALA =
   'La Corte Suprema exige «sala» (Tutelas, Civil, Laboral o Penal): cada llamada mira UNA sala. Por ejemplo {corte:"suprema", palabras:"despido sin justa causa", sala:"Laboral"}.'
 
-function destinoDe(ruta: string, sala: suprema.Sala): Destino {
+export function destinoDe(ruta: string, sala: suprema.Sala): Destino {
   return {
     args: `corte="suprema", ruta="${ruta}", sala="${sala}"`,
     async cargar() {
       const texto = await suprema.leer(ruta, sala)
-      if (!texto) return `No encontré una providencia en la ruta "${ruta}" dentro de la sala ${sala}. Comprueba que la ruta salga de una lista de jurisprudencia con corte="suprema" y que la sala sea la misma con la que apareció.`
+      if (!texto) return noHallada(`No encontré una providencia en la ruta "${ruta}" dentro de la sala ${sala}. Comprueba que la ruta salga de una lista de jurisprudencia con corte="suprema" y que la sala sea la misma con la que apareció.`)
       const cabecera = [`Corte Suprema de Justicia, sala ${sala}`, 'Fuente: Corte Suprema de Justicia', `Ruta: ${ruta}`]
       if (texto.length >= CARACTERES_MINIMOS_DE_TEXTO) return cargada(cabecera, texto)
       return `${cabecera.join('\n')}\n\nLa Corte Suprema registra esta providencia pero devolvió ${texto.length} caracteres de texto: NO significa que no diga nada. Búscala otra vez en su buscador y ábrela desde ahí.`

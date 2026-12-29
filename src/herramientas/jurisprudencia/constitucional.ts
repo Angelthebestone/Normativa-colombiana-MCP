@@ -1,6 +1,6 @@
 import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
 import { type Crudo, anioDe, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, type Pedido, puestos, rangoDe, soloAdmite } from './pedido.ts'
-import { cargada, type Destino, lectura, numeroDeSentencia, tiposDe } from './lectura.ts'
+import { cargada, type Destino, lectura, noHallada, numeroDeSentencia, tiposDe } from './lectura.ts'
 import { rutaDeSentencia } from '../../nucleo/citas/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO } from '../../nucleo/parse/pdf.ts'
@@ -115,12 +115,12 @@ function variantesDe(termino: string): Array<{ readonly termino: string; readonl
   return [...formas].filter((f) => f !== undefined && f !== '').map((f) => ({ termino: f!, rotulo: f === desarrollo ? `${f} = ${abreviatura}` : f! }))
 }
 
-function destinoDe(args: string, ruta: string, rotulo: string): Destino {
+export function destinoDe(args: string, ruta: string, rotulo: string): Destino {
   return {
     args: `corte="constitucional", ${args}`,
     async cargar() {
       const doc = await corte.leer(ruta)
-      if (!doc) return `La relatoría no tiene una providencia en la ruta "${ruta}"; no significa que no exista. Verifícala con jurisprudencia con corte="constitucional".`
+      if (!doc) return noHallada(`La relatoría no tiene una providencia en la ruta "${ruta}"; no significa que no exista. Verifícala con jurisprudencia con corte="constitucional".`)
       const cabecera = [`${/^A[-\d]/.test(rotulo) ? 'Auto' : 'Sentencia'} ${rotulo}`, 'Fuente: Corte Constitucional', `URL: ${doc.url}`]
       if (doc.texto.length < CARACTERES_MINIMOS_DE_TEXTO) return `${cabecera.join('\n')}\n\n${avisoSinTexto(doc.texto.length, doc.url)}`
       return cargada(cabecera, doc.texto, { encabezado: ROTULO_SECCION.encabezado, firma: FIRMA_CONSTITUCIONAL })

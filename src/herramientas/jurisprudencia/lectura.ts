@@ -27,7 +27,11 @@ export function numeroDeSentencia(valor: string): string {
 export type Cargada = { readonly cabecera: ReadonlyArray<string>; readonly texto: string; readonly tramos: ReadonlyArray<Tramo> }
 
 /** De dónde sale una providencia: los argumentos que la identifican y cómo traerla. Un texto es la respuesta cuando no hay nada que leer. */
-export type Destino = { readonly args: string; cargar(): Promise<Cargada | string> }
+export type Destino = { readonly args: string; cargar(): Promise<Cargada | string | NoHallada> }
+
+type NoHallada = { readonly noHallada: string }
+
+export const noHallada = (motivo: string): NoHallada => ({ noHallada: motivo })
 
 type ParteDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string; readonly ver: string; readonly orden: number }
 
@@ -166,6 +170,7 @@ export function lectura(r: Crudo, destino: Destino, avisos: ReadonlyArray<string
     async escribir() {
       const c = guardadas.obtener(destino.args) ?? (await destino.cargar())
       if (typeof c === 'string') return c
+      if ('noHallada' in c) return c.noHallada
       guardadas.poner(destino.args, c)
       return `${dichos.length ? `${dichos.join(' ')}\n` : ''}${vista(c, v)}`
     },

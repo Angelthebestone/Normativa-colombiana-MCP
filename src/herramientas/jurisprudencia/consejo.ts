@@ -6,20 +6,20 @@ import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
 import { vacio } from '../../nucleo/respuesta/contenido.ts'
 import { type Crudo, CAMPOS_DE_LECTURA, conAvisos, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
-import { cargada, lectura, type Destino } from './lectura.ts'
+import { cargada, lectura, noHallada, type Destino } from './lectura.ts'
 import { recortado } from '../../nucleo/parse/texto.ts'
 
 const POR_PAGINA = 10
 const PARA_LEER = 'Para leer una: jurisprudencia con corte="consejo_estado" e id=<el de la entrada>. El id no caduca.'
 
-function destinoDe(id: consejo.IdProvidencia): Destino {
+export function destinoDe(id: consejo.IdProvidencia): Destino {
   return {
     args: `corte="consejo_estado", id="${id}"`,
     async cargar() {
       const hallada = await consejo.leer(id)
-      if (!hallada) return `SAMAI ya no lista una providencia titulada con el id ${id} en su radicado. Repite jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que devuelva.`
+      if (!hallada) return noHallada(`SAMAI ya no lista una providencia titulada con el id ${id} en su radicado. Repite jurisprudencia con corte="consejo_estado" y ese radicado, y usa un id de los que devuelva.`)
       const { prov, doc } = hallada
-      if (!doc) return `SAMAI lista la providencia ${id} pero su visor no entregó el documento. Ficha: ${prov.url}`
+      if (!doc) return noHallada(`SAMAI lista la providencia ${id} pero su visor no entregó el documento. Ficha: ${prov.url}`)
       const cabecera = [
         `Consejo de Estado — radicado ${prov.radicado}${doc.fichero ? ` — ${doc.fichero}` : ''}`,
         'Fuente: Consejo de Estado (SAMAI)',

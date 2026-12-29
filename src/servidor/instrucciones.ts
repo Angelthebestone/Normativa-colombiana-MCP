@@ -11,6 +11,7 @@ const LINEA_DE: Readonly<Record<string, string>> = {
   empresa: '- empresa: empresas por nombre; ficha por nit o ref, una sección por fuente. Guía: guia://empresa.',
   persona: '- persona: registros profesionales, sanciones y cargos públicos por nombre o registro; nunca por cédula. Guía: guia://persona.',
   datos: '- datos: busca datasets públicos, indicadores territoriales y trámites del Estado, y los lee con ref. Guía: guia://datos.',
+  descargar: '- descargar: guarda en disco hasta 10 documentos por su ref (o tipo, numero y anio); no devuelve el texto. Guía: guia://descargar.',
 }
 
 const REGLAS = `Reglas:
