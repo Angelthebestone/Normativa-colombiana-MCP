@@ -101,12 +101,14 @@ export const ant = deListado({
           .find((t) => t.length > 20 && !t.includes(titulo.slice(0, 20)) && !/descargar|file-size|\.pdf|\.doc/i.test(t))
         const fecha = /\b(19|20)\d{2}-\d{2}-\d{2}\b/.exec(titulo)?.[0]
         const expedicion = limpio(fila.find('p.publicacion-info')).replace(/^Fecha de expedición\s*/i, '')
+        const epigrafe = colapsarEspacios(objeto ?? /^[^ ]+ ?- ?(.+)$/.exec(titulo)?.[1] ?? '')
+        const tipoInferido = /\bmemorando\b/i.test(epigrafe) ? 'Memorando' : /\bconcepto\b/i.test(epigrafe) ? 'Concepto' : /\bcircular\b/i.test(epigrafe) ? 'Circular' : 'Documento'
         return {
-          tipo: TIPO_ANT.exec(titulo)?.[1]?.trim() ?? 'Resolución',
+          tipo: TIPO_ANT.exec(titulo)?.[1]?.trim() ?? tipoInferido,
           numero: /(?:No\.?|N°\.?)?\s*([\d]{6,})\b/.exec(titulo)?.[1],
           anio: (fecha ?? /\b(19|20)\d{2}\b/.exec(expedicion)?.[0])?.slice(0, 4),
           fecha: fecha ?? expedicion,
-          epigrafe: colapsarEspacios(objeto ?? /^[^ ]+ ?- ?(.+)$/.exec(titulo)?.[1] ?? ''),
+          epigrafe,
         }
       },
     })
