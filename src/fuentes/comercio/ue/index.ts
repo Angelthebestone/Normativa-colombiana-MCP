@@ -10,7 +10,6 @@ const PORTAL = 'https://trade.ec.europa.eu/access-to-markets/en/home'
 const ORIGEN = 'CO'
 const LARGO_TARIC = 10
 const DETALLE_REQUISITO = 1_200
-const REQUISITOS_CON_TEXTO = 3
 
 const resultados = (codigo: string, destino: string): string => `https://trade.ec.europa.eu/access-to-markets/en/results?product=${codigo}&origin=${ORIGEN}&destination=${destino}`
 
@@ -113,9 +112,8 @@ async function requisitos(p: Pedido): Promise<Respuesta> {
   if (!ordenados.length) throw new CanarioError(`${QUIEN}: la lista de documentos para ${p.codigo} llegó sin ninguno`)
   const enlace = resultados(p.codigo, p.destino!)
   const escritas: Linea[] = []
-  let conTexto = 0
   for (const d of ordenados.slice(p.desde, p.desde + p.cuantos)) {
-    const texto = d.type === 's' && conTexto++ < REQUISITOS_CON_TEXTO ? await textoDeRequisito(d, p) : undefined
+    const texto = d.type === 's' ? await textoDeRequisito(d, { ...p, codigo: lineas.codigo }) : undefined
     escritas.push({ titulo: d.label!, datos: [['Tipo', d.type === 's' ? 'propio del producto' : 'general de importación'], ['Extracto', texto]], enlace })
   }
   const notas = ['Los generales aplican a cualquier importación; el extracto está recortado: lee el texto completo en el enlace.']
