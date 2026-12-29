@@ -37,17 +37,27 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
   - Se leen los artículos rotulados «Articulo. 8º.», «Art. 41.» y los transitorios con letra de la Constitución de 1886; los rótulos de título y capítulo encabezan su artículo.
   - Una ley leída del Gestor avisa de que puede no incorporar reformas (la Ley 100 de 1993 sale sin la 797 de 2003) y enlaza la Secretaría del Senado.
   - `descargar` de un código del Senado ya no repite la cabecera y el pie de cada página.
+  - Se reconoce el artículo que abre con comilla (Ley 9 de 1989), la errata «ARTÍTCULO» y los números con letra («2.2.1.3A.1.2», «134 A»). Lo citado tras «quedará así» queda dentro del artículo que reforma.
+  - Una tabla sale con una fila por renglón y ` | ` entre celdas. En sentencias largas cambian los índices de `desde`.
+  - La redacción anterior que el Gestor delimita ya no se mezcla con la vigente: se pide con `notas="completas"`.
+  - `institucion="senado"` lee de allí o dice por qué no, y su `ref` recorre todas las partes. El aviso de reformas cubre también los decretos ley y los decretos únicos.
 - **Jurisprudencia:**
   - Todo `id` que lista el Consejo de Estado se puede leer: SAMAI da más documentos con el radicado en dígitos que con guiones.
   - Un laudo de la CCB lee el texto más completo, no el extracto vacío, y avisa si viene cortado.
   - Las notas `[1]Cfr.` ya no se cuelan en la decisión; se reconocen «FUNDAMENTOS JURÍDICOS», «1. ANTECEDENTES» y el cierre «NO CASA» de la Sala Laboral; se quitan los membretes repetidos de los PDF.
+  - Un voto del Consejo de Estado publicado aparte se rotula como voto, no como la providencia; una búsqueda que cabe en una página ya no se toma por portal cambiado.
+  - Se reconocen más rótulos de consideraciones, votos y cierre de casación, y los folios del PDF ya no se pegan al texto.
   - Una edición antigua del Diario Oficial sin PDF se informa así.
 - **Fuentes sectoriales:**
   - Un Word servido sin extensión (Superfinanciera) ya no se da por vacío, y `descargar` guarda el original; se lee un PDF precedido de otra cabecera (ANM).
   - La SIC excluye las circulares abiertas a comentarios; la Unidad para las Víctimas, las tutelas, que nombran a quien las puso.
   - Los normogramas atribuyen cada norma a su emisor y no al compilador; la ANT no llama «Resolución» a un memorando.
   - Números, años y epígrafes mejor leídos en Colombia Compra, MinAgricultura, MinSalud, Minciencias, DNDA, ICBF, CNDJ y Aerocivil.
+  - Con `anio`, la DIAN, la ANT, la ANM, la Unidad para las Víctimas, Supertransporte, la UPME y la ANCP filtran antes de recortar a `limite`; MinSalud, la JEP y la Procuraduría recorren el año. Si solo se revisó una parte, se dice.
+  - Una ficha de la SIC sin PDF dice a dónde lo enlaza en vez de entregar el menú del portal como texto.
 - **`contratacion`:** una fila de SECOP I con entidad «NO DEFINIDO» ya no tumba la página; se marcan las fechas de firma futuras que publica el portal.
+- **`contratacion`:** la `ref` de SECOP I abre la fila elegida cuando un número de proceso reúne varios contratos; una `ref` anterior sigue valiendo y avisa de que muestra la primera.
+- **`datos`:** el arancel dice la norma que fija cada tasa; TerriData, el departamento del municipio y los años sin fila.
 - **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
 - **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.
 - **Mensajes:** un error 5xx nombra el host; un código no reconocido dice cuáles se leen por nombre; cada aviso de notas nombra su artículo.
