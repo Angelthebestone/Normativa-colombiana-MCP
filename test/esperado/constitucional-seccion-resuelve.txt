@@ -1,5 +1,5 @@
-Sección "decision": 208 bloques, 59906 caracteres de los 449330 de la providencia.
-Bloques 0 a 2 de 208; Párrafo 611 a Párrafo 613: 179 caracteres; quedan 59727. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=3.
+Sección "decision": 208 bloques, 59906 caracteres de los 449677 de la providencia.
+Bloques 0 a 2 de 208; Párrafo 508 a Párrafo 510: 179 caracteres; quedan 59727. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=3.
 --- decisión ---
 IV. DECISION
 En mérito de lo anterior, la Sala Tercera de Revisión de la Corte Constitucional, administrando justicia en nombre del pueblo y por mandato de la Constitución,

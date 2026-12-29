@@ -1,4 +1,4 @@
-Sección "decision": 54 bloques, 6780 caracteres de los 654505 de la providencia.
+Sección "decision": 54 bloques, 6780 caracteres de los 659271 de la providencia.
 Bloques 0 a 1 de 54; Párrafo 231 a Párrafo 232: 435 caracteres; quedan 6345. Trozo siguiente: jurisprudencia con corte="constitucional", ruta="Auto 004 de 2009", seccion="decision", limite_caracteres=600, desde=2.
 --- decisión ---
 RESUELVE

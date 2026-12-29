@@ -540,6 +540,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   // Ronda 4 normas (2026-12-29): cada uno cubre un arreglo que el portal puede volver a romper.
   { nombre: 'ley-9-1989-art-1-comilla', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '9', anio: '1989', articulos: ['1'] } },
   { nombre: 'ley-5-1975-art-1-citado', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '5', anio: '1975', articulos: ['1', '2'] } },
+  { nombre: 'ley-80-art-2-titulo-con-de', herramienta: 'norma', argumentos: { ref: 'gestor:304', articulos: ['2'] } },
   { nombre: 'decreto-1076-art-3A', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1076', anio: '2015', articulos: ['2.2.1.3A.1.2'] } },
   { nombre: 'decreto-1260-art-81-errata', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1260', anio: '1970', articulos: ['81'] } },
   { nombre: 'ley-1761-art-2-tenor', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '1761', anio: '2015', articulos: ['2'] } },

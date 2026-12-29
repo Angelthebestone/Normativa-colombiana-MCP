@@ -1,6 +1,7 @@
-Sección "decision": 24 bloques, 801 caracteres de los 133620 de la providencia.
-Bloques 0 a 23 de 24; Párrafo 325 a Párrafo 348: 801 caracteres; no quedan más.
+Sección "decision": 24 bloques, 804 caracteres de los 133623 de la providencia.
+Bloques 0 a 23 de 24; Párrafo 322 a Párrafo 345: 804 caracteres; no quedan más.
 --- decisión ---
+4.
 DECISIÓN
 En mérito de lo expuesto, la Corte Constitucional, administrando justicia, en nombre del pueblo y por mandato de la Constitución,
 RESUELVE

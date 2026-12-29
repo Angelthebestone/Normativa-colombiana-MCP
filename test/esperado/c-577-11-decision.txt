@@ -1,4 +1,4 @@
-Sección "decision": 36 bloques, 1950 caracteres de los 851425 de la providencia.
+Sección "decision": 36 bloques, 1950 caracteres de los 853261 de la providencia.
 Bloques 0 a 3 de 36; Párrafo 1084 a Párrafo 1087: 309 caracteres; quedan 1641. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="577", anio="2011", seccion="decision", limite_caracteres=400, desde=4.
 --- decisión ---
 VII. DECISION

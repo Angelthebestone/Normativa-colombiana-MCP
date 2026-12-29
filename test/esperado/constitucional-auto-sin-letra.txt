@@ -1,4 +1,4 @@
-Bloques 0 a 4 de 3847; Párrafo 1 a Párrafo 5: 539 caracteres; quedan 653966. Trozo siguiente: jurisprudencia con corte="constitucional", ruta="Auto 004 de 2009", limite_caracteres=600, desde=5.
+Bloques 0 a 4 de 1987; Párrafo 1 a Párrafo 5: 539 caracteres; quedan 658732. Trozo siguiente: jurisprudencia con corte="constitucional", ruta="Auto 004 de 2009", limite_caracteres=600, desde=5.
 --- encabezado de la relatoría (tema y síntesis) ---
 Auto 004/09
 CORTE CONSTITUCIONAL-Protección de derechos fundamentales de personas e indígenas desplazados por el conflicto armado en el marco de superación del estado de cosas inconstitucional declarado en sentencia T-025/04

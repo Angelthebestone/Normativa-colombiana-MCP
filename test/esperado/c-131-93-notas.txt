@@ -1,4 +1,4 @@
-Sección "notas": 14 bloques, 1171 caracteres de los 43252 de la providencia.
+Sección "notas": 14 bloques, 1171 caracteres de los 43263 de la providencia.
 Bloques 0 a 3 de 14; Párrafo 193 a Párrafo 196: 386 caracteres; quedan 785. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="131", anio="1993", seccion="notas", limite_caracteres=400, desde=4.
 --- notas al pie ---
 [1]Cfr. Corte Constitucional. Sala Plena. Sentencia N° C-003 de enero 14 de 1993.
