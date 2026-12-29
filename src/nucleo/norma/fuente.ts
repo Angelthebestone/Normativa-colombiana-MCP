@@ -95,6 +95,8 @@ export type Lectura = {
   readonly urlPdf?: string
   /** La fuente oculta datos personales de este texto: su fichero original no se entrega. */
   readonly censurada?: true
+  /** El enlace sirve un fichero (Word, Excel, ZIP) aunque su ruta no lleve extensión. */
+  readonly urlFichero?: string
   /** El fichero publicado cuando no se baja por un enlace. */
   readonly original?: () => Promise<Buffer>
   readonly ficha: ReadonlyArray<string>

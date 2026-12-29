@@ -30,7 +30,7 @@ export async function buscarAvance({ buscador, quien, plazo, rechazo }: Buscador
   return items.map((d) => Object.fromEntries(CAMPOS.map((c) => [c, textoDeFragmento(d[c] ?? '').replace(/\ufffd$/, '…')])) as HallazgoAvance)
 }
 
-type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas' | 'original'> & { readonly ficha?: ReadonlyArray<string> }
+type Cuerpo = Pick<Lectura, 'texto' | 'sinTexto' | 'ilegibles' | 'urlPdf' | 'notas' | 'urlFichero'> & { readonly ficha?: ReadonlyArray<string> }
 
 const avances = new Memoria<{ readonly notas: string; readonly documento: DocumentoAvance | null }>({ entradas: 4 })
 
@@ -143,13 +143,13 @@ async function cuerpoBinario(o: Origen, url: string): Promise<Cuerpo> {
   if (status !== 200) throw new Error(`El enlace del acto respondió ${status}.`)
   if (datos.subarray(0, 1024).includes('%PDF-')) return cuerpoDeBytes(datos, url)
   if (datos.subarray(0, 4).equals(OLE2)) {
-    return { texto: '', original: async () => datos, sinTexto: `El enlace publica un documento binario de Office (.doc/.xls) sin texto legible aquí: ábrelo en ${url}` }
+    return { texto: '', urlFichero: url, sinTexto: `El enlace publica un documento binario de Office (.doc/.xls) sin texto legible aquí: ábrelo en ${url}` }
   }
   if (esZip(datos)) {
     const texto = await textoDeZip(datos)
     return texto
-      ? { texto, original: async () => datos }
-      : { texto: '', original: async () => datos, sinTexto: `El enlace publica un archivo comprimido o de Office (.docx/.xlsx/.zip) sin texto legible aquí: ábrelo en ${url}` }
+      ? { texto, urlFichero: url }
+      : { texto: '', urlFichero: url, sinTexto: `El enlace publica un archivo comprimido o de Office (.docx/.xlsx/.zip) sin texto legible aquí: ábrelo en ${url}` }
   }
   return cuerpoPdf(o, url)
 }

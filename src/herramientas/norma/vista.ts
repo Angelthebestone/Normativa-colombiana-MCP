@@ -111,7 +111,7 @@ function avisosDelBloque({ rotulo, original }: Compacto, pdf: string | undefined
 }
 
 const EXPLICACION_DE_MARCAS = [
-  [/__(?![_\s])[^_]+__/, 'Lo que va entre __ __ está subrayado en el portal: la nota del artículo dice qué significa.'],
+  [/(?<!_)__(?![_\s])[^_]+__(?!_)/, 'Lo que va entre __ __ está subrayado en el portal: la nota del artículo dice qué significa.'],
   [/\^\^[^^]+\^\^/, 'Lo que va entre ^^ ^^ está en cursiva en el portal: la nota del artículo dice qué significa.'],
 ] as const
 
