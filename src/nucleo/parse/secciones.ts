@@ -20,8 +20,8 @@ export function articulosAnunciados(intro: string): Set<string> {
   return nums
 }
 
-// Los numerales se escriben «II.», «VIII-», «l-.» o solos en el renglón anterior.
-const NUMERAL = String.raw`(?:[IVXl]+[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
+// Los numerales se escriben «II.», «VIII-», «l-.», «1.» (SIC) o solos en el renglón anterior.
+const NUMERAL = String.raw`(?:(?:[IVXl]+|\d+)[ \t]*[-–.]*[ \t]*\n?[ \t]*)?`
 // Las sentencias antiguas espacian las letras del rótulo y a veces lo parten en dos renglones: «R E S\nU E L V E».
 const espaciado = (palabra: string): string => [...palabra].join('[ \\t]*\\n?[ \\t]*')
 
@@ -123,30 +123,59 @@ function apartarTrasFirmas(texto: string, marcas: ReadonlyArray<Marca>, { firma,
   return [...fuera, { clave: 'anexos' as const, desde }].sort((a, b) => a.desde - b.desde)
 }
 
-function inicioDeNotas(texto: string): number | null {
-  const marcas = [...texto.matchAll(/\n\[1\][ \n]/g)].map((m) => m.index).filter((i) => i > texto.length * 0.6)
+function inicioDeNotas(texto: string, firma?: RegExp): number | null {
+  // C-221/92 escribe «Sacretaria General»; la firma usual no la reconoce.
+  const cierreFirma = firma ? [...texto.matchAll(firma)].at(-1) : undefined
+  const cierreTypo = firma ? [...texto.matchAll(/\n[ \t]*Sacretaria\s+General[^\n]*(?=\n)/g)].at(-1) : undefined
+  const cierres = [cierreFirma, cierreTypo].flatMap((m) => (m?.index === undefined ? [] : [m]))
+  const cierre = cierres.sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).at(-1)
+  if (cierre?.index !== undefined) {
+    const desdeFirma = cierre.index + cierre[0].length
+    const cola = texto.slice(desdeFirma)
+    // Las notas de la mayoría van tras la última firma; un [1] dentro de un salvamento no cuenta.
+    const votos = [...cola.matchAll(/\n[ \t]*(?:SALVAMENTO|Salvamento|ACLARACI[ÓO]N|Aclaraci[óo]n)[^\n]{0,80}(?:DE[ \t]+VOTO|de[ \t]+voto)/g)].map((m) => m.index)
+    const desde = votos.length ? Math.max(...votos) : 0
+    const zona = cola.slice(desde)
+    const pies = [...zona.matchAll(/\n\[1\]/g)]
+    // C-221/92 cierra con «1 Véase…», no con un índice «3. Título» del salvamento.
+    const suelta = votos.length ? null : /\n1[ \t]+[A-Za-zÁÉÍÓÚÑÜáéíóúñü]/.exec(zona)
+    const pie = pies.at(-1) ?? suelta
+    if (pie?.index !== undefined) return desdeFirma + desde + pie.index
+  }
+  // Relatoría antigua: «[1]Cfr.» sin espacio. El [1] de un salvamento no abre notas: iría detrás del voto.
+  const ultimoVoto = Math.max(0, ...[...texto.matchAll(/\n[ \t]*(?:SALVAMENTO|Salvamento|ACLARACI[ÓO]N|Aclaraci[óo]n)[^\n]{0,80}(?:DE[ \t]+VOTO|de[ \t]+voto)/g)].map((m) => m.index))
+  const marcas = [...texto.matchAll(/\n\[1\]/g)].map((m) => m.index).filter((i) => i > Math.max(texto.length * 0.6, ultimoVoto))
   if (!marcas.length) return null
   const p = marcas.at(-1)!
-  const siguientes = (texto.slice(p).match(/\n\[\d{1,4}\][ \n]/g) ?? []).length
-  return siguientes >= 5 ? p : null
+  const siguientes = (texto.slice(p).match(/\n\[\d{1,4}\]/g) ?? []).length
+  return siguientes >= 1 ? p : null
 }
 
 function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): ReadonlyArray<Marca> {
-  const resuelve = Math.min(...marcas.filter((m) => m.clave === 'decision').map((m) => m.desde))
+  const decisiones = marcas.filter((m) => m.clave === 'decision').map((m) => m.desde)
+  const resuelve = decisiones.length ? Math.min(...decisiones) : texto.length
   const votos = VOTOS_EN_MINUSCULA.flatMap(([clave, re]) => [...texto.matchAll(re)].filter((m) => m.index > resuelve).map((m) => ({ clave, desde: m.index })))
-  if (marcas.some((m) => m.clave === 'consideraciones')) return votos
-  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
+  // Un «CONSIDERACIONES» dentro de un salvamento no impide tomar «FUNDAMENTOS JURÍDICOS» de la mayoría (SU-047/99, 2026-12-29).
+  if (marcas.some((m) => m.clave === 'consideraciones' && m.desde < resuelve)) return votos
+  return [...votos, ...[...texto.matchAll(FUNDAMENTOS)].filter((m) => m.index < resuelve).map((m) => ({ clave: 'consideraciones' as const, desde: m.index }))]
 }
 
-export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp }
+/** Cierre de casación laboral: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
+const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
 
-export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma }: OpcionesDeMapa = {}): Tramo[] {
+export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
+
+export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.encabezado, firma, cierreCasacion }: OpcionesDeMapa = {}): Tramo[] {
   const marcas: Marca[] = []
   for (const clave of Object.keys(SECCIONES) as NombreSeccion[]) {
     const re = new RegExp(SECCIONES[clave].source, 'g')
     for (const m of texto.matchAll(re)) if (m.index !== undefined) marcas.push({ clave, desde: m.index })
   }
-  const notas = inicioDeNotas(texto)
+  if (cierreCasacion && !marcas.some((m) => m.clave === 'decision')) {
+    const cierre = CIERRE_CASACION.exec(texto)
+    if (cierre?.index !== undefined) marcas.push({ clave: 'decision', desde: cierre.index })
+  }
+  const notas = inicioDeNotas(texto, firma)
   marcas.push(...marcasDeRespaldo(texto, marcas))
   marcas.sort((a, b) => a.desde - b.desde)
 
