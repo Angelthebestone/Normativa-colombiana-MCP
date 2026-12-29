@@ -530,4 +530,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'proyectos-leer-acto-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:control-legislativo-6082', limite_caracteres: 300 } },
   { nombre: 'proyectos-senado-030-1991', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '030', anio: '1991', institucion: 'senado', limite: 3 } },
   { nombre: 'proyectos-leer-senado-acumulado', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-8707', limite_caracteres: 300 } },
+  // Ronda 4 normas (2026-12-29): cada uno cubre un arreglo que el portal puede volver a romper.
+  { nombre: 'ley-9-1989-art-1-comilla', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '9', anio: '1989', articulos: ['1'] } },
+  { nombre: 'ley-5-1975-art-1-citado', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '5', anio: '1975', articulos: ['1', '2'] } },
+  { nombre: 'decreto-1076-art-3A', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1076', anio: '2015', articulos: ['2.2.1.3A.1.2'] } },
+  { nombre: 'decreto-1260-art-81-errata', herramienta: 'norma', argumentos: { tipo: 'decreto', numero: '1260', anio: '1970', articulos: ['81'] } },
+  { nombre: 'ley-1761-art-2-tenor', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '1761', anio: '2015', articulos: ['2'] } },
+  { nombre: 'ley-769-art-52-sin-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:5557', articulos: ['52'] } },
 ]
