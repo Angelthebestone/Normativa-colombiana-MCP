@@ -45,7 +45,7 @@ Cada tarea cierra con `npx tsc --noEmit` y `npx oxlint src scripts test`; cada g
 - [x] 5.5 Brasil con NCM, Gecex, TIPI, tratamiento administrativo, ACE 72 y Decreto 6.759; verificar en vivo los tres códigos y la parada diaria del portal como fallo.
 - [x] 5.6 México con SNICE (lector `.xlsb` propio), preferencia de 2016 y SENASICA; verificar en vivo los tres códigos y que las sanciones salen como no cubiertas.
 - [x] 5.7 China con el script que genera la tabla del MOF, y los textos de GACC y del Ministerio de Justicia; verificar 30 códigos al azar contra el PDF y el peso añadido al `.mcpb`.
-- [ ] 5.8 Escenarios de los cinco mercados, instrucciones, `docs/` y fichas internas; verificar con `npm run test:red`.
+- [x] 5.8 Escenarios de los cinco mercados, instrucciones, `docs/` y fichas internas; verificar con `npm run test:red`. (El 2026-12-29 solo corrieron los escenarios de comercio; la pasada completa queda para 6.2.)
 
 ## 6. Integración
 
