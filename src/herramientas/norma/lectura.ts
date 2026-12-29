@@ -347,11 +347,20 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   return vigencia === VIGENCIA_SIN_SUIN && fallo.includes('SUIN') ? '' : `No se pudo consultar: ${fallo}.`
 }
 
+const DECRETO_CON_FUERZA = /^decreto (?:ley|legislativo|con fuerza de ley)$/
+
+function llevaAvisoDeReformas({ ref, identidad: i, titulo, lectura }: NormaCargada): boolean {
+  if (!ref.startsWith('gestor:') || !i) return false
+  if (i.tipo === 'ley' || DECRETO_CON_FUERZA.test(i.tipo)) return true
+  return i.tipo === 'decreto' && /[úu]nico reglamentario/i.test(`${titulo}\n${lectura.titulo}\n${lectura.texto.slice(0, 2000)}`)
+}
+
 // El Gestor sirve leyes sin reformas posteriores (Ley 100 de 1993, arts. 18 y 33 sin la 797 de 2003; medido el 2026-12-29).
-function avisoDeReformas({ ref, identidad: i }: NormaCargada): string {
-  if (!ref.startsWith('gestor:') || i?.tipo !== 'ley') return ''
+function avisoDeReformas(n: NormaCargada): string {
+  if (!llevaAvisoDeReformas(n) || !n.identidad) return ''
+  const i = n.identidad
   // El Senado compila las leyes desde 1992; de las anteriores solo consta la página de los códigos.
-  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
+  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (i.tipo === 'ley' && Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
   const aviso = 'El texto del Gestor puede no incorporar reformas posteriores: que un artículo no traiga notas no significa que no haya cambiado.'
   return archivo ? `${aviso} Contrástalo en la Secretaría del Senado: ${BASE_SENADO}/${archivo}.html` : aviso
 }
