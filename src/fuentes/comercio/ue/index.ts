@@ -71,7 +71,21 @@ async function lineaArancel(h: Hoja, destino: string): Promise<Linea> {
   return { titulo: `${h.codigo} — ${h.descripcion}`, datos, enlace: resultados(h.codigo, destino) }
 }
 
-const textoDeNota = (html: string | null): string | undefined => (html ? recortado(textoDeFragmento(html), 500) : undefined)
+// La nota del IVA de España mide 2.000 caracteres y la regla del producto va al final (medido el 2026-12-29).
+const textoDeNota = (html: string | null): string | undefined => (html ? recortado(textoDeFragmento(html), 2_500) : undefined)
+
+const sinRepetirNotas = (lineas: ReadonlyArray<Linea>): ReadonlyArray<Linea> => {
+  const vistas = new Set<string>()
+  return lineas.map((l) => ({
+    ...l,
+    datos: l.datos.map(([etiqueta, valor]): Dato => {
+      if (!etiqueta.startsWith('Nota del ') || valor === undefined) return [etiqueta, valor]
+      if (vistas.has(valor)) return [etiqueta, 'la misma de una línea anterior']
+      vistas.add(valor)
+      return [etiqueta, valor]
+    }),
+  }))
+}
 
 async function lineaImpuestos(h: Hoja, destino: string): Promise<Linea> {
   const impuestos = await lista<Impuesto>(`taxes/get/${completo(h.codigo)}/${ORIGEN}/${destino}`)
@@ -94,7 +108,7 @@ async function porLineas(p: Pedido, lineaDe: (h: Hoja, destino: string) => Promi
   const escritas: Linea[] = []
   for (const h of lineas.pedidas) escritas.push(await lineaDe(h, p.destino!))
   const notas = [`Códigos de la nomenclatura combinada de la UE para ${lineas.codigo}; las tasas son las que publica Access2Markets hoy.`]
-  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: escritas, total: lineas.total, notas }
+  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: sinRepetirNotas(escritas), total: lineas.total, notas }
 }
 
 async function textoDeRequisito(d: Documento, p: Pedido): Promise<string> {
