@@ -4,8 +4,7 @@ import { conForma } from '../../../nucleo/parse/json.ts'
 import { literal, palabrasDeNombre } from '../../../nucleo/parse/soql.ts'
 import { colapsarEspacios, paraComparar, sinTildes } from '../../../nucleo/parse/texto.ts'
 import { conjuntoDe, filasDe } from '../../../nucleo/socrata.ts'
-import { formasDe } from '../nombre.ts'
-import type { FiltroEmpresa } from '../tipos.ts'
+import { formasDe, type FiltroEmpresa } from '../identidad.ts'
 
 const RECURSO = 'c82u-588k'
 const URL_CONJUNTO = conjuntoDe(RECURSO)

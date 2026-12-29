@@ -4,7 +4,7 @@ import { CONFECAMARAS } from './confecamaras/index.ts'
 import { SUPERSOC_ESTADOS } from './estados/index.ts'
 import { SIIS, SUPERSOC_INSOLVENCIA } from './siis/index.ts'
 import { PORTALES_SIPI } from './sipi/index.ts'
-import type { ExtraEmpresa, FiltroEmpresa } from './tipos.ts'
+import type { ExtraEmpresa, FiltroEmpresa } from './identidad.ts'
 
 type PortalEmpresa = Portal<FiltroEmpresa, ExtraEmpresa>
 
