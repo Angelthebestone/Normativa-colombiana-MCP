@@ -6,7 +6,7 @@ const RESTO_DE_WORD = /mso-|MsoNormal|X-NONE|Style[ \t\u00a0]Definitions/i
 const ESPACIOS_RAROS = /[\t\u00a0]/
 const ESPACIOS_JUNTOS = /[\t\u00a0 ]{2,}|[\t\u00a0]/g
 const LINEA_SUELTA =
-  /^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+( pto)?$|^[a-z-]+:[^;]{0,60};$/i
+  /^\s*\d{4}-\d{2}-\d{2}T[\d:]{8}Z|^\s*<!\[endif\]|^(Clean|false|true|Normal|ES-CO|MicrosoftInternetExplorer\d*)$|^[\d.,]+ pto$|^[a-z-]+:[^;]{0,60};$/i
 const LINEA_BASURA = new RegExp(`${RESTO_DE_WORD.source}|${LINEA_SUELTA.source}`, 'i')
 const INICIO_REAL =
   /^(LEY|DECRETO|RESOLUCI[ÓO]N|CIRCULAR|ACUERDO|SENTENCIA|CONCEPTO|AUTO|DIRECTIVA|CONSTITUCI[ÓO]N|ACTO|ART[ÍI]CULO|CORTE|SALA|RADICACI[ÓO]N|EL |LA |LOS |POR |REP[ÚU]BLICA|MINISTERIO|DEPARTAMENTO)/i

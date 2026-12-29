@@ -247,6 +247,9 @@ function aplanarPestanas(pagina: Nodo): void {
   })
 }
 
+// Word parte la línea de HTML entre «ARTÍCULO» y su número (Acto Legislativo 1 de 1968, medido el 2026-12-29).
+const ROTULO_PARTIDO = /^(ART[IÍ]CULO|Art[ií]culo)[ \t]*\n[ \t]*(\d+[ \t]*[.º°o])/gm
+
 const leerNorma = recordando((html): Norma => {
   const pagina = cargar(html)
   const titulo = pagina.find('h2.titulo-norma').text().trim()
@@ -258,7 +261,7 @@ const leerNorma = recordando((html): Norma => {
     if (src) img.reemplazar(`${IMAGEN_NO_REPRODUCIDA} (tabla, fórmula o gráfico): ${new URL(src, `${BASE_GESTOR}/`)}]`)
   })
   aplanarPestanas(pagina)
-  const marcado = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
+  const marcado = (textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))).replace(ROTULO_PARTIDO, '$1 $2')
   return {
     titulo,
     fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),
