@@ -1,8 +1,8 @@
 Lote de 3 providencias.
 
 1. Constitucional, C-337 de 2011, seccion "decision"
-Sección "decision": 24 bloques, 801 caracteres de los 133462 de la providencia.
-Bloques 0 a 2 de 24; Párrafo 321 a Párrafo 323: 145 caracteres; quedan 656. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="337", anio="2011", seccion="decision", limite_caracteres=400, desde=3.
+Sección "decision": 24 bloques, 801 caracteres de los 133620 de la providencia.
+Bloques 0 a 2 de 24; Párrafo 325 a Párrafo 327: 145 caracteres; quedan 656. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="C", numero="337", anio="2011", seccion="decision", limite_caracteres=400, desde=3.
 --- decisión ---
 DECISIÓN
 En mérito de lo expuesto, la Corte Constitucional, administrando justicia, en nombre del pueblo y por mandato de la Constitución,
@@ -18,8 +18,8 @@ Me refiero a su escrito radicado en esta entidad como se menciona en la referenc
 Superintendencia de Sociedades — Concepto jurídico 220-203926 del 2024-08-14 — INHABILIDADES PARA EJERCER EL COMERCIO — Tesauro de la Supersociedades — https://tesauro.supersociedades.gov.co/jsonviewer/zDmeIJIBliSNxoj0Ri8G
 
 3. Constitucional, SU-122 de 2022, seccion "decision"
-Sección "decision": 98 bloques, 24298 caracteres de los 1140501 de la providencia.
-Bloques 0 a 3 de 98; Párrafo 1044 a Párrafo 1047: 285 caracteres; quedan 24013. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="122", anio="2022", seccion="decision", limite_caracteres=400, desde=4.
+Sección "decision": 98 bloques, 24298 caracteres de los 1143570 de la providencia.
+Bloques 0 a 3 de 98; Párrafo 1102 a Párrafo 1105: 285 caracteres; quedan 24013. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="122", anio="2022", seccion="decision", limite_caracteres=400, desde=4.
 --- decisión ---
 III.
 DECISIÓN

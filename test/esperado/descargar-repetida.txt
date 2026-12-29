@@ -8,7 +8,7 @@ Un fichero guardado no prueba vigencia: compruébala con norma.
 
 2. constitucional:C-337/11
 Ya estaba (mismo contenido): <carpeta>/sentencia-c-337-11.md
-136980 bytes · Markdown (texto)
+137144 bytes · Markdown (texto)
 Origen: https://www.corteconstitucional.gov.co/relatoria/2011/C-337-11.htm
 
 3. gestor:999999999

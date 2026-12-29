@@ -449,7 +449,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'anm-avisos-placa', herramienta: 'norma', argumentos: { institucion: 'anm_avisos', palabras: 'FI6-144', limite: 3 } },
   // Lo que encontró la auditoría previa a la 2.2 (2026-12-26): cada uno fallaba o salía vacío.
   { nombre: 'constitucion-transitorio', herramienta: 'norma', argumentos: { ref: 'gestor:4125', articulos: ['transitorio 1'] } },
-  { nombre: 'constitucion-1886', herramienta: 'norma', argumentos: { tipo: 'constitución', anio: '1886', articulos: ['1'] } },
+  { nombre: 'constitucion-1886', herramienta: 'norma', argumentos: { tipo: 'constitución', anio: '1886', articulos: ['1', 'transitorio A'] } },
   { nombre: 'decreto-ley-2811-1974', herramienta: 'norma', argumentos: { tipo: 'decreto-ley', numero: '2811', anio: '1974', articulos: ['1'] } },
   { nombre: 'sic-gaceta-mas-de-diez', herramienta: 'norma', argumentos: { institucion: 'sic_gaceta', anio: '2025', limite: 25 } },
   { nombre: 'superservicios-pdf-con-formularios', herramienta: 'norma', argumentos: { ref: 'sectorial:superservicios:https://normograma.superservicios.gov.co/sij/posiciones/20251300025723.pdf', buscar: 'desviación significativa', desde: 3, limite_caracteres: 600 } },
@@ -492,4 +492,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  // Normas antiguas del Gestor: ordinales de `ol`, números en renglón suelto, marcas del resaltado, rótulos de artículo y de capítulo.
+  { nombre: 'gestor-listas-numeradas', herramienta: 'norma', argumentos: { ref: 'gestor:199983', articulos: ['64'] } },
+  { nombre: 'gestor-numero-en-renglon-suelto', herramienta: 'norma', argumentos: { ref: 'gestor:71230', articulos: ['12'] } },
+  { nombre: 'gestor-subrayado-y-cursiva', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '153', anio: '1887', articulos: ['12'] } },
+  { nombre: 'gestor-articulos-mal-rotulados', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '89', anio: '1890', articulos: ['8', '41'] } },
+  { nombre: 'gestor-rotulo-de-capitulo', herramienta: 'norma', argumentos: { ref: 'gestor:199983', articulos: ['404', '405'] } },
+  { nombre: 'error-codigo-no-listado', herramienta: 'norma', argumentos: { tipo: 'código penal de 1936' } },
 ]

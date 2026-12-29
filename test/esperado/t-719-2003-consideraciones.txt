@@ -1,5 +1,5 @@
-Sección "consideraciones": 205 bloques, 175377 caracteres de los 267595 de la providencia.
-Bloques 0 a 4 de 205; Párrafo 165 a Párrafo 169: 1435 caracteres; quedan 173942. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="719", anio="2003", seccion="consideraciones", limite_caracteres=1500, desde=5.
+Sección "consideraciones": 205 bloques, 175423 caracteres de los 267729 de la providencia.
+Bloques 0 a 4 de 205; Párrafo 165 a Párrafo 169: 1435 caracteres; quedan 173988. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="719", anio="2003", seccion="consideraciones", limite_caracteres=1500, desde=5.
 --- consideraciones de la mayoría ---
 II.
 Consideraciones y Fundamentos
