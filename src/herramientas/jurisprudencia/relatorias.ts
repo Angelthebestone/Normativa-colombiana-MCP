@@ -51,7 +51,7 @@ function busquedaDe(r: Crudo, { nombre, ventana }: Buscador): Tramo & { readonly
 
 /** La providencia lista para leer o, si el portal no publica su texto, la ficha con el porqué. */
 const cargadaOSinTexto = (cabecera: ReadonlyArray<string>, texto: string | undefined, sinTexto: string): Cargada | string =>
-  texto ? cargada(cabecera, texto) : `${cabecera.join('\n')}\n\n${sinTexto}`
+  texto?.trim() ? cargada(cabecera, texto) : `${cabecera.join('\n')}\n\n${sinTexto}`
 
 const TEMAS_VISIBLES = 5
 
@@ -61,7 +61,7 @@ export function destinoDeCcb(id: string): Destino {
     async cargar() {
       const l = await ccb.leer(id)
       if (!l) return noHallada(`No hay un laudo con el id "${id}" en la biblioteca de la CCB. El id sale de una lista de jurisprudencia con corte="ccb".`)
-      const cabecera = ['Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá', l.titulo, `Fecha: ${l.fecha}`, 'Fuente: Biblioteca digital de la CCB', `URL: ${l.url}`, ...(l.cortado ? ['ATENCIÓN: la biblioteca corta este texto en 100.000 caracteres y el laudo sigue, a menudo con la decisión, en el PDF del enlace.'] : [])]
+      const cabecera = ['Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá', l.titulo, `Fecha: ${l.fecha}`, 'Fuente: Biblioteca digital de la CCB', `URL: ${l.url}`, ...(l.cortado ? ['ATENCIÓN: la biblioteca corta este texto en 100.000 caracteres: la decisión puede faltar. Ábrela en el PDF del enlace.'] : [])]
       return cargadaOSinTexto(cabecera, l.texto, `La biblioteca no publica el texto extraído de este laudo: abre el fichero en ${l.url}. Que aquí no haya texto NO significa que el laudo no diga nada.`)
     },
   }
