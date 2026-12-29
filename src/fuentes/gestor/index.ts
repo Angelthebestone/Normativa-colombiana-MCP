@@ -249,6 +249,8 @@ function aplanarPestanas(pagina: Nodo): void {
 
 // Word parte la línea de HTML entre «ARTÍCULO» y su número (Acto Legislativo 1 de 1968, medido el 2026-12-29).
 const ROTULO_PARTIDO = /^(ART[IÍ]CULO|Art[ií]culo)[ \t]*\n[ \t]*(\d+[ \t]*[.º°o])/gm
+// El Gestor parte «Artículo 361» y «. Derogaciones.» en dos nodos (Ley 685 de 2001, medido el 2026-12-29).
+const PUNTO_TRAS_NUMERO = /^((?:ART[IÍ]CULO|Art[ií]culo)[ \t]+\d+[A-Za-z]?)[ \t]*\n(?:[ \t]*\n)*[ \t]*\.[ \t]*/gm
 
 // El Gestor dice con subrayado y cursiva qué aparte es exequible o inexequible: solo importan donde una nota lo menciona.
 const RESALTES = [
@@ -289,7 +291,7 @@ const leerNorma = recordando((html): Norma => {
   aplanarPestanas(pagina)
   if (/subrayad|cursiva/i.test(html)) senalarResaltes(pagina)
   const bruto = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
-  const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2')
+  const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2').replace(PUNTO_TRAS_NUMERO, '$1. ')
   return {
     titulo,
     fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),
