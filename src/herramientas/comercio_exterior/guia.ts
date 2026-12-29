@@ -14,7 +14,7 @@ Arancel, impuestos, requisitos y sanciones de un producto en fuentes oficiales. 
 
 ## Qué cubre cada mercado
 
-- **EE. UU.:** HTS con el recargo de Colombia aparte (sin saber si el código está exento), MPF y HMF, alertas de la FDA y 19 USC 1592.
+- **EE. UU.:** HTS con el recargo de Colombia y, por capítulo, sus exenciones y las medidas sectoriales (acero, aluminio, vehículos, madera, semiconductores, fármacos) sin decidir si aplican ni sumar; MPF y HMF, alertas de la FDA y 19 USC 1592.
 - **UE:** arancel, IVA, especiales y requisitos de Access2Markets por Estado; art. 42 del Código Aduanero (las multas son nacionales).
 - **China:** NMF, provisional y general del arancel 2027, con el texto de sus notas (tabla incluida; no rige antes del 2027-01-01; el capítulo 10 no viene en texto), sin impuestos; reglamento de sanciones en chino.
 - **México:** IGI de SNICE y preferencia de la Alianza del Pacífico en LIGIE 2012; sin impuestos ni Ley Aduanera.

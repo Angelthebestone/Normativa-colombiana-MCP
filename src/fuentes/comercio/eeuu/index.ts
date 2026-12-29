@@ -1,6 +1,7 @@
 import { fechaBogota } from '../../../nucleo/fecha.ts'
 import { hallado, type Inexistente, type Linea, type Pedido, type PortalMercado, type Respuesta } from '../tipos.ts'
 import { porPrefijo } from '../indice.ts'
+import { type Fila99, filasPara } from './capitulo99.ts'
 import { hmf, mpf } from './cargos.ts'
 import { ARCHIVO, indiceHts, type IndiceHts, type LineaHts, type Revision, revisionVigente } from './hts.ts'
 import { ALERTAS, alertasDeColombia } from './requisitos.ts'
@@ -24,12 +25,23 @@ const notaDeAnio = (r: Revision): ReadonlyArray<string> => {
   return r.anio === actual ? [] : [`Atención: la tabla es del ${r.anio} y la consulta es de ${actual}; no la presentes como vigente.`]
 }
 
-// El recargo va aparte y sin sumar: el JSON no trae qué códigos exime la nota 52.
-function notasDeRecargo({ colombia }: IndiceHts, r: Revision): ReadonlyArray<string> {
+const fila = (f: Fila99): string => `${f.n} «${f.g}» — ${f.d}`
+
+// Todo va aparte y sin sumar: las listas de las notas 16, 33 y 52 no vienen en el fichero.
+function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): ReadonlyArray<string> {
+  const { colombia, exenciones, medidas } = filasPara(indice.capitulo99, p.codigo)
   if (!colombia.length) return [`El ${r.nombre} no trae ninguna fila del capítulo 99 que nombre a Colombia; compruébalo en ${PORTAL}.`]
-  return colombia.map(
-    (c) => `Recargo aparte, no incluido en las tasas de arriba: ${c.n} «${c.g}» — ${c.d}. No se pudo comprobar si este código está exento (nota 52 del capítulo 99, que no viene en el fichero): ${NOTA_52}`,
-  )
+  const recargo = colombia.map((c) => `Recargo aparte, no incluido en las tasas de arriba: ${fila(c)}. No se comprueba si este código está exento (nota 52 del capítulo 99): ${NOTA_52}`)
+  // Las filas largas solo en la primera página; las siguientes remiten a ella.
+  if (p.desde > 0) return [...recargo, 'Las exenciones y las medidas sectoriales del capítulo 99 van en la página 1.']
+  return [
+    ...recargo,
+    'Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):',
+    ...exenciones.map(fila),
+    ...(medidas.length
+      ? [`Medidas sectoriales del capítulo 99 que pueden tocar el capítulo ${p.codigo.slice(0, 2)}, por sí o como parte o derivado; suman derecho y no se cruzan con el código:`, ...medidas.map(fila)]
+      : []),
+  ]
 }
 
 function lineaDeArancel(l: LineaHts, r: Revision): Linea {
@@ -51,8 +63,9 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
   const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, c.revision))
-  const notas = [...notasDeRecargo(c.indice, c.revision), ...notaDeAnio(c.revision), 'Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.']
-  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas, total: c.lineas.length, notas }
+  const notas = [...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), 'Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.']
+  const estado = { tipo: 'parcial', motivo: 'Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.', enlace: PORTAL } as const
+  return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
 }
 
 async function impuestos(p: Pedido): Promise<Respuesta> {
@@ -86,8 +99,8 @@ export const EEUU: PortalMercado = {
     dominio: 'comercio',
     nombre: 'USITC — Harmonized Tariff Schedule',
     portal: PORTAL,
-    cobertura: 'Arancel HTS por revisión con el recargo del capítulo 99 para Colombia, MPF, HMF, alertas de importación de la FDA para Colombia y el 19 U.S.C. § 1592.',
-    limitaciones: 'No lee las exenciones del recargo (nota 52), ni antidumping, ni impuestos especiales, ni requisitos de APHIS o CBP.',
+    cobertura: 'Arancel HTS por revisión con el recargo del capítulo 99 para Colombia, sus exenciones y las medidas sectoriales por capítulo, MPF, HMF, alertas de importación de la FDA para Colombia y el 19 U.S.C. § 1592.',
+    limitaciones: 'No lee las listas de las notas del capítulo 99 (no cruza exenciones ni medidas con el código), ni antidumping, ni impuestos especiales, ni requisitos de APHIS o CBP.',
     capacidades: ['ficha'],
   },
   mercado: 'eeuu',

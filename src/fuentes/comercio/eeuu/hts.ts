@@ -3,6 +3,7 @@ import { pedirBytes, pedirOk } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonConForma, TEXTO_OPCIONAL } from '../../../nucleo/parse/json.ts'
 import { indiceDe } from '../indice.ts'
+import { interesa } from './capitulo99.ts'
 
 const SITIO = 'https://www.usitc.gov'
 export const ARCHIVO = `${SITIO}/harmonized_tariff_information/hts/archive/list`
@@ -16,7 +17,7 @@ type Fila = z.output<typeof FILA>
 
 const texto = z.string()
 const LINEA = z.object({ c: texto, n: texto, d: texto, g: texto, s: texto, o: texto, h: z.boolean(), f: texto })
-const INDICE = z.object({ lineas: z.array(LINEA), colombia: z.array(z.object({ n: texto, d: texto, g: texto })) })
+const INDICE = z.object({ lineas: z.array(LINEA), capitulo99: z.array(z.object({ n: texto, d: texto, g: texto })) })
 export type LineaHts = z.output<typeof LINEA>
 export type IndiceHts = z.output<typeof INDICE>
 
@@ -60,7 +61,7 @@ function lineaDe(fila: Fila, padres: ReadonlyArray<Nivel>): LineaHts {
   }
 }
 
-/** Reduce el JSON completo a las líneas de 8 y 10 dígitos y a las filas del capítulo 99 que nombran a Colombia. */
+/** Reduce el JSON completo a las líneas de 8 y 10 dígitos y a las filas del capítulo 99 que se enseñan. */
 export function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
   const lineas: LineaHts[] = []
   const padres: Nivel[] = []
@@ -73,13 +74,14 @@ export function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
   }
   const conHijas = new Set(lineas.filter((l) => l.c.length === 10).map((l) => l.c.slice(0, 8)))
   const hojas = lineas.filter((l) => l.c.length === 10 || !conHijas.has(l.c)).sort((a, b) => (a.c < b.c ? -1 : 1))
-  const colombia = filas
-    .filter((f) => f.htsno.startsWith('9903') && /\bColombia\b/.test(f.description))
+  const capitulo99 = filas
+    .filter((f) => f.htsno.startsWith('9903'))
     .map((f) => ({ n: f.htsno, d: f.description, g: f.general ?? '' }))
+    .filter(interesa)
   if (hojas.length < MINIMO_DE_LINEAS || !hojas.some((l) => l.c.startsWith(TESTIGO))) {
     throw new CanarioError(`${QUIEN}: el JSON trae ${hojas.length} líneas y debería traer el café ${TESTIGO}`)
   }
-  return { lineas: hojas, colombia }
+  return { lineas: hojas, capitulo99 }
 }
 
 const esIndice = (x: unknown): x is IndiceHts => INDICE.safeParse(x).success
