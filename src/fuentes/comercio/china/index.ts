@@ -98,20 +98,27 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   return { tipo: 'hallado', estado, lineas, total: filas.length, notas }
 }
 
-// El decreto 280 es de alimentos: capítulos 01 a 24 del sistema armonizado.
-const ULTIMO_CAPITULO_DE_ALIMENTOS = 24
+// El decreto 280 es solo de alimentos: capítulos 01 a 23 (excluye tabaco, capítulo 24).
+const ULTIMO_CAPITULO_DE_ALIMENTOS = 23
 
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const filas = lineasDe(p.codigo)
   if ('tipo' in filas && filas.tipo === 'codigo_inexistente') return filas
-  if (Number(p.codigo.slice(0, 2)) > ULTIMO_CAPITULO_DE_ALIMENTOS) return noCubierto('Los requisitos de productos que no son alimentos (capítulos 25 en adelante) no se consultan aquí.', GACC_280)
+  const capitulo = Number(p.codigo.slice(0, 2))
+  if (capitulo > ULTIMO_CAPITULO_DE_ALIMENTOS) {
+    return noCubierto(
+      `El Decreto GACC 280 aplica solo a alimentos; los requisitos de este producto (capítulo ${p.codigo.slice(0, 2)}) no se consultan aquí.`,
+      GACC_280,
+    )
+  }
   const linea: Linea = {
     titulo: 'GACC Decree No. 280 — registro de productores extranjeros de alimentos ante la aduana china',
-    datos: [['Alcance', 'productores extranjeros de alimentos; no responde qué exige este código en concreto'], ['Idioma', 'inglés, en la web de la GACC']],
+    datos: [['Alcance', 'solo productores extranjeros de alimentos; no responde qué exige este código en concreto'], ['Idioma', 'inglés, en la web de la GACC']],
     enlace: GACC_280,
   }
+  const sinTexto = 'tipo' in filas && filas.tipo === 'hallado' ? [`No se pudo comprobar el código ${p.codigo} en el arancel: el capítulo ${p.codigo.slice(0, 2)} no viene como texto en el PDF oficial.`] : []
   const estado = { tipo: 'parcial', motivo: 'Solo se enlaza el decreto de registro de alimentos; CIFER y las restricciones por código no admiten consulta automática.', enlace: GACC_280 } as const
-  return hallado(estado, [linea], p, ['Que aquí solo salga el decreto no significa que no haya otros requisitos (fitosanitarios, licencias, etiquetado).'])
+  return hallado(estado, [linea], p, [...sinTexto, 'Que aquí solo salga el decreto no significa que no haya otros requisitos (fitosanitarios, licencias, etiquetado).'])
 }
 
 async function sanciones(p: Pick<Pedido, 'desde' | 'cuantos'>): Promise<Respuesta> {

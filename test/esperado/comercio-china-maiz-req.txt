@@ -1,0 +1,16 @@
+Modo: comercio exterior. Exportar de Colombia a China. Bloque: requisitos. Código: 100590.
+Fuente: Ministerio de Finanzas de China — Arancel (mof_china). Textos de la fuente en chino.
+Estado del bloque: cubierto en parte. Solo se enlaza el decreto de registro de alimentos; CIFER y las restricciones por código no admiten consulta automática.
+Enlace oficial: http://english.customs.gov.cn/Statics/0a00d5f3-9942-45e9-b960-a559517d0d1b.html
+
+1. GACC Decree No. 280 — registro de productores extranjeros de alimentos ante la aduana china
+   Alcance: solo productores extranjeros de alimentos; no responde qué exige este código en concreto
+   Idioma: inglés, en la web de la GACC
+   Enlace: http://english.customs.gov.cn/Statics/0a00d5f3-9942-45e9-b960-a559517d0d1b.html
+
+Líneas 1-1 de 1.
+No se pudo comprobar el código 100590 en el arancel: el capítulo 10 no viene como texto en el PDF oficial.
+Que aquí solo salga el decreto no significa que no haya otros requisitos (fitosanitarios, licencias, etiquetado).
+ref: comercio:exportar.china.requisitos.100590.-.1:d33476
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

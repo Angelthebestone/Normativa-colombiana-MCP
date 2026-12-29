@@ -42,7 +42,7 @@ async function deLaDian(bloque: 'arancel' | 'impuestos', codigo: string, mercado
   if (!codigos.length || (!lineas.length && desde === 0)) {
     return { tipo: 'codigo_inexistente', detalle: `La DIAN no publica ninguna subpartida de 10 dígitos para ${codigo}.`, enlace: ARANCEL_CO.descriptor.portal }
   }
-  const notas = [`No se comprobaron preferencias por origen (${NOMBRE_DE_MERCADO[mercado]} puede tener acuerdo con Colombia) ni medidas de defensa comercial.`]
+  const notas = [`No se comprobaron preferencias por origen (si aplica algún acuerdo comercial con ${NOMBRE_DE_MERCADO[mercado]}) ni medidas de defensa comercial.`]
   const estado: Estado = { tipo: 'parcial', motivo: LO_QUE_FALTA[bloque], enlace: ARANCEL_CO.descriptor.portal }
   return { tipo: 'hallado', estado, lineas, total: codigos.length, notas }
 }

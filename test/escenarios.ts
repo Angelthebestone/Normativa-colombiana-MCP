@@ -530,4 +530,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'proyectos-leer-acto-camara', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:control-legislativo-6082', limite_caracteres: 300 } },
   { nombre: 'proyectos-senado-030-1991', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', numero: '030', anio: '1991', institucion: 'senado', limite: 3 } },
   { nombre: 'proyectos-leer-senado-acumulado', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-8707', limite_caracteres: 300 } },
+  // Ronda 3 comercio: tasas compuestas de México, ANATEL en Brasil, solar/9903.03 en EE. UU., maíz en UE y GACC 280 en China.
+  { nombre: 'comercio-mexico-compuesta', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'mexico', codigo: '040210' } },
+  { nombre: 'comercio-brasil-anatel', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'brasil', codigo: '851713', seccion: 'requisitos' } },
+  { nombre: 'comercio-eeuu-solar', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'eeuu', codigo: '854143' } },
+  { nombre: 'comercio-ue-maiz', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'ue', destino: 'ES', codigo: '100590' } },
+  { nombre: 'comercio-china-tabaco-req', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '240220', seccion: 'requisitos' } },
+  { nombre: 'comercio-china-maiz-req', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '100590', seccion: 'requisitos' } },
 ]

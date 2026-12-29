@@ -25,7 +25,7 @@ const LPCO = z.object({ reglas: z.array(texto), organo: texto, condicion: texto,
 const INDICE = z.object({ li: z.array(LI), lpco: z.array(LPCO), porDescripcion: z.array(texto) })
 
 const OCHO_DIGITOS = /\b\d{4}\.?\d{2}\.?\d{2}\b/g
-const CODIGO_DE_LISTA = /\b\d{2}(?:\d{2}(?:\.?\d{2}){0,2})?\b/g
+const CODIGO_DE_LISTA = /\b\d{2}(?:\d{2}(?:\.?\d{2}){0,2}|\d{3}|\d{5})?\b/g
 
 // Capítulos y partidas solo valen detrás de «NCM»: fuera, un número es un acuerdo («Cota AAPCE 41 - Suriname»).
 function codigosDe(condicion: string): ReadonlyArray<string> {
@@ -61,7 +61,7 @@ type Requisitos = { readonly lineas: ReadonlyArray<Linea>; readonly aviso: strin
 /** Los requisitos de importación que casan con la NCM o con su capítulo, partida o lista. */
 export async function requisitosDe(codigo: string): Promise<Requisitos> {
   const urlLpco = await urlDeLpco()
-  const { li, lpco, porDescripcion } = await indiceDeFichero(`br-ta:${hoy()}:${urlLpco}`, INDICE, () => armar(urlLpco))
+  const { li, lpco, porDescripcion } = await indiceDeFichero(`br-ta-2:${hoy()}:${urlLpco}`, INDICE, () => armar(urlLpco))
   const porLi: Linea[] = li
     .filter((f) => casaCon(codigo, f.n))
     .map((f) => ({

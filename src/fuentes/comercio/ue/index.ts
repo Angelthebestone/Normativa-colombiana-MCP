@@ -13,6 +13,8 @@ const DETALLE_REQUISITO = 1_200
 
 const resultados = (codigo: string, destino: string): string => `https://trade.ec.europa.eu/access-to-markets/en/results?product=${codigo}&origin=${ORIGEN}&destination=${destino}`
 
+type Condicion = { readonly certificateDescription?: string | null; readonly tariffFormula?: string | null }
+
 type Medida = {
   readonly origin: string
   readonly type: string
@@ -23,7 +25,7 @@ type Medida = {
   readonly exclusions: string | null
   readonly additionalCodeText: string | null
   readonly footnotes: ReadonlyArray<{ readonly text: string }>
-  readonly conditions: ReadonlyArray<unknown>
+  readonly conditions: ReadonlyArray<Condicion>
 }
 
 type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; readonly taxRate: string | null; readonly noteFileContent: string | null; readonly revisionDate: string | null }
@@ -47,19 +49,26 @@ async function lineasDe(p: Pedido): Promise<Lineas | Respuesta> {
 
 const completo = (codigo: string): string => codigo.padEnd(LARGO_TARIC, '0')
 
+const formulaDeCondiciones = (condiciones: ReadonlyArray<Condicion>): string | undefined => {
+  const conFormula = condiciones.filter((c) => c.tariffFormula)
+  if (!conFormula.length) return undefined
+  return conFormula.map((c) => `${c.tariffFormula}${c.certificateDescription ? ` (${recortado(c.certificateDescription, 120)})` : ' (demás casos)'}`).join(' / ')
+}
+
 function datoDeMedida(m: Medida): Dato {
   if (typeof m.type !== 'string' || typeof m.regulationId !== 'string' || !Array.isArray(m.footnotes)) throw new CanarioError(`${QUIEN}: una medida ya no trae type, regulationId y footnotes`)
   // «01/01/3000» es el fin abierto de la fuente.
   const fin = m.endDate && !m.endDate.endsWith('/3000') ? m.endDate : 'sin fin publicado'
   const periodo = `${m.startDate ?? 'sin inicio publicado'} a ${fin}`
+  const formula = m.tariffFormula ?? formulaDeCondiciones(m.conditions)
   const partes = [
-    m.tariffFormula ?? 'sin fórmula publicada (ver condiciones en el enlace)',
+    formula ?? 'sin fórmula publicada (ver condiciones en el enlace)',
     `período ${periodo}`,
     `acto ${m.regulationId}`,
     ...(m.conditions.length ? ['con condiciones (ver enlace)'] : []),
     ...(m.exclusions ? [`excluye: ${m.exclusions}`] : []),
     ...(m.additionalCodeText ? [`código adicional: ${m.additionalCodeText}`] : []),
-    ...(!m.tariffFormula && m.footnotes[0] ? [`nota: ${recortado(textoDeFragmento(m.footnotes[0].text), 200)}`] : []),
+    ...(!formula && m.footnotes[0] ? [`nota: ${recortado(textoDeFragmento(m.footnotes[0].text), 200)}`] : []),
   ]
   return [`${m.type} (${m.origin})`, partes.join(' · ')]
 }

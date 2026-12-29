@@ -17,6 +17,8 @@ async function consultar(codigo: string): Promise<Consultado | Inexistente> {
   return { tipo: 'codigo_inexistente', detalle: `La Base única ${base.archivo} no tiene fracciones que empiecen por ${codigo}.`, enlace: PORTADA }
 }
 
+const tasaMx = (t: string): string => (/^\d+(?:\.\d+)?$/.test(t) ? `${t} %` : t)
+
 /** «2016-2025: 20.0; 2026: 16.0; desde 2030: 0.0», juntando los años que repiten tasa. */
 export function calendario({ anios, tasas }: Pick<FilaAcuerdo, 'anios' | 'tasas'>): string {
   const tramos: { desde: string; hasta: string; tasa: string }[] = []
@@ -25,7 +27,7 @@ export function calendario({ anios, tasas }: Pick<FilaAcuerdo, 'anios' | 'tasas'
     if (ultimo && ultimo.tasa === tasas[i]) ultimo.hasta = anio
     else tramos.push({ desde: anio, hasta: anio, tasa: tasas[i]! })
   })
-  return tramos.map((t, i) => `${i === tramos.length - 1 ? `desde ${t.desde}` : t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${t.tasa} %`).join('; ')
+  return tramos.map((t, i) => `${i === tramos.length - 1 ? `desde ${t.desde}` : t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${tasaMx(t.tasa)}`).join('; ')
 }
 
 const anioActual = (): string => fechaBogota().slice(0, 4)
@@ -35,7 +37,7 @@ function textoDeFila(f: FilaAcuerdo): string {
   if (!f.anios.length) return `${fraccion}: ${f.tasas.length ? `${f.tasas.join(' / ')} (columnas sin año identificable; ver el acuerdo)` : 'listada sin tasa preferencial'}`
   const hoy = anioActual()
   const i = f.anios.findLastIndex((a) => a <= hoy)
-  const vigente = i < 0 ? '' : `columna ${f.anios[i]}: ${f.tasas[i]} % · `
+  const vigente = i < 0 ? '' : `columna ${f.anios[i]}: ${tasaMx(f.tasas[i]!)} · `
   return `${fraccion}: ${vigente}calendario: ${calendario(f)}`
 }
 
@@ -43,7 +45,7 @@ function textoDeFila(f: FilaAcuerdo): string {
 function notasDePreferencia(prefijo: string, acuerdo: IndiceAcuerdo): ReadonlyArray<string> {
   const seis = prefijo.slice(0, 6)
   const filas = porPrefijo(acuerdo.filas, seis)
-  if (!filas.length) return [`Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos ${seis} figura en las excepciones que rigen para Colombia. El punto 1 dice: «${acuerdo.punto1}»`]
+  if (!filas.length) return [`Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos ${seis} figura en las excepciones que rigen para Colombia (si el código se creó después del SA 2012, su equivalente antiguo no aparecerá aquí: revisa la partida ${seis.slice(0, 4)} o la tabla de correlación). El punto 1 dice: «${acuerdo.punto1}»`]
   // La regla de las listas sin columnas de año se cita una vez, no en cada fracción.
   const reglas = [...new Set(filas.filter((f) => !f.anios.length).map((f) => f.regla))]
   return [`Alianza del Pacífico, fracciones LIGIE 2012 con los dígitos ${seis} (no se convierten a las vigentes):`, ...filas.map(textoDeFila), ...reglas.map((r) => `Regla de la lista sin columnas de año, texto del acuerdo: «${r}»`)]
@@ -53,7 +55,7 @@ function lineaDeArancel(l: LineaMx): Linea {
   return {
     titulo: `${l.n} — ${l.d}`,
     datos: [
-      ['IGI general (importación)', l.igi ? (l.igi.startsWith('Ex') ? `${l.igi} (exento)` : `${l.igi} %`) : 'no publicado'],
+      ['IGI general (importación)', l.igi ? (l.igi.startsWith('Ex') ? `${l.igi} (exento)` : tasaMx(l.igi)) : 'no publicado'],
       ['IGE (exportación)', l.ige || undefined],
       ['Unidad', l.um || undefined],
       ['NICO', l.nicos > 1 ? `${l.nicos} subdivisiones estadísticas` : undefined],
