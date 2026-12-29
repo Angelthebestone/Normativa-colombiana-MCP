@@ -275,9 +275,12 @@ export class DocumentoPdf {
   #escaneado: ReadonlyMap<number, Entrada> | undefined
 
   constructor(bytes: Uint8Array) {
-    if (!/%PDF-\d\.\d/.test(vistaDe(bytes).toString('latin1', 0, 1024))) throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
-    this.#bytes = bytes
-    this.#xref = leerXref(bytes)
+    const inicio = vistaDe(bytes).subarray(0, 1024).indexOf('%PDF-')
+    if (inicio === -1 || !/%PDF-\d\.\d/.test(vistaDe(bytes).toString('latin1', inicio, inicio + 16))) {
+      throw new PdfIlegibleError('el fichero no empieza con la firma %PDF-')
+    }
+    this.#bytes = inicio > 0 ? bytes.subarray(inicio) : bytes
+    this.#xref = leerXref(this.#bytes)
     this.#cifrado = this.#leerCifrado()
     // Lo leído para abrir el cifrado se leyó sin descifrar.
     this.#objetos.clear()
