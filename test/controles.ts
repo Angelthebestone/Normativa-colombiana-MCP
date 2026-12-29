@@ -1,11 +1,14 @@
 /** Qué apaga cada valor de FUENTES y DOMINIOS, visto por un cliente. No sale a la red. */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { Cliente } from './cliente.ts'
 
 const PLAZO_MS = 20_000
-const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion', 'empresa', 'persona', 'datos']
+const CARPETA = join(tmpdir(), 'normativa-controles')
+const TODAS = ['norma', 'jurisprudencia', 'buscar_diario_oficial', 'contratacion', 'empresa', 'persona', 'datos', 'descargar']
 const sin = (...n: ReadonlyArray<string>): string[] => TODAS.filter((t) => !n.includes(t))
 
 type Vista = { readonly herramientas: ReadonlyArray<string>; readonly instrucciones: string; readonly llamar: Cliente['herramienta'] }
@@ -32,9 +35,10 @@ const HERRAMIENTAS: ReadonlyArray<readonly [Record<string, string>, ReadonlyArra
   [{ FUENTES: '-sirna,-copnia,-conalpe,-jcc,-pep,-sigep,-cvlac' }, sin('persona')],
   [{ DOMINIOS: '-empresa' }, sin('empresa')],
   [{ DOMINIOS: '-norma,-jurisprudencia,-diario,-contratacion,-empresa,-persona,-datos' }, []],
+  [{ DOMINIOS: '-descargar' }, sin('descargar')],
   [{ DOMINIOS: 'jurisprudencia' }, ['norma', 'jurisprudencia']],
   [{ DOMINIOS: 'norma' }, ['norma']],
-  [{ FUENTES: 'corte,suin' }, ['norma', 'jurisprudencia']],
+  [{ FUENTES: 'corte,suin' }, ['norma', 'jurisprudencia', 'descargar']],
   [{ FUENTES: '-secop' }, sin('contratacion')],
   [{ FUENTES: '-secop_i' }, TODAS],
   [{ FUENTES: '-datos_gov,-dane,-ideam,-upra,-igac,-upme_geo,-transmilenio,-catastro_bogota,-xm,-terridata,-suit,-ckan_bogota,-siata,-banrep,-snies,-arancel' }, sin('datos')],
@@ -66,6 +70,8 @@ test('una fuente apagada no se consulta y la respuesta lo dice', async () => {
     ['-paa_i', 'contratacion', { ref: 'paa_i:371183:5f741e' }],
     ['-suit', 'datos', { ref: 'suit:7603:ec6ccf' }],
     ['-jcc', 'persona', { ref: 'jcc:7693:12b139' }],
+    ['-jcc', 'descargar', { documentos: [{ ref: 'jcc:7693:12b139' }], carpeta: CARPETA }],
+    ['-corte', 'descargar', { documentos: [{ ref: 'constitucional:C-337/11' }], carpeta: CARPETA }],
     ['-jep_relatoria', 'jurisprudencia', { corte: 'jep', palabras: 'amnistía' }],
     ['-ccb_laudos', 'jurisprudencia', { corte: 'ccb', palabras: 'arrendamiento' }],
     ['-supersociedades_relatoria', 'jurisprudencia', { corte: 'supersociedades', palabras: 'voto' }],

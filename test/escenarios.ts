@@ -8,6 +8,18 @@ export type Escenario = {
   readonly argumentos: Record<string, unknown>
 }
 
+// Una ref por dominio, con una inexistente en medio.
+const DESCARGAS = [
+  { tipo: 'ley', numero: '909', anio: '2004' },
+  { ref: 'constitucional:C-337/11' },
+  { ref: 'gestor:999999999' },
+  { ref: 'secop:CO1.PCCNTR.4433833:b4a76b' },
+  { ref: 'siis:860025900:5da10a' },
+  { ref: 'jcc:7693:12b139' },
+  { ref: 'datos_gov:gdxc-w37w:a1dc84' },
+  { tipo: 'diario oficial', numero: '53160' },
+]
+
 export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'creg-174-leer', herramienta: 'norma', argumentos: { tipo: 'resolución', numero: '174', anio: '2021', institucion: 'creg' } },
   { nombre: 'creg-resoluciones-2021', herramienta: 'norma', argumentos: { institucion: 'creg', tipo: 'resolución', anio: '2021' } },
@@ -451,4 +463,8 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'datos-municipio-publicado-sin-cero', herramienta: 'datos', argumentos: { ref: 'ideam:Calidad_Agua/FeatureServer/0:0743ee', territorio: '05847', limite: 1 } },
   { nombre: 'datos-busqueda-general-bogota', herramienta: 'datos', argumentos: { palabras: 'colegios bogotá', limite: 5 } },
   { nombre: 'error-datos-siata-codigo-dane', herramienta: 'datos', argumentos: { ref: 'siata:2/niveles:7b31d4', territorio: '05001' } },
+  // `descargar`: sin carpeta escribe en la desechable de la prueba. Van en este orden: la segunda halla los ficheros de la primera.
+  { nombre: 'descargar-varias', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
+  { nombre: 'descargar-repetida', herramienta: 'descargar', argumentos: { documentos: DESCARGAS } },
+  { nombre: 'error-descargar-carpeta-relativa', herramienta: 'descargar', argumentos: { documentos: [{ ref: 'gestor:14861' }], carpeta: 'salida' } },
 ]
