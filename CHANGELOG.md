@@ -27,6 +27,7 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 - **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
 - **Leyes del Senado por palabras.** El portal pasó a publicar las leyes en una página por año y la búsqueda sin año devolvía vacío («teletrabajo» no hallaba la Ley 1221 de 2008). Ahora usa el año pedido y, sin él, avisa de que no miró las leyes.
 - **Conceptos y normas de Colombia Compra (ANCP).** Su API responde 401 sin token (medido el 2026-12-29): se lee su buscador público, sin tomar el nombre de quien pidió cada concepto.
+- **Escaneos con datos personales.** Un aviso de la ANM o un acto de la SIC sin texto se entregaba por páginas, sin ocultar las cédulas: ahora no se envían las páginas y se remite al enlace.
 - **TerriData:** los municipios homónimos salen siempre en el mismo orden.
 
 ## [2.2.0] — 2026-12-26

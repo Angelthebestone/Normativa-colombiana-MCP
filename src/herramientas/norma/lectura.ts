@@ -442,6 +442,8 @@ function puestos(p: PedidoLectura, campos: ReadonlyArray<'articulos' | 'buscar' 
 
 async function sinTexto(n: NormaCargada, p: PedidoLectura, motivo: string): Promise<Contenido> {
   const { url, urlPdf } = n.lectura
+  // Las páginas como imagen mostrarían las cédulas que esta fuente oculta en el texto.
+  if (n.lectura.censurada) return soloTexto(componer(n, p.cabecera, motivo, 'Este documento puede traer datos personales y es un escaneo: sus páginas no se envían como imagen porque no se pueden ocultar. Ábrelo en el enlace.'))
   const sobran = puestos(p, ['articulos', 'buscar', 'seccion', 'paragrafos'])
   const ignorado = sobran && `Se ignoró ${sobran}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
   const escaneo: Awaited<ReturnType<typeof leerEscaneo>> = urlPdf || /\.pdf($|[?#])/i.test(url) ? await leerEscaneo(urlPdf ?? url, n.ref, p) : { nada: true }
