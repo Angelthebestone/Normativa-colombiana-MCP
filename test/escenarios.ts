@@ -492,4 +492,10 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'comercio-china-impuestos', herramienta: 'comercio_exterior', argumentos: { operacion: 'exportar', mercado: 'china', codigo: '060311', seccion: 'impuestos' } },
   { nombre: 'comercio-importar-cafe', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'china', codigo: '0901119000' } },
   { nombre: 'comercio-importar-sanciones', herramienta: 'comercio_exterior', argumentos: { operacion: 'importar', mercado: 'ue', seccion: 'sanciones' } },
+  { nombre: 'superfinanciera-doc-sin-extension', herramienta: 'norma', argumentos: { ref: 'sectorial:superfinanciera:https://www.superfinanciera.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=descargar&idFile=20873' } },
+  { nombre: 'anm-res-252-2012-multipart', herramienta: 'norma', argumentos: { ref: 'sectorial:anm:https://saportalanm.blob.core.windows.net/public-files/file_resoluciones/res_252_de_2012_.pdf', limite_caracteres: 1500 } },
+  { nombre: 'sic-excluye-consultas-publicas', herramienta: 'norma', argumentos: { institucion: 'sic', palabras: 'datos personales', limite: 3 } },
+  { nombre: 'unidadvictimas-excluye-tutelas', herramienta: 'norma', argumentos: { institucion: 'unidadvictimas', palabras: 'reparacion', limite: 3 } },
+  { nombre: 'ant-concepto-no-es-resolucion', herramienta: 'norma', argumentos: { institucion: 'ant', palabras: 'tierras', limite: 3 } },
+  { nombre: 'supersalud-emisor-y-singular', herramienta: 'norma', argumentos: { institucion: 'supersalud', palabras: 'upc', limite: 3 } },
 ]
