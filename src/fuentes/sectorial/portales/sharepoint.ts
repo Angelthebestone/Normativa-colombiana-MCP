@@ -1,5 +1,5 @@
 import { pedirOk } from '../../../nucleo/http/index.ts'
-import { identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
+import { normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
@@ -93,11 +93,11 @@ const bibliotecaMinsalud = biblioteca({
   },
   acto(f) {
     const titulo = texto(f['Title'])
-    const id = identidadDeTitulo(titulo)
+    const id = identificar(titulo, 'resoluci[oó]n|decreto|circular(?:\\s+externa)?|acuerdo|concepto|ley')
     return {
-      tipo: texto(f['Tipo_x0020_de_x0020_Norma']) || id?.tipo,
-      numero: id?.numero,
-      anio: texto(f['A_x00f1_o']) || id?.anio,
+      tipo: texto(f['Tipo_x0020_de_x0020_Norma']) || id.tipo,
+      numero: id.numero,
+      anio: texto(f['A_x00f1_o']) || id.anio,
       fecha: texto(f['Publicaci_x00f3_n']).slice(0, 10),
       epigrafe: [titulo, texto(f['Descripci_x00f3_n'])].filter(Boolean).join(' — '),
     }
