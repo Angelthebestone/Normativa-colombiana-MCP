@@ -35,6 +35,7 @@ const QUE = rotuloDe('SECOP I', RECURSO)
 const ES_SECOP_I = "origen='SECOPI'"
 const JURIDICA = 'Nit de Persona Jurídica'
 const ID_PROCESO = /^\d{2}-\d{1,3}-\d+$/
+const SIN_ENTIDAD = 'Entidad no publicada'
 const FILAS_DE_UN_PROCESO = 11
 const COLUMNAS =
   'numero_del_contrato,nombre_de_la_entidad,nit_de_la_entidad,nom_raz_social_contratista,tipo_documento_proveedor,documento_proveedor,objeto_a_contratar,objeto_del_proceso,tipo_de_contrato,modalidad_de_contrataci_n,fecha_de_firma_del_contrato,fecha_inicio_ejecuci_n,fecha_fin_ejecuci_n,valor_contrato,estado_del_proceso,municipio_entidad,departamento_entidad,numero_de_proceso,url_contrato'
@@ -60,9 +61,9 @@ function consultaDe(f: FiltroContratos): Consulta {
 }
 
 function contratoDe(fila: Fila): Contrato {
-  const [id, entidad] = [texto(fila['numero_del_contrato']), texto(fila['nombre_de_la_entidad'])]
+  const id = texto(fila['numero_del_contrato'])
+  const entidad = texto(fila['nombre_de_la_entidad']) ?? SIN_ENTIDAD
   if (!id || !ID_PROCESO.test(id)) throw new CanarioError(`${QUE}: "numero_del_contrato" llegó con otra forma («${id}»)`)
-  if (!entidad) throw new CanarioError(`${QUE}: una fila llegó sin el campo "nombre_de_la_entidad"`)
   return {
     id,
     entidad,
@@ -83,7 +84,15 @@ function contratoDe(fila: Fila): Contrato {
   }
 }
 
-const contratos = async (consulta: Consulta): Promise<ReadonlyArray<Contrato>> => (await filasDe(RECURSO, consulta, QUE)).map(contratoDe)
+// «NO DEFINIDO» en una fila es dato faltante; la columna ausente en todas delata un cambio del portal.
+function contratosDe(filas: ReadonlyArray<Fila>): ReadonlyArray<Contrato> {
+  if (filas.length && filas.every((f) => !('nombre_de_la_entidad' in f))) {
+    throw new CanarioError(`${QUE}: ninguna fila trae el campo "nombre_de_la_entidad"`)
+  }
+  return filas.map(contratoDe)
+}
+
+const contratos = async (consulta: Consulta): Promise<ReadonlyArray<Contrato>> => contratosDe(await filasDe(RECURSO, consulta, QUE))
 
 // Un proceso publica una fila por contrato con el mismo número: no son repetidas.
 async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
