@@ -30,9 +30,8 @@ type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; re
 
 type Documento = { readonly code: string; readonly label?: string; readonly type: string }
 
-type Lineas = { readonly pedidas: ReadonlyArray<Hoja>; readonly total: number; readonly codigo: string }
+type Lineas = { readonly pedidas: ReadonlyArray<Hoja>; readonly total: number; readonly codigo: string; readonly avisos: ReadonlyArray<string> }
 
-// Más largo que la línea de la nomenclatura (TARIC de 10 dígitos): se consulta ese código y la línea aporta la descripción.
 async function lineasDe(p: Pedido): Promise<Lineas | Respuesta> {
   const destino = p.destino!
   const hojas = await hojasDe(p.codigo, destino)
@@ -40,9 +39,10 @@ async function lineasDe(p: Pedido): Promise<Lineas | Respuesta> {
   if (!primera) {
     return { tipo: 'codigo_inexistente', detalle: `La nomenclatura de Access2Markets no tiene ${p.codigo}.`, enlace: PORTAL }
   }
-  const mayorQueLaLinea = p.codigo.length > primera.codigo.length
-  const todas = mayorQueLaLinea ? [{ codigo: p.codigo, descripcion: primera.descripcion }] : hojas
-  return { pedidas: todas.slice(p.desde, p.desde + p.cuantos), total: todas.length, codigo: p.codigo }
+  // Más largo que la línea solo vale si son ceros de relleno; si no, se dice que no hay más desglose.
+  const sobra = p.codigo.length > primera.codigo.length && p.codigo !== primera.codigo.padEnd(p.codigo.length, '0')
+  const avisos = sobra ? [`Access2Markets no tiene ${p.codigo}: no desglosa más allá de ${primera.codigo}, que es la línea que se muestra.`] : []
+  return { pedidas: hojas.slice(p.desde, p.desde + p.cuantos), total: hojas.length, codigo: sobra ? primera.codigo : p.codigo, avisos }
 }
 
 const completo = (codigo: string): string => codigo.padEnd(LARGO_TARIC, '0')
@@ -108,7 +108,7 @@ async function porLineas(p: Pedido, lineaDe: (h: Hoja, destino: string) => Promi
   const escritas: Linea[] = []
   for (const h of lineas.pedidas) escritas.push(await lineaDe(h, p.destino!))
   const notas = [`Códigos de la nomenclatura combinada de la UE para ${lineas.codigo}; las tasas son las que publica Access2Markets hoy.`]
-  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: sinRepetirNotas(escritas), total: lineas.total, notas }
+  return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: sinRepetirNotas(escritas), total: lineas.total, notas: [...notas, ...lineas.avisos] }
 }
 
 async function textoDeRequisito(d: Documento, p: Pedido): Promise<string> {
@@ -122,17 +122,17 @@ async function textoDeRequisito(d: Documento, p: Pedido): Promise<string> {
 async function requisitos(p: Pedido): Promise<Respuesta> {
   const lineas = await lineasDe(p)
   if ('tipo' in lineas) return lineas
-  const documentos = await lista<Documento>(`v2/document/list?destinationCountry=${p.destino}&originCountry=${ORIGEN}&product=${p.codigo}&lang=EN`)
+  const documentos = await lista<Documento>(`v2/document/list?destinationCountry=${p.destino}&originCountry=${ORIGEN}&product=${lineas.codigo}&lang=EN`)
   // Los propios del producto van antes que los generales de cualquier importación.
   const ordenados = documentos.filter((d) => d.label).sort((a, b) => Number(b.type === 's') - Number(a.type === 's'))
-  if (!ordenados.length) throw new CanarioError(`${QUIEN}: la lista de documentos para ${p.codigo} llegó sin ninguno`)
-  const enlace = resultados(p.codigo, p.destino!)
+  if (!ordenados.length) throw new CanarioError(`${QUIEN}: la lista de documentos para ${lineas.codigo} llegó sin ninguno`)
+  const enlace = resultados(lineas.codigo, p.destino!)
   const escritas: Linea[] = []
   for (const d of ordenados.slice(p.desde, p.desde + p.cuantos)) {
     const texto = d.type === 's' ? await textoDeRequisito(d, { ...p, codigo: lineas.codigo }) : undefined
     escritas.push({ titulo: d.label!, datos: [['Tipo', d.type === 's' ? 'propio del producto' : 'general de importación'], ['Extracto', texto]], enlace })
   }
-  const notas = ['Los generales aplican a cualquier importación; el extracto está recortado: lee el texto completo en el enlace.']
+  const notas = ['Los generales aplican a cualquier importación; el extracto está recortado: lee el texto completo en el enlace.', ...lineas.avisos]
   return { tipo: 'hallado', estado: { tipo: 'cubierto' }, lineas: escritas, total: ordenados.length, notas }
 }
 
