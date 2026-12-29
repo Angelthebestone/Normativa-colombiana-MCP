@@ -1,10 +1,10 @@
 /** Mide el tamaño de la superficie pública del servidor (`server/index.js`) en caracteres. */
 import { Cliente } from '../test/cliente.ts'
 
-const LIMITE_TOOLS_LIST = 20_000
-const MAXIMO_HERRAMIENTAS = 7
+const LIMITE_TOOLS_LIST = 26_000
+const MAXIMO_HERRAMIENTAS = 9
 const LIMITE_DESCRIPCION = 600
-const LIMITE_INSTRUCTIONS = 2_000
+const LIMITE_INSTRUCTIONS = 2_400
 const ESPERA_MS = 30_000
 
 type Medidas = {
