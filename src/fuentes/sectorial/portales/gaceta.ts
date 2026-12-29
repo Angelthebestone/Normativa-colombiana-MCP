@@ -78,6 +78,6 @@ export const sicGaceta = regulador({
     if (!hojas.length) throw new CanarioError('el .xlsx de la Gaceta SIPI no contiene hojas de cálculo')
     const filas = hojas.flat().map((fila) => fila.join(' | '))
     const numero = /([^\\/]*)$/.exec(new URL(url).searchParams.get('p') ?? '')?.[1]?.match(/^\d{3,4}/)?.[0]
-    return { titulo: `Gaceta de la Propiedad Industrial ${numero ?? 'SIPI'} (.xlsx)`, url, ficha: [`Hojas extraídas: ${hojas.length}`, `Filas tabulares: ${filas.length}`], texto: enBloquesDeLineas(filas) }
+    return { titulo: `Gaceta de la Propiedad Industrial ${numero ?? 'SIPI'} (.xlsx)`, url, original: async () => (await pedirBytes(url, { plazo: 60_000 })).datos, ficha: [`Hojas extraídas: ${hojas.length}`, `Filas tabulares: ${filas.length}`], texto: enBloquesDeLineas(filas) }
   },
 })

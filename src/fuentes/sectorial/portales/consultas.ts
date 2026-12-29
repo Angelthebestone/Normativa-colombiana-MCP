@@ -182,6 +182,7 @@ export const sicActos = regulador({
       url,
       ficha: [info.dependencia && `Dependencia: ${info.dependencia}`, radicacion(info, 'Radicación:'), info.fecha && `Fecha: ${info.fecha}`].filter((l): l is string => Boolean(l)),
       texto: enBloquesDeLineas(sinCedulasNiCorreos(texto).split(/\r?\n/)),
+      censurada: true,
     }
   },
 })

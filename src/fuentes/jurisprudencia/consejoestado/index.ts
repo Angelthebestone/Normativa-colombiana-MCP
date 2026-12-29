@@ -152,7 +152,7 @@ export async function porRadicado(formateado: string): Promise<ReadonlyArray<Pro
   return items.filter((p) => digitos(p.radicado) === digitos(formateado))
 }
 
-export type Documento = { readonly texto: string; readonly fichero: string; readonly ilegibles: PaginasSinTexto }
+export type Documento = { readonly texto: string; readonly fichero: string; readonly url: string; readonly ilegibles: PaginasSinTexto }
 
 async function documentoDe(token: string): Promise<Documento | null> {
   const r = await pedir(`${BASE}/PaginasTransversales/VerProvidencia.aspx?tokenDocumento=${token}`, { plazo: 90_000 })
@@ -160,11 +160,11 @@ async function documentoDe(token: string): Promise<Documento | null> {
   if (!visor) return null
   const { url, filename: fichero = '', forceZip } = jsonDe<{ url?: string; filename?: string; forceZip?: boolean }>(visor.replace(/\\u0026/g, '&'), 'la configuración del visor de SAMAI')
   if (!url) return null
-  if (forceZip || !/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, ilegibles: { paginas: [], total: 0 } }
+  if (forceZip || !/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
   const pdf = await pedirBytes(url)
   if (pdf.status !== 200) return null
   const leido = textoDePdf(pdf.datos)
-  return { texto: leido.texto.trim(), fichero, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+  return { texto: leido.texto.trim(), fichero, url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
 }
 
 /** Una providencia y su documento por su id; `null` si SAMAI ya no la lista. */
