@@ -4,70 +4,83 @@ import { enBloquesDeLineas } from '../../../nucleo/norma/documento.ts'
 import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo } from '../../../nucleo/norma/identidad.ts'
 import { sinCedulasNiCorreos } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { jsonDe, listaJson } from '../../../nucleo/parse/json.ts'
+import { jsonDe } from '../../../nucleo/parse/json.ts'
+import type { Nodo } from '../../../nucleo/html/index.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial, acto, conTexto, fusionar, porAnio, porAnioDesc, segunTipo, tipoAdmitido } from '../adaptador.ts'
+import { regulador, type ActoSectorial, acto, limpio, fusionar, porAnio, porAnioDesc, segunTipo, tipoAdmitido } from '../adaptador.ts'
 
 const RELATORIA = 'https://relatoria.colombiacompra.gov.co'
-const API_ANCP = `${RELATORIA}/wp-json/wp/v2`
+const SIN_RESULTADOS_ANCP = /No se encontraron resultados que coincidan/i
+const POR_PAGINA_ANCP = 10
 
-type EntradaWp = { readonly date?: string; readonly link?: string; readonly title?: { readonly rendered?: string }; readonly content?: { readonly rendered?: string } }
+type SeccionAncp = 'normativa' | 'conceptos'
+type PaginaAncp = { readonly actos: ReadonlyArray<ActoSectorial>; readonly paginas: number }
 
-function actoAncp(e: EntradaWp, esConcepto: boolean): ActoSectorial {
-  const titulo = textoDeFragmento(e.title?.rendered ?? '')
-  const url = e.link?.trim()
-  if (!titulo || !url) throw new CanarioError('la API de Relatoría ANCP-CCE devolvió un elemento sin título ni enlace')
-  const cuerpo = textoDeFragmento(e.content?.rendered ?? '')
-  const concepto = esConcepto ? /^C-(\d+)\s+de\s+(\d{4})/i.exec(titulo) : null
-  const id = esConcepto ? { tipo: 'Concepto', numero: concepto?.[1], anio: concepto?.[2] } : identidadDeTitulo(titulo)
-  const rotulo = esConcepto ? 'Concepto' : /^\s*([A-Za-zÁÉÍÓÚáéíóúÑñ]+)/.exec(titulo)?.[1]
+// El extracto del portal nombra a quien pidió el concepto («Actor») y sus radicados: solo se toman estos campos.
+const campoAncp = (extracto: string, campo: string): string | undefined => new RegExp(`(?:^|– )${campo}: (.+?)(?= – [A-ZÁÉÍÓÚ][^:–]{2,40}: |$)`).exec(extracto)?.[1]?.trim()
+
+function actoAncp(articulo: Nodo, seccion: SeccionAncp): ActoSectorial {
+  const enlace = articulo.find('h2 a').first()
+  const [titulo, url] = [limpio(enlace), enlace.attr('href')?.trim()]
+  if (!titulo || !url) throw new CanarioError('la Relatoría de ANCP-CCE devolvió un resultado sin título ni enlace')
+  const extracto = limpio(articulo.find('.entry-excerpt'))
+  const [dia, mes, anio] = campoAncp(extracto, 'Fecha')?.split('/') ?? []
+  const concepto = seccion === 'conceptos' ? /^C-(\d+)\s+de\s+(\d{4})/i.exec(titulo) : null
+  const id = seccion === 'conceptos' ? { tipo: 'Concepto', numero: concepto?.[1], anio: concepto?.[2] } : identidadDeTitulo(titulo)
+  const publicado = campoAncp(extracto, seccion === 'conceptos' ? 'Descriptor' : 'Epígrafe')
+  const detalle = publicado === 'N/A' ? undefined : publicado
   return acto({
-    tipo: presentarTipo(rotulo || id?.tipo || 'Norma'),
+    tipo: presentarTipo((seccion === 'conceptos' ? 'Concepto' : /^\s*([A-Za-zÁÉÍÓÚáéíóúÑñ]+)/.exec(titulo)?.[1]) || id?.tipo || 'Norma'),
     numero: id?.numero,
-    anio: id?.anio ?? e.date?.slice(0, 4),
-    fecha: e.date?.slice(0, 10),
-    epigrafe: `${titulo}${cuerpo ? ` — ${cuerpo.slice(0, 260)}` : ''}`,
+    anio: id?.anio ?? anio,
+    fecha: anio && mes && dia ? `${anio}-${mes}-${dia}` : undefined,
+    epigrafe: detalle ? `${titulo} — ${detalle}` : titulo,
     url,
   })
+}
+
+async function paginaAncp(seccion: SeccionAncp, texto: string, pagina: number): Promise<PaginaAncp> {
+  const ruta = pagina > 1 ? `${RELATORIA}/page/${pagina}/` : `${RELATORIA}/`
+  const { cuerpo } = await pedirOk(`La Relatoría de ANCP-CCE (${seccion})`, `${ruta}?${new URLSearchParams({ s: texto, post_type: seccion })}`)
+  const doc = cargar(cuerpo)
+  const actos = doc.find('article').mapa((a) => actoAncp(a, seccion))
+  if (!actos.length && !SIN_RESULTADOS_ANCP.test(cuerpo)) throw new CanarioError(`la Relatoría de ANCP-CCE (${seccion}) ya no trae resultados ni el aviso de vacío`)
+  return { actos, paginas: Math.max(actos.length ? 1 : 0, ...doc.find('.page-numbers').mapa((p) => Number(limpio(p)) || 0)) }
 }
 
 export const ancp = regulador({
   id: 'ancp',
   nombre: 'ANCP - Colombia Compra Eficiente',
-  cobertura: 'Consulta la Relatoría pública de ANCP-CCE: normativa compilada de contratación estatal (~250 actos) y conceptos jurídicos de Colombia Compra Eficiente (~7.986 conceptos) con texto completo legible.',
-  limitaciones: 'No incluye datos transaccionales de SECOP I/II/TVEC, laudos ni providencias del Consejo de Estado en esta vía (las providencias del Consejo van en jurisprudencia). El filtro por anio recorta en local sobre la página devuelta porque WordPress indexa por fecha de publicación en el portal y no por año del acto; no publica estado de vigencia.',
+  cobertura: 'Consulta la Relatoría pública de ANCP-CCE: normativa compilada de contratación estatal y conceptos jurídicos de Colombia Compra Eficiente, con texto completo legible.',
+  limitaciones: 'No incluye datos transaccionales de SECOP I/II/TVEC, laudos ni providencias del Consejo de Estado en esta vía (las providencias del Consejo van en jurisprudencia). El filtro por anio recorta en local sobre las páginas leídas, porque el buscador del portal no filtra por año; no publica estado de vigencia.',
   portal: `${RELATORIA}/normativa/`,
-  async buscar({ texto, tipo, anio, limite }) {
-    const secciones = tipo ? segunTipo(tipo, [['concepto', ['conceptos']]], ['normativa']) : ['normativa', 'conceptos']
+  async buscar({ texto = '', tipo, anio, limite }) {
+    const secciones = tipo ? segunTipo<ReadonlyArray<SeccionAncp>>(tipo, [['concepto', ['conceptos']]], ['normativa']) : (['normativa', 'conceptos'] as const)
     const items: ActoSectorial[] = []
-    let total = 0
+    let quedan = 0
     for (const seccion of secciones) {
       const faltan = limite - items.length
       if (faltan <= 0) break
-      const r = await pedirOk(`La Relatoría de ANCP-CCE (${seccion})`, conTexto(`${API_ANCP}/${seccion}`, { per_page: String(Math.min(anio ? limite : faltan, 20)), _fields: 'date,link,title,content', search: texto }))
-      const declarados = r.cabeceras['x-wp-total'] ?? ''
-      if (!/^\d+$/.test(declarados)) throw new CanarioError(`la Relatoría de ANCP-CCE (${seccion}) no devolvió la cabecera x-wp-total esperada`)
-      const actos = porAnio(listaJson<EntradaWp>(r.cuerpo, `la API de Relatoría ANCP-CCE (${seccion})`).map((e) => actoAncp(e, seccion === 'conceptos')), anio)
-      items.push(...actos)
-      total += anio ? actos.length : Number(declarados)
+      const primera = await paginaAncp(seccion, texto, 1)
+      const actos = [...primera.actos]
+      const hasta = Math.min(primera.paginas, Math.ceil(limite / POR_PAGINA_ANCP))
+      for (let p = 2; p <= hasta; p++) actos.push(...(await paginaAncp(seccion, texto, p)).actos)
+      items.push(...porAnio(actos, anio))
+      quedan += primera.paginas - hasta
     }
-    return { items: items.slice(0, limite), total }
+    const nota = quedan ? `El portal tiene ${quedan} página(s) más de resultados: sube limite o afina las palabras.` : undefined
+    return { items: items.slice(0, limite), nota }
   },
   async leer(pedida) {
     const url = exigirOrigen(ancp, pedida)
-    const [, tipo, slug] = /^\/(normativa|conceptos)\/([^/]+)/.exec(new URL(url).pathname) ?? []
-    if (!slug) throw new CanarioError(`la URL de ANCP-CCE no tiene forma /normativa/<slug>/ ni /conceptos/<slug>/: ${pedida}`)
-    const { cuerpo } = await pedirOk('La Relatoría de ANCP-CCE', `${API_ANCP}/${tipo}?slug=${encodeURIComponent(slug)}&_fields=date,link,title,content`)
-    const e = listaJson<EntradaWp>(cuerpo, 'la lectura de Relatoría ANCP-CCE')[0]
-    const texto = textoDe(cargar(e?.content?.rendered ?? ''))
-    if (!e || !texto) throw new CanarioError(`la Relatoría de ANCP-CCE no devolvió contenido legible para ${pedida}`)
-    return {
-      titulo: cargar(e.title?.rendered ?? '').text().trim() || `Acto de ${ancp.nombre}`,
-      url: e.link?.trim() || url,
-      texto,
-      ficha: e.date ? [`Fecha de publicación en relatoría: ${e.date.slice(0, 10)}`] : [],
-    }
+    if (!/^\/(normativa|conceptos)\/[^/]+/.test(new URL(url).pathname)) throw new CanarioError(`la URL de ANCP-CCE no tiene forma /normativa/<slug>/ ni /conceptos/<slug>/: ${pedida}`)
+    const { cuerpo } = await pedirOk('La Relatoría de ANCP-CCE', url)
+    const doc = cargar(cuerpo)
+    const texto = textoDe(doc.find('.rel-legal-content').first())
+    if (!texto) throw new CanarioError(`la Relatoría de ANCP-CCE no devolvió contenido legible para ${pedida}`)
+    const titulo = limpio(doc.find('title').first()).split(' – ')[0]
+    return { titulo: titulo || `Acto de ${ancp.nombre}`, url, texto, ficha: [] }
   },
 })
 

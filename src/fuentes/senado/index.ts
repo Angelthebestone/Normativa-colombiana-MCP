@@ -4,7 +4,7 @@ import type { Nodo } from '../../nucleo/html/index.ts'
 import { pedir, pedirOk } from '../../nucleo/http/index.ts'
 import { type ConsultaNorma, type Hallazgo, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, identidadDeTitulo, normalizarNumero } from '../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../nucleo/parse/errores.ts'
+import { CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
@@ -130,6 +130,30 @@ const hallazgosDeRama = recordando((html): Hallazgo[] =>
 const listarRama = async (rama: string): Promise<Hallazgo[]> =>
   hallazgosDeRama((await pedirOk('El índice del Senado', `${BASE_SENADO}/arbol/${rama}.html`, { plazo: 25_000 })).cuerpo)
 
+type Anuario = { readonly anio: string; readonly rama: string; readonly desde: number; readonly hasta: number }
+
+// El índice reparte las leyes en una página por año («LEYES 2008 : 1182 A 1269»); antes venían todas en una (medido el 2026-12-29).
+const anuariosDe = recordando((html): Anuario[] =>
+  cargar(html)
+    .find('a.arbol_link')
+    .mapa((a) => {
+      const [, anio, desde, hasta] = /^LEYES\s+(\d{4})\s*:\s*(\d+)\s+(?:A\s+(\d+)|EN ADELANTE)$/i.exec(colapsarEspacios(a.text())) ?? []
+      const rama = /^(\d+)\.html$/.exec(a.attr('href') ?? '')?.[1]
+      return anio && desde && rama ? { anio, rama, desde: Number(desde), hasta: hasta ? Number(hasta) : Infinity } : null
+    }),
+)
+
+type Leyes = { readonly ramas: ReadonlyArray<string>; readonly faltaAnio?: string }
+
+/** Las páginas de leyes que pueden traer lo pedido; sin año ni número, cuáles hay para elegir. */
+async function leyesPara({ numero, anio }: ConsultaNorma): Promise<Leyes> {
+  const anuarios = anuariosDe((await pedirOk('El índice de leyes del Senado', `${BASE_SENADO}/arbol/${LEYES}.html`, { plazo: 25_000 })).cuerpo)
+  if (!anuarios.length) throw new CanarioError('el índice de leyes del Senado ya no trae una página por año')
+  if (!anio && !numero) return { ramas: [], faltaAnio: `las leyes se publican en una página por año y no se miraron: repite con anio, de ${anuarios[0]!.anio} a ${anuarios.at(-1)!.anio}` }
+  const n = Number(numero)
+  return { ramas: anuarios.filter((a) => (anio ? a.anio === anio : a.desde <= n && n <= a.hasta)).map((a) => a.rama) }
+}
+
 function ramasPara({ tipo = '' }: ConsultaNorma): ReadonlyArray<string> {
   const t = paraComparar(tipo)
   if (t.includes('constitucion')) return [CONSTITUCION]
@@ -139,7 +163,8 @@ function ramasPara({ tipo = '' }: ConsultaNorma): ReadonlyArray<string> {
 }
 
 async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
-  const listadas = (await Promise.all(ramasPara(c).map(listarRama))).flat()
+  const [ramas, leyes] = [ramasPara(c), ramasPara(c).includes(LEYES) ? await leyesPara(c) : undefined]
+  const listadas = (await Promise.all([...ramas.filter((r) => r !== LEYES), ...(leyes?.ramas ?? [])].map(listarRama))).flat()
   if (!listadas.length) throw new CanarioError('el árbol normativo de la Secretaría del Senado ya no devuelve enlaces ../<norma>.html')
   const fijas = FIJAS.map(([archivo, titulo, tipo, numero, anio]) => ({
     ...hallazgo(archivo, titulo, 'Secretaría del Senado (articulado en HTML sin cifrar)'),
@@ -147,8 +172,11 @@ async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
   }))
   const aguja = paraComparar(c.palabras ?? '')
   const unicos = [...new Map([...fijas, ...listadas].map((h) => [h.url, h])).values()]
+  const hallazgos = unicos.filter((h) => esDeLaConsulta(h, c) && paraComparar(`${h.titulo} ${h.resumen} ${h.url}`).includes(aguja)).slice(0, limite)
+  exigir(hallazgos.length || !leyes?.faltaAnio, `En la Secretaría del Senado no hay códigos ni estatutos con eso; ${leyes?.faltaAnio}.`)
   return {
-    hallazgos: unicos.filter((h) => esDeLaConsulta(h, c) && paraComparar(`${h.titulo} ${h.resumen} ${h.url}`).includes(aguja)).slice(0, limite),
+    hallazgos,
+    nota: leyes?.faltaAnio && `Solo códigos, estatutos y Constitución: ${leyes.faltaAnio}.`,
     cobertura:
       'Consulta la Constitución Política de 1991, el Reglamento del Congreso (Ley 5 de 1992), el Código Nacional de Seguridad y Convivencia (Ley 1801 de 2016), códigos, estatutos generales y leyes en SecretariadelSenado.',
     limitaciones:
