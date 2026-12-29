@@ -17,8 +17,11 @@ type Nodo = { readonly id: number; readonly code: string | null; readonly descri
 
 const compatible = (nodo: string, buscado: string): boolean => nodo.startsWith(buscado) || buscado.startsWith(nodo)
 
-// El capítulo (2 dígitos) se omite: de la partida hacia abajo cada nivel distingue la línea.
-const nivelDe = (n: Nodo): string => (n.code?.length === 2 ? '' : textoDeFragmento(n.description).replace(/^[-\s]+|:$/g, ''))
+// El capítulo (2 dígitos) y los encabezados de subcapítulo en romanos se omiten: de la partida hacia abajo cada nivel distingue la línea.
+const nivelDe = (n: Nodo): string => {
+  const texto = textoDeFragmento(n.description).replace(/^[-\s]+|:$/g, '')
+  return n.code?.length === 2 || (n.code === null && /^[IVX]+\.\s/.test(texto)) ? '' : texto
+}
 
 type Recorrido = { readonly buscado: string; readonly destino: string; readonly hojas: Hoja[] }
 
