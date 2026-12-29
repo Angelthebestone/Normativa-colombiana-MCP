@@ -27,7 +27,7 @@ type Medida = {
   readonly conditions: ReadonlyArray<unknown>
 }
 
-type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; readonly taxRate: string | null; readonly noteFileContent: string | null; readonly revisionDate: string }
+type Impuesto = { readonly taxType: string; readonly taxLabel: string | null; readonly taxRate: string | null; readonly noteFileContent: string | null; readonly revisionDate: string | null }
 
 type Documento = { readonly code: string; readonly label?: string; readonly type: string }
 
@@ -75,10 +75,11 @@ const textoDeNota = (html: string | null): string | undefined => (html ? recorta
 async function lineaImpuestos(h: Hoja, destino: string): Promise<Linea> {
   const impuestos = await lista<Impuesto>(`taxes/get/${completo(h.codigo)}/${ORIGEN}/${destino}`)
   const datos = impuestos.flatMap((i): ReadonlyArray<Dato> => {
-    if (typeof i.taxType !== 'string' || typeof i.revisionDate !== 'string') throw new CanarioError(`${QUIEN}: un impuesto ya no trae taxType y revisionDate`)
+    if (typeof i.taxType !== 'string' || !('revisionDate' in i)) throw new CanarioError(`${QUIEN}: un impuesto ya no trae taxType y revisionDate`)
     const nombre = i.taxType === 'VAT' ? 'IVA' : i.taxType === 'EXC' ? 'Impuesto especial' : i.taxType
     return [
-      [`${nombre}${i.taxLabel ? ` (${i.taxLabel})` : ''}`, `${i.taxRate ?? 'sin tasa publicada'} · revisado por la fuente el ${i.revisionDate}`],
+      // Access2Markets marca con «-» y sin fecha el impuesto que no publica (medido el 2026-12-29).
+      [`${nombre}${i.taxLabel ? ` (${i.taxLabel})` : ''}`, `${!i.taxRate || i.taxRate === '-' ? 'sin tasa publicada' : i.taxRate}${i.revisionDate ? ` · revisado por la fuente el ${i.revisionDate}` : ''}`],
       [`Nota del ${nombre}`, textoDeNota(i.noteFileContent)],
     ]
   })
