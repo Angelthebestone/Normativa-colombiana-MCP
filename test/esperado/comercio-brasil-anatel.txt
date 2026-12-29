@@ -1,0 +1,33 @@
+Modo: comercio exterior. Exportar de Colombia a Brasil. Bloque: requisitos. Código: 851713.
+Fuente: Gobierno de Brasil — Siscomex, Gecex y Receita (siscomex). Textos de la fuente en portugués.
+Estado del bloque: cubierto en parte. Solo el tratamiento administrativo de los órganos anuentes que se publica por código; las reglas por descripción no se cruzan.
+Enlace oficial: https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/ta-imp-anuenteweb.xlsx
+
+1. DECEX: Licenciamento Não-automático (NCM 85)
+   Aplica a: NCM/Destaque
+   Destaque: PRODUTO AMPARADO INCISO V ART.4 DEC.5171/04
+   Sistema: LI/DI (Anuente Web)
+   Enlace: https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/ta-imp-anuenteweb.xlsx
+
+2. DECEX: Licenciamento Não-automático (NCM 85)
+   Aplica a: Material usado
+   Sistema: LI/DI (Anuente Web)
+   Enlace: https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/ta-imp-anuenteweb.xlsx
+
+3. DECEX: Operação Impedida (NCM 85)
+   Aplica a: País/NCM
+   Sistema: LI/DI (Anuente Web)
+   Enlace: https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/ta-imp-anuenteweb.xlsx
+
+4. ANATEL: Monitoramento
+   Condición publicada: NCM (85044010; 8506; 85171; 85176; 85269200; 85287; 85437011; 85442000; 85444200; 85444900; 854470)
+   Tipo de LPCO: Sem Licenciamento
+   Fundamento: Lei nº 9.472, de 16 de julho de de 1997 / Resolução nº 715, de 23 de outubro de 2019 / Ato nº 18086, de 25 de novembro de 2025
+   Sistema: LPCO / DUIMP (Portal Único)
+   Enlace: https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/compilado_ta_anuente_2026.xlsx
+
+Líneas 1-4 de 4.
+89 de 98 filas del libro de LPCO describen la mercancía sin código y no se cruzan (DECEX 21, IBAMA 19, Inmetro 10, ANVISA 8, MAPA 8, CNEN 5, Suframa 5, ANP 4, Exército 3, CNPq 2, DPF 2, MCTI 1, MD 1): revísalas en https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao/compilado_ta_anuente_2026.xlsx
+ref: comercio:exportar.brasil.requisitos.851713.-.1:3bd465
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

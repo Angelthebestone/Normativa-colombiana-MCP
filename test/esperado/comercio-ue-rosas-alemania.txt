@@ -7,7 +7,7 @@ Estado del bloque: cubierto.
    Low-value consignment customs duty (ERGA OMNES): 3.00 EUR · período 01/11/2026 a sin fin publicado · acto R2603820 · con condiciones (ver enlace)
    Supplementary unit (ERGA OMNES): p/st · período 01/01/2008 a sin fin publicado · acto R0615492
    Tariff preference (Colombia): 0% · período 01/08/2013 a sin fin publicado · acto D1207350
-   Additional duties (ERGA OMNES): sin fórmula publicada (ver condiciones en el enlace) · período 20/07/2025 a sin fin publicado · acto R2512270 · con condiciones (ver enlace) · excluye: Belarus, Russian Federation · nota: In case the goods are exported directly or indirectly from the Russian Federation or from Belarus, the additional customs duty based on Council Regulation (EU) 2025/1227 is applied.
+   Additional duties (ERGA OMNES): 50.00% (Products exported directly or indirectly from the Russian Federation or Belarus) / 0% (demás casos) · período 20/07/2025 a sin fin publicado · acto R2512270 · con condiciones (ver enlace) · excluye: Belarus, Russian Federation
    Enlace: https://trade.ec.europa.eu/access-to-markets/en/results?product=060311&origin=CO&destination=DE
 
 Líneas 1-1 de 1.

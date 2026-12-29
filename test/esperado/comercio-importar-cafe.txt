@@ -12,7 +12,7 @@ Enlace oficial: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
    Enlace: https://muisca.dian.gov.co/WebArancel/DefMenuConsultas.faces
 
 Líneas 1-1 de 1.
-No se comprobaron preferencias por origen (China puede tener acuerdo con Colombia) ni medidas de defensa comercial.
+No se comprobaron preferencias por origen (si aplica algún acuerdo comercial con China) ni medidas de defensa comercial.
 ref: comercio:importar.china.arancel.0901119000.-.1:44de3a
 Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
 
