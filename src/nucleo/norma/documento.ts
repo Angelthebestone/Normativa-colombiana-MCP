@@ -18,8 +18,9 @@ export type Pagina<B extends Bloque = Bloque> = {
   readonly total: number
 }
 
+// El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
@@ -35,11 +36,17 @@ const numeroLimpio = (n: string): string =>
     .replace(/\.$/, '')
     .replace(/^0+(?=\d)/, '')
 
+const inicioDeEncabezado = (texto: string, m: RegExpMatchArray): number => {
+  let pos = m.index! + (m[0].startsWith('\n') ? 1 : 0)
+  while (pos < texto.length && /[\s"“”«»]/.test(texto[pos]!)) pos += 1
+  return pos
+}
+
 function iniciosDeArticulo(texto: string): Array<{ pos: number; numero: string }> {
   const inicios: Array<{ pos: number; numero: string }> = []
   let anunciados = new Set<string>()
   for (const m of texto.matchAll(RE_ENCABEZADO)) {
-    const pos = m.index + (m[0].startsWith('\n') ? 1 : 0)
+    const pos = inicioDeEncabezado(texto, m)
     const numero = `${m[2] ? 'transitorio ' : ''}${numeroLimpio(m[3]!)}`
     // «Art.» también abre una remisión partida de renglón: solo es artículo si sigue la cuenta.
     if (m[1] && Number(numero) !== Number(inicios.at(-1)?.numero) + 1) continue
