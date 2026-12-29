@@ -98,10 +98,12 @@ export const sidn = regulador({
     const url = exigirOrigen(sidn, pedida)
     const nombre = decodeURIComponent(new URL(url).pathname.split('/').at(-1) ?? '').replace(/\.pdf$/i, '')
     const lectura = await leerPdf(sidn, { titulo: nombre, url })
+    // El OCR del Diario Oficial deja el membrete en la primera línea (Ley 23 de 1981, medido el 2026-12-29).
+    const texto = lectura.texto.replace(/^[^\n]*D\s*M?\s*A\s*R\s*I\s*O\s+O\s*F\s*I\s*C\s*I\s*A\s*L[^\n]*\n?/i, '')
     const id = identidadDeTitulo(nombre)
-    if (!id) return lectura
+    if (!id) return { ...lectura, texto }
     const { registros } = await consultar({ tipo: id.tipo, numero: id.numero, anio: id.anio, limite: 20 })
     const ficha = registros.find((r) => r.acto.url === url)
-    return ficha ? { ...lectura, titulo: ficha.acto.titulo ?? nombre, ficha: ficha.ficha } : lectura
+    return ficha ? { ...lectura, texto, titulo: ficha.acto.titulo ?? nombre, ficha: ficha.ficha } : { ...lectura, texto }
   },
 })
