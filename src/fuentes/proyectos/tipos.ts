@@ -5,7 +5,7 @@ export type FuenteDeProyecto = Camara | 'sucop'
 export type ClaseDeProyecto = 'ley' | 'acto_legislativo' | 'decreto' | 'resolucion'
 
 /** El número con que una cámara radicó el proyecto: «311/2024S» es Senado, número 311, año 2024. */
-export type NumeroDeProyecto = { readonly camara: Camara; readonly numero: string; readonly anio: string; readonly acumulado?: true }
+export type NumeroDeProyecto = { readonly camara: Camara; readonly numero: string; readonly anio: string; readonly acumulado?: true; readonly segunFuente?: string }
 
 /** Un documento que el portal asocia al proyecto; sin `url`, solo se conoce su gaceta. */
 export type Documento = { readonly etapa: string; readonly url?: string; readonly gaceta?: string }
@@ -62,31 +62,49 @@ export type ContextoDeNumero = { readonly legislatura?: string; readonly fecha?:
 const NUMERO = /(\d{1,4})\s*\/\s*(\d{2}|\d{4})(?!\d)/g
 const ACUMULADO = /\bacum(?:ulado)?\b/i
 const ANIO = /\b((?:19|20)\d{2})\b/g
+// Un año de dos dígitos vale si cae desde un año antes del inicio de la legislatura hasta ocho después de su fin.
+const ANTES_DEL_INICIO = 1
+const DESPUES_DEL_FIN = 8
 
-const añosDe = (texto: string | undefined): ReadonlyArray<string> => [...(texto ?? '').matchAll(ANIO)].map((m) => m[1]!)
+const aniosDe = (texto: string | undefined): ReadonlyArray<string> => [...(texto ?? '').matchAll(ANIO)].map((m) => m[1]!)
 
-/** El siglo de la legislatura o de la fecha; si no hay contexto, el umbral de 1990. */
-function anioDe(crudo: string, contexto: ContextoDeNumero | undefined): string {
-  if (crudo.length === 4) return crudo
+function rangoDe(legislatura: string | undefined): { readonly inicio: number; readonly fin: number } | undefined {
+  const anios = aniosDe(legislatura).map(Number)
+  if (!anios.length) return undefined
+  return { inicio: Math.min(...anios), fin: Math.max(...anios) }
+}
+
+/** El siglo cuyo año cae en la ventana de la legislatura; si ninguno, la fecha o el inicio. */
+function anioDe(crudo: string, contexto: ContextoDeNumero | undefined): { readonly anio: string; readonly corregido: boolean } {
+  if (crudo.length === 4) return { anio: crudo, corregido: false }
   const aa = crudo.padStart(2, '0')
-  const años = [...añosDe(contexto?.legislatura), ...añosDe(contexto?.fecha)]
-  const porSufijo = años.find((y) => y.endsWith(aa))
-  if (porSufijo) return porSufijo
-  const siglo = años[0]?.slice(0, 2)
-  const candidato = `${siglo ?? (Number(aa) >= 90 ? '19' : '20')}${aa}`
-  const legs = añosDe(contexto?.legislatura)
-  // «030/19» en la legislatura 1991-1992 no es 1919 ni 2019: manda la fecha o el año en que empieza (medido el 2026-12-29).
-  if (legs.length && !legs.includes(candidato) && !años.some((y) => y.endsWith(aa))) return añosDe(contexto?.fecha)[0] ?? legs[0]!
-  return candidato
+  const rango = rangoDe(contexto?.legislatura)
+  if (rango) {
+    const cabe = (y: string): boolean => {
+      const n = Number(y)
+      return n >= rango.inicio - ANTES_DEL_INICIO && n <= rango.fin + DESPUES_DEL_FIN
+    }
+    const siglos = [`19${aa}`, `20${aa}`].filter(cabe)
+    if (siglos.length === 1) return { anio: siglos[0]!, corregido: false }
+    if (siglos.length === 0) {
+      // «030/19» en 1991-1992 no es 1919 ni 2019 (medido el 2026-12-29).
+      return { anio: aniosDe(contexto?.fecha)[0] ?? String(rango.inicio), corregido: true }
+    }
+  }
+  return { anio: `${Number(aa) >= 90 ? '19' : '20'}${aa}`, corregido: false }
 }
 
 const numerosEn = (texto: string, camara: Camara, contexto: ContextoDeNumero | undefined, acumulado: boolean): ReadonlyArray<NumeroDeProyecto> =>
-  [...texto.matchAll(NUMERO)].map(([, numero = '', anio = '']) => ({
-    camara,
-    numero: numero.padStart(3, '0'),
-    anio: anioDe(anio, contexto),
-    ...(acumulado ? { acumulado: true as const } : {}),
-  }))
+  [...texto.matchAll(NUMERO)].map(([, numero = '', crudo = '']) => {
+    const { anio, corregido } = anioDe(crudo, contexto)
+    return {
+      camara,
+      numero: numero.padStart(3, '0'),
+      anio,
+      ...(acumulado ? { acumulado: true as const } : {}),
+      ...(corregido ? { segunFuente: crudo } : {}),
+    }
+  })
 
 /** Todos los números de un campo; los acumulados («166/23 Acum 192/23») salen marcados. */
 export const numerosDe = (texto: string | null | undefined, camara: Camara, contexto?: ContextoDeNumero): ReadonlyArray<NumeroDeProyecto> => {

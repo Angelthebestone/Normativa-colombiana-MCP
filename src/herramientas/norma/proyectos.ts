@@ -94,12 +94,17 @@ function estadoDeFuente(r: Respuesta, mostrados: number): string {
   return `${nombre}: ${cuantos}.${r.nota ? ` ${r.nota}` : ''}`
 }
 
-const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>): string =>
-  numeros.map((n) => `${n.acumulado ? 'acumulado ' : ''}${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`).join(', ')
+const numerosDichos = (numeros: ReadonlyArray<NumeroDeProyecto>, conFuente = false): string =>
+  numeros
+    .map((n) => {
+      const dicho = `${n.acumulado ? 'acumulado ' : ''}${NOMBRE_FUENTE[n.camara]} ${n.numero}/${n.anio}`
+      return conFuente && n.segunFuente ? `${dicho} (${n.numero}/${n.segunFuente} según la fuente)` : dicho
+    })
+    .join(', ')
 
 const estadoSegun = (fuente: FuenteDeProyecto, estado: string): string => (estado ? `Estado según ${NOMBRE_FUENTE[fuente]}: ${estado}` : `${NOMBRE_FUENTE[fuente]} no publica estado.`)
 
-const nombreDe = (p: Proyecto): string => `Proyecto de ${NOMBRE_CLASE[p.clase]} ${'codigo' in p ? p.codigo : numerosDichos(p.numeros)}`
+const nombreDe = (p: Proyecto, conFuente = false): string => `Proyecto de ${NOMBRE_CLASE[p.clase]} ${'codigo' in p ? p.codigo : numerosDichos(p.numeros, conFuente)}`
 
 function detalleDe(p: Proyecto): ReadonlyArray<string> {
   if ('codigo' in p) return [`Entidad: ${p.entidad || 'no consta'}`, `Consulta: del ${p.apertura || '?'} al ${p.cierre || '?'}`]
@@ -177,7 +182,7 @@ async function fichaDe(p: Proyecto): Promise<string> {
   const ley = 'numeros' in p ? leyDe(p.leySegunFuente, p.fuente) : ''
   return enLineas(
     `Lectura de un proyecto de ${NOMBRE_CLASE[p.clase]}: NO es una norma vigente.`,
-    nombreDe(p),
+    nombreDe(p, true),
     p.titulo,
     estadoSegun(p.fuente, p.estadoPublicado),
     otra,

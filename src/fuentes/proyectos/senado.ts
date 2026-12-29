@@ -63,12 +63,13 @@ function jsonDe(cuerpo: string): Sobre {
 function proyectoDe(coleccion: Coleccion, f: Fila, legislatura: string): ProyectoDeLey | undefined {
   const { id, titulo } = f
   if (!id || !titulo?.trim()) return undefined
+  const dicha = legislatura || (f.cuatrenio ? `cuatrenio ${f.cuatrenio}` : '')
   return {
     clase: coleccion === 'pal' ? 'acto_legislativo' : 'ley',
     fuente: 'senado',
     id: `${coleccion}-${id}`,
-    numeros: [...numerosDe(f.numero_senado, 'senado', { legislatura: legislatura || (f.cuatrenio ? `cuatrenio ${f.cuatrenio}` : '') }), ...numerosDe(f.numero_camara, 'camara', { legislatura: legislatura || (f.cuatrenio ? `cuatrenio ${f.cuatrenio}` : '') })],
-    legislatura: legislatura || (f.cuatrenio ? `cuatrenio ${f.cuatrenio}` : ''),
+    numeros: [...numerosDe(f.numero_senado, 'senado', { legislatura: dicha }), ...numerosDe(f.numero_camara, 'camara', { legislatura: dicha })],
+    legislatura: dicha,
     titulo: titulo.trim(),
     autores: f.autor?.trim() ?? '',
     estadoPublicado: f.estado?.trim() ?? '',
