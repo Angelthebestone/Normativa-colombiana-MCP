@@ -10,13 +10,21 @@ import { ley1592 } from './sanciones.ts'
 const PORTAL = 'https://hts.usitc.gov/'
 const NOTA_52 = 'https://hts.usitc.gov/search?query=9903.05.32'
 
-type Consultado = { readonly revision: Revision; readonly indice: IndiceHts; readonly lineas: ReadonlyArray<LineaHts> }
+type Consultado = { readonly revision: Revision; readonly indice: IndiceHts; readonly lineas: ReadonlyArray<LineaHts>; readonly aviso: ReadonlyArray<string> }
+
+// Los 6 primeros dígitos son del sistema armonizado; los demás, de cada país: un código ajeno cae a 8 y luego a 6.
+const PREFIJOS = [8, 6]
 
 async function consultar(codigo: string): Promise<Consultado | Inexistente> {
   const revision = await revisionVigente()
   const indice = await indiceHts(revision)
-  const lineas = porPrefijo(indice.lineas, codigo)
-  if (lineas.length) return { revision, indice, lineas }
+  for (const largo of [codigo.length, ...PREFIJOS.filter((n) => n < codigo.length)]) {
+    const prefijo = codigo.slice(0, largo)
+    const lineas = porPrefijo(indice.lineas, prefijo)
+    if (!lineas.length) continue
+    const aviso = prefijo === codigo ? [] : [`El HTS no tiene líneas para ${codigo}: se muestran las de ${prefijo}. Los dígitos del séptimo en adelante son propios de cada país.`]
+    return { revision, indice, lineas, aviso }
+  }
   return { tipo: 'codigo_inexistente', detalle: `El ${revision.nombre} no tiene líneas que empiecen por ${codigo}.`, enlace: PORTAL }
 }
 
@@ -29,6 +37,8 @@ const fila = (f: Fila99): string => `${f.n} «${f.g}» — ${f.d}`
 
 // Todo va aparte y sin sumar: las listas de las notas 16, 33 y 52 no vienen en el fichero.
 function notasDelCapitulo99(indice: IndiceHts, r: Revision, p: Pedido): ReadonlyArray<string> {
+  // Quien consulta el propio capítulo 99 ya tiene las filas como líneas.
+  if (p.codigo.startsWith('99')) return []
   const { colombia, exenciones, medidas } = filasPara(indice.capitulo99, p.codigo)
   if (!colombia.length) return [`El ${r.nombre} no trae ninguna fila del capítulo 99 que nombre a Colombia; compruébalo en ${PORTAL}.`]
   const recargo = colombia.map((c) => `Recargo aparte, no incluido en las tasas de arriba: ${fila(c)}. No se comprueba si este código está exento (nota 52 del capítulo 99): ${NOTA_52}`)
@@ -63,7 +73,7 @@ async function arancel(p: Pedido): Promise<Respuesta> {
   const c = await consultar(p.codigo)
   if ('tipo' in c) return c
   const lineas = c.lineas.slice(p.desde, p.desde + p.cuantos).map((l) => lineaDeArancel(l, c.revision))
-  const notas = [...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), 'Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.']
+  const notas = [...c.aviso, ...notasDelCapitulo99(c.indice, c.revision, p), ...notaDeAnio(c.revision), 'Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.']
   const estado = { tipo: 'parcial', motivo: 'Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.', enlace: PORTAL } as const
   return { tipo: 'hallado', estado, lineas, total: c.lineas.length, notas }
 }
@@ -73,7 +83,7 @@ async function impuestos(p: Pedido): Promise<Respuesta> {
   if ('tipo' in c) return c
   const todas = [await mpf(), await hmf()]
   const estado = { tipo: 'parcial', motivo: 'Solo las tarifas aduaneras MPF y HMF; no se miran impuestos especiales ni internos.', enlace: 'https://www.cbp.gov/' } as const
-  return hallado(estado, todas, p, ['Impuestos especiales e internos (como el de petróleo): no se consultan; no significa que no haya.'])
+  return hallado(estado, todas, p, [...c.aviso, 'Impuestos especiales e internos (como el de petróleo): no se consultan; no significa que no haya.'])
 }
 
 async function requisitos(p: Pedido): Promise<Respuesta> {
@@ -81,6 +91,7 @@ async function requisitos(p: Pedido): Promise<Respuesta> {
   if ('tipo' in c) return c
   const estado = { tipo: 'parcial', motivo: 'Solo las alertas de importación de la FDA para Colombia, que no van por código; APHIS y CBP no admiten consulta automática.', enlace: ALERTAS } as const
   return hallado(estado, await alertasDeColombia(), p, [
+    ...c.aviso,
     'Para alimentos la FDA exige aviso previo (21 CFR 1.279): https://www.ecfr.gov/current/title-21/section-1.279',
     'Para plantas y flores, APHIS (7 CFR 319): https://www.ecfr.gov/current/title-7/part-319 y https://acir.aphis.usda.gov/s/',
     'Que no salga una alerta del producto no significa que no haya requisitos.',

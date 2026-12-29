@@ -69,7 +69,7 @@ export function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
     const indent = Number(fila.indent)
     while (padres.length && padres.at(-1)!.indent >= indent) padres.pop()
     const digitos = soloDigitos(fila.htsno)
-    if ((digitos.length === 8 || digitos.length === 10) && !digitos.startsWith('99')) lineas.push(lineaDe(fila, padres))
+    if (digitos.length === 8 || digitos.length === 10) lineas.push(lineaDe(fila, padres))
     padres.push({ indent, fila })
   }
   const conHijas = new Set(lineas.filter((l) => l.c.length === 10).map((l) => l.c.slice(0, 8)))
