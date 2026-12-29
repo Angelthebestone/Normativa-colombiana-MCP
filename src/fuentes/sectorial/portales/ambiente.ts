@@ -130,7 +130,7 @@ export const anm = deListado({
   filtrar: (xs) => xs,
   total: () => undefined,
   nota: (_r, { anio }) =>
-    anio && 'El año se aplicó solo a resoluciones y sobre la fecha de publicación en el portal, no sobre el que lleva el número del acto; en circulares no se pudo filtrar por año y se listan sin filtrar.',
+    anio && 'El portal filtra las resoluciones por fecha de publicación y no las circulares; solo se muestran las que llevan ese año en el número, de la primera página de cada listado: que no aparezca no prueba que no esté.',
 })
 
 const NOTIFICACIONES = `${ANM}/notificaciones-por-avisos`

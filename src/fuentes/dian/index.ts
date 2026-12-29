@@ -48,7 +48,8 @@ async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
       const h = hallazgoDe({ fuente: 'dian', link: d.link }, { titulo: d.nombre, resumen: d.epigrafe, url: urlDe(d.link), emisor: d.entidad })
       return h.identidad && c.tipo && porEnlace(d.link) ? { ...h, identidad: { ...h.identidad, tipo: normalizarTipo(c.tipo) } } : h
     })
-    .filter((h) => !c.numero || esDeLaConsulta(h, c))
+    // Antes de recortar: la lista trae todo y el año o el tipo pueden estar más allá de `limite`.
+    .filter((h) => esDeLaConsulta(h, c))
   return {
     hallazgos: hallazgos.slice(0, limite),
     cobertura: 'El normograma de la DIAN cubre lo tributario, aduanero y cambiario.',

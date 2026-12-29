@@ -123,6 +123,9 @@ export const porTexto = (xs: ReadonlyArray<ActoSectorial>, texto = '', campos = 
 
 export const porAnio = (xs: ReadonlyArray<ActoSectorial>, anio: string | undefined): ActoSectorial[] => xs.filter((a) => !anio || a.anio === anio)
 
+/** El criterio de año de la cascada: un acto sin año legible se conserva. Toda fuente lo aplica antes de recortar a `limite`. */
+export const delAnio = (xs: ReadonlyArray<ActoSectorial>, anio: string | undefined): ActoSectorial[] => xs.filter((a) => !anio || !a.anio || a.anio === anio)
+
 export const porAnioDesc = (xs: ReadonlyArray<ActoSectorial>): ActoSectorial[] => [...xs].sort((a, b) => (a.anio === b.anio ? 0 : a.anio < b.anio ? 1 : -1))
 
 function similitud(a: string, b: string): number {
@@ -243,7 +246,7 @@ async function buscarListado(f: Listado, leer: ReturnType<typeof lectorDe>, o: O
   const leidos = paginas.flatMap((p) => p.actos)
   const utiles = f.descartar ? leidos.filter((a) => !f.descartar?.(a)) : leidos
   const { items: unicos, fusionadas } = f.fusionar ? fusionar(utiles) : { items: utiles, fusionadas: 0 }
-  const filtrados = f.filtrar ? f.filtrar(unicos, o) : porAnio(porTexto(unicos, o.texto, f.campos), o.anio)
+  const filtrados = delAnio(f.filtrar ? f.filtrar(unicos, o) : porAnio(porTexto(unicos, o.texto, f.campos), o.anio), o.anio)
   const delTipo = f.enOrdenDelPortal ? filtrados : filtrarPorTipo(filtrados, o.tipo)
   const ordenados = f.enOrdenDelPortal || o.texto ? delTipo : porAnioDesc(delTipo)
   const r: Recuento = { leidos: leidos.length, fusionadas, descartados: leidos.length - utiles.length, total: ordenados.length, declarado: paginas.map((p) => p.declarado) }

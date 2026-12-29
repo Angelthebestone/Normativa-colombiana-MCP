@@ -13,6 +13,8 @@ import { regulador, type ActoSectorial, acto, limpio, fusionar, porAnio, porAnio
 const RELATORIA = 'https://relatoria.colombiacompra.gov.co'
 const SIN_RESULTADOS_ANCP = /No se encontraron resultados que coincidan/i
 const POR_PAGINA_ANCP = 10
+// Tope de páginas por sección cuando se filtra por año, que el portal no sabe filtrar.
+const PAGINAS_ANCP_POR_ANIO = 5
 
 type SeccionAncp = 'normativa' | 'conceptos'
 type PaginaAncp = { readonly actos: ReadonlyArray<ActoSectorial>; readonly paginas: number }
@@ -58,20 +60,26 @@ export const ancp = regulador({
   async buscar({ texto = '', tipo, anio, limite }) {
     const secciones = tipo ? segunTipo<ReadonlyArray<SeccionAncp>>(tipo, [['concepto', ['conceptos']]], ['normativa']) : (['normativa', 'conceptos'] as const)
     const listas: ActoSectorial[][] = []
-    let quedan = 0
+    let [quedan, leidas] = [0, 0]
     for (const seccion of secciones) {
       const primera = await paginaAncp(seccion, texto, 1)
-      const actos = [...primera.actos]
+      const actos = porAnio(primera.actos, anio)
       const cupo = Math.ceil(limite / secciones.length)
-      const hasta = Math.min(primera.paginas, Math.ceil(cupo / POR_PAGINA_ANCP))
-      for (let p = 2; p <= hasta; p++) actos.push(...(await paginaAncp(seccion, texto, p)).actos)
-      listas.push(porAnio(actos, anio))
-      quedan += primera.paginas - hasta
+      // Con anio se sigue pasando páginas hasta juntar el cupo: el año se filtra antes de recortar.
+      const tope = Math.min(primera.paginas, anio ? PAGINAS_ANCP_POR_ANIO : Math.ceil(cupo / POR_PAGINA_ANCP))
+      let p = 1
+      while (p < tope && (!anio || actos.length < cupo)) actos.push(...porAnio((await paginaAncp(seccion, texto, ++p)).actos, anio))
+      listas.push(actos)
+      quedan += primera.paginas - p
+      leidas = Math.max(leidas, p)
     }
     const max = Math.max(0, ...listas.map((l) => l.length))
     const items: ActoSectorial[] = []
     for (let i = 0; i < max; i++) for (const l of listas) if (l[i]) items.push(l[i]!)
-    const nota = quedan ? `El portal tiene ${quedan} página(s) más de resultados: sube limite o afina las palabras.` : undefined
+    const parcial = anio && items.length < limite
+    const nota = !quedan ? undefined : parcial
+      ? `Solo se revisaron las primeras ${leidas} página(s) de cada sección y quedan ${quedan}: que un acto de ${anio} no aparezca no prueba que no esté. Afina las palabras.`
+      : `El portal tiene ${quedan} página(s) más de resultados: sube limite o afina las palabras.`
     return { items: items.slice(0, limite), nota }
   },
   async leer(pedida) {
