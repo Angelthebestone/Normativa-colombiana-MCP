@@ -1,6 +1,7 @@
 import { clausulasDeFiltros, type ColumnasDeFiltros, porNombreONit, nitVisible, proponenteSecopI, indiceDe, filasDelContrato, relacionadosDe, type Contrato, type FiltroContratos, type FuenteContratos, type PaginaContratos, type Relacionados, enlaceDeProceso, texto, textoEntero, textoLibre, ubicacionDe, valorLegible } from '../registros.ts'
 import { diaDe } from '../../../nucleo/fecha.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { mensajeDe } from '../../../nucleo/registro.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
 import { conjuntoDe, consultaPaginada, type Fila, filasDe, rotuloDe } from '../../../nucleo/socrata.ts'
 
@@ -96,8 +97,17 @@ const contratos = async (consulta: Consulta): Promise<ReadonlyArray<Contrato>> =
 
 // Un proceso publica una fila por contrato con el mismo número: no son repetidas.
 async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
-  const filas = await contratos(consultaDe(filtro))
-  return { contratos: filas.slice(0, filtro.limite), hayMas: filas.length > filtro.limite, repetidos: 0 }
+  try {
+    const filas = await contratos(consultaDe(filtro))
+    return { contratos: filas.slice(0, filtro.limite), hayMas: filas.length > filtro.limite, repetidos: 0 }
+  } catch (e) {
+    const textoError = mensajeDe(e)
+    const sinAcote = !filtro.entidad && !filtro.contratista && !filtro.palabras
+    if (sinAcote && /tiempo de espera|503|504/i.test(textoError)) {
+      throw new Error(`${textoError} En SECOP I (14,6 M de filas) filtrar sin entidad, contratista ni palabras suele agotar el plazo; acota por entidad o por un rango de fechas más corto (desde/hasta).`, { cause: e })
+    }
+    throw e
+  }
 }
 
 const resumenDe = (c: Contrato): string => [c.contratista ?? 'sin contratista publicado', c.valor && `valor ${valorLegible(c.valor)}`, c.fechaFirma && `firma ${c.fechaFirma}`].filter(Boolean).join('; ')
