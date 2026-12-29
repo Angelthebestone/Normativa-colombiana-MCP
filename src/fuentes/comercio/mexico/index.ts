@@ -17,6 +17,8 @@ async function consultar(codigo: string): Promise<Consultado | Inexistente> {
   return { tipo: 'codigo_inexistente', detalle: `La Base única ${base.archivo} no tiene fracciones que empiecen por ${codigo}.`, enlace: PORTADA }
 }
 
+const tasaMx = (t: string): string => (/^\d+(?:\.\d+)?$/.test(t) ? `${t} %` : t)
+
 /** «2016-2025: 20.0; 2026: 16.0; desde 2030: 0.0», juntando los años que repiten tasa. */
 export function calendario({ anios, tasas }: Pick<FilaAcuerdo, 'anios' | 'tasas'>): string {
   const tramos: { desde: string; hasta: string; tasa: string }[] = []
@@ -25,7 +27,7 @@ export function calendario({ anios, tasas }: Pick<FilaAcuerdo, 'anios' | 'tasas'
     if (ultimo && ultimo.tasa === tasas[i]) ultimo.hasta = anio
     else tramos.push({ desde: anio, hasta: anio, tasa: tasas[i]! })
   })
-  return tramos.map((t, i) => `${i === tramos.length - 1 ? `desde ${t.desde}` : t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${t.tasa} %`).join('; ')
+  return tramos.map((t, i) => `${i === tramos.length - 1 ? `desde ${t.desde}` : t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${tasaMx(t.tasa)}`).join('; ')
 }
 
 const anioActual = (): string => fechaBogota().slice(0, 4)
@@ -35,7 +37,7 @@ function textoDeFila(f: FilaAcuerdo): string {
   if (!f.anios.length) return `${fraccion}: ${f.tasas.length ? `${f.tasas.join(' / ')} (columnas sin año identificable; ver el acuerdo)` : 'listada sin tasa preferencial'}`
   const hoy = anioActual()
   const i = f.anios.findLastIndex((a) => a <= hoy)
-  const vigente = i < 0 ? '' : `columna ${f.anios[i]}: ${f.tasas[i]} % · `
+  const vigente = i < 0 ? '' : `columna ${f.anios[i]}: ${tasaMx(f.tasas[i]!)} · `
   return `${fraccion}: ${vigente}calendario: ${calendario(f)}`
 }
 

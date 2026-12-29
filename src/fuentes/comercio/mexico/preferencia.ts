@@ -33,6 +33,8 @@ type Contexto = { encabezado: string; anios: ReadonlyArray<string> }
 // La regla es el final del encabezado, desde una palabra entera.
 const finDe = (texto: string): string => (texto.length > 400 ? `…${texto.slice(-400).replace(/^\S*\s+/, '')}` : texto)
 
+const TASA = /^\d+(?:\.\d+)?(?:\s*%\s*\+.*)?$/
+
 function filasDeTabla(tabla: string, contexto: Contexto): ReadonlyArray<FilaAcuerdo> {
   const salida: FilaAcuerdo[] = []
   for (const fila of filasHtml(tabla)) {
@@ -40,7 +42,8 @@ function filasDeTabla(tabla: string, contexto: Contexto): ReadonlyArray<FilaAcue
     const anios = c.flatMap((x) => anioDe(x) ?? [])
     if (anios.length) contexto.anios = anios
     if (!/^\d{4}\.\d\d\.\d\d$/.test(c[0] ?? '') || !rigeParaColombia(contexto.encabezado)) continue
-    const numeros = c.slice(2).filter((x) => /^\d+(?:\.\d+)?$/.test(x))
+    // Se conservan también las celdas con tasa compuesta («7.5% +0.27 Dls por Kg de azúcar») tal como las publica el DOF.
+    const numeros = c.slice(2).filter((x) => TASA.test(x))
     const completos = numeros.length === contexto.anios.length
     salida.push({ c: c[0]!.replaceAll('.', ''), n: c[0]!, d: c[1] ?? '', anios: completos ? [...contexto.anios] : [], tasas: numeros, regla: finDe(contexto.encabezado) })
   }
@@ -71,4 +74,4 @@ async function armar(): Promise<IndiceAcuerdo> {
 }
 
 // El acuerdo publicado en 2016 no cambia: se lee una vez.
-export const indiceAcuerdo = (): Promise<IndiceAcuerdo> => indiceDe('mx-acuerdo-2:5435456', (x): x is IndiceAcuerdo => INDICE.safeParse(x).success, armar)
+export const indiceAcuerdo = (): Promise<IndiceAcuerdo> => indiceDe('mx-acuerdo-3:5435456', (x): x is IndiceAcuerdo => INDICE.safeParse(x).success, armar)
