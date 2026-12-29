@@ -1,5 +1,5 @@
-2 bloque(s) contienen "elegir y ser elegido": Artículo 107, Artículo 272.
-Artículo 107 a Artículo 107 (1 de 2 bloques)
+1 bloque(s) contienen "elegir y ser elegido": Artículo 107.
+Artículo 107 a Artículo 107 (1 de 1 bloques)
 Artículo 107 — Contiene 1 nota(s) de "Modificado por". El texto original pudo haber cambiado.
 Artículo 107 — OJO: una nota de la fuente atribuye a «Decreto 027 de 2023» una reforma de esta constitución; una norma de rango decreto no puede reformar una de rango constitución. Se conserva la nota como la publica el portal: verifica en la norma citada antes de tratarla como reforma.
 CAPÍTULO 2.
@@ -22,7 +22,7 @@ PARÁGRÁFO TRANSITORIO 2. Las organizaciones políticas tendrán un año desde 
 PARÁGRAFO TRANSITORIO 3. Dentro de los tres meses siguientes a la promulgación del presente Acto Legislativo, el Gobierno Nacional, en cabeza del Ministerio del Interior y en coordinación con las autoridades electorales, radicará ante el Congreso de la República un proyecto de Ley Estatutaria que establezca los términos y condiciones de los mecanismos de elección de candidaturas y directivas de los partidos; y los mecanismos, requisitos y procedimientos de la fusión y escisión de todas o parte de las personerías jurídicas que integran una coalición.
 Será causal de pérdida de la Personería Jurídica de los partidos y movimientos políticos, abstenerse de utilizar algún mecanismo de democracia interna para la elección de los candidatos a cargos y Corporaciones Públicas de elección popular, establecida igualmente en la ley para tal fin.
 (Artículo MODIFICADO por el Art. 2 del Decreto 027 de 2023)
-Trozo siguiente: norma con ref="gestor:4125", buscar="elegir y ser elegido", desde=1.
+No quedan más.
 Constitución Política de Colombia — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4125 — ref: gestor:4125
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

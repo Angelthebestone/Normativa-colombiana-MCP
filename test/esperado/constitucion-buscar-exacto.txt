@@ -1,7 +1,9 @@
 12 bloque(s) contienen "ser elegido": Artículo 99, Artículo 126, Artículo 172, Artículo 177, Artículo 179, Artículo 197, Artículo 204, Artículo 267, Artículo 272, Artículo 274, Artículo 299, Artículo transitorio 7.
-Artículo 99 a Artículo 179 (5 de 12 bloques)
-Contiene 3 nota(s) de "Modificado por". El texto original pudo haber cambiado.
+Artículo 99 a Artículo 204 (7 de 12 bloques)
+El texto mostrado contiene 3 marca(s) de derogatoria. Verifica si el aparte que te interesa sigue vigente.
+Contiene 4 nota(s) de "Modificado por". El texto original pudo haber cambiado.
 Contiene 1 nota(s) de control constitucional (exequibilidad condicionada, inexequibilidad o inhibición). El aparte afectado puede no regir tal como está escrito: lee la sentencia citada.
+Contiene 4 nota(s) que declaran exequible el texto o un aparte: el alcance de esa decisión está en la sentencia citada.
 ARTÍCULO 99. La calidad de ciudadano en ejercicio es condición previa e indispensable para ejercer el derecho de sufragio, para ser elegido y para desempeñar cargos públicos que lleven anexa autoridad o jurisdicción.
 Ver: Sentencias C-027/93, C-545/93, C-406/94, C-169/01, C-581/01, C-523/03.
 ARTÍCULO 126. Los servidores públicos no podrán en ejercicio de sus funciones, nombrar, postular, ni contratar con personas con las cuales tengan parentesco hasta el cuarto grado de consanguinidad, segundo de afinidad, primero civil, o con quien esten ligados por matrimonio o union permanente.
@@ -12,8 +14,7 @@ Quien haya ejercido en propiedad alguno de los cargos en la siguiente lista, no 
 Magistrado de la Corte Constitucional, de la Corte Suprema de Justicia, del Consejo de Estado, de la Comisión Nacional de Disciplina Judicial, Miembro de la Comisión de Aforados, Miembro del Consejo Nacional Electoral, Fiscal General de la Nación, Procurador General de la Nación, Defensor del Pueblo, Contralor General de la República y Registrador Nacional del Estado Civil.
 (Aparte tachado INEXEQUIBLE mediante Sentencia de la Corte Constitucional C-029 de 2018, salvo sobre los apartes declarados INEXEQUIBLES en la Sentencia de la Corte Constitucional C-373 de 2016.)
 (Artículo modificado por el artículo 2 del Acto Legislativo 2 de 2015)
-TEXTO ANTERIOR: Los servidores públicos no podrán nombrar como empleados a personas con las cuales tengan parentesco hasta el cuarto grado de consanguinidad, segundo de afinidad, primero civil, o con quien esten ligados por matrimonio o union permanente. Tampoco podrán designar a personas vinculadas por los mismos lazos con servidores públicos competentes para intervenir en su designación.
-Se exceptuan de lo previsto en este artículo los nombramientos que se hagan en aplicación de las normas vigentes sobre ingreso o ascenso por meritos.
+Hay redacción anterior: pídela con notas="completas".
 Ver: Ley 190 de 1995 (art. 6); Ley 136 de 1994 (art. 174, Lit. f); Ley 1904 de 2018 (arts. 1, 2, 4 Inc. 3 y 12 PARÁGRAFO Transitorio); Sentencias C-537/93, C-299/94, C-415/94, C-491/94, C-670/01, C-780/01, C-830/01, C-1105/01.
 ARTÍCULO 172. Para ser elegido senador se requiere ser colombiano de nacimiento, ciudadano en ejercicio y tener mas de treinta años de edad en la fecha de la elección.
 Ver: Ley 5 de 1992 (arts. 60 y 61); Leyes 43 (art. 28) y 80 (art. 43) de 1993; Sentencias C-487/93, C-130/94, C-145/94, C-093/01.
@@ -34,7 +35,17 @@ ARTÍCULO 179. No podrán ser congresistas:
 Las inhabilidades previstas en los numerales 2, 3, 5 y 6 se refieren a situaciones que tengan lugar en la circunscripción en la cual deba efectuarse la respectiva elección. La ley reglamentará los demás casos de inhabilidades por parentesco, con las autoridades no contemplados en estas disposiciones.
 Para los fines de este artículo se considerá que la circunscripción nacional coincide con cada una de las territoriales, excepto para la inhabilidad consignada en el numeral 5.
 Ver: Sentencias de la Corte Constitucional: C C-111-98; C-952-2001; Sentencias C-342/06, C-040/93, C-546/94, C-543/01, C-415/94, C-093/94, C-145/94, C-334/94, C-572/04, C-532/92, C-537/93, C-507/94, C-329/95, C-540/01, C-015/04, C-101/18; Leyes 80 (arts. 8 y 58), 84 (art. 23) y 104 (art. 14 PARÁGRAFO 2) de 1993; Ley 1881 de 2018 (art. 18); Ley 1437 de 2011 Art. 275 Num. 5; Ley 5 de 1992 (arts. 280 num. 4, 279 y 280); Ley 418 de 1997 (art. 9).
-Trozo siguiente: norma con ref="gestor:4125", buscar="ser elegido", exacto=true, desde=5.
+ARTÍCULO 197. No podrá ser elegido Presidente de la República el ciudadano que a cualquier título hubiere ejercido la Presidencia. Esta prohibición no cobija al Vicepresidente cuando la ha ejercido por menos de tres meses, en forma continua o discontinua, durante el cuatrienio. La prohibición de la reelección solo podrá ser reformada o derogada mediante referendo de iniciativa popular o asamblea constituyente.
+No podrá ser elegido Presidente de la República o Vicepresidente quien hubiere incurrido en alguna de las causales de inhabilidad consagradas en los numerales 1, 4 y 7 del artículo 179, ni el ciudadano que un año antes de la elección haya tenido la investidura de Vicepresidente o ejercido cualquierá de los siguientes cargos:
+Ministro, Director de Departamento Administrativo, Magistrado de la Corte Suprema de Justicia, de la Corte Constitucional, del Consejo de Estado, Comisión Nacional de Disciplina Judicial, Miembro de la Comisión de Aforados o del Consejo Nacional Electoral, Procurador General de la Nación, Defensor del Pueblo, Contralor General de la República, Fiscal General de la Nación, Registrador Nacional del Estado Civil, Comandantes de las Fuerzas Militares, Auditor General de la República, Director General de la Policia, Gobernador de departamento o Alcalde.
+(Aparte tachado INEXEQUIBLE mediante Sentencia de la Corte Constitucional C-373 de 2016)
+(Artículo modificado por el artículo 9 del Acto Legislativo 2 de 2015. Declarado EXEQUIBLE, mediante Sentencia de la Corte Constitucional C-029 de 2018)
+(Artículo modificado por el artículo 2 del Acto Legislativo 2 de 2004. Declarado EXEQUIBLE, mediante Sentencia de la Corte Constitucional C-1040 de 2005)
+Hay redacción anterior: pídela con notas="completas".
+Ver: Constitución Política (art. 322); Ley 996 de 2005; Sentencias C-145/94, C-540/01, C-015/04, C-1153/05, C-141/10, C-101/18.
+ARTÍCULO 204. Para ser elegido Vicepresidente se requieren las mismas calidades que para ser Presidente de la República.
+Hay redacción anterior: pídela con notas="completas".
+Trozo siguiente: norma con ref="gestor:4125", buscar="ser elegido", exacto=true, desde=7.
 Constitución Política de Colombia — Gestor Normativo de Función Pública — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4125 — ref: gestor:4125
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
