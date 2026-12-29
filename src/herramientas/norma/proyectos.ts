@@ -102,7 +102,12 @@ const nombreDe = (p: Proyecto): string => `Proyecto de ${NOMBRE_CLASE[p.clase]} 
 
 function detalleDe(p: Proyecto): ReadonlyArray<string> {
   if ('codigo' in p) return [`Entidad: ${p.entidad || 'no consta'}`, `Consulta: del ${p.apertura || '?'} al ${p.cierre || '?'}`]
-  return [p.legislatura && `Legislatura: ${p.legislatura}`, p.autores && `Autores: ${recortado(p.autores, AUTORES_MAXIMO)}`].filter((l): l is string => Boolean(l))
+  return [
+    p.legislatura && `Legislatura: ${p.legislatura}`,
+    p.comision && `Comisión: ${p.comision}`,
+    p.fechas && `Fechas: ${p.fechas}`,
+    p.autores && `Autores: ${recortado(p.autores, AUTORES_MAXIMO)}`,
+  ].filter((l): l is string => Boolean(l))
 }
 
 const elementoDe = (p: Proyecto, i: number): string =>

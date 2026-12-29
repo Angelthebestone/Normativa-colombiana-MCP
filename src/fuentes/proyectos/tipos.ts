@@ -22,6 +22,8 @@ export type ProyectoDeLey = {
   readonly url: string
   readonly documentos: ReadonlyArray<Documento>
   readonly objeto?: string
+  readonly comision?: string
+  readonly fechas?: string
   /** El texto con que la fuente dice en qué ley terminó; no se comprueba. */
   readonly leySegunFuente?: string
 }

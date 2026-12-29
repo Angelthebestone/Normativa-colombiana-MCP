@@ -21,6 +21,7 @@ type Fila = {
   readonly cuatrenio?: string | null
   readonly titulo?: string | null
   readonly autor?: string | null
+  readonly comision?: string | null
   readonly estado?: string | null
 }
 
@@ -73,6 +74,7 @@ function proyectoDe(coleccion: Coleccion, f: Fila, legislatura: string): Proyect
     estadoPublicado: f.estado?.trim() ?? '',
     url: enlaceDe(coleccion, String(id)),
     documentos: [],
+    comision: f.comision?.trim() || undefined,
   }
 }
 
@@ -175,6 +177,8 @@ function fichaDe(html: string, coleccion: Coleccion, id: string): ProyectoDeLey 
     estadoPublicado: estado ?? '',
     url: enlaceDe(coleccion, id),
     documentos: [...textoRadicado(pagina), ...gacetasDe(pagina, 'additionalInfo', 'Senado'), ...gacetasDe(pagina, 'additionalInfo2', 'Cámara')],
+    comision: campos.get('Comisión'),
+    fechas: campos.get('Fecha de Presentación'),
     leySegunFuente: ley,
   }
 }
