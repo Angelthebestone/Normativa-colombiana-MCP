@@ -3,7 +3,7 @@ import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 import type { Nodo } from '../../../nucleo/html/index.ts'
 import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
-import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
+import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
@@ -174,6 +174,20 @@ export const superfinanciera = regulador({
 
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 
+const TIPO_NOMBRADO = /^["“]?(circular(?:\s+(?:externa|conjunta|[úu]nica))?|resoluci[oó]n|decreto|ley|acuerdo|concepto|informe motivado)\b/i
+const TIPO_DE_CATEGORIA: Readonly<Record<string, string>> = { resoluciones: 'Resolución', circulares: 'Circular', decretos: 'Decreto', leyes: 'Ley' }
+const OTRO_EMISOR = /\sdel?\s+(?:la\s+)?((?:ministerio|comisi[óo]n|superintendencia|departamento|presidencia|unidad|agencia|instituto)\b.*)$/i
+// Categorías con las que la SIC publica actos que no ha expedido ella.
+const CATEGORIA_AJENA = /otras entidades|normativa aplicable/i
+
+/** El tipo sale del nombre del acto; la categoría del portal solo cuando no lo nombra. */
+function tipoYEmisorSic(categoria: string, titulo: string, epigrafe: string): { tipo: string; emisor?: string } {
+  const nombrado = TIPO_NOMBRADO.exec(titulo)?.[1] ?? TIPO_NOMBRADO.exec(epigrafe)?.[1]
+  const tipo = nombrado ? presentarTipo(nombrado.toLowerCase()) : (TIPO_DE_CATEGORIA[categoria.split(',')[0]!.toLowerCase()] ?? 'Documento')
+  const emisor = OTRO_EMISOR.exec(titulo)?.[1] ?? (CATEGORIA_AJENA.test(categoria) ? 'publicado en la normativa de la SIC' : undefined)
+  return { tipo, emisor }
+}
+
 function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   const adyacente = /(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i.exec(titulo)
   // «Resolución 86504 del 24 de 10 de 2025»: junto al año está el mes, no el número.
@@ -216,12 +230,13 @@ export const sic = deListado({
         const crudoTipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const tipo = crudoTipo || (/^(circular(?:\s+externa)?|resoluci[oó]n|decreto|ley)\b/i.exec(epigrafe)?.[1] ?? '')
-        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(tipo).toLowerCase())
+        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(crudoTipo).toLowerCase())
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
-        return { tipo, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
+        // La categoría «Proyectos de…» se conserva: con ella se descartan.
+        const identidad = /^proyecto/i.test(crudoTipo) ? { tipo: crudoTipo } : tipoYEmisorSic(crudoTipo, titulo, epigrafe)
+        return { ...identidad, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
       },
     })
   },
