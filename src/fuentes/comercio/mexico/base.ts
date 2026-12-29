@@ -23,6 +23,15 @@ const columnaDe = (cabecera: ReadonlyArray<string>, patron: RegExp): number => {
   return i
 }
 
+// La partida («18.06») y las subpartidas («1806.3», «1806.32») van en filas propias de la misma hoja.
+const ENCABEZADO = /^(?:\d\d\.\d\d|\d{4}\.\d{1,2})$/
+
+/** La descripción con la de su partida y subpartidas por delante, sin repetir la que se llama igual. */
+function conJerarquia(codigo: string, propia: string, encabezados: ReadonlyMap<string, string>): string {
+  const niveles = [...[4, 5, 6].flatMap((n) => encabezados.get(codigo.slice(0, n)) ?? []), propia].map((d) => d.trim().replace(/[.:]+$/, ''))
+  return niveles.filter((d, i) => d && d !== niveles[i - 1]).join(' › ')
+}
+
 /** Las fracciones (una por código, con las regulaciones que marca «Sí») y cuántos NICO tiene cada una. */
 function lineasDeBase(hoja: Hoja): ReadonlyArray<LineaMx> {
   const inicio = hoja.findIndex((f) => f.includes('Fracción arancelaria'))
@@ -31,8 +40,10 @@ function lineasDeBase(hoja: Hoja): ReadonlyArray<LineaMx> {
   const [fraccion, nico, descripcion, umt, igi, ige] = [/^Fracción arancelaria$/, /^NICO$/, /^Descripción$/, /^UMT$/, /^IGI$/, /^IGE$/].map((p) => columnaDe(cabecera, p))
   const regulaciones = columnaDe(hoja[inicio - 1] ?? [], /^Regulaciones y restricciones no arancelarias/)
   const porCodigo = new Map<string, LineaMx>()
+  const encabezados = new Map<string, string>()
   for (const f of hoja.slice(inicio + 1)) {
     const codigo = f[fraccion!] ?? ''
+    if (ENCABEZADO.test(codigo)) encabezados.set(codigo.replaceAll('.', ''), f[descripcion!] ?? '')
     if (!/^\d{4}\.\d\d\.\d\d$/.test(codigo)) continue
     const c = codigo.replaceAll('.', '')
     const previa = porCodigo.get(c)
@@ -41,7 +52,7 @@ function lineasDeBase(hoja: Hoja): ReadonlyArray<LineaMx> {
       continue
     }
     const r = cabecera.flatMap((nombre, i) => (i >= regulaciones && /^S[ií]$/i.test(f[i] ?? '') ? [nombre] : []))
-    porCodigo.set(c, { c, n: codigo, d: f[descripcion!] ?? '', igi: f[igi!] ?? '', ige: f[ige!] ?? '', um: f[umt!] ?? '', r, nicos: 0 })
+    porCodigo.set(c, { c, n: codigo, d: conJerarquia(c, f[descripcion!] ?? '', encabezados), igi: f[igi!] ?? '', ige: f[ige!] ?? '', um: f[umt!] ?? '', r, nicos: 0 })
   }
   return [...porCodigo.values()].sort((a, b) => (a.c < b.c ? -1 : 1))
 }
@@ -63,5 +74,5 @@ async function armar(url: string): Promise<IndiceMx> {
 
 export async function indiceBase(): Promise<IndiceMx> {
   const url = await urlDeBase()
-  return indiceDe(`mx-base:${url}`, (x): x is IndiceMx => INDICE.safeParse(x).success, () => armar(url))
+  return indiceDe(`mx-base-2:${url}`, (x): x is IndiceMx => INDICE.safeParse(x).success, () => armar(url))
 }
