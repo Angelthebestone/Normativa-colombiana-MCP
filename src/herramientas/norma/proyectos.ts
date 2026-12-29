@@ -15,7 +15,7 @@ import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
 import { enLineas } from './pedido.ts'
 
 /** Los parámetros de `norma` que entran al pedir proyectos, ya validados por el esquema. */
-export type PedidoDeProyectos = {
+type PedidoDeProyectos = {
   readonly tipo?: string
   readonly numero?: string
   readonly anio?: string
@@ -218,7 +218,7 @@ async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, 
 const esMemoria = (d: Documento): boolean => d.etapa === 'Memoria justificativa'
 
 /** Un proyecto con su ficha escrita y el documento que pide su ref: el principal o la memoria. */
-export type ProyectoCargado = { readonly proyecto: Proyecto; readonly ficha: string; readonly documento?: Documento; readonly origen: Origen }
+type ProyectoCargado = { readonly proyecto: Proyecto; readonly ficha: string; readonly documento?: Documento; readonly origen: Origen }
 
 async function cargarProyecto({ fuente, id, memoria }: RefDeProyecto): Promise<ProyectoCargado> {
   const { origen, leer } = PROYECTOS[fuente]

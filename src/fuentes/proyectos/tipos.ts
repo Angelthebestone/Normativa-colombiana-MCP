@@ -1,4 +1,4 @@
-export type Camara = 'camara' | 'senado'
+type Camara = 'camara' | 'senado'
 
 export type FuenteDeProyecto = Camara | 'sucop'
 
@@ -57,7 +57,7 @@ export type FiltroDeProyectos = {
 export type Hallados = { readonly proyectos: ReadonlyArray<Proyecto>; readonly declarados?: number; readonly nota?: string } | { readonly omitida: string }
 
 /** Legislatura o fecha de presentación: el siglo de un año de dos dígitos sale de aquí. */
-export type ContextoDeNumero = { readonly legislatura?: string; readonly fecha?: string }
+type ContextoDeNumero = { readonly legislatura?: string; readonly fecha?: string }
 
 const NUMERO = /(\d{1,4})\s*\/\s*(\d{2}|\d{4})(?!\d)/g
 const ACUMULADO = /\bacum(?:ulado)?\b/i

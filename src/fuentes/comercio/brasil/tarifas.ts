@@ -12,7 +12,7 @@ const texto = z.string()
 const FILA = z.object({ c: texto, anexo: texto, tasa: texto, ex: texto, cota: texto, desde: texto, hasta: texto, acto: texto })
 const INDICE = z.object({ archivo: texto, actualizado: z.record(texto, texto), filas: z.array(FILA) })
 export type FilaGecex = z.output<typeof FILA>
-export type IndiceGecex = z.output<typeof INDICE>
+type IndiceGecex = z.output<typeof INDICE>
 
 // Nombre de la columna de la tasa en cada anexo (hoja), por orden de preferencia.
 const COLUMNA_TASA = [/^Alíquota aplicada/i, /^Alíquota \(%\)/i, /^TEC \(%\)/i, /^Alíquota/i]
@@ -57,7 +57,7 @@ function filasDe(hoja: Hoja, anexo: string): ReadonlyArray<FilaGecex> {
 const anexoDe = (hoja: Hoja): string | undefined => /ANEXO\s+([IVX]+)\b/i.exec(hoja[0]?.[0] ?? '')?.[1]?.toUpperCase()
 
 /** La URL del libro de anexos que publica la página de tarifas vigentes. */
-export async function urlDeGecex(): Promise<string> {
+async function urlDeGecex(): Promise<string> {
   const { cuerpo } = await pedirOk(QUIEN, PAGINA_GECEX)
   const url = /href="(https:\/\/www\.gov\.br\/[^"]*anexos[^"]*gecex[^"]*\.xlsx)"/i.exec(cuerpo)?.[1]
   if (!url) throw new CanarioError(`${QUIEN}: la página de tarifas vigentes ya no enlaza el libro de anexos`)

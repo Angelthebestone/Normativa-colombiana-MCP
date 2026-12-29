@@ -28,7 +28,7 @@ const OCHO_DIGITOS = /\b\d{4}\.?\d{2}\.?\d{2}\b/g
 const CODIGO_DE_LISTA = /\b\d{2}(?:\d{2}(?:\.?\d{2}){0,2})?\b/g
 
 // Capítulos y partidas solo valen detrás de «NCM»: fuera, un número es un acuerdo («Cota AAPCE 41 - Suriname»).
-export function codigosDe(condicion: string): ReadonlyArray<string> {
+function codigosDe(condicion: string): ReadonlyArray<string> {
   const desde = condicion.indexOf('NCM')
   const hallados = desde < 0 ? condicion.matchAll(OCHO_DIGITOS) : condicion.slice(desde).matchAll(CODIGO_DE_LISTA)
   return [...hallados].map((m) => soloDigitos(m[0]))

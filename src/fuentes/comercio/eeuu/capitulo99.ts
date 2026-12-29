@@ -34,7 +34,7 @@ const esSectorial = (f: Fila99): boolean => SECTORIALES.some((s) => s.prefijos.t
 /** Las filas del capítulo 99 que se guardan en el índice. */
 export const interesa = (f: Fila99): boolean => esDeColombia(f) || esSectorial(f) || EXENCIONES.some((e) => e.n === f.n)
 
-export type Capitulo99 = { readonly colombia: ReadonlyArray<Fila99>; readonly exenciones: ReadonlyArray<Fila99>; readonly medidas: ReadonlyArray<Fila99> }
+type Capitulo99 = { readonly colombia: ReadonlyArray<Fila99>; readonly exenciones: ReadonlyArray<Fila99>; readonly medidas: ReadonlyArray<Fila99> }
 
 /** Recargo por Colombia, exenciones y medidas que suman derecho y pueden tocar el capítulo del código. */
 export function filasPara(filas: ReadonlyArray<Fila99>, codigo: string): Capitulo99 {

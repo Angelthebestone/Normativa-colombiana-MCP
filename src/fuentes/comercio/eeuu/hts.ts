@@ -62,7 +62,7 @@ function lineaDe(fila: Fila, padres: ReadonlyArray<Nivel>): LineaHts {
 }
 
 /** Reduce el JSON completo a las líneas de 8 y 10 dígitos y a las filas del capítulo 99 que se enseñan. */
-export function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
+function armarIndice(filas: ReadonlyArray<Fila>): IndiceHts {
   const lineas: LineaHts[] = []
   const padres: Nivel[] = []
   for (const fila of filas) {

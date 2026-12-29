@@ -5,7 +5,7 @@ import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { hoy, indiceDeFichero, soloDigitos } from './fichero.ts'
 
-export const URL_NCM = 'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json?perfil=PUBLICO'
+const URL_NCM = 'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json?perfil=PUBLICO'
 const QUIEN = 'Siscomex Classif'
 // Medido el 2026-12-29: 15.157 códigos; muy por debajo, el fichero llegó mal.
 const MINIMO = 10_000
@@ -26,7 +26,7 @@ const SUPERINDICES: Readonly<Record<string, string>> = { '2': '²', '3': '³' }
 const sinMarcado = (texto: string): string =>
   colapsarEspacios(texto.replace(/<sup>([23])<\/sup>/g, (_, n: string) => SUPERINDICES[n]!).replace(/<\/?(?:i|sub|sup)>/g, ''))
 
-export function leerNomenclatura(cuerpo: string): IndiceNcm {
+function leerNomenclatura(cuerpo: string): IndiceNcm {
   const crudo = jsonDe<unknown>(cuerpo, QUIEN)
   const leida = RESPUESTA.safeParse(crudo)
   if (!leida.success) {

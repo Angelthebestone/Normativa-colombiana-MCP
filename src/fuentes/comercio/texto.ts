@@ -3,7 +3,7 @@ import type { Linea } from './tipos.ts'
 const TRAMO = 4_500
 
 /** Parte un texto legal largo en tramos que acaban en punto, para leerlo por páginas. */
-export function tramosDe(texto: string, maximo = TRAMO): ReadonlyArray<string> {
+function tramosDe(texto: string, maximo = TRAMO): ReadonlyArray<string> {
   const tramos: string[] = []
   let resto = texto.trim()
   while (resto.length > maximo) {

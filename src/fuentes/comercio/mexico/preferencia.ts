@@ -23,7 +23,7 @@ const filasHtml = (tabla: string): ReadonlyArray<string> => [...tabla.matchAll(/
 const anioDe = (c: string): string | undefined => /^(20\d\d)(?: ?1\/)?$|^A partir del .* (20\d\d)$/i.exec(c)?.slice(1).find(Boolean)
 
 /** Una lista rige para Colombia salvo que su encabezado la limite a otros países. */
-export function rigeParaColombia(encabezado: string): boolean {
+function rigeParaColombia(encabezado: string): boolean {
   const paises = /correspondan a (.+?)(?:, ser[áa]|$)/i.exec(encabezado)?.[1]
   return paises === undefined || paises.includes('Colombia')
 }
@@ -48,7 +48,7 @@ function filasDeTabla(tabla: string, contexto: Contexto): ReadonlyArray<FilaAcue
 }
 
 /** El punto 1 y las listas del acuerdo que rigen para Colombia, fila por fila. */
-export function leerAcuerdo(html: string): IndiceAcuerdo {
+function leerAcuerdo(html: string): IndiceAcuerdo {
   const punto1 = /1\.-\s*(Conforme[\s\S]{0,900}?presente Acuerdo\.)/.exec(textoDeFragmento(html.slice(0, 60_000)))?.[1]
   const contexto: Contexto = { encabezado: '', anios: [] }
   const filas: FilaAcuerdo[] = []

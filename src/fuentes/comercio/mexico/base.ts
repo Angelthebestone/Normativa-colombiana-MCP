@@ -24,7 +24,7 @@ const columnaDe = (cabecera: ReadonlyArray<string>, patron: RegExp): number => {
 }
 
 /** Las fracciones (una por código, con las regulaciones que marca «Sí») y cuántos NICO tiene cada una. */
-export function lineasDeBase(hoja: Hoja): ReadonlyArray<LineaMx> {
+function lineasDeBase(hoja: Hoja): ReadonlyArray<LineaMx> {
   const inicio = hoja.findIndex((f) => f.includes('Fracción arancelaria'))
   const cabecera = hoja[inicio]
   if (!cabecera) throw new CanarioError(`${QUIEN}: no está la fila de cabeceras`)
