@@ -81,11 +81,20 @@ function fichasDe(items: ReadonlyArray<consejo.Providencia>): string[] {
 
 const paraLeer = (items: ReadonlyArray<consejo.Providencia>): string[] => (items.some((x) => x.id) ? [PARA_LEER] : [])
 
+// Una página puede quedar vacía por el filtro local de términos, no solo por pasarse del final.
+function sinEnEstaPagina(paginas: number, o: { readonly limite: number; readonly pagina: number }): string {
+  if (!paginas) return 'Prueba con un término más general.'
+  const tiene = `La búsqueda tiene unas ${paginas} página(s) de ${o.limite}`
+  if (o.pagina > paginas) return `${tiene}: pide una anterior.`
+  const sigue = o.pagina < paginas ? ` prueba pagina=${o.pagina + 1} o` : ''
+  return `${tiene}, pero ninguna de esta trae todos los términos en su problema jurídico, respuesta o nota:${sigue} repite con exacto=false.`
+}
+
 async function escribirLista(texto: string, o: { readonly limite: number; readonly pagina: number; readonly exacto: boolean }): Promise<string> {
   const { pagina } = o
   const { items, paginas, ampliada, nota } = await consejo.buscar(texto, o)
   if (!items.length) {
-    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, paginas > 0 ? `La búsqueda tiene unas ${paginas} página(s) de ${o.limite}: pide una anterior.` : 'Prueba con un término más general.', alcance('consejo', '0 providencias'))
+    return vacio(`providencias del Consejo de Estado sobre "${texto}" en la página ${pagina}`, sinEnEstaPagina(paginas, o), alcance('consejo', '0 providencias'))
   }
   const fichas = fichasDe(items)
   const cuantas = items.length === fichas.length ? `${items.length} providencia(s)` : `${items.length} documento(s) de ${fichas.length} radicado(s)`
