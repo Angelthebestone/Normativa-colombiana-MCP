@@ -1,4 +1,5 @@
 import { Elemento, parsear } from './arbol.ts'
+import { conMarca, marcasDe } from './lista.ts'
 import { casa, descendientes } from './selector.ts'
 
 export type { Elemento } from './arbol.ts'
@@ -9,12 +10,16 @@ const CELDAS = new Set(['td', 'th'])
 
 function textoDeNodo(e: Elemento, salto: string): string {
   let t = ''
+  const marcas = e.nombre === 'ol' && salto.includes('\n') ? marcasDe(e) : undefined
   for (const h of e.hijos) {
     if (typeof h === 'string') t += h
     else {
       // Dos celdas de una fila sin salto entre ellas quedarían pegadas: «42,0016.000,00».
       if (salto && CELDAS.has(h.nombre) && /\S[ \t\u00a0]*$/.test(t)) t = `${t.trimEnd()}${t.trimEnd().endsWith(':') ? ' ' : ' | '}`
-      t += textoDeNodo(h, salto)
+      // Una lista pegada a un texto en línea empezaría su primer número en ese mismo renglón.
+      if (h.nombre === 'ol' && salto.includes('\n') && /[^\s][ \t\u00a0]*$/.test(t)) t += '\n'
+      const marca = marcas?.get(h)
+      t += marca ? conMarca(marca, textoDeNodo(h, salto)) : textoDeNodo(h, salto)
       if (salto && BLOQUES.has(h.nombre)) t += h.nombre === 'br' ? '\n' : salto
     }
   }
