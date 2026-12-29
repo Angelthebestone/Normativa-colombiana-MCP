@@ -1,4 +1,4 @@
-Sección "decision": 98 bloques, 24298 caracteres de los 1145970 de la providencia.
+Sección "decision": 98 bloques, 24298 caracteres de los 1145913 de la providencia.
 Bloques 0 a 3 de 98; Párrafo 947 a Párrafo 950: 285 caracteres; quedan 24013. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="122", anio="2022", seccion="decision", limite_caracteres=800, desde=4.
 --- decisión ---
 III.

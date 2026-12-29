@@ -16,6 +16,12 @@ import {
 /** Cómo se compara la salida de un escenario. */
 type Clase = 'estable' | 'vivo'
 
+// Cómo empieza la lectura de un documento. La compacta (2.2) no lleva «Lectura de»: hasta el 2026-12-29 se comparaba solo por su forma y un título perdido no la rompía.
+const LECTURA = /^(?:Comparación de |Lectura de |Vigencia: |Sección "|Bloques \d|Párrafo \d|Artículo \d|\d+ bloque|\d+ de los \d+ bloques)/
+
+// Depende de que SUIN responda, no del documento.
+const sinVigencia = (texto: string): string => texto.replace(/^Vigencia: .*$/gm, 'Vigencia: …')
+
 const PORTAL_ROTO = /El portal cambió su estructura|CanarioError/
 
 /**
@@ -27,8 +33,7 @@ const PORTAL_ROTO = /El portal cambió su estructura|CanarioError/
 function clasificar(nombre: string, esperado: string): Clase {
   const primera = (esperado.split('\n').find((l) => l.trim() !== '') ?? '').trim()
   if (primera === 'isError') return 'estable'
-  if (primera.startsWith('Comparación de ')) return 'estable'
-  if (!primera.startsWith('Lectura de ')) return 'vivo'
+  if (!LECTURA.test(primera)) return 'vivo'
   return LECTURAS_DE_FICHA.has(nombre) ? 'vivo' : 'estable'
 }
 
@@ -40,8 +45,8 @@ function clasificar(nombre: string, esperado: string): Clase {
 export function compararSalida(nombre: string, esperado: string, vivo: string): void {
   if (clasificar(nombre, esperado) === 'estable') {
     assert.equal(
-      vivo,
-      esperado,
+      sinVigencia(vivo),
+      sinVigencia(esperado),
       `la salida de ${nombre} cambió: es un documento de texto fijo y no depende de lo que el portal publique hoy`,
     )
     return
