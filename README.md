@@ -58,6 +58,7 @@ VS Code, Bun, instalación desde el código y cómo comprobar que quedó bien: [
 | `empresa` | Arma la ficha pública de una empresa por nombre o NIT |
 | `persona` | Consulta registros profesionales, sanciones y cargos públicos, nunca por cédula |
 | `datos` | Busca y lee datos abiertos, indicadores territoriales, trámites y el arancel de aduanas |
+| `descargar` | Guarda documentos en una carpeta: el fichero original o el texto completo ([docs/descargas.md](docs/descargas.md)) |
 
 Parámetros y ejemplos: [docs/herramientas.md](docs/herramientas.md). Cómo pedir varias cosas a la vez: [docs/llamadas-en-paralelo.md](docs/llamadas-en-paralelo.md).
 

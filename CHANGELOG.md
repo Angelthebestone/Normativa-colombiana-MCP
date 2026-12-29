@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] — sin publicar
+
+### Añadido
+
+- **Herramienta `descargar`.** Guarda hasta 10 documentos de cualquier fuente en una carpeta y devuelve de cada uno la ruta, los bytes, el formato y el origen, nunca el texto. Guarda el fichero original cuando la fuente lo publica (Gestor, reguladores, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC, Diario Oficial) y, si no, un `.md` con el texto completo o la ficha de la herramienta. No sobrescribe: reutiliza el fichero igual y numera el distinto. Las fuentes que ocultan cédulas (SIC, JEP, Supersociedades, CCB, actos de la SIC, avisos de la ANM) dejan el texto censurado y no el original. `DOMINIOS=-descargar` la quita; la variable nueva `CARPETA_DESCARGAS` (campo **Carpeta de descargas** en el `.mcpb`) fija la carpeta por defecto.
+- **El PDF de una edición del Diario Oficial** se baja dentro de la sesión del portal (medido el 2026-12-29: la 53.160, 4,3 MB).
+
+Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en cada petición, con un tabulador antes de `%PDF` y la hora de creación dentro de la página; los ficheros del Consejo de Estado salen de `sacsjsamai1.blob.core.windows.net` con un permiso que caduca, así que como origen se cita la ficha del proceso.
+
 ## [2.2.0] — 2026-12-26
 
 Reúne los cambios OpenSpec `dominio-empresa-2-2`, `dominio-persona-2-3`, `dominio-datos-2-4` y `ampliacion-fuentes` en una sola versión. Los descartes, con su petición, están en los ficheros `sondeo-*.md` de cada cambio.
