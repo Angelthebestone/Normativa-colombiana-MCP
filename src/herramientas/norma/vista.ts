@@ -100,6 +100,28 @@ function notaDeCaja(nota: string, modo: Notas): string {
   return cortarNota(/^Legislaci[oó]n Anterior:/i.test(nota) ? nota : nota.replace(/,\s*'(?=(?:por|mediante)\s)[^']{40,}'/gi, ''))
 }
 
+// Un numeral pegado tras una nota «(Ver …) 7. Organizar…» está, aunque no abra renglón (Constitución, art. 135; medido el 2026-12-29).
+export const numeralesAusentes = (texto: string): number[] => numeralesQueFaltan(texto).filter((n) => !new RegExp(`\\)[ \\t]*${n}\\.[ \\t]*(?=[A-ZÁÉÍÓÚÑ“"¿])`).test(texto))
+
+const abreNumeral = (n: number): RegExp => new RegExp(`^\\s*${n}[a-zº°]?\\s*\\.`)
+
+/** El texto con los numerales que le faltan, copiados del otro en su sitio y marcados; nada si alguno no se puede ubicar. */
+export function conNumeralesDe(texto: string, otro: string, faltan: ReadonlyArray<number>): string | undefined {
+  const lineas = texto.split('\n')
+  const ajenas = otro.split('\n')
+  for (const n of faltan) {
+    const desde = ajenas.findIndex((l) => abreNumeral(n).test(l))
+    const hasta = ajenas.findIndex((l, i) => i > desde && abreNumeral(n + 1).test(l))
+    const siguiente = lineas.findIndex((l) => abreNumeral(n + 1).test(l))
+    if (desde < 0 || hasta < 0 || siguiente < 0) return undefined
+    // El 1 va tras la frase que abre la lista; los demás, justo antes del que les sigue.
+    const apertura = lineas.findIndex((l) => /:\s*$/.test(l))
+    const donde = n === 1 && apertura >= 0 && apertura < siguiente ? apertura + 1 : siguiente
+    lineas.splice(donde, 0, `${ajenas.slice(desde, hasta).filter((l) => l.trim()).join('\n')} [Tomado de la Secretaría del Senado]`)
+  }
+  return lineas.join('\n')
+}
+
 /** Los símbolos que la fuente convirtió mal: una sigla con un 1 por I, o UTF-8 leído como Latin-1. */
 function simbolosDanados(texto: string): string[] {
   const siglas = [...texto.matchAll(/\((\d)([A-Z1][A-Z]{1,3})\)/g)].filter(([, digito, resto = '']) => !(digito === '1' && resto.startsWith('I')) && texto.includes(`(${resto.replace(/1/g, 'I')})`))
@@ -107,7 +129,7 @@ function simbolosDanados(texto: string): string[] {
 }
 
 function avisosDelBloque({ rotulo, original }: Compacto, pdf: string | undefined): { numeracion?: string; imagenes?: string; simbolos?: string } {
-  const faltan = numeralesQueFaltan(original).map((n) => `numeral ${n}`)
+  const faltan = numeralesAusentes(original).map((n) => `numeral ${n}`)
   const imagenes = original.split(IMAGEN_NO_REPRODUCIDA).length - 1
   const danados = simbolosDanados(original)
   return {
