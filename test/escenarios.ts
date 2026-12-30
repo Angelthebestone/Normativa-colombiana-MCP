@@ -573,6 +573,11 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'gestor-numero-con-ceros', herramienta: 'norma', argumentos: { tipo: 'circular', numero: '17', anio: '2020', limite_caracteres: 200 } },
   { nombre: 'gestor-concepto-mal-titulado', herramienta: 'norma', argumentos: { ref: 'gestor:68289', limite_caracteres: 200 } },
   { nombre: 'gestor-articulo-dentro-de-un-parrafo', herramienta: 'norma', argumentos: { ref: 'gestor:68289', articulos: ['2.2.11.1.3'] } },
+  // Auditoría de proyectos (2026-12-30): columnas y letras de la Gaceta, escaneo, palabras sueltas y reforma que el Gestor calla.
+  { nombre: 'gaceta-congreso-cuadro', herramienta: 'norma', argumentos: { ref: 'sectorial:gaceta_congreso:https://svrpubindc.imprenta.gov.co/senado/index.xhtml#gaceta=1343&fecha=2026-09-21&camara=senado', articulos: ['210B'] } },
+  { nombre: 'proyectos-leer-senado-escaneo', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:senado:pdly-10162' } },
+  { nombre: 'proyectos-palabras-sueltas', herramienta: 'norma', argumentos: { proyectos: true, tipo: 'ley', anio: '2025', palabras: 'modifica ley', limite: 2 } },
+  { nombre: 'gestor-reforma-que-falta', herramienta: 'norma', argumentos: { tipo: 'ley', numero: '294', anio: '1996', articulos: ['5'] } },
   { nombre: 'gestor-protocolo-propio', herramienta: 'norma', argumentos: { ref: 'gestor:11625', articulos: ['14'] } },
   { nombre: 'gestor-rotulo-texto-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:6388', articulos: ['73'] } },
   // Ronda 7: el 6 del Civil devolvía otro artículo, el 61N de la Ley 5 «no existía», el 243A estaba pegado al 243 y el Menor no se leía por nombre.
