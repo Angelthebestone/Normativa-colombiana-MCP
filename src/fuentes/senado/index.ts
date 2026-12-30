@@ -63,21 +63,29 @@ function opcionesDe(html: string, archivo: string): ReadonlyArray<Opcion> {
   return opciones
 }
 
-type Candidatas = { readonly propias: ReadonlyArray<string>; readonly vecina?: string; readonly ultimo: number }
+type Candidatas = { readonly propias: ReadonlyArray<string>; readonly vecinas: ReadonlyArray<string>; readonly ultimo: number }
 
-/** Dónde buscar un artículo. El índice repite, omite y rotula mal (Civil 6, 264 y 642; medido el 2026-12-29): la vecina cubre lo omitido. */
+/** Dónde buscar un artículo. El índice repite, omite y rotula mal (Civil 6, 264 y 642; medido el 2026-12-29): las vecinas cubren lo omitido (Ley 5, 61M a 61W en la parte siguiente a la del 61). */
 function candidatas(opciones: ReadonlyArray<Opcion>, numero: string): Candidatas {
   const { transitorio, clave } = numeroDeBusqueda(numero)
   const enteros = opciones.filter((o) => /^\d+$/.test(o.rotulo))
   const ultimo = Math.max(...enteros.map((o) => Number(o.rotulo)))
   const unicas = (os: ReadonlyArray<Opcion>) => [...new Set(os.map((o) => o.parte))]
-  if (transitorio) return { propias: unicas(opciones.filter((o) => /^TRANSITORIO\b/i.test(o.rotulo))), ultimo }
+  if (transitorio) return { propias: unicas(opciones.filter((o) => /^TRANSITORIO\b/i.test(o.rotulo))), vecinas: [], ultimo }
   // «1-A» es el segundo artículo 1 de las disposiciones finales de la Ley 5.
   const suyas = (o: Opcion) => numeroDeBusqueda(o.rotulo).clave === clave || o.rotulo.toUpperCase() === `${clave}-A`
   const n = Number.parseInt(clave, 10)
-  const previas = enteros.filter((o) => Number(o.rotulo) <= n)
-  const vecina = Number.isNaN(n) ? undefined : (previas.length ? previas.reduce((a, b) => (Number(b.rotulo) >= Number(a.rotulo) ? b : a)) : enteros[0])?.parte
-  return { propias: unicas(opciones.filter((o) => !/^TRANSITORIO\b/i.test(o.rotulo) && suyas(o))), vecina, ultimo }
+  const propias = unicas(opciones.filter((o) => !/^TRANSITORIO\b/i.test(o.rotulo) && suyas(o)))
+  return { propias, vecinas: unicas(vecinasDe(enteros, n)).filter((parte) => !propias.includes(parte)), ultimo }
+}
+
+/** La opción del mayor número hasta `n` y la del primero que lo pasa: entre sus partes cae lo que el índice no lista. */
+function vecinasDe(enteros: ReadonlyArray<Opcion>, n: number): ReadonlyArray<Opcion> {
+  if (Number.isNaN(n)) return []
+  const porNumero = [...enteros].sort((a, b) => Number(a.rotulo) - Number(b.rotulo))
+  const siguiente = porNumero.findIndex((o) => Number(o.rotulo) > n)
+  if (siguiente < 0) return porNumero.slice(-1)
+  return porNumero.slice(Math.max(0, siguiente - 1), siguiente + 1)
 }
 
 // Cada parte trae su cabecera y el aviso de derechos: al unirlas va solo el documento, y el aviso una vez.
@@ -130,9 +138,12 @@ type Articulo =
 export async function articulo(archivo: string, numero: string): Promise<Articulo> {
   const indice = await traerPagina(urlDe(archivo), 'el índice')
   if ('fallo' in indice) return { ok: false, razon: 'no-respondio', detalle: indice.fallo }
-  const { propias, vecina, ultimo } = candidatas(opcionesDe(indice.html, archivo), numero)
+  const { propias, vecinas, ultimo } = candidatas(opcionesDe(indice.html, archivo), numero)
   let hallados = await enPartes(propias, numero)
-  if (!('fallo' in hallados) && !hallados.textos.length && vecina && !propias.includes(vecina)) hallados = await enPartes([vecina], numero)
+  for (const vecina of vecinas) {
+    if ('fallo' in hallados || hallados.textos.length) break
+    hallados = await enPartes([vecina], numero)
+  }
   if ('fallo' in hallados) return { ok: false, razon: 'no-respondio', detalle: hallados.fallo }
   const { textos, url, actualizacion } = hallados
   if (!textos.length) {
