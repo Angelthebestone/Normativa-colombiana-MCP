@@ -54,28 +54,28 @@ Ejecución — Pendiente de amortización: 0 COP
 Ejecución — Pendiente de ejecución: 2.112.870.670 COP
 Ejecución — transacciones: 2023-11-21 — 0 COP — MUNICIPIO DE SOGAMOSO
 Entidad — caracterización: Dependencia: MUNICIPIO DE SOGAMOSO · Orden: Territorial Centralizada · Nivel: Territorial
-Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 20 de 39; la lista completa, con esta ref, detallado=true y pagina=2:
-636580821 1. CDP.pdf
-636580825 2. ESTUDIOS PREVIOS.pdf
-636580827 3. MATRIZ DE RIESGO.pdf
-636580829 4. ANALISIS DEL SECTOR.pdf
-636580832 RESOLUCIÓN Y ACTA DE AUDIENCIA L-014-2023.pdf
-636580834 Rut Consorcio Vial San Joaquin.pdf
-636580837 Anexo 5- Minuta del Contrato CCE-EICP-IDI-05 Licitacion.pdf
-636580839 20231022 SOLICITUD MODIFICACION.pdf
-636580841 SOLICITUD DE PRORROGA 20231022.pdf
-636580843 OTRO SI No1 PRORROGA 1 CONTRATO DE OBRA 20231022.pdf
-636580847 OTROSI No. 2 MODIFICACION CONTRATO.pdf
+Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=False&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
+Documentos 1 a 20 de 92; la lista completa, con esta ref, detallado=true y pagina=2:
+636580856 20231022 ACTA DE LIQUIDACION FINAL.pdf
 636580850 20231022 ACTA DE LIQUIDACION FINAL.pdf
-636580737 20231022 aprobacion manual 2.pdf
-636580729 20231022 aprobacion polizas manual.pdf
-636580735 Acta de inicio VF.pdf
-636580726 acta de inicio.pdf
-636580733 Certificacion Bancaria Consorcio Vial San Joaquin Bancolombia.pdf
-636580728 CONTRATO CON ESTAMPILLAS.pdf
-636580799 INFORME FINAL TOMO No. 1 P1 OK (1)_compressed.pdf
-636580770 INFORME FINAL TOMO No. 1 P1 OK_compressed.pdf
+635977615 INFORME FINAL TOMO No. 2 P2 OK (1)_compressed.pdf
+635977200 INFORME FINAL TOMO No. 2 P3 OK (1)_compressed.pdf
+635974779 INFORME FINAL TOMO No. 2 P1 OK (2)_compressed.pdf
+635972226 INFORME FINAL TOMO No. 1 P4 OK (1).pdf
+635971899 INFORME FINAL TOMO No. 1 P3 OK (1)_compressed.pdf
+635969764 Tomo 2 parte 2.pdf
+635969592 Tomo 2 parte1.1.pdf
+635961879 INFORME FINAL TOMO No. 1 P1 OK (1)_compressed.pdf
+625836631 INFORME FINAL TOMO No. 2 P3 OK_compressed.pdf
+625833855 INFORME FINAL TOMO No. 2 P2 OK_compressed.pdf
+625829588 INFORME FINAL TOMO No. 2 P1 OK_compressed.pdf
+625827037 INFORME FINAL TOMO No. 1 P4 OK_compressed.pdf
+625826208 INFORME FINAL TOMO No. 1 P3 OK_compressed.pdf
+625822952 INFORME FINAL TOMO No. 1 P2 OK_compressed.pdf
+625810137 INFORME FINAL TOMO No. 1 P1 OK_compressed.pdf
+603707117 ACTUALIZACIÓN GARANTIA POR ACTA DE RECIBO.pdf
+603260196 POLIZA DE RECIBO A SATISFACCIÓN.pdf
+559236441 20231022 aprobacion manual 2.pdf
 Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.5704105&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
 Expediente SECOP II: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.5215383&isFromPublicArea=True&isModal=true&asPopupView=true
 Identificador OCDS: ocds-k50g02-CO1.BDOS.5185083
@@ -104,6 +104,7 @@ EMANUEL INGENIERIA Y CONSTRUCCIONES SAS (NIT 900911853)
 … y más: https://www.datos.gov.co/d/hgi6-6wh3
 
 Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+Aviso de la capa ampliada: La lista de documentos se tomó de los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medido el 2026-12-30): son los archivos que SECOP II publicó para descarga y puede incluir documentos que ya no figuran en la ficha vigente. La descarga directa en community.secop.gov.co puede bloquear programas; si falla, abre el enlace en el navegador: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.5704105&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true.
 El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

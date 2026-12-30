@@ -1,0 +1,2 @@
+isError
+Una publicación del Banco de la República es una ficha, no filas: no admite palabras, territorio, desde ni hasta. Busca otra sin ref con fuente="banrep_publicaciones".

@@ -1,0 +1,13 @@
+No se pudo consultar: SUIN-Juriscol.
+Documento escaneado: 7 página(s). Se envían las páginas 1–5 de 7 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
+URL: https://web.mintransporte.gov.co/jspui/bitstream/001/270/1/RESOLUCION%200001348-2015.pdf
+En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
+Para las siguientes: norma con ref="sectorial:mintransporte:https://web.mintransporte.gov.co/jspui/bitstream/001/270/1/RESOLUCION%200001348-2015.pdf" y desde=6 (quedan 2 páginas).
+Resolución 1348 de 2015 — Ministerio de Transporte — ref: sectorial:mintransporte:https://web.mintransporte.gov.co/jspui/bitstream/001/270/1/RESOLUCION%200001348-2015.pdf
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
+[imagen image/png 72224 B sha256:6336211e01f0c84da36d4828015bf175e542a1255794f22ba8af94a03eb173e4]
+[imagen image/png 93653 B sha256:6d3c1006a0279f8000d994a814e1210dc118d019ed3bf678e86bf582826195d2]
+[imagen image/png 75175 B sha256:85d69b5f473bc2ed52d631e25b92b97b6d2baf21ba94d58ae2700fcb98c7cd66]
+[imagen image/png 78964 B sha256:88a97074b6bbd0b282a9fe8557b88a3b5913ce7ae411c04fd9fd86a7f0814874]
+[imagen image/png 79353 B sha256:b25e0fcf928990eaac7eeb8ab2b43ea95b33df803a97ffc3d5fbda4580708209]

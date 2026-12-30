@@ -43,7 +43,7 @@ const HERRAMIENTAS: ReadonlyArray<readonly [Record<string, string>, ReadonlyArra
   [{ FUENTES: 'corte,suin' }, ['norma', 'jurisprudencia', 'descargar']],
   [{ FUENTES: '-secop' }, sin('contratacion')],
   [{ FUENTES: '-secop_i' }, TODAS],
-  [{ FUENTES: '-datos_gov,-dane,-ideam,-upra,-igac,-upme_geo,-transmilenio,-catastro_bogota,-xm,-terridata,-suit,-ckan_bogota,-siata,-banrep,-snies,-arancel' }, sin('datos')],
+  [{ FUENTES: '-datos_gov,-dane,-ideam,-upra,-igac,-upme_geo,-transmilenio,-catastro_bogota,-xm,-terridata,-suit,-ckan_bogota,-siata,-banrep,-banrep_publicaciones,-snies,-arancel' }, sin('datos')],
   [{ FUENTES: '-siis' }, TODAS],
   [{ FUENTES: '-siis,-confecamaras' }, TODAS],
   [{ FUENTES: '-siis,-confecamaras,-supersoc_estados,-supersoc_insolvencia,-dian_comercio,-sipi_marcas,-sipi_patentes,-sipi_disenos' }, sin('empresa')],
