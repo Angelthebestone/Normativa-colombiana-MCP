@@ -9,7 +9,8 @@ export function numeroDeArticulo(v: unknown): unknown {
     .trim()
     .replace(/^art[íi]?c?u?l?o?s?\s*\.?\s*/i, '')
     .replace(/[º°]?\s*\.?\s*$/, '')
-    .replace(/(\d)\s*[oO]$/, '$1')
+    // Solo la «o» minúscula es ordinal: «61O» es el artículo con letra O de la Ley 5 de 1992.
+    .replace(/(\d)\s*o$/, '$1')
     .trim()
   return limpio === '' ? v.trim() : limpio
 }
