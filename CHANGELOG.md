@@ -23,6 +23,11 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 
 ### Corregido
 
+- **Cuadros comparativos de proyectos y gacetas.** El PDF escribe las columnas una tras otra y el texto propuesto se confundía con el original (Gaceta 1343 de 2026, medido el 2026-12-30): cada trozo dice su columna.
+- **Letras que faltaban en las gacetas.** Acrobat calla algunas letras de las páginas pegadas como imagen; se deducen si las demás fuentes del PDF coinciden (0 errores en 25.183 letras tapadas a propósito) y la respuesta lo avisa. Lo que no coincide sigue como texto sin leer.
+- **Proyectos escaneados.** Se entregan sus páginas como imágenes, igual que las normas; antes solo el enlace.
+- **Proyectos por palabras.** Cámara y Senado solo casan la frase literal («modifica ley» no hallaba «modifica la ley»): si no aparece, se busca por palabras sueltas y se dice.
+- **Reformas que el Gestor no trae.** Al pedir artículos de una ley por número, se contrastan con el Senado y se nombra la reforma que falta (Ley 294 de 1996, art. 5: Ley 2197 de 2022).
 - **«No encontré el artículo N» dice si el número está en el texto.** Cuando su encabezado aparece dentro de otro bloque o antes del articulado, `norma` dice dónde y cómo leerlo (concepto `gestor:68289`, art. 2.2.11.1.3, medido el 2026-12-30); si no aparece, también lo dice.
 - **PDF cuya cabecera zlib declara una ventana menor que la usada.** Fallaban con «FlateDecode no descifra el flujo» aunque estaban enteros (radicado 300/26 del Senado: 26 de 31 páginas, medido el 2026-12-29).
 - **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
