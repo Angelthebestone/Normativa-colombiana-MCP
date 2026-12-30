@@ -19,14 +19,17 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 // El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
-// El Decreto 1260 de 1970 escribe «ARTÍTCULO 81» (errata medida el 2026-12-29); no se admiten otras.
+// Erratas medidas el 2026-12-29 (no se admiten otras): «ARTÍTCULO 81» (D. 1260/70), «ARTICUL0 309» (Ley 5/92) y la «í» minúscula del OCR (Ley 1873/17).
+// El Senado escribe «ARTÍCULO <63-1>» los artículos que la Ley 5 adiciona sin numerar.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍí]CULO\s+(?=<?\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o>])|ART[IÍí]CULO[ \t]*|ARTÍTCULO[ \t]*|ARTICUL0[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍí]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?<?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)>?`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 // La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
 const RE_ARTICULO_NUEVO = /\n[ \t]*(?:Art[ií]culo[ \t]+Nuevo|ART[IÍ]CULO[ \t]+NUEVO)\b/g
+// La Constitución y varios códigos traen «ARTÍCULO TRANSITORIO.» sin número, que es otro artículo (Ley 769: «TRANSITORÍO»; medido el 2026-12-29).
+const RE_TRANSITORIO_SUELTO = /\n[ \t]*ART[IÍ]CULO[ \t]+TRANSITOR[IÍ]O(?=[ \t]*(?:[.(<]|\n)|[ \t]+[IVXL]+\.)/g
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
 const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
@@ -56,6 +59,12 @@ const esElMismoConLetra = (previo: string, actual: string): boolean => actual.re
 const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
   ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
 
+// «555-2» → «555-3»: la serie con guion también cuenta.
+const sigueSerie = (previo: string | undefined, actual: string): boolean => {
+  const [a, b] = [previo, actual].map((n) => /^(\d+)-(\d+)$/.exec(n ?? ''))
+  return Boolean(a && b && a[1] === b[1] && Number(b[2]) === Number(a[2]) + 1)
+}
+
 function encabezadoConComilla(texto: string, pos: number): boolean {
   let i = pos - 1
   while (i >= 0 && /[ \t]/.test(texto[i]!)) i -= 1
@@ -76,7 +85,7 @@ function citadoTrasQuedaraAsi(texto: string, previo: Inicio | undefined, { pos, 
 /** Una cita de otra norma que parece encabezado: entre comillas o abreviada («Art. 6» partido de renglón), si no sigue la cuenta o si el artículo propio de ese número está escrito aparte. */
 function esCitaDeOtraNorma({ abreviado, entreComillas, numero }: Encabezado, previo: string | undefined, numeros: { readonly plenos: ReadonlySet<string>; readonly todos: ReadonlySet<string> }): boolean {
   if (!abreviado && !entreComillas) return false
-  if (!sigueCuenta(previo ?? '0', numero) || numeros.plenos.has(numero)) return true
+  if ((!sigueCuenta(previo ?? '0', numero) && !sigueSerie(previo, numero)) || numeros.plenos.has(numero)) return true
   // Un «Art. 1» solo abre una norma si también hay un 2.
   return abreviado && !previo && !numeros.todos.has('2')
 }
@@ -170,6 +179,14 @@ function transitoriosConLetra(texto: string): Array<{ pos: number; rotulo: strin
   return [...texto.matchAll(RE_CON_LETRA)].filter((m) => m.index > titulo.index).map((m) => ({ pos: m.index, rotulo: `Artículo transitorio ${m[1]}` }))
 }
 
+/** Los artículos sin número que van tras el primero, salvo los que otro artículo cita. O(n). */
+function sinNumero(texto: string, primero: number): Array<{ pos: number; rotulo: string }> {
+  const hallados = (re: RegExp, rotulo: string) => [...texto.matchAll(re)]
+    .filter((m) => m.index > primero && !abreBloqueCitado(texto.slice(Math.max(0, m.index - 300), m.index)))
+    .map((m) => ({ pos: m.index + 1, rotulo }))
+  return [...hallados(RE_ARTICULO_NUEVO, 'Artículo Nuevo'), ...hallados(RE_TRANSITORIO_SUELTO, 'Artículo transitorio (sin número)')]
+}
+
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const numerados = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const articulos = numerados.length ? [...numerados, ...transitoriosConLetra(texto)] : []
@@ -178,8 +195,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero && !abreBloqueCitado(texto.slice(Math.max(0, m.index - 300), m.index))).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
-  return [...articulos, ...anexos, ...nuevos].sort((a, b) => a.pos - b.pos)
+  return [...articulos, ...anexos, ...sinNumero(texto, primero)].sort((a, b) => a.pos - b.pos)
 }
 
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
