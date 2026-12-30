@@ -174,15 +174,10 @@ function textoDelPdf(bytes: Uint8Array): { readonly texto: string; readonly ileg
 
 /** El mismo XML de Word que lee `textoDeWord`; la URL del blob no pasa el origen de SAMAI. */
 async function textoDelDocx(datos: Buffer): Promise<string> {
-  if (!esZip(datos)) return ''
-  try {
-    const entrada = entradasZip(datos).get('word/document.xml')
-    if (!entrada) return ''
-    const xml = new TextDecoder().decode(await leerEntradaZip(datos, entrada))
-    return decodificarEntidades(xml.replace(/<w:instrText\b[\s\S]*?<\/w:instrText>|<w:tab\b[^>]*\/>/gi, ' ').replace(/<w:br\b[^>]*\/>|<\/w:p>/gi, '\n').replace(/<[^<>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
-  } catch {
-    return ''
-  }
+  const entrada = esZip(datos) ? entradasZip(datos).get('word/document.xml') : undefined
+  if (!entrada) return ''
+  const xml = new TextDecoder().decode(await leerEntradaZip(datos, entrada))
+  return decodificarEntidades(xml.replace(/<w:instrText\b[\s\S]*?<\/w:instrText>|<w:tab\b[^>]*\/>/gi, ' ').replace(/<w:br\b[^>]*\/>|<\/w:p>/gi, '\n').replace(/<[^<>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 /** SAMAI titula por problema jurídico y repite la fila: un id sale una vez con sus problemas juntos. O(n). */

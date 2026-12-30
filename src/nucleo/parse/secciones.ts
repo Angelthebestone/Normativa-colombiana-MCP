@@ -38,7 +38,7 @@ export const SECCIONES = {
 } as const
 
 /** Los rótulos que solo cuentan a falta del usual: «FUNDAMENTOS JURÍDICOS» como consideraciones y los votos en minúsculas tras el resuelve. */
-const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)[^\n]{0,40}(?=\n)`, 'g')
+const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)(?:\s+DE\s+LA\s+(?:DECISI[ÓO]N|SENTENCIA|PROVIDENCIA|CORTE|SALA))?[^\S\n]*[.:]?[^\S\n]*(?=\n)`, 'g')
 // «2. Consideraciones», «V. Consideraciones del tribunal» y el «CONSIDERANDO» de un auto.
 const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|(?:(?:[IVX]+|\d{1,2})\.[ \t]*)?CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
 // C-329/19 no escribe CONSIDERACIONES: el análisis de la Sala abre en el rótulo «Competencia», solo en su renglón.
@@ -201,9 +201,10 @@ function sinDecisionPrematura(texto: string, marcas: ReadonlyArray<Marca>): Marc
 }
 
 /** Cierre de casación: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
-const CIERRE_CASACION = /\n[ \t]*En (?:m[eé]rito|armon[ií]a) de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
-const ORDEN_UNO = /\n[ \t]*1[°º.][ \t]+\S/g
-const ORDEN_DOS = /\n[ \t]*2[°º.][ \t]+\S/
+const CIERRE_CASACION = /\n[ \t]*En (?:m[eé]rito de|armon[ií]a con) (?:lo expuesto|las? [^,.]{0,60}consideraciones)[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
+// Una orden abre en infinitivo («1°. Declarar fundado…»); una lista de la motivación, no.
+const ORDEN_UNO = /\n[ \t]*1[°º.]+[ \t]+[a-záéíóúñ]+(?:ar|er|ir)(?:se)?\b/gi
+const ORDEN_DOS = /\n[ \t]*2[°º.]+[ \t]+[a-záéíóúñ]+(?:ar|er|ir)(?:se)?\b/i
 const FIRMA_CIERRE = /\n[ \t]*(?:Notif[ií]quese|C[oó]piese|Firmad[oa] electr[oó]nicamente|Consejero(?:s)? de Estado)/i
 
 /** Sin RESUELVE, las órdenes 1°. 2°. … solo abren decisión si cierran el texto, antes de la firma. */
