@@ -93,11 +93,6 @@ function soloDocumento(cuerpo: string, url: string): string {
 // El mismo corte por encabezados que la lectura por ref, y memorizado: cada artículo de la parte vuelve a pedirlo.
 const bloquesDeParte = recordando((html) => segmentar(soloDocumento(html, BASE_SENADO)).bloques.filter((b) => b.rotulo.startsWith('Artículo ')))
 
-const DESDE_EL_ENCABEZADO = /(?:^|\n)["“«~ \t]*(?:ART[IÍí]CULO|ARTICUL0|Art[ií]culo)\b/
-
-// El bloque trae delante los rótulos de su sección; por artículo se entrega desde su encabezado.
-const sinRotulos = (texto: string): string => texto.slice(DESDE_EL_ENCABEZADO.exec(texto)?.index ?? 0).trim()
-
 type Pagina = { readonly html: string } | { readonly fallo: string }
 
 async function traerPagina(url: string, que: string): Promise<Pagina> {
@@ -122,7 +117,7 @@ async function enPartes(partes: ReadonlyArray<string>, numero: string): Promise<
     if (!bloques.length) throw new CanarioError(`la parte ${parte}.html del Senado ya no trae artículos`)
     const hallados = articulosPorNumero(bloques, numero)
     if (hallados.length && !url) [url, actualizacion] = [urlDe(parte), actualizacionDe(pagina.html)]
-    textos.push(...hallados.map((b) => sinRotulos(b.texto)))
+    textos.push(...hallados.map((b) => b.texto))
   }
   return { textos, url, actualizacion }
 }
