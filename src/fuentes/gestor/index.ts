@@ -326,10 +326,21 @@ const marcarResaltes = (texto: string): string =>
     .map((articulo) => RESALTES.reduce((t, r) => t.replace(r.huecos, r.mencion.test(t) ? r.marca : ''), articulo))
     .join('')
 
+const DOCTRINA_EN_EL_TITULO = /^\s*(?:concepto|oficio|doctrina)\b/i
+// La frase puede venir partida en dos renglones.
+const CIERRE_DE_CONCEPTO = /\b(?:anterior|presente)\s+concepto\s+se\s+(?:emite|imparte|rinde|expide)\b/i
+
+// El portal titula «Acto Legislativo» algunos conceptos, que abren con radicado y dicen que se emiten como concepto (medido el 2026-12-29).
+function tituloDe(portal: string, texto: string): string {
+  const i = identidadDeTitulo(portal)
+  const esConcepto = !DOCTRINA_EN_EL_TITULO.test(portal) && /Radicado\s*No\.?\s*:/i.test(texto.slice(0, 3000)) && CIERRE_DE_CONCEPTO.test(texto)
+  return i && esConcepto ? `Concepto ${i.numero} de ${i.anio} (el Gestor lo titula «${portal}»)` : portal
+}
+
 const leerNorma = recordando((html): Norma => {
   const pagina = cargar(html)
-  const titulo = pagina.find('h2.titulo-norma').text().trim()
-  if (!titulo) throw new CanarioError('no se encontró h2.titulo-norma')
+  const rotulado = pagina.find('h2.titulo-norma').text().trim()
+  if (!rotulado) throw new CanarioError('no se encontró h2.titulo-norma')
   const fechas = pagina.find('#collapseOne p').mapa((p) => /^([^:]+):([\s\S]*)$/.exec(p.text().trim()))
   const enlaces = marcarAnexos(pagina)
   pagina.find('div.descripcion-contenido img, div.col-lg-9 img').cada((img) => {
@@ -341,6 +352,7 @@ const leerNorma = recordando((html): Norma => {
   if (/subrayad|cursiva/i.test(html)) senalarResaltes(pagina)
   const bruto = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
   const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2').replace(PUNTO_TRAS_NUMERO, '$1. ')
+  const titulo = tituloDe(rotulado, marcado)
   return {
     titulo,
     fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),
