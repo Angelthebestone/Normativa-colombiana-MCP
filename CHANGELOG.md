@@ -56,7 +56,7 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
   - Con `anio`, la DIAN, la ANT, la ANM, la Unidad para las Víctimas, Supertransporte, la UPME y la ANCP filtran antes de recortar a `limite`; MinSalud, la JEP y la Procuraduría recorren el año. Si solo se revisó una parte, se dice.
   - Una ficha de la SIC sin PDF dice a dónde lo enlaza en vez de entregar el menú del portal como texto.
 - **`contratacion`:** una fila de SECOP I con entidad «NO DEFINIDO» ya no tumba la página; se marcan las fechas de firma futuras que publica el portal.
-- **`contratacion`:** la `ref` de SECOP I abre la fila elegida cuando un número de proceso reúne varios contratos; una `ref` anterior sigue valiendo y avisa de que muestra la primera.
+- **`contratacion`:** la `ref` de SECOP I abre la fila elegida cuando un número de proceso reúne varios contratos; una `ref` anterior sigue valiendo y avisa de que muestra la primera. Si la fila cambió y ya no se reconoce, lo dice y pide buscarla de nuevo, sin mostrar otra.
 - **`datos`:** el arancel dice la norma que fija cada tasa; TerriData, el departamento del municipio y los años sin fila.
 - **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
 - **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.

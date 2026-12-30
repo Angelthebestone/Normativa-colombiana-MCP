@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { clausulasDeFiltros, type ColumnasDeFiltros, porNombreONit, nitVisible, proponenteSecopI, indiceDe, filasDelContrato, relacionadosDe, type Contrato, type FiltroContratos, type FuenteContratos, type PaginaContratos, type Relacionados, enlaceDeProceso, texto, textoEntero, textoLibre, ubicacionDe, valorLegible } from '../registros.ts'
 import { diaDe } from '../../../nucleo/fecha.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { mensajeDe } from '../../../nucleo/registro.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
 import { conjuntoDe, consultaPaginada, type Fila, filasDe, rotuloDe } from '../../../nucleo/socrata.ts'
@@ -120,26 +120,26 @@ async function buscar(filtro: FiltroContratos): Promise<PaginaContratos> {
 
 const resumenDe = (c: Contrato): string => [c.contratista ?? 'sin contratista publicado', c.valor && `valor ${valorLegible(c.valor)}`, c.fechaFirma && `firma ${c.fechaFirma}`].filter(Boolean).join('; ')
 
-/** Qué se muestra cuando la ref no elige entre varias filas; solo se nombran las sociedades. */
-function avisoDeVarias(filas: ReadonlyArray<Contrato>, huella: string | undefined): string | undefined {
+/** Qué se muestra cuando una ref sin huella no elige entre varias filas; solo se nombran las sociedades. */
+function avisoDeVarias(filas: ReadonlyArray<Contrato>): string | undefined {
   if (new Set(filas.map((c) => c.fila)).size < 2) return undefined
   const sociedades = [...new Set(filas.flatMap((c) => (c.nitContratista && c.contratista ? [c.contratista] : [])))]
-  const perdida = huella ? ' La fila de tu ref ya no se publica igual.' : ''
   const nombres = sociedades.length ? ` Sociedades contratistas publicadas: ${sociedades.join('; ').replace(/\.$/, '')}.` : ''
-  return `Este número reúne ${filas.length} filas de contrato y aquí se muestra la primera.${perdida}${nombres} Para otra, usa la ref de su fila en un listado.`
+  return `Este número reúne ${filas.length} filas de contrato y aquí se muestra la primera.${nombres} Para otra, usa la ref de su fila en un listado.`
 }
 
 async function leer(pedido: string): Promise<Contrato | undefined> {
   const [id = '', huella] = pedido.split('~')
   const consulta = { $select: COLUMNAS, $where: `numero_del_contrato=${literal(id)} AND ${ES_SECOP_I}`, $order: 'fecha_de_firma_del_contrato, nom_raz_social_contratista, valor_contrato', $limit: String(FILAS_DE_UNA_FICHA) }
   const filas = await contratos(consulta)
-  const elegida = huella ? filas.find((c) => c.fila === huella) : undefined
-  const primero = elegida ?? filas[0]
-  if (!primero) return undefined
+  if (!filas.length) return undefined
+  const primero = huella ? filas.find((c) => c.fila === huella) : filas[0]
+  // Con la huella perdida, otra fila del mismo número puede ser el contrato de otra empresa.
+  exigir(primero, `La fila de tu ref ya no se publica igual en SECOP I: el número ${id} sigue ahí, pero cambió el contratista, el objeto, el valor o la fecha de firma. No se muestra otra fila porque puede ser otro contrato. Búscalo de nuevo con fuente="secop_i" y la entidad, el contratista o palabras del objeto, y usa la ref nueva.`)
   const resto = filas.filter((c) => c !== primero)
   if (!resto.length) return primero
   const mas = resto.length >= FILAS_DE_UN_PROCESO ? `\n… y más: el proceso completo está en ${primero.enlace ?? URL_CONJUNTO}` : ''
-  return { ...primero, aviso: elegida ? undefined : avisoDeVarias(filas, huella), otros: `${resto.slice(0, FILAS_DE_UN_PROCESO - 1).map(resumenDe).join('\n')}${mas}` }
+  return { ...primero, aviso: huella ? undefined : avisoDeVarias(filas), otros: `${resto.slice(0, FILAS_DE_UN_PROCESO - 1).map(resumenDe).join('\n')}${mas}` }
 }
 
 export const SECOP_I: FuenteContratos = {
