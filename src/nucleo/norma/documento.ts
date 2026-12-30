@@ -22,7 +22,7 @@ export type Pagina<B extends Bloque = Bloque> = {
 // Erratas medidas el 2026-12-29 (no se admiten otras): «ARTÍTCULO 81» (D. 1260/70), «ARTICUL0 309» (Ley 5/92) y la «í» minúscula del OCR (Ley 1873/17).
 // El Senado escribe «ARTÍCULO <63-1>» los artículos que la Ley 5 adiciona sin numerar.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍí]CULO\s+(?=<?\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o>])|ART[IÍí]CULO[ \t]*|ARTÍTCULO[ \t]*|ARTICUL0[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍí]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?<?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)>?`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍií][Cc]ULO\s+(?=<?\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o>])|ART[IÍií][Cc]ULO[ \t]*|ARTÍTCULO[ \t]*|ARTICUL0[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍií][Cc]ULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?<?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)>?`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
