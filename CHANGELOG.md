@@ -7,6 +7,8 @@ Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
 ### Añadido
 
+- **Aerocivil.** El PDF del portal sigue bloqueado y `robots.txt` prohíbe `lServicio=Tools2` (medido el 2026-12-30): esa ruta no se pide. Si el mismo acto está en la compilación jurídica de la Cancillería, `norma` lee ese HTML. Así se lee la Resolución 713 de 2020.
+- **`banrep_publicaciones` en `datos`.** Libros, informes y documentos de trabajo de la colección «Publicaciones - Banco de la República» (`p17054coll18`) en `babel.banrepcultural.org`. Medido el 2026-12-30: `/digital/api/` responde 200, el `robots.txt` solo veta las búsquedas HTML y `/oai/`, y la colección tenía 1.217 ítems. Un PDF suelto entrega ficha y el inicio del texto; un libro compuesto se lee por capítulos. Clave de `FUENTES`: `banrep_publicaciones`.
 - **Proyectos en `norma`** con `proyectos:true`: proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y resolución en la consulta pública de SUCOP, con búsqueda, ficha y texto del documento principal. Toda respuesta los rotula como proyectos, no como normas, y traslada el estado con su fuente; sin `proyectos` nada cambia. De SUCOP solo se leen el borrador y la memoria justificativa. Claves de `FUENTES`: `camara_proyectos`, `senado_proyectos` y `sucop`.
 - **Herramienta `descargar`.** Guarda hasta 10 documentos de cualquier fuente en una carpeta y devuelve de cada uno la ruta, los bytes, el formato y el origen, nunca el texto. Guarda el fichero original cuando la fuente lo publica (Gestor, reguladores, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC, Diario Oficial) y, si no, un `.md` con el texto completo o la ficha de la herramienta. No sobrescribe: reutiliza el fichero igual y numera el distinto. Las fuentes que ocultan cédulas (SIC, JEP, Supersociedades, CCB, actos de la SIC, avisos de la ANM) dejan el texto censurado y no el original. `DOMINIOS=-descargar` la quita; la variable nueva `CARPETA_DESCARGAS` (campo **Carpeta de descargas** en el `.mcpb`) fija la carpeta por defecto.
 - **El PDF de una edición del Diario Oficial** se baja dentro de la sesión del portal (medido el 2026-12-29: la 53.160, 4,3 MB).
@@ -23,6 +25,9 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 
 ### Corregido
 
+- **Cancillería.** El normograma se lee en `cancilleria.gov.co` (sin `www`). Medido el 2026-12-30: `www` responde 403 con «Just a moment»; el host sin `www` entrega el HTML y las notas. Una `ref` con `www` se reescribe al leer.
+- **Mintransporte, catálogo 2016–2024.** El PDF del portal sigue redirigiendo a reCAPTCHA (medido el 2026-12-30) y no se rodea. Si el mismo acto está en la compilación jurídica de la Cancillería, o hasta 2018 en el repositorio DSpace del Ministerio, `norma` lee ese texto o PDF. Así se lee la Resolución 20223040045295 de 2022. También se halla por su número corto (45295), y del repositorio solo se listan los documentos que titulan con tipo y número, no los proyectos.
+- **SECOP II, documentos del expediente.** La lista de documentos se toma de los seis conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medidos el 2026-12-30) y solo se cae a la ficha pública de community.secop.gov.co si el contrato no está allí. La ficha pública puede responder 403 por Azure WAF y ya no se pide con cabeceras de navegador; la descarga directa de cada archivo en community.secop.gov.co sigue dando 403 a un cliente identificado y se entrega la ruta para abrirla en el navegador. La lista histórica avisa que puede incluir documentos que ya no figuran en la ficha vigente.
 - **Cuadros comparativos de proyectos y gacetas.** El PDF escribe las columnas una tras otra y el texto propuesto se confundía con el original (Gaceta 1343 de 2026, medido el 2026-12-30): cada trozo dice su columna.
 - **Letras que faltaban en las gacetas.** Acrobat calla algunas letras de las páginas pegadas como imagen; se deducen si las demás fuentes del PDF coinciden (0 errores en 25.183 letras tapadas a propósito) y la respuesta lo avisa. Lo que no coincide sigue como texto sin leer.
 - **Proyectos escaneados.** Se entregan sus páginas como imágenes, igual que las normas; antes solo el enlace.
@@ -78,6 +83,16 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 - **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
 - **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.
 - **Mensajes:** un error 5xx nombra el host; un código no reconocido dice cuáles se leen por nombre; cada aviso de notas nombra su artículo.
+
+### Descartado, con la petición que lo probó (2026-12-30)
+
+- **Hacienda (`www.minhacienda.gov.co/normativa/normograma`):** tras la primera visita redirige a `validate.perfdrive.com` con Radware Bot Manager; sigue sin leerse y su reemplazo sectorial es `fogafin`.
+- **Repositorio del Banco de la República (`repositorio.banrep.gov.co`):** la primera visita puede devolver DSpace; la siguiente y `/server/api` redirigen a `validate.perfdrive.com` con Radware (medido el 2026-12-30). `publicaciones.banrep.gov.co` y `revistas.banrep.gov.co` no resuelven. La vía abierta es `banrep_publicaciones`.
+- **CPNAA:** la consulta por matrícula sigue exigiendo reCAPTCHA. El conjunto «Registro profesional COPNIA» de datos.gov.co es de ingeniería y no trae matrícula ni nombre; no cubre arquitectura.
+- **Baranda Virtual de Supersociedades:** el front pide token Turnstile (`X-Turnstile-Token`) y la consulta sin token responde 400; lo cubierto de insolvencia es lo que copia SIIS.
+- **Aerocivil, PDF del portal:** su robots.txt prohíbe `/buscar/`, `/*/buscar/` y `*lServicio=Tools2*`; las descargas siguen redirigiendo a validación con 403. La lectura usa la compilación de la Cancillería cuando el acto está allí.
+- **SECOP II, descarga directa:** `community.secop.gov.co/Public/Archive/RetrieveFile/...` responde 403 Azure WAF a un cliente identificado; la lista ya sale de los conjuntos de datos.gov.co y las rutas se entregan para abrirlas en el navegador.
+- **EUR-Lex HTML, CROSS y TARIC `dds2`:** siguen como se midió el 2026-12-29 (202 con reto antibot, 403 de Cloudflare y ruta vetada por robots.txt); las vías operativas son Cellar y Access2Markets.
 
 ## [2.2.0] — 2026-12-26
 
