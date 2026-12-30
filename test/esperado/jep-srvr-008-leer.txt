@@ -1,0 +1,13 @@
+Lectura de una providencia.
+Jurisdicción Especial para la Paz (JEP)
+Fuente: Relatoría de la JEP
+URL: https://relatoria.jep.gov.co/documentos/providencias/1/1/Auto_SRVR-Subsala-C-008_31-mayo-2023.pdf
+Estructura: encabezado de la providencia (corporación, partes y proceso) (1313 car.) · consideraciones de la mayoría (9816 car.) · decisión (4261 car.)
+Texto total: 15381 caracteres en 10 bloques.
+Bloques 0 a 0 de 10; Párrafo 1 a Párrafo 1: 1313 caracteres; quedan 14068. Trozo siguiente: jurisprudencia con corte="jep", ruta="documentos/providencias/1/1/Auto_SRVR-Subsala-C-008_31-mayo-2023.pdf", cabecera=true, limite_caracteres=400, desde=1.
+--- encabezado de la providencia (corporación, partes y proceso) ---
+S A L A D E R E C O N O C I M I E N T O D E V E R D A D , D E R E S P O N S A B I L I D A D Y D E D E T E R M I N A C I Ó N D E L O S H E C H O S Y C O N D U C T A S R A D I C A D O C O N T I : 2 0 2 3 0 3 0 0 8 4 4 9 R A I C A D O L E G A L I : 9 0 0 2 7 6 2 - 9 2 . 2 0 1 8 . 0 . 0 0 . 0 0 0 1 / 0 1 0 6 JURISDICCIÓN ESPECIAL PARA LA PAZ REPÚBLICA DE COLOMBIA SALAS DE JUSTICIA – SUBSALA C SALA DE RECONOCIMIENTO DE VERDAD, DE RESPONSABILIDAD Y DE DETERMINACIÓN DE LOS HECHOS Y CONDUCTAS Caso No. 02 Auto Subsala C N° 008 Bogotá D.C., 31 de mayo de 2023 Asunto: Traslado de informes y llamamiento a versiones voluntarias, en el marco del Caso 02, sobre la situación territorial de Tumaco, Ricaurte y Barbacoas
+(Nariño).
+I. ASUNTO POR RESOLVER La Sala de Reconocimiento de Verdad, de Responsabilidad y de Determinación de los Hechos y Conductas (en adelante la Sala de Reconocimiento), de la Jurisdicción Especial para la Paz (en adelante JEP), procede al traslado de informes y a convocar a diligencia de versión voluntaria a Germán Antonio Sierra Mera, identificado con cédula de ciudadanía No. [cédula omitida], por su presunta responsabilidad y/o conocimiento de hechos ocurridos en los municipios de Tumaco, Ricaurte y Barbacoas (Nariño), mientras se desempeñó como integrante de la Fuerza Aérea Colombiana.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

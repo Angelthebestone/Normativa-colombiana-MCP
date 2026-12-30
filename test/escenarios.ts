@@ -559,4 +559,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'contratacion-secop-i-fila-perdida', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~00000000:2705d0' } },
   { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
   { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
+  // Ronda 7 jurisprudencia (2026-12-29): cada uno cubre un arreglo que el portal puede volver a romper.
+  { nombre: 't-487-13-consideraciones', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '487', anio: '2013', seccion: 'consideraciones', limite_caracteres: 400 } },
+  { nombre: 't-133-00-notas', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '133', anio: '2000', seccion: 'notas', limite_caracteres: 400 } },
+  { nombre: 'jep-srvr-008-leer', herramienta: 'jurisprudencia', argumentos: { corte: 'jep', ruta: 'documentos/providencias/1/1/Auto_SRVR-Subsala-C-008_31-mayo-2023.pdf', cabecera: true, limite_caracteres: 400 } },
+  { nombre: 'ccb-laudo-pdf-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'ccb', id: '6e15d962-ec49-44ab-bbc5-a0937cd8a22f', seccion: 'decision', cabecera: true, limite_caracteres: 400 } },
 ]
