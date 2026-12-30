@@ -97,8 +97,43 @@ function nombreDe(a: Nodo, id: string): string {
   return version ? `Versión del contrato ${version}` : 'Versión del contrato'
 }
 
-/** La ruta de descarga de un documento, con <id> en lugar del suyo. */
+/** La ruta de descarga de un documento en la ficha original, con <id> en lugar del suyo. */
 const RUTA_DE_DOCUMENTO = 'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier='
+// Los conjuntos «SECOP II - Archivos Descarga Historico» de datos.gov.co, por año de entrega de la Agencia (medidos el 2026-12-30).
+const DOCUMENTOS_HISTORICO = ['f8va-cf4m', 'kgcd-kt7i', '3skv-9na7', 'nbae-kzan', 'h4m3-b4e2', 'dmgg-8hin'] as const
+// La ruta que publican esos conjuntos para cada documento (medida el 2026-12-30 en los tres contratos de prueba).
+const RUTA_DE_DOCUMENTO_DATOS = 'https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=False&InPaymentGateway=False&DocUniqueIdentifier='
+const COLUMNAS_DOCUMENTO = 'id_documento,nombre_archivo,fecha_carga,url_descarga_documento'
+const TOPE_DOCUMENTOS = 2000
+const QUE_DOCUMENTOS = 'SECOP II - Archivos Descarga Historico'
+
+type DocumentoConFecha = { readonly id: string; readonly nombre: string; readonly fecha: string }
+
+function documentoDe(fila: Fila, recurso: string): DocumentoConFecha {
+  const id = texto(fila['id_documento'])
+  const nombre = texto(fila['nombre_archivo'])
+  if (!id || !/^\d+$/.test(id)) throw new CanarioError(`${QUE_DOCUMENTOS} (recurso ${recurso}): una fila llegó sin un "id_documento" numérico`)
+  if (!nombre) throw new CanarioError(`${QUE_DOCUMENTOS} (recurso ${recurso}): el documento ${id} llegó sin "nombre_archivo"`)
+  const url = esReg(fila['url_descarga_documento']) ? texto(fila['url_descarga_documento']['url']) : undefined
+  if (url !== RUTA_DE_DOCUMENTO_DATOS.replace('<id>', id)) {
+    throw new CanarioError(`${QUE_DOCUMENTOS} (recurso ${recurso}): el documento ${id} trae otra URL de descarga («${url ?? 'ausente'}»); el conjunto cambió la ruta y no se puede armar una plantilla fiable.`)
+  }
+  return { id, nombre: sinDatosPersonales(nombre), fecha: diaDe(fila['fecha_carga']) ?? '' }
+}
+
+async function documentosEnDatos(id: string): Promise<ReadonlyArray<{ readonly nombre: string; readonly id: string }>> {
+  const consulta = { $select: COLUMNAS_DOCUMENTO, $where: `n_mero_de_contrato=${literal(id)}`, $order: 'fecha_carga DESC, id_documento DESC', $limit: String(TOPE_DOCUMENTOS + 1) }
+  const porConjunto = await Promise.all(DOCUMENTOS_HISTORICO.map(async (recurso) => {
+    const filas = await filasDe(recurso, consulta, rotuloDe(QUE_DOCUMENTOS, recurso))
+    if (filas.length > TOPE_DOCUMENTOS) throw new CanarioError(`${QUE_DOCUMENTOS} (recurso ${recurso}): el contrato ${id} supera los ${TOPE_DOCUMENTOS} documentos y la lista quedaría truncada`)
+    return filas.map((f) => documentoDe(f, recurso))
+  }))
+  const unicos = new Map<string, DocumentoConFecha>()
+  for (const d of porConjunto.flat()) if (!unicos.has(d.id)) unicos.set(d.id, d)
+  return [...unicos.values()]
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || Number(b.id) - Number(a.id))
+    .map(({ id: docId, nombre }) => ({ id: docId, nombre }))
+}
 
 /** Los documentos descargables de la ficha pública de un contrato, sin repetir. */
 export function documentosDe(html: string): ReadonlyArray<{ readonly nombre: string; readonly id: string }> {
@@ -119,11 +154,6 @@ const FUENTE = 'API pública OCDS de ANCP-CCE (apiocds.colombiacompra.gov.co)'
 const URL_RELEASE = 'https://apiocds.colombiacompra.gov.co/apiCCE-2.0/rest/release/id'
 const PROCESO = /^CO1\.[A-Z0-9]+\.\d+$/
 const ACEPTAR_HTML = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-const NAVEGADOR = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  Accept: ACEPTAR_HTML,
-  'Accept-Language': 'es-CO,es;q=0.9,en;q=0.8',
-}
 
 type Reg = Readonly<Record<string, unknown>>
 type Leer = (v: unknown) => string | undefined
@@ -273,22 +303,38 @@ async function leerRelease(proceso: string): Promise<unknown | undefined> {
 
 const esDesafio = (html: string): boolean => /azure\s*waf/i.test(html) || (/recaptcha/i.test(html) && !html.includes('grdContractDocument'))
 
-async function leerDocumentos(ficha: string, referer: string): Promise<Expediente['documentos']> {
+async function leerFichaDeDocumentos(ficha: string, referer: string): Promise<{ readonly lista: ReadonlyArray<{ readonly nombre: string; readonly id: string }> } | { readonly motivo: string }> {
+  // Sin User-Agent de navegador: medido el 2026-12-30, community.secop.gov.co responde 403 (Azure WAF) a un cliente identificado y no se elude el cortafuegos.
+  const r = await pedir(ficha, { plazo: PLAZO_MS, accept: ACEPTAR_HTML, cabeceras: { Referer: referer } })
+  if (r.status !== 200) return { motivo: `la página respondió HTTP ${r.status}; el portal pudo limitar o bloquear el acceso automatizado` }
+  if (esDesafio(r.cuerpo)) return { motivo: 'la ficha devolvió una página de desafío de seguridad (Azure WAF/ReCaptcha)' }
+  return { lista: documentosDe(r.cuerpo) }
+}
+
+async function leerDocumentos(contrato: Contrato, ficha: string): Promise<Expediente['documentos']> {
   const sinLista = 'No se pudo leer la lista de documentos de la ficha original de SECOP II:'
+  let motivoDatos: string
   try {
-    const r = await pedir(ficha, { plazo: PLAZO_MS, accept: ACEPTAR_HTML, cabeceras: { ...NAVEGADOR, Referer: referer } })
-    if (r.status !== 200) {
-      return { noLeidos: `${sinLista} la página respondió HTTP ${r.status}; el portal pudo limitar o bloquear el acceso automatizado. Puedes revisar la ficha en ${ficha}.` }
-    }
-    if (esDesafio(r.cuerpo)) {
+    const lista = await documentosEnDatos(contrato.id)
+    if (lista.length) {
       return {
-        noLeidos: `La ficha original de SECOP II devolvió una página de desafío de seguridad (Azure WAF/ReCaptcha); no se pudo leer la lista de documentos sin resolverlo. Abre la ficha en el navegador: ${ficha}.`,
+        plantilla: RUTA_DE_DOCUMENTO_DATOS,
+        lista,
+        aviso: `La lista de documentos se tomó de los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medido el 2026-12-30): son los archivos que SECOP II publicó para descarga y puede incluir documentos que ya no figuran en la ficha vigente. La descarga directa en community.secop.gov.co puede bloquear programas; si falla, abre el enlace en el navegador: ${ficha}.`,
       }
     }
-    return { plantilla: RUTA_DE_DOCUMENTO, lista: documentosDe(r.cuerpo) }
+    motivoDatos = `los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co no publican filas para el contrato ${contrato.id} (un vacío no prueba que no haya documentos)`
   } catch (e) {
     if (e instanceof CanarioError) throw e
-    return { noLeidos: `${sinLista} ${mensajeDe(e)}. Puedes revisar la ficha en ${ficha}.` }
+    motivoDatos = `no se pudo leer la lista en los conjuntos «SECOP II - Archivos Descarga Historico» de datos.gov.co (${mensajeDe(e)})`
+  }
+  try {
+    const leida = await leerFichaDeDocumentos(ficha, contrato.enlace ?? 'https://community.secop.gov.co/')
+    if ('lista' in leida) return { plantilla: RUTA_DE_DOCUMENTO, lista: leida.lista }
+    return { noLeidos: `${sinLista} ${leida.motivo}; además, ${motivoDatos}. Puedes revisar la ficha en ${ficha}.` }
+  } catch (e) {
+    if (e instanceof CanarioError) throw e
+    return { noLeidos: `${sinLista} ${mensajeDe(e)}; además, ${motivoDatos}. Puedes revisar la ficha en ${ficha}.` }
   }
 }
 
@@ -303,7 +349,7 @@ export async function expedienteDe(contrato: Contrato): Promise<Expediente> {
   }
   const fichaOriginal = `https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=${encodeURIComponent(id)}&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true`
   // Son dos dominios y van a la vez: el Referer no cambia la ficha (medido el 2026-12-25), así que no se espera al OCDS.
-  const [json, documentos] = await Promise.all([leerRelease(proceso), leerDocumentos(fichaOriginal, contrato.enlace ?? 'https://community.secop.gov.co/')])
+  const [json, documentos] = await Promise.all([leerRelease(proceso), leerDocumentos(contrato, fichaOriginal)])
   const release =
     json === undefined
       ? { campos: [], sinRelease: `La API OCDS de ANCP-CCE no tiene el proceso ${proceso} de este contrato (HTTP 404): faltan planeación, adjudicación y ejecución. La ficha base de arriba sí es la publicada.` }
@@ -422,8 +468,8 @@ export const SECOP: FuenteContratos = {
     dominio: 'contratacion',
     nombre: 'SECOP II (Colombia Compra Eficiente)',
     portal: URL_CONJUNTO,
-    cobertura: 'Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista «SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, condiciones, adjudicación, contrato, ejecución, entidad y expediente, y la ficha pública de SECOP II (community.secop.gov.co) para los documentos descargables.',
-    limitaciones: 'La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la ficha HTML pública de SECOP II: la lista de documentos puede no estar disponible si el WAF de Azure bloquea la lectura o la ficha responde error (se devuelve un aviso con la URL, no una lista vacía silenciosa); la API OCDS puede no tener el release de un proceso: entonces sale la ficha base con un aviso. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.',
+    cobertura: 'Capa base (búsqueda y ficha): contratos electrónicos de SECOP II registrados desde su lanzamiento en la vista «SECOP II - Contratos Electrónicos» de datos.gov.co (recurso jbjy-vk9h): entidad, contratista, objeto, fechas, valor y estado publicados. Con el detalle ampliado (detallado) se consulta además la API OCDS oficial de ANCP-CCE (apiocds.colombiacompra.gov.co): planeación, proceso, condiciones, adjudicación, contrato, ejecución, entidad y expediente, y los documentos descargables se listan desde los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (seis conjuntos, medidos el 2026-12-30); si el contrato no está allí, se intenta la ficha pública de SECOP II (community.secop.gov.co).',
+    limitaciones: 'La capa base es datos.gov.co: no incluye SECOP I ni la Tienda Virtual; los datos los publica ANCP-CCE y pueden estar incompletos o actualizarse después; el valor base sale sin columna de moneda; el filtro por nombre casa cada palabra del nombre en el texto publicado. El detalle ampliado depende de la API OCDS y de la lista de documentos oficiales: los conjuntos «Archivos Descarga Historico» pueden incluir documentos que ya no figuran en la ficha vigente, y allí donde no publican filas la ficha HTML de community.secop.gov.co puede responder 403 (Azure WAF, medido el 2026-12-30): se devuelve un aviso con la URL, no una lista vacía silenciosa. La descarga directa de cada archivo en community.secop.gov.co da 403 a un cliente identificado: la respuesta entrega la ruta para abrirla en el navegador. La API OCDS puede no tener el release de un proceso: entonces sale la ficha base con un aviso. No se muestran cédulas, correos, teléfonos, direcciones ni identificadores de proveedores o personas: solo nombres públicos de entidad y proveedor y datos contractuales. No es certificado ni prueba estado procesal o de ejecución.',
     capacidades: ['buscar', 'ficha', 'contratos'],
   },
   conjunto: URL_CONJUNTO,

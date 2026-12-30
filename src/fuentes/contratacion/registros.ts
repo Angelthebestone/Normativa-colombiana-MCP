@@ -41,8 +41,8 @@ export type Expediente = {
   readonly ocid?: string
   // Por qué falta la parte que publica la API OCDS.
   readonly sinRelease?: string
-  /** `plantilla` es la ruta de descarga, con <id> donde va el de cada documento. */
-  readonly documentos: { readonly plantilla: string; readonly lista: ReadonlyArray<{ readonly nombre: string; readonly id: string }> } | { readonly noLeidos: string }
+  /** `plantilla` es la ruta de descarga, con <id> donde va el de cada documento; `aviso` dice si la lista vino de otra vía oficial. */
+  readonly documentos: { readonly plantilla: string; readonly lista: ReadonlyArray<{ readonly nombre: string; readonly id: string }>; readonly aviso?: string } | { readonly noLeidos: string }
 }
 
 /** Lo que otros conjuntos publican de un contrato: sus campos y las secciones que no se pudieron leer. */

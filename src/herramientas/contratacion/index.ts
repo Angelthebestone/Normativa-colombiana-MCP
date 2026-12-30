@@ -45,7 +45,7 @@ export const GUIA = `# Guía de uso de \`contratacion\`
 Busca contratos estatales **publicados** en SECOP II (Agencia Nacional de Contratación Pública - Colombia Compra Eficiente) y lee su ficha. Hay dos capas:
 
 - **Por defecto:** la búsqueda y la ficha leen la API pública de datos.gov.co (vista «SECOP II - Contratos Electrónicos», jbjy-vk9h): rápida y superficial, con entidad, contratista, objeto, fechas, valor, estado y enlace oficial.
-- **Ampliada con \`detallado:true\` (solo ficha con \`ref\`):** consulta además la fuente original SECOP II —API OCDS oficial y ficha pública de community.secop.gov.co— y devuelve planeación, proceso, adjudicación, contrato, ejecución y pagos, y los documentos del expediente con sus rutas de descarga directa.
+- **Ampliada con \`detallado:true\` (solo ficha con \`ref\`):** consulta además la fuente original SECOP II —API OCDS oficial y ficha pública de community.secop.gov.co— y devuelve planeación, proceso, adjudicación, contrato, ejecución y pagos, y los documentos del expediente con sus rutas de descarga directa. La lista de documentos se toma primero de los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (seis conjuntos, entre 2021 y 2026); si el contrato no está allí, se intenta la ficha pública.
 
 La búsqueda siempre usa datos.gov.co: \`detallado\` no cambia sus filtros ni su semántica; la capa ampliada solo actúa en la ficha.
 
@@ -93,12 +93,12 @@ La ficha base trae los campos publicados por datos.gov.co y dice cuáles no publ
 
 Una persona natural se busca por nombre: por número solo se admite el NIT de una sociedad, con su dígito de verificación si hay duda.
 
-Si la ficha original no lista documentos descargables, se indica explícitamente. Si la lista no se pudo leer (por un bloqueo HTTP o WAF del portal), el fallo se avisa en el pie como aviso de la capa ampliada y nunca se presenta como «no hay documentos»; los demás avisos del expediente también se incluyen en el pie, sin ocultarlos.
+Si los conjuntos oficiales no publican documentos y la ficha original tampoco, se indica explícitamente. Si la lista no se pudo leer (por un bloqueo HTTP o WAF del portal), el fallo se avisa en el pie como aviso de la capa ampliada y nunca se presenta como «no hay documentos»; los demás avisos del expediente también se incluyen en el pie, sin ocultarlos. Cuando la lista viene de «Archivos Descarga Historico», el aviso lo dice: son los archivos que SECOP II publicó para descarga y puede incluir documentos que ya no figuran en la ficha vigente.
 
 ## Límites de SECOP
 - Los datos los publica ANCP-CCE y, en la capa ampliada, proceden también del expediente original (API OCDS y ficha pública): pueden estar incompletos o actualizarse después de la consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato.
 - Un vacío no prueba que el contrato no exista ni que la entidad no haya contratado (la Tienda Virtual no está, y cada llamada consulta solo SECOP II o solo SECOP I).
-- Los documentos del expediente se entregan como ruta de descarga: su texto no se lee aquí, porque el cortafuegos de community.secop.gov.co rechaza la descarga de un programa (HTTP 403).
+- Los documentos del expediente se entregan como ruta de descarga: su texto no se lee aquí, porque el cortafuegos de community.secop.gov.co rechaza la descarga de un programa (HTTP 403, medido el 2026-12-30); ábrela en el navegador. La lista de «Archivos Descarga Historico» es la publicada por SECOP II en datos.gov.co y puede no coincidir con la ficha vigente.
 - El valor de la capa base sale como lo publica SECOP en datos.gov.co, sin columna de moneda; la capa ampliada puede añadir la moneda del expediente original. No se muestran cédulas, contactos ni datos personales de representantes o pagadores.
 - \`detallado\` es solo de ficha: en búsqueda se rechaza (incluso \`false\`) y no cambia la semántica de la búsqueda en datos.gov.co.
 - Vista canónica base: «SECOP II - Contratos Electrónicos» (jbjy-vk9h); la vista «SECOP II CONTRATACION ABIERTA» (432e-zwh4) es un subconjunto y no se consulta aparte.
@@ -265,7 +265,10 @@ const paginaDeDocumentos = (f: FuenteContratos, c: Contrato, e: Expediente, pagi
   fuente: f.descriptor,
   titulo: `Contrato ${c.referencia ?? c.id} — ${c.entidad}`,
   campos: [...documentosDe(e, pagina), ['Enlace oficial', enlaceDe(f, c)], ['ref', refDe(f, c)]],
-  pie: ['noLeidos' in e.documentos ? e.documentos.noLeidos : ADVERTENCIA_AMPLIADA],
+  pie: [
+    ...('lista' in e.documentos && e.documentos.aviso ? [`Aviso de la capa ampliada: ${e.documentos.aviso}`] : []),
+    'noLeidos' in e.documentos ? e.documentos.noLeidos : ADVERTENCIA_AMPLIADA,
+  ],
 })
 
 function camposDelExpediente(e: Expediente, c: Contrato): Array<readonly [string, string | undefined]> {
@@ -292,6 +295,7 @@ export function fichaDe(f: FuenteContratos, c: Contrato, { expediente: e, relaci
       ...lineaDeAusentes(base),
       f.advertencia,
       ...(e?.sinRelease ? [`Aviso de la capa ampliada: ${e.sinRelease}`] : []),
+      ...(e && 'lista' in e.documentos && e.documentos.aviso ? [`Aviso de la capa ampliada: ${e.documentos.aviso}`] : []),
       ...(e && 'noLeidos' in e.documentos ? [`Aviso de la capa ampliada: ${e.documentos.noLeidos}`] : []),
       ...(r?.avisos.map((a) => `Aviso de la capa ampliada: ${a}`) ?? []),
       ...(e ? [ADVERTENCIA_AMPLIADA] : []),
