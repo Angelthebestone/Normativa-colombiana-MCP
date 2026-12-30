@@ -12,11 +12,17 @@ function hastaLaComilla(doc: string): string {
   return antes.length < NOMBRE_MINIMO ? curvas.replace('"', '') : antes
 }
 
+// «El presente Protocolo…» habla del documento que se lee: de esa clase solo es ajeno el que se nombra «de …».
+const EL_PROPIO = /\b(?:presente|este|esta)\s+(Manual|Protocolo|Gu[íi]a|Cartilla|Instructivo|Anexo)\b/gi
+const NOMBRADO_DE_OTRO = /^\S+\s+(?:de|del)\s+[A-ZÁÉÍÓÚÑ]/
+
 function documentosRemitidos(texto: string): string[] {
   const plano = texto.replace(/\s+/g, ' ')
   const vistos = new Set<string>()
+  const propios = new Set([...plano.matchAll(EL_PROPIO)].map((m) => String(m[1]).toLowerCase()))
   for (const m of plano.matchAll(DOCUMENTO_EXTERNO)) {
     const doc = hastaLaComilla(m[0]).replace(/[\s,;:(]+$/, '').trim()
+    if (propios.has(String(doc.split(/[\s,;:]/)[0]).toLowerCase()) && !NOMBRADO_DE_OTRO.test(doc)) continue
     if (/\b(?:Ley|Decreto|Resoluci[óo]n|Acuerdo|Circular)\s*\d/i.test(doc)) continue
     if (doc.length < NOMBRE_MINIMO) continue
     vistos.add(doc)
