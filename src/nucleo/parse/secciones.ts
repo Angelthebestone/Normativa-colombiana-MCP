@@ -29,19 +29,21 @@ const espaciado = (palabra: string): string => [...palabra].join('[ \\t]*\\n?[ \
 export const SECCIONES = {
   antecedentes: new RegExp(String.raw`\n[ \t]*(?:${NUMERAL}ANTECEDENTES[^\n]{0,40}|[^\n]{0,60}\bAntecedentes(?: del [Tt]r[aá]mite[^\n]{0,30})?[ \t]*\.?)(?=\n)`),
   consideraciones: new RegExp(
-    String.raw`\n[ \t]*(?:${NUMERAL}${espaciado('CONSIDERACIONES')}[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?)(?=\n)`,
+    String.raw`\n[ \t]*(?:${NUMERAL}${espaciado('CONSIDERACIONES')}[^\n]{0,40}|(?:[IVX]+\.[ \t]*\n?[ \t]*)?Consideraciones (?:[Yy] [Ff]undamentos|de la (?:Corte|Sala))[ \t]*\.?|[IVX]+\.[ \t]*\n?[ \t]*Consideraciones[ \t]*\.?|${NUMERAL}SE CONSIDERA)(?=\n)`,
   ),
-  // «SÍNTESIS DE LA / DECISIÓN», en dos renglones, no es el resuelve.
-  decision: new RegExp(String.raw`(?<!\bDE LA[ \t]*)\n[ \t]*${NUMERAL}(?:DECISI[ÓO]N|${espaciado('RESUELVE')}|${espaciado('FALLA')})[ \t]*[.:]?[ \t]*(?=\n)`),
+  // «SÍNTESIS DE LA / DECISIÓN», en dos renglones, no es el resuelve. RESOLUCION y DECIDE solo valen solos en el renglón.
+  decision: new RegExp(String.raw`(?<!\bDE LA[ \t]*)\n[ \t]*${NUMERAL}(?:DECISI[ÓO]N|${espaciado('RESUELVE')}|${espaciado('FALLA')}|RESOLUCI[ÓO]N|DECIDE)[ \t]*[.:]?[ \t]*(?=\n)`),
   salvamentos: /\n[ \t]*SALVAMENTO[ \t]*\n?[ \t]*(?:PARCIAL[ \t]*\n?[ \t]*)?DE[ \t]*\n?[ \t]*VOTO\b/,
   aclaraciones: /\n[ \t]*ACLARACI[ÓO]N[ \t]*\n?[ \t]*(?:PARCIAL[ \t]*\n?[ \t]*)?DE[ \t]*\n?[ \t]*VOTO\b/,
 } as const
 
 /** Los rótulos que solo cuentan a falta del usual: «FUNDAMENTOS JURÍDICOS» como consideraciones y los votos en minúsculas tras el resuelve. */
-const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)[ \t]*[.:]?[ \t]*(?=\n)`, 'g')
+const FUNDAMENTOS = new RegExp(String.raw`\n[ \t]*(?:[IVX]+[ \t]*[-–.]*[ \t]*\n?[ \t]*FUNDAMENTOS?(?:\s+JUR[IÍ]DICOS?)?|FUNDAMENTOS?\s+JUR[IÍ]DICOS?|FUNDAMENTOS)[^\n]{0,40}(?=\n)`, 'g')
 // «2. Consideraciones», «V. Consideraciones del tribunal» y el «CONSIDERANDO» de un auto.
-const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
-const RESPALDOS_DE_CONSIDERACIONES = [FUNDAMENTOS, CONSIDERACIONES_SUELTAS] as const
+const CONSIDERACIONES_SUELTAS = /\n[ \t]*(?:(?:[IVX]+|\d{1,2})\.[ \t]*\n?[ \t]*Consideraciones(?: del [Tt]ribunal)?[ \t]*\.?|(?:(?:[IVX]+|\d{1,2})\.[ \t]*)?CONSIDERANDO[ \t]*:?)[ \t]*(?=\n)/g
+// C-329/19 no escribe CONSIDERACIONES: el análisis de la Sala abre en el rótulo «Competencia», solo en su renglón.
+const COMPETENCIA_SOLA = /\n[ \t]*Competencia[ \t]*\.?[ \t]*(?=\n)/g
+const RESPALDOS_DE_CONSIDERACIONES = [FUNDAMENTOS, CONSIDERACIONES_SUELTAS, COMPETENCIA_SOLA] as const
 const VOTOS_EN_MINUSCULA = [
   ['salvamentos', /\n[ \t]*Salvamento\s+(?:\p{L}+\s+)?de\s+voto\s+(?:y\s+[Aa]claraci[óo]n\s+de\s+voto\s+)?(?:\p{L}+\s+)?a\s+la\s+[Ss]entencia\b/gu],
   ['aclaraciones', /\n[ \t]*Aclaraci[óo]n\s+(?:\p{L}+\s+)?de\s+voto\s+a\s+la\s+[Ss]entencia\b/gu],
@@ -154,6 +156,15 @@ function notaSueltaTrasFirma(texto: string, firma: RegExp, votos: ReadonlyArray<
   return p
 }
 
+function notasTrasFirma(texto: string, firma: RegExp, votos: ReadonlyArray<number>): number | null {
+  const cierre = [...texto.matchAll(firma)].at(-1)
+  if (cierre?.index === undefined) return null
+  const m = /\n\[1\]/.exec(texto.slice(cierre.index + cierre[0].length))
+  if (m?.index === undefined) return null
+  const p = cierre.index + cierre[0].length + m.index
+  return votos.some((v) => v > p) ? null : p
+}
+
 function inicioDeNotas(texto: string, firma?: RegExp): number | null {
   const votos = indicesDeVoto(texto)
   // Una lista «[1]… [2]…» de la motivación no son notas: la decisión viene después.
@@ -163,7 +174,8 @@ function inicioDeNotas(texto: string, firma?: RegExp): number | null {
     const hasta = votos.find((v) => v > m.index) ?? texto.length
     if (serieDeNotas(texto, m.index, hasta)) return m.index
   }
-  return firma ? notaSueltaTrasFirma(texto, firma, votos) : null
+  if (!firma) return null
+  return notasTrasFirma(texto, firma, votos) ?? notaSueltaTrasFirma(texto, firma, votos)
 }
 
 function marcasDeRespaldo(texto: string, marcas: ReadonlyArray<Marca>): ReadonlyArray<Marca> {
@@ -189,7 +201,20 @@ function sinDecisionPrematura(texto: string, marcas: ReadonlyArray<Marca>): Marc
 }
 
 /** Cierre de casación: «En mérito… NO CASA», no «Sala de Casación» ni el recurso en la motivación. */
-const CIERRE_CASACION = /\n[ \t]*En m[eé]rito de (?:lo expuesto|las? [^,.]{0,60}consideraciones)[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
+const CIERRE_CASACION = /\n[ \t]*En (?:m[eé]rito|armon[ií]a) de lo expuesto[\s\S]{0,500}?\b(?:NO\s+)?CASA\b/i
+const ORDEN_UNO = /\n[ \t]*1[°º.][ \t]+\S/g
+const ORDEN_DOS = /\n[ \t]*2[°º.][ \t]+\S/
+const FIRMA_CIERRE = /\n[ \t]*(?:Notif[ií]quese|C[oó]piese|Firmad[oa] electr[oó]nicamente|Consejero(?:s)? de Estado)/i
+
+/** Sin RESUELVE, las órdenes 1°. 2°. … solo abren decisión si cierran el texto, antes de la firma. */
+function decisionPorOrdenes(texto: string): number | null {
+  const hallados = [...texto.matchAll(ORDEN_UNO)].flatMap((m) => (m.index === undefined ? [] : [m.index]))
+  const desde = hallados.at(-1)
+  if (desde === undefined || desde < texto.length * 0.55) return null
+  const cola = texto.slice(desde)
+  if (!ORDEN_DOS.test(cola) || !FIRMA_CIERRE.test(cola)) return null
+  return desde
+}
 
 export type OpcionesDeMapa = { readonly encabezado?: string; readonly firma?: RegExp; readonly cierreCasacion?: true }
 
@@ -202,6 +227,10 @@ export function mapaDeSecciones(texto: string, { encabezado = ROTULO_SECCION.enc
   if (cierreCasacion && !marcas.some((m) => m.clave === 'decision')) {
     const cierre = CIERRE_CASACION.exec(texto)
     if (cierre?.index !== undefined) marcas.push({ clave: 'decision', desde: cierre.index })
+  }
+  if (!marcas.some((m) => m.clave === 'decision')) {
+    const ordenes = decisionPorOrdenes(texto)
+    if (ordenes !== null) marcas.push({ clave: 'decision', desde: ordenes })
   }
   marcas = sinDecisionPrematura(texto, marcas)
   const notas = inicioDeNotas(texto, firma)
