@@ -7,7 +7,6 @@ import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import { cortarNota } from '../../nucleo/parse/avance_juridico.ts'
 import { type Cambio, historial, advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/limpieza.ts'
-import { recortado } from '../../nucleo/parse/texto.ts'
 import { PdfIlegibleError, PdfProtegidoError } from '../../nucleo/pdf/tipos.ts'
 import { escaneoDe, type EscaneoPdf } from '../../nucleo/pdf/imagenes.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
@@ -101,6 +100,28 @@ function notaDeCaja(nota: string, modo: Notas): string {
   return cortarNota(/^Legislaci[oó]n Anterior:/i.test(nota) ? nota : nota.replace(/,\s*'(?=(?:por|mediante)\s)[^']{40,}'/gi, ''))
 }
 
+// Un numeral pegado tras una nota «(Ver …) 7. Organizar…» está, aunque no abra renglón (Constitución, art. 135; medido el 2026-12-29).
+export const numeralesAusentes = (texto: string): number[] => numeralesQueFaltan(texto).filter((n) => !new RegExp(`\\)[ \\t]*${n}\\.[ \\t]*(?=[A-ZÁÉÍÓÚÑ“"¿])`).test(texto))
+
+const abreNumeral = (n: number): RegExp => new RegExp(`^\\s*${n}[a-zº°]?\\s*\\.`)
+
+/** El texto con los numerales que le faltan, copiados del otro en su sitio y marcados; nada si alguno no se puede ubicar. */
+export function conNumeralesDe(texto: string, otro: string, faltan: ReadonlyArray<number>): string | undefined {
+  const lineas = texto.split('\n')
+  const ajenas = otro.split('\n')
+  for (const n of faltan) {
+    const desde = ajenas.findIndex((l) => abreNumeral(n).test(l))
+    const hasta = ajenas.findIndex((l, i) => i > desde && abreNumeral(n + 1).test(l))
+    const siguiente = lineas.findIndex((l) => abreNumeral(n + 1).test(l))
+    if (desde < 0 || hasta < 0 || siguiente < 0) return undefined
+    // El 1 va tras la frase que abre la lista; los demás, justo antes del que les sigue.
+    const apertura = lineas.findIndex((l) => /:\s*$/.test(l))
+    const donde = n === 1 && apertura >= 0 && apertura < siguiente ? apertura + 1 : siguiente
+    lineas.splice(donde, 0, `${ajenas.slice(desde, hasta).filter((l) => l.trim()).join('\n')} [Tomado de la Secretaría del Senado]`)
+  }
+  return lineas.join('\n')
+}
+
 /** Los símbolos que la fuente convirtió mal: una sigla con un 1 por I, o UTF-8 leído como Latin-1. */
 function simbolosDanados(texto: string): string[] {
   const siglas = [...texto.matchAll(/\((\d)([A-Z1][A-Z]{1,3})\)/g)].filter(([, digito, resto = '']) => !(digito === '1' && resto.startsWith('I')) && texto.includes(`(${resto.replace(/1/g, 'I')})`))
@@ -108,7 +129,7 @@ function simbolosDanados(texto: string): string[] {
 }
 
 function avisosDelBloque({ rotulo, original }: Compacto, pdf: string | undefined): { numeracion?: string; imagenes?: string; simbolos?: string } {
-  const faltan = numeralesQueFaltan(original).map((n) => `numeral ${n}`)
+  const faltan = numeralesAusentes(original).map((n) => `numeral ${n}`)
   const imagenes = original.split(IMAGEN_NO_REPRODUCIDA).length - 1
   const danados = simbolosDanados(original)
   return {
@@ -278,16 +299,31 @@ function avisoPrimerArticulo(n: Norma, ref: string): string {
   return `El primer artículo reconocido es el ${numero}, no el 1: el PDF puede traer el final de otra norma o el OCR no leyó el encabezado. Contrástalo en el enlace.`
 }
 
+// El epígrafe que pasa del tope sigue en los considerandos, cortado en un renglón: nada se pierde tras un «…».
+function repartido(d: Documento): Documento {
+  if (d.epigrafe.length <= EPIGRAFE_MAXIMO) return d
+  const antes = d.epigrafe.lastIndexOf('\n', EPIGRAFE_MAXIMO)
+  const corte = antes > 0 ? antes : d.epigrafe.indexOf('\n', EPIGRAFE_MAXIMO)
+  if (corte < 0) return d
+  const resto = [d.epigrafe.slice(corte).trim(), d.considerandos].filter(Boolean).join('\n\n')
+  return { ...d, epigrafe: d.epigrafe.slice(0, corte).trim(), considerandos: resto }
+}
+
 /** El texto de la norma que pide la vista, con los avisos que hacen falta para citarlo. */
-export function vista(n: Norma, v: Vista): string {
+export function vista(entera: Norma, v: Vista): string {
+  const n = { ...entera, documento: repartido(entera.documento) }
   const { epigrafe, considerandos } = n.documento
   const deConsiderandos = v.seccion === 'considerandos'
   const alInicio = v.cabecera || (!v.articulos.length && !v.buscar && !v.seccion && v.desde === 0)
   const sobran = ignorados(v)
-  const ocultos = `${alInicio ? '' : epigrafe}\n${deConsiderandos ? '' : considerandos}`
+  // Los considerandos cortos se leen con la norma; los largos se anuncian.
+  const largos = considerandos.length >= CONSIDERANDOS_MINIMOS
+  const enLinea = alInicio && !deConsiderandos && !largos ? considerandos : ''
+  const ocultos = `${alInicio ? '' : epigrafe}\n${deConsiderandos || enLinea ? '' : considerandos}`
   return enLineas(
-    alInicio && compactar(recortado(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto,
-    alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
+    alInicio && compactar(epigrafe, 'completas').texto,
+    enLinea && compactar(enLinea, 'completas').texto,
+    alInicio && !deConsiderandos && largos && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
     avisoPrimerArticulo(n, v.ref),
     ...[...new Set(ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))))].map((m) => `Del encabezado: ${m}`),

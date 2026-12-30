@@ -569,4 +569,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'mintransporte-catalogo-antiguo', herramienta: 'norma', argumentos: { ref: 'sectorial:mintransporte:https://mintransporte.gov.co/documentos/313/2018/' } },
   { nombre: 'ancp-decreto-sin-indice', herramienta: 'norma', argumentos: { ref: 'sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-287-de-2026/', limite_caracteres: 400 } },
   { nombre: 'unidadvictimas-ficha-con-pdf', herramienta: 'norma', argumentos: { ref: 'sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/informe-anual-de-gobierno-2022-vigencia-2021-sobre-los-avances-estancamientos-y-retrocesos-frente-a-la-superacion-del-estado-de-cosas-inconstitucional-eci-sobre-desplazamiento-forzado/' } },
+  // Ronda 7 gestor: número guardado con ceros, concepto mal titulado, «presente Protocolo» y redacción anterior sin marca.
+  { nombre: 'gestor-numero-con-ceros', herramienta: 'norma', argumentos: { tipo: 'circular', numero: '17', anio: '2020', limite_caracteres: 200 } },
+  { nombre: 'gestor-concepto-mal-titulado', herramienta: 'norma', argumentos: { ref: 'gestor:68289', limite_caracteres: 200 } },
+  { nombre: 'gestor-protocolo-propio', herramienta: 'norma', argumentos: { ref: 'gestor:11625', articulos: ['14'] } },
+  { nombre: 'gestor-rotulo-texto-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:6388', articulos: ['73'] } },
 ]

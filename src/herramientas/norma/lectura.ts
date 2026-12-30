@@ -3,7 +3,7 @@ import { fuenteDeRef, leerRef } from '../../fuentes/normas/registro.ts'
 import { articulo, articulo as articuloDelSenado, BASE_SENADO } from '../../fuentes/senado/index.ts'
 import * as suin from '../../fuentes/suin/index.ts'
 import { destinoSenadoPedido } from './senado_pedido.ts'
-import { leerEscaneo, tramoVisible, vista } from './vista.ts'
+import { conNumeralesDe, leerEscaneo, numeralesAusentes, tramoVisible, vista } from './vista.ts'
 import { recorrido } from './listado.ts'
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
@@ -11,7 +11,7 @@ import { fechaBogota, mesDe, NOMBRES_DE_MES } from '../../nucleo/fecha.ts'
 import { nombreCanonico, lineaDeNivel } from '../../nucleo/norma/cita_oficial.ts'
 import { type Codigo, codigoDe, equivalencia, referencia } from '../../nucleo/norma/codigos.ts'
 import { type ConsultaNorma, type Hallazgo, type Identidad, type Ref, refATexto, refDeTexto, type Lectura } from '../../nucleo/norma/fuente.ts'
-import { articulosPorNumero, type Bloque, buscarBloques, type Documento, numeralesQueFaltan, numeroDeRotulo, segmentar, segmentarDoctrina } from '../../nucleo/norma/documento.ts'
+import { articulosPorNumero, type Bloque, buscarBloques, type Documento, numeroDeRotulo, segmentar, segmentarDoctrina } from '../../nucleo/norma/documento.ts'
 import { esNumeracionNacional, identidadDeTitulo, publicacionIncoherente } from '../../nucleo/norma/identidad.ts'
 import { colapsarEspacios, sinTildes } from '../../nucleo/parse/texto.ts'
 import { avisoPaginasSinTexto } from '../../nucleo/pdf/ilegibles.ts'
@@ -428,34 +428,35 @@ async function providenciasSobre(i: Identidad | undefined): Promise<string> {
 }
 
 /** Los bloques que la respuesta va a enseñar. */
-function porMostrar({ bloques }: Documento, p: PedidoLectura): ReadonlyArray<{ readonly rotulo: string; readonly texto: string }> {
+function porMostrar({ bloques }: Documento, p: PedidoLectura): ReadonlyArray<Bloque> {
   if (p.articulos.length) return p.articulos.flatMap((a) => articulosPorNumero(bloques, a))
   const visibles = new Set(tramoVisible(p.buscar ? buscarBloques(bloques, p.buscar, { exacto: p.exacto, leer: (b) => b }) : bloques, p).elegidos.map((b) => b.rotulo))
   return bloques.filter((b) => visibles.has(b.rotulo))
 }
 
-/** Los artículos a los que la fuente les come un numeral, tomados del Senado cuando allí están completos. */
+/** Los artículos a los que la fuente les come un numeral lo reciben del Senado, marcado; el resto sigue siendo el de la fuente. */
 async function completarDelSenado(n: NormaCargada, p: PedidoLectura): Promise<{ readonly norma: NormaCargada; readonly notas: ReadonlyArray<string> }> {
   const { identidad: i, documento } = n
   const archivo = i && codigoDe(i.tipo, i.numero, i.anio)?.senado
   if (!archivo) return { norma: n, notas: [] }
   const candidatos = porMostrar(documento, p)
-  const sustitutos = new Map<string, string>()
+  const completados = new Map<Bloque, string>()
   const notas: string[] = []
-  for (const b of candidatos.filter((c) => numeralesQueFaltan(c.texto).length).slice(0, MAXIMO_COMPLETADOS)) {
+  for (const b of candidatos.filter((c) => numeralesAusentes(c.texto).length).slice(0, MAXIMO_COMPLETADOS)) {
+    const faltan = numeralesAusentes(b.texto)
+    const cual = `${n.fuente} publica el ${b.rotulo} sin su numeral ${faltan.join(', ')}`
     if (!activa('senado')) {
-      notas.push(`${n.fuente} publica el ${b.rotulo} sin su numeral ${numeralesQueFaltan(b.texto).join(', ')} y no se completó: ${avisoApagada('senado')}`)
+      notas.push(`${cual} y no se completó: ${avisoApagada('senado')}`)
       continue
     }
     const r = await articuloDelSenado(archivo, numeroDeRotulo(b.rotulo))
-    if (!r.ok || numeralesQueFaltan(r.texto).length) continue
-    sustitutos.set(b.rotulo, r.texto)
-    notas.push(
-      `${n.fuente} publica el ${b.rotulo} sin su numeral ${numeralesQueFaltan(b.texto).join(', ')}; ese artículo se tomó de la Secretaría del Senado, que lo trae completo (${r.url}). Sus notas de vigencia están en ese enlace.`,
-    )
+    const texto = r.ok && conNumeralesDe(b.texto, r.texto, faltan)
+    if (!r.ok || !texto) continue
+    completados.set(b, texto)
+    notas.push(`${cual}; se le añadió, marcado, el de la Secretaría del Senado (${r.url}). El resto es el texto de ${n.fuente}: las dos fuentes pueden diferir, contrástalas antes de citarlo.`)
   }
-  const bloques = documento.bloques.map((b) => ({ ...b, texto: sustitutos.get(b.rotulo) ?? b.texto }))
-  return { norma: sustitutos.size ? { ...n, documento: { ...documento, bloques } } : n, notas }
+  const bloques = documento.bloques.map((b) => ({ ...b, texto: completados.get(b) ?? b.texto }))
+  return { norma: completados.size ? { ...n, documento: { ...documento, bloques } } : n, notas }
 }
 
 /** Los campos de lectura que el pedido trae, para decir cuáles no se usaron. */

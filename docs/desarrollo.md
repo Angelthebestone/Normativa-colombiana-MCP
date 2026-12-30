@@ -8,6 +8,7 @@ npm run check            # typecheck + lint + arquitectura + inalcanzables + bui
 npm run verificar        # check + test:red (contra portales vivos)
 npm run medir            # latencias frío / disco / memoria por escenario
 node scripts/catalogo.ts --escribir   # regenera docs/fuentes.md
+node scripts/contraste.ts gestor:7533 originales/   # norma contra la página del Gestor, guardada antes como originales/7533.html
 npm run pack             # empaqueta normativa-colombia.mcpb
 ```
 

@@ -117,9 +117,33 @@ const avisoPalabrasVacias = (palabras: string): string[] => {
 
 const entero = (v: string | undefined): string => String(Number((v ?? '').replace(/\D/g, '')) || '')
 
+// El portal compara nrodoc al pie de la letra: «003» y «3» son búsquedas distintas (medido el 2026-12-29).
+const numeroEscrito = (v = ''): string => (/^\s*\d+\s*$/.test(v) ? v.trim() : entero(v))
+
+const ANCHOS_CON_CEROS = [2, 3, 4] as const
+
+/** Las otras maneras de escribir un número corto. Del acto legislativo, el portal solo usa dos cifras. */
+function otrasFormas(numero: string, tipo: string | null): string[] {
+  if (!/^\d{1,4}$/.test(numero)) return []
+  const sinCeros = String(Number(numero))
+  const anchos = tipo === TIPDOC_ACTO_LEGISLATIVO ? ANCHOS_CON_CEROS.slice(0, 1) : ANCHOS_CON_CEROS
+  return [...new Set([sinCeros, ...anchos.map((a) => sinCeros.padStart(a, '0'))])].filter((forma) => forma !== numero)
+}
+
+// Se prueban todas y no solo la primera que responda: con «03» y «003» salen las dos y no se elige.
+async function conOtrasFormas(p: URLSearchParams, palabras: string): Promise<{ readonly usados: URLSearchParams; readonly items: ReadonlyArray<Resultado> }> {
+  const halladas: { usados: URLSearchParams; items: ReadonlyArray<Resultado> }[] = []
+  for (const forma of otrasFormas(p.get('nrodoc') ?? '', p.get('tipdoc'))) {
+    const usados = con(p, 'nrodoc', forma)
+    const items = await consultar(usados, palabras)
+    if (items.length) halladas.push({ usados, items })
+  }
+  return { usados: halladas[0]?.usados ?? p, items: sinRepetir(halladas.flatMap((h) => h.items)) }
+}
+
 async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
   const id = f.tipo && (await idDeTipo(f.tipo))
-  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: entero(f.numero), ano: entero(f.anio) }
+  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: numeroEscrito(f.numero), ano: entero(f.anio) }
   const notas = f.palabras ? avisoPalabrasVacias(f.palabras) : []
   if (f.tipo && !id) notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
   return { p: new URLSearchParams(Object.entries(campos).filter((c): c is [string, string] => Boolean(c[1]))), notas }
@@ -190,11 +214,7 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
   const palabras = f.palabras ?? ''
   let usados = p
   let items = await consultar(p, palabras)
-  const numero = p.get('nrodoc') ?? ''
-  if (!items.length && numero.length === 1 && p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO) {
-    usados = con(p, 'nrodoc', `0${numero}`)
-    items = await consultar(usados, palabras)
-  }
+  if (!items.length) ({ usados, items } = await conOtrasFormas(p, palabras))
   const unidos = await conVarianteSinTildes(usados, palabras, items)
   const orden = ordenadosPorPalabras(unidos.items, palabras, p.get('palabras') ?? '')
   return { items: orden.items, nota: [...notas, unidos.nota, ...orden.notas].filter(Boolean).join(' ') || undefined }
@@ -238,10 +258,16 @@ function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): Norma
 function aplanarPestanas(pagina: Nodo): void {
   pagina.find('button[onclick*="mostrar_ocultar_jurisprudencia"]').cada((boton) => {
     const tarjeta = pagina.find(`#juris${/\((\d+)\)/.exec(boton.attr('onclick') ?? '')?.[1] ?? ''}`)
-    tarjeta.children('.card-header').reemplazar()
+    const cabecera = tarjeta.children('.card-header')
+    const rotulo = cabecera.text()
+    cabecera.reemplazar()
     if (/norma anterior/i.test(boton.text())) {
       tarjeta.insertar('TEXTO ANTERIOR:\n', 'dentro')
       tarjeta.insertar('\nFIN DEL TEXTO ANTERIOR\n', 'detras')
+    } else if (/texto anterior/i.test(rotulo)) {
+      // Solo lo dice la tarjeta (Código Penal, art. 73): se rotula en su renglón sin ocultarlo, porque ahí está la única marca «INEXEQUIBLE» (medido el 2026-12-29).
+      tarjeta.find('p').first().insertar('[La página lo rotula «Texto Anterior»] ', 'dentro')
+      tarjeta.insertar('\n[Fin de lo que la página rotula «Texto Anterior»]\n', 'detras')
     }
     boton.reemplazar()
   })
@@ -306,10 +332,21 @@ const marcarResaltes = (texto: string): string =>
     .map((articulo) => RESALTES.reduce((t, r) => t.replace(r.huecos, r.mencion.test(t) ? r.marca : ''), articulo))
     .join('')
 
+const DOCTRINA_EN_EL_TITULO = /^\s*(?:concepto|oficio|doctrina)\b/i
+// La frase puede venir partida en dos renglones.
+const CIERRE_DE_CONCEPTO = /\b(?:anterior|presente)\s+concepto\s+se\s+(?:emite|imparte|rinde|expide)\b/i
+
+// El portal titula «Acto Legislativo» algunos conceptos, que abren con radicado y dicen que se emiten como concepto (medido el 2026-12-29).
+function tituloDe(portal: string, texto: string): string {
+  const i = identidadDeTitulo(portal)
+  const esConcepto = !DOCTRINA_EN_EL_TITULO.test(portal) && /Radicado\s*No\.?\s*:/i.test(texto.slice(0, 3000)) && CIERRE_DE_CONCEPTO.test(texto)
+  return i && esConcepto ? `Concepto ${i.numero} de ${i.anio} (el Gestor lo titula «${portal}»)` : portal
+}
+
 const leerNorma = recordando((html): Norma => {
   const pagina = cargar(html)
-  const titulo = pagina.find('h2.titulo-norma').text().trim()
-  if (!titulo) throw new CanarioError('no se encontró h2.titulo-norma')
+  const rotulado = pagina.find('h2.titulo-norma').text().trim()
+  if (!rotulado) throw new CanarioError('no se encontró h2.titulo-norma')
   const fechas = pagina.find('#collapseOne p').mapa((p) => /^([^:]+):([\s\S]*)$/.exec(p.text().trim()))
   const enlaces = marcarAnexos(pagina)
   pagina.find('div.descripcion-contenido img, div.col-lg-9 img').cada((img) => {
@@ -321,6 +358,7 @@ const leerNorma = recordando((html): Norma => {
   if (/subrayad|cursiva/i.test(html)) senalarResaltes(pagina)
   const bruto = textoDe(pagina.find('div.descripcion-contenido')) || textoDe(pagina.find('div.col-lg-9'))
   const marcado = marcarResaltes(bruto).replace(ROTULO_PARTIDO, '$1 $2').replace(PUNTO_TRAS_NUMERO, '$1. ')
+  const titulo = tituloDe(rotulado, marcado)
   return {
     titulo,
     fechas: Object.fromEntries(fechas.map(([, campo, valor]) => [campo!.trim(), valor!.trim()])),
