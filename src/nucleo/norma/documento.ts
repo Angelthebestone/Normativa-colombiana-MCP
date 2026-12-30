@@ -302,13 +302,32 @@ function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque 
 
 export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
 
+type Numero = { readonly transitorio: boolean; readonly clave: string }
+
+// «97a», «97-A» y «97A» son el mismo artículo; la «o» ordinal minúscula no es la letra «O» de «61O».
+const claveDe = (numero: string): string => numero.replace(/(\d)o$/, '$1º').replace(/(\d)-(?=[A-Za-z]$)/, '$1').toUpperCase()
+
+/** Cómo se compara un número pedido o de rótulo: «5 transitorio» es el transitorio 5 y «12 1» es 12-1, nunca 121. */
+export function numeroDeBusqueda(pedido: string): Numero {
+  const transitorio = /\btransitorio\b/i.test(pedido)
+  const sinPalabra = pedido.replace(/\btransitorio\b/i, '').trim().replace(/(\d)\s+(?=\d)/g, '$1-')
+  return { transitorio, clave: claveDe(numeroLimpio(sinPalabra.replace(/[^\d.:\-A-Za-zÑñ]/g, ''))) }
+}
+
 /** Los bloques con ese número: un decreto que adopta un código trae dos artículos 1, el suyo y el del código. */
 export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
   if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
-  const transitorio = /^\s*transitorio\s+/i.test(numero) ? 'transitorio ' : ''
-  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-zÑñ]/g, ''))}`
-  const iguales = bloques.filter((b) => b.rotulo === buscado)
-  return iguales.length ? iguales : bloques.filter((b) => b.rotulo === `${buscado}o`)
+  const { transitorio, clave } = numeroDeBusqueda(numero)
+  const delGrupo = bloques.flatMap((b) => {
+    const rotulo = numeroDeRotulo(b.rotulo)
+    if (!b.rotulo.startsWith('Artículo ') || rotulo.startsWith('transitorio ') !== transitorio) return []
+    return [{ b, clave: claveDe(rotulo.replace(/^transitorio /, '')) }]
+  })
+  const con = (claves: ReadonlyArray<string>) => delGrupo.filter((x) => claves.includes(x.clave)).map((x) => x.b)
+  // La Constitución trae dos series de transitorios, «1» (1991) y «1o» (AL 1 de 2017): se entregan las dos.
+  if (transitorio) return con([clave, `${clave}º`])
+  const iguales = con([clave])
+  return iguales.length ? iguales : con([`${clave}º`])
 }
 
 export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
