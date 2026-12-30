@@ -1,18 +1,22 @@
 import { sinTildes } from '../parse/texto.ts'
 
-export type Codigo = { readonly nombre: string; readonly tipo: string; readonly numero: string; readonly anio: string; readonly alias: ReadonlyArray<string>; readonly senado?: string }
+export type Codigo = { readonly nombre: string; readonly tipo: string; readonly numero: string; readonly anio: string; readonly alias: ReadonlyArray<string>; readonly senado?: string; readonly nota?: string }
 
 const codigo = (nombre: string, norma: string, alias: ReadonlyArray<string>, senado?: string): Codigo => {
   const [tipo = '', numero = '', anio = ''] = norma.split(' ')
   return { nombre, tipo, numero, anio, alias: [sinTildes(nombre).toLowerCase(), ...alias], senado }
 }
 
+// Lo que dice la propia ley, sin afirmar cuál rige (leída en el Gestor el 2026-12-29).
+const RELEVO_LABORAL = ' Según los arts. 330 y 331 de la Ley 2452 de 2025, esa ley entra en vigencia un año después de su publicación, deroga el Decreto 2158 de 1948 y deja con las normas anteriores los procesos ya iniciados: comprueba cuál aplica al caso.'
+
 /** Los códigos con nombre propio, la norma que los contiene, sus alias y su archivo en la Secretaría del Senado. */
 export const CODIGOS: ReadonlyArray<Codigo> = [
   codigo('Código Civil', 'ley 84 1873', ['codigo civil colombiano', 'c. civil'], 'codigo_civil'),
   codigo('Código de Comercio', 'decreto 410 1971', ['codigo del comercio', 'c. de co.']),
   codigo('Código Sustantivo del Trabajo', 'decreto 2663 1950', ['codigo sustantivo de trabajo', 'cst']),
-  codigo('Código Procesal del Trabajo y de la Seguridad Social', 'decreto 2158 1948', ['codigo procesal del trabajo', 'codigo de procedimiento laboral', 'cpts', 'cpt']),
+  { ...codigo('Código Procesal del Trabajo y de la Seguridad Social', 'ley 2452 2025', ['codigo procesal del trabajo', 'codigo de procedimiento laboral', 'cpts', 'cpt']), nota: RELEVO_LABORAL },
+  { ...codigo('Código Procesal del Trabajo de 1948', 'decreto 2158 1948', []), nota: RELEVO_LABORAL },
   codigo('Código Penal', 'ley 599 2000', ['codigo penal colombiano']),
   codigo('Código de Procedimiento Penal', 'ley 906 2004', ['cpp']),
   codigo('Código General del Proceso', 'ley 1564 2012', ['cgp']),
@@ -58,7 +62,7 @@ export const equivalencia = (c: Codigo, norma: string): string =>
     ? ''
     : c.tipo === 'constitucion'
     ? `«${c.nombre}» es la norma de normas y se cita por su nombre; el servidor la lee por artículo en la Secretaría del Senado.`
-    : `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.`
+    : `«${c.nombre}» se cita aquí como ${norma}, que es su norma contenedora y lo que hay que escribir en un escrito.${c.nota ?? ''}`
 
 export const codigoDe = (tipo: string, numero: string, anio: string | undefined): Codigo | undefined =>
   CODIGOS.find((c) => c.numero === numero && c.anio === anio && sinTildes(tipo).toLowerCase().includes(c.tipo))
