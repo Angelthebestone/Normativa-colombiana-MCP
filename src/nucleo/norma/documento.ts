@@ -254,11 +254,18 @@ function titulaEncima(bloques: ReadonlyArray<Bloque>): boolean {
   return cuantos >= 5 && cuantos >= bloques.length / 10
 }
 
+// Primer renglón de un título partido en dos («SUSPENSION DE GARANTIAS, / INTERPRETACION Y APLICACION», Ley 16 de 1972).
+const RE_RENGLON_QUE_SIGUE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{2,79},$/
+
 /** Dónde empiezan los rótulos de sección que cierran un artículo y encabezan el siguiente. */
 function inicioDeRotulos(lineas: ReadonlyArray<string>, abreAdemas: (linea: string) => boolean): number {
   let corte = lineas.length
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
+    if (corte < lineas.length && RE_RENGLON_QUE_SIGUE.test(l) && !lineas.slice(i + 1, corte).join('').trim()) {
+      corte = i
+      continue
+    }
     if (esRotulo(l)) {
       if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || abreAdemas(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
       continue
