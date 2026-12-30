@@ -70,7 +70,7 @@ const EPIGRAFE_MAXIMO = 1500
 const CONSIDERANDOS_MINIMOS = 600
 const ROTULOS_LISTADOS = 40
 const SUGERIDOS = 5
-const REPETIDOS = 3
+const REPETIDOS = 12
 const MARCA_DE_ENCABEZADO =
   /^\(?\s*(?:(?:Ley|Decreto|Resoluci[oó]n|Acuerdo|Circular)\s+)?(?:Reglamentad|Modificad|Derogad|Subrogad|Adicionad|Sustituid|Compilad|Suspendid|Declarad|Corregid|Aclarad)/i
 

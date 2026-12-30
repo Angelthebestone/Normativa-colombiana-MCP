@@ -29,6 +29,7 @@ const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*
 // La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
 const RE_ARTICULO_NUEVO = /\n[ \t]*(?:Art[ií]culo[ \t]+Nuevo|ART[IÍ]CULO[ \t]+NUEVO)\b/g
 // La Constitución y varios códigos traen «ARTÍCULO TRANSITORIO.» sin número, que es otro artículo (Ley 769: «TRANSITORÍO»; medido el 2026-12-29).
+const TRANSITORIO_SIN_NUMERO = 'Artículo transitorio (sin número)'
 const RE_TRANSITORIO_SUELTO = /\n[ \t]*ART[IÍ]CULO[ \t]+TRANSITOR[IÍ]O(?=[ \t]*(?:[.(<]|\n)|[ \t]+[IVXL]+\.)/g
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
@@ -218,7 +219,7 @@ function sinNumero(texto: string, articulos: ReadonlyArray<{ readonly pos: numbe
   const hallados = (re: RegExp, rotulo: string) => [...texto.matchAll(re)]
     .filter((m) => m.index > articulos[0]!.pos && !citado(m.index))
     .map((m) => ({ pos: m.index + 1, rotulo }))
-  return [...hallados(RE_ARTICULO_NUEVO, 'Artículo Nuevo'), ...hallados(RE_TRANSITORIO_SUELTO, 'Artículo transitorio (sin número)')]
+  return [...hallados(RE_ARTICULO_NUEVO, 'Artículo Nuevo'), ...hallados(RE_TRANSITORIO_SUELTO, TRANSITORIO_SIN_NUMERO)]
 }
 
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
@@ -377,6 +378,7 @@ export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: strin
   })
   const con = (claves: ReadonlyArray<string>) => delGrupo.filter((x) => claves.includes(x.clave)).map((x) => x.b)
   // La Constitución trae dos series de transitorios, «1» (1991) y «1o» (AL 1 de 2017): se entregan las dos.
+  if (transitorio && !clave) return bloques.filter((b) => b.rotulo === TRANSITORIO_SIN_NUMERO)
   if (transitorio) return con([clave, `${clave}º`])
   const iguales = con([clave])
   return iguales.length ? iguales : con([`${clave}º`])
