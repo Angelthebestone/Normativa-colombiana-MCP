@@ -5,6 +5,7 @@ import { CODIGOS as NORMAS_CON_NOMBRE } from '../../nucleo/norma/codigos.ts'
 import { pedir, pedirOk } from '../../nucleo/http/index.ts'
 import { type ConsultaNorma, type Hallazgo, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, identidadDeTitulo, normalizarNumero } from '../../nucleo/norma/identidad.ts'
+import { articulosPorNumero, numeroDeBusqueda, segmentar } from '../../nucleo/norma/documento.ts'
 import { CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
@@ -49,62 +50,103 @@ const actualizacionDe = (html: string): string => {
   return pie ? (/Última actualizaci[óo]n:\s*(.*?)\s*(?:Derechos de autor|$)/i.exec(colapsarEspacios(cargar(pie).find('#update_date').text()))?.[1]?.trim() ?? '') : ''
 }
 
-function partesPorArticulo(html: string, archivo: string): Map<number, string> {
+type Opcion = { readonly rotulo: string; readonly parte: string }
+
+/** Las opciones del índice («6», «61A», «TRANSITORIO 5») con la parte donde dice que están. */
+function opcionesDe(html: string, archivo: string): ReadonlyArray<Opcion> {
   const lista = /<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0]
   if (!lista) throw new CanarioError(`el índice del Senado de "${archivo}" ya no trae el <select> de artículos`)
   const opciones = cargar(lista)
     .find('option')
-    .mapa((o) => ({ numero: colapsarEspacios(o.text()), parte: /_pr\d+/.exec(o.attr('value') ?? '')?.[0] ?? '' }))
-    .filter((o) => /^\d+$/.test(o.numero))
-  if (!opciones.length) throw new CanarioError(`el <select> del índice de "${archivo}" no trae ninguna opción de artículo`)
-  return new Map(opciones.map((o) => [Number(o.numero), `${archivo}${o.parte}`]))
+    .mapa((o) => ({ rotulo: colapsarEspacios(o.text()), parte: `${archivo}${/_pr\d+/.exec(o.attr('value') ?? '')?.[0] ?? ''}` }))
+  if (!opciones.some((o) => /^\d+$/.test(o.rotulo))) throw new CanarioError(`el <select> del índice de "${archivo}" no trae ninguna opción de artículo`)
+  return opciones
 }
 
-// El artículo que el índice omite se busca en la parte de su vecino anterior o, si no hay, del siguiente.
-function parteDe(partes: ReadonlyMap<number, string>, numero: string): string | undefined {
-  const n = Number(numero)
-  if (!Number.isInteger(n)) return undefined
-  const previos = [...partes.keys()].filter((k) => k <= n)
-  return partes.get(previos.length ? Math.max(...previos) : Math.min(...partes.keys()))
+type Candidatas = { readonly propias: ReadonlyArray<string>; readonly vecina?: string; readonly ultimo: number }
+
+/** Dónde buscar un artículo. El índice repite, omite y rotula mal (Civil 6, 264 y 642; medido el 2026-12-29): la vecina cubre lo omitido. */
+function candidatas(opciones: ReadonlyArray<Opcion>, numero: string): Candidatas {
+  const { transitorio, clave } = numeroDeBusqueda(numero)
+  const enteros = opciones.filter((o) => /^\d+$/.test(o.rotulo))
+  const ultimo = Math.max(...enteros.map((o) => Number(o.rotulo)))
+  const unicas = (os: ReadonlyArray<Opcion>) => [...new Set(os.map((o) => o.parte))]
+  if (transitorio) return { propias: unicas(opciones.filter((o) => /^TRANSITORIO\b/i.test(o.rotulo))), ultimo }
+  // «1-A» es el segundo artículo 1 de las disposiciones finales de la Ley 5.
+  const suyas = (o: Opcion) => numeroDeBusqueda(o.rotulo).clave === clave || o.rotulo.toUpperCase() === `${clave}-A`
+  const n = Number.parseInt(clave, 10)
+  const previas = enteros.filter((o) => Number(o.rotulo) <= n)
+  const vecina = Number.isNaN(n) ? undefined : (previas.length ? previas.reduce((a, b) => (Number(b.rotulo) >= Number(a.rotulo) ? b : a)) : enteros[0])?.parte
+  return { propias: unicas(opciones.filter((o) => !/^TRANSITORIO\b/i.test(o.rotulo) && suyas(o))), vecina, ultimo }
 }
 
-function fragmentoDe(html: string, numero: string): string | undefined {
-  const anclas = [...html.matchAll(/<a\b[^>]*\sname\s*=\s*["']?([\w-]+)["']?[^>]*>/gi)]
-  const i = anclas.findIndex((a) => a[1] === numero)
-  if (i < 0) return undefined
-  const inicio = anclas[i]!.index
-  const finDocumento = html.indexOf('<!--Fin documento-->', inicio)
-  return html.slice(inicio, Math.min(anclas[i + 1]?.index ?? html.length, finDocumento < 0 ? html.length : finDocumento))
+// Cada parte trae su cabecera y el aviso de derechos: al unirlas va solo el documento, y el aviso una vez.
+const DOCUMENTO = /<!--Inicio documento-->([\s\S]*?)<!--Fin documento-->([\s\S]*)/
+
+function soloDocumento(cuerpo: string, url: string): string {
+  const fragmento = DOCUMENTO.exec(cuerpo)?.[1]
+  const texto = fragmento === undefined ? '' : textoLimpio(cargar(fragmento))
+  if (!texto) throw new CanarioError(`la página del Senado (${url}) ya no marca dónde empieza y acaba el documento`)
+  return texto
+}
+
+// El mismo corte por encabezados que la lectura por ref, y memorizado: cada artículo de la parte vuelve a pedirlo.
+const bloquesDeParte = recordando((html) => segmentar(soloDocumento(html, BASE_SENADO)).bloques.filter((b) => b.rotulo.startsWith('Artículo ')))
+
+const DESDE_EL_ENCABEZADO = /(?:^|\n)["“«~ \t]*(?:ART[IÍí]CULO|ARTICUL0|Art[ií]culo)\b/
+
+// El bloque trae delante los rótulos de su sección; por artículo se entrega desde su encabezado.
+const sinRotulos = (texto: string): string => texto.slice(DESDE_EL_ENCABEZADO.exec(texto)?.index ?? 0).trim()
+
+type Pagina = { readonly html: string } | { readonly fallo: string }
+
+async function traerPagina(url: string, que: string): Promise<Pagina> {
+  try {
+    const { status, cuerpo } = await pedir(url, { plazo: PLAZO_MS })
+    return status === 200 ? { html: cuerpo } : { fallo: `${que} respondió ${status} en ${url}` }
+  } catch (e) {
+    return { fallo: `${url}: ${mensajeDe(e)}` }
+  }
+}
+
+type Hallados = { readonly textos: ReadonlyArray<string>; readonly url: string; readonly actualizacion: string }
+
+/** Los artículos con ese número en esas partes, o el fallo de la primera que no se pudo leer. */
+async function enPartes(partes: ReadonlyArray<string>, numero: string): Promise<Hallados | { readonly fallo: string }> {
+  const textos: string[] = []
+  let [url, actualizacion] = ['', '']
+  for (const parte of partes) {
+    const pagina = await traerPagina(urlDe(parte), 'la parte')
+    if ('fallo' in pagina) return pagina
+    const bloques = bloquesDeParte(pagina.html)
+    if (!bloques.length) throw new CanarioError(`la parte ${parte}.html del Senado ya no trae artículos`)
+    const hallados = articulosPorNumero(bloques, numero)
+    if (hallados.length && !url) [url, actualizacion] = [urlDe(parte), actualizacionDe(pagina.html)]
+    textos.push(...hallados.map((b) => sinRotulos(b.texto)))
+  }
+  return { textos, url, actualizacion }
 }
 
 type Articulo =
   | { readonly ok: true; readonly texto: string; readonly url: string; readonly actualizacion: string }
   | { readonly ok: false; readonly razon: 'no-existe' | 'no-respondio'; readonly detalle: string }
 
-/** Un artículo de un código del Senado; distingue «no existe» de «el portal no respondió». */
+/** Un artículo de un código del Senado; distingue «no existe» de «el portal no respondió». Ejemplo: `articulo('codigo_civil', '6')`. */
 export async function articulo(archivo: string, numero: string): Promise<Articulo> {
-  const traer = async (url: string, que: string): Promise<{ html: string } | { fallo: string }> => {
-    try {
-      const { status, cuerpo } = await pedir(url, { plazo: PLAZO_MS })
-      return status === 200 ? { html: cuerpo } : { fallo: `${que} respondió ${status} en ${url}` }
-    } catch (e) {
-      return { fallo: `${url}: ${mensajeDe(e)}` }
-    }
-  }
-  const indice = await traer(urlDe(archivo), 'el índice')
+  const indice = await traerPagina(urlDe(archivo), 'el índice')
   if ('fallo' in indice) return { ok: false, razon: 'no-respondio', detalle: indice.fallo }
-  const partes = partesPorArticulo(indice.html, archivo)
-  const parte = parteDe(partes, numero)
-  if (!parte) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" no lista el artículo ${numero}` }
-  const ultimo = Math.max(...partes.keys())
-  if (Number(numero) > ultimo) return { ok: false, razon: 'no-existe', detalle: `el índice de "${archivo}" llega hasta el artículo ${ultimo}` }
-  const pagina = parte === archivo ? indice : await traer(urlDe(parte), 'la parte')
-  if ('fallo' in pagina) return { ok: false, razon: 'no-respondio', detalle: pagina.fallo }
-  const fragmento = fragmentoDe(pagina.html, numero)
-  if (fragmento) return { ok: true, texto: textoLimpio(cargar(fragmento)), url: `${urlDe(parte)}#${numero}`, actualizacion: actualizacionDe(pagina.html) }
-  if (!/<a\b[^>]*\sname\s*=\s*["']?\d+["']?[^>]*>/i.test(pagina.html)) throw new CanarioError(`la parte ${parte}.html del Senado ya no trae anclas de artículo`)
-  const detalle = `el artículo ${numero} no está en el articulado publicado de "${archivo}" (parte ${parte}.html): el portal lo omite tanto del índice como del texto`
-  return { ok: false, razon: 'no-existe', detalle }
+  const { propias, vecina, ultimo } = candidatas(opcionesDe(indice.html, archivo), numero)
+  let hallados = await enPartes(propias, numero)
+  if (!('fallo' in hallados) && !hallados.textos.length && vecina && !propias.includes(vecina)) hallados = await enPartes([vecina], numero)
+  if ('fallo' in hallados) return { ok: false, razon: 'no-respondio', detalle: hallados.fallo }
+  const { textos, url, actualizacion } = hallados
+  if (!textos.length) {
+    const hasta = Number(numero) > ultimo ? `el índice de "${archivo}" llega hasta el artículo ${ultimo} y no` : `el artículo ${numero}`
+    return { ok: false, razon: 'no-existe', detalle: `${hasta} está en el articulado publicado de "${archivo}"` }
+  }
+  const repetidos = textos.length > 1 ? `Este documento trae ${textos.length} artículos con el número ${numero}: se entregan todos, en su orden.\n\n` : ''
+  const ancla = numeroDeBusqueda(numero).transitorio ? '' : `#${numero}`
+  return { ok: true, texto: `${repetidos}${textos.join('\n\n')}`, url: `${url}${ancla}`, actualizacion }
 }
 
 function hallazgo(archivo: string, titulo: string, descripcion: string): Hallazgo {
@@ -212,21 +254,10 @@ const MAXIMO_PARTES = 150
 /** Las páginas en que el Senado parte una norma, la primera incluida. */
 function partesDe(html: string, archivo: string): ReadonlyArray<string> {
   if (!html.includes(`${archivo}_pr`)) return [archivo]
-  // Todas las opciones del índice: las últimas partes de la Constitución solo listan «TRANSITORIO n» (medido el 2026-12-29).
-  const listadas = (/<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0] ?? '').matchAll(/_pr\d+/g)
-  const partes = [...new Set([archivo, ...[...listadas].map(([parte]) => `${archivo}${parte}`)])].sort()
+  // Todas las opciones: las últimas partes de la Constitución solo listan «TRANSITORIO n» (medido el 2026-12-29).
+  const partes = [...new Set([archivo, ...opcionesDe(html, archivo).map((o) => o.parte)])].sort()
   if (partes.length > MAXIMO_PARTES) throw new CanarioError(`el índice del Senado de "${archivo}" declara ${partes.length} partes, más de las ${MAXIMO_PARTES} que se descargan`)
   return partes
-}
-
-// Cada parte trae su cabecera y el aviso de derechos: al unirlas va solo el documento, y el aviso una vez.
-const DOCUMENTO = /<!--Inicio documento-->([\s\S]*?)<!--Fin documento-->([\s\S]*)/
-
-function soloDocumento(cuerpo: string, url: string): string {
-  const fragmento = DOCUMENTO.exec(cuerpo)?.[1]
-  const texto = fragmento === undefined ? '' : textoLimpio(cargar(fragmento))
-  if (!texto) throw new CanarioError(`la página del Senado (${url}) ya no marca dónde empieza y acaba el documento`)
-  return texto
 }
 
 /** La norma entera, parte por parte; `leer` solo trae la primera. */
