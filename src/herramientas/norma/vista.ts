@@ -7,7 +7,6 @@ import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import { cortarNota } from '../../nucleo/parse/avance_juridico.ts'
 import { type Cambio, historial, advertenciasVigencia } from '../../nucleo/parse/vigencia.ts'
 import { IMAGEN_NO_REPRODUCIDA } from '../../nucleo/parse/limpieza.ts'
-import { recortado } from '../../nucleo/parse/texto.ts'
 import { PdfIlegibleError, PdfProtegidoError } from '../../nucleo/pdf/tipos.ts'
 import { escaneoDe, type EscaneoPdf } from '../../nucleo/pdf/imagenes.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
@@ -278,16 +277,31 @@ function avisoPrimerArticulo(n: Norma, ref: string): string {
   return `El primer artículo reconocido es el ${numero}, no el 1: el PDF puede traer el final de otra norma o el OCR no leyó el encabezado. Contrástalo en el enlace.`
 }
 
+// El epígrafe que pasa del tope sigue en los considerandos, cortado en un renglón: nada se pierde tras un «…».
+function repartido(d: Documento): Documento {
+  if (d.epigrafe.length <= EPIGRAFE_MAXIMO) return d
+  const antes = d.epigrafe.lastIndexOf('\n', EPIGRAFE_MAXIMO)
+  const corte = antes > 0 ? antes : d.epigrafe.indexOf('\n', EPIGRAFE_MAXIMO)
+  if (corte < 0) return d
+  const resto = [d.epigrafe.slice(corte).trim(), d.considerandos].filter(Boolean).join('\n\n')
+  return { ...d, epigrafe: d.epigrafe.slice(0, corte).trim(), considerandos: resto }
+}
+
 /** El texto de la norma que pide la vista, con los avisos que hacen falta para citarlo. */
-export function vista(n: Norma, v: Vista): string {
+export function vista(entera: Norma, v: Vista): string {
+  const n = { ...entera, documento: repartido(entera.documento) }
   const { epigrafe, considerandos } = n.documento
   const deConsiderandos = v.seccion === 'considerandos'
   const alInicio = v.cabecera || (!v.articulos.length && !v.buscar && !v.seccion && v.desde === 0)
   const sobran = ignorados(v)
-  const ocultos = `${alInicio ? '' : epigrafe}\n${deConsiderandos ? '' : considerandos}`
+  // Los considerandos cortos se leen con la norma; los largos se anuncian.
+  const largos = considerandos.length >= CONSIDERANDOS_MINIMOS
+  const enLinea = alInicio && !deConsiderandos && !largos ? considerandos : ''
+  const ocultos = `${alInicio ? '' : epigrafe}\n${deConsiderandos || enLinea ? '' : considerandos}`
   return enLineas(
-    alInicio && compactar(recortado(epigrafe, EPIGRAFE_MAXIMO), 'completas').texto,
-    alInicio && !deConsiderandos && considerandos.length >= CONSIDERANDOS_MINIMOS && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
+    alInicio && compactar(epigrafe, 'completas').texto,
+    enLinea && compactar(enLinea, 'completas').texto,
+    alInicio && !deConsiderandos && largos && `Considerandos: ${considerandos.length} caracteres, no incluidos. Pídelos con seccion="considerandos".`,
     sobran.length > 0 && `Se ignoró ${sobran.join(' y ')}: no se combina con lo demás que pediste.`,
     avisoPrimerArticulo(n, v.ref),
     ...[...new Set(ocultos.split('\n').map((l) => l.trim()).filter((l) => MARCA_DE_ENCABEZADO.test(l) && (!v.desde || MARCA_CRITICA.test(l))))].map((m) => `Del encabezado: ${m}`),
