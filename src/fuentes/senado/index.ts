@@ -141,7 +141,7 @@ export async function articulo(archivo: string, numero: string): Promise<Articul
   if ('fallo' in hallados) return { ok: false, razon: 'no-respondio', detalle: hallados.fallo }
   const { textos, url, actualizacion } = hallados
   if (!textos.length) {
-    const hasta = Number(numero) > ultimo ? `el índice de "${archivo}" llega hasta el artículo ${ultimo} y no` : `el artículo ${numero}`
+    const hasta = Number(numero) > ultimo ? `el índice de "${archivo}" llega hasta el artículo ${ultimo} y no` : `el artículo ${numero} no`
     return { ok: false, razon: 'no-existe', detalle: `${hasta} está en el articulado publicado de "${archivo}"` }
   }
   const repetidos = textos.length > 1 ? `Este documento trae ${textos.length} artículos con el número ${numero}: se entregan todos, en su orden.\n\n` : ''
