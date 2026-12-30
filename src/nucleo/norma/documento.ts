@@ -350,7 +350,8 @@ export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: strin
 
 export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
 
-const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.\s/
+// «2.Quienes…» también es un numeral (Decreto 591 de 1977); «2.000» no.
+const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.(?!\d)/
 
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')
