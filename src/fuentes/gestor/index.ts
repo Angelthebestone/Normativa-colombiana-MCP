@@ -117,9 +117,33 @@ const avisoPalabrasVacias = (palabras: string): string[] => {
 
 const entero = (v: string | undefined): string => String(Number((v ?? '').replace(/\D/g, '')) || '')
 
+// El portal compara nrodoc al pie de la letra: «003» y «3» son búsquedas distintas (medido el 2026-12-29).
+const numeroEscrito = (v = ''): string => (/^\s*\d+\s*$/.test(v) ? v.trim() : entero(v))
+
+const ANCHOS_CON_CEROS = [2, 3, 4] as const
+
+/** Las otras maneras de escribir un número corto. Del acto legislativo, el portal solo usa dos cifras. */
+function otrasFormas(numero: string, tipo: string | null): string[] {
+  if (!/^\d{1,4}$/.test(numero)) return []
+  const sinCeros = String(Number(numero))
+  const anchos = tipo === TIPDOC_ACTO_LEGISLATIVO ? ANCHOS_CON_CEROS.slice(0, 1) : ANCHOS_CON_CEROS
+  return [...new Set([sinCeros, ...anchos.map((a) => sinCeros.padStart(a, '0'))])].filter((forma) => forma !== numero)
+}
+
+// Se prueban todas y no solo la primera que responda: con «03» y «003» salen las dos y no se elige.
+async function conOtrasFormas(p: URLSearchParams, palabras: string): Promise<{ readonly usados: URLSearchParams; readonly items: ReadonlyArray<Resultado> }> {
+  const halladas: { usados: URLSearchParams; items: ReadonlyArray<Resultado> }[] = []
+  for (const forma of otrasFormas(p.get('nrodoc') ?? '', p.get('tipdoc'))) {
+    const usados = con(p, 'nrodoc', forma)
+    const items = await consultar(usados, palabras)
+    if (items.length) halladas.push({ usados, items })
+  }
+  return { usados: halladas[0]?.usados ?? p, items: sinRepetir(halladas.flatMap((h) => h.items)) }
+}
+
 async function parametros(f: Filtros): Promise<{ p: URLSearchParams; notas: string[] }> {
   const id = f.tipo && (await idDeTipo(f.tipo))
-  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: entero(f.numero), ano: entero(f.anio) }
+  const campos = { palabras: f.palabras && quitarStopwords(f.palabras).usadas, tipdoc: id, nrodoc: numeroEscrito(f.numero), ano: entero(f.anio) }
   const notas = f.palabras ? avisoPalabrasVacias(f.palabras) : []
   if (f.tipo && !id) notas.push(`El Gestor no tiene el tipo "${f.tipo}"; se buscó sin filtrar por tipo.`)
   return { p: new URLSearchParams(Object.entries(campos).filter((c): c is [string, string] => Boolean(c[1]))), notas }
@@ -190,11 +214,7 @@ export async function buscar(f: Filtros): Promise<Encontrado> {
   const palabras = f.palabras ?? ''
   let usados = p
   let items = await consultar(p, palabras)
-  const numero = p.get('nrodoc') ?? ''
-  if (!items.length && numero.length === 1 && p.get('tipdoc') === TIPDOC_ACTO_LEGISLATIVO) {
-    usados = con(p, 'nrodoc', `0${numero}`)
-    items = await consultar(usados, palabras)
-  }
+  if (!items.length) ({ usados, items } = await conOtrasFormas(p, palabras))
   const unidos = await conVarianteSinTildes(usados, palabras, items)
   const orden = ordenadosPorPalabras(unidos.items, palabras, p.get('palabras') ?? '')
   return { items: orden.items, nota: [...notas, unidos.nota, ...orden.notas].filter(Boolean).join(' ') || undefined }
