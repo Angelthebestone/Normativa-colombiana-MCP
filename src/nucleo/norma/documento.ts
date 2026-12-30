@@ -120,14 +120,41 @@ function iniciosDeArticulo(texto: string): Inicio[] {
   return inicios
 }
 
-const RE_DISPOSITIVA = /^[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
+// La fórmula va sola en su renglón o cierra una frase («…este Despacho, RESUELVE»).
+const RE_DISPOSITIVA = /(?:^|[,;:])[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
 
-/** Sin los artículos de otras normas que copian los considerandos: los propios empiezan en el 1, tras «RESUELVE». */
+const RE_ORDINAL = /\n[ \t]*ART[IÍ]CULO[ \t]+((?:(?:D[EÉ]CIMO|VIG[EÉ]SIMO|TRIG[EÉ]SIMO)[ \t]*)?(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO)|UND[EÉ]CIMO|DUOD[EÉ]CIMO|D[EÉ]CIMO|VIG[EÉ]SIMO|TRIG[EÉ]SIMO|[ÚU]NICO)(?=[ \t]*[.:°º\-–])/g
+
+const UNIDADES = ['PRIMERO', 'SEGUNDO', 'TERCERO', 'CUARTO', 'QUINTO', 'SEXTO', 'SEPTIMO', 'OCTAVO', 'NOVENO'] as const
+const DECENAS = ['DECIMO', 'VIGESIMO', 'TRIGESIMO'] as const
+const SUELTOS: Readonly<Record<string, number>> = { UNICO: 1, UNDECIMO: 11, DUODECIMO: 12 }
+
+/** «DÉCIMO PRIMERO» → 11; «ÚNICO» → 1. */
+function valorOrdinal(ordinal: string): number {
+  const llano = ordinal.normalize('NFD').replace(/[^A-Z]/g, '')
+  const decena = DECENAS.findIndex((d) => llano.startsWith(d))
+  const resto = decena < 0 ? llano : llano.slice(DECENAS[decena]!.length)
+  return SUELTOS[llano] ?? (decena + 1) * 10 + UNIDADES.findIndex((u) => u === resto) + 1
+}
+
+/** Los «ARTÍCULO PRIMERO», «SEGUNDO»… de la parte resolutiva, en su orden; los que rompen la serie son citas. */
+function enLetras(texto: string, corte: number): Inicio[] {
+  const hallados: Inicio[] = []
+  for (const m of texto.slice(corte).matchAll(RE_ORDINAL)) {
+    if (valorOrdinal(m[1]!) !== hallados.length + 1) continue
+    hallados.push({ pos: inicioDeEncabezado(texto.slice(corte), m) + corte, numero: String(hallados.length + 1) })
+  }
+  return hallados
+}
+
+/** Sin los artículos de otras normas que copian los considerandos: los propios empiezan en el 1 o en «PRIMERO», tras «RESUELVE». */
 function propios(texto: string, inicios: ReturnType<typeof iniciosDeArticulo>): typeof inicios {
   const corte = RE_DISPOSITIVA.exec(texto)?.index
-  if (corte === undefined || inicios[0]?.numero === '1') return inicios
+  if (corte === undefined) return inicios
   const tras = inicios.filter((a) => a.pos > corte)
-  return tras[0]?.numero === '1' ? tras : inicios
+  const letras = tras.some((a) => a.numero === '1') ? [] : enLetras(texto, corte)
+  if (letras.length) return letras
+  return inicios[0]?.numero !== '1' && tras[0]?.numero === '1' ? tras : inicios
 }
 
 function partirCabeza(cabeza: string): { epigrafe: string; considerandos: string } {
