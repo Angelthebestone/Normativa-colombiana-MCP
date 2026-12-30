@@ -127,7 +127,7 @@ export const BANREP: Portal<FiltroDatos, ConsultaDatos> = {
     nombre: 'Banco de la República (SUAMECA)',
     portal: PORTAL,
     cobertura: '254 series estadísticas del catálogo SUAMECA: inflación, IPC, IPP, UVR, TRM, IBR, DTF, TIB, reservas internacionales, balanza de pagos, actividad económica, mercado laboral y sector público (medido el 2026-12-26).',
-    limitaciones: 'Solo las series del catálogo de datos (sin SDMX de totoro, en mantenimiento, ni el repositorio documental, con captcha). Sin desglose territorial.',
+    limitaciones: 'Solo las series del catálogo de datos (sin SDMX de totoro, en mantenimiento, ni el repositorio institucional repositorio.banrep.gov.co, que redirige a captcha Radware; medido el 2026-12-30). Las publicaciones del Banco se consultan en banrep_publicaciones. Sin desglose territorial.',
     capacidades: ['buscar', 'ficha'],
   },
   ejemploId: '1',

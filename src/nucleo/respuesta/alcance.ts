@@ -24,7 +24,7 @@ export const CLAVES_PROPIAS: ReadonlyArray<string> = [
   'diario', 'creg', 'anh', 'upme', 'anla', 'secop', 'secop_i', 'multas', 'proponentes', 'proponentes_i', 'paa', 'paa_i', 'datos_gov', 'jcc', 'pep',
   'sigep', 'cvlac', 'sirna', 'copnia', 'confecamaras', 'siis', 'supersoc_estados', 'supersoc_insolvencia', 'dian_comercio', 'sipi_marcas',
   'sipi_patentes', 'sipi_disenos', 'dane', 'ideam', 'upra', 'igac', 'upme_geo', 'transmilenio', 'catastro_bogota', 'xm', 'terridata', 'suit',
-  'ckan_bogota', 'siata', 'conalpe', 'banrep', 'snies', 'arancel', 'camara_proyectos', 'senado_proyectos', 'sucop',
+  'ckan_bogota', 'siata', 'conalpe', 'banrep', 'banrep_publicaciones', 'snies', 'arancel', 'camara_proyectos', 'senado_proyectos', 'sucop',
   'hts', 'a2m', 'mof_china', 'snice', 'siscomex',
 ]
 

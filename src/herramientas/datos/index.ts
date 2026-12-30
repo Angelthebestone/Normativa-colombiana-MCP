@@ -46,6 +46,7 @@ Mezclar parámetros de ambos modos o usar una \`ref\` editada se rechaza sin con
 - En \`xm\` cada resultado es una métrica del mercado eléctrico con su desglose (sistema, agente, planta, embalse o río). Sin fechas trae los últimos días publicados; admite hasta 31 días por consulta.
 - En \`terridata\` cada resultado es un indicador del DNP con los años que tiene. Sin \`territorio\` trae el total nacional; \`desde\` y \`hasta\` filtran años enteros.
 - En \`suit\` cada resultado es un trámite del Estado; las palabras casan con su nombre, la entidad o el municipio. Con la \`ref\` trae pasos, documentos, costos, tiempo y fundamento legal, no filas.
+- En \`banrep_publicaciones\` cada resultado es un libro, informe o documento de trabajo de la Biblioteca Virtual del Banco de la República. Con la \`ref\` trae la ficha y, si hay PDF, el inicio del texto; un libro partido en capítulos se lee pidiendo la \`ref\` de cada capítulo.
 
 ## Filtros en consulta
 
