@@ -87,7 +87,9 @@ export const ancp = regulador({
     if (!/^\/(normativa|conceptos)\/[^/]+/.test(new URL(url).pathname)) throw new CanarioError(`la URL de ANCP-CCE no tiene forma /normativa/<slug>/ ni /conceptos/<slug>/: ${pedida}`)
     const { cuerpo } = await pedirOk('La Relatoría de ANCP-CCE', url)
     const doc = cargar(cuerpo)
-    const texto = textoDe(doc.find('.rel-legal-content').first())
+    const contenido = doc.find('.rel-legal-content').first()
+    contenido.find('#cce-normativa-nav, .cce-nav-floating, #cce-nav-open-btn').reemplazar()
+    const texto = textoDe(contenido)
     if (!texto) throw new CanarioError(`la Relatoría de ANCP-CCE no devolvió contenido legible para ${pedida}`)
     const titulo = limpio(doc.find('title').first()).split(' – ')[0]
     return { titulo: titulo || `Acto de ${ancp.nombre}`, url, texto, ficha: [] }
