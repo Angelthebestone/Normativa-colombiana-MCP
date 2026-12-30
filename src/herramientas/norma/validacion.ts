@@ -1,18 +1,133 @@
-import { TEMAS_ANLA, temaAnlaDe } from '../../fuentes/normas/sectorial.ts'
-import { codigoDe, codigoPorNombre } from '../../nucleo/norma/codigos.ts'
-import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
-import { institucionDe } from '../../nucleo/norma/instituciones.ts'
+import { z } from 'zod'
+import { temaAnlaDe, TEMAS_ANLA } from '../../fuentes/normas/registro.ts'
+import { elementoPublicado, MAXIMO_POR_LOTE, sinFormato } from '../lote.ts'
+import { destinoDe, escribirLectura } from './lectura.ts'
+import { escribirListado, escribirTema, escribirTemaAnla } from './listado.ts'
+import type { Pedido, PedidoLectura, Via } from './pedido.ts'
+import { CODIGOS, codigoDe, codigoPorNombre } from '../../nucleo/norma/codigos.ts'
+import type { ConsultaNorma } from '../../nucleo/norma/fuente.ts'
+import { diferenciaDeTextos } from '../../nucleo/norma/diferencia.ts'
+import { articuloPorNumero } from '../../nucleo/norma/documento.ts'
+import { institucionDe } from '../../nucleo/norma/cobertura.ts'
 import { pedidoDeParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
-import { notasDe } from '../../nucleo/respuesta/compacta.ts'
+import { enteroOpcional, estricto, numeroDeArticulo, numeroDeNorma, textoNoVacio, textoOpcional } from '../../nucleo/parse/normalizar.ts'
+import { compactar, NOTAS, notasDe } from '../../nucleo/respuesta/compacta.ts'
 import { soloTexto } from '../../nucleo/respuesta/contenido.ts'
-import { avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
-import { escribirComparacion } from './comparacion.ts'
-import { EJEMPLO_COMPARAR, schema, type Elemento, type Resueltos } from './esquema.ts'
-import { escribirLectura } from './lectura.ts'
-import { escribirListado } from './listado.ts'
-import type { Pedido, PedidoLectura, Via } from './pedido.ts'
-import { escribirTema, escribirTemaAnla } from './temas.ts'
+import { avisoExactoSinBuscar, CARACTERES_MAXIMOS, CARACTERES_MINIMOS, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+
+export const TITULO = 'Leer una norma o buscar normas'
+
+export const DESCRIPCION = 'Lee o lista normas colombianas en Gestor, SUIN, Senado y reguladores; sentencias van en jurisprudencia y Diario Oficial en buscar_diario_oficial. Con tipo+numero+anio, código por nombre o ref lee si hay una coincidencia; con palabras, tema o sin numero solo lista. articulos, buscar, seccion y desde/limite_caracteres acotan la lectura; normas (hasta 10) lee en lote y comparar:true contrasta dos artículos; proyectos:true busca proyectos, no normas. Devuelve texto plano con enlace, cita y fecha sin afirmar vigencia. Más en guia://norma.'
+
+const RESULTADOS = 10
+
+const EJEMPLO_COMPARAR = '{comparar:true, normas:[{tipo:"ley", numero:"1581", anio:"2012", articulos:["1"]}, {tipo:"ley", numero:"1266", anio:"2008", articulos:["1"]}]}'
+
+export const EJEMPLO_LOTE = '{normas:[{tipo:"ley", numero:"909", anio:"2004", articulos:["5","6"]}, {tipo:"código de comercio", articulos:["191"]}]}'
+
+const IDENTIFICACION = {
+  tipo: textoOpcional('Tipo ("ley", "decreto", "resolución"…) o nombre de código ("código civil", "código de comercio")'),
+  numero: z.preprocess(numeroDeNorma, z.coerce.string().regex(/^\d+(?:[-\s]\d+)?[A-Za-z]?$/).optional()).describe('Número de la norma, ej. "909" o "101-072"'),
+  anio: z.coerce.string().regex(/^\d{4}$/).optional().describe('Año de 4 dígitos'),
+  institucion: textoOpcional('Clave del regulador ("creg", "dian", "sic"…; ver catalogo://fuentes)'),
+  ref: textoOpcional('Identificador de lista o nota ("gestor:14861", "gestor_anexo:…")'),
+  articulos: z
+    .array(z.preprocess(numeroDeArticulo, z.string().min(1, '«articulos» trae un número en blanco: pon el número, por ejemplo ["33"] o ["2.2.1.1"].')))
+    .optional()
+    .describe('Artículos en orden (["5", "6"]) o anexo (["Anexo 1"]). Solo lectura'),
+  buscar: textoNoVacio('buscar').optional().describe('Artículos que contienen todas estas palabras. Solo lectura'),
+  seccion: z.enum(['considerandos', 'historial', 'jurisprudencia']).optional().describe('"considerandos", "historial" (Gestor) o "jurisprudencia" (SUIN). Solo lectura'),
+  historial_desde: enteroOpcional('Solo con seccion="historial": año inicial de reformas anotadas', 1900, 2200),
+} as const
+
+export const schema = estricto({
+  tipo: IDENTIFICACION.tipo,
+  numero: IDENTIFICACION.numero,
+  anio: IDENTIFICACION.anio,
+  institucion: IDENTIFICACION.institucion,
+  ref: IDENTIFICACION.ref,
+  palabras: textoNoVacio('palabras').optional().describe('Texto en títulos/resúmenes (no articulado). Solo lista; no se combina con numero ni ref'),
+  tema: textoNoVacio('tema').optional().describe('Tema oficial del Gestor (o sección de Eureka con institucion="anla"). Solo lista'),
+  articulos: IDENTIFICACION.articulos,
+  buscar: IDENTIFICACION.buscar,
+  seccion: IDENTIFICACION.seccion,
+  historial_desde: IDENTIFICACION.historial_desde,
+  desde: enteroOpcional('Bloque inicial en lectura (página en escaneo; salto en anla+tema). Defecto 0', 0),
+  limite_caracteres: enteroOpcional(`Tope orientativo de texto (${CARACTERES_MINIMOS}-${CARACTERES_MAXIMOS}, defecto ${CARACTERES_POR_DEFECTO})`, CARACTERES_MINIMOS, CARACTERES_MAXIMOS),
+  notas: z.enum(NOTAS as [string, ...string[]]).optional().describe('Lectura: "resumen" (defecto, línea Ver:), "completas" (literales) o "ninguna"'),
+  cabecera: z.boolean().optional().describe('Lectura: true añade cita oficial, nivel, vigencia, fechas, medio y PDF'),
+  exacto: z.boolean().optional().describe('Con buscar: true busca la frase literal, palabras vacías incluidas'),
+  paragrafos: textoNoVacio('paragrafos').optional().describe('Con articulos: "sin" (sin parágrafos), "solo" (solo parágrafos) o cuáles ("2", "1, transitorio 2")'),
+  limite: z.coerce.number().int().min(1).max(50).default(RESULTADOS).describe(`Resultados de lista (1-50, defecto ${RESULTADOS})`),
+  comparar: z.boolean().optional().describe('Con normas de 2 elementos y 1 artículo cada uno: diferencia literal sin afirmar vigencia'),
+  proyectos: z.boolean().optional().describe('true: proyectos de ley, decreto o resolución, que no son normas vigentes (guia://norma)'),
+  normas: z.array(estricto(IDENTIFICACION)).optional().describe(`Hasta ${MAXIMO_POR_LOTE} normas con su identificación; fuera solo limite, limite_caracteres, notas, cabecera, exacto y paragrafos, que valen para todas`),
+})
+
+const ELEMENTO_PUBLICADO = elementoPublicado(IDENTIFICACION, {
+  numero: z.coerce.string().optional(),
+  anio: z.coerce.string().optional(),
+  articulos: z.array(z.string()).optional(),
+  historial_desde: z.union([z.number(), z.string()]).optional(),
+})
+
+export const esquemaPublicado = estricto({
+  ...schema.shape,
+  normas: sinFormato(schema.shape.normas, z.array(ELEMENTO_PUBLICADO).optional()),
+})
+
+export type Parametros = z.infer<typeof esquemaPublicado>
+export type Elemento = { readonly [K in Exclude<keyof typeof IDENTIFICACION, 'articulos' | 'historial_desde'>]?: string } & { readonly articulos?: ReadonlyArray<string>; readonly historial_desde?: number | string }
+type Resueltos = z.infer<typeof schema>
+
+type Lado = { readonly dicho: string; readonly texto?: string }
+
+const ROTULO_DE_CAMBIO = { cambiado: 'CAMBIADO', soloEnA: 'SOLO EN A', soloEnB: 'SOLO EN B' } as const
+const AVISO = 'Diferencia literal de texto, por párrafo y por palabra: [-sale-] {+entra+}. No interpreta el sentido ni dice cuál de las dos normas prima ni cuál rige.'
+const NOTA_DE_EDITOR = [
+  /^nota\b/i,
+  /^(?:jurisprudencia\s+)?vigencia$|^notas?\s+(?:de\s+vigencia|del\s+editor)$|^concordancias$|^legislaci[oó]n\s+anterior$/i,
+  /^(?:art[ií]culo|inciso|numeral|par[aá]grafo|literal|aparte)s?\b.{0,40}\b(?:declarad|modificad|adicionad|derogad|subrogad|sustituid)[oa]s?\b/i,
+  /^(?:sentencia\s+)?(?:SU|[CT])[-.]?\s?\d+\s+de\s+\d{4}\.?$/i,
+]
+
+async function ladoDe(p: PedidoLectura): Promise<Lado> {
+  // El Senado se lee por artículo y no se compara: de esos códigos se busca la norma que los contiene.
+  const { via } = p
+  const destino = await destinoDe('consulta' in via && via.codigo ? { ...p, via: { ...via, codigo: { ...via.codigo, senado: undefined } } } : p)
+  if ('lista' in destino) return { dicho: destino.lista }
+  if ('vacio' in destino) {
+    const senado = 'consulta' in via && via.codigo?.senado ? via.codigo.nombre : ''
+    return { dicho: senado ? `«${senado}» se lee del Senado artículo por artículo y no se compara aquí: léelo con norma.` : destino.vacio }
+  }
+  if ('senado' in destino) return { dicho: `«${destino.senado.nombre}» se lee del Senado artículo por artículo y no se compara aquí.` }
+  const { titulo, lectura, documento, ref } = destino.norma
+  if (lectura.sinTexto) return { dicho: `${titulo} es un PDF escaneado: no hay texto que comparar.` }
+  const [numero = ''] = p.articulos
+  const bloque = articuloPorNumero(documento.bloques, numero)
+  if (!bloque) return { dicho: `No encontré el artículo ${numero} en ${titulo}.` }
+  return { dicho: `${bloque.rotulo} de ${titulo}\n   ${lectura.url}\n   ref: ${ref}`, texto: bloque.texto }
+}
+
+const normativo = (texto: string): string =>
+  compactar(texto, 'ninguna').texto.split('\n').filter((l) => !NOTA_DE_EDITOR.some((r) => r.test(l.trim()))).join('\n')
+
+/** En qué difieren, palabra por palabra, un artículo de cada norma. */
+async function escribirComparacion(pedidoA: PedidoLectura, pedidoB: PedidoLectura): Promise<string> {
+  const a = await ladoDe(pedidoA)
+  const b = await ladoDe(pedidoB)
+  const cabecera = `A: ${a.dicho}\nB: ${b.dicho}`
+  if (a.texto === undefined || b.texto === undefined) return `${cabecera}\n\nNo se comparó: falta el texto de un lado.`
+  const { iguales, cambios } = diferenciaDeTextos(normativo(a.texto), normativo(b.texto))
+  if (!cambios.length) {
+    const soloNotas = diferenciaDeTextos(a.texto, b.texto).cambios.length > 0
+    const igual = soloNotas ? 'El texto normativo es idéntico; solo difieren las notas del editor' : 'Los dos artículos son textualmente iguales'
+    return `${cabecera}\n\n${igual} (${iguales} párrafo(s)).`
+  }
+  const lineas = cambios.map((c) => `${ROTULO_DE_CAMBIO[c.clase]}: ${c.texto}`)
+  return [cabecera, `${iguales} párrafo(s) iguales y ${cambios.length} con diferencias.`, ...lineas, AVISO].join('\n\n')
+}
 
 const FORMA_LECTURA = 'por ejemplo tipo="ley", numero="909", anio="2004" o ref="gestor:14861"'
 const FORMA_LISTA = 'por ejemplo palabras="teletrabajo", o institucion="creg" con tipo="resolución" y anio="2021"'
@@ -96,6 +211,14 @@ function viaDe(r: Resueltos): Via | undefined {
   return { consulta: consultaDe(r), codigo: r.tipo ? codigoDe(r.tipo, r.numero, r.anio) : undefined }
 }
 
+/** Un «código …» que no está en la lista no puede leerse ni listarse por su nombre: se dice cuáles sí. */
+function exigirNombreDeCodigo({ tipo = '', palabras, institucion }: Resueltos): void {
+  exigir(
+    !/^\s*c[oó]digo\s+\S/i.test(tipo) || palabras !== undefined || institucion !== undefined,
+    `No reconozco «${tipo}» entre los códigos que se leen por nombre: ${CODIGOS.map((c) => c.nombre).join(', ')}. Pide cualquier otro por tipo, número y año o búscalo con palabras.`,
+  )
+}
+
 export function pedidoDe(r: Resueltos): Pedido {
   exigir(
     r.historial_desde === undefined || r.seccion === 'historial',
@@ -108,9 +231,18 @@ export function pedidoDe(r: Resueltos): Pedido {
     const p = lecturaDe(r, via)
     return { clase: 'lectura', cabecera: p.cabecera, escribir: () => escribirLectura(p) }
   }
+  exigirNombreDeCodigo(r)
   exigirSinLectura(r)
   exigir(r.palabras || r.institucion || r.tipo, `Indica qué norma leer o qué listar, ${FORMA_LECTURA}; para listar, ${FORMA_LISTA}.`)
   return lista(consultaDe(r), r.limite)
+}
+
+/** La lectura entera de una norma identificada, para guardarla. */
+export function pedidoEntero(e: Elemento): PedidoLectura {
+  const r = schema.parse({ ...e, cabecera: true, notas: 'completas' })
+  const via = viaDe(r)
+  exigir(via, `Para descargar una norma identifícala, ${FORMA_LECTURA}.`)
+  return lecturaDe(r, via)
 }
 
 function ladoComparado(norma: Elemento, limite: number, cual: string): PedidoLectura {

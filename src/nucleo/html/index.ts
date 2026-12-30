@@ -1,4 +1,5 @@
 import { Elemento, parsear } from './arbol.ts'
+import { conMarca, marcasDe } from './lista.ts'
 import { casa, descendientes } from './selector.ts'
 
 export type { Elemento } from './arbol.ts'
@@ -9,16 +10,37 @@ const CELDAS = new Set(['td', 'th'])
 
 function textoDeNodo(e: Elemento, salto: string): string {
   let t = ''
+  const marcas = e.nombre === 'ol' && salto.includes('\n') ? marcasDe(e) : undefined
   for (const h of e.hijos) {
     if (typeof h === 'string') t += h
     else {
+      const fila = h.nombre === 'tr' && salto.includes('\n') ? filaDeDatos(h, salto) : undefined
+      if (fila !== undefined) {
+        t += fila + salto
+        continue
+      }
       // Dos celdas de una fila sin salto entre ellas quedarían pegadas: «42,0016.000,00».
       if (salto && CELDAS.has(h.nombre) && /\S[ \t\u00a0]*$/.test(t)) t = `${t.trimEnd()}${t.trimEnd().endsWith(':') ? ' ' : ' | '}`
-      t += textoDeNodo(h, salto)
+      // Una lista pegada a un texto en línea empezaría su primer número en ese mismo renglón.
+      if (h.nombre === 'ol' && salto.includes('\n') && /[^\s][ \t\u00a0]*$/.test(t)) t += '\n'
+      const marca = marcas?.get(h)
+      t += marca ? conMarca(marca, textoDeNodo(h, salto)) : textoDeNodo(h, salto)
       if (salto && BLOQUES.has(h.nombre)) t += h.nombre === 'br' ? '\n' : salto
     }
   }
   return t
+}
+
+const CELDA_DE_DATOS_MAXIMA = 1_000
+const ABRE_ARTICULO = /^["“«]?ART[IÍ]CULO\s+\d/i
+// Una fila por renglón: el <p> de cada celda no parte la tabla, y la celda vacía intermedia se conserva (D. 1076, medido el 2026-12-29).
+// Una tabla de maquetación (una sola celda, o una celda con el documento entero) no es una fila de datos: devuelve undefined.
+function filaDeDatos(tr: Elemento, salto: string): string | undefined {
+  const celdas = tr.hijos.filter((h): h is Elemento => typeof h !== 'string' && CELDAS.has(h.nombre))
+  if (celdas.length < 2) return undefined
+  // Se mide el texto plano antes de formatearlo: hacerlo después repetía el trabajo en cada nivel de anidamiento.
+  if (celdas.map((c) => textoDeNodo(c, '').trim()).some((t) => t.length > CELDA_DE_DATOS_MAXIMA || ABRE_ARTICULO.test(t))) return undefined
+  return celdas.map((c) => textoDeNodo(c, salto).replace(/\s+/g, ' ').trim()).join(' | ')
 }
 
 const unicos = (xs: Elemento[]): Elemento[] => (xs.length > 1 ? [...new Set(xs)] : xs)

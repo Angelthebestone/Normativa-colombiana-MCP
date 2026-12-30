@@ -1,0 +1,44 @@
+Carpeta: <carpeta>
+
+1. ley 909 de 2004
+Ya estaba (mismo contenido): <carpeta>/ley-909-de-2004.pdf
+225066 bytes · PDF (fichero original)
+Origen: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=14861
+Un fichero guardado no prueba vigencia: compruébala con norma.
+
+2. constitucional:C-337/11
+Ya estaba (mismo contenido): <carpeta>/sentencia-c-337-11.md
+137144 bytes · Markdown (texto)
+Origen: https://www.corteconstitucional.gov.co/relatoria/2011/C-337-11.htm
+
+3. gestor:999999999
+Error: El Gestor Normativo no tiene una norma con id 999999999. Vuelve a buscarla con norma.
+
+4. secop:CO1.PCCNTR.4433833:b4a76b
+Ya estaba (mismo contenido): <carpeta>/contrato-secop-co1.pccntr.4433833.md
+1712 bytes · Markdown (texto)
+Origen: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.3791624&isFromPublicArea=True&isModal=true&asPopupView=true
+
+5. siis:860025900:5da10a
+Ya estaba (mismo contenido): <carpeta>/empresa-siis-860025900.md
+4941 bytes · Markdown (texto)
+Origen: https://www.datos.gov.co/d/c82u-588k
+
+6. jcc:7693:12b139
+Ya estaba (mismo contenido): <carpeta>/persona-jcc-12b139.md
+1286 bytes · Markdown (texto)
+Origen: https://www.jcc.gov.co/mis-consultas/sanciones/contadores-sancionados
+
+7. datos_gov:gdxc-w37w:a1dc84
+Ya estaba (mismo contenido): <carpeta>/datos-datos_gov-gdxc-w37w.md
+3492 bytes · Markdown (texto)
+Origen: https://www.datos.gov.co/d/gdxc-w37w
+
+8. diario oficial 53160
+Ya estaba (mismo contenido): <carpeta>/diario-oficial-53160.pdf
+4300647 bytes · PDF (fichero original)
+Origen: https://svrpubindc.imprenta.gov.co/diario/index.xhtml
+
+0 guardado(s), 7 que ya estaba(n), 1 con error.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

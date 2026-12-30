@@ -1,13 +1,13 @@
 import { fechaEscrita, primerAnio } from '../../../nucleo/fecha.ts'
-import { leerActo, leerPdf } from '../../../nucleo/documento/lectura.ts'
+import { leerPdf } from '../../../nucleo/documento/lectura.ts'
+import type { Nodo } from '../../../nucleo/html/index.ts'
 import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
-import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
+import { filtrarPorTipo, identidadDeTitulo, normalizarNumero, presentarTipo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios, limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { regulador, type ActoSectorial } from '../adaptador.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, seccionesDelTipo, type Pagina, leerUnaVez } from '../listado.ts'
+import { regulador, type ActoSectorial, actosDe, conTexto, deListado, delAnioPedido, limpio, porAnio, porTexto, segunTipo, seccionesDelTipo, type Pagina, leerUnaVez } from '../adaptador.ts'
 
 const FOGAFIN = 'https://www.fogafin.gov.co'
 const PORTAL_FOGAFIN = `${FOGAFIN}/asuntos-juridicos/normatividad`
@@ -73,7 +73,7 @@ export const dnp = deListado({
       base: DNP,
       falta: `la página del DNP (${p.url}) ya no contiene enlaces PDF en colaboracion.dnp.gov.co`,
       enlace: ($a) => $a.attr('href')?.match(/^(?!.*edicto)[^#]+/i)?.[0],
-      url: (href) => href,
+      url: (href) => new URL(href, p.url).toString(),
       leer($a) {
         const texto = limpio($a)
         const epigrafe = texto.length > 6 ? texto : limpio($a.closest('tr,li,p,div'))
@@ -124,7 +124,11 @@ const tablaFinanciera = leerUnaVez(async (url: string, falta: string) => {
   const tabla = pagina.find('table').first()
   if (!tabla.length) throw new CanarioError(falta)
   const filas = tabla.find('tr:not(:has(th))')
-  return filas.mapa((tr) => tr.find('td').mapa((td) => ({ texto: limpio(td), href: td.find('a[href]').attr('href') }))).filter((celdas) => celdas.length >= 3)
+  return filas.mapa((tr) => tr.find('td').mapa((td) => ({
+    texto: limpio(td),
+    href: td.find('a[href]').attr('href'),
+    enlaces: td.find('a[href]').mapa((a) => ({ texto: limpio(a), href: a.attr('href') ?? '' })).filter((e) => e.href),
+  }))).filter((celdas) => celdas.length >= 3)
 })
 
 async function aniosFinanciera(): Promise<{ anio: string; urls: string[] }[]> {
@@ -148,14 +152,18 @@ export const superfinanciera = regulador({
         const filas = await tablaFinanciera(urls[i]!, `la página de ${t.toLowerCase()}s de ${anio} ya no trae su tabla de actos`)
         return filas
           .filter(([numero, , epigrafe]) => numero!.texto || epigrafe!.texto)
-          .map(([numero, fecha, epigrafe]) => ({
-            tipo: t,
-            numero: numero!.texto,
-            anio,
-            fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
-            epigrafe: epigrafe!.texto,
-            url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
-          }))
+          .map(([numero, fecha, epigrafe]) => {
+            const anexos = (epigrafe!.enlaces ?? []).map((e) => `${e.texto || 'Anexo'}: ${new URL(e.href, urls[i]).toString()}`)
+            const base = epigrafe!.texto.replace(/\s*(?:Anexo\d*\.?\s*)+$/i, '').trim() || epigrafe!.texto
+            return {
+              tipo: t,
+              numero: numero!.texto,
+              anio,
+              fecha: fecha!.texto ? `${fecha!.texto} de ${anio}` : anio,
+              epigrafe: [base, anexos.length ? `Anexos: ${anexos.join(', ')}` : ''].filter(Boolean).join(' '),
+              url: numero!.href ? new URL(numero!.href, urls[i]).toString() : urls[i]!,
+            }
+          })
       }),
     )
     if (pedidos.length && !actos.flat().length) throw new CanarioError(`ninguna tabla de ${anio} (${pedidos.map(({ t }) => t).join(', ')}) trajo filas legibles`)
@@ -166,11 +174,41 @@ export const superfinanciera = regulador({
 
 const SIC = 'https://sedeelectronica.sic.gov.co/transparencia/normativa/busqueda-de-normas/entidad'
 
+const TIPO_NOMBRADO = /^["“]?(circular(?:\s+(?:externa|conjunta|[úu]nica))?|resoluci[oó]n|decreto|ley|acuerdo|concepto|informe motivado)\b/i
+const TIPO_DE_CATEGORIA: Readonly<Record<string, string>> = { resoluciones: 'Resolución', circulares: 'Circular', decretos: 'Decreto', leyes: 'Ley' }
+const OTRO_EMISOR = /\sdel?\s+(?:la\s+)?((?:ministerio|comisi[óo]n|superintendencia|departamento|presidencia|unidad|agencia|instituto)\b.*)$/i
+// Categorías con las que la SIC publica actos que no ha expedido ella.
+const CATEGORIA_AJENA = /otras entidades|normativa aplicable/i
+
+/** El tipo sale del nombre del acto; la categoría del portal solo cuando no lo nombra. */
+function tipoYEmisorSic(categoria: string, titulo: string, epigrafe: string): { tipo: string; emisor?: string } {
+  const nombrado = TIPO_NOMBRADO.exec(titulo)?.[1] ?? TIPO_NOMBRADO.exec(epigrafe)?.[1]
+  const tipo = nombrado ? presentarTipo(nombrado.toLowerCase()) : (TIPO_DE_CATEGORIA[categoria.split(',')[0]!.toLowerCase()] ?? 'Documento')
+  const emisor = OTRO_EMISOR.exec(titulo)?.[1] ?? (CATEGORIA_AJENA.test(categoria) ? 'publicado en la normativa de la SIC' : undefined)
+  return { tipo, emisor }
+}
+
 function numeroYAnio(titulo: string): { numero?: string; anio?: string } {
   const adyacente = /(\d[\d.]*)\s*(?:de|del)?\s*((?:19|20)\d{2})/i.exec(titulo)
   // «Resolución 86504 del 24 de 10 de 2025»: junto al año está el mes, no el número.
   const numero = (/(?:No\.?|resoluci[oó]n|circular|decreto|ley)\s*(\d[\d.]*)/i.exec(titulo) ?? adyacente)?.[1]?.replace(/\.$/, '').replace(/\./g, '')
   return { numero, anio: adyacente?.[2] ?? (fechaEscrita(titulo).slice(0, 4) || titulo.match(/(?:19|20)\d{2}/g)?.at(-1)) }
+}
+
+/** La ficha de un acto sin PDF: su descripción y a dónde lo enlaza la SIC. El resto de la página es menú. */
+function sinAdjunto(pagina: Nodo, { titulo, url }: { readonly titulo: string; readonly url: string }): Lectura {
+  const descripcion = limpio(pagina.find('.node--sic--descripcion').first())
+  if (!titulo || !pagina.find('.data--node').length) throw new CanarioError('la ficha de la SIC ya no trae su título y su bloque de datos')
+  // El enlace va en un showModal con la URL escapada como cadena de JavaScript.
+  const enlace = /showModal\('([^']+)'/.exec(pagina.find('.sic-enlace-link').attr('onclick') ?? '')?.[1]?.replace(/\\u002D/g, '-').replace(/\\u003A/g, ':').replace(/\\\//g, '/')
+  const fecha = limpio(pagina.find('.sic--fecha1 time').first())
+  const motivo = [
+    'La SIC no adjunta el documento en su ficha: lo que sigue NO es el texto del acto.',
+    enlace && `Lo enlaza a ${enlace} (no verificado: compruebe que sea ese acto).`,
+    descripcion && `Descripción de la ficha: ${descripcion}`,
+    fecha && `Fecha de expedición según la ficha: ${fecha}`,
+  ].filter(Boolean).join('\n')
+  return { titulo, url, ficha: [], texto: '', sinTexto: motivo }
 }
 
 export const sic = deListado({
@@ -189,22 +227,28 @@ export const sic = deListado({
       enlace: 'h2.field__label a',
       repetidos: true,
       leer(fila) {
-        const tipo = limpio(fila.find('strong').first())
+        const crudoTipo = limpio(fila.find('strong').first())
         const titulo = limpio(fila.find('h2.field__label a').first())
         const epigrafe = limpio(fila.find('p').first()) || titulo
-        const excluida = /nombramiento|proyectos? de (?:resolucion|circular)|tablas de retencion/.test(sinTildes(tipo).toLowerCase()) || /^proyecto\b/i.test(epigrafe) || /\/proyecto-/i.test(fila.find('h2.field__label a').attr('href') ?? '')
+        const excluida = /nombramiento|tablas de retencion/.test(sinTildes(crudoTipo).toLowerCase())
         if (!epigrafe || excluida) return null
         const { numero, anio } = numeroYAnio(titulo)
         const fecha = fechaEscrita(epigrafe)
-        return { tipo, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
+        // La categoría «Proyectos de…» se conserva: con ella se descartan.
+        const identidad = /^proyecto/i.test(crudoTipo) ? { tipo: crudoTipo } : tipoYEmisorSic(crudoTipo, titulo, epigrafe)
+        return { ...identidad, numero, anio: anio || fecha.slice(0, 4), fecha, epigrafe }
       },
     })
+  },
+  descartar: (a) => {
+    const plano = sinTildes(`${a.tipo} ${a.epigrafe}`).toLowerCase()
+    return /proyectos? de (?:resolucion|circular)|recibir comentarios|consulta publica/.test(plano) || /^proyecto\b/.test(sinTildes(a.epigrafe).toLowerCase()) || /\/proyecto-/i.test(a.url)
   },
   filtrar: (xs, { anio }) => xs.filter((a) => !anio || !a.anio || a.anio === anio),
   total: () => undefined,
   declara: (p) => Number(/Mostrando la p.gina \d+ de (\d+) p.ginas/i.exec(p.html)?.[1]) || undefined,
-  nota: ({ declarado: [ultima = '?'], leidos }, { texto }) =>
-    `${leidos ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
+  nota: ({ declarado: [ultima = '?'], leidos, descartados }, { texto }) =>
+    `${descartados ? `Se excluyeron ${descartados} proyecto(s) o consulta(s) pública(s) sin expedir. ` : ''}${leidos - descartados ? '' : 'Las 20 filas de la primera página son actos de personal, proyectos o tablas, que se excluyen: puede haber normas en las siguientes; añade anio u otra palabra. '}Página 1 de ${ultima} (de 20 resultados); el portal no declara un total exacto, solo el número de páginas. ${
       texto
         ? 'La búsqueda por texto abarca todos los tipos de norma del repositorio, pero se excluyeron nombramientos, proyectos de resolución/circular (aún no rigen) y tablas de retención documental.'
         : 'Sin texto de búsqueda solo se listan Resoluciones: sin palabra clave la vista la domina el nombramiento de personal, no la normativa.'
@@ -213,7 +257,8 @@ export const sic = deListado({
     const url = exigirOrigen(sic, pedida)
     const pagina = cargar((await pedirOk('La SIC', url)).cuerpo)
     const pdf = pagina.find('.sic--adjuntos a[href*=".pdf"]').attr('href')
-    return pdf ? leerPdf(sic, { titulo: limpio(pagina.find('h1').first()), url, urlPdf: new URL(pdf, url).toString() }) : leerActo(sic, url)
+    const titulo = limpio(pagina.find('h1').first())
+    return pdf ? leerPdf(sic, { titulo, url, urlPdf: new URL(pdf, url).toString() }) : sinAdjunto(pagina, { titulo, url })
   },
 })
 

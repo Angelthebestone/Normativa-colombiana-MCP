@@ -1,4 +1,4 @@
-Bloques 0 a 37 de 70; Párrafo 1 a Párrafo 38: 7786 caracteres; quedan 7360. Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx", sala="Tutelas", desde=38.
+Bloques 0 a 37 de 71; Párrafo 1 a Párrafo 38: 7786 caracteres; quedan 7362. Trozo siguiente: jurisprudencia con corte="suprema", ruta="/var/www/html/Index/TUTELAS/PENAL/2024/Dra. Myriam Ávila Roldán/Sentencias/STP8730-2024.docx", sala="Tutelas", desde=38.
 --- encabezado de la providencia (corporación, partes y proceso) ---
 Radicación n.° 138161
 María del Pilar Durango Mejía

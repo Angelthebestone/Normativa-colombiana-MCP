@@ -1,12 +1,60 @@
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { buscarAvance } from '../../../nucleo/documento/buscador_avance.ts'
-import { filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
+import { buscarAvance, leerActo } from '../../../nucleo/documento/lectura.ts'
+import { filtrarPorTipo, normalizarNumero, normalizarTipo, presentarTipo } from '../../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError } from '../../../nucleo/parse/errores.ts'
 import { limpiarTermino, sinTildes } from '../../../nucleo/parse/texto.ts'
-import { regulador, type Adaptador, type Metadatos } from '../adaptador.ts'
-import { acto, actosDe, deListado, limpio } from '../listado.ts'
+import { regulador, type Adaptador, type Metadatos, acto, actosDe, deListado, limpio } from '../adaptador.ts'
 
-type Normograma = Metadatos & { readonly buscador: string; readonly docs: string }
+type Normograma = Metadatos & {
+  readonly buscador: string
+  readonly docs: string
+  // El mismo documento en otro host oficial, cuando el publicado en el listado no lo entrega.
+  readonly leerComo?: (url: string) => string
+}
+
+const SINGULAR_AVANCE: Readonly<Record<string, string>> = {
+  resoluciones: 'Resolución',
+  decretos: 'Decreto',
+  leyes: 'Ley',
+  circulares: 'Circular',
+  conceptos: 'Concepto',
+  acuerdos: 'Acuerdo',
+  directivas: 'Directiva',
+  actos: 'Acto',
+  oficios: 'Oficio',
+  ordenes: 'Orden',
+}
+
+function tipoAvance(tipo: string, nombre: string): string {
+  const crudo = tipo.trim()
+  if (/autos y sentencias/i.test(crudo)) {
+    if (/^auto\b/i.test(nombre)) return 'Auto'
+    if (/^sentencia\b/i.test(nombre)) return 'Sentencia'
+    return 'Providencia'
+  }
+  return SINGULAR_AVANCE[crudo.toLowerCase()] ?? (crudo || 'Sin clasificar')
+}
+
+// Avance Jurídico recorta los epígrafes a 128 caracteres sin añadir elipsis.
+const epigrafeAvance = (crudo: string): string =>
+  crudo.length >= 120 && !/[.!?…”"»)\]]$/.test(crudo) ? `${crudo}…` : crudo
+
+// En el documento el rótulo y la entidad van en mayúsculas, cada uno en su renglón; las notas de vigencia, no.
+const ROTULO_DEL_ACTO = /^(RESOLUCI[ÓO]N|DECRETO(?: LEY)?|CIRCULAR(?: [A-ZÁÉÍÓÚ]+){0,2}|LEY|ACUERDO|CONCEPTO|OFICIO|DIRECTIVA)\s+(?:N[Oo]?\.?\s*)?(\d[\d.-]*[A-Z]?)\s+DE\s+(\d{4})\b/
+const ENTIDAD_DEL_ACTO = /^(?:EL |LA )?(?:MINISTERIO|SUPERINTENDENCIA|COMISI[ÓO]N|INSTITUTO|PRESIDENCIA|PRESIDENTE|DEPARTAMENTO|AGENCIA|UNIDAD|CONGRESO|CONSEJO|DIRECCI[ÓO]N)\b[^a-záéíóúñ]{0,120}$/
+const NOMBRE_DE_FICHERO = /\/([a-z]+)(?:_[a-z_]+?)?_(\d+)_(\d{4})\.html?$/i
+const SENTENCIA = /^Sentencia\s+(?:No\.?\s*)?((?:C|T|SU|A)-\s?\d+\/\d{2,4})$/i
+const RENGLONES_DEL_ENCABEZADO = 30
+
+/** El título con el tipo y la entidad del propio documento o de su nombre; lo que no consta no se adivina. */
+function tituloDelActo(texto: string, url: string, normograma: string): string {
+  const renglones = texto.split('\n', RENGLONES_DEL_ENCABEZADO).map((r) => r.trim())
+  const [, tipo, numero, anio] = renglones.map((r) => ROTULO_DEL_ACTO.exec(r)).find((m) => m !== null) ?? NOMBRE_DE_FICHERO.exec(url) ?? []
+  const entidad = renglones.find((r) => ENTIDAD_DEL_ACTO.test(r))?.replace(/^(?:EL |LA )|[,.:]+$/g, '')
+  const sentencia = renglones.map((r) => SENTENCIA.exec(r)?.[1]).find((s) => s !== undefined)
+  const acto = sentencia ? `Sentencia ${sentencia}` : tipo ? `${presentarTipo(normalizarTipo(tipo))} ${normalizarNumero(numero!)} de ${anio}` : 'Documento'
+  return entidad ? `${acto} — ${entidad} (normograma de ${normograma})` : `${acto}, publicado en el normograma de ${normograma}`
+}
 
 /** Un normograma de Avance Jurídico: un mismo buscador JSON con los documentos en el dominio de cada entidad. */
 const normograma = (f: Normograma): Adaptador =>
@@ -17,9 +65,24 @@ const normograma = (f: Normograma): Adaptador =>
       const consulta = [palabras, anio && `(year contains (${anio}~~${anio}))`].filter(Boolean).join(' AND ')
       if (!consulta) throw new ArgumentoInvalidoError(`${f.nombre} no permite listar sin filtro: indica palabras, numero o anio para consultar su normograma.`)
       const hallados = await buscarAvance({ buscador: f.buscador, quien: f.nombre }, consulta)
-      const actos = hallados.map((h) => acto({ tipo: h.tipo || 'Sin clasificar', numero: h.numero, anio: h.year, epigrafe: h.epigrafe || h.nombre, url: h.link ? new URL(h.link, f.docs).toString() : f.portal }))
+      const actos = hallados.map((h) =>
+        acto({
+          tipo: tipoAvance(h.tipo, h.nombre),
+          numero: h.numero,
+          anio: h.year,
+          emisor: h.entidad || `vía normograma de ${f.nombre}`,
+          epigrafe: epigrafeAvance(h.epigrafe || h.nombre),
+          url: h.link ? new URL(h.link, f.docs).toString() : f.portal,
+        }),
+      )
       const items = filtrarPorTipo(actos, tipo)
       return { items: items.slice(0, limite), total: items.length }
+    },
+    async leer(url) {
+      const pedida = f.leerComo?.(url) ?? url
+      const dominios = f.dominiosDocumento ?? [new URL(f.docs).origin]
+      const lectura = await leerActo({ nombre: f.nombre, dominios }, pedida)
+      return { ...lectura, titulo: tituloDelActo(lectura.texto, pedida, f.nombre) }
     },
   })
 
@@ -43,18 +106,20 @@ export const mineducacion = normograma({
   docs: 'https://normograma.info/men/compilacion/compilacion/docs/',
 })
 
+// Medido el 2026-12-30: www.cancilleria.gov.co responde 403 con «Just a moment»; el mismo documento en cancilleria.gov.co (sin www) responde 200.
+export const DOCS_CANCILLERIA = 'https://cancilleria.gov.co/normograma/compilacion/docs/'
+export const comoCancilleria = (url: string): string => url.replace('://www.cancilleria.gov.co/', '://cancilleria.gov.co/')
+
 export const cancilleria = normograma({
   id: 'cancilleria',
   nombre: 'Ministerio de Relaciones Exteriores',
   cobertura: 'relaciones exteriores, pasaportes, visas y asuntos consulares; tipos: Leyes, Decretos, Resoluciones, Circulares, Conceptos.',
-  advertencia: 'Esta fuente NO es solo lo que emite la Cancillería: es la compilación jurídica del sector de relaciones exteriores que su normograma indexa (leyes y decretos de la Presidencia, resoluciones y actos de otras entidades del sector). El campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Cancillería. El buscador responde, pero los documentos viven en www.cancilleria.gov.co, que devuelve 403 con el desafío «Just a moment» de Cloudflare a la lectura automática (medido el 2026-12-04): norma devuelve el enlace oficial y norma NO descarga el texto; ábrelo en el navegador o busca la misma norma por tipo, número y año sin institución. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
-  portal: 'https://www.cancilleria.gov.co/normograma/compilacion/herramientas_busqueda.html',
+  advertencia: 'Esta fuente NO es solo lo que emite la Cancillería: es la compilación jurídica del sector de relaciones exteriores que su normograma indexa (leyes y decretos de la Presidencia, resoluciones y actos de otras entidades del sector). El campo "tipo" dice de qué se trata; no asumas que todo es un acto de la Cancillería. El buscador solo da el AÑO de cada acto, no el día ni el mes. No publica vigencia.',
+  portal: 'https://cancilleria.gov.co/normograma/compilacion/herramientas_busqueda.html',
   buscador: 'prueba-mre',
-  docs: 'https://www.cancilleria.gov.co/normograma/compilacion/docs/',
-  bloqueada: {
-    razon: 'el portal responde 403 con el desafío «Just a moment» de Cloudflare a toda lectura automática (medido el 2026-12-04).',
-    sugerencia: 'Para leer el texto desde aquí, busca la misma norma por tipo, número y año sin institución: la cascada consultará el Gestor Normativo y SUIN-Juriscol.',
-  },
+  docs: DOCS_CANCILLERIA,
+  dominiosDocumento: ['https://cancilleria.gov.co', 'https://www.cancilleria.gov.co'],
+  leerComo: comoCancilleria,
 })
 
 export const mintic = normograma({

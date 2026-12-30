@@ -4,10 +4,9 @@ import { filtrarPorTipo, normalizarNumero } from '../../../nucleo/norma/identida
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { regulador } from '../adaptador.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
+import { regulador, actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, celdasDe, deListado, delAnioPedido, fusionar, indiceAnual, limpio, porAnio, porAnioDesc, porTexto, segunTipo, seccionesDelTipo, type Pedido } from '../listado.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
 
 const DNDA = 'https://www.derechodeautor.gov.co'
@@ -32,7 +31,8 @@ export const dnda = deListado({
       falta: `la página de la DNDA (${p.url}) ya no contiene enlaces PDF`,
       leer($a, url) {
         const titulo = limpio($a)
-        const contexto = limpio($a.closest('.views-row, li, p, tr'))
+        const tr = $a.closest('tr')
+        const contexto = tr.length && tr.find('td').length > 1 ? celdasDe(tr).filter(Boolean).join(' — ') : limpio($a.closest('.views-row, li, p, tr'))
         const epigrafe = contexto.length > titulo.length ? contexto : titulo
         return epigrafe ? { tipo: p.tipo, numero: NUMERO_DNDA.exec(titulo)?.[1], anio: primerAnio(titulo) || /\/((?:19|20)\d{2})-\d{2}\//.exec(url)?.[1], epigrafe } : null
       },

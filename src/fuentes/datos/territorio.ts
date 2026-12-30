@@ -71,7 +71,7 @@ export function elegirTerritorio(candidatos: ReadonlyArray<Candidato>, texto: st
     throw new ArgumentoInvalidoError(`«${texto}» no coincide con ningún territorio en ${columnas.join(', ')}. Usa el nombre oficial publicado o el código DANE. No se consultaron filas.`)
   }
   if (grupos.length > 1) {
-    const lista = grupos.slice(0, 10).map((g) => rotulo(g[0]!)).join('; ')
+    const lista = grupos.map((g) => rotulo(g[0]!)).sort((a, b) => a.localeCompare(b, 'es')).slice(0, 10).join('; ')
     const conCodigo = grupos.some((g) => g[0]!.codigo) ? 'con el código DANE, ' : ''
     throw new ArgumentoInvalidoError(`«${texto}» nombra varios territorios: ${lista}. Repite territorio ${conCodigo}como «municipio, departamento» o como «departamento <nombre>». No se consultaron filas.`)
   }

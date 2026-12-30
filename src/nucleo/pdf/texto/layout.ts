@@ -1,6 +1,5 @@
-import type { FuentePdf } from './fuente.ts'
-import { avanzar, componer, type Matriz } from './matriz.ts'
-import { normalizarUnicode } from './unicode.ts'
+import type { Renglon } from './cuadros.ts'
+import { type FuentePdf, avanzar, componer, type Matriz, normalizarUnicode, IDENTIDAD } from './fuente.ts'
 
 /** El estado gráfico que decide dónde cae cada letra. */
 export type Estado = {
@@ -23,6 +22,8 @@ const ESPACIO_MAXIMO = 0.6
 const NO_ES_ESPACIO = 0.03
 const RETROCESO = -0.2
 const CORTE_DE_LINEA = 0.25
+// Un hueco así en el mismo renglón separa dos celdas; el texto justificado no llega a tanto.
+const HUECO_ENTRE_CELDAS = 6
 
 const lugarDe = (e: Estado): Matriz => componer(e.ctm, componer(e.matrizTexto, [e.tamano * e.escalaHorizontal, 0, 0, e.tamano, 0, e.subida]))
 const mover = (e: Estado, tx: number): void => void (e.matrizTexto = avanzar(e.matrizTexto, tx, 0))
@@ -36,10 +37,15 @@ function enLectura(giro: Matriz, m: Matriz): readonly [number, number] {
   return [x, y]
 }
 
+export type TextoDePagina = { readonly texto: string; readonly ilegible: boolean; readonly renglones: ReadonlyArray<Renglon> }
+
 /** Junta las letras en palabras y renglones según la distancia que las separa. */
 export class AcumuladorTexto {
   readonly #trozos: string[] = []
   #ilegible = false
+  // Dónde empieza y acaba cada trozo, para saber en qué columna está su renglón.
+  readonly #lugares = new Map<number, Omit<Renglon, 'texto'> & { readonly alto: number }>()
+  #inicio: Matriz = IDENTIDAD
   // El trozo abierto: sus letras, lo que ha avanzado y las medidas con que empezó.
   #letras: string[] = []
   #ancho = 0
@@ -58,9 +64,24 @@ export class AcumuladorTexto {
     this.#ilegible = true
   }
 
-  terminar(): { readonly texto: string; readonly ilegible: boolean } {
+  terminar(): TextoDePagina {
     this.#cerrar()
-    return { texto: this.#trozos.join(''), ilegible: this.#ilegible }
+    return { texto: this.#trozos.join(''), ilegible: this.#ilegible, renglones: this.#renglones() }
+  }
+
+  #renglones(): ReadonlyArray<Renglon> {
+    const salida: Renglon[] = []
+    let abierto: Renglon | undefined
+    this.#trozos.forEach((trozo, i) => {
+      const lugar = this.#lugares.get(i)
+      if (abierto && (trozo === '\n' || (lugar && lugar.x - abierto.xFin > lugar.alto * HUECO_ENTRE_CELDAS))) {
+        salida.push(abierto)
+        abierto = undefined
+      }
+      if (abierto) abierto = { ...abierto, texto: abierto.texto + trozo, x: Math.min(abierto.x, lugar?.x ?? abierto.x), xFin: Math.max(abierto.xFin, lugar?.xFin ?? abierto.xFin) }
+      else if (lugar) abierto = { texto: trozo, x: lugar.x, xFin: lugar.xFin, y: lugar.y }
+    })
+    return abierto ? [...salida, abierto] : salida
   }
 
   get #hayEspacio(): boolean {
@@ -79,6 +100,7 @@ export class AcumuladorTexto {
   #cerrar(fin = ''): void {
     if (this.#letras.length) {
       this.#anchoPrevio += this.#ancho * this.#escala
+      this.#lugares.set(this.#trozos.length, { x: this.#inicio[4], xFin: (this.#anterior ?? this.#inicio)[4], y: this.#inicio[5], alto: this.#alto })
       this.#trozos.push(normalizarUnicode(this.#letras.join('')))
       this.#letras = []
     }
@@ -90,6 +112,7 @@ export class AcumuladorTexto {
 
   #abrir(e: Estado): void {
     const lugar = lugarDe(e)
+    this.#inicio = lugar
     this.#ancho = 0
     this.#anchoPrevio = 0
     this.#alto = Math.hypot(lugar[2], lugar[3])

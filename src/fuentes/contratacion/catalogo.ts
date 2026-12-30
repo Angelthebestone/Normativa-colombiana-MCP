@@ -1,15 +1,14 @@
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import { MULTAS } from './multas/index.ts'
 import { PAA, PAA_I } from './paa/index.ts'
 import { PROPONENTES, PROPONENTES_I } from './proponentes/index.ts'
-import type { PortalContratacion } from './registros.ts'
+import type { PortalContratacion, FuenteContratos } from './registros.ts'
 import { SECOP } from './secop/index.ts'
 import { SECOP_I } from './secop_i/index.ts'
-import type { FuenteContratos } from './tipos.ts'
 
-export { valorLegible } from './valores.ts'
+export { valorLegible } from './registros.ts'
 export type { PortalContratacion } from './registros.ts'
-export type { Contrato, Expediente, FiltroContratos, FuenteContratos, Relacionados } from './tipos.ts'
+export type { Contrato, Expediente, FiltroContratos, FuenteContratos, Relacionados } from './registros.ts'
 
 /** La primera es la que se consulta si no se pide otra. */
 export const FUENTES_CONTRATACION = [SECOP, SECOP_I] as const satisfies ReadonlyArray<FuenteContratos>

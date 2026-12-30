@@ -1,16 +1,37 @@
+import * as corte from '../../fuentes/jurisprudencia/corte/index.ts'
+import type { Crudo, Pedido } from './pedido.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
-import { buscarBloques, paginar, parrafos, type Bloque } from '../../nucleo/norma/documento.ts'
+import { type Bloque, buscarBloques, paginar, parrafos } from '../../nucleo/norma/documento.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
-import { mapaDeSecciones, type ClaveTramo, type OpcionesDeMapa, type Tramo } from '../../nucleo/parse/secciones.ts'
-import { compactar, notasDe, type Notas } from '../../nucleo/respuesta/compacta.ts'
+import { type ClaveTramo, mapaDeSecciones, type OpcionesDeMapa, type Tramo, ENCABEZADO_PROVIDENCIA } from '../../nucleo/parse/secciones.ts'
+import { compactar, type Notas, notasDe } from '../../nucleo/respuesta/compacta.ts'
 import { argumentosDeReanudacion, avisoExactoSinBuscar, CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
-import type { Crudo } from './esquema.ts'
-import type { Pedido } from './pedido.ts'
+
+export function tiposDe(valor: string): corte.TipoProvidencia[] {
+  const partes = valor.split(/[,\s]+/).filter(Boolean)
+  exigir(partes.length, '«tipo» necesita al menos un tipo de la Constitucional: C, T, SU o A (o tutela, constitucionalidad, unificacion, auto).')
+  const tipos = partes.map((parte) => {
+    const tipo = corte.tipoDe(parte)
+    exigir(tipo, `«tipo» no reconoce «${parte}». En la Constitucional usa C, T, SU o A, o sus nombres (tutela, constitucionalidad, unificacion, auto).`)
+    return tipo
+  })
+  return [...new Set(tipos)]
+}
+
+export function numeroDeSentencia(valor: string): string {
+  const numero = valor.trim()
+  exigir(/^\d{1,4}$/.test(numero), `«numero» de una sentencia es solo el número («337», «099»): recibí «${valor}». La cita completa se pide con tipo, numero y anio: tipo="C", numero="337", anio="2011".`)
+  return String(Number(numero)).padStart(3, '0')
+}
 
 export type Cargada = { readonly cabecera: ReadonlyArray<string>; readonly texto: string; readonly tramos: ReadonlyArray<Tramo> }
 
 /** De dónde sale una providencia: los argumentos que la identifican y cómo traerla. Un texto es la respuesta cuando no hay nada que leer. */
-export type Destino = { readonly args: string; cargar(): Promise<Cargada | string> }
+export type Destino = { readonly args: string; cargar(): Promise<Cargada | string | NoHallada> }
+
+type NoHallada = { readonly noHallada: string }
+
+export const noHallada = (motivo: string): NoHallada => ({ noHallada: motivo })
 
 type ParteDeProvidencia = Bloque & { readonly seccion: ClaveTramo; readonly etiqueta: string; readonly ver: string; readonly orden: number }
 
@@ -21,7 +42,6 @@ const VOTOS: ReadonlySet<ClaveTramo> = new Set(['salvamentos', 'aclaraciones'])
 const AVISO_DE_VOTO = '\nATENCIÓN: es un voto particular, no la doctrina de la Sala: esa está en las consideraciones de la mayoría.'
 const AVISO_TRAS_FIRMAS = '\nATENCIÓN: va después de las firmas, no es parte del resuelve: puede traer anexos o votos particulares.'
 
-const ENCABEZADO_PROVIDENCIA = 'encabezado de la providencia (corporación, partes y proceso)'
 
 export const cargada = (cabecera: ReadonlyArray<string>, texto: string, opciones: OpcionesDeMapa = {}): Cargada =>
   ({ cabecera, texto, tramos: mapaDeSecciones(texto, { encabezado: ENCABEZADO_PROVIDENCIA, ...opciones }) })
@@ -150,6 +170,7 @@ export function lectura(r: Crudo, destino: Destino, avisos: ReadonlyArray<string
     async escribir() {
       const c = guardadas.obtener(destino.args) ?? (await destino.cargar())
       if (typeof c === 'string') return c
+      if ('noHallada' in c) return c.noHallada
       guardadas.poner(destino.args, c)
       return `${dichos.length ? `${dichos.join(' ')}\n` : ''}${vista(c, v)}`
     },

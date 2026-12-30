@@ -6,8 +6,8 @@ import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, limpiarTermino } from '../../../nucleo/parse/texto.ts'
 import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../listado.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
+import { actosDe, celdasDe, conTexto, deListado, identificar, limpio, seccionesDelTipo } from '../adaptador.ts'
 
 const PARQUES = 'https://www.parquesnacionales.gov.co'
 const FECHA_PARQUES = [/Publicado:\s*(\d{4}-\d{2}-\d{2})/, /\b(\d{1,2}\/\d{1,2}\/\d{4})\b/, /\b(\d{1,2}\s+de\s+[A-Za-zÀ-ÿ]+\s+de\s+\d{4})\b/]
@@ -130,7 +130,7 @@ export const anm = deListado({
   filtrar: (xs) => xs,
   total: () => undefined,
   nota: (_r, { anio }) =>
-    anio && 'El año se aplicó solo a resoluciones y sobre la fecha de publicación en el portal, no sobre el que lleva el número del acto; en circulares no se pudo filtrar por año y se listan sin filtrar.',
+    anio && 'El portal filtra las resoluciones por fecha de publicación y no las circulares; solo se muestran las que llevan ese año en el número, de la primera página de cada listado: que no aparezca no prueba que no esté.',
 })
 
 const NOTIFICACIONES = `${ANM}/notificaciones-por-avisos`
@@ -183,7 +183,7 @@ export const anmAvisos = deListado({
     const { status, datos } = await pedirBytes(url)
     if (status !== 200) throw new Error(`El PDF de la ANM respondió ${status}.`)
     const { texto, ilegibles, totalPaginas } = textoDePdf(datos)
-    if (!texto.trim()) return leerPdf(anmAvisos, { titulo, url })
-    return { titulo, url, urlPdf: url, ficha: [], texto: sinDatosDePersonas(texto), ilegibles: { paginas: ilegibles, total: totalPaginas } }
+    if (!texto.trim()) return { ...(await leerPdf(anmAvisos, { titulo, url })), censurada: true }
+    return { titulo, url, urlPdf: url, ficha: [], censurada: true, texto: sinDatosDePersonas(texto), ilegibles: { paginas: ilegibles, total: totalPaginas } }
   },
 })

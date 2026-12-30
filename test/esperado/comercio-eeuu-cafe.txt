@@ -1,0 +1,33 @@
+Modo: comercio exterior. Exportar de Colombia a Estados Unidos. Bloque: arancel. Código: 090111.
+Fuente: USITC — Harmonized Tariff Schedule (hts). Textos de la fuente en inglés.
+Estado del bloque: cubierto en parte. Tasas del HTS y filas del capítulo 99 por capítulo; qué recargo, exención o medida sectorial aplica a un producto no se decide ni se suma.
+Enlace oficial: https://hts.usitc.gov/
+
+Encabezado común: Coffee, whether or not roasted or decaffeinated; coffee husks and skins; coffee substitutes containing coffee in any proportion › Coffee, not roasted › Not decaffeinated
+Común a estas líneas:
+   Tasa general (NMF): Free (heredada de la línea de 8 dígitos)
+   Columna 2: Free
+Enlace de estas líneas: https://hts.usitc.gov/
+1. 0901.11.00.15 — Arabica › Certified organic
+2. 0901.11.00.25 — Arabica › Other
+3. 0901.11.00.35 — Robusta › Certified organic
+4. 0901.11.00.40 — Robusta › Other
+5. 0901.11.00.50 — Other › Certified organic
+
+Líneas 1-5 de 6: faltan 1; repite con pagina=2.
+Columna especial: CO figura si hay preferencia del acuerdo (exige origen, que no se comprueba). Columna 2: países sin trato de nación más favorecida; no es la de Colombia.
+Recargo aparte, no incluido en las tasas de arriba: 9903.05.32 «The duty provided in the applicable subheading + 12.5%» — Except for products described in headings 9903.05.85–9903.05.92, articles the product of Colombia, as provided for in U.S. note 52 to this subchapter. No se comprueba si este código está exento (nota 52 del capítulo 99): https://hts.usitc.gov/search?query=9903.05.32
+Exenciones de ese recargo que pueden tocar este capítulo (texto del HTS; no se decide si aplican):
+Exención 9903.05.86: «The duty provided in the applicable subheading» — Articles provided for in subdivision (b) of U.S. note 52 to this subchapter
+Exención 9903.05.87: «The duty provided in the applicable subheading» — Articles provided for in subdivision (c) of U.S. note 52 to this subchapter
+Exención 9903.05.91: «The duty provided in the applicable subheading» — Articles that are donations by persons subject to the jurisdiction of the United States, such as food, clothing and medicine, intended to be used to relieve human suffering
+Recargo global publicado en el HTS (el servidor no comprueba si sigue en vigor ni si este código está exento): 9903.03.01 «The duty provided in the applicable subheading + 10%» — Except for products described in headings 9903.03.02–9903.03.11, articles the product of any country, as provided for in subdivision (aa) of U.S. note 2 to this subchapter
+Exención de 9903.03.01 (9903.03.02): «The duty provided in the applicable subheading» — Articles the product of any country that (1) were loaded onto a vessel at the port of loading and in transit on the final mode of transit prior to entry into the United States, before 12:01 a.m. eastern standard time on February 24, 2026; and (2) are entered for consumption, or withdrawn from warehouse for consumption, before 12:01 a.m. eastern standard time on February 28, 2026
+Exención de 9903.03.01 (9903.03.03): «The duty provided in the applicable subheading» — Articles the product of any country, as provided for in subdivision (aa)(ii) of U.S. note 2 to this subchapter
+Exención de 9903.03.01 (9903.03.04): «The duty provided in the applicable subheading» — Articles the product of any country, as provided for in subdivision (aa)(iii) of U.S. note 2 to this subchapter
+Exención de 9903.03.01 (9903.03.10): «The duty provided in the applicable subheading» — Articles that are donations, by persons subject to the jurisdiction of the United States, such as food, clothing and medicine, intended to be used to relieve human suffering
+Versión: HTS 2026, revisión 24, publicada el 2026-12-03. Descripciones tal como las publica USITC. Los derechos antidumping y compensatorios no se consultan.
+ref: comercio:exportar.eeuu.arancel.090111.-.1:030ffa
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

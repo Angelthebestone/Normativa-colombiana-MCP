@@ -1,0 +1,29 @@
+Modo: consulta. Fuentes: Publicaciones del Banco de la República (Biblioteca Virtual) (banrep_publicaciones).
+Dataset 66
+
+## Publicaciones del Banco de la República (Biblioteca Virtual) (banrep_publicaciones)
+La inflación en la ciudades de Colombia: una evaluación de la paridad del poder adquisitivo
+Autor: Barón Rivera, Juan David
+Fecha: 2002-07
+Editorial: Bogotá: Banco de la República
+Tipo: Serie monográfica
+Formato: PDF
+Idioma: SPA - Español
+Cobertura: Colombia
+Materias: Ciencias sociales; Ciencias sociales / Economía;
+Palabras clave: Inflación; Paridad del Poder Adquisitivo; Integración; Pruebas de raíz unitaria
+Subcolección: CEER - Centro de Estudios Económicos Regionales
+Descripción: Este estudio tiene dos objetivos principales. El primero es caracterizar los procesos inflacionarios en las siete principales ciudades colombianas y el segundo es establecer si se cumple la versión relativa de la Paridad del Poder Adquisitivo como evidencia de integración de los mercados urbanos. Para alcanzar este se…
+Derechos: © Derechos reservados - Banco de la República
+PDF: https://babel.banrepcultural.org/digital/api/collection/p17054coll18/id/66/download
+Texto (inicio): Resumen Este estudio tiene dos objetivos principales. El primero es caracterizar los procesos inflacionarios en las siete principales ciudades colombianas y el segundo es establecer si se cumple la versión relativa de la Paridad del Po- der Adquisitivo como evidencia de integración de los mercados urbanos. Para alcanzar este segundo objetivo se realizan pruebas de raíz unitaria sobre los diferenciales de inflación y se evalúan las hipótesis de convergen- cia estocástica de Bernard y Durlauf y de convergencia tipo sigma. Se encontró que la inflación en las ciudades es bastante similar aún en el grupo de vivienda que está compuesto de bienes presuntamente de baja transabilidad. También se encuentra que se cumple la hipótesis de la ver- sión relativa de la PPA en un gran número de casos entre las ciudades co- lombianas y, por consiguiente, evidencia de convergencia estocástica y de integración. Esta convergencia se presenta más claramente entre las tasas de inflación de alimentos, en este estudio usadas como inflación de los bienes transables, que en la inflación del grupo de vivienda. Palabras clave: Inflación, Paridad del Poder Adquisitivo, integración, pruebas de raíz unitaria. Cl…
+Enlace oficial: https://babel.banrepcultural.org/digital/collection/p17054coll18/id/66
+ref: banrep_publicaciones:66:ecbab7
+Texto extraído del PDF (60 página(s)). El extracto no sustituye el documento: ábrelo en el enlace oficial.
+Colección «Publicaciones - Banco de la República» de la Biblioteca Virtual. No es el repositorio institucional (repositorio.banrep.gov.co), que redirige a captcha Radware.
+La fuente no publica: colaboradores, editor, tabla de contenidos.
+Limitaciones: No es el repositorio institucional repositorio.banrep.gov.co (redirige a captcha Radware; medido el 2026-12-30). Un libro compuesto se lee por capítulos. El extracto de texto no sustituye el PDF. No afirma vigencia ni cubre las series de SUAMECA (fuente banrep). Sin desglose territorial.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

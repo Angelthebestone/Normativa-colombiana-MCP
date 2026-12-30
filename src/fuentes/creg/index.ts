@@ -1,7 +1,6 @@
 import { leerDocumentoAvance } from '../../nucleo/documento/lectura.ts'
 import { pedirOk } from '../../nucleo/http/index.ts'
-import type { ConsultaNorma, Hallazgo } from '../../nucleo/norma/consulta.ts'
-import { refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
+import { type ConsultaNorma, type Hallazgo, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, normalizarNumero, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { CanarioError, exigir } from '../../nucleo/parse/errores.ts'
 import { cargar } from '../../nucleo/parse/limpieza.ts'

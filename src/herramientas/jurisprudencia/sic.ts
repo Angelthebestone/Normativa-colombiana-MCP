@@ -2,11 +2,10 @@ import * as sic from '../../fuentes/jurisprudencia/sic/index.ts'
 import { exigir } from '../../nucleo/parse/errores.ts'
 import type { Tramo } from '../../nucleo/parse/secciones.ts'
 import { alcance } from '../../nucleo/respuesta/alcance.ts'
-import { vacio } from '../../nucleo/respuesta/vacio.ts'
-import type { Crudo } from './esquema.ts'
-import { cargada, lectura, type Destino } from './lectura.ts'
-import { anioDe, CAMPOS_DE_LECTURA, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
-import { loQueQueda } from './relatoria.ts'
+import { vacio } from '../../nucleo/respuesta/contenido.ts'
+import { type Crudo, anioDe, CAMPOS_DE_LECTURA, palabrasDe, soloAdmite, type Pedido } from './pedido.ts'
+import { cargada, lectura, noHallada, type Destino } from './lectura.ts'
+import { loQueQueda } from './relatorias.ts'
 import { VENTANA_MAXIMA } from '../../nucleo/http/elastic.ts'
 
 const TOPE = 20
@@ -14,13 +13,13 @@ const TEMAS_VISIBLES = 4
 const [ANIO_MINIMO, ANIO_MAXIMO] = [1900, 2100]
 const ENTRE_ARCHIVOS = '\n\n'
 
-function destinoDe(idCrudo: string): Destino {
+export function destinoDe(idCrudo: string): Destino {
   const id = idCrudo.trim().replace(/^sic:/i, '').trim()
   return {
     args: `corte="sic", id="${idCrudo}"`,
     async cargar() {
       const doc = await sic.leer(id)
-      if (!doc) return `No existe una providencia con el id "${id}" en la relatoría de la SIC. El id sale de una búsqueda previa y distingue mayúsculas de minúsculas.`
+      if (!doc) return noHallada(`No existe una providencia con el id "${id}" en la relatoría de la SIC. El id sale de una búsqueda previa y distingue mayúsculas de minúsculas.`)
       const cabecera = [
         'Superintendencia de Industria y Comercio — Delegatura para Asuntos Jurisdiccionales',
         `${doc.tipoProvidencia} del ${doc.fecha}, expediente ${doc.expediente}`,

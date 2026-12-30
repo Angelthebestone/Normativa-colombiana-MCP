@@ -1,6 +1,6 @@
 {
   "name": "normativa-colombia-mcp",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Servidor MCP de leyes, decretos y jurisprudencia de Colombia: altas cortes, vigencia (SUIN), DIAN, Diario Oficial, contratos, empresas y datos abiertos, para Claude, Cursor y agentes de IA.",
   "license": "Apache-2.0",
   "type": "module",
@@ -16,7 +16,7 @@
     "inalcanzables": "node scripts/inalcanzables.ts",
     "arquitectura": "node scripts/arquitectura.ts",
     "cobertura": "node scripts/cobertura.ts",
-    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && npm run cobertura && node scripts/catalogo.ts && npm run build && node scripts/contexto.ts",
+    "check": "npm run typecheck && npm run lint && npm run arquitectura && npm run inalcanzables && node scripts/exportaciones-muertas.ts && npm run cobertura && node scripts/catalogo.ts && npm run build && node scripts/contexto.ts",
     "verificar": "npm run check && npm run test:red",
     "prepublishOnly": "npm run verificar"
   },

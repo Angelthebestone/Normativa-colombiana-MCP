@@ -1,18 +1,27 @@
 import type { Nodo } from '../../../nucleo/html/index.ts'
 import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
-import { exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
+import { pedirBytes, exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { advertenciaPortalRoto } from '../../../nucleo/respuesta/portal_roto.ts'
-import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
-import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../listado.ts'
+import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
+import { leerActo, leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
+import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../adaptador.ts'
 
 const MINTRABAJO = 'https://www.mintrabajo.gov.co'
+const rutaSuinDe = (url: string): string | undefined => {
+  try {
+    const u = new URL(url)
+    return /(?:^|\.)suin-juriscol\.gov\.co$/i.test(u.hostname) ? (u.searchParams.get('ruta') ?? undefined) : undefined
+  } catch {
+    return undefined
+  }
+}
 const filasMintrabajo = (p: Pagina): Nodo =>
   p.raiz.find('table tbody tr').filter((tr) => tr.find('td').length >= 5 && /norma|circular|decreto|resoluci[oó]n|ley/i.test(limpio(tr)))
 
+const TIPO_SINGULAR: Readonly<Record<string, string>> = { leyes: 'Ley', decretos: 'Decreto', resoluciones: 'Resolución', circulares: 'Circular' }
 export const mintrabajo = deListado({
   id: 'mintrabajo',
   nombre: 'Ministerio del Trabajo',
@@ -41,7 +50,11 @@ export const mintrabajo = deListado({
         const suelto = primerAnio(norma)
         const anio = /\bde\s+((?:19|20)\d{2})\b/i.exec(norma)?.[1] ?? (suelto && suelto !== numero ? suelto : primerAnio(fecha))
         const aviso = advertenciaPortalRoto(`${tipo} ${norma}`, url)
-        return { tipo, numero, anio, fecha, epigrafe: aviso ? `${epigrafe} ⚠ ${aviso}` : epigrafe }
+        const rutaSuin = rutaSuinDe(url)
+        const notaSuin = rutaSuin ? `Enlace externo en SUIN-Juriscol: léelo con ref="suin:${rutaSuin}".` : ''
+        // Delante: la lista recorta el epígrafe y al final el aviso no se veía.
+        const prefijo = [aviso, notaSuin].filter(Boolean).join(' ')
+        return { tipo: TIPO_SINGULAR[tipo.toLowerCase()] ?? tipo, numero, anio, fecha, epigrafe: prefijo ? `⚠ ${prefijo} ${epigrafe}` : epigrafe }
       },
     }),
   fusionar: true,
@@ -52,6 +65,15 @@ export const mintrabajo = deListado({
       omitidas && `Se omitieron ${omitidas} filas del portal sin enlace de descarga.`,
       fusionadas && `${fusionadas} duplicado(s) fusionado(s) (la misma norma listada dos veces).`,
     ].filter(Boolean).join(' ')
+  },
+  leer(pedida) {
+    const rutaSuin = rutaSuinDe(pedida)
+    if (rutaSuin) {
+      throw new ArgumentoInvalidoError(
+        `Este acto del marco legal de Mintrabajo está alojado en SUIN-Juriscol, no en mintrabajo.gov.co. Léelo con norma ref="suin:${rutaSuin}" o por tipo, número y año sin institución.`,
+      )
+    }
+    return leerActo(mintrabajo, pedida)
   },
 })
 
@@ -112,7 +134,7 @@ export const icbf = deListado({
       repetidos: true,
       leer(tr) {
         const [tipo, numero, anio, resumen] = [0, 1, 2, 3].map((i) => limpio(tr.find('td').eq(i))) as [string, string, string, string]
-        return tipo ? { tipo, numero, anio, epigrafe: [`${tipo} ${numero} de ${anio}`, resumen].filter(Boolean).join(' — ') } : null
+        return tipo ? { tipo, numero, anio, epigrafe: resumen || `${tipo} ${numero} de ${anio}` } : null
       },
     })
   },
@@ -140,7 +162,7 @@ export const icbf = deListado({
     if (esPdf(archivo)) return leerPdf(icbf, { titulo, url, urlPdf: archivo })
     if (!esWord(archivo)) throw new CanarioError(`formato de archivo inesperado en ICBF: ${archivo}`)
     const texto = await textoDeWord(icbf, archivo)
-    return { titulo, url, ficha: [`Archivo: ${archivo}`], texto: texto ?? '', sinTexto: texto ? undefined : `Archivo Word sin texto legible en ${archivo}.` }
+    return { titulo, url, original: async () => (await pedirBytes(archivo)).datos, ficha: [`Archivo: ${archivo}`], texto: texto ?? '', sinTexto: texto ? undefined : `Archivo Word sin texto legible en ${archivo}.` }
   },
 })
 
@@ -149,8 +171,8 @@ const VICTIMAS = 'https://www.unidadvictimas.gov.co'
 export const unidadvictimas = deListado({
   id: 'unidadvictimas',
   nombre: 'Unidad para las Víctimas',
-  cobertura: 'víctimas, reparación integral y atención humanitaria; tipos: Informes, Planeación, Presupuesto, Documento.',
-  advertencia: 'Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento.',
+  cobertura: 'víctimas, reparación integral y atención humanitaria; tipos: Informes, Planeación, Presupuesto, Documento (excluye tutelas).',
+  advertencia: 'Cubre la biblioteca de documentos de la Unidad para las Víctimas (informes, planeación, presupuesto y otros documentos institucionales). Excluye tutelas para no exponer nombres de accionantes particulares. No es normativa en sentido estricto: son documentos de gestión, no actos con fuerza normativa, y no se publica vigencia. El enlace de cada resultado lleva a la página del documento, donde está el archivo (PDF la mayoría); este adaptador no lee el texto del archivo. La búsqueda por texto filtra sobre el título y la categoría del documento.',
   portal: `${VICTIMAS}/documentos_bibliotec/`,
   paginas: () => [{ url: `${VICTIMAS}/documentos_bibliotec/`, plazo: 60_000 }],
   extraer: (p) =>
@@ -174,8 +196,31 @@ export const unidadvictimas = deListado({
         }
       },
     }),
+  descartar: (a) => /\btutelas?\b/i.test(a.tipo) || /\baccionante\s*:/i.test(a.epigrafe),
   filtrar: (xs, { texto }) => porTexto(xs, texto, (a) => `${a.tipo} ${a.anio} ${a.fecha} ${a.epigrafe}`),
-  nota: ({ total }, { limite }) => (total > limite ? `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.` : undefined),
+  nota: ({ total, descartados }, { limite }) =>
+    [
+      descartados && `Se excluyeron ${descartados} tutela(s) para no mostrar nombres de accionantes.`,
+      total > limite && `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.`,
+    ].filter(Boolean).join(' ') || undefined,
+  async leer(pedida) {
+    const url = exigirOrigen(unidadvictimas, pedida)
+    const pagina = cargar((await pedirOk(`El portal de ${unidadvictimas.nombre}`, url)).cuerpo)
+    const titulo = limpio(pagina.find('h1').first()) || `Documento de ${unidadvictimas.nombre}`
+    const resumen = textoDe(pagina.find('.elementor-widget-theme-post-content').first())
+    const ficha = pagina.find('[data-elementor-type="single-post"]')
+    const hrefPdf = ficha.find('a[href*="/wp-content/uploads/"][href$=".pdf"], a[href$=".pdf"], a[href*=".pdf?"]').attr('href')?.trim()
+    const pdf = hrefPdf ? new URL(hrefPdf, url).toString() : ''
+    if (!resumen && !pdf) throw new CanarioError(`la ficha de la Unidad para las Víctimas (${url}) ya no trae resumen ni enlace PDF`)
+    const texto = resumen || titulo
+    return {
+      titulo,
+      url,
+      ficha: pdf ? [`PDF: ${pdf}`] : [],
+      urlPdf: pdf || undefined,
+      texto: pdf ? `${texto}\n\nEste adaptador entrega la ficha y el enlace del archivo; abre el PDF para leer el documento completo: ${pdf}` : texto,
+    }
+  },
 })
 
 const VIVIENDA = 'https://www.minvivienda.gov.co'

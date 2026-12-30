@@ -35,9 +35,15 @@ function ttlDeDocumento(url: string, cuerpo: string, ahora: number): number {
   return edad <= 4 ? 2 * DIA_MS : 7 * DIA_MS
 }
 
-/** Cuánto vale la copia de una respuesta; `undefined` si no se guarda. */
+// Las notas de un normograma viajan en `docs/js/<documento>.js` (9 MB en el Decreto 1625): se guardan y se revalidan siempre.
+const NOTAS_DE_NORMOGRAMA = /\/docs\/js\/[^/?#]+\.js$/i
+
+/** Cuánto vale la copia de una respuesta; `undefined` si no se guarda y `0` si se guarda para revalidarla. */
 export function ttlDe(r: { url: string; esGet: boolean; contentType: string; cuerpo: string }, ahora: number): number | undefined {
-  if (!/text\/html|application\/xhtml|text\/plain|json/i.test(r.contentType)) return undefined
+  if (r.esGet && NOTAS_DE_NORMOGRAMA.test(r.url)) return 0
+  // Los catálogos `?f=sitemap` de ArcGIS son XML y cada búsqueda de `datos` los volvía a pedir (medido el 2026-12-29); un POST XML es la respuesta de una sesión JSF y no se guarda.
+  const esXml = r.esGet && /^(?:text|application)\/xml/i.test(r.contentType)
+  if (!esXml && !/text\/html|application\/xhtml|text\/plain|json/i.test(r.contentType)) return undefined
   return r.esGet && esDocumento(r.url) ? ttlDeDocumento(r.url, r.cuerpo, ahora) : TTL_BUSQUEDA_MS
 }
 

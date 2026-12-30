@@ -1,0 +1,30 @@
+Modo: consulta. Fuentes: Publicaciones del Banco de la República (Biblioteca Virtual) (banrep_publicaciones).
+Dataset 328
+
+## Publicaciones del Banco de la República (Biblioteca Virtual) (banrep_publicaciones)
+Formación de precios y salarios en Colombia
+Autor: López Enciso, Enrique Antonio; Ramírez Giraldo, María Teresa
+Colaboradores: Arango Thomas, Luis Eduardo, 1963-; Ardila, Luz Karine; Avella Gómez, Mauricio; Bonaldi Varón, Jean Pietro; Echavarría Soto, Juan José, 1951-; Galvis Aponte, Luis Armando; Gómez, Miguel Ignacio; González Molano, Eliana Rocío; González, Andrés; Granados Castro, Joan Camilo; Hernández Bejarano, Manuel Darío; Iregui Bohórquez, Ana María; Jalil Barney, Munir Andrés; Julio Román, Juan Manuel; Lasso Valderrama, Francisco Javier; Lozano Espitia, Luis Ignacio; Melo Becerra, Ligia Alba; Melo Velandia, Luis Fernando; Misas Arango, Martha; Obando, Nataly; Parra Álvarez, Juan Carlos; Posada, Carlos Esteban; Posso Suárez, Christian Manuel; Ramírez Giraldo, María Teresa; Rincón Castro, Hernán, 1963-; Rodríguez Guzmán, Diego Arturo; Rodríguez Niño, Norberto; Rojas Dueñas, Luis Eduardo; Romero Chamorro, José Vicente; Zárate Solano, Héctor Manuel
+Fecha: 2011
+Editorial: Bogotá: Banco de la República
+Tipo: Libro
+Formato: PDF
+Idioma: SPA - Español
+Cobertura: Colombia
+Materias: Ciencias sociales; Ciencias sociales / Economía; Ciencias sociales / Economía / Economía laboral; Ciencias sociales / Economía / Producción
+Palabras clave: Inflación; Política de precios y salarios; Política monetaria; Salarios
+Descripción: El presente libro sobre la formación de precios y salarios en Colombia es el resultado de una ambiciosa agenda de investigación propuesta por las directivas del Banco de la República en el año 2007. El objetivo principal de la obra es llenar los vacíos que existen en esta área del conocimiento, la cual es de la mayor …
+Tabla de contenidos: - Tomo I. - Tomo II.
+Derechos: © Derechos reservados - Banco de la República
+Capítulos: Tomo I (id 302)
+Tomo II (id 314)
+Descarga: El libro está partido en capítulos: pide la ref de cada uno para leer su PDF.
+Enlace oficial: https://babel.banrepcultural.org/digital/collection/p17054coll18/id/328
+ref: banrep_publicaciones:328:2bb0d6
+Colección «Publicaciones - Banco de la República» de la Biblioteca Virtual. No es el repositorio institucional (repositorio.banrep.gov.co), que redirige a captcha Radware.
+La fuente no publica: editor, subcolección.
+Limitaciones: No es el repositorio institucional repositorio.banrep.gov.co (redirige a captcha Radware; medido el 2026-12-30). Un libro compuesto se lee por capítulos. El extracto de texto no sustituye el PDF. No afirma vigencia ni cubre las series de SUAMECA (fuente banrep). Sin desglose territorial.
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

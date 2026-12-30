@@ -7,9 +7,8 @@ import { listaJson } from '../../../nucleo/parse/json.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, paraComparar, textoDeFragmento } from '../../../nucleo/parse/texto.ts'
-import { esActoDePersonal, regulador, type ActoSectorial } from '../adaptador.ts'
+import { esActoDePersonal, regulador, type ActoSectorial, acto, actosDe, celdasDe, conTexto, delAnio, limpio, leerUnaVez } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
-import { acto, actosDe, celdasDe, conTexto, limpio, leerUnaVez } from '../listado.ts'
 
 const MME = 'https://normativame.minenergia.gov.co'
 const CONSULTA = `${MME}/loader.php`
@@ -116,9 +115,12 @@ export const minenergia = regulador({
 
 const UPME = 'https://www.upme.gov.co'
 const TOPE_UPME = 50
+// El máximo de filas por página que admite wp-json.
+const TOPE_WORDPRESS = 100
 
 const actoUpme = (titulo: string, epigrafe: string, url: string): ActoSectorial => {
-  const m = /^(\S+)\s+([\d-]+)\s*(?:de\s+)?(\d{4})?/i.exec(titulo)
+  // «Circular No.053 de 2019» y «Circular No.044-2019»: el año no es parte del número.
+  const m = /^(\S+)\s+(?:N(?:o|°|º)\.?\s*)?(\d+(?:-(?!(?:19|20)\d{2}\b)\d+)*)(?:\s*(?:de\s+|-\s*)?((?:19|20)\d{2})\b)?/i.exec(titulo)
   return { tipo: m?.[1] ?? '', numero: m?.[2] ?? '', anio: m?.[3] ?? '', fecha: '', titulo, epigrafe, url }
 }
 
@@ -132,8 +134,10 @@ export const upme = regulador({
   cobertura: 'Resoluciones y circulares de la Unidad de Planeación Minero Energética.',
   limitaciones: 'Listado del portal sin estado de vigencia; el texto sale del PDF publicado.',
   notaDeBusqueda: 'La UPME publica circulares y resoluciones como PDF, sin estado de vigencia.',
-  async buscar({ texto, tipo, limite }) {
-    const url = conTexto(`${UPME}/wp-json/wp/v2/circular_resolucion`, { per_page: String(tipo ? TOPE_UPME : limite), page: '1', search: texto })
+  async buscar({ texto, tipo, anio, limite }) {
+    // El portal no filtra por año: con anio o tipo se piden más filas y se recorta después.
+    const filas = anio ? TOPE_WORDPRESS : tipo ? TOPE_UPME : limite
+    const url = conTexto(`${UPME}/wp-json/wp/v2/circular_resolucion`, { per_page: String(filas), page: '1', search: texto })
     const r = await pedir(url, { plazo: 40_000, accept: 'application/json' })
     if (r.status !== 200 && r.status !== 400) throw new Error(`El portal de la UPME respondió ${r.status} al pedir ${url}.`)
     const crudos = r.status === 400 ? [] : listaJson<EntradaUpme>(r.cuerpo, 'la respuesta de wp-json de la UPME')
@@ -146,7 +150,9 @@ export const upme = regulador({
         return actoUpme(leer('.bj-tarjeta-titulo'), leer('.bj-tarjeta-texto') || leer('p'), el.find('.bj-btn-consultar').attr('href') ?? '')
       }).filter((a) => a.titulo)
     }
-    return { items: filtrarPorTipo(actos.filter((a) => !esActoDePersonal(a.epigrafe)), tipo).slice(0, limite) }
+    const items = delAnio(filtrarPorTipo(actos.filter((a) => !esActoDePersonal(a.epigrafe)), tipo), anio)
+    const nota = anio && crudos.length === filas ? `Solo se revisaron las ${filas} primeras coincidencias del portal: que un acto de ${anio} no aparezca no prueba que no esté.` : undefined
+    return { items: items.slice(0, limite), nota }
   },
 })
 

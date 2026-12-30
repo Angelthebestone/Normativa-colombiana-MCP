@@ -3,6 +3,97 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] — 2026-12-30
+
+### Añadido
+
+- **Aerocivil.** El PDF del portal sigue bloqueado y `robots.txt` prohíbe `lServicio=Tools2` (medido el 2026-12-30): esa ruta no se pide. Si el mismo acto está en la compilación jurídica de la Cancillería, `norma` lee ese HTML. Así se lee la Resolución 713 de 2020.
+- **`banrep_publicaciones` en `datos`.** Libros, informes y documentos de trabajo de la colección «Publicaciones - Banco de la República» (`p17054coll18`) en `babel.banrepcultural.org`. Medido el 2026-12-30: `/digital/api/` responde 200, el `robots.txt` solo veta las búsquedas HTML y `/oai/`, y la colección tenía 1.217 ítems. Un PDF suelto entrega ficha y el inicio del texto; un libro compuesto se lee por capítulos. Clave de `FUENTES`: `banrep_publicaciones`.
+- **Proyectos en `norma`** con `proyectos:true`: proyectos de ley y de acto legislativo en la Cámara y el Senado, y de decreto y resolución en la consulta pública de SUCOP, con búsqueda, ficha y texto del documento principal. Toda respuesta los rotula como proyectos, no como normas, y traslada el estado con su fuente; sin `proyectos` nada cambia. De SUCOP solo se leen el borrador y la memoria justificativa. Claves de `FUENTES`: `camara_proyectos`, `senado_proyectos` y `sucop`.
+- **Herramienta `descargar`.** Guarda hasta 10 documentos de cualquier fuente en una carpeta y devuelve de cada uno la ruta, los bytes, el formato y el origen, nunca el texto. Guarda el fichero original cuando la fuente lo publica (Gestor, reguladores, Consejo de Estado, Gaceta del Congreso, Gaceta de la SIC, Diario Oficial) y, si no, un `.md` con el texto completo o la ficha de la herramienta. No sobrescribe: reutiliza el fichero igual y numera el distinto. Las fuentes que ocultan cédulas (SIC, JEP, Supersociedades, CCB, actos de la SIC, avisos de la ANM) dejan el texto censurado y no el original. `DOMINIOS=-descargar` la quita; la variable nueva `CARPETA_DESCARGAS` (campo **Carpeta de descargas** en el `.mcpb`) fija la carpeta por defecto.
+- **El PDF de una edición del Diario Oficial** se baja dentro de la sesión del portal (medido el 2026-12-29: la 53.160, 4,3 MB).
+- **Herramienta `comercio_exterior`.** Arancel, impuestos, requisitos y sanciones de un código para exportar a EE. UU., la UE, China, México o Brasil, o importar a Colombia (arancel de la DIAN, el mismo de `datos`). Cada bloque declara si está cubierto, en parte o no; las tasas salen por separado y sin sumar; un código inexistente no sale como tasa cero. `DOMINIOS=-comercio` la quita; las fuentes son `hts`, `a2m`, `mof_china`, `snice` y `siscomex`.
+  - UE: Access2Markets, con el código validado contra su nomenclatura, y el art. 42 del Código Aduanero desde Cellar.
+  - EE. UU.: HTS por revisión con el recargo 9903.05.32 aparte, MPF, HMF, alertas de la FDA y 19 USC 1592.
+  - Brasil: NCM, anexos Gecex, TIPI, ACE 72, órganos anuentes y Livro VI del Regulamento Aduaneiro.
+  - México: Base única de SNICE y preferencia de la Alianza del Pacífico (LIGIE 2012).
+  - China: tabla del arancel 2027 generada del PDF del MOF (`scripts/tabla-china.ts`) y reglamento de sanciones en chino.
+  - Importar: gravamen e IVA de la DIAN y enlace a la Ley 2586 de 2026.
+  - Fuentes descartadas, con su respuesta medida el 2026-12-29: `hts.usitc.gov/reststop` (sin respuesta o 403), TARIC `dds2` y `flk.npc.gov.cn` (vetados por robots.txt), EUR-Lex HTML (202 con reto antibot), CROSS (403 de Cloudflare), TTCE (hCaptcha), CIFER (respuesta cifrada).
+
+Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en cada petición, con un tabulador antes de `%PDF` y la hora de creación dentro de la página; los ficheros del Consejo de Estado salen de `sacsjsamai1.blob.core.windows.net` con un permiso que caduca, así que como origen se cita la ficha del proceso.
+
+### Corregido
+
+- **Cancillería.** El normograma se lee en `cancilleria.gov.co` (sin `www`). Medido el 2026-12-30: `www` responde 403 con «Just a moment»; el host sin `www` entrega el HTML y las notas. Una `ref` con `www` se reescribe al leer.
+- **Mintransporte, catálogo 2016–2024.** El PDF del portal sigue redirigiendo a reCAPTCHA (medido el 2026-12-30) y no se rodea. Si el mismo acto está en la compilación jurídica de la Cancillería, o hasta 2018 en el repositorio DSpace del Ministerio, `norma` lee ese texto o PDF. Así se lee la Resolución 20223040045295 de 2022. También se halla por su número corto (45295), y del repositorio solo se listan los documentos que titulan con tipo y número, no los proyectos.
+- **SECOP II, documentos del expediente.** La lista de documentos se toma de los seis conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medidos el 2026-12-30) y solo se cae a la ficha pública de community.secop.gov.co si el contrato no está allí. La ficha pública puede responder 403 por Azure WAF y ya no se pide con cabeceras de navegador; la descarga directa de cada archivo en community.secop.gov.co sigue dando 403 a un cliente identificado y se entrega la ruta para abrirla en el navegador. La lista histórica avisa que puede incluir documentos que ya no figuran en la ficha vigente.
+- **Cuadros comparativos de proyectos y gacetas.** El PDF escribe las columnas una tras otra y el texto propuesto se confundía con el original (Gaceta 1343 de 2026, medido el 2026-12-30): cada trozo dice su columna.
+- **Letras que faltaban en las gacetas.** Acrobat calla algunas letras de las páginas pegadas como imagen; se deducen si las demás fuentes del PDF coinciden (0 errores en 25.183 letras tapadas a propósito) y la respuesta lo avisa. Lo que no coincide sigue como texto sin leer.
+- **Proyectos escaneados.** Se entregan sus páginas como imágenes, igual que las normas; antes solo el enlace.
+- **Proyectos por palabras.** Cámara y Senado solo casan la frase literal («modifica ley» no hallaba «modifica la ley»): si no aparece, se busca por palabras sueltas y se dice.
+- **Reformas que el Gestor no trae.** Al pedir artículos de una ley por número, se contrastan con el Senado y se nombra la reforma que falta (Ley 294 de 1996, art. 5: Ley 2197 de 2022).
+- **«No encontré el artículo N» dice si el número está en el texto.** Cuando su encabezado aparece dentro de otro bloque o antes del articulado, `norma` dice dónde y cómo leerlo (concepto `gestor:68289`, art. 2.2.11.1.3, medido el 2026-12-30); si no aparece, también lo dice.
+- **PDF cuya cabecera zlib declara una ventana menor que la usada.** Fallaban con «FlateDecode no descifra el flujo» aunque estaban enteros (radicado 300/26 del Senado: 26 de 31 páginas, medido el 2026-12-29).
+- **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
+- **Leyes del Senado por palabras.** El portal pasó a publicar las leyes en una página por año y la búsqueda sin año devolvía vacío («teletrabajo» no hallaba la Ley 1221 de 2008). Ahora usa el año pedido y, sin él, avisa de que no miró las leyes.
+- **Conceptos y normas de Colombia Compra (ANCP).** Su API responde 401 sin token (medido el 2026-12-29): se lee su buscador público, sin tomar el nombre de quien pidió cada concepto.
+- **Escaneos con datos personales.** Un aviso de la ANM o un acto de la SIC sin texto se entregaba por páginas, sin ocultar las cédulas: ahora no se envían las páginas y se remite al enlace.
+- **Corte Constitucional:** una caída de su buscador ya no impide leer sentencias. Tres respuestas 500 del buscador (su Elasticsearch, «No alive nodes», medido el 2026-12-29) cortaban 60 s todo el portal, que seguía sirviendo los textos.
+- **TerriData:** los municipios homónimos salen siempre en el mismo orden.
+- **Normas del Gestor y del Senado:**
+  - Las listas numeradas de las páginas conservan sus ordinales (Código Sustantivo del Trabajo, arts. 62, 64 y 239).
+  - Una línea que es solo un número ya no se borra: vuelven números de artículo, de párrafo y cifras de tablas. En sentencias largas cambian los índices de `desde`.
+  - El subrayado y la cursiva salen como `__…__` y `^^…^^` cuando una nota habla de ellos: en la Ley 153 de 1887, art. 12, son lo inexequible y lo exequible.
+  - Se leen los artículos rotulados «Articulo. 8º.», «Art. 41.» y los transitorios con letra de la Constitución de 1886; los rótulos de título y capítulo encabezan su artículo.
+  - Una ley leída del Gestor avisa de que puede no incorporar reformas (la Ley 100 de 1993 sale sin la 797 de 2003) y enlaza la Secretaría del Senado.
+  - `descargar` de un código del Senado ya no repite la cabecera y el pie de cada página.
+  - Se reconoce el artículo que abre con comilla (Ley 9 de 1989), la errata «ARTÍTCULO» y los números con letra («2.2.1.3A.1.2», «134 A»). Lo citado tras «quedará así» queda dentro del artículo que reforma.
+  - Una tabla sale con una fila por renglón y ` | ` entre celdas. En sentencias largas cambian los índices de `desde`.
+  - La redacción anterior que el Gestor delimita ya no se mezcla con la vigente: se pide con `notas="completas"`.
+  - `institucion="senado"` lee de allí o dice por qué no, y su `ref` recorre todas las partes. El aviso de reformas cubre también los decretos ley y los decretos únicos.
+  - Un número que no casa exactamente ya no devuelve otro artículo: el 6 del Código Civil daba el 637, «12 1» del Estatuto Tributario el 121 y «5 transitorio» de la Constitución el 5.
+  - Se pueden pedir los artículos con letra, con guion o sin punto («179 A», «243-A», «555-3», «61O»), los transitorios sin número (`articulos=["transitorio"]`) y todos los de los códigos del Senado; la Constitución se lee entera allí.
+  - El preámbulo corto (facultades, «DECRETA») se muestra y el epígrafe largo ya no se corta.
+  - El Gestor halla normas cuyo número guarda con ceros (circular 17 de 2020). Un numeral que le falta se añade desde el Senado, marcado, sin sustituir el artículo.
+  - Una resolución que numera «ARTÍCULO PRIMERO» tras «RESUELVE» ya no toma como propios los artículos que cita.
+  - «Código procesal del trabajo» lleva a la Ley 2452 de 2025, que deroga el Decreto 2158 de 1948; daba el de 1948 sin decirlo. Otros 17 códigos se leen por su nombre, entre ellos el del Menor.
+- **Jurisprudencia:**
+  - Todo `id` que lista el Consejo de Estado se puede leer: SAMAI da más documentos con el radicado en dígitos que con guiones.
+  - Un laudo de la CCB lee el texto más completo, no el extracto vacío, y avisa si viene cortado.
+  - Las notas `[1]Cfr.` ya no se cuelan en la decisión; se reconocen «FUNDAMENTOS JURÍDICOS», «1. ANTECEDENTES» y el cierre «NO CASA» de la Sala Laboral; se quitan los membretes repetidos de los PDF.
+  - Un voto del Consejo de Estado publicado aparte se rotula como voto, no como la providencia; una búsqueda que cabe en una página ya no se toma por portal cambiado.
+  - Se reconocen más rótulos de consideraciones, votos y cierre de casación, y los folios del PDF ya no se pegan al texto.
+  - Una edición antigua del Diario Oficial sin PDF se informa así.
+  - Un laudo de la CCB cuyo texto viene cortado se lee del PDF oficial; las providencias `.docx` del Consejo de Estado y los PDF de la JEP con fuentes comprimidas ya se leen.
+  - Se reconocen «FUNDAMENTOS JURÍDICOS DE LA DECISIÓN», «SE CONSIDERA» y «RESOLUCION», y las órdenes finales de un auto sin «RESUELVE».
+- **Fuentes sectoriales:**
+  - Un Word servido sin extensión (Superfinanciera) ya no se da por vacío, y `descargar` guarda el original; se lee un PDF precedido de otra cabecera (ANM).
+  - La SIC excluye las circulares abiertas a comentarios; la Unidad para las Víctimas, las tutelas, que nombran a quien las puso.
+  - Los normogramas atribuyen cada norma a su emisor y no al compilador; la ANT no llama «Resolución» a un memorando.
+  - Números, años y epígrafes mejor leídos en Colombia Compra, MinAgricultura, MinSalud, Minciencias, DNDA, ICBF, CNDJ y Aerocivil.
+  - Con `anio`, la DIAN, la ANT, la ANM, la Unidad para las Víctimas, Supertransporte, la UPME y la ANCP filtran antes de recortar a `limite`; MinSalud, la JEP y la Procuraduría recorren el año. Si solo se revisó una parte, se dice.
+  - Una ficha de la SIC sin PDF dice a dónde lo enlaza en vez de entregar el menú del portal como texto.
+  - Una norma de MinTrabajo alojada en SUIN dice con qué `ref` se lee; el catálogo antiguo de MinTransporte, que exige reCAPTCHA, lo dice en vez de entregar la página del listado.
+  - Se leen el número y la fecha que un PDF lleva como anotación (Supertransporte), y se quitan el índice de Colombia Compra y el pie de la Unidad para las Víctimas.
+- **`contratacion`:** una fila de SECOP I con entidad «NO DEFINIDO» ya no tumba la página; se marcan las fechas de firma futuras que publica el portal.
+- **`contratacion`:** la `ref` de SECOP I abre la fila elegida cuando un número de proceso reúne varios contratos; una `ref` anterior sigue valiendo y avisa de que muestra la primera. Si la fila cambió y ya no se reconoce, lo dice y pide buscarla de nuevo, sin mostrar otra.
+- **`descargar`:** un PDF que solo cambia en una imagen o un dibujo se guarda como nuevo.
+- **`datos`:** el arancel dice la norma que fija cada tasa; TerriData, el departamento del municipio y los años sin fila.
+- **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
+- **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.
+- **Mensajes:** un error 5xx nombra el host; un código no reconocido dice cuáles se leen por nombre; cada aviso de notas nombra su artículo.
+
+### Descartado, con la petición que lo probó (2026-12-30)
+
+- **Hacienda (`www.minhacienda.gov.co/normativa/normograma`):** tras la primera visita redirige a `validate.perfdrive.com` con Radware Bot Manager; sigue sin leerse y su reemplazo sectorial es `fogafin`.
+- **Repositorio del Banco de la República (`repositorio.banrep.gov.co`):** la primera visita puede devolver DSpace; la siguiente y `/server/api` redirigen a `validate.perfdrive.com` con Radware (medido el 2026-12-30). `publicaciones.banrep.gov.co` y `revistas.banrep.gov.co` no resuelven. La vía abierta es `banrep_publicaciones`.
+- **CPNAA:** la consulta por matrícula sigue exigiendo reCAPTCHA. El conjunto «Registro profesional COPNIA» de datos.gov.co es de ingeniería y no trae matrícula ni nombre; no cubre arquitectura.
+- **Baranda Virtual de Supersociedades:** el front pide token Turnstile (`X-Turnstile-Token`) y la consulta sin token responde 400; lo cubierto de insolvencia es lo que copia SIIS.
+- **Aerocivil, PDF del portal:** su robots.txt prohíbe `/buscar/`, `/*/buscar/` y `*lServicio=Tools2*`; las descargas siguen redirigiendo a validación con 403. La lectura usa la compilación de la Cancillería cuando el acto está allí.
+- **SECOP II, descarga directa:** `community.secop.gov.co/Public/Archive/RetrieveFile/...` responde 403 Azure WAF a un cliente identificado; la lista ya sale de los conjuntos de datos.gov.co y las rutas se entregan para abrirlas en el navegador.
+- **EUR-Lex HTML, CROSS y TARIC `dds2`:** siguen como se midió el 2026-12-29 (202 con reto antibot, 403 de Cloudflare y ruta vetada por robots.txt); las vías operativas son Cellar y Access2Markets.
+
 ## [2.2.0] — 2026-12-26
 
 Reúne los cambios OpenSpec `dominio-empresa-2-2`, `dominio-persona-2-3`, `dominio-datos-2-4` y `ampliacion-fuentes` en una sola versión. Los descartes, con su petición, están en los ficheros `sondeo-*.md` de cada cambio.

@@ -1,6 +1,5 @@
 Lista de normas.
 Fuente: Procuraduría General de la Nación
-Procuraduría General de la Nación: Coinciden 18; se muestran 3. Sube limite para ver más.
 Limitaciones de Procuraduría General de la Nación: El portal de Relatoría de la PGN exige Google reCAPTCHA; este adaptador cubre los actos publicados en la biblioteca SharePoint (los 50 más recientes sin palabras; hasta 300 registros recientes con palabras) y los PDF suelen ser escaneados (se devuelven como imágenes). No afirma estado de vigencia.
 
 - Directiva 022 de 2026 — Procuraduría General de la Nación
@@ -9,9 +8,6 @@ Limitaciones de Procuraduría General de la Nación: El portal de Relatoría de 
 - Directiva 021 de 2026 — Procuraduría General de la Nación
   DIRECTIVA 021 DEL 07 DICIEMBBRE DE 2026
   ref: sectorial:procuraduria:https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20021%20DEL%2007%20DICIEMBBRE%20DE%202026.pdf
-- Directiva 022 de 2026 — Procuraduría General de la Nación
-  DIRECTIVA 022 DEL 09 DE DICIEMBRE DE 2026 autenticidad titulos academicos
-  ref: sectorial:procuraduria:https://www.procuraduria.gov.co/Documents/2026/12.%20Diciembre/DIRECTIVA%20022%20DEL%2009%20DE%20DICIEMBRE%20DE%202026_autenticidad%20titulos%20academicos.pdf
 
 Para leer una: norma con su ref.
 

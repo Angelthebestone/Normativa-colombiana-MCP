@@ -1,0 +1,48 @@
+Lectura de un proyecto de ley: NO es una norma vigente.
+Proyecto de ley Cámara 001/2026
+Por medio de la cual se reconoce el derecho al cuidado, se crea y organiza el Sistema Nacional del Cuidado, se establecen medidas para la garantía de los derechos de las personas que requieren cuidados, apoyos o asistencia, de las personas cuidadoras, de las familias y de las comunidades, y se dictan otras disposiciones
+Estado según Cámara: Trámite en Plenaria
+Legislatura: 2026-2027
+Comisión: Comisión Séptima Constitucional Permanente
+Fechas: Cámara 20/7/2026
+Autores: Catherine Juvinao Clavijo, Eimy Julieth Suarez González, Estefanel Gutiérrez Pérez
+Objeto: La presente ley tiene por objeto reconocer el derecho al cuidado, establecer sus garantías básicas y crear el Sistema Nacional del Cuidado como instancia de articulación institucional, territorial, comunitaria, económica, social e híbrida destinada a garantizar el derecho de todas las personas a cuidar, a ser cuidadas, a recibir apoyos o asistencia cuando lo requieran, y al autocuidado, en condiciones de dignidad, autonomía, igualdad, accesibilidad y corresponsabilidad.
+Enlace oficial: https://www.camara.gov.co/sistema-nacional-del-cuidado/
+Documentos:
+1. Publicación del proyecto: https://www.camara.gov.co/wp-content/uploads/2026/07/proyectos-ley/documentos/proyecto-36106/P.L.001-2026SC-SISTEMA-NACIONAL-DEL-CUIDADO.pdf
+2. Publicación del proyecto: Gaceta 865/2026
+3. Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: https://www.camara.gov.co/wp-content/uploads/2026/09/proyectos-ley/publicaciones/proyecto-36106/ilovepdf_merged-31.pdf
+4. Primer Debate Cámara: Ponencia Primer Debate, Documento Positiva: Gaceta 1399/2026
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
+Para leer o guardar otro documento de la lista, añade su número a la ref: proyecto:camara:sistema-nacional-del-cuidado:2.
+
+--- Texto: Publicación del proyecto ---
+PROYECTO DE LEY No. ___ DE 2026
+“Por medio de la cual se reconoce el derecho al cuidado, se crea y
+organiza el Sistema Nacional del Cuidado, se establecen medidas para
+la garantía de los derechos de las personas que requieren cuidados,
+apoyos o asistencia, de las personas cuidadoras, de las familias y de las
+comunidades, y se dictan otras disposiciones”
+El Congreso de Colombia
+DECRETA:
+EXPOSICIÓN GENERAL DE MOTIVOS
+1. Razón constitucional de la iniciativa
+La presente ley parte de una constatación elemental, aunque durante largo
+tiempo jurídicamente postergada; ninguna sociedad se sostiene solamente
+sobre el mercado, sobre la administración pública o sobre la producción
+formalmente remunerada1. Se sostiene, también, y en no pocas ocasiones,
+principalmente, sobre un conjunto de trabajos, tiempos, vínculos, afectos,
+apoyos y responsabilidades que han permanecido invisibles para el derecho
+público, para las cuentas nacionales y para la organización institucional del
+Estado. Ese conjunto de actividades se denomina cuidado. No es una
+concesión sentimental, ni una categoría retórica de las políticas sociales. Es
+una condición de posibilidad de la vida humana, de la autonomía personal,
+1 Esta afirmación se apoya en la literatura contemporánea sobre economía del cuidado, según la cual las sociedades no
+descansan únicamente sobre la producción remunerada, sino también sobre un conjunto de trabajos domésticos, comunitarios
+y de cuidado que permiten reproducir la vida cotidiana, sostener hogares, formar capacidades humanas y hacer posible la
+participación de otras personas en el mercado laboral, la educación y la vida pública. En Colombia, la Ley 1413 de 2010
+reconoció la economía del cuidado y ordenó incluir el trabajo de hogar no remunerado en el Sistema de Cuentas Nacionales,
+precisamente para medir la contribución de las mujeres al desarrollo económico y social del país y orientar políticas públicas.
+Trozo siguiente: norma con proyectos=true, ref="proyecto:camara:sistema-nacional-del-cuidado", limite_caracteres=600, desde=1.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

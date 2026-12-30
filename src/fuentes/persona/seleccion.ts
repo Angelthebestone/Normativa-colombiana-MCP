@@ -1,9 +1,9 @@
-import type { Portal, Registro, Tramo } from '../../nucleo/dominios/portal.ts'
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { Portal, Registro, Tramo, DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import type { Nodo } from '../../nucleo/html/index.ts'
 import { sinVacias } from '../../nucleo/parse/stopwords.ts'
 import { colapsarEspacios, paraComparar } from '../../nucleo/parse/texto.ts'
-import type { FiltroPersona } from './tipos.ts'
+
+export type FiltroPersona = { readonly nombre?: string; readonly registro?: string; readonly profesion?: string }
 
 /** Texto visible de un nodo, colapsado; `undefined` si queda vacío. */
 export const textoNodo = (n: Nodo): string | undefined => colapsarEspacios(n.textoConSaltos(' ')) || undefined

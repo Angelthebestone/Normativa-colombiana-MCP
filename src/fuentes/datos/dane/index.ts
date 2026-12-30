@@ -1,11 +1,10 @@
 import { cuerpoOk, pedir } from '../../../nucleo/http/index.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { CanarioError, SIN_RED } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { paraComparar, textoONada } from '../../../nucleo/parse/texto.ts'
 import type { Dato, Pagina, Portal, Registro, Tramo } from '../../../nucleo/dominios/portal.ts'
 import { recortar } from '../celdas.ts'
-import { exigirSinFiltros } from '../filtros.ts'
-import type { Campos, ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { exigirSinFiltros, type Campos, type ConsultaDatos, type FiltroDatos, JSON_ACEPTADO, textoBuscado } from '../filtros.ts'
 
 const API = 'https://microdatos.dane.gov.co/index.php/api/catalog'
 const CATALOGO = 'https://microdatos.dane.gov.co/index.php/catalog'
@@ -56,11 +55,11 @@ function registroBusqueda(f: FilaBusqueda): Registro {
 }
 
 async function buscar(filtro: FiltroDatos, tramo: Tramo): Promise<Pagina> {
-  const consulta = [filtro.palabras, filtro.tema].filter((v): v is string => Boolean(v?.trim())).join(' ')
+  const consulta = textoBuscado(filtro)
   const page = Math.floor(tramo.desde / tramo.cuantos) + 1
   const params = new URLSearchParams({ ps: String(tramo.cuantos), page: String(page) })
   if (consulta) params.set('sk', consulta)
-  const r = await pedir(`${API}/search?${params.toString()}`, { accept: 'application/json', plazo: 30_000 })
+  const r = await pedir(`${API}/search?${params.toString()}`, JSON_ACEPTADO)
   const data = jsonDe<RespuestaBusqueda>(cuerpoOk(r, QUE), QUE)
   const rows = data.result?.rows
   const found = Number(data.result?.found)
@@ -104,8 +103,8 @@ function leerDetalle(ds: Dataset): Registro {
 }
 
 async function leer(id: string, extra: ConsultaDatos): Promise<Registro | undefined> {
-  exigirSinFiltros(extra, (puestos) => `El catálogo NADA del DANE solo publica la ficha de cada operación estadística y no filas consultables: no admite ${puestos}. Quita esos filtros para leer la ficha y su enlace oficial. No se consultó ningún portal.`)
-  const r = await pedir(`${API}/${id}?id_format=id`, { accept: 'application/json', plazo: 30_000 })
+  exigirSinFiltros(extra, (puestos) => `El catálogo NADA del DANE solo publica la ficha de cada operación estadística y no filas consultables: no admite ${puestos}. Quita esos filtros para leer la ficha y su enlace oficial. ${SIN_RED}`)
+  const r = await pedir(`${API}/${id}?id_format=id`, JSON_ACEPTADO)
   if (r.status === 404 || (r.status === 400 && r.cuerpo.includes('NOT_FOUND'))) return undefined
   const data = jsonDe<RespuestaDetalle>(cuerpoOk(r, QUE), QUE)
   if (data.status !== 'success' || !data.dataset || typeof data.dataset !== 'object') {

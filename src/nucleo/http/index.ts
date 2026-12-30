@@ -1,12 +1,43 @@
-import { cabecerasCondicionales, guardarCopia, obtenerCopia, ttlDe, type Copia } from '../cache/copias.ts'
+import { isUtf8 } from 'node:buffer'
+import { cabecerasCondicionales, type Copia, guardarCopia, obtenerCopia, ttlDe } from '../cache/copias.ts'
 import { Memoria } from '../cache/memoria.ts'
+import { anotarFallo, enTurno, errorDeCalma, exigirSana, FuenteDegradadaError, pideCalma, PortalEnPausaError, restablecer } from './ritmo.ts'
+import { type Cruda, enviar, type Envio, RespuestaNoCompletada, TopeExcedido, VERSION } from './transporte.ts'
 import { mensajeDe } from '../registro.ts'
-import { diagnosticarRespuesta } from '../respuesta/portal_roto.ts'
-import { decodificar } from './decodificar.ts'
-import { anotarFallo, exigirSana, FuenteDegradadaError, restablecer } from './disyuntor.ts'
-import { enTurno, errorDeCalma, pideCalma, PortalEnPausaError } from './ritmo.ts'
-import { enviar, RespuestaNoCompletada, TopeExcedido, VERSION, type Cruda, type Envio } from './transporte.ts'
+import { diagnosticarRespuesta } from '../respuesta/dominio.ts'
 import { leerUrl } from '../url.ts'
+
+const JUEGO = /charset=["']?([\w-]+)/i
+const OCCIDENTAL = new TextDecoder('windows-1252')
+
+function decodificadorDe(juego: string): TextDecoder | undefined {
+  try {
+    return new TextDecoder(juego)
+  } catch {
+    return undefined // Un juego que Node no conoce: se decide por el contenido.
+  }
+}
+
+const TRAMO_ALTO = /(?:[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf4][\x80-\xbf]{3})+|[\x80-\xff]/g
+
+// La SNR sirve como UTF-8 páginas con trozos en windows-1252 (medido el 2026-12-21): cada tramo se lee en el suyo.
+const mezclado = (datos: Buffer): string =>
+  datos.toString('latin1').replace(TRAMO_ALTO, (tramo) => {
+    const bytes = Buffer.from(tramo, 'latin1')
+    return isUtf8(bytes) ? bytes.toString('utf8') : OCCIDENTAL.decode(bytes)
+  })
+
+/** El texto de una respuesta, en el juego que declara o, si no cuadra, en UTF-8 o windows-1252. */
+export function decodificar(datos: Buffer, contentType = ''): string {
+  const juego = (JUEGO.exec(contentType) ?? JUEGO.exec(datos.toString('latin1', 0, 4096)))?.[1]?.toLowerCase()
+  if (juego && !/utf-?8/.test(juego)) {
+    const declarado = decodificadorDe(juego)
+    if (declarado) return declarado.decode(datos)
+  }
+  if (!isUtf8(datos)) return juego ? mezclado(datos) : OCCIDENTAL.decode(datos)
+  const texto = datos.toString('utf8')
+  return texto.startsWith('\ufeff') ? texto.slice(1) : texto
+}
 
 export { VERSION }
 
@@ -24,6 +55,8 @@ export type Opciones = {
   readonly cuerpo?: string
   // Una página que abre sesión no se guarda ni se comparte: la copia arrastraría los filtros de la consulta anterior.
   readonly abreSesion?: true
+  // Una aplicación del portal que puede fallar sola: sus respuestas malas no cortan el resto del host.
+  readonly servicio?: string
 }
 
 /** El cuerpo y las cabeceras con que se envía un formulario dentro de una sesión. Ejemplo: `pedir(url, { ...formulario({ q: 'x' }, r.cookies), abreSesion: true })`. */
@@ -45,28 +78,36 @@ export const redDesde = (antes: Readonly<typeof red>): Readonly<typeof red> => (
   copias: red.copias - antes.copias,
 })
 
-async function traer(url: string, envio: Envio): Promise<Cruda> {
-  const { host } = new URL(url)
+const zonaDe = (host: string, servicio?: string): string => (servicio ? `${host} (${servicio})` : host)
+
+function exigirSanas(host: string, zona: string): void {
   exigirSana(host)
+  if (zona !== host) exigirSana(zona)
+}
+
+async function traer(url: string, envio: Envio, servicio?: string): Promise<Cruda> {
+  const { host } = new URL(url)
+  const zona = zonaDe(host, servicio)
+  exigirSanas(host, zona)
   let r: Cruda
   try {
     // Se vuelve a mirar al llegar el turno: lo encolado tras un fallo repetiría su espera entera.
     r = await enTurno(host, async () => {
-      exigirSana(host)
+      exigirSanas(host, zona)
       return enviar(url, envio)
     })
   } catch (e) {
-    if (e instanceof RespuestaNoCompletada) anotarFallo(host, { tipo: 'respuesta_mala', causa: e.message })
+    if (e instanceof RespuestaNoCompletada) anotarFallo(zona, { tipo: 'respuesta_mala', causa: e.message })
     else if (!(e instanceof TopeExcedido || e instanceof PortalEnPausaError || e instanceof FuenteDegradadaError)) anotarFallo(host, { tipo: 'sin_conexion', causa: mensajeDe(e) })
     throw e
   }
   if (pideCalma(r.status)) throw errorDeCalma(host, r)
-  if (r.status >= 500) anotarFallo(host, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
+  if (r.status >= 500) anotarFallo(zona, { tipo: 'respuesta_mala', causa: `HTTP ${r.status}` })
   return r
 }
 
-function anotarExito(host: string, bytes: number): void {
-  restablecer(host)
+function anotarExito(zona: string, bytes: number): void {
+  restablecer(zona)
   red.peticiones++
   red.bytes += bytes
 }
@@ -76,8 +117,9 @@ function deCopia({ status, cuerpo, cabeceras }: Copia): Respuesta {
   return { status, cuerpo, cookies: '', cabeceras }
 }
 
-async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo, abreSesion }: Opciones): Promise<Respuesta> {
+async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*', cabeceras, cuerpo, abreSesion, servicio }: Opciones): Promise<Respuesta> {
   const { host } = new URL(url)
+  const zona = zonaDe(host, servicio)
   if (pedidas.obtener(url)) red.repetidas++
   pedidas.poner(url, true)
   const esGet = cuerpo === undefined
@@ -86,22 +128,22 @@ async function pedirUna(url: string, { plazo = 60_000, accept = 'text/html,*/*',
   if (copia && Date.now() < copia.vence) return deCopia(copia)
 
   const condicionales = copia && esGet ? cabecerasCondicionales(copia) : {}
-  const r = await traer(url, { plazo, accept, cuerpo, cabeceras: { ...cabeceras, ...condicionales }, tope: TOPE_TEXTO })
+  const r = await traer(url, { plazo, accept, cuerpo, cabeceras: { ...cabeceras, ...condicionales }, tope: TOPE_TEXTO }, servicio)
   const fecha = Date.now()
   if (r.status === 304 && copia) {
-    anotarExito(host, 0)
+    anotarExito(zona, 0)
     guardarCopia(clave, { ...copia, fecha, vence: fecha + (ttlDe({ url, esGet, contentType: 'text/html', cuerpo: copia.cuerpo }, fecha) ?? 0) })
     return deCopia(copia)
   }
-  if (r.status >= 500) throw new Error(`El portal respondió ${r.status}.`)
+  if (r.status >= 500) throw new Error(`El portal ${host} respondió ${r.status}.`)
 
   const texto = decodificar(r.datos, r.contentType)
   const rotura = diagnosticarRespuesta(url, { status: r.status, cabeceras: r.cabeceras, cuerpo: texto })
   if (rotura) {
-    anotarFallo(host, { tipo: 'respuesta_mala', causa: rotura })
+    anotarFallo(zona, { tipo: 'respuesta_mala', causa: rotura })
     throw new Error(`El portal ${host} no está sirviendo el documento (${rotura}); la respuesta no se guardó como documento. Vuelve a intentarlo más tarde.`)
   }
-  anotarExito(host, r.datos.length)
+  anotarExito(zona, r.datos.length)
   const ttl = r.status === 200 && !abreSesion ? ttlDe({ url, esGet, contentType: r.contentType, cuerpo: texto }, fecha) : undefined
   if (ttl !== undefined) guardarCopia(clave, { cuerpo: texto, status: r.status, cabeceras: r.cabeceras, fecha, vence: fecha + ttl })
   return { status: r.status, cuerpo: texto, cookies: r.cookies, cabeceras: r.cabeceras }
@@ -118,18 +160,33 @@ export function pedir(url: string, opciones: Opciones = {}): Promise<Respuesta> 
   return enCurso
 }
 
+const DISPOSICION = /filename\*=UTF-8''([^;\r\n]+)|filename="([^"]+)"|filename=([^;\r\n]+)/i
+
+function nombreDe(cabeceras: Record<string, string>): string | undefined {
+  const m = DISPOSICION.exec(cabeceras['content-disposition'] ?? '')
+  if (!m) return undefined
+  if (m[1]) try { return decodeURIComponent(m[1].trim()) } catch { return m[1].trim() }
+  return (m[2] ?? m[3])?.trim() || undefined
+}
+
 // Un escaneo se lee por páginas y cada llamada necesita el PDF entero: se guardan los últimos.
 const TTL_BINARIO_MS = 10 * 60_000
-const binarios = new Memoria<Buffer>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.length })
+const binarios = new Memoria<{ readonly datos: Buffer; readonly nombre?: string }>({ entradas: 4, peso: 32 * 1024 * 1024, medir: (b) => b.datos.length })
 
-export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo }: Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> = {}): Promise<{ status: number; datos: Buffer }> {
+type OpcionesBytes = Pick<Opciones, 'plazo' | 'accept' | 'cabeceras' | 'cuerpo'> & {
+  // Para un fichero que se reduce a un índice: no se retienen sus megas en memoria.
+  readonly efimero?: boolean
+}
+
+export async function pedirBytes(url: string, { plazo = 120_000, accept = 'application/pdf,*/*', cabeceras, cuerpo, efimero }: OpcionesBytes = {}): Promise<{ status: number; datos: Buffer; nombre?: string }> {
   // Un POST depende de su sesión: ni se guarda ni se sirve de la copia.
-  const guardado = cuerpo === undefined ? binarios.obtener(url) : undefined
-  if (guardado) return { status: 200, datos: guardado }
-  const { status, datos } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
+  const guardado = cuerpo === undefined && !efimero ? binarios.obtener(url) : undefined
+  if (guardado) return { status: 200, ...guardado }
+  const { status, datos, cabeceras: resp } = await traer(url, { plazo, accept, cabeceras, cuerpo, tope: TOPE_BINARIO })
   if (status < 500) anotarExito(new URL(url).host, datos.length)
-  if (status === 200 && cuerpo === undefined) binarios.poner(url, datos, TTL_BINARIO_MS)
-  return { status, datos }
+  const nombre = nombreDe(resp)
+  if (status === 200 && cuerpo === undefined && !efimero) binarios.poner(url, { datos, nombre }, TTL_BINARIO_MS)
+  return { status, datos, nombre }
 }
 
 export async function pedirJson<T>(url: string, consulta: unknown, plazo = 40_000): Promise<T> {

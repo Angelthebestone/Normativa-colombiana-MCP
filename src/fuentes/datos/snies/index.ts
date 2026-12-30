@@ -4,8 +4,7 @@ import { cuerpoOk, formulario, pedir, type Respuesta } from '../../../nucleo/htt
 import { sinDatosPersonales } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios, sinTildes, textoONada } from '../../../nucleo/parse/texto.ts'
-import { exigirSinFiltros } from '../filtros.ts'
-import type { ConsultaDatos, FiltroDatos } from '../tipos.ts'
+import { exigirSinFiltros, type ConsultaDatos, type FiltroDatos, textoBuscado } from '../filtros.ts'
 
 const ORIGEN = 'https://hecaa.mineducacion.gov.co'
 const PORTAL = `${ORIGEN}/consultaspublicas/programas`
@@ -127,7 +126,7 @@ const registroDe = (f: FilaPrograma): Registro => ({
 
 async function buscar(filtro: FiltroDatos, { desde, cuantos }: Tramo): Promise<Pagina> {
   // Con tildes HECAA responde vacío aunque el título las lleve (medido el 2026-12-26).
-  const texto = sinTildes([filtro.palabras, filtro.tema].filter((x): x is string => Boolean(x?.trim())).join(' ').trim())
+  const texto = sinTildes(textoBuscado(filtro).trim())
   const params: Readonly<Record<string, string>> = /^\d+$/.test(texto) ? { [CAMPO_CODIGO_PROGRAMA]: texto } : texto ? { [CAMPO_NOMBRE_PROGRAMA]: texto } : {}
   const { html } = await enTurno(() => consultarLista(params))
   const filas = filasDe(html)

@@ -1,0 +1,18 @@
+Modo: comercio exterior. Exportar de Colombia a China. Bloque: arancel. Código: 060311.
+Fuente: Ministerio de Finanzas de China — Arancel (mof_china). Textos de la fuente en chino.
+Estado del bloque: cubierto en parte. Solo la nación más favorecida, su tasa provisional y la general del arancel; las de acuerdos y preferenciales no están aquí.
+Enlace oficial: https://gss.mof.gov.cn/gzdt/zhengcefabu/202612/t20261228_4007457.htm
+
+1. 0603.1100 — 制花束或装饰用的插花及花蕾，鲜、干、染色、漂白、浸渍或用其他方法处理的 › 玫瑰
+   最惠国税率 (nación más favorecida): 10 %
+   普通税率 (tarifa general, sin trato de nación más favorecida): 100 %
+   Versión: 进出口税则 (2027), SHA-256 del PDF 640fe04b5dfc6d01…
+   Enlace: https://gss.mof.gov.cn/gzdt/zhengcefabu/202612/t20261228_4007458.htm
+
+Líneas 1-1 de 1.
+Atención: la tabla es del arancel 2027; todavía no rige: hoy es 2026. No la presentes como la tasa actual.
+Colombia no figura en la tabla de acuerdos (附6) del ajuste 2027 (medido el 2026-12-29); no se afirma qué tasa aplica a un envío.
+ref: comercio:exportar.china.arancel.060311.-.1:524d5d
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

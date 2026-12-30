@@ -1,0 +1,2 @@
+isError
+Ese enlace del catálogo antiguo de Mintransporte no identifica un PDF legible aquí. Abre el enlace oficial en el navegador: https://mintransporte.gov.co/documentos/313/2018/. Busca el acto por número y año con institucion="mintransporte".

@@ -21,6 +21,9 @@ export function cuerpoSocrata({ status, cuerpo }: { readonly status: number; rea
   throw new Error(`${que}: datos.gov.co respondió HTTP ${status}. Reintenta más tarde.`)
 }
 
+/** Cómo se nombra un conjunto en los errores. @example rotuloDe('SECOP II', 'jbjy-vk9h') // 'SECOP II (recurso jbjy-vk9h de datos.gov.co)' */
+export const rotuloDe = (nombre: string, recurso: string): string => `${nombre} (recurso ${recurso} de datos.gov.co)`
+
 const esFila = (f: unknown): f is Fila => typeof f === 'object' && f !== null && !Array.isArray(f)
 
 /** Las filas que casan una consulta SoQL. Ejemplo: `filasDe('jbjy-vk9h', { $limit: '1' }, 'SECOP II')`. */

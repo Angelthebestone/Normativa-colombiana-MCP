@@ -1,0 +1,26 @@
+Lectura de un proyecto de ley: NO es una norma vigente.
+Proyecto de ley Senado 238/2026
+POR MEDIO DE LA CUAL SE ADICIONA UN ARTÍCULO A LA LEY 599 DE 2000 (CÓDIGO PENAL), SE MODIFICAN LOS ARTÍCULOS 131 Y 152 DE LA LEY 769 DE 2002 Y SE DICTAN OTRAS DISPOSICIONES – LEY NO MÁS BORRACHOS AL VOLANTE
+Estado según Senado: PENDIENTE RENDIR PONENCIA PARA PRIMER DEBATE EN SENADO
+Legislatura: 2026-2027
+Comisión: PRIMERA
+Fechas: 8/09/2026
+Autores: H.S. GUSTAVO MORENO HURTADO
+Enlace oficial: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10162
+Documentos:
+1. Texto radicado: https://leyes.senado.gov.co/p-ley/2026-2027/PL%20238-2026%20-%20NO%20MAS%20BORRACHOS%20AL%20VOLANTE.pdf
+2. Senado: Exposición de motivos: Gaceta 1322/2026
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
+
+--- Texto: Texto radicado ---
+Documento escaneado: 23 página(s). Se envían las páginas 1–5 de 23 como 5 imágenes; la imagen la lee el modelo, este servidor no hace OCR.
+URL: https://leyes.senado.gov.co/p-ley/2026-2027/PL%20238-2026%20-%20NO%20MAS%20BORRACHOS%20AL%20VOLANTE.pdf
+En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.
+Para las siguientes: norma con proyectos=true, ref="proyecto:senado:pdly-10162" y desde=6 (quedan 18 páginas).
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.
+[imagen image/png 36186 B sha256:583d3e08082c49aa5de2d89687311640cce2849c61d6fa515f410469dd309219]
+[imagen image/png 108695 B sha256:bb05fe5eb9c2fd50d09337d284f23c10a12b5de76eccb63cbe75d54f5ca8889c]
+[imagen image/png 76748 B sha256:3bdf19a1951ec364a8dd11ab78d043c5d2c7f06e9c67b70683372c34e08144e7]
+[imagen image/png 82758 B sha256:427f2d96cca4fcd5fdeeec46d68b5736bb6074e13c151f0f422993881ad7b72c]
+[imagen image/png 89255 B sha256:1278bb4202e20be731d04cdf3a37b677b3953085e1cd6410d8320e98f000bb1d]

@@ -1,4 +1,4 @@
-import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
+import type { ConsultaNorma } from '../../nucleo/norma/fuente.ts'
 import type { Codigo } from '../../nucleo/norma/codigos.ts'
 import type { PedidoParagrafos } from '../../nucleo/norma/paragrafos.ts'
 import type { Notas } from '../../nucleo/respuesta/compacta.ts'

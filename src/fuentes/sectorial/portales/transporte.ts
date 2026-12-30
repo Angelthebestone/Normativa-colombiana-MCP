@@ -1,11 +1,14 @@
+import { leerActo } from '../../../nucleo/documento/lectura.ts'
 import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
 import { formulario, pedir, pedirOk } from '../../../nucleo/http/index.ts'
+import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { identidadDeTitulo, normalizarNumero, tipoCompatible, filtrarPorTipo } from '../../../nucleo/norma/identidad.ts'
-import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError, LecturaBloqueadaError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
-import { esActoDePersonal, regulador } from '../adaptador.ts'
-import { actosDe, celdasDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto } from '../listado.ts'
+import { esActoDePersonal, regulador, actosDe, celdasDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, type ResultadoSectorial } from '../adaptador.ts'
+import { actosCompilados, conOtrasVias } from '../compilacion.ts'
+import { cancilleria, comoCancilleria } from './normogramas.ts'
 
 const SUPER = 'https://www.supertransporte.gov.co/index.php'
 
@@ -90,36 +93,50 @@ async function resultadosDeAerocivil(campos: Readonly<Record<string, string>>, q
   return r.cuerpo
 }
 
+async function buscarEnAerocivil({ texto = '', tipo = '', anio, limite }: { texto?: string; tipo?: string; anio?: string; limite: number }): Promise<ResultadoSectorial> {
+  const pagina = cargar(await resultadosDeAerocivil({ 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' }))
+  if (!pagina.find('form[action*="resultados"]').length) throw new CanarioError('el buscador de normatividad de Aerocivil ya no trae el formulario resultados')
+  const actos = actosDe({ raiz: pagina }, {
+    filas: pagina.find('table tr').filter((tr) => tr.find('td').length >= 6),
+    base: AEROCIVIL,
+    ninguna: 'la tabla de resultados de Aerocivil trae filas pero ninguna con identificación y enlace descargable',
+    enlace: (tr) => tr.find('td').eq(5).find('a[href*="descargar"], a[href*="visorpdf"]').attr('href'),
+    repetidos: true,
+    leer(tr) {
+      const [rotulo = '', ident = '', dia = '', resumen, entidad] = celdasDe(tr)
+      if (!ident) return null
+      const id = identidadDeTitulo(`${rotulo} ${ident}`) ?? identidadDeTitulo(ident)
+      const numero = id?.numero || /^\s*([A-Z0-9-]+)\b/i.exec(ident)?.[1]
+      const fecha = fechaDmy(dia)
+      return { tipo: rotulo || id?.tipo, numero, anio: id?.anio || fecha.slice(0, 4) || primerAnio(ident), fecha, epigrafe: [ident, entidad && `(${entidad})`, resumen].filter(Boolean).join(' ') }
+    },
+  })
+  const items = porAnio(actos, anio)
+  return { items: items.slice(0, limite), total: items.length }
+}
+
+async function leerAerocivil(pedida: string): Promise<Lectura> {
+  if (/cancilleria\.gov\.co/i.test(pedida) && cancilleria.leer) return cancilleria.leer(comoCancilleria(pedida))
+  if (/lServicio=Tools2\b/i.test(pedida) || /lFuncion=validar\b/i.test(pedida)) {
+    throw new LecturaBloqueadaError(
+      `Aerocivil redirige la descarga de PDF a una validación interactiva y su robots.txt prohíbe lServicio=Tools2 (medido el 2026-12-30). Abre el enlace oficial en el navegador: ${pedida}. Si el acto está en la compilación jurídica de la Cancillería, búscalo por número y año con institucion="aerocivil".`,
+    )
+  }
+  return leerActo({ nombre: 'Aeronáutica Civil (Aerocivil)', dominios: [AEROCIVIL, 'https://cancilleria.gov.co', 'https://www.cancilleria.gov.co'] }, pedida)
+}
+
 export const aerocivil = regulador({
   id: 'aerocivil',
   nombre: 'Aeronáutica Civil (Aerocivil)',
   cobertura: 'Consulta el buscador público de normatividad aeronáutica de la Aerocivil (RAC, resoluciones, circulares, directivas, decretos y leyes aplicables al sector aéreo) con fecha de entrada en vigencia y epígrafe.',
-  limitaciones: 'La búsqueda devuelve la primera página de resultados y filtra el año en local. El portal redirige las descargas de PDF (loader.php?lFuncion=validar) a una validación interactiva que responde 403 en peticiones automáticas (medido el 2026-12-15): norma entrega los metadatos y el enlace oficial para abrir en el navegador.',
+  limitaciones: 'La búsqueda devuelve la primera página de resultados y filtra el año en local. El PDF del portal redirige a validación y robots.txt prohíbe lServicio=Tools2 (medido el 2026-12-30): no se pide esa ruta. Si el mismo acto está en la compilación jurídica de la Cancillería, la ref apunta a ese texto; si no está, la lectura informa el bloqueo y el enlace oficial. La búsqueda usa /normatividad/resultados/3D.',
   portal: PORTAL_AEROCIVIL,
-  bloqueada: {
-    razon: 'el portal redirige la descarga de PDF (lFuncion=validar) a una validación interactiva que devuelve 403 (medido el 2026-12-15).',
-    sugerencia: 'Abre el enlace oficial en el navegador o busca leyes y decretos nacionales por tipo, número y año sin institución.',
+  dominiosDocumento: [AEROCIVIL, 'https://cancilleria.gov.co', 'https://www.cancilleria.gov.co'],
+  async buscar(o) {
+    const base = await buscarEnAerocivil(o)
+    return o.texto ? conOtrasVias(base, o, [() => actosCompilados({ nombre: 'Aerocivil', patron: /aeron/i }, o)]) : base
   },
-  async buscar({ texto = '', tipo = '', anio, limite }) {
-    const pagina = cargar(await resultadosDeAerocivil({ 'busqueda[epigrafe]': texto, 'busqueda[tipoNorma]': TIPOS_AEROCIVIL[paraComparar(tipo)] ?? '' }))
-    if (!pagina.find('form[action*="resultados"]').length) throw new CanarioError('el buscador de normatividad de Aerocivil ya no trae el formulario resultados')
-    const actos = actosDe({ raiz: pagina }, {
-      filas: pagina.find('table tr').filter((tr) => tr.find('td').length >= 6),
-      base: AEROCIVIL,
-      ninguna: 'la tabla de resultados de Aerocivil trae filas pero ninguna con identificación y enlace descargable',
-      enlace: (tr) => tr.find('td').eq(5).find('a[href*="descargar"], a[href*="visorpdf"]').attr('href'),
-      repetidos: true,
-      leer(tr) {
-        const [rotulo = '', ident = '', dia = '', resumen, entidad] = celdasDe(tr)
-        if (!ident) return null
-        const id = identidadDeTitulo(`${rotulo} ${ident}`) ?? identidadDeTitulo(ident)
-        const fecha = fechaDmy(dia)
-        return { tipo: rotulo || id?.tipo, numero: id?.numero, anio: id?.anio || fecha.slice(0, 4) || primerAnio(ident), fecha, epigrafe: [ident, entidad && `(${entidad})`, resumen].filter(Boolean).join(' ') }
-      },
-    })
-    const items = porAnio(actos, anio)
-    return { items: items.slice(0, limite), total: items.length }
-  },
+  leer: leerAerocivil,
 })
 
 const ANSV = 'https://ansv.gov.co'

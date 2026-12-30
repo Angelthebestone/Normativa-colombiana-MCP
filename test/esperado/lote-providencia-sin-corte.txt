@@ -4,8 +4,8 @@ Lote de 2 providencias.
 Error: Falta «corte»: di de qué corte es la providencia ("constitucional", "suprema", "consejo_estado", "sic", "jep", "ccb" o "supersociedades"), o pide varias en una llamada con providencias, cada una con su corte. Ejemplo: {corte:"constitucional", tipo:"C", numero:"337", anio:"2011"} o {providencias:[{corte:"constitucional", tipo:"C", numero:"337", anio:"2011", seccion:"decision"}, {corte:"sic", expediente:"21-266213"}]}.
 
 2. Constitucional, T-025 de 2004, seccion "decision"
-Sección "decision": 208 bloques, 59882 caracteres de los 449279 de la providencia.
-Bloques 0 a 2 de 208; Párrafo 611 a Párrafo 613: 179 caracteres; quedan 59703. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=3.
+Sección "decision": 208 bloques, 59906 caracteres de los 449330 de la providencia.
+Bloques 0 a 2 de 208; Párrafo 611 a Párrafo 613: 179 caracteres; quedan 59727. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="T", numero="025", anio="2004", seccion="decision", limite_caracteres=600, desde=3.
 --- decisión ---
 IV. DECISION
 En mérito de lo anterior, la Sala Tercera de Revisión de la Corte Constitucional, administrando justicia en nombre del pueblo y por mandato de la Constitución,

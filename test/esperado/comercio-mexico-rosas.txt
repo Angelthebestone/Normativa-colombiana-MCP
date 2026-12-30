@@ -1,0 +1,21 @@
+Modo: comercio exterior. Exportar de Colombia a México. Bloque: arancel. Código: 060311.
+Fuente: Secretaría de Economía de México — SNICE (snice). Textos de la fuente en español.
+Estado del bloque: cubierto en parte. La preferencia sale del acuerdo publicado en 2016 con fracciones de la LIGIE 2012; las modificaciones posteriores no se revisaron.
+Enlace oficial: https://sidof.segob.gob.mx/dof/sidof/notas/nota/5435456
+
+1. 0603.11.01 — Flores y capullos, cortados para ramos o adornos, frescos, secos, blanqueados, teñidos, impregnados o preparados de otra forma › Frescos › Rosas
+   IGI general (importación): 20 %
+   IGE (exportación): Ex.
+   Unidad: Kg
+   Enlace: https://www.snice.gob.mx/cs/avi/snice/home.html
+
+Líneas 1-1 de 1.
+Alianza del Pacífico: ninguna fracción LIGIE 2012 con los dígitos 060311 figura en las excepciones que rigen para Colombia (si el código se creó después del SA 2012, su equivalente antiguo no aparecerá aquí: revisa la partida 0603 o la tabla de correlación). El punto 1 dice: «Conforme a lo dispuesto en el Protocolo Adicional al Acuerdo Marco de la Alianza del Pacífico , suscrito en Cartagena de Indias, D.T. y C., República de Colombia el 10 de febrero de 2014 , la importación de las mercancías originarias de la región conformada por la República de Colombia, la República de Chile, los Estados Unidos Mexicanos y la República del Perú, independientemente de su clasificación en la Tarifa de la Ley de los Impuestos Generales de Importación y de Exportación, estará exenta del pago de arancel, salvo aquellas mercancías en que se indique lo contrario en el presente Acuerdo.»
+Versión: BASEUNICA-LIGIE_20261228-20261228.xlsb.
+La fracción vigente y la de 2012 no se convierten: verifica la correspondencia. Exige origen certificado, que no se comprueba.
+El TLC entre México y Colombia (G2) puede dar otra preferencia: no se consultó.
+Las tasas de IGI son ad valorem salvo que la base diga otra cosa; cuotas compensatorias y precios estimados figuran en requisitos.
+ref: comercio:exportar.mexico.arancel.060311.-.1:a1d2ad
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

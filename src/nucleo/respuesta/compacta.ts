@@ -6,12 +6,14 @@ export const notasDe = (valor: string | undefined): Notas => NOTAS.find((n) => n
 const NOTA_VER = / ?\(Ver\s+([^()]+)\)/gi
 const INICIO_DE_INCISO = /^(?:\d+(?:\.\d+)*\s*[.)°º-]|[a-zñ]\)|[a-zñ]\.\s|[IVXLCDM]+[.)]\s|PAR[AÁ]GRAFO|ART[IÍ]CULO|CAP[IÍ]TULO|T[IÍ]TULO|[-•–*|]\s|\()/i
 const FIN_DE_FRASE = /[.:;!?]$/
+// El rótulo que pone el lector de cuadros va solo en su renglón.
+const ROTULO_DE_CUADRO = /^\[(?:Cuadro, columna|Fuera del cuadro)[^\]]*\]$/
 
 function unirLineasDuras(parrafo: string): string {
   const lineas = parrafo.split('\n').map((l) => l.trim()).filter((l) => l && !/^[.,;]+$/.test(l))
   return lineas.reduce((acc, linea, i) => {
     if (i === 0) return linea
-    const parte = FIN_DE_FRASE.test(acc) || INICIO_DE_INCISO.test(linea)
+    const parte = FIN_DE_FRASE.test(acc) || INICIO_DE_INCISO.test(linea) || ROTULO_DE_CUADRO.test(linea) || ROTULO_DE_CUADRO.test(lineas[i - 1]!)
     return `${acc}${parte ? '\n' : ' '}${linea}`
   }, '')
 }

@@ -1,0 +1,2 @@
+isError
+«carpeta» debe ser una ruta absoluta y llegó "salida": el servidor no conoce la carpeta desde la que trabajas. No se consultó ningún portal.

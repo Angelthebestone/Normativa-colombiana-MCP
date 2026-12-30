@@ -1,10 +1,13 @@
 import { z } from 'zod'
-import { leerActo } from '../../../nucleo/documento/lectura.ts'
-import { pedirOk } from '../../../nucleo/http/index.ts'
+import { cuerpoDeBytes, leerActo } from '../../../nucleo/documento/lectura.ts'
+import { pedirBytes, pedirOk } from '../../../nucleo/http/index.ts'
+import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
+import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 import type { Lectura } from '../../../nucleo/norma/fuente.ts'
 import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
-import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { jsonConForma, TEXTO_OPCIONAL_RECORTADO } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 
 const API = 'https://gestionrelatoria.jep.gov.co/api/searchdoc'
@@ -14,9 +17,8 @@ const CAMPO = 'texto_providencia'
 const ORIGEN = { nombre: 'la relatoría de la JEP', dominios: [RELATORIA] }
 const RUTA = /^documentos\/(?!.*\.\.)[^?#]+\.(?:pdf|docx?)$/i
 
-const opcional = z.string().trim().nullish()
 const HIT = z.object({
-  _source: z.object({ hipervinculo: opcional, tipo_documento: opcional, fecha_documento: opcional, radicado_documento: opcional, sala_seccion: opcional, expediente: opcional, palabras_clave: opcional }),
+  _source: z.object({ hipervinculo: TEXTO_OPCIONAL_RECORTADO, tipo_documento: TEXTO_OPCIONAL_RECORTADO, fecha_documento: TEXTO_OPCIONAL_RECORTADO, radicado_documento: TEXTO_OPCIONAL_RECORTADO, sala_seccion: TEXTO_OPCIONAL_RECORTADO, expediente: TEXTO_OPCIONAL_RECORTADO, palabras_clave: TEXTO_OPCIONAL_RECORTADO }),
 })
 // «reponse» es como la escribe el portal.
 const RESPUESTA = z.object({ reponse: z.object({ hits: z.object({ total: z.object({ value: z.number() }), hits: z.array(HIT) }) }) })
@@ -59,6 +61,23 @@ export async function buscar(texto: string, pagina: number, limite: number): Pro
 /** El documento publicado de una providencia, por la ruta que da la búsqueda. */
 export async function leer(ruta: string): Promise<Lectura> {
   exigir(RUTA.test(ruta), `«ruta» de la JEP es la que da una lista, como "documentos/providencias/…/nombre.pdf": recibí «${ruta}».`)
-  const lectura = await leerActo(ORIGEN, urlDe(ruta))
-  return { ...lectura, texto: sinDatosDePersonas(lectura.texto) }
+  if (!/\.pdf$/i.test(ruta)) {
+    const lectura = await leerActo(ORIGEN, urlDe(ruta))
+    return { ...lectura, texto: sinDatosDePersonas(lectura.texto) }
+  }
+  const url = urlDe(ruta)
+  const pdf = await pedirBytes(url)
+  if (pdf.status !== 200) throw new Error(`El PDF de la JEP respondió ${pdf.status}.`)
+  const cuerpo = cuerpoDeBytes(pdf.datos, url)
+  if (!cuerpo.texto) return { titulo: `Acto de ${ORIGEN.nombre}`, url, ficha: [], ...cuerpo }
+  const doc = new DocumentoPdf(pdf.datos)
+  const paginas = doc.paginas.map((p) => textoDePagina(doc, p).texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
+  return {
+    titulo: `Acto de ${ORIGEN.nombre}`,
+    url,
+    texto: sinDatosDePersonas(sinMembretesDePagina(paginas).replace(/\n{3,}/g, '\n\n').trim()),
+    ficha: [],
+    ilegibles: cuerpo.ilegibles,
+    urlPdf: cuerpo.urlPdf,
+  }
 }

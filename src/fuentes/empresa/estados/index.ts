@@ -1,12 +1,38 @@
 import { z } from 'zod'
+import { formatearCifra, sinConsultarCedula, SOLO_POR_NIT, type FiltroEmpresa } from '../identidad.ts'
+import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
 import type { Dato, Pagina, Portal, Registro } from '../../../nucleo/dominios/portal.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { conForma } from '../../../nucleo/parse/json.ts'
-import { conjuntoDe, filasDe, type Fila } from '../../../nucleo/socrata.ts'
-import { tieneFormaDeSociedad } from '../../../nucleo/dominios/nit.ts'
-import { sinConsultarCedula, SOLO_POR_NIT } from '../identidad.ts'
-import type { FiltroEmpresa } from '../tipos.ts'
-import { datosDeGrandes, GRANDES } from './grandes.ts'
+import { conjuntoDe, type Fila, filasDe } from '../../../nucleo/socrata.ts'
+
+// «10.000 Empresas más Grandes del País»: cifras en billones de pesos, incluye vigiladas por otras superintendencias (medido el 2026-12-25).
+const GRANDES = '6cat-2gcs'
+const QUE = 'Las 10.000 empresas más grandes (Supersociedades, datos.gov.co)'
+
+const EMPRESA = z.object({
+  raz_n_social: z.string(),
+  supervisor: z.string().optional(),
+  ingresos_operacionales: z.string().optional(),
+  ganancia_p_rdida: z.string().optional(),
+  total_activos: z.string().optional(),
+  total_pasivos: z.string().optional(),
+  total_patrimonio: z.string().optional(),
+  a_o_de_corte: z.string(),
+})
+type Empresa = z.infer<typeof EMPRESA>
+
+const renglonDe = (e: Empresa): string => {
+  const cifras = [['activo', e.total_activos], ['pasivo', e.total_pasivos], ['patrimonio', e.total_patrimonio], ['ingresos', e.ingresos_operacionales], ['ganancia (pérdida)', e.ganancia_p_rdida]]
+  const escritas = cifras.map(([nombre, v]) => `${nombre} ${v ?? 'no publicado'}`).join('; ')
+  return `${e.a_o_de_corte.replace(/\.0+$/, '')} · ${e.raz_n_social} (supervisa ${e.supervisor ?? 'sin dato'}): ${escritas}`
+}
+
+async function datosDeGrandes(nit: string): Promise<ReadonlyArray<Dato>> {
+  const filas = await filasDe(GRANDES, { $select: Object.keys(EMPRESA.shape).join(','), $where: `nit=${nit}`, $order: 'a_o_de_corte DESC', $limit: '20' }, QUE)
+  if (!filas.length) return []
+  return [['No reporta estados NIIF a Supersociedades; está en las 10.000 empresas más grandes (billones de COP)', `\n${filas.map((f) => renglonDe(conForma(EMPRESA, f, `${QUE}:`))).join('\n')}`]]
+}
 
 // Estado de situación financiera y de resultado integral, medidos el 2026-12-25: cortes 2015-2025, en miles de pesos.
 // Los cortes de 2017 llaman a los totales «Activos», «Pasivos» y «Patrimonio».
@@ -27,8 +53,7 @@ const CIFRAS = [
 ] as const
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const MAXIMO_FILAS = '5000'
-const QUE = 'Estados financieros NIIF de Supersociedades (datos.gov.co)'
-const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
+const QUE_ESTADOS = 'Estados financieros NIIF de Supersociedades (datos.gov.co)'
 
 const RENGLON = z.object({ fecha_corte: z.string(), punto_entrada: z.string(), periodo: z.string(), concepto: z.string(), valor: z.string().optional(), numero_radicado: z.string() })
 type Renglon = z.infer<typeof RENGLON>
@@ -41,15 +66,15 @@ const esDelCorte = ({ periodo, fecha_corte }: Renglon): boolean => {
 }
 
 // Las cifras de un semestre se rotulan para no leerlas como las de un año.
-const cifraDe = ({ valor, periodo }: Renglon): string => `${numero.format(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
+const cifraDe = ({ valor, periodo }: Renglon): string => `${formatearCifra(Number(valor))}${/-S[12]$/.test(periodo) ? ` (${periodo})` : ''}`
 
 async function renglones({ recurso, conceptos }: typeof BALANCE, nit: string): Promise<ReadonlyArray<Renglon>> {
   const lista = conceptos.map((c) => `'${c}'`).join(',')
-  const halladas: ReadonlyArray<Fila> = await filasDe(recurso, { $select: Object.keys(RENGLON.shape).join(','), $where: `nit=${nit} AND concepto in(${lista})`, $order: 'fecha_corte DESC, numero_radicado DESC', $limit: MAXIMO_FILAS }, QUE)
-  if (!halladas.length && (await filasDe(recurso, { $select: 'nit', $where: `nit=${nit}`, $limit: '1' }, QUE)).length) {
-    throw new CanarioError(`${QUE}: ${recurso} tiene filas del NIT pero ninguna con los conceptos ${conceptos.join(', ')}`)
+  const halladas: ReadonlyArray<Fila> = await filasDe(recurso, { $select: Object.keys(RENGLON.shape).join(','), $where: `nit=${nit} AND concepto in(${lista})`, $order: 'fecha_corte DESC, numero_radicado DESC', $limit: MAXIMO_FILAS }, QUE_ESTADOS)
+  if (!halladas.length && (await filasDe(recurso, { $select: 'nit', $where: `nit=${nit}`, $limit: '1' }, QUE_ESTADOS)).length) {
+    throw new CanarioError(`${QUE_ESTADOS}: ${recurso} tiene filas del NIT pero ninguna con los conceptos ${conceptos.join(', ')}`)
   }
-  return halladas.map((f) => conForma(RENGLON, f, `${QUE}:`))
+  return halladas.map((f) => conForma(RENGLON, f, `${QUE_ESTADOS}:`))
 }
 
 /** Un renglón por corte y tipo de estado, del más reciente al más antiguo; O(filas). */
@@ -71,7 +96,7 @@ async function datosDe(nit: string): Promise<ReadonlyArray<Dato>> {
   const balance = await renglones(BALANCE, nit)
   if (!balance.length) return datosDeGrandes(nit)
   const cortes = cortesDe([...balance, ...(await renglones(RESULTADO, nit))])
-  if (!cortes.length) throw new CanarioError(`${QUE}: ningún renglón trae un periodo que corresponda a su fecha de corte`)
+  if (!cortes.length) throw new CanarioError(`${QUE_ESTADOS}: ningún renglón trae un periodo que corresponda a su fecha de corte`)
   return [['Estados financieros por año (miles de COP)', `\n${cortes.join('\n')}`]]
 }
 

@@ -17,13 +17,20 @@ Proceso de compra: CO1.BDOS.10802772
 Última actualización en SECOP: 2026-12-23
 Enlace oficial: https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.10948714&isFromPublicArea=True&isModal=true&asPopupView=true
 ref: secop:CO1.PCCNTR.10184724:9f1225
-Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 5 de 5: 
-916827954 Anexo 4600109304 DE 2026. .pdf
-916827957 RP 5200005532 - CM 4600109304 - Interv. Andenes.pdf
-916827958 VALLEJO H INGENIEROS CONSULTORES.zip
-916827944 01 Acta de inicio Contrato 4600109304 de 2026.pdf
-916827948 02. AJUSTES Y RESERVAS 4600109304.pdf
+Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=False&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
+Documentos 1 a 12 de 12:
+916827960 Anexos Suspension 01.zip
+916827959 ANEXO - Acta Suspensión Ctto 4600109304 de 2026.pdf
+915702239 02. AJUSTES Y RESERVAS 4600109304.pdf
+912671647 01 Acta de inicio Contrato 4600109304 de 2026.pdf
+912655885 CO1_PCCNTR_10184724_En ejecución.pdf
+911966343 CLAUSULADO CUMPLIMIENTO ESTATAL DECRETO 1082 DE 2015.pdf
+911966342 VALLEJO H POLIZA_14_44_101279492_0.pdf
+904586987 CO1_PCCNTR_10184724_Firmado.pdf
+903032738 VALLEJO H INGENIEROS CONSULTORES.zip
+903032734 RP 5200005532 - CM 4600109304 - Interv. Andenes.pdf
+903032727 Anexo 4600109304 DE 2026. .pdf
+890609931 MED_2026_50_003387 POR LA CUAL SE ADJUDICA EL PROCESO DE SELECCIÓN POR CONCURSO DE MÉRITOS ABIERTO No. 20005563 DE 2026.pdf
 Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.10184724&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
 Adiciones y modificaciones: 2026-12-23 — Reactivación — SUSPENSIÓN No. 01 AL CONTRATO 4600109304: A PARTIR DE LA FECHA DE PUBLICACIÓN DEL ACTA DE SUSPENSIÓN EN SECOP II HASTA EL DIECIOCHO (18) DE ENERO DE DOS MIL VEINTISIETE (2027); AMBAS FECHAS INCLUSIVE.
 Suspensiones y reanudaciones: 2026-12-23 — Suspension — SUSPENSIÓN No. 01 AL CONTRATO 4600109304: A PARTIR DE LA FECHA DE PUBLICACIÓN DEL ACTA DE SUSPENSIÓN EN SECOP II HASTA EL DIECIOCHO (18) DE ENERO DE DOS MIL VEINTISIETE (2027); AMBAS FECHAS INCLUSIVE.
@@ -32,6 +39,7 @@ Proponentes del proceso: <nombre>
 
 Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
 Aviso de la capa ampliada: La API OCDS de ANCP-CCE no tiene el proceso CO1.BDOS.10802772 de este contrato (HTTP 404): faltan planeación, adjudicación y ejecución. La ficha base de arriba sí es la publicada.
+Aviso de la capa ampliada: La lista de documentos se tomó de los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medido el 2026-12-30): son los archivos que SECOP II publicó para descarga y puede incluir documentos que ya no figuran en la ficha vigente. La descarga directa en community.secop.gov.co puede bloquear programas; si falla, abre el enlace en el navegador: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.10184724&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true.
 El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

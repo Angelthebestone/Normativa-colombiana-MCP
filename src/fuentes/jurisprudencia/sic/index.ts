@@ -1,3 +1,4 @@
+import { TEXTO_OPCIONAL_RECORTADO } from '../../../nucleo/parse/json.ts'
 import { z } from 'zod'
 import { consultarIndice, VENTANA_MAXIMA } from '../../../nucleo/http/elastic.ts'
 import { sinCedulasNiCorreos } from '../../../nucleo/parse/cedulas.ts'
@@ -17,7 +18,6 @@ export const PROCESOS = {
 export type TipoProvidencia = 'Sentencia' | 'Auto'
 
 const texto = z.string().trim().min(1)
-const opcional = z.string().trim().nullish()
 const conNombre = z.object({ nombre: texto })
 
 const HIT = z.object({
@@ -30,8 +30,8 @@ const HIT = z.object({
       ano_expediente: texto.regex(/^\d{2}$/),
       numero_expediente: texto.regex(/^\d+$/),
     }),
-    tesauro: z.array(z.object({ categoria: conNombre, descriptor: conNombre, restrictor: z.object({ nombre: opcional }) })),
-    archivos: z.array(z.object({ nombre_original: opcional, nombre_archivo: opcional, contenido_archivo: opcional })).default([]),
+    tesauro: z.array(z.object({ categoria: conNombre, descriptor: conNombre, restrictor: z.object({ nombre: TEXTO_OPCIONAL_RECORTADO }) })),
+    archivos: z.array(z.object({ nombre_original: TEXTO_OPCIONAL_RECORTADO, nombre_archivo: TEXTO_OPCIONAL_RECORTADO, contenido_archivo: TEXTO_OPCIONAL_RECORTADO })).default([]),
   }),
 })
 

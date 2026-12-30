@@ -3,14 +3,13 @@ import { paginaDe, type Dato, type Pagina, type Portal, type Registro, type Tram
 import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { literal } from '../../../nucleo/parse/soql.ts'
 import { textoONada } from '../../../nucleo/parse/texto.ts'
-import { conjuntoDe, consultaPaginada, filasDe, type Fila } from '../../../nucleo/socrata.ts'
+import { conjuntoDe, consultaPaginada, filasDe, type Fila, rotuloDe } from '../../../nucleo/socrata.ts'
 import { leerUrl } from '../../../nucleo/url.ts'
-import { notaPorNombre, palabrasDeNombre, sinNombre } from '../seleccion.ts'
-import type { FiltroPersona } from '../tipos.ts'
+import { notaPorNombre, palabrasDeNombre, sinNombre, type FiltroPersona } from '../seleccion.ts'
 
 const RECURSO = '3qxn-uc22'
 const URL_CONJUNTO = conjuntoDe(RECURSO)
-const QUE = `PEP Función Pública (recurso ${RECURSO} de datos.gov.co)`
+const QUE = rotuloDe('PEP Función Pública', RECURSO)
 // Nunca se selecciona ni expone numero_documento.
 const COLUMNAS = [':id', ':updated_at', 'nombre_pep', 'denominacion_cargo', 'nombre_entidad', 'fecha_vinculacion', 'fecha_desvinculacion', 'enlace_hoja_vida_sigep'] as const
 const ORDEN = 'fecha_vinculacion DESC NULL LAST, :id'
@@ -48,8 +47,9 @@ function registroDe(fila: Fila): Registro {
     ['Fecha de vinculación', vinculacion && vinculacion > fechaBogota() ? `${vinculacion} (futura: así la publica la fuente)` : vinculacion],
     ['Fecha de desvinculación', diaDe(fila['fecha_desvinculacion'])],
   ]
-  const corte = diaDe(fila[':updated_at'])
-  return { id, titulo: nombre, datos, enlace: enlaceSigepDe(fila['enlace_hoja_vida_sigep']) ?? URL_CONJUNTO, notas: corte ? [`Corte del conjunto: ${corte}; lo posterior no aparece.`] : undefined }
+  // Es la fecha de la fila, no el corte trimestral: hay vinculaciones posteriores a ella (medido el 2026-12-29).
+  const actualizada = diaDe(fila[':updated_at'])
+  return { id, titulo: nombre, datos, enlace: enlaceSigepDe(fila['enlace_hoja_vida_sigep']) ?? URL_CONJUNTO, notas: actualizada ? [`Fila actualizada en datos.gov.co: ${actualizada}.`] : undefined }
 }
 
 const consultar = (consulta: Readonly<Record<string, string>>): Promise<ReadonlyArray<Fila>> => filasDe(RECURSO, consulta, QUE)

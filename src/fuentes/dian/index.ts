@@ -1,9 +1,7 @@
 import { HORA_MS, Memoria } from '../../nucleo/cache/memoria.ts'
-import { buscarAvance, type DocumentoAvance } from '../../nucleo/documento/buscador_avance.ts'
-import { leerDocumentoAvance } from '../../nucleo/documento/lectura.ts'
+import { buscarAvance, type HallazgoAvance, leerDocumentoAvance } from '../../nucleo/documento/lectura.ts'
 import { pedirOk } from '../../nucleo/http/index.ts'
-import type { ConsultaNorma } from '../../nucleo/norma/consulta.ts'
-import { hallazgoDe, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
+import { type ConsultaNorma, hallazgoDe, refDe, type Busqueda, type FuenteNorma, type Lectura } from '../../nucleo/norma/fuente.ts'
 import { esDeLaConsulta, normalizarNumero, normalizarTipo, tipoCompatible } from '../../nucleo/norma/identidad.ts'
 import { ArgumentoInvalidoError, CanarioError } from '../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../nucleo/parse/limpieza.ts'
@@ -12,18 +10,18 @@ import { sinTildes } from '../../nucleo/parse/texto.ts'
 const DOCS = 'https://normograma.dian.gov.co/dian/compilacion/docs'
 
 // El buscador entrega todo en cada consulta: la lista se guarda entera y se sirve vencida si la red cae.
-const listas = new Memoria<{ readonly documentos: ReadonlyArray<DocumentoAvance>; readonly vence: number }>({ entradas: 6 })
+const listas = new Memoria<{ readonly documentos: ReadonlyArray<HallazgoAvance>; readonly vence: number }>({ entradas: 6 })
 
 const urlDe = (link: string): string => `${DOCS}/${link.replace(/^\/+/, '')}`
 
-async function consultar(texto: string): Promise<ReadonlyArray<DocumentoAvance>> {
+async function consultar(texto: string): Promise<ReadonlyArray<HallazgoAvance>> {
   const rechazo = (s: number): Error => new CanarioError(`el buscador de la DIAN respondió ${s}`)
   const items = await buscarAvance({ buscador: 'prueba-dian', quien: 'la DIAN', plazo: 90_000, rechazo }, texto)
   if (items[0] && !(items[0].nombre && items[0].link)) throw new CanarioError('los resultados de la DIAN ya no traen nombre y link')
   return items
 }
 
-async function documentosDe(texto: string): Promise<{ documentos: ReadonlyArray<DocumentoAvance>; vencida?: true }> {
+async function documentosDe(texto: string): Promise<{ documentos: ReadonlyArray<HallazgoAvance>; vencida?: true }> {
   if (!texto) throw new ArgumentoInvalidoError('La DIAN no permite listar sin palabras: indica palabras o numero para consultar su normograma.')
   const clave = texto.toLowerCase()
   const guardada = listas.obtener(clave)
@@ -50,7 +48,8 @@ async function buscar(c: ConsultaNorma, limite: number): Promise<Busqueda> {
       const h = hallazgoDe({ fuente: 'dian', link: d.link }, { titulo: d.nombre, resumen: d.epigrafe, url: urlDe(d.link), emisor: d.entidad })
       return h.identidad && c.tipo && porEnlace(d.link) ? { ...h, identidad: { ...h.identidad, tipo: normalizarTipo(c.tipo) } } : h
     })
-    .filter((h) => !c.numero || esDeLaConsulta(h, c))
+    // Antes de recortar: la lista trae todo y el año o el tipo pueden estar más allá de `limite`.
+    .filter((h) => esDeLaConsulta(h, c))
   return {
     hallazgos: hallazgos.slice(0, limite),
     cobertura: 'El normograma de la DIAN cubre lo tributario, aduanero y cambiario.',

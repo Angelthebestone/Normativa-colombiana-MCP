@@ -1,6 +1,6 @@
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
-import { acto, actosDe, conTexto, deListado, limpio, porAnio } from '../listado.ts'
+import { acto, actosDe, conTexto, deListado, limpio, porAnio } from '../adaptador.ts'
 
 const AGRO = 'https://www.minagricultura.gov.co'
 const TIPO_NUM = /^(LEY|DECRETO|RESOLUCI[ÓO]N|ACUERDO)\.?\s*(?:No\.?|N[ÚU]M(?:ERO)?\.?)?\s*[\d.]+\s*/i
@@ -25,9 +25,14 @@ export const minagricultura = deListado({
     return filas
       .mapa(($a) => {
         const dato = (nombre: string): string => colapsarEspacios($a.attr(`data-${nombre}`) ?? '')
-        const [titulo, anio] = [dato('title'), dato('year')]
+        const [titulo, anioAttr] = [dato('title'), dato('year')]
         const href = $a.find('a[itemprop="url"]').attr('href')
-        return acto({ tipo: p.tipo, numero: dato('number'), anio, fecha: fechaAgro(titulo, anio), epigrafe: dato('info') || titulo, url: href ? new URL(href, AGRO).toString() : p.url })
+        const url = href ? new URL(href, AGRO).toString() : p.url
+        const archivo = decodeURIComponent(url.split(/[?#]/)[0]!.split('/').at(-1) ?? '').replace(/\.pdf$/i, '')
+        const deArchivo = /(?:ley|decreto|resoluci[oó]n|acuerdo)[_\s-]+(?:n[o°º.]?[_\s-]+)?(\d+)[_\s-]+.*?((?:19|20)\d{2})/i.exec(archivo)
+        const numero = dato('number') || deArchivo?.[1] || ''
+        const anio = anioAttr || deArchivo?.[2] || ''
+        return acto({ tipo: p.tipo, numero, anio, fecha: fechaAgro(titulo, anio), epigrafe: dato('info') || titulo, url })
       })
       .filter((a) => a.numero || a.epigrafe)
   },
@@ -101,12 +106,14 @@ export const ant = deListado({
           .find((t) => t.length > 20 && !t.includes(titulo.slice(0, 20)) && !/descargar|file-size|\.pdf|\.doc/i.test(t))
         const fecha = /\b(19|20)\d{2}-\d{2}-\d{2}\b/.exec(titulo)?.[0]
         const expedicion = limpio(fila.find('p.publicacion-info')).replace(/^Fecha de expedición\s*/i, '')
+        const epigrafe = colapsarEspacios(objeto ?? /^[^ ]+ ?- ?(.+)$/.exec(titulo)?.[1] ?? '')
+        const tipoInferido = /\bmemorando\b/i.test(epigrafe) ? 'Memorando' : /\bconcepto\b/i.test(epigrafe) ? 'Concepto' : /\bcircular\b/i.test(epigrafe) ? 'Circular' : 'Documento'
         return {
-          tipo: TIPO_ANT.exec(titulo)?.[1]?.trim() ?? 'Resolución',
+          tipo: TIPO_ANT.exec(titulo)?.[1]?.trim() ?? tipoInferido,
           numero: /(?:No\.?|N°\.?)?\s*([\d]{6,})\b/.exec(titulo)?.[1],
           anio: (fecha ?? /\b(19|20)\d{2}\b/.exec(expedicion)?.[0])?.slice(0, 4),
           fecha: fecha ?? expedicion,
-          epigrafe: colapsarEspacios(objeto ?? /^[^ ]+ ?- ?(.+)$/.exec(titulo)?.[1] ?? ''),
+          epigrafe,
         }
       },
     })

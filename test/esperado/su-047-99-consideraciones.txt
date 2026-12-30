@@ -1,0 +1,8 @@
+Sección "consideraciones": 181 bloques, 144609 caracteres de los 591756 de la providencia.
+Bloques 0 a 1 de 181; Párrafo 122 a Párrafo 123: 38 caracteres; quedan 144571. Trozo siguiente: jurisprudencia con corte="constitucional", tipo="SU", numero="047", anio="1999", seccion="consideraciones", limite_caracteres=300, desde=2.
+--- consideraciones de la mayoría ---
+IV. FUNDAMENTOS JURÍDICOS.
+Competencia.
+Sentencia SU-047/99 — Corte Constitucional — https://www.corteconstitucional.gov.co/relatoria/1999/SU047-99.htm
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

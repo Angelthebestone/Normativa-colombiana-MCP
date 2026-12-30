@@ -1,0 +1,2 @@
+isError
+Falta un filtro: pide palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento (desde y hasta solos solo valen en multas, proponentes y paa). Búsqueda: palabras, entidad, contratista, valor_min, valor_max, modalidad, tipo, estado o departamento (al menos uno), con desde, hasta, limite y pagina. Ficha: ref, tal como la devuelve un listado, con detallado opcional (true amplía con SECOP II original y admite pagina para sus documentos). Ejemplo: {entidad:"Municipio de Bucaramanga", desde:"2024-01-01", limite:5}.

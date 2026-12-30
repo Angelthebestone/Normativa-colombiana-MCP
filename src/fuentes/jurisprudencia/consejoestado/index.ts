@@ -1,22 +1,30 @@
 import { radicadoOMuere } from '../../../nucleo/citas/index.ts'
 import type { Nodo } from '../../../nucleo/html/index.ts'
 import { leerHtml } from '../../../nucleo/html/index.ts'
+import { sesionWebForms } from '../../../nucleo/http/formularios.ts'
 import { pedir, pedirBytes } from '../../../nucleo/http/index.ts'
+import { entradasZip, esZip, leerEntradaZip } from '../../../nucleo/documento/xlsx.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { terminosSignificativos } from '../../../nucleo/parse/stopwords.ts'
-import { colapsarEspacios, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
+import { colapsarEspacios, decodificarEntidades, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
+import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
 import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
-import { textoDePdf } from '../../../nucleo/pdf/texto/index.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
+import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 
 const BASE = 'https://samai.consejodeestado.gov.co'
 const RESULTADOS = `${BASE}/TitulacionRelatoria/ResultadoBuscadorProvidenciasTituladas.aspx`
 const CORPORACION = '1100103'
-const RAIZ = 'ContentPlaceHolder1_ResultadoBusqueda1_TitulacionesRepeater_'
+// La lista y el buscador por radicado pintan el mismo repetidor bajo prefijos distintos.
+const RAIZ = 'ResultadoBusqueda1_TitulacionesRepeater_'
 const POR_PAGINA = 10
 const TITULACIONES_POR_PROVIDENCIA = 4
 
 export const BUSCADOR = `${BASE}/TitulacionRelatoria/BuscadorProvidenciasTituladas.aspx`
+const BOTON_RADICADO = 'ctl00$MainContent$BuscarRadicadoButton'
+const CAMPO_RADICADO = 'ctl00$MainContent$NumeroRadicacionTextBox'
+const SIN_RESULTADOS = 'No se encontraron resultados'
 
 export type Titulacion = { readonly problema: string; readonly respuesta: string; readonly nota: string }
 
@@ -66,20 +74,16 @@ function titulacionesDe(porId: ReadonlyMap<string, Nodo>, n: number): Titulacion
 
 type Listado = { readonly paginas: number; readonly items: ReadonlyArray<Providencia> }
 
-async function consultar(texto: string, { desde = 0, limite, pagina, exacto }: { desde?: number; limite: number; pagina: number; exacto: boolean }): Promise<Listado> {
-  const url = enlaceBusqueda(texto, pagina, exacto)
-  const { status, cuerpo } = await pedir(url, { plazo: 120_000 })
-  if (status !== 200) throw new Error(`SAMAI respondió ${status}.`)
-  const raiz = leerHtml(cuerpo)
+/** Las filas del repetidor de resultados y cómo se lee cada una. */
+function tablaDe(raiz: Nodo, url: string): { readonly filas: number[]; readonly leidas: (cuales: ReadonlyArray<number>) => Providencia[] } {
   // Un índice por id: el repetidor nombra cada campo con su número de fila.
   const porId = new Map<string, Nodo>()
-  raiz.find(`[id^="${RAIZ}"]`).cada((e) => {
-    const id = e.attr('id')!.slice(RAIZ.length)
+  raiz.find(`[id*="${RAIZ}"]`).cada((e) => {
+    const id = e.attr('id')!.split(RAIZ)[1]!
     if (!porId.has(id)) porId.set(id, e)
   })
   const filas = [...porId.keys()].flatMap((id) => /^HypRadicado_(\d+)$/.exec(id)?.[1] ?? []).map(Number).sort((a, b) => a - b)
-  const pedidas = filas.slice(desde, desde + limite)
-  const items = pedidas.flatMap((n): Providencia[] => {
+  const leidas = (cuales: ReadonlyArray<number>): Providencia[] => cuales.flatMap((n): Providencia[] => {
     const campo = (nombre: string): string => colapsarEspacios(porId.get(`${nombre}_${n}`)?.text() ?? '')
     const radicado = campo('HypRadicado')
     if (!radicado) return []
@@ -99,11 +103,24 @@ async function consultar(texto: string, { desde = 0, limite, pagina, exacto }: {
       url: href ? new URL(href, RESULTADOS).toString() : url,
     }]
   })
+  return { filas, leidas }
+}
+
+async function consultar(texto: string, { desde = 0, limite, pagina, exacto }: { desde?: number; limite: number; pagina: number; exacto: boolean }): Promise<Listado> {
+  const url = enlaceBusqueda(texto, pagina, exacto)
+  const { status, cuerpo } = await pedir(url, { plazo: 120_000 })
+  if (status !== 200) throw new Error(`SAMAI respondió ${status}.`)
+  const raiz = leerHtml(cuerpo)
+  const { filas, leidas } = tablaDe(raiz, url)
+  const pedidas = filas.slice(desde, desde + limite)
+  const items = leidas(pedidas)
   const rotulo = /de\s+([\d.,]+)/i.exec(colapsarEspacios(raiz.find('[id$="PaginaActualLabel"]').first().text()))?.[1]
   if (!filas.length && !cuerpo.includes('ResultadoBusqueda1')) {
     throw new CanarioError('SAMAI respondió sin el armazón de resultados: el enlace permanente de búsqueda dejó de devolver resultados')
   }
-  const paginas = Number(rotulo?.replace(/[.,]/g, '') ?? 0)
+  // Si todo cabe en una página SAMAI no pinta la paginación: vale el total que sí declara (medido el 2026-12-29).
+  const total = Number(colapsarEspacios(raiz.find('[id$="LblCantidadTotal"]').first().text()).replace(/[.,]/g, '') || Number.NaN)
+  const paginas = rotulo ? Number(rotulo.replace(/[.,]/g, '')) : total <= POR_PAGINA ? Math.ceil(total / POR_PAGINA) : 0
   if (!items.length && (pedidas.length || (!filas.length && pagina <= paginas))) {
     throw new CanarioError(`SAMAI dice tener ${paginas} página(s) de resultados pero no se pudo leer ninguna providencia (los identificadores del repetidor cambiaron)`)
   }
@@ -145,14 +162,47 @@ export async function buscar(texto: string, o: { readonly limite: number; readon
   }
 }
 
-/** Todas las providencias tituladas de un proceso. */
-export async function porRadicado(formateado: string): Promise<ReadonlyArray<Providencia>> {
-  const digitos = (s: string): string => s.replace(/\D/g, '')
-  const { items } = await consultar(formateado, { limite: POR_PAGINA, pagina: 1, exacto: true })
-  return items.filter((p) => digitos(p.radicado) === digitos(formateado))
+function textoDelPdf(bytes: Uint8Array): { readonly texto: string; readonly ilegibles: PaginasSinTexto } {
+  const doc = new DocumentoPdf(bytes)
+  const paginas = doc.paginas.map((p) => ({ num: p.num, ...textoDePagina(doc, p) }))
+  const crudas = paginas.map((p) => p.texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
+  return {
+    texto: sinMembretesDePagina(crudas).replace(/\n{3,}/g, '\n\n').trim(),
+    ilegibles: { paginas: paginas.filter((p) => p.ilegible).map((p) => p.num), total: paginas.length },
+  }
 }
 
-export type Documento = { readonly texto: string; readonly fichero: string; readonly ilegibles: PaginasSinTexto }
+/** El mismo XML de Word que lee `textoDeWord`; la URL del blob no pasa el origen de SAMAI. */
+async function textoDelDocx(datos: Buffer): Promise<string> {
+  const entrada = esZip(datos) ? entradasZip(datos).get('word/document.xml') : undefined
+  if (!entrada) return ''
+  const xml = new TextDecoder().decode(await leerEntradaZip(datos, entrada))
+  return decodificarEntidades(xml.replace(/<w:instrText\b[\s\S]*?<\/w:instrText>|<w:tab\b[^>]*\/>/gi, ' ').replace(/<w:br\b[^>]*\/>|<\/w:p>/gi, '\n').replace(/<[^<>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+/** SAMAI titula por problema jurídico y repite la fila: un id sale una vez con sus problemas juntos. O(n). */
+function sinRepetir(items: ReadonlyArray<Providencia>): Providencia[] {
+  const porId = new Map<string, Providencia>()
+  for (const p of items) {
+    const clave = p.id ?? p.token
+    const previa = porId.get(clave)
+    const titulaciones = new Map([...(previa?.titulaciones ?? []), ...p.titulaciones].map((t) => [`${t.problema}\0${t.nota}`, t]))
+    porId.set(clave, { ...(previa ?? p), titulaciones: [...titulaciones.values()].slice(0, TITULACIONES_POR_PROVIDENCIA) })
+  }
+  return [...porId.values()]
+}
+
+/** Todas las providencias tituladas de un proceso, por el buscador por radicado: el de texto no devuelve algunas (medido el 2026-12-29). */
+export async function porRadicado(formateado: string): Promise<ReadonlyArray<Providencia>> {
+  const digitos = (s: string): string => s.replace(/\D/g, '')
+  const sesion = sesionWebForms({ nombre: 'SAMAI', dominios: [BASE] }, BUSCADOR)
+  const { html } = await sesion.enviar(await sesion.abrir(), BOTON_RADICADO, { [CAMPO_RADICADO]: digitos(formateado) })
+  const { filas, leidas } = tablaDe(leerHtml(html), BUSCADOR)
+  if (!filas.length && !html.includes(SIN_RESULTADOS)) throw new CanarioError('el buscador por radicado de SAMAI no trajo resultados ni el aviso de que no los hay')
+  return sinRepetir(leidas(filas).filter((p) => digitos(p.radicado) === digitos(formateado)))
+}
+
+export type Documento = { readonly texto: string; readonly fichero: string; readonly url: string; readonly ilegibles: PaginasSinTexto }
 
 async function documentoDe(token: string): Promise<Documento | null> {
   const r = await pedir(`${BASE}/PaginasTransversales/VerProvidencia.aspx?tokenDocumento=${token}`, { plazo: 90_000 })
@@ -160,11 +210,17 @@ async function documentoDe(token: string): Promise<Documento | null> {
   if (!visor) return null
   const { url, filename: fichero = '', forceZip } = jsonDe<{ url?: string; filename?: string; forceZip?: boolean }>(visor.replace(/\\u0026/g, '&'), 'la configuración del visor de SAMAI')
   if (!url) return null
-  if (forceZip || !/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, ilegibles: { paginas: [], total: 0 } }
+  if (forceZip) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
+  if (/\.docx($|\?)/i.test(url) || /\.docx$/i.test(fichero)) {
+    const word = await pedirBytes(url, { accept: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*' })
+    if (word.status !== 200) return null
+    return { texto: await textoDelDocx(word.datos), fichero, url, ilegibles: { paginas: [], total: 0 } }
+  }
+  if (!/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
   const pdf = await pedirBytes(url)
   if (pdf.status !== 200) return null
-  const leido = textoDePdf(pdf.datos)
-  return { texto: leido.texto.trim(), fichero, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+  const leido = textoDelPdf(pdf.datos)
+  return { texto: leido.texto, fichero, url, ilegibles: leido.ilegibles }
 }
 
 /** Una providencia y su documento por su id; `null` si SAMAI ya no la lista. */

@@ -1,5 +1,4 @@
-import { PdfIlegibleError } from './errores.ts'
-import { Flujo, Referencia, type Diccionario, type Objeto } from './tipos.ts'
+import { PdfIlegibleError, Flujo, Referencia, type Diccionario, type Objeto } from './tipos.ts'
 
 const PROFUNDIDAD_MAXIMA = 128
 // Hasta aquí un entero y una potencia de diez son exactos y su cociente es el número que se escribió.

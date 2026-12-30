@@ -1,0 +1,16 @@
+Lectura de un proyecto de acto legislativo: NO es una norma vigente.
+Proyecto de acto legislativo Cámara 145/2010
+POR EL CUAL SE MODIFICA LA CONSTITUCION POLITICA DE COLOMBIA, TITULO VII DE LA RAMA EJECUTIVA, CAPITULO I DEL PRESIDENTE DE LA REPUBLICA, ARTICULO 189
+Estado según Cámara: Archivado
+Legislatura: 2009-2010
+Comisión: Comisión Primera Constitucional Permanente
+Fechas: Cámara 24/11/2010, Senado 28/7/2011
+Autores: Felipe Fabián Orozco Vivas, Guillermo García Realpe, Jorge Aurelio Iragorri Hormaza, José David Name Cardozo, Milton Arlex Rodríguez Sarmiento
+Enlace oficial: https://www.camara.gov.co/control-legislativo-6082/
+Documentos:
+1. Primer Debate Cámara: Ponencia Primer Debate: Gaceta 1039/2010
+2. Primer Debate Senado: Ponencia Primer Debate: Gaceta 545/2010
+3. Segundo Debate Senado: Ponencia Segundo Debate: Gaceta 726/2010
+Gacetas: norma con institucion="gaceta_congreso" y palabras="N/AAAA" da su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

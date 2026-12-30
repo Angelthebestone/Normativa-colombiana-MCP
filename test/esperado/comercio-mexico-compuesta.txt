@@ -1,0 +1,25 @@
+Modo: comercio exterior. Exportar de Colombia a México. Bloque: arancel. Código: 040210.
+Fuente: Secretaría de Economía de México — SNICE (snice). Textos de la fuente en español.
+Estado del bloque: cubierto en parte. La preferencia sale del acuerdo publicado en 2016 con fracciones de la LIGIE 2012; las modificaciones posteriores no se revisaron.
+Enlace oficial: https://sidof.segob.gob.mx/dof/sidof/notas/nota/5435456
+
+Encabezado común: Leche y nata (crema), concentradas o con adición de azúcar u otro edulcorante › En polvo, gránulos o demás formas sólidas, con un contenido de materias grasas inferior o igual al 1.5% en peso
+Común a estas líneas:
+   IGE (exportación): Ex.
+   Unidad: Kg
+Enlace de estas líneas: https://www.snice.gob.mx/cs/avi/snice/home.html
+1. 0402.10.01 — Leche en polvo o en pastillas · IGI general (importación): 45 %
+2. 0402.10.99 — Las demás · IGI general (importación): AMX (10%+0.36 Dls por Kg de azúcar)
+
+Líneas 1-2 de 2.
+Alianza del Pacífico, fracciones LIGIE 2012 con los dígitos 040210 (no se convierten a las vigentes):
+Fracción LIGIE 2012 0402.10.01 (Leche en polvo o en pastillas.): columna 2025: 0.0 % · calendario: 2016: 47.3 %; 2017: 42.0 %; 2018: 36.8 %; 2019: 31.5 %; 2020: 26.3 %; 2021: 21.0 %; 2022: 15.8 %; 2023: 10.5 %; 2024: 5.3 %; desde 2025: 0.0 %
+Fracción LIGIE 2012 0402.10.99 (Las demás.): columna 2025: 0.0 % · calendario: 2016: 7.5% +0.27 Dls por Kg de azúcar; 2017: 6.7% +0.24 Dls por Kg de azúcar; 2018: 5.8% +0.21 Dls por Kg de azúcar; 2019: 5% +0.18 Dls por Kg de azúcar; 2020: 4.2% +0.15 Dls por Kg de azúcar; 2021: 3.3% +0.12 Dls por Kg de azúcar; 2022: 2.5% +0.09 Dls por Kg de azúcar; 2023: 1.7% +0.06 Dls por Kg de azúcar; 2024: 0.8% +0.03 Dls por Kg de azúcar; desde 2025: 0.0 %
+Versión: BASEUNICA-LIGIE_20261228-20261228.xlsb.
+La fracción vigente y la de 2012 no se convierten: verifica la correspondencia. Exige origen certificado, que no se comprueba.
+El TLC entre México y Colombia (G2) puede dar otra preferencia: no se consultó.
+Las tasas de IGI son ad valorem salvo que la base diga otra cosa; cuotas compensatorias y precios estimados figuran en requisitos.
+ref: comercio:exportar.mexico.arancel.040210.-.1:7e75f8
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

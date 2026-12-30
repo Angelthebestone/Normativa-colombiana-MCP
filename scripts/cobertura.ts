@@ -1,7 +1,6 @@
 /** Verifica que las 85 áreas jurídicas estén cubiertas por fuentes registradas. */
 import { GENERALES, POR_INSTITUCION, RESPALDOS } from '../src/fuentes/normas/registro.ts'
-import { COBERTURA } from '../src/nucleo/norma/cobertura.ts'
-import { INSTITUCIONES } from '../src/nucleo/norma/instituciones.ts'
+import { COBERTURA, INSTITUCIONES } from '../src/nucleo/norma/cobertura.ts'
 import { CLAVES_PROPIAS } from '../src/nucleo/respuesta/alcance.ts'
 
 const TOTAL_AREAS = 85

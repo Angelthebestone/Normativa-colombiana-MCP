@@ -1,4 +1,4 @@
-import type { DescriptorFuente } from '../../nucleo/dominios/tipos.ts'
+import type { DescriptorFuente } from '../../nucleo/dominios/portal.ts'
 import { COBERTURA } from '../../nucleo/norma/cobertura.ts'
 import type { Adaptador } from '../sectorial/adaptador.ts'
 import { ADAPTADORES } from '../sectorial/registro.ts'

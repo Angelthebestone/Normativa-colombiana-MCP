@@ -1,0 +1,30 @@
+Modo: búsqueda. Filtros: palabras «inflacion»; fuente banrep_publicaciones; limite 3.
+Publicaciones del Banco de la República (Biblioteca Virtual) (banrep_publicaciones): 3 en la página 1; hay más: pide pagina=2.
+
+1. Formación de precios y salarios en Colombia
+   Fecha: 2011
+   Formato: CPD
+   Descripción: El presente libro sobre la formación de precios y salarios en Colombia es el resultado de una ambiciosa agenda de investigación propuesta por las directivas del Banco de la República en el año 2007. El objetivo principal de la obra es llenar los vacíos que existen en esta área del conocimiento, la cual es de la mayor …
+   Fuente: banrep_publicaciones
+   Enlace: https://babel.banrepcultural.org/digital/collection/p17054coll18/id/328
+   ref: banrep_publicaciones:328:2bb0d6
+
+2. La inflación en la ciudades de Colombia: una evaluación de la paridad del poder adquisitivo
+   Fecha: 2002-07
+   Formato: PDF
+   Descripción: Este estudio tiene dos objetivos principales. El primero es caracterizar los procesos inflacionarios en las siete principales ciudades colombianas y el segundo es establecer si se cumple la versión relativa de la Paridad del Poder Adquisitivo como evidencia de integración de los mercados urbanos. Para alcanzar este se…
+   Fuente: banrep_publicaciones
+   Enlace: https://babel.banrepcultural.org/digital/collection/p17054coll18/id/66
+   ref: banrep_publicaciones:66:ecbab7
+
+3. Mitos y realidades de la política monetaria
+   Fecha: 2024
+   Formato: CPD
+   Descripción: Mitos y realidades de la política monetaria es un volumen dedicado a temas de banca central. Los autores logran un oportuno y eficaz vehículo de comunicación gracias a su escritura clara y accesible. Los capítulos del libro abarcan un amplio rango de temas monetarios, tanto convencionales como no convencionales. Ademá…
+   Fuente: banrep_publicaciones
+   Enlace: https://babel.banrepcultural.org/digital/collection/p17054coll18/id/1320
+   ref: banrep_publicaciones:1320:d9ebeb
+
+Cifras tal como las publica el proveedor de cada dataset: aquí no se suman, promedian ni completan, y no son una certificación estadística. Verifica en el enlace oficial.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

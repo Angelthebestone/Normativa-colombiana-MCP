@@ -1,15 +1,12 @@
 import { diaDe } from '../../../nucleo/fecha.ts'
 import type { Registro } from '../../../nucleo/dominios/portal.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
-import { conjuntoDe, type Fila } from '../../../nucleo/socrata.ts'
-import { porNombreONit } from '../clausulas.ts'
-import { nombreConNit } from '../proponente.ts'
-import { busquedaSuelta } from '../registros.ts'
-import { cifra, enlaceDeProceso, texto, textoLibre } from '../valores.ts'
+import { conjuntoDe, type Fila, rotuloDe } from '../../../nucleo/socrata.ts'
+import { porNombreONit, nombreConNit, busquedaSuelta, cifra, enlaceDeProceso, texto, textoLibre } from '../registros.ts'
 
 const RECURSO = '4n4q-k399'
 const NOMBRE = 'Multas y sanciones de SECOP I'
-const QUE = `${NOMBRE} (recurso ${RECURSO} de datos.gov.co)`
+const QUE = rotuloDe(NOMBRE, RECURSO)
 const COLUMNAS = 'nombre_entidad,nit_entidad,municipio,numero_de_resolucion,documento_contratista,nombre_contratista,numero_de_contrato,valor_sancion,fecha_de_publicacion,fecha_de_firmeza,ruta_de_proceso'
 
 function registroDe(fila: Fila): Registro {

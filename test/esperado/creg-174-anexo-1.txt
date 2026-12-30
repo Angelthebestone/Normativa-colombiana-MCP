@@ -1,76 +1,72 @@
 Estado: No derogada expresamente ni anulada, según la compilación cronológica de la CREG
-El Anexo 1 mide 12087 caracteres; supera limite_caracteres=1500 y se entrega entero (un artículo no se parte).
+El Anexo 1 mide 12127 caracteres; supera limite_caracteres=1500 y se entrega entero (un artículo no se parte).
 ANEXO 1.
 COMPONENTES DE TRASLADO DE COMPRAS DE ENERGÍA DE AGPE Y GD.
 Transitoriamente, para efectos de traslados de precios de compras de energía de AGPE y los GD que sean con destino al mercado regulado y de acuerdo con las definiciones aquí establecidas, las variables de entrada que se tendrán en cuenta en el componente del de la formula tarifaria establecida en las Resoluciones CREG 119 de 2007, 129 de 2019 y 142 de 2019, o aquellas que las modifiquen o sustituyan, serán las que se presentan a continuación:
-Costo de compra de energía a AGPE y los GD por parte del comercializador i para el mes m, para el mercado de comercialización j, expresado en pesos por kilovatio hora (COP/kWh)
-Cantidad por unidad de energía total comprada por el comercializador i en el mes m-1 con destino al mercado regulado mediante: i) las compras de energía a los GD que aplican el literal b) del artículo 22 de esta resolución; y ii) excedentes de AGPE que aplican los literales b) de los numerales 1) y 2) del artículo 23 de esta Resolución.
-Precio de la energía comprada en Bolsa por el comercializador i, en el mes m-1, expresado en pesos por kilovatio hora (COP/kWh), cuando las cantidades adquiridas en contratos no cubran la totalidad de la demanda regulada.
+| Costo de compra de energía a AGPE y los GD por parte del comercializador i para el mes m, para el mercado de comercialización j, expresado en pesos por kilovatio hora (COP/kWh)
+| Cantidad por unidad de energía total comprada por el comercializador i en el mes m-1 con destino al mercado regulado mediante: i) las compras de energía a los GD que aplican el literal b) del artículo 22 de esta resolución; y ii) excedentes de AGPE que aplican los literales b) de los numerales 1) y 2) del artículo 23 de esta Resolución.
+| Precio de la energía comprada en Bolsa por el comercializador i, en el mes m-1, expresado en pesos por kilovatio hora (COP/kWh), cuando las cantidades adquiridas en contratos no cubran la totalidad de la demanda regulada.
 Donde:
 Además, para cada variable anterior se tiene:
-Mes para el cual se calcula el Costo Unitario de Prestación del Servicio.
-Comercializador minorista i.
-Mercado de comercialización j.
-Demanda comercial regulada del comercializador minorista i en el mes m-1.
-Precio en Bolsa en la hora h ($/kWh), del mes m-1.
-Compras en Bolsa del Comercializador Minorista i (kWh) en la hora h, del mes m-1.
-hora h del mes m-1 (H es el total de horas en el mes m-1).
-Relación entre: i) Cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual a 0,1 MW, que se les aplica crédito de energía de acuerdo con el literal a) del numeral 1) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
+| Mes para el cual se calcula el Costo Unitario de Prestación del Servicio.
+| Comercializador minorista i.
+| Mercado de comercialización j.
+| Demanda comercial regulada del comercializador minorista i en el mes m-1.
+| Precio en Bolsa en la hora h ($/kWh), del mes m-1.
+| Compras en Bolsa del Comercializador Minorista i (kWh) en la hora h, del mes m-1.
+| hora h del mes m-1 (H es el total de horas en el mes m-1).
+| Relación entre: i) Cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual a 0,1 MW, que se les aplica crédito de energía de acuerdo con el literal a) del numeral 1) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
 Se calcula de la siguiente forma (valor adimensional):
 Donde:
 Corresponde a la energía de qué trata el artículo 26 de esta resolución, para el AGPE u, con capacidad instalada o nominal menor o igual a 0,1 MW, expresado en kWh, del Comercializador Minorista i, en el mercado de comercialización mj, en el mes m-1.
 es el número total de AGPE, con capacidad instalada o nominal menor o igual a 0,1 MW, del comercializador minorista i que tienen valores asociados a de qué trata el artículo 26 de esta resolución (el subíndice u indica el usuario).
 es el número total de mercados de comercialización donde el comercializador i tiene AGPE con capacidad instalada o nominal menor o igual a 0,1 MW y con valores asociados a de qué trata el artículo 26 de esta resolución. El parámetro mj es usado para iterar a través de los mercados de comercialización.
-Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 0,1 MW, para la energía que se les aplica crédito de energía de acuerdo con el literal a) del numeral 1) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
+| Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 0,1 MW, para la energía que se les aplica crédito de energía de acuerdo con el literal a) del numeral 1) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
 Donde:
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
 Componente variable del Costo Unitario de Prestación del Servicio en $/kWh, en el mes m-1, según lo establecido en la Resolución CREG 119 de 2007 o aquella que la modifique o sustituya. En el caso de usuarios no regulados es el costo del servicio pactado.
 Margen de comercialización en $/kWh, en el mes m-1, según lo establecido en la Resolución CREG 119 de 2007 o aquella que la modifique o sustituya. En el caso de usuarios no regulados es el costo pactado.
-Relación entre: i) cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, que se les aplica crédito de energía de acuerdo con el literal a) numeral 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
+| Relación entre: i) cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, que se les aplica crédito de energía de acuerdo con el literal a) numeral 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
 Se calcula de la siguiente forma (valor adimensional):
 Donde:
 Corresponde a la energía de que trata el artículo 26 de esta resolución, para el AGPE u, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, expresado en kWh, del Comercializador Minorista i, en el mercado de comercialización mj, en el mes m-1.
 es el número total de AGPE, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, del comercializador minorista i que tienen valores asociados a la variable de qué trata el artículo 26 de esta resolución (el subíndice u indica el usuario)
 es el número total de mercados de comercialización donde el comercializador i tiene AGPE con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, y con valores asociados a la variable de qué trata el artículo 26 de esta resolución. El parámetro mj es usado para iterar a través de los mercados de comercialización.
-Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, para la energía que le aplica crédito de energía de acuerdo con el literal a) numeral 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
+| Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal mayor a 0,1 MW y menor o igual a 1 MW, para la energía que le aplica crédito de energía de acuerdo con el literal a) numeral 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
 Donde:
 Costo de compra de energía ($/kWh) para el mes m-1, del comercializador minorista i, según lo establecido en la Resolución CREG 119 de 2007 o aquella que la modifique o sustituya. En el caso de usuarios no regulados es el costo pactado.
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable Aplica misma definición relacionada cuando se definió la variable
-Relación entre: i) cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, que les aplica lo establecido en los literales b) de los numerales 1) y 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii) Se calcula de la siguiente forma (valor adimensional):
+| Relación entre: i) cantidad de excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, que les aplica lo establecido en los literales b) de los numerales 1) y 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii) Se calcula de la siguiente forma (valor adimensional):
 Donde:
 corresponde a la energía de qué trata el artículo 26 de esta resolución, para el AGPE u, con capacidad instalada o nominal menor o igual a 1 MW, expresado en kWh, del Comercializador Minorista i, en el mercado de comercialización mj.
 es el número total de AGPE, con capacidad instalada o nominal menor o igual a 1 MW, del comercializador minorista i que tienen valores asociados a la variable de qué trata el artículo 26 de esta resolución (el subíndice u indica el usuario).
 es el número total de mercados de comercialización donde el comercializador i tiene AGPE con capacidad instalada o nominal menor o igual a 1 MW y con valores asociados a la variable de qué trata el artículo 26 de esta resolución. El parámetro mj es usado para iterar a través de los mercados de comercialización.
 hx: corresponde a la variable definida en el artículo 26 de esta resolución.
-Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, para la energía que le aplica lo establecido en los literales b) de los numerales 1) y 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
+| Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, para la energía que le aplica lo establecido en los literales b) de los numerales 1) y 2) del artículo 25 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
 Donde:
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
 hx: corresponde a la variable definida en el artículo 26 de esta resolución.
-Relación entre: i) excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual 1 MW, que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
+| Relación entre: i) excedentes de energía de los AGPE, con capacidad instalada o nominal menor o igual 1 MW, que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado; y ii)
 Se calcula de la siguiente forma (valor adimensional):
 Donde:
 corresponde a la energía excedente en la hora h para el AGPE u, con capacidad instalada menor o igual a 1 MW, expresado en kWh, del Comercializador Minorista i, en el mercado de comercialización mj, en el mes m-1, que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución.
 es el número total de AGPE, con capacidad instalada o nominal menor o igual a 1 MW, del comercializador minorista i, que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución.
 es el número total de mercados de comercialización donde el comercializador i tiene AGPE con capacidad instalada o nominal menor o igual a 1 MW, y que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución. El parámetro mj es usado para iterar a través de los mercados de comercialización.
-Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, para la energía que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
+| Precio promedio ponderado actualizado para el mes m-1, de los AGPE, con capacidad instalada o nominal menor o igual a 1 MW, para la energía que le aplica lo establecido en el literal b) numeral 1) del artículo 23 de esta resolución, para el Comercializador Minorista i, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
 Donde:
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
 Aplica misma definición relacionada cuando se definió la variable
-Relación entre: i) energía de los GD con capacidad instalada o nominal menor a 1 MW, que les aplica lo establecido en el literal b) del artículo 22 de esta resolución, y que la energía es comprada por el Comercializador Minorista i en los mercados de comercialización mj donde se encuentre integrado con el OR, en la hora h, liquidados en el mes m-1, con destino al mercado regulado; y ii)
-Se calcula de la siguiente forma (valor adimensional):
+| Relación entre: i) energía de los GD con capacidad instalada o nominal menor a 1 MW, que les aplica lo establecido en el literal b) del artículo 22 de esta resolución, y que la energía es comprada por el Comercializador Minorista i en los mercados de comercialización mj donde se encuentre integrado con el OR, en la hora h, liquidados en el mes m-1, con destino al mercado regulado; y ii) Se calcula de la siguiente forma (valor adimensional):
 Donde:
 corresponde a la energía en la hora h para el generador distribuido gd, con capacidad instalada menor a 1 MW, expresado en kWh, que vende al Comercializador Minorista i que está integrado con el OR en el mercado de comercialización mj, en el mes m-1, que le aplica lo establecido en el literal b) del artículo 22 de esta resolución.
 es el número total de generadores distribuidos, con capacidad instalada menor a 1 MW, del comercializador minorista i en los mercados de comercialización mj donde este se encuentre integrado con el OR y que les aplica lo establecido en el literal b) del artículo 22 de esta resolución.
-Precio promedio ponderado actualizado para el mes m-1, de los generadores distribuidos, con capacidad instalada o nominal menor a 1 MW, para la energía que le aplica lo establecido en el literal b) del artículo 22 de esta resolución, para el Comercializador Minorista i en los mercados de comercialización mj donde este se encuentre integrado con el OR, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así:
-Donde:
-Aplica misma definición relacionada cuando se definió la variable
-Aplica misma definición relacionada cuando se definió la variable .
+| Precio promedio ponderado actualizado para el mes m-1, de los generadores distribuidos, con capacidad instalada o nominal menor a 1 MW, para la energía que le aplica lo establecido en el literal b) del artículo 22 de esta resolución, para el Comercializador Minorista i en los mercados de comercialización mj donde este se encuentre integrado con el OR, liquidados en el mes m-1, con destino al mercado regulado. Es expresado en pesos por kilovatio hora (COP/kWh) y se calcula así: Donde: Aplica misma definición relacionada cuando se definió la variable Aplica misma definición relacionada cuando se definió la variable .
 PARÁGRAFO. Para efectos de esta resolución, la demanda comercial regulada para los agentes comercializadores que corresponda tiene en cuenta los excedentes de autogeneración como se calcula en:
 a. El numeral 1, literal b), literal ii del artículo 24 de esta resolución.
 b. El numeral 2.2, literal b), literal ii del artículo 24 de esta resolución.

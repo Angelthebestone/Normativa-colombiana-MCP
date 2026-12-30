@@ -5,7 +5,7 @@ import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { exigirOrigen } from '../../../nucleo/http/index.ts'
-import { actosDe, deListado, identificar, limpio, segunTipo, seccionesDelTipo } from '../listado.ts'
+import { actosDe, deListado, identificar, limpio, segunTipo, seccionesDelTipo } from '../adaptador.ts'
 import { leerPdf } from '../../../nucleo/documento/lectura.ts'
 
 const CNE = 'https://www.cne.gov.co'
@@ -63,7 +63,8 @@ export const cndj = deListado({
         const epigrafe = celda(0) || titulo
         if (!epigrafe) return null
         const { tipo = 'Acuerdo', crudo, numero, anio } = identificar(titulo || epigrafe, 'acuerdo|ley')
-        return { tipo: crudo ? segunTipo(crudo, [['ley', 'Ley']], 'Acuerdo') : tipo, numero, anio: anio || primerAnio(celda(1)) || primerAnio(epigrafe), fecha: celda(1), epigrafe }
+        const limpioEpigrafe = epigrafe.replace(/^(?:acuerdo|ley)\s+(?:no\.?\s*)?\d+\s+(?:del?\s+\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+|de\s+)?\d{4}\s+(?:acuerdo\s+)?/i, '').trim() || epigrafe
+        return { tipo: crudo ? segunTipo(crudo, [['ley', 'Ley']], 'Acuerdo') : tipo, numero: normalizarNumero(numero), anio: anio || primerAnio(celda(1)) || primerAnio(epigrafe), fecha: celda(1), epigrafe: limpioEpigrafe }
       },
     }),
   leer: (url) => leerPdf(cndj, { titulo: `Acto de la ${cndj.nombre}`, url }),

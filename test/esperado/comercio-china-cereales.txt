@@ -1,0 +1,7 @@
+Modo: comercio exterior. Exportar de Colombia a China. Bloque: arancel. Código: 100630.
+Fuente: Ministerio de Finanzas de China — Arancel (mof_china). Textos de la fuente en chino.
+Estado del bloque: no cubierto. El capítulo 10 no viene como texto en el PDF oficial y no está en la tabla: léelo en el PDF.
+Enlace oficial: https://gss.mof.gov.cn/gzdt/zhengcefabu/202612/P020261228406015643980.pdf
+No significa que no haya arancel ni que sea cero.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -1,0 +1,23 @@
+Modo: comercio exterior. Exportar de Colombia a Brasil. Bloque: arancel. Código: 270900.
+Fuente: Gobierno de Brasil — Siscomex, Gecex y Receita (siscomex). Textos de la fuente en portugués.
+Estado del bloque: cubierto.
+
+1. 27090010 — Óleos brutos de petróleo ou de minerais betuminosos. › De petróleo
+   TEC (arancel externo común, anexo I): 0 %
+   Alícuota aplicada (anexo II): 0 % · acto 272/2021; 391/2022
+   Enlace: https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes
+
+2. 27090090 — Óleos brutos de petróleo ou de minerais betuminosos. › Outros
+   TEC (arancel externo común, anexo I): 0 %
+   Alícuota aplicada (anexo II): 0 % · acto 272/2021; 391/2022
+   Enlace: https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes
+
+Líneas 1-2 de 2.
+ACE 72, línea NALADI/SH 96 27090000: Óleos brutos de petróleo ou de minerais betuminosos. — categoría A: margen de preferencia del 100 %
+Versiones: NCM Vigente em 29/12/2026, Resolução Gecex nº 948/2026; fichero 10-12-2026-anexos-i-a-x-resolucao-gecex-272-21.xlsx; anexo I: Atualizado até Resolução Gecex nº 948, de 4 de agosto de 2026.
+Los anexos IV, V, VI, VIII, IX, X y XI prevalecen sobre la TEC y la alícuota aplicada (lo dice el propio anexo); aquí no se elige cuál aplica.
+La preferencia del ACE 72 usa NALADI/SH 96 (https://www2.aladi.org/biblioteca/publicaciones/aladi/acuerdos/ace/pt/ACE72/web/04_Anexo_II_Ap_2_BR_CO.pdf), distinta de la NCM: verifica la correspondencia. Exige certificado de origen, que no se comprueba.
+ref: comercio:exportar.brasil.arancel.270900.-.1:d26412
+Las tasas van por separado: no se suman ni se calcula el valor a pagar, y que una preferencia o un recargo aplique al envío no se afirma aquí.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

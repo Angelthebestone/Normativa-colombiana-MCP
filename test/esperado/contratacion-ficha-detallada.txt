@@ -54,28 +54,28 @@ Ejecución — Pendiente de amortización: 0 COP
 Ejecución — Pendiente de ejecución: 118.400.000 COP
 Ejecución — transacciones: 2023-01-18 — 0 COP — SECRETARIA DISTRITAL DE SEGURIDAD, CONVIVENCIA Y JUSTICIA
 Entidad — caracterización: Dependencia: Direccion de Operaciones · Orden: Nacional Centralizada · Nivel: Nacional
-Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=True&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
-Documentos 1 a 20 de 72; la lista completa, con esta ref, detallado=true y pagina=2: 
-434428270 SCJ-67-2023..pdf
-434428271 DOCUMENTOS DEL PROCESO.zip
-434428272 DOCUMENTOS DEL CONTRATISTA.zip
-434428273 JHONALEXANDERLOPEZ.zip
-434428275 otrosiAdicionprorrogaOPSJhonalexanderPachon Tecnica 27 de diciembre de 2023.pdf
-434428277 SoportesAdicionProrroga.zip
-434428278 AdicionProrroga67.docx.pdf
-434428246 1-SISCO ENERO 2023 - JHON LOPEZ.pdf
-434428247 2-SISCO FERBERO 2023 - JHON LOPEZ.pdf
-434428249 3-SISCO MARZO 2023 - JHON LOPEZ.pdf
-434428250 4-SISCO ABRIL 2023 - JHON LOPEZ.pdf
-434428251 5-SISCO MAYO 2023 - JHON LOPEZ.pdf
-434428252 6-SISCO JUNIO 2023 - JHON LOPEZ.pdf
-434428253 7-SISCO JULIO 2023 - JHON LOPEZ.pdf
-434428254 8-SISCO AGOSTO 2023 - JHON LOPEZ.pdf
-434428227 Acta de Inicio Cto 67-2023-Jhon Lopez (1).pdf
+Descarga de un documento: https://community.secop.gov.co/Public/Archive/RetrieveFile/Index?DocumentId=<id>&InCommunity=False&InPaymentGateway=False&DocUniqueIdentifier= (pon su id en lugar de <id>)
+Documentos 1 a 20 de 78; la lista completa, con esta ref, detallado=true y pagina=2:
 621099979 Cert de cumplimiento.pdf
+621099137 Informe Final.pdf
+621096158 Pago 16 ABRIL 2024.zip
+559285108 Informe final 067 2023.zip
 559284598 Certificado de cumplimiento 067 2023.zip
-434428241 Comprobante_Pago ABRIL_63644752.pdf
-434428244 Comprobante_Pago ENERO_61110573.pdf
+559272531 Evidencias abril 2024 067 2023.pdf
+559272315 Memorando abril 2024 067 2023.pdf
+559269044 Memorando marzo 2024 067 2023.pdf
+559268852 Evidencias mzo 2024 067 2023.zip
+559252354 Evidencias y memorando feb 2024 067 2023.pdf
+559223430 Evidencias enero 2024 067 2023.zip
+559215773 Memorando y Evidencias dic 2023 067 2023.zip
+559208771 Memorando y evidencias julio 2023 067 2023.pdf
+559206008 Memorando y Evidencias nov 2023 067 2023.zip
+559205654 Memorando y Evidencias oct 2023 067 2023.zip
+559204682 Evidencias y Memorando sept 2023 067 2023.zip
+559204162 Evidencias y Memorando agosto 2023 067 2023.zip
+558867556 Evidencias y memorando junio 2023 067 2023.zip
+558860186 Evidencias y memorando abril 2023 067 2023.zip
+558854407 Evidencias y memorando mzo 2023 067 2023.zip
 Ficha original del contrato: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.4433833&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true
 Identificador OCDS: ocds-k50g02-CO1.BDOS.3789803
 Adiciones y modificaciones: 2026-07-07 — Conclusion — valor publicado 118.400.000 — En cumplimiento a lo señalado en el artículo 2.2.1.1.2.4.3 del Decreto 1082 de 2015; lo dispuesto por la Agencia de Contratación Colombia Compra Eficiente en las Circulares Externas 2; 3 y 6 del 2023 y por el Secretario de Seguridad;…
@@ -85,6 +85,7 @@ Suspensiones y reanudaciones: sin registros en datos.gov.co (no prueba que no ex
 Proponentes del proceso: sin registros en datos.gov.co (no prueba que no existan)
 
 Datos publicados por SECOP II (ANCP - Colombia Compra Eficiente) en datos.gov.co: pueden estar incompletos o haberse actualizado después de esta consulta. No es un certificado de contratación ni prueba el estado procesal, la vigencia o la ejecución del contrato; verifica en el enlace oficial. Valores tal como los publica SECOP, sin columna de moneda.
+Aviso de la capa ampliada: La lista de documentos se tomó de los conjuntos oficiales «SECOP II - Archivos Descarga Historico» de datos.gov.co (medido el 2026-12-30): son los archivos que SECOP II publicó para descarga y puede incluir documentos que ya no figuran en la ficha vigente. La descarga directa en community.secop.gov.co puede bloquear programas; si falla, abre el enlace en el navegador: https://community.secop.gov.co/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=CO1.PCCNTR.4433833&IsFromContractNotice=True&ShowSpreadsheets=False&isModal=true&asPopupView=true.
 El expediente original de SECOP II (API OCDS y ficha pública) puede estar incompleto o cambiar después de esta lectura.
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

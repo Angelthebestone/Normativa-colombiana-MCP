@@ -1,12 +1,34 @@
 import { z } from 'zod'
-import { BASE, buscar, MAXIMO, TIPOS, type Resultado } from '../../fuentes/diario_oficial/index.ts'
-import { esFechaIso, fechaBogota, fechaDmy } from '../../nucleo/fecha.ts'
-import { exigir } from '../../nucleo/parse/errores.ts'
+import { BASE, buscar, MAXIMO, type Resultado, TIPOS } from '../../fuentes/diario_oficial/index.ts'
+import { esFechaIso, fechaBogota, fechaDmy, dmyDe } from '../../nucleo/fecha.ts'
+import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
 import { estricto, limiteDeResultados, textoNoVacio } from '../../nucleo/parse/normalizar.ts'
 import { sinTildes } from '../../nucleo/parse/texto.ts'
 
-export { ANOTACIONES } from '../../nucleo/respuesta/anotaciones.ts'
-export { GUIA } from './guia.ts'
+export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
+
+export const GUIA = `# Guía de uso de \`buscar_diario_oficial\`
+
+Lista los Diarios Oficiales publicados (Imprenta Nacional): número, tipo de edición (Ordinaria, Extraordinaria, Especial, Oficio o Tributario) y fecha de publicación. Sirve para saber qué salió publicado y cuándo, incluso el mismo día, antes de que el Gestor Normativo lo catalogue.
+
+## Filtros
+- \`diario\`: número del diario (ej. \`"53.640"\`); identifica uno solo.
+- \`desde\` y \`hasta\`: fechas de publicación (\`"2026-09-01"\` o \`"01/09/2026"\`).
+- \`tipo\`+\`numero\` de una norma: encuentra el diario que la publicó (\`tipo="ley", numero="2466"\` devuelve el 53.160). \`tipo\` sin \`numero\`, o \`numero\` sin \`tipo\`, se rechaza: el portal no los filtra. \`anio\` (con \`tipo\` y \`numero\`) acota a los diarios publicados ese año o en enero del siguiente: un número de decreto se repite cada año (el Decreto 2663 sale en 40 diarios).
+
+## Volumen
+Sin filtros trae los últimos 100 diarios; el portal los sirve de 10 en 10 y \`limite\` (por defecto 20, máximo 50) recorta los más recientes. La respuesta dice cuántos coinciden y cuántos faltan.
+
+## Qué devuelve
+Una lista numerada de texto plano, con la fecha de consulta y una sola línea de cierre. Un diario se cita por su número y su fecha («Diario Oficial No. 50.649 del 09/07/2018») y se abre por su número en https://svrpubindc.imprenta.gov.co/diario/index.xhtml.
+
+## Qué NO dice
+El listado no dice qué normas contiene cada diario ni trae su texto. Para saber si una norma concreta salió, búscala por tipo y número (\`tipo="ley"\`, \`numero="2466"\`): eso devuelve el diario que la publicó, no su articulado. El texto se lee con \`norma\` en el Gestor Normativo, que puede tardar días en catalogarla; para buscarla por materia, \`norma\` con \`palabras\`.
+
+El PDF de cada diario (el botón «Ver Diario») no tiene enlace estable: la URL la firma la sesión del portal y sin su cookie responde 404 (medido), así que no se entrega como citable; pesa entre 2,8 y 15 MB.
+
+Un vacío no prueba que la norma no exista: prueba que este listado no la muestra. Los filtros del portal son exactos: el número de diario o de norma va sin año, las fechas son las de publicación (no las de expedición) y un diario aparece el mismo día de su publicación o el siguiente.
+`
 
 export const TITULO = 'Buscar en el Diario Oficial (Imprenta Nacional)'
 
@@ -29,10 +51,9 @@ const CIERRE = 'No dice qué normas contiene cada diario ni trae texto ni PDF ci
 const DIARIO = /^\d{1,3}(?:\.?\d{3})*$/
 const NOMBRES = Object.keys(TIPOS) as Array<keyof typeof TIPOS>
 
-const enPortal = (iso: string): string => iso.split('-').reverse().join('/')
 
 function exigirAntes(condicion: unknown, motivo: string): asserts condicion {
-  exigir(condicion, `${motivo} No se consultó ningún portal.`)
+  exigir(condicion, `${motivo} ${SIN_RED}`)
 }
 
 const PRIMER_ANIO = 1864
@@ -43,7 +64,7 @@ function vacio(cabecera: string, { desde }: Rango): string {
   const antiguo = desde !== undefined && Number(desde.slice(0, 4)) < RECIENTE
   const causa = antiguo
     ? 'El listado público está incompleto para años antiguos (medido el 2026-12-26: ningún diario de 1987 ni de 1994, y 2 de 1993): el vacío puede ser del índice.'
-    : `Comprueba que las fechas sean las de publicación y no las de expedición. Un diario aparece el día de su publicación o el siguiente; hoy es ${enPortal(fechaBogota())}.`
+    : `Comprueba que las fechas sean las de publicación y no las de expedición. Un diario aparece el día de su publicación o el siguiente; hoy es ${dmyDe(fechaBogota())}.`
   return `${cabecera}\nLa consulta pública no lista ningún diario con esos filtros. Eso NO significa que la norma no se haya publicado. ${causa}`
 }
 
@@ -52,8 +73,8 @@ const esPosible = (fecha: string): boolean => Number(fecha.split('/')[2]) >= PRI
 function formatear(r: Resultado, p: Params, { desde, hasta }: Rango): string {
   const filtros = [
     p.diario && `número de diario ${p.diario}`,
-    desde && `publicados desde el ${enPortal(desde)}`,
-    hasta && `hasta el ${enPortal(hasta)}`,
+    desde && `publicados desde el ${dmyDe(desde)}`,
+    hasta && `hasta el ${dmyDe(hasta)}`,
     p.tipo && `que contienen una norma de tipo ${p.tipo} número ${p.numero}`,
   ].filter(Boolean)
   const cabecera = `Alcance: consulté la consulta pública de diarios publicados de la Imprenta Nacional (Diario Oficial).\nBúsqueda: ${filtros.join(', ') || 'sin filtros (los últimos 100 diarios publicados)'}.`
@@ -91,7 +112,7 @@ function rangoDe(p: Params): Rango {
   const hasta = fechaDe('hasta', p.hasta)
   exigirAntes(
     !desde || !hasta || desde <= hasta,
-    `El rango está invertido: "desde" (${desde && enPortal(desde)}) es posterior a "hasta" (${hasta && enPortal(hasta)}), y con eso el portal no devuelve nada. Cámbialos de orden.`,
+    `El rango está invertido: "desde" (${desde && dmyDe(desde)}) es posterior a "hasta" (${hasta && dmyDe(hasta)}), y con eso el portal no devuelve nada. Cámbialos de orden.`,
   )
   return { desde, hasta }
 }
@@ -112,5 +133,5 @@ export async function escribir(p: Params): Promise<string> {
   exigirAntes(!diario || DIARIO.test(diario), `"diario" es el número de un Diario Oficial, como "53.640" o "41148": «${diario}» no lo es.`)
   const rango = rangoDe(p)
   const { desde, hasta } = rango
-  return formatear(await buscar({ numero: diario, desde: desde && enPortal(desde), hasta: hasta && enPortal(hasta), tipo, numeroNorma: numero, limite }), p, rango)
+  return formatear(await buscar({ numero: diario, desde: desde && dmyDe(desde), hasta: hasta && dmyDe(hasta), tipo, numeroNorma: numero, limite }), p, rango)
 }

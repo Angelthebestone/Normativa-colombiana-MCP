@@ -1,13 +1,45 @@
-import type { DocumentoPdf, PaginaPdf } from './documento.ts'
-import { ImagenNoSoportadaError, PdfIlegibleError } from './errores.ts'
-import { decodificarCcitt } from './filtros/ccitt.ts'
-import { aplicarFiltros } from './filtros/index.ts'
-import { pngDe } from './png.ts'
-import { componer, IDENTIDAD, matrizDe, matrizO, type Matriz } from './texto/matriz.ts'
-import { recorrerContenido } from './texto/operadores.ts'
-import { Flujo, nombreDe, numeroEn, type Diccionario } from './tipos.ts'
+import { deflateSync } from 'node:zlib'
+import { DocumentoPdf, type PaginaPdf } from './documento.ts'
+import { ImagenNoSoportadaError, PdfIlegibleError, type Diccionario, Flujo, nombreDe, numeroEn } from './tipos.ts'
+import { aplicarFiltros, decodificarCcitt } from './filtros.ts'
+import { componer, IDENTIDAD, type Matriz, matrizDe, matrizO } from './texto/fuente.ts'
+import { recorrerContenido, textoDePagina } from './texto/index.ts'
 
-export type ImagenPagina = { readonly mimeType: 'image/png' | 'image/jpeg'; readonly datos: Uint8Array }
+const FIRMA = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+const TIPO_COLOR = { 1: 0, 3: 2 } as const
+
+type Imagen = { readonly filas: Uint8Array; readonly ancho: number; readonly alto: number; readonly porFila: number; readonly bits: 1 | 8; readonly canales: 1 | 3 }
+
+const CRC = Int32Array.from({ length: 256 }, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1
+  return n
+})
+
+// `zlib.crc32` no existe antes de Node 20.15.
+const crc32 = (bytes: Buffer): number => (bytes.reduce((c, b) => CRC[(c ^ b) & 0xff]! ^ (c >>> 8), -1) ^ -1) >>> 0
+
+function trozo(tipo: string, datos: Uint8Array): Buffer {
+  const cuerpo = Buffer.concat([Buffer.from(tipo, 'latin1'), datos])
+  const marco = Buffer.alloc(8)
+  marco.writeUInt32BE(datos.length, 0)
+  marco.writeUInt32BE(crc32(cuerpo), 4)
+  return Buffer.concat([marco.subarray(0, 4), cuerpo, marco.subarray(4)])
+}
+
+/** Un PNG a partir de sus filas de píxeles, sin filtro. */
+function pngDe({ filas, ancho, alto, porFila, bits, canales }: Imagen): Buffer {
+  const cabecera = Buffer.alloc(13)
+  cabecera.writeUInt32BE(ancho, 0)
+  cabecera.writeUInt32BE(alto, 4)
+  cabecera[8] = bits
+  cabecera[9] = TIPO_COLOR[canales]
+  // Cada fila va precedida de un byte de filtro, que se queda en cero.
+  const crudo = Buffer.alloc((porFila + 1) * alto)
+  for (let y = 0; y < alto; y++) crudo.set(filas.subarray(y * porFila, (y + 1) * porFila), y * (porFila + 1) + 1)
+  return Buffer.concat([FIRMA, trozo('IHDR', cabecera), trozo('IDAT', deflateSync(crudo)), trozo('IEND', Buffer.alloc(0))])
+}
+
+type ImagenPagina = { readonly mimeType: 'image/png' | 'image/jpeg'; readonly datos: Uint8Array }
 type Dibujo = { readonly imagen: Flujo; readonly area: number }
 
 // Una imagen que cubre menos de esta parte de la página es un sello o un logotipo, no un escaneo.
@@ -83,7 +115,7 @@ function aImagen(doc: DocumentoPdf, imagen: Flujo): ImagenPagina {
 }
 
 /** Las imágenes que cubren la página y las que no se pudieron leer, con su motivo. */
-export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readonly imagenes: ReadonlyArray<ImagenPagina>; readonly noSoportadas: ReadonlyArray<string> } {
+function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readonly imagenes: ReadonlyArray<ImagenPagina>; readonly noSoportadas: ReadonlyArray<string> } {
   const [x0, y0, x1, y1] = pagina.caja
   const minima = (Math.abs((x1 - x0) * (y1 - y0)) || 1) * COBERTURA_MINIMA
   const imagenes: ImagenPagina[] = []
@@ -97,4 +129,31 @@ export function imagenesDePagina(doc: DocumentoPdf, pagina: PaginaPdf): { readon
     }
   }
   return { imagenes, noSoportadas }
+}
+
+type PaginaEscaneada = {
+  readonly num: number
+  readonly imagenes: ReadonlyArray<ImagenPagina>
+  readonly noSoportadas: ReadonlyArray<string>
+  readonly texto: string
+}
+
+export type EscaneoPdf = { readonly totalPaginas: number; readonly paginas: ReadonlyArray<PaginaEscaneada>; readonly fueraDeRango: boolean }
+
+// Un sello de radicación o la fecha sobre la imagen no son el texto de la página.
+const TEXTO_DE_SELLO = 300
+
+/** El texto de unas páginas o, donde no lo hay o es solo un sello, sus imágenes; tras pasar `limite` caracteres no añade más. */
+export function escaneoDe(bytes: Uint8Array, desde: number, { cuantas, limite }: { readonly cuantas: number; readonly limite: number }): EscaneoPdf {
+  const doc = new DocumentoPdf(bytes)
+  const primera = Math.max(desde, 1) - 1
+  const elegidas = doc.paginas.slice(primera, primera + cuantas)
+  const paginas: PaginaEscaneada[] = []
+  for (let i = 0, usados = 0; i < elegidas.length && usados <= limite; i++) {
+    const pagina = elegidas[i]!
+    const texto = textoDePagina(doc, pagina).texto.trim()
+    usados += texto.length
+    paginas.push({ num: pagina.num, texto, ...(texto.length > TEXTO_DE_SELLO ? { imagenes: [], noSoportadas: [] } : imagenesDePagina(doc, pagina)) })
+  }
+  return { totalPaginas: doc.paginas.length, paginas, fueraDeRango: !elegidas.length }
 }

@@ -38,3 +38,26 @@ export function filtrosDe(d: Diccionario, resolver: (o: Objeto | undefined) => O
     parms: parms instanceof Map ? [parms] : arregloDe(parms).map((x) => dictDe(resolver(x))),
   }
 }
+
+export class PdfIlegibleError extends Error {
+  constructor(motivo: string) {
+    super(`No se pudo leer el PDF: ${motivo}`)
+    this.name = 'PdfIlegibleError'
+  }
+}
+
+export class PdfProtegidoError extends Error {
+  constructor() {
+    super(
+      'Este PDF está cifrado y no abre con contraseña de usuario vacía: hace falta la contraseña del documento. No es que no tenga texto: es que no se puede descifrar sin ella.',
+    )
+    this.name = 'PdfProtegidoError'
+  }
+}
+
+export class ImagenNoSoportadaError extends Error {
+  constructor(motivo: string) {
+    super(motivo)
+    this.name = 'ImagenNoSoportadaError'
+  }
+}

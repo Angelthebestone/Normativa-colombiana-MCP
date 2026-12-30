@@ -1,0 +1,17 @@
+Lectura de una providencia.
+Laudo arbitral — Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá
+TRIBUNAL ARBITRAL DE NAVELENA S.A.S EN LIQUIDACION JUDICIAL VS. CORPORACIÓN AUTÓNOMA REGIONAL DEL RÍO GRANDE DE LA MAGDALENA
+Fecha: 2022-09-12
+Fuente: Biblioteca digital de la CCB
+URL: https://bibliotecadigital.ccb.org.co/handle/11520/27922
+Estructura: encabezado de la providencia (corporación, partes y proceso) (1226 car.) · antecedentes (148287 car.) · consideraciones de la mayoría (451037 car.) · decisión (4744 car.)
+Sección "decision": 3 bloques, 4741 caracteres de los 604946 de la providencia.
+Bloques 0 a 0 de 3; Párrafo 4 (parte 1 de 3) a Párrafo 4 (parte 1 de 3): 1583 caracteres; quedan 3158. Trozo siguiente: jurisprudencia con corte="ccb", id="6e15d962-ec49-44ab-bbc5-a0937cd8a22f", seccion="decision", cabecera=true, limite_caracteres=400, desde=1.
+--- decisión ---
+RESUELVE Primero. Declarar probada la excepción de caducidad de la acción frente a las pretensiones declarativas Nos. 1.6, 1.7, 2.2, 2.3, 2.4, 2.5, 2.10, 3.1 a 3.13 y frente a la pretensión condenatoria 1.1, formulada por CORMAGDALENA y Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá 202 por la AGENCIA NACIONAL DE DEFENSA JURÍDICA DEL ESTADO contra la demanda principal reformada.
+Segundo. Declarar de oficio caducada la acción en relación con las pretensiones declarativas 1.3, 2.6. 2.7, 2.11 y en relación con las pretensiones de condena 1.3, 1.5 y 1.7 de la demanda principal reformada.
+Tercero. Declarar parcialmente probadas las excepciones formuladas por CORMAGDALENA contra la demanda principal reformada, denominadas “Inexistencia del derecho sustancial que da lugar a los derechos litigiosos”, “Ausencia de buena fe por parte de Navelena S.A.S. en la ejecución del Contrato de APP No. 001 del 2014 y creación de obligaciones sin sustento para ser reconocidas por CORMAGDALENA”, “Asunción (integral) de riesgo por parte del asociado y desconocimiento por parte del asociado de la distribución de riesgos en el contrato de asociación público privada” y “Obligación legal de revertir los bienes objeto de reversión”.
+Cuarto. Declarar parcialmente probada la excepción formulada por la AGENCIA NACIONAL DE DEFENSA JURÍDICA DEL ESTADO contra la demanda principal reformada denominada “De la correcta aplicación de la Fórmula para la compensación por Terminación Anticipada del Contrato”.
+Quinto. Denegar las pretensiones de la demanda principal reformada.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

@@ -59,3 +59,5 @@ qa-*.ts
 # empaqueta el directorio. El 2026-12-04 .sonda/ pesaba 150 MB.
 .sonda/
 *.tmp.ts
+# La documentación se lee en el repositorio; docs/internal/ ni siquiera está en él.
+docs/

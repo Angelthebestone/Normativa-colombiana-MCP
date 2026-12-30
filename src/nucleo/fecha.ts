@@ -1,8 +1,16 @@
 import { sinTildes } from './parse/texto.ts'
 
-const BOGOTA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' })
+// Colombia es UTC-5 fijo desde el 7 de febrero de 1993; crear un formateador con zona horaria costaba ~28 ms de arranque (medido el 2026-12-29).
+const SIN_HORARIO_DE_VERANO = Date.UTC(1993, 1, 8)
+const CINCO_HORAS_MS = 5 * 60 * 60 * 1000
+let historico: Intl.DateTimeFormat | undefined
 
-export const fechaBogota = (instante: Date = new Date()): string => BOGOTA.format(instante)
+export function fechaBogota(instante: Date = new Date()): string {
+  const ms = instante.getTime()
+  if (ms >= SIN_HORARIO_DE_VERANO) return new Date(ms - CINCO_HORAS_MS).toISOString().slice(0, 10)
+  historico ??= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' })
+  return historico.format(instante)
+}
 
 export const anioBogota = (instante: Date = new Date()): number => Number(fechaBogota(instante).slice(0, 4))
 
@@ -29,6 +37,9 @@ export function fechaDmy(texto: string): string {
   const m = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/.exec(texto)
   return m ? isoDe(m[3]!, m[2]!, m[1]!) : ''
 }
+
+/** @example dmyDe('2026-01-05') // '05/01/2026' */
+export const dmyDe = (iso: string): string => iso.split('-').reverse().join('/')
 
 /** @example fechaEscrita('15 de enero de 2026') // '2026-01-15' */
 export function fechaEscrita(texto: string): string {

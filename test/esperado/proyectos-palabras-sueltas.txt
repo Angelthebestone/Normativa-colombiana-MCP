@@ -1,0 +1,23 @@
+Proyectos en trámite o en consulta: NINGUNO es norma vigente.
+Cámara de Representantes (proyectos): 1 de 1 mostrados.
+Senado de la República (proyectos): 1 de 48 mostrados. Ningún título trae la frase «modifica ley»: se buscó «modifica» y quedan los que tienen todas las palabras.
+
+1. Proyecto de ley Cámara 148/2025 — POR MEDIO DE LA CUAL SE MODIFICA LEY 1454 de 2011, SE INCLUYEN LOS TERRITORIOS AFRODESCENDIENTES EN EL ORDENAMIENTO TERRITORIAL Y SE DICTAN OTRAS DISPOSICIONES.
+   Estado según Cámara: Archivado
+   Legislatura: 2025-2026
+   Autores: Alirio Uribe Muñoz, Dorina Hernández Palomino, Etna Tamara Argote Calderón, Pedro José Suárez Vacca
+   Enlace: https://www.camara.gov.co/integracion-territorial-afrodescendiente-213/
+   ref: proyecto:camara:integracion-territorial-afrodescendiente-213
+
+2. Proyecto de ley Senado 377/2026, Cámara 355/2024 — POR MEDIO DE LA CUAL SE IMPLEMENTA LA ENSEÑANZA PARA LA PAZ Y LA RECONCILIACIÓN Y SE MODIFICA LA LEY 1732 DE 2014
+   Estado según Senado: ARCHIVADO
+   Legislatura: 2025-2026
+   Comisión: SEXTA
+   Autores: H.R. ADRIANA CAROLINA ARBELÁEZ GIRALDO, BAYARDO GILBERTO BETANCOURT PÉREZ, BETSY JUDITH PÉREZ ARANGO, CARLOS ALBERTO CUENCA CHAUX, GERSEL LUIS PÉREZ ALTAMIRANDA, HERNANDO GONZÁLEZ, JAIME RODRÍGUEZ…
+   Enlace: https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9920
+   ref: proyecto:senado:pdly-9920
+
+Hay más: sube limite (hasta 50) o acota con palabras, numero o anio.
+Lee uno con norma: proyectos=true y su ref.
+
+Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

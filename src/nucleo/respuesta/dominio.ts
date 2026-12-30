@@ -1,3 +1,15 @@
+import { sinTildes } from '../parse/texto.ts'
+import { leerUrl } from '../url.ts'
+
+/** Una fuente que falló no es una fuente vacía. */
+export const lineaDeFallo = (nombre: string, fallo: string): string => `${nombre} FALLÓ: ${fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`
+
+/** Qué campos de una ficha no publica la fuente; nada si están todos. */
+export function lineaDeAusentes(campos: ReadonlyArray<readonly [string, string | undefined]>): ReadonlyArray<string> {
+  const ausentes = campos.filter(([, v]) => v === undefined).map(([k]) => k.toLowerCase().replace(/\bsecop\b/g, 'SECOP'))
+  return ausentes.length ? [`La fuente no publica: ${ausentes.join(', ')}.`] : []
+}
+
 const TOPE_DOMINIO = 8_000
 
 export type Elemento = { readonly titulo: string; readonly lineas: ReadonlyArray<string>; readonly ref?: string }
@@ -45,7 +57,7 @@ function estadoDeFuentes({ fuentes, pagina, sobreVacio }: Listado): ReadonlyArra
     ...visibles.map((f) => `${conClave([f])}: ${f.elementos.length} en la página ${pagina}; ${f.hayMas ? `hay más: pide pagina=${pagina + 1}` : 'no hay más páginas'}.${f.nota ? ` ${f.nota}` : ''}`),
     ...(sinCupo.length ? [[`Con resultados que no cupieron en esta página: ${conClave(sinCupo)}; pide pagina=${pagina + 1} o repite con su clave en fuente.`, ...notasDe(sinCupo)].join(' ')] : []),
     ...(vacias.length ? [[`Respondieron vacío para estos filtros (página ${pagina}): ${conClave(vacias)}. ${sobreVacio}`, ...notasDe(vacias)].join(' ')] : []),
-    ...fuentes.flatMap((f) => ('fallo' in f ? [`${f.nombre} FALLÓ: ${f.fallo.replace(/\.?$/, '.')} No es un vacío: no se sabe qué publica; reintenta más tarde.`] : 'omitida' in f ? [f.omitida] : [])),
+    ...fuentes.flatMap((f) => ('fallo' in f ? [lineaDeFallo(f.nombre, f.fallo)] : 'omitida' in f ? [f.omitida] : [])),
   ]
 }
 
@@ -104,7 +116,7 @@ type Bloque = { readonly cabeza: ReadonlyArray<string>; readonly campos: Readonl
 /** Escribe los bloques y, si no caben en el tope, recorta los campos más largos y lo dice. */
 function escribirBloques(bloques: ReadonlyArray<Bloque>): string {
   const unir = (tope: number): string =>
-    bloques.flatMap((b) => [...b.cabeza, ...b.campos.map(([etiqueta, valor]) => `${etiqueta}: ${recortarA(valor, tope)}`), ...b.pie]).join('\n')
+    bloques.flatMap((b) => [...b.cabeza, ...b.campos.map(([etiqueta, valor]) => `${etiqueta}:${valor.startsWith('\n') ? '' : ' '}${recortarA(valor, tope)}`), ...b.pie]).join('\n')
   const completa = unir(Infinity)
   if (completa.length <= TOPE_DOMINIO) return completa
   const fijo = bloques.flatMap((b) => [...b.cabeza, ...b.pie]).join('\n').length
@@ -121,9 +133,41 @@ type FichaPorSecciones = { readonly modo?: string; readonly titulo: string; read
 const bloqueDe = (s: Seccion): Bloque => {
   const cabeza = ['', `## ${s.nombre} (${s.clave})`]
   if ('aviso' in s) return { cabeza: [...cabeza, s.aviso], campos: [], pie: [] }
-  return { cabeza: [...cabeza, s.titulo], campos: s.campos, pie: s.pie }
+  // La ficha de empresa repite el título en «Razón social», que es el campo que se compara entre fuentes.
+  const repetido = s.campos.some(([etiqueta, valor]) => etiqueta === 'Razón social' && valor === s.titulo)
+  return { cabeza: repetido ? cabeza : [...cabeza, s.titulo], campos: s.campos, pie: s.pie }
 }
 
 /** Una ficha con una sección por fuente; las vacías, caídas o apagadas también salen, con su motivo. */
 export const escribirSecciones = ({ modo = 'ficha', titulo, secciones, pie }: FichaPorSecciones): string =>
   escribirBloques([{ cabeza: [primeraLinea(modo, secciones), titulo], campos: [], pie: [] }, ...secciones.map(bloqueDe), { cabeza: ['', ...pie], campos: [], pie: [] }])
+
+function archivoDe(url: string): string {
+  const crudo = url.split(/[?#]/)[0]!.split('/').pop() ?? ''
+  try {
+    return decodeURIComponent(crudo)
+  } catch {
+    return crudo // Un «%» suelto en el nombre no es un código: se lee tal cual.
+  }
+}
+
+/** Avisa cuando el número de un epígrafe no es el del archivo que enlaza. */
+export function advertenciaPortalRoto(epigrafe: string, url: string): string | null {
+  const numero = /\b(?:ley|decreto|resolucion|circular|acuerdo|acto|auto|sentencia)\s+(?:n[ºo°.]*\s*)?(\d{1,6})\b/.exec(sinTildes(epigrafe).toLowerCase())?.[1]
+  const delArchivo = [...archivoDe(url).matchAll(/\b\d{3,6}\b/g)].map(([n]) => n).filter((n) => !/^(19|20)\d{2}$/.test(n))
+  if (!numero || !delArchivo.length || delArchivo.some((n) => n.includes(numero))) return null
+  return `Advertencia: el número del epígrafe (${numero}) no coincide con el del archivo enlazado (${delArchivo[0]}): ${url}. Verifica antes de citar.`
+}
+
+const MANTENIMIENTO =
+  /en mantenimiento|bajo mantenimiento|en construcci[oó]n|fuera de servicio|service unavailable|under maintenance|temporalmente no disponible|sitio no disponible/i
+
+/** Por qué una respuesta no es el documento pedido, o `undefined` si puede serlo. */
+export function diagnosticarRespuesta(pedida: string, { status, cabeceras, cuerpo }: { readonly status: number; readonly cabeceras: Record<string, string>; readonly cuerpo: string }): string | undefined {
+  if (status >= 300 && status < 400) {
+    const { location } = cabeceras
+    if (!location) return `redirige con ${status} sin decir a dónde`
+    return leerUrl(location, pedida)?.toString() === new URL(pedida).toString() ? `${status} que apunta a la misma URL (bucle)` : undefined
+  }
+  return MANTENIMIENTO.test(cuerpo.slice(0, 2000)) ? 'página de mantenimiento' : undefined
+}

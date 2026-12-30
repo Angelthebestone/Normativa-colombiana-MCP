@@ -1,6 +1,6 @@
 import { Memoria, TTL_BUSQUEDA_MS } from '../../../nucleo/cache/memoria.ts'
 import { parsearCita, rutaDeSentencia } from '../../../nucleo/citas/index.ts'
-import { pedir, type Respuesta } from '../../../nucleo/http/index.ts'
+import { type Opciones, pedir, type Respuesta } from '../../../nucleo/http/index.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { sinVacias } from '../../../nucleo/parse/stopwords.ts'
@@ -54,15 +54,24 @@ function aProvidencia({ _id, _source: s = {} }: Hit): Providencia {
 
 const deHits = ({ total, hits = [] }: Hits): { total: number; items: Providencia[] } => ({ total: total?.value ?? hits.length, items: hits.map(aProvidencia) })
 
-async function traer(url: string, plazo = 60_000): Promise<string> {
+async function traer(url: string, opciones: Pick<Opciones, 'plazo' | 'servicio'> = {}): Promise<string> {
   let r: Respuesta
   try {
-    r = await pedir(url, { plazo, accept: 'application/json,text/html,*/*' })
+    r = await pedir(url, { accept: 'application/json,text/html,*/*', ...opciones })
   } catch (e) {
     throw new Error(`No se pudo contactar la relatoría de la Corte Constitucional (${mensajeDe(e)}).`)
   }
   if (r.status !== 200) throw new Error(`La relatoría de la Corte respondió ${r.status} al pedir ${url}.`)
   return r.cuerpo
+}
+
+// El buscador depende de un Elasticsearch que cae solo (500 «No alive nodes», medido el 2026-12-29); las sentencias se siguen leyendo.
+async function traerDelBuscador(consulta: string, plazo?: number): Promise<string> {
+  try {
+    return await traer(`${BUSCADOR}?${consulta}`, { servicio: 'buscador', ...(plazo ? { plazo } : {}) })
+  } catch (e) {
+    throw new Error(`${mensajeDe(e)} Falló su buscador; una sentencia concreta puede leerse con tipo, numero y anio.`)
+  }
 }
 
 // El buscador mezcla avisos en HTML antes y después del JSON.
@@ -89,7 +98,7 @@ async function consultar(termino: string, v: Ventana): Promise<Consulta> {
     tipo: 'json',
   })
   if (v.pagina > 1) p.set('pagina', String(v.pagina))
-  const cuerpo = await traer(`${BUSCADOR}?${p}`)
+  const cuerpo = await traerDelBuscador(p.toString())
   if (/no fue posible ejecutar b[úu]squedas flexibles/i.test(cuerpo)) return combinarNucleos(termino, v)
   const json = jsonEmbebido<{ data?: { hits?: Hits }; parametros?: { rangomin?: number } }>(cuerpo)
   const hits = json?.data?.hits
@@ -145,7 +154,7 @@ export async function buscar(termino: string, { limite, tipos, pagina = 1, ...ve
 
 /** Las providencias que la relatoría registra como citantes de otra. */
 export async function citantes(id: string): Promise<{ total: number; items: Providencia[] }> {
-  const cuerpo = await traer(`${BUSCADOR}?&prov_id=${encodeURIComponent(id)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`, 40_000)
+  const cuerpo = await traerDelBuscador(`&prov_id=${encodeURIComponent(id)}&buscar_por=&searchOption=&accion=ver_modal_detalle_providencia&tipo=json`, 40_000)
   const hits = jsonEmbebido<{ citaciones?: { hits?: Hits } }>(cuerpo)?.citaciones?.hits
   if (hits) return deHits(hits)
   throw new Error(`La relatoría no devolvió la relación de citaciones de la providencia ${id} (respuesta sin el bloque esperado). No se puede afirmar que nadie la cite.`)

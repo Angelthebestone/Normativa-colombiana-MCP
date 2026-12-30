@@ -1,10 +1,13 @@
-/** Ciclos de ejecución y dirección de dependencias de `src/`. */
+/** Ciclos de ejecución, dirección de dependencias y tamaño de los ficheros de `src/`. */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import ts from 'typescript'
 import { ficherosTs } from './ficheros.ts'
 
 const FICHEROS = ficherosTs('src')
+const MAXIMO_LINEAS = 500
+
+const lineasDe = (fichero: string): number => readFileSync(fichero, 'utf8').trimEnd().split('\n').length
 
 /** Lo que monta el servidor: puede importar de todo, porque ese es su trabajo. */
 const NUCLEO = 'nucleo'
@@ -14,7 +17,7 @@ const FACETA = 'faceta'
 const FUENTE = 'fuente:'
 const DOMINIO = 'dominio:'
 /** Dominios con carpeta propia que agrupa varios portales: `fuentes/<dominio>/<portal>/`. */
-const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion', 'empresa', 'persona', 'datos'])
+const DOMINIOS_CON_PORTALES: ReadonlySet<string> = new Set(['contratacion', 'empresa', 'persona', 'datos', 'comercio'])
 
 /** La familia de un fichero: es lo que decide qué puede importar. */
 function familia(fichero: string): string {
@@ -152,6 +155,10 @@ const problemas = [
     return motivo ? `${a.desde} -> ${a.hacia}: ${motivo}` : ''
   }),
   ...ciclos().map((ciclo) => `ciclo de ejecución: ${ciclo}`),
+  ...FICHEROS.flatMap((f) => {
+    const n = lineasDe(f)
+    return n > MAXIMO_LINEAS ? [`${f}: ${n} líneas; el máximo por fichero es ${MAXIMO_LINEAS}`] : []
+  }),
 ].filter(Boolean)
 
 for (const problema of [...new Set(problemas)].sort()) process.stdout.write(`${problema}\n`)

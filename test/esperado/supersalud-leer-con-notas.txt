@@ -28,6 +28,6 @@ Implementación del marco estratégico (Ejes, estrategias y metas) del Plan de D
 Evaluación | Evaluación del proceso de implementación y del resultado de las metas en el marco de los Ejes Estratégicos | 2025, 2027, 2029 y 2031
 Ajustes a la implementación | Modificación de los elementos estratégicos y/o operativos que requieran ajuste según los resultados de la evaluación mencionados en el hito anterior, en el marco de la implementación del Plan Decenal de Salud Pública | 2026, 2028 y 2030
 Trozo siguiente: norma con ref="sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm", limite_caracteres=3000, desde=2.
-Acto de Superintendencia Nacional de Salud — ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
+Resolución 1035 de 2022 — MINISTERIO DE SALUD Y PROTECCIÓN SOCIAL (normograma de Superintendencia Nacional de Salud) — ref: sectorial:supersalud:https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_1035_2022.htm
 
 Consulta del AAAA-MM-DD. Fuente oficial; los datos se publican con propósitos informativos. Verifica siempre en el enlace antes de tomar una decisión.

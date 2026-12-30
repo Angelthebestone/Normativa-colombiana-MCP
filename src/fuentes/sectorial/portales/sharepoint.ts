@@ -1,11 +1,10 @@
-import { pedirOk } from '../../../nucleo/http/index.ts'
-import { identidadDeTitulo, normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
+import { exigirOrigen, type Origen, pedirOk } from '../../../nucleo/http/index.ts'
+import { normalizarNumero, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
 import { CanarioError } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { colapsarEspacios } from '../../../nucleo/parse/texto.ts'
 import { primerAnio } from '../../../nucleo/fecha.ts'
-import { regulador, type ActoSectorial, type Adaptador, type Metadatos } from '../adaptador.ts'
-import { acto, identificar, porAnio, porTexto, segunTipo } from '../listado.ts'
+import { regulador, type ActoSectorial, type Adaptador, type Metadatos, acto, identificar, porAnio, porTexto, segunTipo } from '../adaptador.ts'
 
 type Fila = Readonly<Record<string, string | number | boolean | null | undefined>> & { readonly File?: { readonly Name?: string; readonly ServerRelativeUrl?: string } }
 
@@ -19,7 +18,27 @@ type ListaOData = Metadatos & {
 }
 
 const TOPE = 300
+// Con anio y palabras se recorre el año entero, hasta este número de páginas de TOPE filas.
+const PAGINAS_POR_ANIO = 5
 const texto = (v: Fila[string]): string => colapsarEspacios(typeof v === 'string' ? v : '')
+
+type PaginaOData = { readonly d?: { readonly results?: Fila[]; readonly __next?: string } }
+
+type Recorrido = { readonly origen: Origen; readonly api: string; readonly paginas: number }
+
+/** Las filas de la consulta y, si `paginas` lo permite, las que siguen; `quedan` si el portal tiene más. */
+async function filasDe(url: string, { origen, api, paginas }: Recorrido): Promise<{ filas: Fila[]; quedan: boolean }> {
+  const filas: Fila[] = []
+  let siguiente: string | undefined = url
+  for (let p = 0; siguiente && p < paginas; p++) {
+    const { cuerpo }: { cuerpo: string } = await pedirOk(`El portal de ${origen.nombre}`, exigirOrigen(origen, siguiente), { accept: 'application/json;odata=verbose' })
+    const d: PaginaOData['d'] = jsonDe<PaginaOData>(cuerpo, api).d
+    if (!Array.isArray(d?.results)) throw new CanarioError(`${api} no trae el campo d.results`)
+    filas.push(...d.results)
+    siguiente = d.__next
+  }
+  return { filas, quedan: siguiente !== undefined }
+}
 
 /** Una biblioteca SharePoint por OData: filtra año y tipo en el servidor y las palabras en local. */
 const biblioteca = (f: ListaOData): Adaptador =>
@@ -35,9 +54,9 @@ const biblioteca = (f: ListaOData): Adaptador =>
       const filtro = f.filtro(o).filter(Boolean).join(' and ')
       if (filtro) params.set('$filter', filtro)
       const base = new URL(f.portal).origin
-      const { cuerpo } = await pedirOk(`El portal de ${f.nombre}`, `${base}/_api/web/lists/GetByTitle(%27${f.lista}%27)/items?${params}`, { accept: 'application/json;odata=verbose' })
-      const filas = jsonDe<{ d?: { results?: Fila[] } }>(cuerpo, f.api).d?.results
-      if (!Array.isArray(filas)) throw new CanarioError(`${f.api} no trae el campo d.results`)
+      const recorrer = o.anio && o.texto ? PAGINAS_POR_ANIO : 1
+      const origen = { nombre: f.nombre, dominios: [base] }
+      const { filas, quedan } = await filasDe(`${base}/_api/web/lists/GetByTitle(%27${f.lista}%27)/items?${params}`, { origen, api: f.api, paginas: recorrer })
       const actos = filas.flatMap((fila) => {
         const ruta = fila.File?.ServerRelativeUrl?.trim()
         const datos = ruta ? f.acto(fila, ruta) : null
@@ -45,7 +64,8 @@ const biblioteca = (f: ListaOData): Adaptador =>
       })
       if (filas.length && !filas.some((f) => f.File?.ServerRelativeUrl)) throw new CanarioError(`${f.api} devolvió filas sin File.ServerRelativeUrl legible`)
       const items = porAnio(porTexto(actos, o.texto), o.anio)
-      return { items: items.slice(0, o.limite), total: items.length, nota: o.anio ? undefined : `Sin año se consultaron los ${filas.length} ${f.registros}.` }
+      const parcial = quedan && recorrer > 1 ? `Se revisaron ${filas.length} actos de ${o.anio} y el portal tiene más: que uno no aparezca no prueba que no esté.` : undefined
+      return { items: items.slice(0, o.limite), total: items.length, nota: o.anio ? parcial : `Sin año se consultaron los ${filas.length} ${f.registros}.` }
     },
   })
 
@@ -82,7 +102,7 @@ const bibliotecaMinsalud = biblioteca({
   id: 'minsalud',
   nombre: 'Ministerio de Salud y Protección Social',
   cobertura: 'Consulta la biblioteca pública Normatividad_Nuevo del Ministerio de Salud y Protección Social (resoluciones, decretos, circulares, acuerdos, conceptos y boletines jurídicos en PDF).',
-  limitaciones: 'Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año aplica el año en servidor. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
+  limitaciones: 'Sin año ni palabras consulta solo los 50 actos más recientes; con palabras revisa hasta 300 actos recientes y filtra el texto en local (OData no permite buscar texto libre en servidor); con año y palabras recorre el año, hasta 1.500 actos, y avisa si no alcanza. Algunos PDF son escaneados y se entregan como imágenes; no publica estado de vigencia.',
   portal: 'https://www.minsalud.gov.co/Normativa/Paginas/actos-administrativos.aspx',
   api: 'la API de Normatividad_Nuevo de MinSalud',
   lista: 'Normatividad_Nuevo',
@@ -94,11 +114,11 @@ const bibliotecaMinsalud = biblioteca({
   },
   acto(f) {
     const titulo = texto(f['Title'])
-    const id = identidadDeTitulo(titulo)
+    const id = identificar(titulo, 'resoluci[oó]n|decreto|circular(?:\\s+externa)?|acuerdo|concepto|ley')
     return {
-      tipo: texto(f['Tipo_x0020_de_x0020_Norma']) || id?.tipo,
-      numero: id?.numero,
-      anio: texto(f['A_x00f1_o']) || id?.anio,
+      tipo: texto(f['Tipo_x0020_de_x0020_Norma']) || id.tipo,
+      numero: id.numero,
+      anio: texto(f['A_x00f1_o']) || id.anio,
       fecha: texto(f['Publicaci_x00f3_n']).slice(0, 10),
       epigrafe: [titulo, texto(f['Descripci_x00f3_n'])].filter(Boolean).join(' — '),
     }
