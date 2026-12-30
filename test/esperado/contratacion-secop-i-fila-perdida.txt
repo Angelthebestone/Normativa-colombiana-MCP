@@ -1,0 +1,2 @@
+isError
+La fila de tu ref ya no se publica igual en SECOP I: el número 13-1-89249 sigue ahí, pero cambió el contratista, el objeto, el valor o la fecha de firma. No se muestra otra fila porque puede ser otro contrato. Búscalo de nuevo con fuente="secop_i" y la entidad, el contratista o palabras del objeto, y usa la ref nueva.

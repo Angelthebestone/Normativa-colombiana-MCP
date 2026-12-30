@@ -555,6 +555,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   // Ronda 4 uso-real: fila elegida en SECOP I, documento legible de un proyecto y homónimo con años sin fila.
   { nombre: 'contratacion-secop-i-varias-filas', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249:89141f' } },
   { nombre: 'contratacion-secop-i-fila', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~c8a7d074:234755' } },
+  { nombre: 'contratacion-secop-i-fila-perdida', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~00000000:2705d0' } },
   { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
   { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
 ]
