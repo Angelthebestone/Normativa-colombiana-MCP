@@ -212,7 +212,9 @@ const MAXIMO_PARTES = 150
 /** Las páginas en que el Senado parte una norma, la primera incluida. */
 function partesDe(html: string, archivo: string): ReadonlyArray<string> {
   if (!html.includes(`${archivo}_pr`)) return [archivo]
-  const partes = [...new Set([archivo, ...partesPorArticulo(html, archivo).values()])].sort()
+  // Todas las opciones del índice: las últimas partes de la Constitución solo listan «TRANSITORIO n» (medido el 2026-12-29).
+  const listadas = (/<select[^>]*>[\s\S]*?<\/select>/i.exec(html)?.[0] ?? '').matchAll(/_pr\d+/g)
+  const partes = [...new Set([archivo, ...[...listadas].map(([parte]) => `${archivo}${parte}`)])].sort()
   if (partes.length > MAXIMO_PARTES) throw new CanarioError(`el índice del Senado de "${archivo}" declara ${partes.length} partes, más de las ${MAXIMO_PARTES} que se descargan`)
   return partes
 }
