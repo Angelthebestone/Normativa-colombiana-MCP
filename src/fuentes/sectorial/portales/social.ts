@@ -2,14 +2,22 @@ import type { Nodo } from '../../../nucleo/html/index.ts'
 import { fechaDmy, primerAnio } from '../../../nucleo/fecha.ts'
 import { pedirBytes, exigirOrigen, pedirOk } from '../../../nucleo/http/index.ts'
 import { identidadDeTitulo, normalizarNumero } from '../../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { ArgumentoInvalidoError, CanarioError } from '../../../nucleo/parse/errores.ts'
 import { cargar, textoDe } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { advertenciaPortalRoto } from '../../../nucleo/respuesta/dominio.ts'
-import { leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
+import { leerActo, leerPdf, textoDeWord } from '../../../nucleo/documento/lectura.ts'
 import { actosDe, conTexto, deListado, delAnioPedido, identificar, indiceAnual, limpio, porAnio, porTexto, segunTipo, type Pagina } from '../adaptador.ts'
 
 const MINTRABAJO = 'https://www.mintrabajo.gov.co'
+const rutaSuinDe = (url: string): string | undefined => {
+  try {
+    const u = new URL(url)
+    return /(?:^|\.)suin-juriscol\.gov\.co$/i.test(u.hostname) ? (u.searchParams.get('ruta') ?? undefined) : undefined
+  } catch {
+    return undefined
+  }
+}
 const filasMintrabajo = (p: Pagina): Nodo =>
   p.raiz.find('table tbody tr').filter((tr) => tr.find('td').length >= 5 && /norma|circular|decreto|resoluci[oó]n|ley/i.test(limpio(tr)))
 
@@ -42,8 +50,11 @@ export const mintrabajo = deListado({
         const suelto = primerAnio(norma)
         const anio = /\bde\s+((?:19|20)\d{2})\b/i.exec(norma)?.[1] ?? (suelto && suelto !== numero ? suelto : primerAnio(fecha))
         const aviso = advertenciaPortalRoto(`${tipo} ${norma}`, url)
+        const rutaSuin = rutaSuinDe(url)
+        const notaSuin = rutaSuin ? `Enlace externo en SUIN-Juriscol: léelo con ref="suin:${rutaSuin}".` : ''
         // Delante: la lista recorta el epígrafe y al final el aviso no se veía.
-        return { tipo: TIPO_SINGULAR[tipo.toLowerCase()] ?? tipo, numero, anio, fecha, epigrafe: aviso ? `⚠ ${aviso} ${epigrafe}` : epigrafe }
+        const prefijo = [aviso, notaSuin].filter(Boolean).join(' ')
+        return { tipo: TIPO_SINGULAR[tipo.toLowerCase()] ?? tipo, numero, anio, fecha, epigrafe: prefijo ? `⚠ ${prefijo} ${epigrafe}` : epigrafe }
       },
     }),
   fusionar: true,
@@ -54,6 +65,15 @@ export const mintrabajo = deListado({
       omitidas && `Se omitieron ${omitidas} filas del portal sin enlace de descarga.`,
       fusionadas && `${fusionadas} duplicado(s) fusionado(s) (la misma norma listada dos veces).`,
     ].filter(Boolean).join(' ')
+  },
+  leer(pedida) {
+    const rutaSuin = rutaSuinDe(pedida)
+    if (rutaSuin) {
+      throw new ArgumentoInvalidoError(
+        `Este acto del marco legal de Mintrabajo está alojado en SUIN-Juriscol, no en mintrabajo.gov.co. Léelo con norma ref="suin:${rutaSuin}" o por tipo, número y año sin institución.`,
+      )
+    }
+    return leerActo(mintrabajo, pedida)
   },
 })
 
@@ -183,6 +203,24 @@ export const unidadvictimas = deListado({
       descartados && `Se excluyeron ${descartados} tutela(s) para no mostrar nombres de accionantes.`,
       total > limite && `Coinciden ${total}; se muestran ${limite}. Afina las palabras, el tipo o el año para llegar al resto.`,
     ].filter(Boolean).join(' ') || undefined,
+  async leer(pedida) {
+    const url = exigirOrigen(unidadvictimas, pedida)
+    const pagina = cargar((await pedirOk(`El portal de ${unidadvictimas.nombre}`, url)).cuerpo)
+    const titulo = limpio(pagina.find('h1').first()) || `Documento de ${unidadvictimas.nombre}`
+    const resumen = textoDe(pagina.find('.elementor-widget-theme-post-content').first())
+    const ficha = pagina.find('[data-elementor-type="single-post"]')
+    const hrefPdf = ficha.find('a[href*="/wp-content/uploads/"][href$=".pdf"], a[href$=".pdf"], a[href*=".pdf?"]').attr('href')?.trim()
+    const pdf = hrefPdf ? new URL(hrefPdf, url).toString() : ''
+    if (!resumen && !pdf) throw new CanarioError(`la ficha de la Unidad para las Víctimas (${url}) ya no trae resumen ni enlace PDF`)
+    const texto = resumen || titulo
+    return {
+      titulo,
+      url,
+      ficha: pdf ? [`PDF: ${pdf}`] : [],
+      urlPdf: pdf || undefined,
+      texto: pdf ? `${texto}\n\nEste adaptador entrega la ficha y el enlace del archivo; abre el PDF para leer el documento completo: ${pdf}` : texto,
+    }
+  },
 })
 
 const VIVIENDA = 'https://www.minvivienda.gov.co'
