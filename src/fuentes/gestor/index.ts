@@ -258,10 +258,16 @@ function anexosPorArticulo(texto: string, enlaces: ReadonlyArray<Enlace>): Norma
 function aplanarPestanas(pagina: Nodo): void {
   pagina.find('button[onclick*="mostrar_ocultar_jurisprudencia"]').cada((boton) => {
     const tarjeta = pagina.find(`#juris${/\((\d+)\)/.exec(boton.attr('onclick') ?? '')?.[1] ?? ''}`)
-    tarjeta.children('.card-header').reemplazar()
+    const cabecera = tarjeta.children('.card-header')
+    const rotulo = cabecera.text()
+    cabecera.reemplazar()
     if (/norma anterior/i.test(boton.text())) {
       tarjeta.insertar('TEXTO ANTERIOR:\n', 'dentro')
       tarjeta.insertar('\nFIN DEL TEXTO ANTERIOR\n', 'detras')
+    } else if (/texto anterior/i.test(rotulo)) {
+      // Solo lo dice la tarjeta (Código Penal, art. 73): se rotula en su renglón sin ocultarlo, porque ahí está la única marca «INEXEQUIBLE» (medido el 2026-12-29).
+      tarjeta.find('p').first().insertar('[La página lo rotula «Texto Anterior»] ', 'dentro')
+      tarjeta.insertar('\n[Fin de lo que la página rotula «Texto Anterior»]\n', 'detras')
     }
     boton.reemplazar()
   })
