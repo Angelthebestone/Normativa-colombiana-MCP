@@ -3,6 +3,7 @@ import type { Origen } from '../../nucleo/http/index.ts'
 import { buscarEnCamara, leerDeCamara, ORIGEN_CAMARA } from './camara.ts'
 import { buscarEnSenado, leerDeSenado, ORIGEN_SENADO } from './senado.ts'
 import { buscarEnSucop, leerDeSucop, ORIGEN_SUCOP } from './sucop.ts'
+import { porPalabrasSueltas } from './palabras.ts'
 import type { FiltroDeProyectos, FuenteDeProyecto, Hallados, Proyecto } from './tipos.ts'
 
 export { refDeProyecto, sinCeros } from './tipos.ts'
@@ -46,7 +47,7 @@ type FuenteDeProyectos = {
 }
 
 export const PROYECTOS: Readonly<Record<FuenteDeProyecto, FuenteDeProyectos>> = {
-  camara: { origen: ORIGEN_CAMARA, formaDeId: /^[\p{L}\p{N}%_-]+$/u, buscar: buscarEnCamara, leer: leerDeCamara },
-  senado: { origen: ORIGEN_SENADO, formaDeId: /^(?:pdly|pal)-\d+$/, buscar: buscarEnSenado, leer: leerDeSenado },
+  camara: { origen: ORIGEN_CAMARA, formaDeId: /^[\p{L}\p{N}%_-]+$/u, buscar: porPalabrasSueltas(buscarEnCamara), leer: leerDeCamara },
+  senado: { origen: ORIGEN_SENADO, formaDeId: /^(?:pdly|pal)-\d+$/, buscar: porPalabrasSueltas(buscarEnSenado), leer: leerDeSenado },
   sucop: { origen: ORIGEN_SUCOP, formaDeId: /^\d+$/, buscar: buscarEnSucop, leer: leerDeSucop },
 }
