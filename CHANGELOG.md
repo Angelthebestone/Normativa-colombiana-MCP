@@ -41,6 +41,12 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
   - Una tabla sale con una fila por renglón y ` | ` entre celdas. En sentencias largas cambian los índices de `desde`.
   - La redacción anterior que el Gestor delimita ya no se mezcla con la vigente: se pide con `notas="completas"`.
   - `institucion="senado"` lee de allí o dice por qué no, y su `ref` recorre todas las partes. El aviso de reformas cubre también los decretos ley y los decretos únicos.
+  - Un número que no casa exactamente ya no devuelve otro artículo: el 6 del Código Civil daba el 637, «12 1» del Estatuto Tributario el 121 y «5 transitorio» de la Constitución el 5.
+  - Se pueden pedir los artículos con letra, con guion o sin punto («179 A», «243-A», «555-3», «61O»), los transitorios sin número (`articulos=["transitorio"]`) y todos los de los códigos del Senado; la Constitución se lee entera allí.
+  - El preámbulo corto (facultades, «DECRETA») se muestra y el epígrafe largo ya no se corta.
+  - El Gestor halla normas cuyo número guarda con ceros (circular 17 de 2020). Un numeral que le falta se añade desde el Senado, marcado, sin sustituir el artículo.
+  - Una resolución que numera «ARTÍCULO PRIMERO» tras «RESUELVE» ya no toma como propios los artículos que cita.
+  - «Código procesal del trabajo» lleva a la Ley 2452 de 2025, que deroga el Decreto 2158 de 1948; daba el de 1948 sin decirlo. Otros 17 códigos se leen por su nombre, entre ellos el del Menor.
 - **Jurisprudencia:**
   - Todo `id` que lista el Consejo de Estado se puede leer: SAMAI da más documentos con el radicado en dígitos que con guiones.
   - Un laudo de la CCB lee el texto más completo, no el extracto vacío, y avisa si viene cortado.
@@ -48,6 +54,8 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
   - Un voto del Consejo de Estado publicado aparte se rotula como voto, no como la providencia; una búsqueda que cabe en una página ya no se toma por portal cambiado.
   - Se reconocen más rótulos de consideraciones, votos y cierre de casación, y los folios del PDF ya no se pegan al texto.
   - Una edición antigua del Diario Oficial sin PDF se informa así.
+  - Un laudo de la CCB cuyo texto viene cortado se lee del PDF oficial; las providencias `.docx` del Consejo de Estado y los PDF de la JEP con fuentes comprimidas ya se leen.
+  - Se reconocen «FUNDAMENTOS JURÍDICOS DE LA DECISIÓN», «SE CONSIDERA» y «RESOLUCION», y las órdenes finales de un auto sin «RESUELVE».
 - **Fuentes sectoriales:**
   - Un Word servido sin extensión (Superfinanciera) ya no se da por vacío, y `descargar` guarda el original; se lee un PDF precedido de otra cabecera (ANM).
   - La SIC excluye las circulares abiertas a comentarios; la Unidad para las Víctimas, las tutelas, que nombran a quien las puso.
@@ -55,8 +63,11 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
   - Números, años y epígrafes mejor leídos en Colombia Compra, MinAgricultura, MinSalud, Minciencias, DNDA, ICBF, CNDJ y Aerocivil.
   - Con `anio`, la DIAN, la ANT, la ANM, la Unidad para las Víctimas, Supertransporte, la UPME y la ANCP filtran antes de recortar a `limite`; MinSalud, la JEP y la Procuraduría recorren el año. Si solo se revisó una parte, se dice.
   - Una ficha de la SIC sin PDF dice a dónde lo enlaza en vez de entregar el menú del portal como texto.
+  - Una norma de MinTrabajo alojada en SUIN dice con qué `ref` se lee; el catálogo antiguo de MinTransporte, que exige reCAPTCHA, lo dice en vez de entregar la página del listado.
+  - Se leen el número y la fecha que un PDF lleva como anotación (Supertransporte), y se quitan el índice de Colombia Compra y el pie de la Unidad para las Víctimas.
 - **`contratacion`:** una fila de SECOP I con entidad «NO DEFINIDO» ya no tumba la página; se marcan las fechas de firma futuras que publica el portal.
 - **`contratacion`:** la `ref` de SECOP I abre la fila elegida cuando un número de proceso reúne varios contratos; una `ref` anterior sigue valiendo y avisa de que muestra la primera. Si la fila cambió y ya no se reconoce, lo dice y pide buscarla de nuevo, sin mostrar otra.
+- **`descargar`:** un PDF que solo cambia en una imagen o un dibujo se guarda como nuevo.
 - **`datos`:** el arancel dice la norma que fija cada tasa; TerriData, el departamento del municipio y los años sin fila.
 - **`empresa`:** un NIT de sociedad con ceros delante se interpreta y se dice; nunca se toca un número que pueda ser una cédula.
 - **`persona`:** la fecha que PEP mostraba como corte del conjunto es la de la fila.
