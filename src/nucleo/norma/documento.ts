@@ -179,10 +179,17 @@ function transitoriosConLetra(texto: string): Array<{ pos: number; rotulo: strin
   return [...texto.matchAll(RE_CON_LETRA)].filter((m) => m.index > titulo.index).map((m) => ({ pos: m.index, rotulo: `Artículo transitorio ${m[1]}` }))
 }
 
-/** Los artículos sin número que van tras el primero, salvo los que otro artículo cita. O(n). */
-function sinNumero(texto: string, primero: number): Array<{ pos: number; rotulo: string }> {
+// «Adiciónese un artículo a la Ley 5…» y debajo «Artículo Nuevo.»: es el texto que se adiciona, no uno propio (Ley 2390 de 2024).
+const RE_ADICIONA = /adici[oó]n(?:ese|a|ase|ar[aá])\s+(?:un|el)\s+(?:nuevo\s+)?art[íi]culo\b/i
+
+/** Los artículos sin número que van tras el primero, salvo los que otro artículo cita. O(n·a). */
+function sinNumero(texto: string, articulos: ReadonlyArray<{ readonly pos: number }>): Array<{ pos: number; rotulo: string }> {
+  const citado = (pos: number): boolean => {
+    const anterior = articulos.findLast((a) => a.pos < pos)!.pos
+    return abreBloqueCitado(texto.slice(Math.max(0, pos - 300), pos)) || RE_ADICIONA.test(texto.slice(anterior, pos))
+  }
   const hallados = (re: RegExp, rotulo: string) => [...texto.matchAll(re)]
-    .filter((m) => m.index > primero && !abreBloqueCitado(texto.slice(Math.max(0, m.index - 300), m.index)))
+    .filter((m) => m.index > articulos[0]!.pos && !citado(m.index))
     .map((m) => ({ pos: m.index + 1, rotulo }))
   return [...hallados(RE_ARTICULO_NUEVO, 'Artículo Nuevo'), ...hallados(RE_TRANSITORIO_SUELTO, 'Artículo transitorio (sin número)')]
 }
@@ -195,7 +202,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  return [...articulos, ...anexos, ...sinNumero(texto, primero)].sort((a, b) => a.pos - b.pos)
+  return [...articulos, ...anexos, ...sinNumero(texto, articulos)].sort((a, b) => a.pos - b.pos)
 }
 
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
