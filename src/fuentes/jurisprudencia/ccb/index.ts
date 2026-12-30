@@ -1,14 +1,20 @@
 import { z } from 'zod'
-import { pedir, pedirOk } from '../../../nucleo/http/index.ts'
+import { cuerpoDeBytes } from '../../../nucleo/documento/lectura.ts'
+import { pedir, pedirBytes, pedirOk } from '../../../nucleo/http/index.ts'
 import { sinDatosDePersonas } from '../../../nucleo/parse/cedulas.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { jsonConForma } from '../../../nucleo/parse/json.ts'
+import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
+import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
+import { textoDePagina } from '../../../nucleo/pdf/texto/index.ts'
 
 const BIBLIOTECA = 'https://bibliotecadigital.ccb.org.co'
 const API = `${BIBLIOTECA}/server/api`
 // Comunidad «C. Laudos Arbitrales» de la biblioteca (medido el 2026-12-25: 623 laudos con «arrendamiento»).
 const LAUDOS = '3beaa692-cecf-44c7-b0e8-d4179d228431'
 const TOPE_DE_TEXTO = 100_000
+// Un laudo de 18 MB ya se midió el 2026-12-29; por encima se deja el TEXT cortado y el aviso.
+const TOPE_PDF = 32 * 1024 * 1024
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
 const VALORES = z.array(z.object({ value: z.string() }))
@@ -62,6 +68,25 @@ export async function buscar({ texto, desde, hasta, pagina, limite }: Filtros): 
   return { total: r.page.totalElements, items: r._embedded.objects.map((o) => laudoDe(o._embedded.indexableObject)) }
 }
 
+function textoDelPdf(bytes: Uint8Array): string {
+  const doc = new DocumentoPdf(bytes)
+  const paginas = doc.paginas.map((p) => textoDePagina(doc, p).texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n'))
+  return sinMembretesDePagina(paginas).replace(/\n{3,}/g, '\n\n').trim()
+}
+
+async function textoDelPdfOficial(item: z.output<typeof CON_FICHEROS>): Promise<string | undefined> {
+  const originales = item._embedded.bundles._embedded.bundles.find((b) => b.name === 'ORIGINAL')?._embedded.bitstreams._embedded.bitstreams ?? []
+  const pdf = originales.find((b) => /\.pdf$/i.test(b.name ?? ''))
+  const href = pdf?._links.content.href
+  if (!href || (pdf.sizeBytes ?? 0) > TOPE_PDF) return undefined
+  if (new URL(href).origin !== BIBLIOTECA) throw new CanarioError(`el PDF del laudo de la CCB apunta fuera de ${BIBLIOTECA}`)
+  const bajado = await pedirBytes(href, { plazo: 120_000, efimero: true })
+  if (bajado.status !== 200 || bajado.datos.length > TOPE_PDF || bajado.datos.subarray(0, 4).toString() !== '%PDF') return undefined
+  const leido = cuerpoDeBytes(bajado.datos, href)
+  const texto = leido.texto ? textoDelPdf(bajado.datos) : ''
+  return texto.length >= TOPE_DE_TEXTO / 2 ? texto : undefined
+}
+
 /** El laudo con su texto, o `undefined` si el id no está en la biblioteca. Sin texto extraído, `texto` queda vacío. */
 export async function leer(id: string): Promise<(Laudo & { readonly texto: string; readonly cortado?: boolean }) | undefined> {
   exigir(UUID.test(id), `«id» de la CCB es el que da una lista (un identificador como "c702635f-e961-425a-af22-5beb0078e7d9"): recibí «${id}».`)
@@ -77,5 +102,8 @@ export async function leer(id: string): Promise<(Laudo & { readonly texto: strin
   if (new URL(href).origin !== BIBLIOTECA) throw new CanarioError(`el texto del laudo de la CCB apunta fuera de ${BIBLIOTECA}`)
   const { cuerpo } = await pedirOk('La biblioteca de la CCB', href, { accept: 'text/plain' })
   // La biblioteca corta el texto extraído en 100.000 caracteres: el laudo sigue en su PDF.
-  return { ...laudoDe(item), texto: sinDatosDePersonas(cuerpo).trim(), cortado: cuerpo.length >= TOPE_DE_TEXTO }
+  if (cuerpo.length < TOPE_DE_TEXTO) return { ...laudoDe(item), texto: sinDatosDePersonas(cuerpo).trim() }
+  const pdf = await textoDelPdfOficial(item)
+  if (pdf) return { ...laudoDe(item), texto: sinDatosDePersonas(pdf) }
+  return { ...laudoDe(item), texto: sinDatosDePersonas(cuerpo).trim(), cortado: true }
 }
