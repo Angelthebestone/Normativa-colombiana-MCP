@@ -5,7 +5,7 @@ import type { Pedido } from './pedido.ts'
 import { EJEMPLO_LOTE, type Elemento, type Parametros, pedidoDe, pedidoDeComparacion, schema } from './validacion.ts'
 import { codigoPorNombre } from '../../nucleo/norma/codigos.ts'
 import { exigir, SIN_RED } from '../../nucleo/parse/errores.ts'
-import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
+import type { Contenido } from '../../nucleo/respuesta/contenido.ts'
 
 export { ANOTACIONES } from '../../nucleo/respuesta/contenido.ts'
 export { TITULO, DESCRIPCION, esquemaPublicado as schema } from './validacion.ts'
@@ -34,7 +34,7 @@ Formas de \`ref\`, tal como las da una lista: \`gestor:<id>\`, \`gestor_anexo:<i
 ## Proyectos (\`proyectos: true\`)
 - Proyectos de ley y de acto legislativo (Cámara y Senado) y de decreto y resolución (SUCOP). NO son normas vigentes y sin \`proyectos\` nunca salen. El estado se traslada como lo publica cada fuente; si las dos cámaras difieren salen ambos.
 - **Listar**: \`tipo\` ("ley", "acto legislativo", "decreto", "resolución"; sin él, todos), \`palabras\`, \`numero\` (ley: con \`anio\`; decreto o resolución: el consecutivo PN de SUCOP), \`anio\` (ley: legislatura que empieza ese año; SUCOP: año de cierre de la consulta, sin él solo las consultas abiertas), \`institucion\` ("camara", "senado" o el nombre de una entidad) y \`limite\`.
-- **Leer**: \`ref\` (\`proyecto:<fuente>:<id>\`) da la ficha, los documentos numerados y el texto del primero que se puede leer, con \`desde\` y \`limite_caracteres\`; \`ref\` + \`:2\`, \`:3\`… lee otro documento de la lista y \`:memoria\`, la memoria justificativa de un decreto o resolución. Con sufijo o \`desde\` la ficha sale abreviada. Un PDF escaneado o dañado se declara y se da su enlace.
+- **Leer**: \`ref\` (\`proyecto:<fuente>:<id>\`) da la ficha, los documentos numerados y el texto del primero que se puede leer, con \`desde\` y \`limite_caracteres\`; \`ref\` + \`:2\`, \`:3\`… lee otro documento de la lista y \`:memoria\`, la memoria justificativa de un decreto o resolución. Con sufijo o \`desde\` la ficha sale abreviada. Un PDF escaneado vuelve como imágenes, con \`desde\` como página; uno dañado se declara y se da su enlace. En un PDF o una gaceta, \`[Cuadro, columna 2 de 3]\` dice de qué columna del cuadro comparativo es lo que sigue: no atribuyas al texto propuesto lo de otra columna.
 - No admite \`comparar\`, \`seccion\`, \`articulos\`, \`buscar\`, \`tema\` ni \`normas\`.
 
 ## Varias a la vez
@@ -98,7 +98,7 @@ async function conProyectos(p: Parametros): Promise<Contenido> {
   const sobran = Object.entries(p).flatMap(([k, v]) => (v === undefined || v === false || ADMITIDOS_CON_PROYECTOS.has(k) ? [] : [k]))
   exigir(!sobran.length, `Con proyectos:true no aplica «${sobran.join('», «')}». ${AYUDA_PROYECTOS} ${SIN_RED}`)
   const { normas: _, ...resto } = p
-  return soloTexto(await escribirProyectos(schema.parse(resto)))
+  return escribirProyectos(schema.parse(resto))
 }
 
 export async function escribir(p: Parametros): Promise<Contenido> {

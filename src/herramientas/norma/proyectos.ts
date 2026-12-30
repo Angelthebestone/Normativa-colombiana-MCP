@@ -2,8 +2,9 @@ import {
   type ClaseDeProyecto, DESCRIPTORES_PROYECTOS, type Documento, type FiltroDeProyectos, type FuenteDeProyecto, type Hallados, type NumeroDeProyecto, type Proyecto, type ProyectoDeLey, PROYECTOS, refDeProyecto, sinCeros,
 } from '../../fuentes/proyectos/index.ts'
 import { exigirOrigen, type Origen } from '../../nucleo/http/index.ts'
+import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { institucionDe } from '../../nucleo/norma/cobertura.ts'
-import { leerActo } from '../../nucleo/documento/lectura.ts'
+import { leerProyecto } from '../../nucleo/documento/lectura.ts'
 import { paginar, segmentarDoctrina } from '../../nucleo/norma/documento.ts'
 import { ArgumentoInvalidoError, exigir } from '../../nucleo/parse/errores.ts'
 import { paraComparar, recortado } from '../../nucleo/parse/texto.ts'
@@ -12,7 +13,9 @@ import { PdfIlegibleError, PdfProtegidoError } from '../../nucleo/pdf/tipos.ts'
 import { mensajeDe } from '../../nucleo/registro.ts'
 import { activa, avisoApagada } from '../../nucleo/respuesta/alcance.ts'
 import { CARACTERES_POR_DEFECTO } from '../../nucleo/respuesta/lectura.ts'
+import { type Contenido, soloTexto } from '../../nucleo/respuesta/contenido.ts'
 import { enLineas } from './pedido.ts'
+import { leerEscaneo } from './vista.ts'
 import { lineaDeFallo } from '../../nucleo/respuesta/dominio.ts'
 
 /** Los parámetros de `norma` que entran al pedir proyectos, ya validados por el esquema. */
@@ -216,23 +219,31 @@ type Recorte = { readonly origen: Origen; readonly desde: number; readonly limit
 // El lector no abre un Word antiguo ni un comprimido.
 const ILEGIBLE = /\.(?:doc|zip|xls)(?:$|[?#])/i
 
+/** Las páginas de un documento escaneado como imágenes, igual que en la lectura de una norma. */
+async function escaneoDeProyecto({ sinTexto = '', urlPdf }: Pick<Lectura, 'sinTexto' | 'urlPdf'>, titulo: string, { desde, limite, ref }: Omit<Recorte, 'origen'>): Promise<Contenido> {
+  if (!urlPdf) return soloTexto(`${titulo}\n${sinTexto}`)
+  const escaneo = await leerEscaneo(urlPdf, `proyectos=true, ref="${ref}"`, { desde, limite: limite ?? CARACTERES_POR_DEFECTO })
+  if ('imagenes' in escaneo) return { texto: `${titulo}\n${escaneo.texto}`, imagenes: escaneo.imagenes }
+  return soloTexto(enLineas(titulo, sinTexto, 'fallo' in escaneo && `(Las páginas no se pudieron entregar como imágenes: ${escaneo.fallo}.)`))
+}
+
 /** El texto de un documento del proyecto por párrafos, o por qué no se puede leer aquí. */
-async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, ref }: Recorte): Promise<string> {
+async function textoDe({ etapa, url = '' }: Documento, { origen, desde, limite, ref }: Recorte): Promise<Contenido> {
   const titulo = `--- Texto: ${etapa} ---`
   exigirOrigen(origen, url)
-  if (ILEGIBLE.test(url)) return `${titulo}\nEs un Word antiguo (.doc) o un comprimido y no se lee aquí: guárdalo con descargar o ábrelo en ${url}.`
+  if (ILEGIBLE.test(url)) return soloTexto(`${titulo}\nEs un Word antiguo (.doc) o un comprimido y no se lee aquí: guárdalo con descargar o ábrelo en ${url}.`)
   try {
-    const cuerpo = await leerActo(origen, url)
-    if (cuerpo.sinTexto) return `${titulo}\n${cuerpo.sinTexto}`
+    const cuerpo = await leerProyecto(origen, url)
+    if (cuerpo.sinTexto) return await escaneoDeProyecto(cuerpo, titulo, { desde, limite, ref })
     const { bloques, siguiente, total } = paginar(segmentarDoctrina(cuerpo.texto).bloques, desde, limite ?? CARACTERES_POR_DEFECTO)
-    if (!bloques.length) return `${titulo}\ndesde=${desde} está más allá del final: hay ${total} párrafos (desde=0 a ${total - 1}).`
+    if (!bloques.length) return soloTexto(`${titulo}\ndesde=${desde} está más allá del final: hay ${total} párrafos (desde=0 a ${total - 1}).`)
     const tope = limite === undefined ? '' : `, limite_caracteres=${limite}`
     const sigue = siguiente === null ? 'No quedan más.' : `Trozo siguiente: norma con proyectos=true, ref="${ref}"${tope}, desde=${siguiente}.`
     const ilegibles = cuerpo.ilegibles ? avisoPaginasSinTexto(cuerpo.ilegibles, (n) => `${url}#page=${n}`) : ''
-    return enLineas(titulo, ilegibles, ...bloques.map((b) => b.texto), sigue)
+    return soloTexto(enLineas(titulo, ilegibles, ...bloques.map((b) => b.texto), sigue))
   } catch (e) {
-    if (e instanceof PdfIlegibleError || e instanceof PdfProtegidoError) return `${titulo}\nEste PDF no se puede leer aquí (${mensajeDe(e)}). Ábrelo en ${url}.`
-    return `${titulo}\nNo se pudo traer el documento: ${mensajeDe(e)} Ábrelo en ${url}.`
+    if (e instanceof PdfIlegibleError || e instanceof PdfProtegidoError) return soloTexto(`${titulo}\nEste PDF no se puede leer aquí (${mensajeDe(e)}). Ábrelo en ${url}.`)
+    return soloTexto(`${titulo}\nNo se pudo traer el documento: ${mensajeDe(e)} Ábrelo en ${url}.`)
   }
 }
 
@@ -269,22 +280,22 @@ export async function proyectoDeRef(ref: string): Promise<ProyectoCargado & { re
 
 const soloGaceta = (d: Documento): string => `--- ${d.etapa} ---\nSin enlace directo: está en la Gaceta ${d.gaceta ?? 'que no consta'} (norma con institucion="gaceta_congreso" y palabras="${d.gaceta ?? 'N/AAAA'}").`
 
-async function leer(p: PedidoDeProyectos, ref: string): Promise<string> {
+async function leer(p: PedidoDeProyectos, ref: string): Promise<Contenido> {
   const pedida = refDe(ref)
   const { fuente, pedido } = pedida
   const { clave, nombre } = DESCRIPTORES_PROYECTOS[fuente]
-  if (!activa(clave)) return `Lectura de un proyecto: NO es una norma vigente.\n${avisoApagada(clave, nombre)}`
+  if (!activa(clave)) return soloTexto(`Lectura de un proyecto: NO es una norma vigente.\n${avisoApagada(clave, nombre)}`)
   const { proyecto, documento, origen } = await cargarProyecto(pedida)
   const desde = p.desde ?? 0
   const entera = !desde && pedido === undefined
   const ficha = entera ? await fichaDe(proyecto) : fichaBreve(proyecto, ref)
   const aviso = entera && fuente === 'sucop' && proyecto.documentos.some(esMemoria) ? `Para el texto de la memoria justificativa: norma con proyectos=true, ref="${ref}:memoria".` : ''
-  const texto = !documento ? '' : documento.url ? await textoDe(documento, { origen, desde, limite: p.limite_caracteres, ref }) : soloGaceta(documento)
-  return [ficha, texto, aviso].filter(Boolean).join('\n\n')
+  const cuerpo = documento?.url ? await textoDe(documento, { origen, desde, limite: p.limite_caracteres, ref }) : soloTexto(documento ? soloGaceta(documento) : '')
+  return { ...cuerpo, texto: [ficha, cuerpo.texto, aviso].filter(Boolean).join('\n\n') }
 }
 
 /** Lista o lee proyectos; no toca la cascada de normas. */
-export async function escribirProyectos(p: PedidoDeProyectos): Promise<string> {
+export async function escribirProyectos(p: PedidoDeProyectos): Promise<Contenido> {
   if (p.ref !== undefined) {
     const sobran = (['tipo', 'numero', 'anio', 'palabras', 'institucion'] as const).filter((k) => p[k] !== undefined)
     exigir(!sobran.length, `Con ref no aplica «${sobran.join('», «')}». ${AYUDA_PROYECTOS}`)
@@ -292,5 +303,5 @@ export async function escribirProyectos(p: PedidoDeProyectos): Promise<string> {
   }
   const soloLectura = (['desde', 'limite_caracteres'] as const).filter((k) => p[k] !== undefined)
   if (soloLectura.length) throw new ArgumentoInvalidoError(`«${soloLectura.join('», «')}» solo se usa leyendo una ref. ${AYUDA_PROYECTOS}`)
-  return listar(p)
+  return soloTexto(await listar(p))
 }
