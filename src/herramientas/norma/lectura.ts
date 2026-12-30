@@ -5,6 +5,7 @@ import * as suin from '../../fuentes/suin/index.ts'
 import { destinoSenadoPedido } from './senado_pedido.ts'
 import { conNumeralesDe, leerEscaneo, numeralesAusentes, tramoVisible, vista } from './vista.ts'
 import { recorrido } from './listado.ts'
+import { avisoDeReformas, contrasteDeReformas } from './reformas.ts'
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { Memoria } from '../../nucleo/cache/memoria.ts'
 import { fechaBogota, mesDe, NOMBRES_DE_MES } from '../../nucleo/fecha.ts'
@@ -271,7 +272,7 @@ type Vigencia = { readonly completa: string; readonly compacta: string }
 
 type Cargada = { readonly lectura: Lectura; readonly documento: Documento; readonly fuente: string; readonly identidad?: Identidad; readonly vigencia?: Vigencia }
 
-export type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly avisos: ReadonlyArray<string> }
+export type NormaCargada = Cargada & { readonly ref: string; readonly titulo: string; readonly nivel?: string; readonly estado?: string; readonly reformas?: string; readonly avisos: ReadonlyArray<string> }
 
 const guardadas = new Memoria<Cargada>({ entradas: 32, peso: 8_000_000, medir: (c) => c.lectura.texto.length })
 
@@ -350,24 +351,6 @@ function avisoCompacto(aviso: string, vigencia: string | undefined): string {
   return vigencia === VIGENCIA_SIN_SUIN && fallo.includes('SUIN') ? '' : `No se pudo consultar: ${fallo}.`
 }
 
-const DECRETO_CON_FUERZA = /^decreto (?:ley|legislativo|con fuerza de ley)$/
-
-function llevaAvisoDeReformas({ ref, identidad: i, titulo, lectura }: NormaCargada): boolean {
-  if (!ref.startsWith('gestor:') || !i) return false
-  if (i.tipo === 'ley' || DECRETO_CON_FUERZA.test(i.tipo)) return true
-  return i.tipo === 'decreto' && /[úu]nico reglamentario/i.test(`${titulo}\n${lectura.titulo}\n${lectura.texto.slice(0, 2000)}`)
-}
-
-// El Gestor sirve leyes sin reformas posteriores (Ley 100 de 1993, arts. 18 y 33 sin la 797 de 2003; medido el 2026-12-29).
-function avisoDeReformas(n: NormaCargada): string {
-  if (!llevaAvisoDeReformas(n) || !n.identidad) return ''
-  const i = n.identidad
-  // El Senado compila las leyes desde 1992; de las anteriores solo consta la página de los códigos.
-  const archivo = codigoDe(i.tipo, i.numero, i.anio)?.senado ?? (i.tipo === 'ley' && Number(i.anio) >= 1992 ? `ley_${i.numero.padStart(4, '0')}_${i.anio}` : '')
-  const aviso = 'El texto del Gestor puede no incorporar reformas posteriores: que un artículo no traiga notas no significa que no haya cambiado.'
-  return archivo ? `${aviso} Contrástalo en la Secretaría del Senado: ${BASE_SENADO}/${archivo}.html` : aviso
-}
-
 /** El cuerpo con la procedencia: cabecera entera si se pide; si no, lo crítico arriba y una línea al pie. */
 function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<string>): string {
   const { lectura, vigencia, estado } = n
@@ -379,7 +362,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     const deFicha = lectura.ficha.filter((l) => /^Estado\b/.test(l))
     const publicada = vigencia?.compacta ?? (constitucionAnterior ? 'Vigencia: no consta.' : undefined)
     const criticos = [vacancia, fechas, estado && `Estado: ${estado}`, ...deFicha, publicada, ...n.avisos.map((a) => avisoCompacto(a, vigencia?.compacta))]
-    return enLineas(...criticos, ...partes, avisoDeReformas(n), `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
+    return enLineas(...criticos, ...partes, n.reformas ?? avisoDeReformas(n), `${titulo.includes(n.fuente) ? titulo : `${titulo} — ${n.fuente}`} — ${n.ref.endsWith(lectura.url) ? '' : `${lectura.url} — `}ref: ${n.ref}`)
   }
   const { cita } = lectura
   return `${enLineas(
@@ -394,7 +377,7 @@ function componer(n: NormaCargada, completa: boolean, ...partes: ReadonlyArray<s
     ...lectura.ficha,
     vacancia,
     fechas,
-    avisoDeReformas(n),
+    n.reformas ?? avisoDeReformas(n),
     ...n.avisos,
   )}\n${enLineas(...partes)}`
 }
@@ -471,7 +454,7 @@ async function sinTexto(n: NormaCargada, p: PedidoLectura, motivo: string): Prom
   if (n.lectura.censurada) return soloTexto(componer(n, p.cabecera, motivo, 'Este documento puede traer datos personales y es un escaneo: sus páginas no se envían como imagen porque no se pueden ocultar. Ábrelo en el enlace.'))
   const sobran = puestos(p, ['articulos', 'buscar', 'seccion', 'paragrafos'])
   const ignorado = sobran && `Se ignoró ${sobran}: un PDF escaneado se entrega por páginas y no se puede buscar ni recortar por artículo.`
-  const escaneo: Awaited<ReturnType<typeof leerEscaneo>> = urlPdf || /\.pdf($|[?#])/i.test(url) ? await leerEscaneo(urlPdf ?? url, n.ref, p) : { nada: true }
+  const escaneo: Awaited<ReturnType<typeof leerEscaneo>> = urlPdf || /\.pdf($|[?#])/i.test(url) ? await leerEscaneo(urlPdf ?? url, `ref="${n.ref}"`, p) : { nada: true }
   if ('imagenes' in escaneo) return { texto: componer(n, p.cabecera, ignorado, escaneo.texto), imagenes: escaneo.imagenes }
   return soloTexto(componer(n, p.cabecera, ignorado, motivo, 'fallo' in escaneo ? `(Las páginas no se pudieron entregar como imágenes: ${escaneo.fallo}.)` : ''))
 }
@@ -495,5 +478,6 @@ export async function escribirLectura(p: PedidoLectura): Promise<Contenido & { r
   if (lectura.sinTexto) return sinTexto(n, p, lectura.sinTexto)
   const sinLeer = lectura.ilegibles ? avisoPaginasSinTexto(lectura.ilegibles, (pagina) => `${lectura.urlPdf ?? lectura.url}#page=${pagina}`) : ''
   const { norma, notas } = p.seccion ? { norma: n, notas: [] } : await completarDelSenado(n, p)
-  return soloTexto(componer(n, p.cabecera, sinLeer, ...notas, vista({ ...norma, tipo: n.identidad?.tipo }, { ...p, ref: n.ref })))
+  const reformas = await contrasteDeReformas(n, p.articulos)
+  return soloTexto(componer({ ...n, reformas }, p.cabecera, sinLeer, ...notas, vista({ ...norma, tipo: n.identidad?.tipo }, { ...p, ref: n.ref })))
 }

@@ -16,7 +16,7 @@ import { argumentosDeReanudacion } from '../../nucleo/respuesta/lectura.ts'
 
 const PAGINAS_POR_LLAMADA = 5
 
-function cabecera({ totalPaginas: total, paginas }: EscaneoPdf, { desde, url, ref }: { readonly desde: number; readonly url: string; readonly ref: string }): string {
+function cabecera({ totalPaginas: total, paginas }: EscaneoPdf, { desde, url, argumentos }: { readonly desde: number; readonly url: string; readonly argumentos: string }): string {
   const [primera, ultima] = [paginas[0]?.num, paginas.at(-1)?.num]
   if (!primera || !ultima) return `El documento escaneado tiene ${total} página(s): desde=${desde} está más allá del final. Usa desde=1 para empezar.`
   const enviadas = paginas.filter((p) => p.imagenes.length).length
@@ -31,12 +31,12 @@ function cabecera({ totalPaginas: total, paginas }: EscaneoPdf, { desde, url, re
     `Documento escaneado: ${total} página(s). ${como}`,
     primera === 1 ? `URL: ${url}` : `URL de la página ${primera}: ${url}#page=${primera}`,
     'En un escaneo `desde` es la PÁGINA (desde=6 es la sexta), no el índice de un bloque.',
-    ultima < total ? `Para las siguientes: norma con ref="${ref}" y desde=${ultima + 1} (quedan ${total - ultima} páginas).` : 'No quedan páginas por enviar.',
+    ultima < total ? `Para las siguientes: norma con ${argumentos} y desde=${ultima + 1} (quedan ${total - ultima} páginas).` : 'No quedan páginas por enviar.',
   )
 }
 
 /** Las páginas de un PDF escaneado como imágenes; `fallo` si no se pudieron sacar y nada si no hay qué enviar. */
-export async function leerEscaneo(url: string, ref: string, { desde, limite }: { readonly desde: number; readonly limite: number }): Promise<Contenido | { readonly fallo: string } | { readonly nada: true }> {
+export async function leerEscaneo(url: string, argumentos: string, { desde, limite }: { readonly desde: number; readonly limite: number }): Promise<Contenido | { readonly fallo: string } | { readonly nada: true }> {
   const { status, datos } = await pedirBytes(url)
   if (status !== 200) return { fallo: `el PDF respondió ${status}` }
   let escaneo: EscaneoPdf
@@ -57,7 +57,7 @@ export async function leerEscaneo(url: string, ref: string, { desde, limite }: {
           ? `Las páginas ${mudas.map((p) => p.num).join(', ')} usan ${codecs.join(', ')}, que este servidor no decodifica: ábrelas en ${url}.`
           : `Las páginas ${mudas.map((p) => p.num).join(', ')} no traen texto ni una imagen que las cubra: ábrelas en ${url}.`,
       ]
-  return { texto: [cabecera(escaneo, { desde, url, ref }), ...paginas.map((p) => p.texto).filter(Boolean), ...avisos].join('\n\n'), imagenes }
+  return { texto: [cabecera(escaneo, { desde, url, argumentos }), ...paginas.map((p) => p.texto).filter(Boolean), ...avisos].join('\n\n'), imagenes }
 }
 
 export type Vista = Omit<PedidoLectura, 'via' | 'candidatas' | 'avisos'> & { readonly ref: string }
