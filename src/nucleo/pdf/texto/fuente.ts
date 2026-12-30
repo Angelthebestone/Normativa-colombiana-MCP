@@ -300,11 +300,12 @@ function codificacionDe(doc: DocumentoPdf, dict: Diccionario): Codificacion {
   return { longitud: 1, unicode, ancho: anchosSimples(doc, dict) }
 }
 
-export function cargarFuente(doc: DocumentoPdf, dict: Diccionario): FuentePdf {
+/** Una fuente del PDF; `deducir` propone la letra de un código que ella no declara. */
+export function cargarFuente(doc: DocumentoPdf, dict: Diccionario, deducir?: (codigo: number) => string | undefined): FuentePdf {
   const { unicode, longitud, ancho } = codificacionDe(doc, dict)
   const conocidos = new Map<number, Glifo>()
   const glifoDe = (codigo: number): Glifo => {
-    const texto = unicode(codigo)
+    const texto = unicode(codigo) ?? deducir?.(codigo)
     const glifo = { codigo, unicode: texto, ancho: ancho(codigo), categoria: categoriaDe(texto ?? '') }
     conocidos.set(codigo, glifo)
     return glifo

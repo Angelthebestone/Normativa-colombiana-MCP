@@ -10,6 +10,7 @@ import { listaJson } from '../parse/json.ts'
 import { cargar, textoDe } from '../parse/limpieza.ts'
 import { avisoSinTexto, CARACTERES_MINIMOS_DE_TEXTO, pdfEsEscaneo, pdfSoloTraeSello } from '../parse/pdf.ts'
 import { decodificarEntidades, textoDeFragmento } from '../parse/texto.ts'
+import type { Composicion } from '../pdf/texto/cuadros.ts'
 import { textoDePdf } from '../pdf/texto/index.ts'
 
 const CAMPOS = ['nombre', 'link', 'entidad', 'epigrafe', 'tipo', 'year', 'numero'] as const
@@ -45,18 +46,18 @@ export async function leerDocumentoAvance(url: string, html: string): Promise<Do
 }
 
 /** El texto de un PDF ya descargado; si es un escaneo o solo trae el sello, el aviso de que no hay texto. */
-export function cuerpoDeBytes(datos: Buffer, url: string): Cuerpo {
-  const leido = pdfEsEscaneo(datos) ? undefined : textoDePdf(datos)
+export function cuerpoDeBytes(datos: Buffer, url: string, cuadros?: Composicion): Cuerpo {
+  const leido = pdfEsEscaneo(datos) ? undefined : textoDePdf(datos, { cuadros })
   const texto = leido?.texto.trim()
   if (!leido || !texto || pdfSoloTraeSello(datos, texto)) return { texto: '', sinTexto: avisoSinTexto(0, url, true), urlPdf: url }
-  return { texto, urlPdf: url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas } }
+  return { texto, urlPdf: url, ilegibles: { paginas: leido.ilegibles, total: leido.totalPaginas, deducidas: leido.deducidas } }
 }
 
-export async function cuerpoPdf(o: Origen, url: string): Promise<Cuerpo> {
+export async function cuerpoPdf(o: Origen, url: string, cuadros?: Composicion): Promise<Cuerpo> {
   exigirOrigen(o, url)
   const { status, datos } = await pedirBytes(url)
   if (status !== 200) throw new Error(`El PDF respondió ${status}.`)
-  return cuerpoDeBytes(datos, url)
+  return cuerpoDeBytes(datos, url, cuadros)
 }
 
 const ACEPTA_WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,*/*'
@@ -147,6 +148,10 @@ async function cuerpoDe(o: Origen, url: string): Promise<Cuerpo> {
 }
 
 const lectura = (titulo: string, url: string, { ficha = [], ...cuerpo }: Cuerpo): Lectura => ({ titulo, url, ...cuerpo, ficha })
+
+/** El PDF de un proyecto, con las columnas de sus cuadros comparativos rotuladas; lo que no sea PDF, como `leerActo`. */
+export const leerProyecto = async (o: Origen, url: string): Promise<Lectura> =>
+  /\.pdf(?:$|[?#])/i.test(url) ? lectura(`Documento de ${o.nombre}`, url, await cuerpoPdf(o, url, 'hoja')) : leerActo(o, url)
 
 /** Lee un acto por su enlace: PDF, Word, visor de Avance Jurídico o página HTML. */
 export const leerActo = async (o: Origen, url: string): Promise<Lectura> => lectura(`Acto de ${o.nombre}`, url, await cuerpoDe(o, url))

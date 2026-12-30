@@ -241,6 +241,8 @@ const RE_NO_ES_ROTULO = /\||⟦|[;:,]$|DEROGAD|EXEQUIBL|MODIFICAD|SUBROGAD|SUSPE
 const RE_ABRE_ROTULOS = /^(?:DEL?|DISPOSICION(?:ES)?)\s/
 const RE_TITULO_SUELTO = /^(?:[^\d\s]+\s+){2,}[^\d\s]*[^\d\s.]$/
 const esTituloSuelto = (l: string, anterior: string): boolean => RE_TITULO_SUELTO.test(l) && /[.)”"]$/.test(anterior)
+// El rótulo de columna de un cuadro comparativo va con el artículo que abre la celda.
+const RE_COLUMNA = /^\[Cuadro, columna (?:\d+ de \d+|sin identificar)\]$/
 const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
@@ -263,6 +265,7 @@ function inicioDeRotulos(lineas: ReadonlyArray<string>, abreAdemas: (linea: stri
   let corte = lineas.length
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
+    if (RE_COLUMNA.test(l) && corte === lineas.length) return i
     if (corte < lineas.length && RE_RENGLON_QUE_SIGUE.test(l) && !lineas.slice(i + 1, corte).join('').trim()) {
       corte = i
       continue

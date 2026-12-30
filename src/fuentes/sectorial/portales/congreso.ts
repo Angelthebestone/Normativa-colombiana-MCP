@@ -118,7 +118,7 @@ export const gacetaCongreso = regulador({
     exigir(/^\d{1,5}$/.test(numero) && /^\d{4}-\d{2}-\d{2}$/.test(fecha), `La ref de una gaceta es la que da la lista de institucion="gaceta_congreso": «${pedida}» no la es.`)
     const { fila, datos } = await pdfDeGaceta({ numero, fecha, camara }, pedida)
     // Sin `urlPdf`: el enlace no baja el PDF, así que no se puede entregar un escaneo por páginas.
-    const { urlPdf: _, sinTexto, ...resto } = cuerpoDeBytes(datos, url)
+    const { urlPdf: _, sinTexto, ...resto } = cuerpoDeBytes(datos, url, 'gaceta')
     return {
       titulo: `Gaceta del Congreso ${numero}, ${fila.camara}, ${fecha}`,
       url,

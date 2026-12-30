@@ -3,7 +3,9 @@ import { PdfIlegibleError, arregloDe, bytesDe, type Diccionario, Flujo, nombreDe
 import { esBlanco, Lector, vistaDe } from '../lexico.ts'
 import { sinCedulasNiCorreos } from '../../parse/cedulas.ts'
 import { avanzar, cargarFuente, componer, type FuentePdf, IDENTIDAD, matrizDe, matrizO, numeroA } from './fuente.ts'
-import { AcumuladorTexto, type Estado } from './layout.ts'
+import { type Composicion, conColumnas } from './cuadros.ts'
+import { type Deducir, letrasPorConsenso } from './letras.ts'
+import { AcumuladorTexto, type Estado, type TextoDePagina } from './layout.ts'
 
 const MAXIMO_OPERACIONES = 2_000_000
 const CONSTANTES = new Set(['true', 'false', 'null'])
@@ -84,11 +86,14 @@ class LectorContenido {
   readonly #acumulador = new AcumuladorTexto()
   readonly #fuentes = new Map<Objeto, FuentePdf | undefined>()
 
-  constructor(doc: DocumentoPdf) {
+  readonly #deducir: Deducir | undefined
+
+  constructor(doc: DocumentoPdf, deducir?: Deducir) {
     this.#doc = doc
+    this.#deducir = deducir
   }
 
-  leer(pagina: PaginaPdf): { readonly texto: string; readonly ilegible: boolean } {
+  leer(pagina: PaginaPdf): TextoDePagina {
     this.#procesar(this.#doc.contenidoDe(pagina), { ...ESTADO_INICIAL }, pagina.recursos, 0)
     return this.#acumulador.terminar()
   }
@@ -161,7 +166,7 @@ class LectorContenido {
     let fuente: FuentePdf | undefined
     try {
       const dict = this.#doc.dict(ref)
-      fuente = dict && cargarFuente(this.#doc, dict)
+      fuente = dict && cargarFuente(this.#doc, dict, (codigo) => this.#deducir?.(dict, codigo))
     } catch (e) {
       if (!(e instanceof PdfIlegibleError)) throw e
       this.#acumulador.marcarIlegible()
@@ -216,23 +221,29 @@ function anotacionesVisibles(doc: DocumentoPdf, pagina: PaginaPdf, base: string,
 }
 
 /** El texto de una página y si le quedó algo sin poder leer. */
-export const textoDePagina = (doc: DocumentoPdf, pagina: PaginaPdf): { readonly texto: string; readonly ilegible: boolean } => new LectorContenido(doc).leer(pagina)
+export const textoDePagina = (doc: DocumentoPdf, pagina: PaginaPdf, deducir?: Deducir): TextoDePagina => new LectorContenido(doc, deducir).leer(pagina)
 
-/** El texto de un PDF y los números de las páginas con letras que no se pudieron leer. */
-type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonly ilegibles: ReadonlyArray<number> }
+/** El texto de un PDF y los números de las páginas con letras que no se pudieron leer o que se dedujeron. */
+type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonly ilegibles: ReadonlyArray<number>; readonly deducidas: ReadonlyArray<number> }
 
-export function textoDePdf(bytes: Uint8Array): TextoPdf {
+/** Con `cuadros`, cada celda de un cuadro comparativo va rotulada con su columna. */
+export function textoDePdf(bytes: Uint8Array, { cuadros }: { readonly cuadros?: Composicion | undefined } = {}): TextoPdf {
   const doc = new DocumentoPdf(bytes)
   const vistos = new Set<string>()
-  const paginas = doc.paginas.map((p) => {
-    const leida = textoDePagina(doc, p)
-    const extras = anotacionesVisibles(doc, p, leida.texto, vistos)
-    return { num: p.num, ilegible: leida.ilegible, texto: extras.length ? [leida.texto, ...extras].filter(Boolean).join('\n') : leida.texto }
+  const primeras = doc.paginas.map((p) => textoDePagina(doc, p))
+  const deducir = primeras.some((l) => l.ilegible) ? letrasPorConsenso(doc) : undefined
+  const leidas = doc.paginas.map((p, i) => ({ ...(deducir && primeras[i]!.ilegible ? textoDePagina(doc, p, deducir) : primeras[i]!), ancho: p.caja[2] - p.caja[0] }))
+  const textos = cuadros ? conColumnas(leidas, cuadros) : leidas.map((l) => l.texto)
+  const paginas = doc.paginas.map((p, i) => {
+    const texto = textos[i]!
+    const extras = anotacionesVisibles(doc, p, leidas[i]!.texto, vistos)
+    return { num: p.num, ilegible: leidas[i]!.ilegible, texto: extras.length ? [texto, ...extras].filter(Boolean).join('\n') : texto }
   })
   const texto = paginas.map((p) => p.texto).join('\n')
   return {
     texto: texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n'),
     totalPaginas: paginas.length,
     ilegibles: paginas.filter((p) => p.ilegible).map((p) => p.num),
+    deducidas: doc.paginas.filter((_, i) => leidas[i]!.texto !== primeras[i]!.texto).map((p) => p.num),
   }
 }
