@@ -558,4 +558,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'contratacion-secop-i-fila-perdida', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~00000000:2705d0' } },
   { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
   { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
+  // Ronda 7: el 6 del Civil devolvía otro artículo, el 61N de la Ley 5 «no existía», el 243A estaba pegado al 243 y el Menor no se leía por nombre.
+  { nombre: 'senado-codigo-civil-art-6', herramienta: 'norma', argumentos: { tipo: 'código civil', articulos: ['6'] } },
+  { nombre: 'senado-reglamento-art-61N', herramienta: 'norma', argumentos: { tipo: 'reglamento del congreso', articulos: ['61N'] } },
+  { nombre: 'gestor-codigo-penal-243A', herramienta: 'norma', argumentos: { tipo: 'código penal', articulos: ['243A'] } },
+  { nombre: 'codigo-del-menor-art-8', herramienta: 'norma', argumentos: { tipo: 'código del menor', articulos: ['8'] } },
 ]
