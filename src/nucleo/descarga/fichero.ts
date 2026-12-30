@@ -2,9 +2,9 @@ import { randomBytes } from 'node:crypto'
 import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
+import { inflateSync } from 'node:zlib'
 import { ArgumentoInvalidoError, SIN_RED } from '../parse/errores.ts'
 import { sinTildes } from '../parse/texto.ts'
-import { textoDePdf } from '../pdf/texto/index.ts'
 import { mensajeDe, registrar } from '../registro.ts'
 
 /** Lo que se va a guardar: el nombre aún sin sanear y sin extensión, la extensión y los bytes. */
@@ -65,18 +65,31 @@ export function prepararCarpeta(pedida: string | undefined): string {
   return carpeta
 }
 
-const METADATOS_PDF = /\/ID\s*\[[^\]]*\]|\/(?:CreationDate|ModDate)\s*\([^)]*\)/g
-// El Gestor genera su PDF en cada petición y sella la hora dentro de la página (medido el 2026-12-29).
-const SELLO_DEL_GESTOR = /^Fecha y hora de creación: .*$/m
+const METADATOS_PDF = /\/ID\s*\[[^\]]*\]|\/(?:CreationDate|ModDate|M)\s*\([^)]*\)/g
+// El largo de un objeto y las posiciones del índice cambian con el sello, sin que cambie el documento.
+const POSICIONES_PDF = /^xref\r?\n\d[\s\S]*?(?=^trailer)|^startxref\s+\d+/gm
+// El Gestor genera su PDF en cada petición y sella la hora, en UTF-16, dentro de una página (medido el 2026-12-29: no cambia nada más).
+const SELLO_DEL_GESTOR = new RegExp(`${[...'Fecha y hora de creación: '].map((c) => `\\0${c}`).join('')}(?:\\0[\\d: -])+`, 'g')
+const FLUJO_PDF = /^([\s\S]*?\/FlateDecode[\s\S]*?)stream\r?\n([\s\S]*?)\r?\nendstream/
 
-function textoDelGestor(datos: Buffer): string | undefined {
+const objetosDe = (d: Buffer): ReadonlyArray<string> => d.toString('latin1').replace(METADATOS_PDF, '').replace(POSICIONES_PDF, '').split('endobj')
+
+/** Un objeto del PDF con su contenido descomprimido y sin el sello; los que no están comprimidos quedan igual. */
+function sinSello(objeto: string): string {
+  const [, dicc = '', datos] = FLUJO_PDF.exec(objeto) ?? []
+  if (datos === undefined) return objeto
+  return dicc.replace(/\/Length\s+\d+/, '') + inflateSync(Buffer.from(datos, 'latin1')).toString('latin1').replace(SELLO_DEL_GESTOR, '')
+}
+
+/** Si dos PDF son iguales objeto a objeto, también en imágenes y dibujos, salvo la hora en que se generaron. O(bytes). */
+function esElMismoPdf(previo: Buffer, nuevo: Buffer): boolean {
+  const [a, b] = [objetosDe(previo), objetosDe(nuevo)]
   try {
-    const { texto } = textoDePdf(datos)
-    return SELLO_DEL_GESTOR.test(texto) ? texto.replace(SELLO_DEL_GESTOR, '') : undefined
+    return a.length === b.length && a.every((objeto, i) => objeto === b[i] || sinSello(objeto) === sinSello(b[i] ?? ''))
   } catch (e) {
-    // Un PDF que el lector no abre se compara por sus bytes: como mucho, sale un fichero más.
-    registrar({ aviso: 'no se pudo leer un PDF para compararlo', error: mensajeDe(e) })
-    return undefined
+    // Un objeto que no se descomprime no se puede dar por igual: como mucho, sale un fichero más.
+    registrar({ aviso: 'no se pudo comparar un PDF con el ya guardado', error: mensajeDe(e) })
+    return false
   }
 }
 
@@ -87,11 +100,7 @@ function esElMismo(previo: Buffer, nuevo: Buffer, extension: string): boolean {
     const sinFecha = (d: Buffer): string => d.toString('utf8').replace(/^Fecha de consulta: .*$/m, '')
     return sinFecha(previo) === sinFecha(nuevo)
   }
-  if (extension !== 'pdf') return false
-  const sinMetadatos = (d: Buffer): string => d.toString('latin1').replace(METADATOS_PDF, '')
-  if (sinMetadatos(previo) === sinMetadatos(nuevo)) return true
-  const texto = textoDelGestor(nuevo)
-  return texto !== undefined && textoDelGestor(previo) === texto
+  return extension === 'pdf' && esElMismoPdf(previo, nuevo)
 }
 
 const existe = (e: unknown): boolean => e instanceof Error && 'code' in e && e.code === 'EEXIST'
