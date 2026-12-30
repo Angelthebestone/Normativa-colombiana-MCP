@@ -558,4 +558,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'contratacion-secop-i-fila-perdida', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~00000000:2705d0' } },
   { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
   { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
+  // Ronda 7 sectorial (2026-12-29): enlaces SUIN en Mintrabajo, catálogo antiguo de Mintransporte, índice flotante ANCP y ficha Unidad para las Víctimas.
+  { nombre: 'mintrabajo-suin-ref', herramienta: 'norma', argumentos: { ref: 'sectorial:mintrabajo:http://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Decretos/30034457' } },
+  { nombre: 'mintransporte-catalogo-antiguo', herramienta: 'norma', argumentos: { ref: 'sectorial:mintransporte:https://mintransporte.gov.co/documentos/313/2018/' } },
+  { nombre: 'ancp-decreto-sin-indice', herramienta: 'norma', argumentos: { ref: 'sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-287-de-2026/', limite_caracteres: 400 } },
+  { nombre: 'unidadvictimas-ficha-con-pdf', herramienta: 'norma', argumentos: { ref: 'sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/informe-anual-de-gobierno-2022-vigencia-2021-sobre-los-avances-estancamientos-y-retrocesos-frente-a-la-superacion-del-estado-de-cosas-inconstitucional-eci-sobre-desplazamiento-forzado/' } },
 ]
