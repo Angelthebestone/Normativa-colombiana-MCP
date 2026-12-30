@@ -3,10 +3,11 @@ import type { Nodo } from '../../../nucleo/html/index.ts'
 import { leerHtml } from '../../../nucleo/html/index.ts'
 import { sesionWebForms } from '../../../nucleo/http/formularios.ts'
 import { pedir, pedirBytes } from '../../../nucleo/http/index.ts'
+import { entradasZip, esZip, leerEntradaZip } from '../../../nucleo/documento/xlsx.ts'
 import { CanarioError, exigir } from '../../../nucleo/parse/errores.ts'
 import { jsonDe } from '../../../nucleo/parse/json.ts'
 import { terminosSignificativos } from '../../../nucleo/parse/stopwords.ts'
-import { colapsarEspacios, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
+import { colapsarEspacios, decodificarEntidades, limpiarTermino, paraComparar } from '../../../nucleo/parse/texto.ts'
 import { DocumentoPdf } from '../../../nucleo/pdf/documento.ts'
 import type { PaginasSinTexto } from '../../../nucleo/pdf/ilegibles.ts'
 import { sinMembretesDePagina } from '../../../nucleo/pdf/membretes.ts'
@@ -171,6 +172,19 @@ function textoDelPdf(bytes: Uint8Array): { readonly texto: string; readonly ileg
   }
 }
 
+/** El mismo XML de Word que lee `textoDeWord`; la URL del blob no pasa el origen de SAMAI. */
+async function textoDelDocx(datos: Buffer): Promise<string> {
+  if (!esZip(datos)) return ''
+  try {
+    const entrada = entradasZip(datos).get('word/document.xml')
+    if (!entrada) return ''
+    const xml = new TextDecoder().decode(await leerEntradaZip(datos, entrada))
+    return decodificarEntidades(xml.replace(/<w:instrText\b[\s\S]*?<\/w:instrText>|<w:tab\b[^>]*\/>/gi, ' ').replace(/<w:br\b[^>]*\/>|<\/w:p>/gi, '\n').replace(/<[^<>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+  } catch {
+    return ''
+  }
+}
+
 /** SAMAI titula por problema jurídico y repite la fila: un id sale una vez con sus problemas juntos. O(n). */
 function sinRepetir(items: ReadonlyArray<Providencia>): Providencia[] {
   const porId = new Map<string, Providencia>()
@@ -201,7 +215,13 @@ async function documentoDe(token: string): Promise<Documento | null> {
   if (!visor) return null
   const { url, filename: fichero = '', forceZip } = jsonDe<{ url?: string; filename?: string; forceZip?: boolean }>(visor.replace(/\\u0026/g, '&'), 'la configuración del visor de SAMAI')
   if (!url) return null
-  if (forceZip || !/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
+  if (forceZip) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
+  if (/\.docx($|\?)/i.test(url) || /\.docx$/i.test(fichero)) {
+    const word = await pedirBytes(url, { accept: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*' })
+    if (word.status !== 200) return null
+    return { texto: await textoDelDocx(word.datos), fichero, url, ilegibles: { paginas: [], total: 0 } }
+  }
+  if (!/\.pdf($|\?)/i.test(url)) return { texto: '', fichero, url, ilegibles: { paginas: [], total: 0 } }
   const pdf = await pedirBytes(url)
   if (pdf.status !== 200) return null
   const leido = textoDelPdf(pdf.datos)
