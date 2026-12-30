@@ -19,14 +19,17 @@ export type Pagina<B extends Bloque = Bloque> = {
 }
 
 // El Gestor abre el texto derogado con comilla: «"Artículo 1.» (Ley 9 de 1989, medido el 2026-12-29).
-// El Decreto 1260 de 1970 escribe «ARTÍTCULO 81» (errata medida el 2026-12-29); no se admiten otras.
+// Erratas medidas el 2026-12-29 (no se admiten otras): «ARTÍTCULO 81» (D. 1260/70), «ARTICUL0 309» (Ley 5/92) y la «í» minúscula del OCR (Ley 1873/17).
+// El Senado escribe «ARTÍCULO <63-1>» los artículos que la Ley 5 adiciona sin numerar.
 const RE_ENCABEZADO = new RegExp(
-  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍ]CULO\s+(?=\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o])|ART[IÍ]CULO[ \t]*|ARTÍTCULO[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍ]CULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)`,
+  String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*(?:ART[IÍií][Cc]ULO\s+(?=<?\d+[ \t]*[A-Za-z]?[ \t]*[-–.º°o>])|ART[IÍií][Cc]ULO[ \t]*|ARTÍTCULO[ \t]*|ARTICUL0[ \t]*|Art[ií]culo[ \t]*|(?:ART[IÍií][Cc]ULO|Art[ií]culo)\.[ \t]*(?=\d+[ \t]*[.º°o])|(Art)\.[ \t]*(?=\d+[ \t]*[º°o]?\.))(?:(TRANSITORIO)\s+)?<?(?=\d)(${NUM_ARTICULO}(?::\d[\d.]*)?)>?`,
   'g',
 )
 const RE_ANEXO = /\n[ \t]*ANEXO(?:[ \t]+(\d+|[IVX]+|GENERAL|T[EÉ]CNICO))?[ \t]*(?=[.:\n])/g
 // La Ley 685 de 2001 cierra con un artículo sin número: «Artículo Nuevo.» (medido el 2026-12-29).
 const RE_ARTICULO_NUEVO = /\n[ \t]*(?:Art[ií]culo[ \t]+Nuevo|ART[IÍ]CULO[ \t]+NUEVO)\b/g
+// La Constitución y varios códigos traen «ARTÍCULO TRANSITORIO.» sin número, que es otro artículo (Ley 769: «TRANSITORÍO»; medido el 2026-12-29).
+const RE_TRANSITORIO_SUELTO = /\n[ \t]*ART[IÍ]CULO[ \t]+TRANSITOR[IÍ]O(?=[ \t]*(?:[.(<]|\n)|[ \t]+[IVXL]+\.)/g
 // La Constitución de 1886 numera sus transitorios con letra: «Artículo A.-».
 const RE_TRANSITORIOS = /^[^\n]*DISPOSICIONES TRANSITORIAS[^\n]*$/m
 const RE_CON_LETRA = /^[ \t]*Art[ií]culo[ \t]+([A-ZÑ])[ \t]*\./gm
@@ -56,6 +59,12 @@ const esElMismoConLetra = (previo: string, actual: string): boolean => actual.re
 const sigueCuenta = (previo: string | undefined, actual: string): boolean =>
   ENTERO.test(previo ?? '') && ENTERO.test(actual) && Number(actual) === Number(previo) + 1
 
+// «555-2» → «555-3»: la serie con guion también cuenta.
+const sigueSerie = (previo: string | undefined, actual: string): boolean => {
+  const [a, b] = [previo, actual].map((n) => /^(\d+)-(\d+)$/.exec(n ?? ''))
+  return Boolean(a && b && a[1] === b[1] && Number(b[2]) === Number(a[2]) + 1)
+}
+
 function encabezadoConComilla(texto: string, pos: number): boolean {
   let i = pos - 1
   while (i >= 0 && /[ \t]/.test(texto[i]!)) i -= 1
@@ -76,7 +85,7 @@ function citadoTrasQuedaraAsi(texto: string, previo: Inicio | undefined, { pos, 
 /** Una cita de otra norma que parece encabezado: entre comillas o abreviada («Art. 6» partido de renglón), si no sigue la cuenta o si el artículo propio de ese número está escrito aparte. */
 function esCitaDeOtraNorma({ abreviado, entreComillas, numero }: Encabezado, previo: string | undefined, numeros: { readonly plenos: ReadonlySet<string>; readonly todos: ReadonlySet<string> }): boolean {
   if (!abreviado && !entreComillas) return false
-  if (!sigueCuenta(previo ?? '0', numero) || numeros.plenos.has(numero)) return true
+  if ((!sigueCuenta(previo ?? '0', numero) && !sigueSerie(previo, numero)) || numeros.plenos.has(numero)) return true
   // Un «Art. 1» solo abre una norma si también hay un 2.
   return abreviado && !previo && !numeros.todos.has('2')
 }
@@ -111,14 +120,41 @@ function iniciosDeArticulo(texto: string): Inicio[] {
   return inicios
 }
 
-const RE_DISPOSITIVA = /^[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
+// La fórmula va sola en su renglón o cierra una frase («…este Despacho, RESUELVE»).
+const RE_DISPOSITIVA = /(?:^|[,;:])[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
 
-/** Sin los artículos de otras normas que copian los considerandos: los propios empiezan en el 1, tras «RESUELVE». */
+const RE_ORDINAL = /\n[ \t]*ART[IÍ]CULO[ \t]+((?:(?:D[EÉ]CIMO|VIG[EÉ]SIMO|TRIG[EÉ]SIMO)[ \t]*)?(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[EÉ]PTIMO|OCTAVO|NOVENO)|UND[EÉ]CIMO|DUOD[EÉ]CIMO|D[EÉ]CIMO|VIG[EÉ]SIMO|TRIG[EÉ]SIMO|[ÚU]NICO)(?=[ \t]*[.:°º\-–])/g
+
+const UNIDADES = ['PRIMERO', 'SEGUNDO', 'TERCERO', 'CUARTO', 'QUINTO', 'SEXTO', 'SEPTIMO', 'OCTAVO', 'NOVENO'] as const
+const DECENAS = ['DECIMO', 'VIGESIMO', 'TRIGESIMO'] as const
+const SUELTOS: Readonly<Record<string, number>> = { UNICO: 1, UNDECIMO: 11, DUODECIMO: 12 }
+
+/** «DÉCIMO PRIMERO» → 11; «ÚNICO» → 1. */
+function valorOrdinal(ordinal: string): number {
+  const llano = ordinal.normalize('NFD').replace(/[^A-Z]/g, '')
+  const decena = DECENAS.findIndex((d) => llano.startsWith(d))
+  const resto = decena < 0 ? llano : llano.slice(DECENAS[decena]!.length)
+  return SUELTOS[llano] ?? (decena + 1) * 10 + UNIDADES.findIndex((u) => u === resto) + 1
+}
+
+/** Los «ARTÍCULO PRIMERO», «SEGUNDO»… de la parte resolutiva, en su orden; los que rompen la serie son citas. */
+function enLetras(texto: string, corte: number): Inicio[] {
+  const hallados: Inicio[] = []
+  for (const m of texto.slice(corte).matchAll(RE_ORDINAL)) {
+    if (valorOrdinal(m[1]!) !== hallados.length + 1) continue
+    hallados.push({ pos: inicioDeEncabezado(texto.slice(corte), m) + corte, numero: String(hallados.length + 1) })
+  }
+  return hallados
+}
+
+/** Sin los artículos de otras normas que copian los considerandos: los propios empiezan en el 1 o en «PRIMERO», tras «RESUELVE». */
 function propios(texto: string, inicios: ReturnType<typeof iniciosDeArticulo>): typeof inicios {
   const corte = RE_DISPOSITIVA.exec(texto)?.index
-  if (corte === undefined || inicios[0]?.numero === '1') return inicios
+  if (corte === undefined) return inicios
   const tras = inicios.filter((a) => a.pos > corte)
-  return tras[0]?.numero === '1' ? tras : inicios
+  const letras = tras.some((a) => a.numero === '1') ? [] : enLetras(texto, corte)
+  if (letras.length) return letras
+  return inicios[0]?.numero !== '1' && tras[0]?.numero === '1' ? tras : inicios
 }
 
 function partirCabeza(cabeza: string): { epigrafe: string; considerandos: string } {
@@ -170,6 +206,21 @@ function transitoriosConLetra(texto: string): Array<{ pos: number; rotulo: strin
   return [...texto.matchAll(RE_CON_LETRA)].filter((m) => m.index > titulo.index).map((m) => ({ pos: m.index, rotulo: `Artículo transitorio ${m[1]}` }))
 }
 
+// «Adiciónese un artículo a la Ley 5…» y debajo «Artículo Nuevo.»: es el texto que se adiciona, no uno propio (Ley 2390 de 2024).
+const RE_ADICIONA = /adici[oó]n(?:ese|a|ase|ar[aá])\s+(?:un|el)\s+(?:nuevo\s+)?art[íi]culo\b/i
+
+/** Los artículos sin número que van tras el primero, salvo los que otro artículo cita. O(n·a). */
+function sinNumero(texto: string, articulos: ReadonlyArray<{ readonly pos: number }>): Array<{ pos: number; rotulo: string }> {
+  const citado = (pos: number): boolean => {
+    const anterior = articulos.findLast((a) => a.pos < pos)!.pos
+    return abreBloqueCitado(texto.slice(Math.max(0, pos - 300), pos)) || RE_ADICIONA.test(texto.slice(anterior, pos))
+  }
+  const hallados = (re: RegExp, rotulo: string) => [...texto.matchAll(re)]
+    .filter((m) => m.index > articulos[0]!.pos && !citado(m.index))
+    .map((m) => ({ pos: m.index + 1, rotulo }))
+  return [...hallados(RE_ARTICULO_NUEVO, 'Artículo Nuevo'), ...hallados(RE_TRANSITORIO_SUELTO, 'Artículo transitorio (sin número)')]
+}
+
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const numerados = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const articulos = numerados.length ? [...numerados, ...transitoriosConLetra(texto)] : []
@@ -178,8 +229,7 @@ function partes(texto: string): Array<{ pos: number; rotulo: string }> {
   const anexos = [...texto.matchAll(RE_ANEXO)]
     .filter((m) => m.index > primero)
     .map((m) => ({ pos: m.index + 1, rotulo: m[1] ? `Anexo ${m[1]}` : 'Anexo' }))
-  const nuevos = [...texto.matchAll(RE_ARTICULO_NUEVO)].filter((m) => m.index > primero && !abreBloqueCitado(texto.slice(Math.max(0, m.index - 300), m.index))).map((m) => ({ pos: m.index + 1, rotulo: 'Artículo Nuevo' }))
-  return [...articulos, ...anexos, ...nuevos].sort((a, b) => a.pos - b.pos)
+  return [...articulos, ...anexos, ...sinNumero(texto, articulos)].sort((a, b) => a.pos - b.pos)
 }
 
 const RE_ROTULO = /^(?:LIBRO|PARTE|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|Libro|Parte|T[ií]tulo|Cap[ií]tulo|Secci[oó]n)\s+(?:[IVXLC]+|\d+|PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|PRELIMINAR|[ÚU]NIC[OA]|FINAL)\b[^a-záéíóúñ]{0,90}$/
@@ -194,13 +244,30 @@ const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
 
+// Los códigos que titulan encima de cada artículo (D. 1 de 1984: «DESISTIMIENTO») lo hacen con una línea suelta en mayúsculas.
+const RE_EPIGRAFE_SUELTO = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ,]{2,79}\.?$/
+const esEpigrafeSuelto = (l: string): boolean => RE_EPIGRAFE_SUELTO.test(l) && !RE_NO_ES_ROTULO.test(l)
+
+// Solo si es costumbre de la norma: una línea así en un artículo suelto puede ser suya y no se mueve.
+function titulaEncima(bloques: ReadonlyArray<Bloque>): boolean {
+  const cuantos = bloques.filter((b) => esEpigrafeSuelto(b.texto.slice(b.texto.lastIndexOf('\n') + 1).trim())).length
+  return cuantos >= 5 && cuantos >= bloques.length / 10
+}
+
+// Primer renglón de un título partido en dos («SUSPENSION DE GARANTIAS, / INTERPRETACION Y APLICACION», Ley 16 de 1972).
+const RE_RENGLON_QUE_SIGUE = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{2,79},$/
+
 /** Dónde empiezan los rótulos de sección que cierran un artículo y encabezan el siguiente. */
-function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
+function inicioDeRotulos(lineas: ReadonlyArray<string>, abreAdemas: (linea: string) => boolean): number {
   let corte = lineas.length
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
+    if (corte < lineas.length && RE_RENGLON_QUE_SIGUE.test(l) && !lineas.slice(i + 1, corte).join('').trim()) {
+      corte = i
+      continue
+    }
     if (esRotulo(l)) {
-      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
+      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || abreAdemas(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
       continue
     }
     // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
@@ -211,9 +278,10 @@ function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
 
 function conRotulosAlSiguiente(bloques: ReadonlyArray<Bloque>): Bloque[] {
   const salida = [...bloques]
+  const abreAdemas = titulaEncima(bloques) ? esEpigrafeSuelto : () => false
   for (let i = 0; i + 1 < salida.length; i++) {
     const lineas = salida[i]!.texto.split('\n')
-    const corte = inicioDeRotulos(lineas)
+    const corte = inicioDeRotulos(lineas, abreAdemas)
     const queda = lineas.slice(0, corte).join('\n').trim()
     if (corte === lineas.length || !salida[i + 1]!.rotulo.startsWith('Artículo') || !/[a-záéíóúñ]/.test(queda) || RE_CIERRE_DEL_ACTO.test(salida[i]!.texto)) continue
     salida[i] = { ...salida[i]!, texto: queda }
@@ -286,18 +354,38 @@ function anexoPorRotulo(bloques: ReadonlyArray<Bloque>, pedido: string): Bloque 
 
 export const numeroDeRotulo = (rotulo: string): string => rotulo.replace(/^Art[ií]culo\s+/i, '')
 
+type Numero = { readonly transitorio: boolean; readonly clave: string }
+
+// «97a», «97-A» y «97A» son el mismo artículo; la «o» ordinal minúscula no es la letra «O» de «61O».
+const claveDe = (numero: string): string => numero.replace(/(\d)o$/, '$1º').replace(/(\d)-(?=[A-Za-z]$)/, '$1').toUpperCase()
+
+/** Cómo se compara un número pedido o de rótulo: «5 transitorio» es el transitorio 5 y «12 1» es 12-1, nunca 121. */
+export function numeroDeBusqueda(pedido: string): Numero {
+  const transitorio = /\btransitorio\b/i.test(pedido)
+  const sinPalabra = pedido.replace(/\btransitorio\b/i, '').trim().replace(/(\d)\s+(?=\d)/g, '$1-')
+  return { transitorio, clave: claveDe(numeroLimpio(sinPalabra.replace(/[^\d.:\-A-Za-zÑñ]/g, ''))) }
+}
+
 /** Los bloques con ese número: un decreto que adopta un código trae dos artículos 1, el suyo y el del código. */
 export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
   if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
-  const transitorio = /^\s*transitorio\s+/i.test(numero) ? 'transitorio ' : ''
-  const buscado = `Artículo ${transitorio}${numeroLimpio(numero.replace(/transitorio/i, '').replace(/[^\d.:\-A-Za-zÑñ]/g, ''))}`
-  const iguales = bloques.filter((b) => b.rotulo === buscado)
-  return iguales.length ? iguales : bloques.filter((b) => b.rotulo === `${buscado}o`)
+  const { transitorio, clave } = numeroDeBusqueda(numero)
+  const delGrupo = bloques.flatMap((b) => {
+    const rotulo = numeroDeRotulo(b.rotulo)
+    if (!b.rotulo.startsWith('Artículo ') || rotulo.startsWith('transitorio ') !== transitorio) return []
+    return [{ b, clave: claveDe(rotulo.replace(/^transitorio /, '')) }]
+  })
+  const con = (claves: ReadonlyArray<string>) => delGrupo.filter((x) => claves.includes(x.clave)).map((x) => x.b)
+  // La Constitución trae dos series de transitorios, «1» (1991) y «1o» (AL 1 de 2017): se entregan las dos.
+  if (transitorio) return con([clave, `${clave}º`])
+  const iguales = con([clave])
+  return iguales.length ? iguales : con([`${clave}º`])
 }
 
 export const articuloPorNumero = (bloques: ReadonlyArray<Bloque>, numero: string): Bloque | null => articulosPorNumero(bloques, numero)[0] ?? null
 
-const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.\s/
+// «2.Quienes…» también es un numeral (Decreto 591 de 1977); «2.000» no.
+const NUMERAL = /^\s*(\d{1,2})[a-zº°]?\.(?!\d)/
 
 export function numeralesQueFaltan(texto: string): number[] {
   const lineas = texto.split('\n')

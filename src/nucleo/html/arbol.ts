@@ -121,6 +121,7 @@ export class Pagina {
 }
 
 const CIERRAN_P = 'p h1 h2 h3 h4 h5 h6 address article aside blockquote details div dl fieldset figcaption figure footer form header hr main nav ol pre section table ul'
+const DE_LISTA: ReadonlySet<string> = new Set(['li', 'ol', 'ul'])
 const FORMULARIO = 'input option optgroup select button datalist textarea'
 type Regla = { readonly cierra?: ReadonlySet<string>; readonly vacio?: true; readonly crudo?: RegExp; readonly ajeno?: RegExp }
 const conjunto = (nombres: string): ReadonlySet<string> => new Set(nombres.split(' '))
@@ -216,6 +217,8 @@ class Lectura {
 
   #abrir(nombre: string, crudo: string, inicio: number): void {
     const regla = REGLAS.get(nombre)
+    // El navegador cierra el <p> abierto al llegar un <li>: sin eso la Constitución de 1886 perdía la numeración (medido el 2026-12-29).
+    if (nombre === 'li') while (this.#actual.nombre === 'p' && DE_LISTA.has(this.#actual.padre!.nombre)) this.#actual = this.#actual.padre!
     while (regla?.cierra?.has(this.#actual.nombre)) this.#actual = this.#actual.padre!
     const nuevo = new Elemento(this.#actual, nombre, crudo, inicio)
     this.#actual.anadir(nuevo)

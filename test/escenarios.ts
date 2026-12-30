@@ -574,4 +574,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'gestor-concepto-mal-titulado', herramienta: 'norma', argumentos: { ref: 'gestor:68289', limite_caracteres: 200 } },
   { nombre: 'gestor-protocolo-propio', herramienta: 'norma', argumentos: { ref: 'gestor:11625', articulos: ['14'] } },
   { nombre: 'gestor-rotulo-texto-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:6388', articulos: ['73'] } },
+  // Ronda 7: el 6 del Civil devolvía otro artículo, el 61N de la Ley 5 «no existía», el 243A estaba pegado al 243 y el Menor no se leía por nombre.
+  { nombre: 'senado-codigo-civil-art-6', herramienta: 'norma', argumentos: { tipo: 'código civil', articulos: ['6'] } },
+  { nombre: 'senado-reglamento-art-61N', herramienta: 'norma', argumentos: { tipo: 'reglamento del congreso', articulos: ['61N'] } },
+  { nombre: 'gestor-codigo-penal-243A', herramienta: 'norma', argumentos: { tipo: 'código penal', articulos: ['243A'] } },
+  { nombre: 'codigo-del-menor-art-8', herramienta: 'norma', argumentos: { tipo: 'código del menor', articulos: ['8'] } },
 ]

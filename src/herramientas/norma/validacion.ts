@@ -215,7 +215,7 @@ function viaDe(r: Resueltos): Via | undefined {
 function exigirNombreDeCodigo({ tipo = '', palabras, institucion }: Resueltos): void {
   exigir(
     !/^\s*c[oó]digo\s+\S/i.test(tipo) || palabras !== undefined || institucion !== undefined,
-    `No reconozco «${tipo}» entre los códigos que se leen por nombre: ${CODIGOS.map((c) => c.nombre).join(', ')}. Pide cualquier otro por tipo, número y año (el anterior Código Contencioso Administrativo es tipo="decreto", numero="1", anio="1984") o búscalo con palabras.`,
+    `No reconozco «${tipo}» entre los códigos que se leen por nombre: ${CODIGOS.map((c) => c.nombre).join(', ')}. Pide cualquier otro por tipo, número y año o búscalo con palabras.`,
   )
 }
 
