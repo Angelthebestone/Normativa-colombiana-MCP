@@ -77,7 +77,7 @@ export const SUPERSOC_INSOLVENCIA: Portal<FiltroEmpresa> = {
     nombre: 'Supersociedades — procesos de insolvencia (SIIS)',
     portal: PORTAL,
     cobertura: 'Reorganizaciones, liquidaciones y demás procesos que SIIS asocia a las sociedades que reportan estados financieros: etapa, admisión, cierre y origen.',
-    limitaciones: 'Es lo que SIIS copia junto a cada corte, no el estado actual del expediente ni sus autos (la Baranda Virtual exige captcha). Solo por NIT de sociedad que reporte.',
+    limitaciones: 'Es lo que SIIS copia junto a cada corte, no el estado actual del expediente ni sus autos: la Baranda Virtual exige un token Turnstile en X-Turnstile-Token y sin él la consulta responde 400 (medido el 2026-12-30). Solo por NIT de sociedad que reporte.',
     capacidades: ['ficha'],
   },
   ejemploId: '900666117',
