@@ -210,13 +210,23 @@ const RE_CIERRE_DEL_ACTO = /C[UÚ]MPLASE|PUBL[IÍ]QUESE/
 
 const esRotulo = (l: string): boolean => RE_ROTULO.test(l) || (RE_EN_MAYUSCULAS.test(l) && !RE_NO_ES_ROTULO.test(l))
 
+// Los códigos que titulan encima de cada artículo (D. 1 de 1984: «DESISTIMIENTO») lo hacen con una línea suelta en mayúsculas.
+const RE_EPIGRAFE_SUELTO = /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ,]{2,79}\.?$/
+const esEpigrafeSuelto = (l: string): boolean => RE_EPIGRAFE_SUELTO.test(l) && !RE_NO_ES_ROTULO.test(l)
+
+// Solo si es costumbre de la norma: una línea así en un artículo suelto puede ser suya y no se mueve.
+function titulaEncima(bloques: ReadonlyArray<Bloque>): boolean {
+  const cuantos = bloques.filter((b) => esEpigrafeSuelto(b.texto.slice(b.texto.lastIndexOf('\n') + 1).trim())).length
+  return cuantos >= 5 && cuantos >= bloques.length / 10
+}
+
 /** Dónde empiezan los rótulos de sección que cierran un artículo y encabezan el siguiente. */
-function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
+function inicioDeRotulos(lineas: ReadonlyArray<string>, abreAdemas: (linea: string) => boolean): number {
   let corte = lineas.length
   for (let i = lineas.length - 1; i > 0; i--) {
     const l = lineas[i]!.trim()
     if (esRotulo(l)) {
-      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
+      if (RE_ROTULO.test(l) || RE_ABRE_ROTULOS.test(l) || abreAdemas(l) || esTituloSuelto(l, lineas.slice(0, i).findLast((x) => x.trim())?.trim() ?? '')) corte = i
       continue
     }
     // El subtítulo en minúsculas solo lo es si lo precede «CAPÍTULO II».
@@ -227,9 +237,10 @@ function inicioDeRotulos(lineas: ReadonlyArray<string>): number {
 
 function conRotulosAlSiguiente(bloques: ReadonlyArray<Bloque>): Bloque[] {
   const salida = [...bloques]
+  const abreAdemas = titulaEncima(bloques) ? esEpigrafeSuelto : () => false
   for (let i = 0; i + 1 < salida.length; i++) {
     const lineas = salida[i]!.texto.split('\n')
-    const corte = inicioDeRotulos(lineas)
+    const corte = inicioDeRotulos(lineas, abreAdemas)
     const queda = lineas.slice(0, corte).join('\n').trim()
     if (corte === lineas.length || !salida[i + 1]!.rotulo.startsWith('Artículo') || !/[a-záéíóúñ]/.test(queda) || RE_CIERRE_DEL_ACTO.test(salida[i]!.texto)) continue
     salida[i] = { ...salida[i]!, texto: queda }
