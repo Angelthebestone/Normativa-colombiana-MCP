@@ -572,6 +572,7 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   // Ronda 7 gestor: número guardado con ceros, concepto mal titulado, «presente Protocolo» y redacción anterior sin marca.
   { nombre: 'gestor-numero-con-ceros', herramienta: 'norma', argumentos: { tipo: 'circular', numero: '17', anio: '2020', limite_caracteres: 200 } },
   { nombre: 'gestor-concepto-mal-titulado', herramienta: 'norma', argumentos: { ref: 'gestor:68289', limite_caracteres: 200 } },
+  { nombre: 'gestor-articulo-dentro-de-un-parrafo', herramienta: 'norma', argumentos: { ref: 'gestor:68289', articulos: ['2.2.11.1.3'] } },
   { nombre: 'gestor-protocolo-propio', herramienta: 'norma', argumentos: { ref: 'gestor:11625', articulos: ['14'] } },
   { nombre: 'gestor-rotulo-texto-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:6388', articulos: ['73'] } },
   // Ronda 7: el 6 del Civil devolvía otro artículo, el 61N de la Ley 5 «no existía», el 243A estaba pegado al 243 y el Menor no se leía por nombre.
