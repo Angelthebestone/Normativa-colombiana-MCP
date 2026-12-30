@@ -1,6 +1,6 @@
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { pedirBytes } from '../../nucleo/http/index.ts'
-import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, numeralesQueFaltan, numeroDeRotulo, parrafos, RE_TEXTO_ANTERIOR } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, encabezadoSuelto, numeralesQueFaltan, numeroDeRotulo, parrafos, RE_TEXTO_ANTERIOR } from '../../nucleo/norma/documento.ts'
 import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/cita_oficial.ts'
 import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
@@ -203,10 +203,23 @@ function cercanos(bloques: ReadonlyArray<Bloque>, numero: string): string {
   return bloques.length ? `Esta norma tiene ${bloques.length} bloques, de «${bloques[0]!.rotulo}» a «${bloques.at(-1)!.rotulo}».` : ''
 }
 
+// Un encabezado que el segmentador no reconoció sigue en el texto: se dice dónde está antes de dar el artículo por ausente.
+function articuloSinPartir({ documento }: Norma, numero: string, v: Vista): string {
+  const no = `No encontré el artículo ${numero}`
+  for (const b of documento.bloques) {
+    const encabezado = encabezadoSuelto(b.texto, numero)
+    if (!encabezado || !buscarBloques([b], encabezado, { exacto: true, leer: (x) => compacto(x, v.notas) }).length) continue
+    return `${no} como artículo separado, pero «${encabezado}» aparece como encabezado dentro de «${b.rotulo}»: léelo con ref="${v.ref}", buscar="${encabezado}" y exacto=true.`
+  }
+  const enCabeza = encabezadoSuelto(`${documento.epigrafe}\n${documento.considerandos}`, numero)
+  if (enCabeza) return `${no} como artículo separado, pero «${enCabeza}» aparece antes del articulado: léelo con ref="${v.ref}" y seccion="considerandos".`
+  return `${no}, ni su encabezado en el resto del texto leído. ${cercanos(documento.bloques, numero)}`
+}
+
 function articuloPedido(n: Norma, numero: string, v: Vista): string {
   const { bloques } = n.documento
   const iguales = articulosPorNumero(bloques, numero)
-  if (!iguales.length) return `No encontré el artículo ${numero}. ${cercanos(bloques, numero)}`
+  if (!iguales.length) return articuloSinPartir(n, numero, v)
   const aviso = iguales.length > 1 && `Este documento trae ${iguales.length} artículos con el número ${numero} (el de la norma y el de un código o texto que incorpora, o versiones del mismo): se entregan ${iguales.length > REPETIDOS ? `los ${REPETIDOS} primeros` : 'todos'}, en su orden.`
   return enLineas(aviso, ...iguales.slice(0, REPETIDOS).map((bloque) => textoDeArticulo(n, bloque, v)))
 }

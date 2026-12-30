@@ -23,6 +23,7 @@ Medidas del 2026-12-29 que fuerzan cómo se compara: el Gestor genera su PDF en 
 
 ### Corregido
 
+- **«No encontré el artículo N» dice si el número está en el texto.** Cuando su encabezado aparece dentro de otro bloque o antes del articulado, `norma` dice dónde y cómo leerlo (concepto `gestor:68289`, art. 2.2.11.1.3, medido el 2026-12-30); si no aparece, también lo dice.
 - **PDF cuya cabecera zlib declara una ventana menor que la usada.** Fallaban con «FlateDecode no descifra el flujo» aunque estaban enteros (radicado 300/26 del Senado: 26 de 31 páginas, medido el 2026-12-29).
 - **`datos` con `fuente="arancel"`:** un código que la DIAN no tiene se informaba como portal roto en vez de vacío.
 - **Leyes del Senado por palabras.** El portal pasó a publicar las leyes en una página por año y la búsqueda sin año devolvía vacío («teletrabajo» no hallaba la Ley 1221 de 2008). Ahora usa el año pedido y, sin él, avisa de que no miró las leyes.

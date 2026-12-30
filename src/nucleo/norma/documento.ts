@@ -367,6 +367,15 @@ export function numeroDeBusqueda(pedido: string): Numero {
   return { transitorio, clave: claveDe(numeroLimpio(sinPalabra.replace(/[^\d.:\-A-Za-zÑñ]/g, ''))) }
 }
 
+/** El encabezado de ese número en un texto que no se partió ahí («ARTÍCULO 179 A»); una cita dentro de un renglón no lo es. */
+export function encabezadoSuelto(texto: string, numero: string): string | null {
+  const partes = numeroDeBusqueda(numero).clave.match(/\d+|[A-ZÑ]+/g)
+  if (!partes) return null
+  const cifra = partes.join(String.raw`[ \t]*[-–.:]?[ \t]*`)
+  const re = new RegExp(String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*((?:ART[IÍií]CULO|Art[ií]culo|ART\.|Art\.)[ \t]*${cifra})(?![\dA-Za-zÑñ]|[-–.:][ \t]*\d|[ \t]*[-–]?[ \t]*[A-ZÑ]\b)(?=[ \t]*(?:[-–.:º°"“”«»(A-ZÁÉÍÓÚÑ]|\n|$))`)
+  return re.exec(texto)?.[1]?.replace(/\s+/g, ' ') ?? null
+}
+
 /** Los bloques con ese número: un decreto que adopta un código trae dos artículos 1, el suyo y el del código. */
 export function articulosPorNumero(bloques: ReadonlyArray<Bloque>, numero: string): ReadonlyArray<Bloque> {
   if (/^\s*anexo/i.test(numero)) return [anexoPorRotulo(bloques, numero)].filter((b) => b !== null)
