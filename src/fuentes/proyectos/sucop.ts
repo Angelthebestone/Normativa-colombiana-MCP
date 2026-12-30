@@ -95,10 +95,22 @@ const filtroDeLista = (anio: string | undefined): string =>
 
 const contiene = (texto: string, palabras: string): boolean => paraComparar(palabras).split(/\s+/).every((p) => paraComparar(texto).includes(p))
 
-async function porNumero({ clase, numero = '' }: FiltroDeProyectos): Promise<Hallados> {
+/** En qué no coincide un proceso con lo pedido; el año vale si es el del cierre o el de su consecutivo PN. */
+function diferencias(p: ProyectoDeNorma, { clase, anio, palabras, entidad }: FiltroDeProyectos): ReadonlyArray<string> {
+  const anios = [p.cierre.slice(0, 4), /^PN-(\d{4})/i.exec(p.codigo)?.[1]]
+  return [
+    clase && p.clase !== clase && `es de ${p.clase === 'resolucion' ? 'resolución' : p.clase}`,
+    entidad && !contiene(p.entidad, entidad) && `es de la entidad «${p.entidad || 'no consta'}»`,
+    anio && !anios.includes(anio) && `el cierre de su consulta es ${p.cierre || '(no consta)'}`,
+    palabras && !contiene(`${p.titulo} ${p.codigo}`, palabras) && 'su título no trae esas palabras',
+  ].filter((x): x is string => Boolean(x))
+}
+
+async function porNumero(filtro: FiltroDeProyectos): Promise<Hallados> {
   try {
-    const p = await leerProceso(sinCeros(numero))
-    return { proyectos: !clase || p.clase === clase ? [p] : [] }
+    const p = await leerProceso(sinCeros(filtro.numero ?? ''))
+    const no = diferencias(p, filtro)
+    return no.length ? { proyectos: [], nota: `El número ${p.id} existe, pero ${no.join(', ')}. Para verlo, pídelo solo con numero o con ref="proyecto:sucop:${p.id}".` } : { proyectos: [p] }
   } catch (e) {
     if (e instanceof ArgumentoInvalidoError) return { proyectos: [] }
     throw e
