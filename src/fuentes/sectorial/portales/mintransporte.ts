@@ -1,7 +1,8 @@
 import { fechaDmy } from '../../../nucleo/fecha.ts'
 import { pedirOk } from '../../../nucleo/http/index.ts'
 import { filtrarPorTipo, tipoCompatible } from '../../../nucleo/norma/identidad.ts'
-import { CanarioError } from '../../../nucleo/parse/errores.ts'
+import { leerActo } from '../../../nucleo/documento/lectura.ts'
+import { CanarioError, LecturaBloqueadaError } from '../../../nucleo/parse/errores.ts'
 import { cargar } from '../../../nucleo/parse/limpieza.ts'
 import { paraComparar } from '../../../nucleo/parse/texto.ts'
 import { regulador, type ActoSectorial, type OpcionesSectorial, type ResultadoSectorial, leerUnaVez, limpio, porAnio } from '../adaptador.ts'
@@ -149,5 +150,13 @@ export const mintransporte = regulador({
       omitidas && `${omitidas} fila(s) de la tabla no tienen la forma esperada y se omitieron.`,
     ]
     return { items: coinciden.slice(0, limite), total: coinciden.length, nota: avisos.filter(Boolean).join(' ') }
+  },
+  leer(pedida) {
+    if (/\/documentos\/\d+\/|lFuncion=(?:descargar|validar)\b/i.test(pedida)) {
+      throw new LecturaBloqueadaError(
+        `El catálogo antiguo de Mintransporte bloquea la descarga automática de sus PDF (redirige a una validación interactiva reCAPTCHA en lFuncion=validar). Abre el enlace oficial en el navegador: ${pedida}. Para leer leyes y decretos nacionales, búscalos por tipo, número y año sin institución.`,
+      )
+    }
+    return leerActo(mintransporte, pedida)
   },
 })
