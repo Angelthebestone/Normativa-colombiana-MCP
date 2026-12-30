@@ -564,4 +564,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 't-133-00-notas', herramienta: 'jurisprudencia', argumentos: { corte: 'constitucional', tipo: 'T', numero: '133', anio: '2000', seccion: 'notas', limite_caracteres: 400 } },
   { nombre: 'jep-srvr-008-leer', herramienta: 'jurisprudencia', argumentos: { corte: 'jep', ruta: 'documentos/providencias/1/1/Auto_SRVR-Subsala-C-008_31-mayo-2023.pdf', cabecera: true, limite_caracteres: 400 } },
   { nombre: 'ccb-laudo-pdf-decision', herramienta: 'jurisprudencia', argumentos: { corte: 'ccb', id: '6e15d962-ec49-44ab-bbc5-a0937cd8a22f', seccion: 'decision', cabecera: true, limite_caracteres: 400 } },
+  // Ronda 7 sectorial (2026-12-29): enlaces SUIN en Mintrabajo, catálogo antiguo de Mintransporte, índice flotante ANCP y ficha Unidad para las Víctimas.
+  { nombre: 'mintrabajo-suin-ref', herramienta: 'norma', argumentos: { ref: 'sectorial:mintrabajo:http://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Decretos/30034457' } },
+  { nombre: 'mintransporte-catalogo-antiguo', herramienta: 'norma', argumentos: { ref: 'sectorial:mintransporte:https://mintransporte.gov.co/documentos/313/2018/' } },
+  { nombre: 'ancp-decreto-sin-indice', herramienta: 'norma', argumentos: { ref: 'sectorial:ancp:https://relatoria.colombiacompra.gov.co/normativa/decreto-287-de-2026/', limite_caracteres: 400 } },
+  { nombre: 'unidadvictimas-ficha-con-pdf', herramienta: 'norma', argumentos: { ref: 'sectorial:unidadvictimas:https://www.unidadvictimas.gov.co/documentos_bibliotec/informe-anual-de-gobierno-2022-vigencia-2021-sobre-los-avances-estancamientos-y-retrocesos-frente-a-la-superacion-del-estado-de-cosas-inconstitucional-eci-sobre-desplazamiento-forzado/' } },
 ]

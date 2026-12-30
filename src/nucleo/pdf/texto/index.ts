@@ -1,6 +1,7 @@
 import { DocumentoPdf, type PaginaPdf } from '../documento.ts'
 import { PdfIlegibleError, arregloDe, bytesDe, type Diccionario, Flujo, nombreDe, type Objeto } from '../tipos.ts'
 import { esBlanco, Lector, vistaDe } from '../lexico.ts'
+import { sinCedulasNiCorreos } from '../../parse/cedulas.ts'
 import { avanzar, cargarFuente, componer, type FuentePdf, IDENTIDAD, matrizDe, matrizO, numeroA } from './fuente.ts'
 import { AcumuladorTexto, type Estado } from './layout.ts'
 
@@ -184,6 +185,36 @@ class LectorContenido {
   }
 }
 
+// ISO 32000-1 tabla 165: bits Invisible (1), Hidden (2) y NoView (32).
+const MASCARA_ANOTACION_OCULTA = 1 | 2 | 32
+const DECODIFICADOR_UTF16BE = new TextDecoder('utf-16be')
+const DECODIFICADOR_UTF8 = new TextDecoder('utf-8')
+const DECODIFICADOR_PDF = new TextDecoder('windows-1252')
+
+function decodificarCadenaPdf(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return DECODIFICADOR_UTF16BE.decode(bytes.subarray(2))
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return DECODIFICADOR_UTF8.decode(bytes.subarray(3))
+  return DECODIFICADOR_PDF.decode(bytes)
+}
+
+/** Textos visibles de anotaciones `/FreeText` (`/Contents`), sin metadatos de autor ni datos personales. */
+function anotacionesVisibles(doc: DocumentoPdf, pagina: PaginaPdf, base: string, vistos: Set<string>): string[] {
+  const normalizadoBase = base.replace(/\s+/g, ' ')
+  const textos: string[] = []
+  for (const item of doc.arreglo(pagina.dict, 'Annots')) {
+    const annot = doc.dict(item)
+    if (!annot || doc.nombre(annot, 'Subtype') !== 'FreeText') continue
+    if (((doc.numero(annot, 'F') ?? 0) & MASCARA_ANOTACION_OCULTA) !== 0) continue
+    const bytes = bytesDe(doc.resolver(annot.get('Contents')))
+    if (!bytes) continue
+    const limpio = sinCedulasNiCorreos(decodificarCadenaPdf(bytes)).replace(/\s+/g, ' ').trim()
+    if (!limpio || normalizadoBase.includes(limpio) || vistos.has(limpio)) continue
+    vistos.add(limpio)
+    textos.push(limpio)
+  }
+  return textos
+}
+
 /** El texto de una página y si le quedó algo sin poder leer. */
 export const textoDePagina = (doc: DocumentoPdf, pagina: PaginaPdf): { readonly texto: string; readonly ilegible: boolean } => new LectorContenido(doc).leer(pagina)
 
@@ -192,7 +223,12 @@ type TextoPdf = { readonly texto: string; readonly totalPaginas: number; readonl
 
 export function textoDePdf(bytes: Uint8Array): TextoPdf {
   const doc = new DocumentoPdf(bytes)
-  const paginas = doc.paginas.map((p) => ({ num: p.num, ...textoDePagina(doc, p) }))
+  const vistos = new Set<string>()
+  const paginas = doc.paginas.map((p) => {
+    const leida = textoDePagina(doc, p)
+    const extras = anotacionesVisibles(doc, p, leida.texto, vistos)
+    return { num: p.num, ilegible: leida.ilegible, texto: extras.length ? [leida.texto, ...extras].filter(Boolean).join('\n') : leida.texto }
+  })
   const texto = paginas.map((p) => p.texto).join('\n')
   return {
     texto: texto.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n'),

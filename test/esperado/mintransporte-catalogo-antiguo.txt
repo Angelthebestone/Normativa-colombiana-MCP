@@ -1,0 +1,2 @@
+isError
+El catálogo antiguo de Mintransporte bloquea la descarga automática de sus PDF (redirige a una validación interactiva reCAPTCHA en lFuncion=validar). Abre el enlace oficial en el navegador: https://mintransporte.gov.co/documentos/313/2018/. Para leer leyes y decretos nacionales, búscalos por tipo, número y año sin institución.

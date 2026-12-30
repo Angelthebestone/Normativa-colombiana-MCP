@@ -73,7 +73,7 @@ export const dnp = deListado({
       base: DNP,
       falta: `la página del DNP (${p.url}) ya no contiene enlaces PDF en colaboracion.dnp.gov.co`,
       enlace: ($a) => $a.attr('href')?.match(/^(?!.*edicto)[^#]+/i)?.[0],
-      url: (href) => href,
+      url: (href) => new URL(href, p.url).toString(),
       leer($a) {
         const texto = limpio($a)
         const epigrafe = texto.length > 6 ? texto : limpio($a.closest('tr,li,p,div'))
