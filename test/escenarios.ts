@@ -558,4 +558,9 @@ export const ESCENARIOS: ReadonlyArray<Escenario> = [
   { nombre: 'contratacion-secop-i-fila-perdida', herramienta: 'contratacion', argumentos: { ref: 'secop_i:13-1-89249~00000000:2705d0' } },
   { nombre: 'proyectos-leer-camara-documento', herramienta: 'norma', argumentos: { proyectos: true, ref: 'proyecto:camara:feminicidio-4967', limite_caracteres: 400 } },
   { nombre: 'datos-terridata-homonimo-sin-anios', herramienta: 'datos', argumentos: { ref: 'terridata:444:0a7478', territorio: '63111', desde: '2016-01-01', hasta: '2025-12-31', limite: 10 } },
+  // Ronda 7 gestor: número guardado con ceros, concepto mal titulado, «presente Protocolo» y redacción anterior sin marca.
+  { nombre: 'gestor-numero-con-ceros', herramienta: 'norma', argumentos: { tipo: 'circular', numero: '17', anio: '2020', limite_caracteres: 200 } },
+  { nombre: 'gestor-concepto-mal-titulado', herramienta: 'norma', argumentos: { ref: 'gestor:68289', limite_caracteres: 200 } },
+  { nombre: 'gestor-protocolo-propio', herramienta: 'norma', argumentos: { ref: 'gestor:11625', articulos: ['14'] } },
+  { nombre: 'gestor-rotulo-texto-anterior', herramienta: 'norma', argumentos: { ref: 'gestor:6388', articulos: ['73'] } },
 ]
