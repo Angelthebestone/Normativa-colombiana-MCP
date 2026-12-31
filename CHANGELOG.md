@@ -3,6 +3,13 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Corregido
+
+- **Artículos que quedaban pegados al anterior.** Si falta un número y su encabezado está entre sus dos vecinos (o tras el último de su serie), se separa ahí. Pasaba tras un párrafo que termina en «:» (Ley 1753 de 2015, art. 49), a mitad de un renglón (Código de Comercio, art. 639; Ley 1437 de 2011, art. 282) y con encabezados mal escritos en el portal («ARTCULO 14», «.ARTÍCULO 60», «ARTÍCULO ULO 2.8.10.3»). Medido el 2026-12-30.
+- **El aviso de «no encontré el artículo N»** reconoce encabezados como «ARTÍCULO 2o» y, si el número no está en el texto, dice entre qué artículos falta.
+
 ## [2.3.0] — 2026-12-30
 
 ### Añadido

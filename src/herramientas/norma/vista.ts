@@ -1,6 +1,6 @@
 import { enLineas, type PedidoLectura } from './pedido.ts'
 import { pedirBytes } from '../../nucleo/http/index.ts'
-import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, encabezadoSuelto, numeralesQueFaltan, numeroDeRotulo, parrafos, RE_TEXTO_ANTERIOR } from '../../nucleo/norma/documento.ts'
+import { articuloPorNumero, articulosPorNumero, type Bloque, buscarBloques, type Documento, encabezadoSuelto, numeralesQueFaltan, numeroDeRotulo, numerosEntre, parrafos, RE_TEXTO_ANTERIOR } from '../../nucleo/norma/documento.ts'
 import type { Lectura } from '../../nucleo/norma/fuente.ts'
 import { avisosDeJerarquia } from '../../nucleo/norma/cita_oficial.ts'
 import { conParagrafos } from '../../nucleo/norma/paragrafos.ts'
@@ -193,6 +193,8 @@ function pagina(n: Norma, v: Vista, { bloques, ...de }: Recorte): string {
 
 function cercanos(bloques: ReadonlyArray<Bloque>, numero: string): string {
   const numeros = bloques.map((b) => numeroDeRotulo(b.rotulo))
+  const salto = numeros.findIndex((n, i) => i > 0 && numerosEntre(numeros[i - 1]!, n).includes(numero))
+  if (salto > 0) return `El texto pasa del artículo ${numeros[salto - 1]} al ${numeros[salto]}.`
   const partes = numero.split('.')
   for (let n = partes.length - 1; n > 0; n--) {
     const prefijo = `${partes.slice(0, n).join('.')}.`
