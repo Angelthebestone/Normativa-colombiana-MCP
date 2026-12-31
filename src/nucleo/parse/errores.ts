@@ -2,7 +2,7 @@ export class CanarioError extends Error {
   override readonly name = 'CanarioError'
   constructor(que: string) {
     super(
-      `El portal cambió su estructura y esta extensión no pudo leer la respuesta (${que}). No es que no haya resultados: es que no se pudieron interpretar. Actualiza la extensión desde https://github.com/Angelthebestone/Normativa-colombiana-MCP/releases`,
+      `El portal cambió su estructura y esta extensión no pudo leer la respuesta (${que}). No es que no haya resultados: es que no se pudieron interpretar. A veces el portal sirve una página incompleta: reintenta en una hora y, si sigue igual, actualiza la extensión desde https://github.com/Angelthebestone/Normativa-colombiana-MCP/releases`,
     )
   }
 }

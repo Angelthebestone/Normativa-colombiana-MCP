@@ -121,6 +121,84 @@ function iniciosDeArticulo(texto: string): Inicio[] {
   return inicios
 }
 
+type EnSerie = { readonly prefijo: string; readonly orden: number }
+const RE_EN_SERIE = /^((?:\d+\.)*)(\d+)[oº°]?$/
+
+function enSerie(numero: string): EnSerie | null {
+  const m = RE_EN_SERIE.exec(numero)
+  return m && { prefijo: m[1]!, orden: Number(m[2]) }
+}
+
+// Un salto mayor es de una norma que copia artículos sueltos de otra, no una pérdida.
+const SALTO_MAXIMO = 15
+
+/** Los números que faltan entre dos artículos seguidos. @example numerosEntre('2.1.4', '2.1.6') // ['2.1.5'] */
+export function numerosEntre(antes: string, despues: string): string[] {
+  const [a, b] = [enSerie(antes), enSerie(despues)]
+  if (!a || !b || a.prefijo !== b.prefijo || b.orden - a.orden > SALTO_MAXIMO) return []
+  return Array.from({ length: Math.max(0, b.orden - a.orden - 1) }, (_, i) => `${a.prefijo}${a.orden + i + 1}`)
+}
+
+// Entre sus dos vecinos se admite lo que suelto sería una cita: tras «:», tras un punto en el mismo renglón o con errata («ARTCULO 14», «ART1CULO 66», «ARTÍCULO ULO 2.8.10.3», «ARTÍCULO: 36»; medido el 2026-12-30).
+const RE_ERRATA = /^AR?T?[IO1]?T?[IO1]?C?U?L?[O0]$/
+const RE_TRAS_LA_FIRMA = /c[uú]mplase|publ[ií]quese|\n\* \* \*/i
+const RE_PALABRA_PEGADA = String.raw`(?:(^|\n)[^\n\p{L}\d"“”«»]{0,4}|[.;>)\d][ \t]+(?=ART[IÍ]CULO|Art[ií]culo))(\p{L}[\p{L}\d]{4,9})(?:[ \t]+ULO)?[ \t]*(?:[.:·][ \t]*|\n)?`
+
+type Tramo = { readonly desde: number; readonly hasta: number; readonly numero: string; readonly alFinal: boolean }
+
+function encabezadoPegado(texto: string, { desde, hasta, numero, alFinal }: Tramo): Inicio | null {
+  const cifra = numero.replaceAll('.', String.raw`[ \t]?\.[ \t]?`)
+  const re = new RegExp(String.raw`${RE_PALABRA_PEGADA}${cifra}([oº°]?)(?![\p{L}\d]|[.-]\d)[ \t]*([.:<(–-](?:[ \t]*\S)?|\n|\p{Lu}|$)`, 'gu')
+  for (const m of texto.slice(desde, hasta).matchAll(re)) {
+    const palabra = sinTildes(m[2]!).toUpperCase()
+    const pos = desde + m.index + m[0].indexOf(m[2]!)
+    const puntuado = (alFinal ? /^[.:<(–-][ \t]*\S/ : /^[.:<(–-]/).test(m[4]!)
+    if (palabra.length < 6 || !RE_ERRATA.test(palabra) || (!puntuado && (alFinal || m[1] === undefined))) continue
+    // Tras el último artículo, lo que sigue a la firma son notas y anexos.
+    if (alFinal && RE_TRAS_LA_FIRMA.test(texto.slice(desde, pos))) return null
+    if (!articulosAnunciados(texto.slice(Math.max(desde, pos - 300), pos)).has(numero)) return { pos, numero: `${numero}${m[3] === 'o' ? 'o' : ''}` }
+  }
+  return null
+}
+
+/** Los artículos pegados al último de una serie, uno tras otro mientras siga la cuenta. */
+function pegadosAlFinal(texto: string, ultimo: Inicio, hasta: number): Inicio[] {
+  const serie = enSerie(ultimo.numero)
+  const hallados: Inicio[] = []
+  for (let desde = ultimo.pos + 1, orden = (serie?.orden ?? 0) + 1; serie; orden++) {
+    const pegado = encabezadoPegado(texto, { desde, hasta, numero: `${serie.prefijo}${orden}`, alFinal: true })
+    if (!pegado) break
+    hallados.push(pegado)
+    desde = pegado.pos + 1
+  }
+  return hallados
+}
+
+function pegadosEntre(texto: string, actual: Inicio, siguiente: Inicio): Inicio[] {
+  const hallados: Inicio[] = []
+  for (const numero of numerosEntre(actual.numero, siguiente.numero)) {
+    const pegado = encabezadoPegado(texto, { desde: (hallados.at(-1) ?? actual).pos + 1, hasta: siguiente.pos, numero, alFinal: false })
+    if (pegado) hallados.push(pegado)
+  }
+  return hallados
+}
+
+function sigueLaSerie(actual: Inicio, siguiente: Inicio): boolean {
+  const [a, b] = [enSerie(actual.numero), enSerie(siguiente.numero)]
+  return Boolean(a && b && a.prefijo === b.prefijo && b.orden > a.orden)
+}
+
+/** Añade los artículos que faltan en la cuenta y cuyo encabezado quedó dentro del anterior. O(n) sobre el texto por cada número que falta. */
+function conPegados(texto: string, inicios: ReadonlyArray<Inicio>): Inicio[] {
+  const anteriores = [...texto.matchAll(RE_TEXTO_ANTERIOR)].map((m) => [m.index, m.index + m[0].length] as const)
+  const esAnterior = ({ pos }: Inicio): boolean => anteriores.some(([desde, hasta]) => pos > desde && pos < hasta)
+  return inicios.flatMap((actual, i) => {
+    const siguiente = inicios[i + 1]
+    const pegados = siguiente && sigueLaSerie(actual, siguiente) ? pegadosEntre(texto, actual, siguiente) : pegadosAlFinal(texto, actual, siguiente?.pos ?? texto.length)
+    return [actual, ...pegados.filter((p) => !esAnterior(p))]
+  })
+}
+
 // La fórmula va sola en su renglón o cierra una frase («…este Despacho, RESUELVE»).
 const RE_DISPOSITIVA = /(?:^|[,;:])[ \t]*(?:RESUELVE|DECRETA|ACUERDA|DISPONE)[ \t]*:?[ \t]*$/m
 
@@ -223,7 +301,7 @@ function sinNumero(texto: string, articulos: ReadonlyArray<{ readonly pos: numbe
 }
 
 function partes(texto: string): Array<{ pos: number; rotulo: string }> {
-  const numerados = propios(texto, iniciosDeArticulo(texto)).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
+  const numerados = conPegados(texto, propios(texto, iniciosDeArticulo(texto))).map(({ pos, numero }) => ({ pos, rotulo: `Artículo ${numero}` }))
   const articulos = numerados.length ? [...numerados, ...transitoriosConLetra(texto)] : []
   const primero = articulos[0]?.pos
   if (primero === undefined) return []
@@ -375,7 +453,7 @@ export function encabezadoSuelto(texto: string, numero: string): string | null {
   const partes = numeroDeBusqueda(numero).clave.match(/\d+|[A-ZÑ]+/g)
   if (!partes) return null
   const cifra = partes.join(String.raw`[ \t]*[-–.:]?[ \t]*`)
-  const re = new RegExp(String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*((?:ART[IÍií]CULO|Art[ií]culo|ART\.|Art\.)[ \t]*${cifra})(?![\dA-Za-zÑñ]|[-–.:][ \t]*\d|[ \t]*[-–]?[ \t]*[A-ZÑ]\b)(?=[ \t]*(?:[-–.:º°"“”«»(A-ZÁÉÍÓÚÑ]|\n|$))`)
+  const re = new RegExp(String.raw`(?:^|\n)[ \t]*["“”«»]?[ \t]*((?:ART[IÍií]CULO|Art[ií]culo|ART\.|Art\.)[ \t]*${cifra}o?)(?![\dA-Za-zÑñ]|[-–.:][ \t]*\d|[ \t]*[-–]?[ \t]*[A-ZÑ]\b)(?=[ \t]*(?:[-–.:º°"“”«»(A-ZÁÉÍÓÚÑ]|\n|$))`)
   return re.exec(texto)?.[1]?.replace(/\s+/g, ' ') ?? null
 }
 

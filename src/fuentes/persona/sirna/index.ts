@@ -13,7 +13,7 @@ const QUE = 'SIRNA (consulta de estado de la tarjeta)'
 // z.object descarta lo demás que trae la fila (plástico, identificador interno).
 const RESPUESTA = z.object({
   ConsultarEstadoDocumentoResult: z.object({
-    EstadoDocumento: z.array(z.object({ Nombres: z.string(), Apellidos: z.string(), NumeroTarjeta: z.string(), EstadoTarjeta: z.string() })),
+    EstadoDocumento: z.array(z.object({ Nombres: z.string(), Apellidos: z.string(), NumeroTarjeta: z.string(), EstadoTarjeta: z.string() })).nullable(),
     Mensaje: z.object({ Respuesta: z.string() }),
   }),
 })
@@ -22,7 +22,9 @@ async function leer(tarjeta: string): Promise<Registro | undefined> {
   // Sin Referer el servicio responde 403 (medido el 2026-12-24); con abreSesion no queda copia en disco.
   const r = await pedirOk(QUE, SERVICIO, { cuerpo: JSON.stringify({ parametros: { NumeroPlastico: '', NumeroTarjeta: tarjeta } }), accept: 'application/json', cabeceras: { Referer: PAGINA }, abreSesion: true })
   const { EstadoDocumento: filas, Mensaje } = jsonConForma(RESPUESTA, r.cuerpo, QUE).ConsultarEstadoDocumentoResult
-  if (Mensaje.Respuesta !== 'Exitoso') throw new CanarioError(`${QUE}: "Mensaje.Respuesta" ya no llega como «Exitoso»`)
+  // Falla a ratos: la misma consulta alterna «Exitoso» y «Se ha presentado un error.» con la lista en null (medido el 2026-12-30).
+  if (Mensaje.Respuesta !== 'Exitoso') throw new Error(`${QUE} respondió «${colapsarEspacios(Mensaje.Respuesta)}»: es un fallo del portal.`)
+  if (!filas) throw new CanarioError(`${QUE} dice «Exitoso» y no trae la lista EstadoDocumento`)
   const [fila] = filas
   if (!fila) return undefined
   return {

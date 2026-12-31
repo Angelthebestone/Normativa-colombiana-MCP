@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Este proyecto sigue [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.1] — 2026-12-30
+
+### Corregido
+
+- **Artículos que quedaban pegados al anterior.** Si falta un número y su encabezado está entre sus dos vecinos (o tras el último de su serie), se separa ahí. Pasaba tras un párrafo que termina en «:» (Ley 1753 de 2015, art. 49), a mitad de un renglón (Código de Comercio, art. 639; Ley 1437 de 2011, art. 282) y con encabezados mal escritos en el portal («ARTCULO 14», «.ARTÍCULO 60», «ARTÍCULO ULO 2.8.10.3»). Medido el 2026-12-30.
+- **El aviso de «no encontré el artículo N»** reconoce encabezados como «ARTÍCULO 2o» y, si el número no está en el texto, dice entre qué artículos falta.
+- **SIRNA** falla a ratos y responde «Se ha presentado un error» (medido el 2026-12-30): `persona` dice que es un fallo del portal y que se reintente, en vez de «el portal cambió su estructura».
+- **El aviso de portal que no se pudo interpretar** pide reintentar en una hora antes de actualizar. MinAmbiente sirvió durante un rato su página de decretos sin documentos y luego se recuperó (medido el 2026-12-30).
+
 ## [2.3.0] — 2026-12-30
 
 ### Añadido
